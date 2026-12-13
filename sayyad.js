@@ -295,7 +295,7 @@ function newRound(cfg){const p=lvlParams(cfg.lvl);const sc=sceneFor(p.env,p.weat
   DOG.x=.15;DOG.st="walk";DOG.t=2;DOG.hold=null;return R}
 const curP=()=>R.players[R.active];
 function hand(k){return R.hand.some(x=>x.k===k&&x.t>0)}
-function spawnBird(sp,o={}){const B=BIRDS[sp];const b=Object.assign({sp,ok:!!B.ok,x:0,y:0,vx:0,vy:0,dir:1,scale:1,ph:Math.random()*9,t:0,dead:false,rot:0,kind:B.k},o);if(b.vx)b.dir=b.vx>0?1:-1;R.birds.push(b);if(b.ok&&sp!=="golden"&&!b.fake)R.validSpawned++;return b}
+function spawnBird(sp,o={}){const B=BIRDS[sp];const b=Object.assign({id:R.idOn?(R.nid=(R.nid||0)+1):null,sp,ok:!!B.ok,x:0,y:0,vx:0,vy:0,dir:1,scale:1,ph:Math.random()*9,t:0,dead:false,rot:0,kind:B.k},o);if(b.vx)b.dir=b.vx>0?1:-1;R.birds.push(b);if(b.ok&&sp!=="golden"&&!b.fake)R.validSpawned++;return b}
 function spawnWave(){const p=R.p,typ=pick(p.mix),sp=p.speed*(hand("speed")?1.35:1)*(R.cfg.speedMul||1),pr=Math.min(.8,p.proh+(hand("fake")?.3:0));R.spawnN++;
   const fromSide=(spc,y,o)=>{const dir=p.both&&Math.random()<.5?-1:1;const s=(BIRDS[spc].sp||1)*sp;return spawnBird(spc,Object.assign({x:dir>0?-40:W+40,y,vx:dir*W*.2*s,vy:0,wave:rnd(10,30)*U(),erratic:p.erratic},o))};
   const skyY=()=>p.heights?rnd(H*.06,H*.52):rnd(H*.1,H*.45);
@@ -338,7 +338,7 @@ function shoot(pl,x,y){if(!R.live||R.done)return;const isAct=pl===curP();
     if(R.p.misses){pl.misses++;floatT(x,y,`Miss ${pl.misses}/${R.p.misses}`,"#ff6b6b");if(pl.misses>=R.p.misses&&isAct)endRound("misses")}
     return}
   hitBird(pl,best)}
-function hitBird(pl,b){const B=BIRDS[b.sp];b.dead=true;b.vy=-H*.15;b.vx=b.vx||0;feathers(b);
+function hitBird(pl,b){const B=BIRDS[b.sp];if(R.net&&!pl.remote&&b.id)sNetEv({k:"h",id:b.id,p:R.players.indexOf(pl)});b.dead=true;b.vy=-H*.15;b.vx=b.vx||0;feathers(b);
   if(!b.ok){if(pl.pw.shield){pl.pw.shield=0;floatT(b.x,b.y,"🚫 Shield!","#7cf0c0");return}pl.score=Math.max(0,pl.score-300);pl.combo=0;pl.prohib++;pl.penalties++;floatT(b.x,b.y,"−300 Protected!","#ff4d4d");if(!pl.bot){sfx("bad");say(pick(["Whoa, that one's protected!","Careful! Not that bird!","Penalty!"]))}return}
   if(!(hand("freeze")&&pl===curP()))pl.combo++;pl.best=Math.max(pl.best,pl.combo);pl.hits++;
   let base=B.pts;if(b.sp==="golden"){base=500;pl.golds++;if(!pl.bot){say("Golden bird!");sfx("gold")}if(b.dogGold)pl.dog++}
@@ -354,7 +354,7 @@ function feathers(b){const c=BIRDS[b.sp].c;for(let i=0;i<10;i++)R.parts.push({k:
 function floatT(x,y,s,col){R.floats.push({x,y,s,col,t:0})}
 function banner(s){R.banner={s,t:0}}
 function reload(pl){if(pl.rel>0||pl.ammo>=pl.gear.cap)return;pl.rel=pl.gear.rel;if(!pl.bot)sfx("reload")}
-function popBalloon(pl,bl){bl.dead=1;sfx("pop");R.parts.push({k:"puff",x:bl.x,y:bl.y,t:0,col:bl.col||"#ff2e88"});
+function popBalloon(pl,bl){if(R.net&&!pl.remote&&bl.id)sNetEv({k:"b",id:bl.id});bl.dead=1;sfx("pop");R.parts.push({k:"puff",x:bl.x,y:bl.y,t:0,col:bl.col||"#ff2e88"});
   if(bl.trick!=null){const tgt=R.players[bl.trick];if(R.cfg.teams&&tgt.team===pl.team){pl.score+=500;floatT(bl.x,bl.y,"+500 Team bonus","#7cf0c0")}else{const k=pick(TRICKK);(R.cfg.queue[bl.trick]=R.cfg.queue[bl.trick]||[]).push(k);pl.tricks++;floatT(bl.x,bl.y,`${TRICKS[k].ic} ${TRICKS[k].n} → ${tgt.name}`,"#ff6bd5");say("Trick attack!")}return}
   pl.score+=250;pl.pups++;let k=bl.pw;if(k==="mystery")k=pick(PWRK.filter(x=>x!=="mystery"));applyPw(pl,k,bl.x,bl.y)}
 function applyPw(pl,k,x,y){if(hand("lock")&&pl===curP()){floatT(x,y,"🔒 Locked","#ff6b6b");return}floatT(x,y,`+250 ${PWR[k].ic} ${PWR[k].n}`,"#ffe600");if(!pl.bot)sfx("power");
@@ -371,8 +371,8 @@ function botStep(pl,dt){const b=pl.bot;b.th=(b.th||0)-dt;if(!b.tg||b.tg.dead||b.
 /* ---------- step ---------- */
 function stepRound(dt){if(!R||R.done)return;const ap=curP();R.slow=R.players.some(p=>p.visT>0)?(R.cfg.mode==="versus"?.7:.4):1;
   if(R.live){R.t+=dt;R.timeLeft-=dt;
-    R.spawnT-=dt*R.slow;if(R.spawnT<=0){R.spawnT=R.p.every*rnd(.7,1.3)*(R.p.sudden?rnd(.4,1.6):1);spawnWave()}
-    if(R.cfg.powerups!==false){R.balT-=dt;if(R.balT<=0){R.balT=rnd(9,15);R.balloons.push({x:rnd(.12,.88)*W,y:H+30,pw:pick(PWRK),vy:-H*.09})}}
+    R.spawnT-=dt*R.slow;if(R.spawnT<=0){withSeed(R.net&&R.net.seed+":w"+R.spawnN,()=>{R.idOn=1;R.spawnT=R.p.every*rnd(.7,1.3)*(R.p.sudden?rnd(.4,1.6):1);spawnWave();R.idOn=0})}
+    if(R.cfg.powerups!==false){R.balT-=dt;if(R.balT<=0){R.balN=(R.balN||0)+1;withSeed(R.net&&R.net.seed+":b"+R.balN,()=>{R.balT=rnd(9,15);R.balloons.push({id:R.balN,x:rnd(.12,.88)*W,y:H+30,pw:pick(PWRK),vy:-H*.09})})}}
     if(R.cfg.mode==="party"&&R.cfg.tricks!==false&&R.players.length>1){R.trickT-=dt;if(R.trickT<=0){R.trickT=rnd(7,11);const others=R.players.map((p,i)=>i).filter(i=>i!==R.active);const i=pick(others);R.balloons.push({x:rnd(.12,.88)*W,y:H+30,trick:i,vy:-H*.1,col:R.players[i].col})}}
     if(R.timeLeft<=0)endRound("time")}
   R.players.forEach(pl=>{pl.cd=Math.max(0,pl.cd-dt);if(pl.rel>0){pl.rel-=dt;if(pl.rel<=0){pl.rel=0;pl.ammo=pl.gear.cap}}["double","ammo"].forEach(k=>{if(pl.pw[k]>0)pl.pw[k]=Math.max(0,pl.pw[k]-dt)});if(pl.visT>0){pl.visT-=dt;pl.vis=Math.max(0,pl.vis-dt*16)}
@@ -471,7 +471,7 @@ function hudUpdate(){if(!HUD||!R)return;const p=curP(),$=i=>HUD.querySelector(i)
 function playRound(cfg,onEnd){UI.classList.add("hide");UI.innerHTML="";newRound(cfg);hudBuild();country(cfg.lvl.i||7,R.p.d>=3);ambient(R.sc);
   const tap=e=>{if(!R||!R.live||curP().bot||R.paused)return;e.preventDefault();const r=CV.getBoundingClientRect();shoot(curP(),e.clientX-r.left,e.clientY-r.top)};CV.onpointerdown=tap;
   R.onEnd=onEnd;R.paused=false;countdownR();
-  loop((dt)=>{if(!R)return;if(R.paused){return}if(R.ff){for(let i=0;i<40&&!R.done;i++)stepRound(1/20)}else stepRound(dt);let shake=hand("shake")?6:0;CX.save();if(shake)CX.translate(rnd(-shake,shake),rnd(-shake,shake));drawRound(dt);CX.restore();hudUpdate()})}
+  loop((dt)=>{if(!R)return;if(R.paused){return}if(R.ff){for(let i=0;i<40&&!R.done;i++)stepRound(1/20)}else stepRound(R.net&&R.live?Math.max(0,Math.min(.1,(sNow()-R.net.t0)/1000-R.t)):dt);let shake=hand("shake")?6:0;CX.save();if(shake)CX.translate(rnd(-shake,shake),rnd(-shake,shake));drawRound(dt);CX.restore();hudUpdate()})}
 function countdownR(){let n=3;const el=h("div",{class:"sy-cnt"},"3");ROOT.appendChild(el);sfx("count");say("Three, two, one, go!",1);const iv=setInterval(()=>{n--;if(n>0){el.textContent=n;sfx("count")}else{el.textContent="GO!";sfx("go");clearInterval(iv);R.live=true;setTimeout(()=>el.remove(),600)}},800)}
 function endRound(reason){if(!R||R.done)return;R.done=true;R.live=false;const pl=curP();
   if(R.cfg.mode!=="versus"){const acc=pl.shots?pl.hits/pl.shots:0;if(pl.shots>=5&&pl.hits===pl.shots&&pl.prohib===0){pl.score+=1000;pl.perfect=1}
@@ -479,8 +479,8 @@ function endRound(reason){if(!R||R.done)return;R.done=true;R.live=false;const pl
     if(reason==="goal"){pl.score+=Math.round(Math.max(0,R.timeLeft))*100;if(R.timeLeft<=1.5)pl.clutch=1}}
   R.reason=reason;setTimeout(()=>{cancelAnimationFrame(LOOP);musicStop();ambStop();if(HUD){HUD.remove();HUD=null}CV.onpointerdown=null;const r=R;R.onEnd&&R.onEnd(r)},900);
   if(pl.perfect)banner("Perfect Round!");else if(pl.ultimate)banner("Ultimate Hunter!");else banner(reason==="misses"?"Out of misses!":reason==="goal"?"Goal complete!":"Time!")}
-function pauseMenu(){if(!R||R.done)return;R.paused=true;const box=h("div",{class:"sy-over"},`<div class="sy-card"><h2>Paused</h2><button class="sy-cta" id="sy-r">Resume</button><button class="sy-bk" id="sy-q">Quit</button></div>`);ROOT.appendChild(box);
-  box.querySelector("#sy-r").onclick=()=>{box.remove();R.paused=false};box.querySelector("#sy-q").onclick=()=>{box.remove();cancelAnimationFrame(LOOP);musicStop();ambStop();if(HUD){HUD.remove();HUD=null}R=null;mainMenu()}}
+function pauseMenu(){if(!R||R.done)return;R.paused=!R.net;const box=h("div",{class:"sy-over"},`<div class="sy-card"><h2>Paused</h2><button class="sy-cta" id="sy-r">Resume</button><button class="sy-bk" id="sy-q">Quit</button></div>`);ROOT.appendChild(box);
+  box.querySelector("#sy-r").onclick=()=>{box.remove();R.paused=false};box.querySelector("#sy-q").onclick=()=>{box.remove();cancelAnimationFrame(LOOP);musicStop();ambStop();if(HUD){HUD.remove();HUD=null}const wn=R&&R.net;R=null;if(wn){clearInterval(SN.bt);return sNetLobby()}mainMenu()}}
 
 /* ================= MENUS ================= */
 let ACT={};const act=(n,f)=>{ACT[n]=f;return n};
@@ -493,6 +493,7 @@ function mainMenu(){ACT={};R=null;bgLoop("lake");country(3);const p=HP(),gold=co
   screen(`<div class="sy-logo">SAYYAD<span>!</span></div><p class="sy-sub">${p.emblem} ${esc(p.name)} · ${done}/60 levels · 🥇 ${gold}</p>
   <div class="sy-menu"><button class="big" data-act="${act("sp",()=>tourList())}"><b>🎯 Single Player</b><span>12 tournaments · 60 levels</span></button>
   <button data-act="${act("vs",()=>versusSetup())}"><b>⚔️ Versus</b><span>Everyone shoots at once · vs robot hunters</span></button>
+  <button data-act="${act("on",sNetMenu)}"><b>🌐 Online with friends</b><span>Room code or link · same birds on every phone</span></button>
   <button data-act="${act("hp",()=>partySetup({teams:false}))}"><b>🎉 Hunting Party</b><span>Pass the phone · 2–8 players · Trick Attacks</span></button>
   <button data-act="${act("tc",()=>partySetup({teams:true}))}"><b>🔴🔵 Team Competition</b><span>Red vs Blue, combined scores</span></button>
   <button data-act="${act("pr",()=>practiceSetup())}"><b>🎓 Practice</b><span>Any place, any birds, no pressure</span></button>
@@ -535,7 +536,7 @@ function secrets(){const p=HP();screen(`<h2>🐉 Secret Challenges</h2><div clas
 let MP=null;const BOTNAMES=["Robo Rita","Bolt 3000","Clanky","Prof. Mikel","Zuzu","Grizz","Lina","Tiki"];
 function mkBot(d){return{acc:[.6,.78,.9][d],aim:[.45,.65,.9][d],react:[.6,.35,.22][d],oops:[.12,.06,.03][d]}}
 function versusSetup(o){o=o||{bots:3,rounds:3,env:"random",cat:"mixed",d:1,pw:true,teams:false};const opt=(l,k,vals,names)=>`<div class="sy-opt"><span>${l}</span><div>${vals.map((v,i)=>`<button class="${o[k]===v?"on":""}" data-act="${act(k+i,()=>{o[k]=v;versusSetup(o)})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  screen(`<h2>⚔️ Versus</h2><p class="sy-sub">Everyone shoots at the same birds at the same time. First hit takes the bird. Online rooms with friends are coming next; for now you face robot hunters.</p>
+  screen(`<h2>⚔️ Versus</h2><p class="sy-sub">Everyone shoots at the same birds at the same time. First hit takes the bird. To play friends on their own phones, use 🌐 Online with friends on the main menu.</p>
   ${opt("Robot hunters","bots",[1,2,3,4,5,6,7])}${opt("Rounds","rounds",[3,4,5])}${opt("Place","env",["random"].concat(Object.keys(ENVS).filter(e=>e!=="dragon")),["🎲 Random"].concat(Object.keys(ENVS).filter(e=>e!=="dragon").map(e=>ENVS[e].n)))}${opt("Birds","cat",["mixed","duck","goose","quail","pheasant","grouse"],["Mixed","Ducks","Geese","Quail","Pheasants","Grouse"])}${opt("Difficulty","d",[0,1,2],["Easy","Normal","Hard"])}${opt("Power-ups","pw",[true,false],["On","Off"])}${opt("Teams","teams",[false,true],["Solo","Red vs Blue"])}
   <button class="sy-cta" data-act="${act("go",()=>{const n=o.bots+1,cfg=TEAMCFG[n]||[1,1];MP={kind:"versus",o,round:0,players:[{name:HP().name,col:PCOL[0],tot:0,rs:[]}].concat(Array.from({length:o.bots},(_,i)=>({name:BOTNAMES[i],col:PCOL[i+1],bot:mkBot(o.d),tot:0,rs:[]})))};
     if(o.teams)MP.players.forEach((p,i)=>p.team=i<cfg[0]?0:1);gearPick(0,()=>vsRound())})}">Start</button>${bk(mainMenu)}`)}
@@ -569,8 +570,8 @@ function standings(){const o=MP.o,last=MP.round>=o.rounds,rows=MP.players.slice(
   bgLoop("sunset");const ts=MP.players[0].team!=null?teamScores():null;
   screen(`<h2>${last?"Final standings":`After round ${MP.round}`}</h2>${ts?`<p class="sy-teams"><span class="r">🔴 ${fmt(ts[0])}</span><span class="b">🔵 ${fmt(ts[1])}</span></p>`:""}<div class="sy-stand" style="--n:${MP.round}"><div class="h"><span>#</span><span>Hunter</span>${MP.players[0].rs.map((_,i)=>`<span>R${i+1}</span>`).join("")}<span>Total</span></div>
    ${rows.map((p,i)=>`<div><span>${i<3?["🥇","🥈","🥉"][i]:i+1}</span><span class="n"><i style="background:${p.col}"></i>${esc(p.name)}</span>${p.rs.map(s=>`<span>${fmt(s/1000)}k</span>`).join("")}<b>${fmt(p.tot)}</b></div>`).join("")}</div>
-   ${tie?`<p class="sy-sub">It's a tie! Sudden death: one more short round for everyone.</p><button class="sy-cta" data-act="${act("sd",()=>{o.rounds++;if(MP.kind==="party"){MP.o.time=20;turnIntro()}else vsRound()})}">Sudden death</button>`:`<button class="sy-cta" data-act="${act("n",()=>last?ceremony():MP.kind==="party"?turnIntro():vsRound())}">${last?"Ceremony":"Next round"}</button>`}${last?"":bk(mainMenu,"Quit match")}`)}
-function ceremony(){const rows=MP.players.slice().sort((a,b)=>b.tot-a.tot),me=MP.players[0],p=HP(),s=p.st;s.mpGames++;const ts=me.team!=null?teamScores():null;
+   ${tie?`<p class="sy-sub">It's a tie! Sudden death: one more short round for everyone.</p><button class="sy-cta" data-act="${act("sd",()=>{o.rounds++;if(MP.kind==="party"){MP.o.time=20;turnIntro()}else vsRound()})}">Sudden death</button>`:`<button class="sy-cta" ${MP.kind==="net"&&!last&&!SN.host?"disabled":""} data-act="${act("n",()=>last?ceremony():MP.kind==="net"?sRoundGo():MP.kind==="party"?turnIntro():vsRound())}">${last?"Ceremony":MP.kind==="net"&&!SN.host?"Waiting for the host…":"Next round"}</button>`}${last?"":MP.kind==="net"?bk(()=>{sNetLeave();mainMenu()},"Leave room"):bk(mainMenu,"Quit match")}`)}
+function ceremony(){const rows=MP.players.slice().sort((a,b)=>b.tot-a.tot),me=MP.players[MP.me>=0?MP.me:0],p=HP(),s=p.st;s.mpGames++;const ts=me.team!=null?teamScores():null;
   let won=ts?(ts[me.team]>ts[1-me.team]):rows[0]===me;if(won){s.mpWins++;if(ts)s.teamWins++;else if(MP.kind==="party")s.partyWins++;else s.vsWins++;if(MP.lastBefore===me)s.comeback++}const achs=checkAch();save();
   const titles=[["Highest round",MP.players.reduce((a,b)=>(b.top||0)>(a.top||0)?b:a)],["Best accuracy",MP.players.reduce((a,b)=>(b.hits/Math.max(1,b.shots))>(a.hits/Math.max(1,a.shots))?b:a)],["Longest combo",MP.players.reduce((a,b)=>(b.best||0)>(a.best||0)?b:a)],["Most golden birds",MP.players.reduce((a,b)=>(b.golds||0)>(a.golds||0)?b:a)]];
   if(MP.kind==="party")titles.push(["Top trickster",MP.players.reduce((a,b)=>(b.tricks||0)>(a.tricks||0)?b:a)]);
@@ -584,8 +585,8 @@ function ceremony(){const rows=MP.players.slice().sort((a,b)=>b.tot-a.tot),me=MP
   screen(`<div class="sy-cer"><h1>${ts?(ts[0]>ts[1]?"🔴 Red team wins!":ts[1]>ts[0]?"🔵 Blue team wins!":"Draw!"):"Champion: "+esc(rows[0].name)+"!"}</h1>
    <div class="sy-stand">${rows.map((p,i)=>`<div><span>${i<3?["🥇","🥈","🥉"][i]:i+1}</span><span class="n"><i style="background:${p.col}"></i>${esc(p.name)}</span><b>${fmt(p.tot)}</b></div>`).join("")}</div>
    <div class="sy-titles">${titles.map(([n,p])=>`<div><span>${n}</span><b style="color:${p.col}">${esc(p.name)}</b></div>`).join("")}</div>${achs.map(a=>`<p class="sy-ach">🏅 ${esc(a[0])}</p>`).join("")}
-   <button class="sy-cta" data-act="${act("rp",()=>{MP.players.forEach(p=>{p.tot=0;p.rs=[];p.hits=p.shots=p.best=p.golds=p.prohib=p.tricks=p.top=0});MP.round=0;MP.turn=0;MP.queue={};MP.kind==="party"?turnIntro():vsRound()})}">Play again</button>
-   <button class="sy-cta alt" data-act="${act("ch",()=>MP.kind==="party"?partySetup(MP.o):versusSetup(MP.o))}">Change settings</button>${bk(mainMenu,"Main menu")}</div>`,"cer")}
+   ${MP.kind==="net"?`<button class="sy-cta" data-act="${act("bk",sNetLobby)}">Back to room</button>`:`<button class="sy-cta" data-act="${act("rp",()=>{MP.players.forEach(p=>{p.tot=0;p.rs=[];p.hits=p.shots=p.best=p.golds=p.prohib=p.tricks=p.top=0});MP.round=0;MP.turn=0;MP.queue={};MP.kind==="party"?turnIntro():vsRound()})}">Play again</button>
+   <button class="sy-cta alt" data-act="${act("ch",()=>MP.kind==="party"?partySetup(MP.o):versusSetup(MP.o))}">Change settings</button>${bk(mainMenu,"Main menu")}`}</div>`,"cer")}
 
 /* ---------- trophies, equipment, records, profile, settings ---------- */
 function trophies(){const p=HP(),gold=countMedal(3),done=Object.values(p.lv).filter(x=>x.m>=1).length,pct=Math.round((done/60+gold/60+p.ach.length/50)/3*100);
@@ -604,7 +605,77 @@ function settings(){const s=HP().set;const opt=(l,k,vals,names)=>`<div class="sy
   <button class="sy-bk danger" data-act="${act("rs",()=>{if(confirm("Reset all SAYYAD! progress?")){const st=s;J.me.gx.hunt={set:st};save();mainMenu()}})}">Reset progress</button>${bk(mainMenu)}`)}
 
 /* ================= OPEN / CLOSE ================= */
-function close(){cancelAnimationFrame(LOOP);musicStop();ambStop();try{speechSynthesis.cancel()}catch(e){}R=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
+function close(){sNetLeave();cancelAnimationFrame(LOOP);musicStop();ambStop();try{speechSynthesis.cancel()}catch(e){}R=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
 export function open(judos){J=judos;if(document.getElementById("sy"))return;HP();ROOT=h("div",{id:"sy"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");cvInit(ROOT);
-  UI=h("div",{class:"sy-ui"});ROOT.appendChild(UI);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});mainMenu()}
-export const _test={get R(){return R},LEVELS,HP,estimate,medalOf,playLevel,get MP(){return MP}};
+  UI=h("div",{class:"sy-ui"});ROOT.appendChild(UI);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});if(J.autoJoin&&J.autoJoin.g==="sayyad"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return sNetEnter(c,false)}mainMenu()}
+export const _test={get SN(){return SN},get R(){return R},LEVELS,HP,estimate,medalOf,playLevel,get MP(){return MP}};
+
+
+/* ================= ONLINE ROOMS (friends + robots) ================= */
+const SN={R:null,code:null,host:false,offs:[],lastClk:0,cfg:{rounds:3,bots:2,env:"random",cat:"mixed",d:1},seq:0,evs:[],seen:{},view:null,bt:null,rid:null,sig:"",me:-1,g:null};
+const SNCH="abcdefghjkmnpqrstuvwxyz23456789";
+function sRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function withSeed(key,fn){if(!key)return fn();const mr=Math.random;Math.random=sRng(key);try{return fn()}finally{Math.random=mr}}
+const sNow=()=>Date.now()+(!SN.host&&SN.offs.length?SN.offs.slice().sort((a,b)=>a-b)[SN.offs.length>>1]:0);
+const sPeers=()=>SN.R?SN.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
+const sMe=()=>sPeers().find(p=>p.sameTab),sHost=()=>sPeers().find(p=>p.presence.host);
+function sNetMenu(){SN.view="menu";screen(`<h2>🌐 Online with friends</h2>
+  <div class="sy-card"><b>Hunt with friends</b><p class="sy-sub">Everyone sees the same birds at the same time. First hit takes the bird! Make a room and send the link or code; robot hunters can join too.</p>
+  <button class="sy-cta" data-act="${act("nc",()=>sNetEnter(Array.from({length:4},()=>SNCH[Math.random()*SNCH.length|0]).join(""),true))}">Create a room</button>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="sy-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:2px solid #fff;background:#1d2b1a;color:#fff;font:900 20px system-ui;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="sy-cta" style="width:auto;margin:0" data-act="${act("nj",()=>{const c=(UI.querySelector("#sy-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");sNetEnter(c,false)})}">Join</button></div></div>${bk(mainMenu)}`)}
+async function sNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="sy-sub">Code ${code.toUpperCase()}</p>`);
+  let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
+  if(!RM){screen(`<h2>Can't reach the game server</h2><p class="sy-sub">Check your internet and try again.</p>${bk(sNetMenu)}`);return}
+  let Rm;try{Rm=await Promise.race([RM.join("sayyad-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${bk(sNetMenu)}`);return}
+  Object.assign(SN,{R:Rm,code,host,offs:[],lastClk:0,seq:0,evs:[],seen:{},view:"lobby",rid:null,sig:"",g:null,mp:null});
+  Rm.presence({nm:(HP().name||"Hunter").slice(0,16),host,cfg:host?SN.cfg:null,rd:null,clk:host?Date.now():null}).catch(()=>{});
+  if(host)SN.clkT=setInterval(()=>{SN.R&&SN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  Rm.onPeers(sOnPeers);sNetLobby()}
+function sNetLeave(){clearInterval(SN.clkT);clearInterval(SN.bt);if(SN.R)try{SN.R.leave()}catch(e){}SN.R=null;SN.view=null}
+const sSig=()=>JSON.stringify([sPeers().map(p=>[p.peer,p.presence.nm,p.presence.host]),SN.cfg]);
+function sOnPeers(){if(!SN.R)return;const hp=sHost();
+  if(!SN.host&&hp){const P=hp.presence;if(typeof P.clk==="number"&&P.clk!==SN.lastClk){SN.lastClk=P.clk;SN.offs.push(P.clk-Date.now());if(SN.offs.length>7)SN.offs.shift()}
+    if(P.cfg)SN.cfg=P.cfg;
+    if(P.rd&&P.rd.id!==SN.rid&&P.rd.t0>sNow()-1500&&P.rd.players.some(x=>x.peer===(sMe()&&sMe().peer)))return sRoundStart(P.rd)}
+  if(R&&R.net){sApply();return}
+  if(SN.view==="lobby"){if(sSig()!==SN.sig)sNetLobby()}}
+function sNetLobby(){if(!SN.R)return mainMenu();SN.view="lobby";SN.sig=sSig();const ps=sPeers(),c=SN.cfg;bgLoop("lake");
+  const set=(k,v)=>{SN.cfg={...SN.cfg,[k]:v};SN.R.presence({cfg:SN.cfg}).catch(()=>{});sNetLobby()};
+  const opt=(l,k,vals,names)=>`<div class="sy-opt"><span>${l}</span><div>${vals.map((v,i)=>`<button class="${c[k]===v?"on":""}" data-act="${act(k+i,()=>set(k,v))}">${names?names[i]:v}</button>`).join("")}</div></div>`;
+  const envs=Object.keys(ENVS).filter(e=>e!=="dragon");
+  screen(`<h2>🌐 Hunting room</h2><div class="sy-card" style="text-align:center">Room code<div style="font:900 42px system-ui;letter-spacing:8px;color:#FFE600">${SN.code.toUpperCase()}</div><button class="sy-cta" data-act="${act("inv",sInvite)}">📨 Send invite link</button></div>
+   <div>${ps.map((p,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px auto;max-width:520px;border-radius:12px;background:#0006;font-weight:800${p.sameTab?";outline:2px solid #FFE600":""}"><i style="width:14px;height:14px;border-radius:50%;background:${PCOL[i%PCOL.length]}"></i><span style="flex:1">${esc(p.presence.nm)}${p.sameTab?" (you)":""}</span><span>${p.presence.host?"👑 Host":"Ready"}</span></div>`).join("")}${c.bots?`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px auto;max-width:520px;border-radius:12px;background:#0006;font-weight:800"><span>🤖 ${c.bots} robot hunter${c.bots>1?"s":""}</span></div>`:""}</div>
+   ${SN.host?`${opt("Robot hunters","bots",[0,1,2,3])}${opt("Rounds","rounds",[3,4,5])}${opt("Place","env",["random"].concat(envs),["🎲 Random"].concat(envs.map(e=>ENVS[e].n)))}${opt("Birds","cat",["mixed","duck","goose","quail","pheasant","grouse"],["Mixed","Ducks","Geese","Quail","Pheasants","Grouse"])}${opt("Difficulty","d",[0,1,2],["Easy","Normal","Hard"])}
+    <button class="sy-cta" data-act="${act("go",sGo)}">▶ START</button>`:`<p class="sy-sub" style="color:#FFE600">${sHost()?"Waiting for the host to start…":"The host left the room."}</p>`}
+   ${bk(()=>{sNetLeave();sNetMenu()},"← Leave room")}`)}
+function sInvite(){const url=location.href.split("#")[0]+"#sayyad="+SN.code;const txt=`Hunt with me in SAYYAD! on Judos! Code ${SN.code.toUpperCase()}\n${url}`;
+  try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+SN.code.toUpperCase())}}
+function sGo(){if(!SN.host)return;const ps=sPeers().slice(0,8-SN.cfg.bots);const c=SN.cfg;
+  const players=ps.map((p,i)=>({name:p.presence.nm,peer:p.peer,col:PCOL[i%PCOL.length]})).concat(Array.from({length:c.bots},(_,i)=>({name:BOTNAMES[i],bot:1,col:PCOL[(ps.length+i)%PCOL.length]})));
+  SN.mp={o:{...c},players:players.map(p=>({...p,tot:0,rs:[]})),round:0};sRoundGo()}
+function sRoundGo(){if(!SN.host)return;const c=SN.mp.o,n=SN.mp.round;const env=c.env==="random"?pick(Object.keys(ENVS).filter(e=>e!=="dragon")):c.env;
+  const rd={id:Math.random().toString(36).slice(2,8),n,of:c.rounds,env,mix:c.cat==="mixed"?["duck","goose","quail"]:[c.cat],d:c.d,seed:Math.random().toString(36).slice(2),t0:Date.now()+6000,host:sMe().peer,players:SN.mp.players.map(p=>({name:p.name,peer:p.peer||null,bot:p.bot||0,col:p.col})),tots:SN.mp.players.map(p=>p.tot),rss:SN.mp.players.map(p=>p.rs)};
+  SN.R.presence({rd}).catch(()=>{});sRoundStart(rd)}
+function sRoundStart(rd){SN.rid=rd.id;SN.g=rd;SN.view="round";SN.seen={};const me=sMe();SN.me=rd.players.findIndex(p=>p.peer===(me&&me.peer));
+  // standings state rebuilt from the host's totals so everyone agrees
+  SN.mp=SN.mp&&SN.host?SN.mp:{o:{rounds:rd.of},players:rd.players.map((p,i)=>({...p,tot:rd.tots[i]||0,rs:(rd.rss[i]||[]).slice()})),round:rd.n};
+  MP={kind:"net",o:{rounds:rd.of},round:rd.n,players:SN.mp.players,me:SN.me};
+  screen(`<div class="sy-card" style="text-align:center;margin-top:20vh"><h2>Round ${rd.n+1} of ${rd.of}</h2><p class="sy-sub">${esc(ENVS[rd.env].n)} · ${rd.players.length} hunters</p><h1 id="sy-wt" style="color:#FFE600"></h1></div>`);
+  const iv=setInterval(()=>{const el=UI.querySelector("#sy-wt");const left=rd.t0-2400-sNow();if(el)el.textContent=Math.max(0,Math.ceil((rd.t0-sNow())/1000))+"…";if(left<=0){clearInterval(iv);sPlay(rd)}},100)}
+function sPlay(rd){auInit();const hostMe=SN.host;
+  playRound({lvl:{i:rd.n+20,env:rd.env,diff:1.5+rd.d*.8,mix:rd.mix,f:{freq:1.4}},mode:"versus",powerups:true,active:Math.max(0,SN.me),
+    players:rd.players.map((p,i)=>({name:p.name,col:p.col,bot:p.bot&&hostMe?mkBot(rd.d):null,remote:i!==SN.me&&!(p.bot&&hostMe),gear:i===SN.me?HP().gear:"meadow"})),label:`Round ${rd.n+1}/${rd.of}`},rr=>sRoundEnd(rr));
+  R.net={seed:rd.seed,t0:rd.t0};SN.bt=setInterval(sSend,120)}
+function sNetEv(e){e.s=++SN.seq;SN.evs=SN.evs.concat([e]).slice(-10)}
+function sSend(){if(!R||!R.net||!SN.R){clearInterval(SN.bt);return}const s=[];
+  R.players.forEach((pl,i)=>{if(pl.remote)return;s.push([i,pl.score,pl.hits,pl.shots,pl.best,pl.prohib,pl.golds,Math.round(pl.cx/W*1000),Math.round(pl.cy/H*1000)])});
+  SN.R.presence({s,ev:SN.evs,ri:SN.rid}).catch(()=>{})}
+function sApply(){const rd=SN.g;if(!rd||!R)return;
+  sPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.ri!==rd.id)return;
+    if(Array.isArray(P.s))P.s.forEach(a=>{const pl=R.players[a[0]];if(!pl||!pl.remote)return;pl.score=a[1];pl.hits=a[2];pl.shots=a[3];pl.best=a[4];pl.prohib=a[5];pl.golds=a[6];pl.cx=a[7]/1000*W;pl.cy=a[8]/1000*H});
+    if(Array.isArray(P.ev))P.ev.forEach(e=>{if(!e||typeof e.s!=="number"||e.s<=(SN.seen[p.peer]||0))return;SN.seen[p.peer]=e.s;
+      if(e.k==="h"){const b=R.birds.find(x=>x.id===e.id);if(b&&!b.dead){b.dead=true;b.vy=-H*.15;feathers(b);const sh=R.players[e.p];floatT(b.x,b.y-10,sh?sh.name:"","#dddddd")}}
+      if(e.k==="b"){const bl=R.balloons.find(x=>x.id===e.id);if(bl)bl.dead=true}})})}
+function sRoundEnd(rr){clearInterval(SN.bt);setTimeout(()=>{if(!SN.R)return;sApply();const mp=SN.mp;
+    rr.players.forEach((pl,i)=>{const P=mp.players[i];if(!P)return;P.tot+=pl.score;P.rs.push(pl.score);mpStats(P,pl)});if(SN.me>=0)recordStats(rr.players[SN.me],null);
+    mp.round++;MP={kind:"net",o:{rounds:mp.o.rounds},round:mp.round,players:mp.players,me:SN.me};SN.view="stand";standings()},400)}
