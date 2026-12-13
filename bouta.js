@@ -904,7 +904,7 @@ const RD=(x,z)=>Math.max(Math.abs(x),Math.abs(z));
 /* ================= MATCH ENGINE ================= */
 let M=null;
 const SQC=[0xffe600,0xff4d6d,0x4fb0ff,0x2fd46b,0xff7a59,0xb98cff,0x00e5ff,0xff2e88,0xffffff,0x9c6b3a];
-const BOTN=["Robo Rita","Bolt 3000","Clanky","Zuzu","Karim","Yara","Lina","Big Tony","Nibs","Grizz","Sprout","Dot","Tiki","Zaatar","Shadow"];
+const BOTN=["Abu Sami","Wardeh","Zghir","Abu Toni","Em Elie","Jiddo","Habibi","Sitt Mona","Abu Fadi","Ammo Joe","Khalto","Zaatar","Mansoura","Abu Ali","Chouchou"];
 const PERS=["aggressive","farmer","defensive","fusion","gem","balanced","opportunist"];
 function stageOf(ch){if(M&&M.mods.baby)return 0;if(ch.mega)return 2;const p=BP().col[ch.id];if(!p)return 0;let s=0;for(let i=3;i>=0;i--)if(p.n[i]>0){s=i;break}return s}
 function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.35)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
