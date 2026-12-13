@@ -68,6 +68,11 @@ T("Expert Hunter",4,"Advanced Restrictions","river",[["Rapid Fire","High target 
 T("The Ultimate Hunt",5,"Final Championship","autumn",[["Waterfowl Finale","Advanced ducks and geese",{env:"lake",mix:["duck","goose"],proh:.35,fast:1.25,both:1}],["Woodland Finale","Advanced turkey and grouse",{mix:["turkey","grouse"],proh:.35,fast:1.2}],["Grassland Finale","Advanced pheasant and quail",{env:"grass",mix:["pheasant","quail"],proh:.35,fast:1.25}],["The Perfect Hunter","Accuracy and speed",{env:"river",mix:["duck","quail","grouse"],acc:.8,fast:1.25,freq:1.5}],["Great American Champion","Final mixed-species championship",{env:"sunset",mix:["duck","goose","turkey","pheasant","grouse","quail"],proh:.35,fast:1.3,freq:1.6,dark:1}]])];
 const TYPEOF={"Duck Hunting":"duck","Goose Hunting":"goose","Turkey Hunting":"turkey","Pheasant Hunting":"pheasant","Grouse Hunting":"grouse","Quail Hunting":"quail"};
 const LEVELS=[];TOURS.forEach((t,ti)=>t.levels.forEach(([n,c,f],li)=>{const type=TYPEOF[t.type]||"mix";LEVELS.push({i:LEVELS.length,ti,li,n,c,tour:t,diff:t.diff+(li===4?.5:li*.1),env:f.env||t.env,type,f,mix:f.mix||[type]})}));
+// each level: its own spot, weather and time of day
+const SPOTN={lake:["Reed Dock","Misty Shore","Rain Inlet","Windy Point","Moonlit Pier"],field:["Barn Edge","Foggy Furrows","Wet Wheat","Gusty Hill","Harvest Night"],forest:["Oak Clearing","Mist Hollow","Dripping Pines","Creaking Ridge","Owl Grove"],marsh:["Cattail Bend","Mist Flats","Downpour Bog","Reed Gale","Firefly Marsh"],
+ snow:["Pine Trail","Frost Fog","Sleet Pass","Gale Summit","Aurora Camp"],grass:["Sunny Meadow","Hazy Plain","Shower Fields","Prairie Wind","Starry Plain"],river:["Stone Bridge","Mist Rapids","Rainy Bend","Windy Falls","Lantern Shore"],autumn:["Maple Path","Smoky Glen","Leafy Rain","Leaf Storm","Harvest Moon"],
+ sunset:["Golden Ranch","Dust Haze","Evening Shower","Dry Wind","Last Light"],mountain:["Valley Gate","Cloud Shelf","Rocky Rain","Eagle Ridge","Summit Night"],dragon:["Ember Sky","Smoke Veil","Ash Rain","Storm Wing","Dragon Moon"]};
+LEVELS.forEach(L=>{const li=L.li,ch=L.ti;L.spot=(SPOTN[L.env]||SPOTN.lake)[li];const wx=["clear","fog","rain","wind","clear"][li];if(!L.f.weather&&wx!=="clear")L.weather=wx;L.tod=li===4?(ch>=4?"night":"dusk"):li===0?"morning":"day"});
 // secret / bonus challenges
 const SECRETS=[{id:"dragons",n:"Dragon Skies Cup",d:"A fictional bonus tournament: dragons, baby dragons and wild arcade effects.",need:"Finish all 12 tournaments",env:"dragon",mix:["dragon"],time:60},
 {id:"goldrush",n:"Golden Bird Rush",d:"Only golden birds, and they are fast.",need:"Collect 10 golden birds",env:"lake",mix:["goldonly"],time:45},
@@ -173,6 +178,38 @@ const CSS=`
 .sy-vis{position:absolute;left:12px;bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:#0e0b14aa;border:3px solid #ffffff66!important;font-size:26px;overflow:hidden}.sy-vis i{position:absolute;left:0;right:0;bottom:0;background:#4fb0ff88;z-index:-1}.sy-vis.ready{border-color:#4fb0ff!important;animation:syb .5s infinite alternate}.sy-vis.on{background:#4fb0ff}
 .sy-ammo{position:absolute;right:12px;bottom:max(16px,env(safe-area-inset-bottom));min-width:64px;height:48px;border-radius:14px;background:#0e0b14aa;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;padding:4px 8px;max-width:130px;font-size:20px}.sy-ammo i{width:8px;height:16px;border-radius:3px;background:#555}.sy-ammo i.on{background:#ffc300}
 .sy-skip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#ff2e88;border-radius:12px;padding:10px 16px;font-weight:900}
+
+/* ---- SAYYAD menu v2 ---- */
+.sy-scr.menu2,.sy-scr.trail{max-width:none;padding:0}
+.sm2{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}.sm2 button{pointer-events:auto}
+.sm2-logo{font:400 64px/1 "Lilita One",Impact,sans-serif;color:#ffd24a;text-shadow:0 5px 0 #5a2a10,0 0 24px rgba(0,0,0,.35);transform:rotate(-3deg);margin-top:-6vh}.sm2-logo span{color:#ff7a59}
+.sm2-st{background:#f2e2bf;color:#3a1e08;border:3px solid #3a1e08;border-radius:10px;padding:2px 12px;font:400 14px "Lilita One",sans-serif}
+.sm2-btns{display:flex;gap:12px;align-items:stretch;margin-top:8px}
+.sm2-b{width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 12px;background:#f2e2bf;border:4px solid #3a1e08!important;border-radius:16px;box-shadow:0 6px 0 #3a1e08;color:#3a1e08!important}
+.sm2-b.big{width:190px;background:linear-gradient(#ffe48a,#ffc93c)}.sm2-b:active{transform:translateY(4px);box-shadow:0 2px 0 #3a1e08}
+.sm2-i svg{width:44px;height:44px}.sm2-b.big .sm2-i svg{width:56px;height:56px}.sm2-b b{font:400 24px "Lilita One",sans-serif}.sm2-b.big b{font-size:30px}.sm2-b i{font-style:normal;font-size:12px;font-weight:800;opacity:.8}
+.sm2-x{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));background:#f2e2bf;border:3px solid #3a1e08!important;border-radius:12px;padding:6px 12px;color:#3a1e08!important;font:400 15px "Lilita One",sans-serif!important}
+@media (max-aspect-ratio:1/1){.sm2-btns{flex-direction:column}.sm2-b,.sm2-b.big{width:240px}}
+.tr2{position:fixed;inset:0;display:flex;flex-direction:column;background:linear-gradient(#9fd8ff,#e8f6ff 38%,#8cc04a 38%,#5a9a3a)}
+.tr2-top{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));color:#2a1a0a}
+.tr2-top b{display:block;font:400 24px "Lilita One",sans-serif}.tr2-top i{font-style:normal;font-size:12px;font-weight:800}
+.tr2-bk{width:44px;height:44px;border-radius:12px;background:#f2e2bf;border:3px solid #3a1e08!important;color:#3a1e08!important;font:400 26px "Lilita One",sans-serif!important;box-shadow:0 3px 0 #3a1e08}
+.tr2-trail{flex:1;position:relative;display:flex;align-items:center;justify-content:space-around;gap:6px;padding:0 max(12px,env(safe-area-inset-left));min-height:0}
+.tr2-path{position:absolute;left:6%;right:6%;top:46%;border-top:8px dashed #c99a5a}
+.tr2-st{position:relative;width:min(150px,18vw);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:#2a1a0a!important;padding:0}
+.tr2-st:nth-child(odd){transform:translateY(-14px)}.tr2-st:nth-child(even){transform:translateY(14px)}
+.tr2-st.lock{opacity:.55;filter:grayscale(.6)}.tr2-st:active .tt{transform:scale(.95)}
+.tr2-n{position:absolute;left:-8px;top:-10px;z-index:3;width:30px;height:30px;border-radius:50%;background:#ffd24a;border:3px solid #3a1e08;display:grid;place-items:center;font:400 16px "Lilita One",sans-serif}
+.tr2-md{position:absolute;right:6px;top:6px;z-index:3;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:900}
+.tr2-st b{font:400 16px "Lilita One",sans-serif;margin-top:4px;text-align:center}.tr2-st i{font-style:normal;font-size:10.5px;font-weight:800;text-align:center;line-height:1.15}
+.tt{position:relative;display:block;width:100%;aspect-ratio:1.4;border:4px solid #3a1e08;border-radius:14px;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 62%);box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.tt i{position:absolute;display:block}.tt svg{position:absolute;inset:0;width:100%;height:100%}
+.tt-sun{right:12%;top:10%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff6c0}.tt-moon{right:12%;top:10%;width:16%;aspect-ratio:1;border-radius:50%;background:#f4f0d0;box-shadow:-5px 2px 0 0 #2a2a5a inset}
+.tt-hill{left:-10%;right:-10%;bottom:30%;height:22%;background:var(--h);border-radius:50% 50% 0 0}.tt-gr{left:0;right:0;bottom:0;height:34%;background:var(--g)}.tt-wat{left:10%;right:30%;bottom:8%;height:14%;background:#5ab8e8;border-radius:50%}
+.tt-fog{inset:0;background:rgba(240,244,248,.6)}.tt-rain{inset:0;background:repeating-linear-gradient(105deg,transparent 0 7px,rgba(255,255,255,.55) 7px 8px)}.tt-snow{inset:0;background:radial-gradient(#fff 1.5px,transparent 2px) 0 0/12px 12px}.tt-wind{left:8%;top:18%;color:#fff;font-size:22px;font-style:normal;text-shadow:0 1px 2px #0006}
+.tr2-ch{display:flex;gap:6px;overflow-x:auto;padding:6px max(12px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
+.tr2-ch button{flex:none;min-width:62px;display:flex;flex-direction:column;align-items:center;background:#f2e2bf;border:3px solid #3a1e08!important;border-radius:10px;padding:2px 6px;color:#3a1e08!important;position:relative}
+.tr2-ch button.on{background:#ffd24a}.tr2-ch button.lock{opacity:.5}.tr2-ch b{font:400 16px "Lilita One",sans-serif}.tr2-ch i{font-style:normal;font-size:10px;font-weight:800}.tr2-ch u{position:absolute;top:-6px;right:-4px;text-decoration:none;color:#ff9a00;font-size:14px}
 `;
 
 
@@ -284,10 +321,10 @@ const SPEC={duck:["mallard","mallard","wood","black","pintail"],goose:["canada",
 const multOf=c=>c>=10?5:c>=8?4:c>=5?3:c>=3?2:1;
 function lvlParams(L){const f=L.f||{},d=L.diff||0;let mix=L.mix||["duck"];if(mix[0]==="random")mix=[pick(Object.keys(SPEC).filter(k=>k!=="goldonly"&&k!=="dragon")),pick(["duck","goose","quail"])];
   const type=mix.length===1?mix[0]:"mix";
-  return{mix,type,d,env:L.env==="random"?pick(Object.keys(ENVS).filter(e=>e!=="dragon")):L.env,weather:f.weather||(L.weather)||"clear",time:L.time||f.time||(mix.includes("turkey")&&mix.length===1?40:mix.length===1&&["pheasant","grouse"].includes(mix[0])?55:45),
+  return{mix,type,d,env:L.env==="random"?pick(Object.keys(ENVS).filter(e=>e!=="dragon")):L.env,weather:f.weather||(L.weather)||"clear",tod:L.tod||"day",time:L.time||f.time||(mix.includes("turkey")&&mix.length===1?40:mix.length===1&&["pheasant","grouse"].includes(mix[0])?55:45),
     every:Math.max(.55,(1.75-d*.16)/(f.freq||1)),speed:(.85+d*.11)*(f.fast||1),proh:f.proh!=null?f.proh:[.05,.1,.15,.2,.25,.3][Math.floor(d)]||.3,misses:L.misses||f.misses||0,count:f.count||0,
     gold:f.gold||0,both:f.both||d>=1,multi:f.multi||1,form:f.form||4,covey:f.covey||4,hide:f.hide,tall:f.tall,sudden:f.sudden,erratic:f.erratic,obst:f.obst,heights:f.heights,dark:f.dark,back:f.back,acc:f.acc||0,comboGoal:f.comboGoal,flockGoal:f.flockGoal,comboOnly:L.comboOnly}}
-function newRound(cfg){const p=lvlParams(cfg.lvl);const sc=sceneFor(p.env,p.weather,{obst:p.obst,tall:p.tall,hide:p.hide||p.mix.includes("turkey"),dark:p.dark,back:p.back});
+function newRound(cfg){const p=lvlParams(cfg.lvl);const sc=sceneFor(p.env,p.weather,{obst:p.obst,tall:p.tall,hide:p.hide||p.mix.includes("turkey"),dark:p.dark,back:p.back,tod:p.tod});
   R={cfg,p,sc,t:0,time:p.time,timeLeft:p.time,birds:[],balloons:[],floats:[],parts:[],live:false,spawnT:.5,balT:8,trickT:6,flockN:0,flocks:{},validSpawned:0,validEscaped:0,goldEvery:p.gold?Math.max(3,12-p.gold*2):18,spawnN:0,slow:1,banner:null,done:false,
     players:cfg.players.map((pl,i)=>Object.assign({score:0,hits:0,shots:0,misses:0,combo:0,best:0,prohib:0,golds:0,flocks:0,timeB:0,vis:0,visT:0,pw:{},ammo:0,rel:0,cd:0,cx:W/2,cy:H*.4,tricks:0,pups:0,dog:0,counted:0,penalties:0},pl)),active:cfg.active||0,hand:cfg.hand||[]};
   R.players.forEach(pl=>{pl.gear=GEAR.find(g=>g.id===(pl.gear||"cork"))||GEAR[0];pl.ammo=pl.gear.cap});
@@ -329,6 +366,7 @@ function shoot(pl,x,y){if(!R.live||R.done)return;const isAct=pl===curP();
   if(isAct&&hand("reverse")){x=W-x}
   if(pl.cd>0)return;if(pl.rel>0)return;const unl=R.p.mix.length===1&&R.p.mix[0]==="duck"||pl.pw.ammo>0;
   if(!unl){if(pl.ammo<=0){reload(pl);return}pl.ammo--;if(pl.ammo<=0)setTimeout(()=>reload(pl),120)}
+  if(R.sc&&R.sc.weather==="wind"){const wv=Math.sin(R.t*.7)*26*U();x+=wv;y+=Math.cos(R.t*1.1)*6*U()}
   pl.cd=pl.gear.cd;pl.shots++;pl.cx=x;pl.cy=y;if(!pl.bot)sfx("shot");R.parts.push({k:"puff",x,y,t:0,col:pl.col});
   // balloons first
   for(const bl of R.balloons){if(Math.hypot(bl.x-x,bl.y-y)<30*U()){popBalloon(pl,bl);return}}
@@ -353,7 +391,7 @@ function hitBird(pl,b){const B=BIRDS[b.sp];if(R.net&&!pl.remote&&b.id)sNetEv({k:
 function feathers(b){const c=BIRDS[b.sp].c;for(let i=0;i<10;i++)R.parts.push({k:"f",x:b.x,y:b.y,vx:rnd(-80,80),vy:rnd(-120,20),t:0,col:pick(c),r:rnd(0,6)})}
 function floatT(x,y,s,col){R.floats.push({x,y,s,col,t:0})}
 function banner(s){R.banner={s,t:0}}
-function reload(pl){if(pl.rel>0||pl.ammo>=pl.gear.cap)return;pl.rel=pl.gear.rel;if(!pl.bot)sfx("reload")}
+function reload(pl){if(pl.rel>0||pl.ammo>=pl.gear.cap)return;pl.rel=pl.gear.rel*(R&&R.sc&&R.sc.weather==="rain"?1.35:1);if(!pl.bot)sfx("reload")}
 function popBalloon(pl,bl){if(R.net&&!pl.remote&&bl.id)sNetEv({k:"b",id:bl.id});bl.dead=1;sfx("pop");R.parts.push({k:"puff",x:bl.x,y:bl.y,t:0,col:bl.col||"#ff2e88"});
   if(bl.trick!=null){const tgt=R.players[bl.trick];if(R.cfg.teams&&tgt.team===pl.team){pl.score+=500;floatT(bl.x,bl.y,"+500 Team bonus","#7cf0c0")}else{const k=pick(TRICKK);(R.cfg.queue[bl.trick]=R.cfg.queue[bl.trick]||[]).push(k);pl.tricks++;floatT(bl.x,bl.y,`${TRICKS[k].ic} ${TRICKS[k].n} → ${tgt.name}`,"#ff6bd5");say("Trick attack!")}return}
   pl.score+=250;pl.pups++;let k=bl.pw;if(k==="mystery")k=pick(PWRK.filter(x=>x!=="mystery"));applyPw(pl,k,bl.x,bl.y)}
@@ -388,6 +426,11 @@ function drawRound(dt){drawScene(R.sc,dt);const t=R.sc.t;
   R.birds.filter(b=>b.kind!=="walk"&&b.kind!=="rest").forEach(b=>drawBird(b,t));
   R.birds.filter(b=>b.kind==="walk"||b.kind==="rest").forEach(b=>drawBird(b,t));
   drawFore(R.sc);
+  {const tod=R.sc.flags.tod;if(tod==="dusk"){const g=CX.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,110,60,.28)");g.addColorStop(1,"rgba(60,20,80,.35)");CX.fillStyle=g;CX.fillRect(0,0,W,H)}
+   else if(tod==="morning"){CX.fillStyle="rgba(255,220,160,.10)";CX.fillRect(0,0,W,H)}
+   else if(tod==="night"){const pl=R.players&&R.players[0],lx=pl&&pl.cx!=null?pl.cx:W/2,ly=pl&&pl.cy!=null?pl.cy:H*.35;CX.save();CX.fillStyle="rgba(8,10,30,.72)";CX.beginPath();CX.rect(0,0,W,H);CX.arc(lx,ly,120*U(),0,TAU,true);CX.fill("evenodd");const g=CX.createRadialGradient(lx,ly,60*U(),lx,ly,130*U());g.addColorStop(0,"rgba(8,10,30,0)");g.addColorStop(1,"rgba(8,10,30,.72)");CX.fillStyle=g;CX.beginPath();CX.arc(lx,ly,130*U(),0,TAU);CX.fill();CX.restore();
+     R.birds.forEach(b=>{if(b.dead)return;CX.fillStyle="rgba(255,240,160,.55)";CX.beginPath();CX.arc(b.x,b.y,4*U(),0,TAU);CX.fill()})}
+   if(R.sc.weather==="wind"){const wv=Math.sin(R.t*.7);CX.save();CX.translate(W/2,H*.12);CX.fillStyle="rgba(0,0,0,.45)";CX.beginPath();CX.roundRect?CX.roundRect(-60*U(),-16*U(),120*U(),32*U(),16*U()):CX.rect(-60*U(),-16*U(),120*U(),32*U());CX.fill();CX.fillStyle="#fff";CX.font=`bold ${13*U()}px sans-serif`;CX.textAlign="center";CX.textBaseline="middle";CX.fillText(`WIND ${wv>0?"→":"←"} ${Math.round(Math.abs(wv)*10)}`,0,0);CX.restore()}}
   R.birds.filter(b=>b.kind==="flush"||b.kind==="covey").forEach(b=>{if(b.y<H*.8)drawBird(b,t)});
   // balloons
   R.balloons.forEach(b=>{const u=U();CX.strokeStyle="#fff";CX.lineWidth=1;CX.beginPath();CX.moveTo(b.x,b.y+22*u);CX.lineTo(b.x,b.y+50*u);CX.stroke();CX.fillStyle=b.col||"#ff2e88";CX.beginPath();CX.ellipse(b.x,b.y,20*u,24*u,0,0,TAU);CX.fill();
@@ -490,19 +533,25 @@ const MED=["—","🥉","🥈","🥇"];
 function bgLoop(envKey){const sc=sceneFor(envKey||"lake","clear",{});const birds=[];loop((dt)=>{drawScene(sc,dt);if(Math.random()<dt*.8)birds.push({sp:pick(["mallard","canada","pintail","wood"]),x:-40,y:rnd(H*.08,H*.4),vx:W*rnd(.08,.15),dir:1,ph:Math.random()*9,scale:.8,t:0});
   birds.forEach(b=>{b.x+=b.vx*dt;b.t+=dt;b.y+=Math.sin(b.t*2)*8*dt});for(let i=birds.length-1;i>=0;i--)if(birds[i].x>W+50)birds.splice(i,1);birds.forEach(b=>drawBird(b,sc.t));drawFore(sc);dogStep(dt,null);drawDog(sc.t)})}
 function mainMenu(){ACT={};R=null;bgLoop("lake");country(3);const p=HP(),gold=countMedal(3),done=Object.keys(p.lv).filter(k=>p.lv[k].m>=1).length;
-  screen(`<div class="sy-logo">SAYYAD<span>!</span></div><p class="sy-sub">${p.emblem} ${esc(p.name)} · ${done}/60 levels · 🥇 ${gold}</p>
-  <div class="sy-menu"><button class="big" data-act="${act("sp",()=>tourList())}"><b>🎯 Single Player</b><span>12 tournaments · 60 levels</span></button>
-  <button data-act="${act("vs",()=>versusSetup())}"><b>⚔️ Versus</b><span>Everyone shoots at once · vs robot hunters</span></button>
-  <button data-act="${act("on",sNetMenu)}"><b>🌐 Online with friends</b><span>Room code or link · same birds on every phone</span></button>
-  <button data-act="${act("hp",()=>partySetup({teams:false}))}"><b>🎉 Hunting Party</b><span>Pass the phone · 2–8 players · Trick Attacks</span></button>
-  <button data-act="${act("tc",()=>partySetup({teams:true}))}"><b>🔴🔵 Team Competition</b><span>Red vs Blue, combined scores</span></button>
-  <button data-act="${act("pr",()=>practiceSetup())}"><b>🎓 Practice</b><span>Any place, any birds, no pressure</span></button>
-  <button data-act="${act("se",()=>secrets())}"><b>🐉 Secret Challenges</b><span>${SECRETS.filter(secretOpen).length}/6 unlocked</span></button>
-  <div class="sy-row"><button data-act="${act("tr",()=>trophies())}">🏆<i>Trophies</i></button><button data-act="${act("eq",()=>equipment())}">🎒<i>Equipment</i></button><button data-act="${act("lb",()=>records())}">📊<i>Leaderboard</i></button><button data-act="${act("pf",()=>profile())}">${p.emblem}<i>Profile</i></button><button data-act="${act("st",()=>settings())}">⚙️<i>Settings</i></button></div></div>${bk(close,"← Back to Judos")}`,"menu")}
-function tourList(){screen(`<h2>Tournaments</h2><div class="sy-tours">${TOURS.map((t,ti)=>{const open=levelOpen(ti*5),ms=[0,1,2,3,4].map(k=>medalAt(ti*5+k));const trophy=ms.every(m=>m>=3)?"🏆":ms.every(m=>m>=1)?"🎖️":"";
-  return `<button ${open?"":"disabled"} data-act="${act("t"+ti,()=>levelList(ti))}"><span class="n">${ti+1}</span><b>${esc(t.n)} ${trophy}</b><i>${DIFF[t.diff]} · ${esc(t.type)} · ${ENVS[t.env].n}</i><em>${ms.map(m=>MED[m]).join(" ")}</em></button>`}).join("")}</div>${bk(mainMenu)}`)}
-function levelList(ti){const t=TOURS[ti];screen(`<h2>${ti+1}. ${esc(t.n)}</h2><p class="sy-sub">${DIFF[t.diff]} · ${esc(t.type)}</p><div class="sy-lv">${[0,1,2,3,4].map(k=>{const i=ti*5+k,L=LEVELS[i],r=HP().lv[i],open=levelOpen(i);
-  return `<button ${open?"":"disabled"} data-act="${act("l"+i,()=>gearPick(i))}"><span class="n">${i+1}</span><b>${esc(L.n)}</b><i>${esc(L.c)}</i><em>${r?MED[r.m]+" "+fmt(r.s):open?"New":"🔒"}</em></button>`}).join("")}</div>${bk(tourList)}`)}
+  const ic={hunt:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#3a1e08" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="#e63946" stroke="#3a1e08" stroke-width="3"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10" stroke="#3a1e08" stroke-width="4" stroke-linecap="round"/></svg>`,
+   online:`<svg viewBox="0 0 48 48"><circle cx="17" cy="17" r="8" fill="#5ad0ff" stroke="#3a1e08" stroke-width="3"/><path d="M3 42c0-10 6-15 14-15s14 5 14 15z" fill="#5ad0ff" stroke="#3a1e08" stroke-width="3"/><circle cx="33" cy="19" r="7" fill="#ffd24a" stroke="#3a1e08" stroke-width="3"/><path d="M24 42c1-8 4-12 10-12 7 0 11 5 11 12z" fill="#ffd24a" stroke="#3a1e08" stroke-width="3"/></svg>`,
+   party:`<svg viewBox="0 0 48 48"><path d="M8 40 20 10l18 18z" fill="#ff6fb0" stroke="#3a1e08" stroke-width="3" stroke-linejoin="round"/><path d="M14 26l10 10M17 18l13 13" stroke="#ffd24a" stroke-width="3"/><circle cx="36" cy="10" r="3" fill="#5ad0ff"/><circle cx="42" cy="20" r="2.5" fill="#3BE36B"/><circle cx="28" cy="6" r="2.5" fill="#ffd24a"/></svg>`};
+  screen(`<div class="sm2"><div class="sm2-logo">SAYYAD<span>!</span></div><div class="sm2-st">${done}/60 levels · ${gold} gold</div>
+   <div class="sm2-btns"><button class="sm2-b big" data-act="${act("sp",()=>tourList())}"><span class="sm2-i">${ic.hunt}</span><b>HUNT</b><i>12 chapters · 60 spots</i></button>
+   <button class="sm2-b" data-act="${act("on",sNetMenu)}"><span class="sm2-i">${ic.online}</span><b>ONLINE</b><i>Hunt with friends</i></button>
+   <button class="sm2-b" data-act="${act("hp",()=>partySetup({teams:false}))}"><span class="sm2-i">${ic.party}</span><b>PARTY</b><i>Pass the phone</i></button></div>
+   <button class="sm2-x" data-act="${act("x",close)}">‹ Judos</button></div>`,"menu2")}
+let CUR_CH=null;
+function trailThumb(L){const E=ENVS[L.env]||ENVS.lake,w=L.weather||L.f.weather||"clear",tod=L.tod;const sky=tod==="night"?["#0b1030","#2a2a5a"]:tod==="dusk"?["#ff7a59","#ffd08a"]:E.sky;
+  const ov=w==="fog"?'<i class="tt-fog"></i>':w==="rain"?'<i class="tt-rain"></i>':w==="snow"||w==="blizzard"?'<i class="tt-snow"></i>':w==="wind"?'<i class="tt-wind">≋ ≋</i>':"";
+  return `<span class="tt" style="--s1:${sky[0]};--s2:${sky[1]};--g:${E.ground};--h:${E.hill}">${tod==="night"?'<i class="tt-moon"></i>':'<i class="tt-sun"></i>'}<i class="tt-hill"></i><i class="tt-gr"></i>${E.water?'<i class="tt-wat"></i>':""}<svg viewBox="0 0 140 100"><path d="M40 34q8-7 16 0q-8-2-16 0zM80 24q7-6 14 0q-7-2-14 0zM100 44q6-5 12 0q-6-1.5-12 0z" fill="#2a1a0a"/></svg>${ov}</span>`}
+function tourList(ch){const firstOpen=TOURS.map((t,ti)=>ti).filter(ti=>levelOpen(ti*5));if(ch==null)ch=CUR_CH!=null?CUR_CH:firstOpen[firstOpen.length-1]||0;CUR_CH=ch;const t=TOURS[ch];
+  const WXN={clear:"Clear",fog:"Fog",rain:"Rain",wind:"Wind",snow:"Snow",blizzard:"Blizzard"};
+  screen(`<div class="tr2"><div class="tr2-top"><button class="tr2-bk" data-act="${act("b",mainMenu)}">‹</button><div><b>Chapter ${ch+1} · ${esc(t.n)}</b><i>${DIFF[t.diff]} · ${esc(t.type)} · ${ENVS[t.env].n}</i></div></div>
+   <div class="tr2-trail"><div class="tr2-path"></div>${[0,1,2,3,4].map(k=>{const i=ch*5+k,L=LEVELS[i],r=HP().lv[i],open=levelOpen(i),w=L.weather||L.f.weather||"clear";
+     return `<button class="tr2-st ${open?"":"lock"}" ${open?"":"disabled"} data-act="${act("l"+i,()=>gearPick(i))}"><span class="tr2-n">${k+1}</span>${trailThumb(L)}<span class="tr2-md">${r?["","Bronze","Silver","Gold"][r.m]:open?"New":"Locked"}</span><b>${esc(L.spot||L.n)}</b><i>${WXN[w]||w}${L.tod==="night"?" · Night":L.tod==="dusk"?" · Dusk":""} · ${esc(L.n)}</i></button>`}).join("")}</div>
+   <div class="tr2-ch">${TOURS.map((tt,ti)=>{const open=levelOpen(ti*5),ms=[0,1,2,3,4].map(k=>medalAt(ti*5+k));return `<button class="${ti===ch?"on":""} ${open?"":"lock"}" ${open?"":"disabled"} data-act="${act("c"+ti,()=>tourList(ti))}"><b>${ti+1}</b><i>${esc(ENVS[tt.env].n.split(" ").pop())}</i>${ms.every(m=>m>=3)?'<u>★</u>':""}</button>`}).join("")}</div></div>`,"trail")}
+function levelList(ti){return tourList(ti)}
 function gearPick(i,after){const p=HP();screen(`<h2>Choose your equipment</h2><div class="sy-gear">${GEAR.map(g=>{const ok=gearOpen(g);return `<button class="${p.gear===g.id?"on":""} ${ok?"":"lock"}" data-act="${act("g"+g.id,()=>{if(!ok)return toast("🔒 "+GEARNEED[g.need]);p.gear=g.id;save();gearPick(i,after)})}"><span>${g.ic}</span><b>${esc(g.n)}</b><i>${g.cat}</i>${ok?gearBars(g):`<em>🔒 ${esc(GEARNEED[g.need])}</em>`}</button>`}).join("")}</div>
   <button class="sy-cta" data-act="${act("go",()=>after?after():brief(i))}">Continue</button>${bk(()=>after?mainMenu():levelList(LEVELS[i].ti))}`)}
 const gearBars=g=>`<div class="sy-gb"><span>Capacity ${g.cap}</span><span>Reload ${g.rel}s</span><span>Aim ${Math.round(g.rad*100)}%</span><span>Bonus +${Math.round(g.bon*100)}%</span></div>`;
@@ -608,7 +657,7 @@ function settings(){const s=HP().set;const opt=(l,k,vals,names)=>`<div class="sy
 /* ================= OPEN / CLOSE ================= */
 function close(){sNetLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);musicStop();ambStop();try{speechSynthesis.cancel()}catch(e){}R=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
 export function open(judos){J=judos;if(document.getElementById("sy"))return;HP();ROOT=h("div",{id:"sy"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");cvInit(ROOT);
-  UI=h("div",{class:"sy-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".sy-ui.hide~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});J.closeMe=close;if(J.autoHost&&J.autoHost.g==="sayyad"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return sNetEnter(c,true)}if(J.autoJoin&&J.autoJoin.g==="sayyad"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return sNetEnter(c,false)}mainMenu()}
+  UI=h("div",{class:"sy-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".sy-ui.hide~.jback2,.sy-ui:has(.sm2)~.jback2,.sy-ui:has(.tr2)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});J.closeMe=close;if(J.autoHost&&J.autoHost.g==="sayyad"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return sNetEnter(c,true)}if(J.autoJoin&&J.autoJoin.g==="sayyad"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return sNetEnter(c,false)}mainMenu()}
 export const _test={get SN(){return SN},get R(){return R},LEVELS,HP,estimate,medalOf,playLevel,get MP(){return MP}};
 
 
