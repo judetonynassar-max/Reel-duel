@@ -30,6 +30,8 @@ swimduck:{n:"Swimming Duck",ok:0,k:"swim",sz:1,sp:.4,pts:-300,c:["#5b4a3a","#1f7
 restgoose:{n:"Resting Goose",ok:0,k:"rest",sz:1.3,sp:0,pts:-300,c:["#8a7560","#111111","#222222","#ffffff"],neck:1},
 phen:{n:"Pheasant Hen",ok:0,k:"flush",sz:1.05,sp:1,pts:-300,c:["#a08060","#8a6a4a","#6a5a4a","#c8b090"],tail:1},
 // specials
+clay:{n:"Clay Target",ok:1,k:"clay",sz:1.15,sp:1,pts:150,c:["#ff7a00","#3a1e08","#ffd24a","#ffffff"]},
+boss:{n:"Giant Mallard",ok:1,k:"fly",sz:2.6,sp:.75,pts:400,c:["#5b4a3a","#1f7a3a","#f2c230","#ffffff"],boss:1},
 golden:{n:"Golden Bird",ok:1,k:"fly",sz:.9,sp:1.6,pts:500,c:["#ffd700","#ffb000","#fff3a0","#ffffff"],gold:1},
 dragon:{n:"Sky Dragon",ok:1,k:"glide",sz:2.4,sp:.7,pts:400,c:["#7b2ff7","#ff2e88","#ffe600","#2fd46b"],dragon:1},
 babydragon:{n:"Baby Dragon",ok:1,k:"dart",sz:1,sp:1.5,pts:300,c:["#2fd46b","#00e5ff","#ffe600","#ffffff"],dragon:1}};
@@ -81,9 +83,11 @@ const SPOTN={lake:["Reed Dock","Misty Shore","Rain Inlet","Windy Point","Moonlit
   flock:()=>({c:"Hit whole flocks for bonuses",f:{flockGoal:1,form:5}}),acc:ch=>({c:`Accuracy of ${60+ch*2}% needed for gold`,f:{acc:(60+ch*2)/100}}),count:ch=>({c:`Hit ${6+ch} male turkeys, each adds time`,f:{count:6+ch,proh:.35}})};
  LEVELS.forEach(L=>{const li=L.li,ch=L.ti;if(ch>=12)return;const env=ROT[(ch*3+li*2)%10],ms=MIX[env];let mix=ms[(ch+li)%ms.length];let mode=MODES[(ch*2+li*3)%MODES.length];
    if(mode==="count"&&!(mix.length===1&&mix[0]==="turkey"))mode="timed";if(mix.length===1&&mix[0]==="turkey"&&ch%2===0)mode="count";if(mode==="flock"&&!mix.includes("goose"))mode="gold";
-   const M=MD[mode](ch);let wx=WX[(li+ch)%5];if(env==="snow"&&wx==="rain")wx="snow";if(env==="snow"&&ch%2)wx="snow";const tod=TD[ch%3][li];
+   let M=MD[mode](ch);const water=["lake","marsh","river"].includes(env);if((ch+li)%3===1){const cand=water?["boat","calls","boss"]:["clay","boss"];const sp=cand[(ch+Math.floor(li/2))%cand.length];
+     if(sp==="clay"){mix=["clay"];M={c:"Clay targets: hit the flying discs",f:{}}}else if(sp==="boss"){if(!mix.some(m=>m==="duck"||m==="goose"))mix=mix.concat(["duck"]);M={c:"A giant bird appears: it takes 5 hits",f:{boss:1}}}else if(sp==="boat"){M={c:"Hunt from a moving boat",f:{boat:1}}}else{if(!mix.includes("duck"))mix=["duck"].concat(mix.slice(0,1));M={c:"Use the duck call: tap CALL when the ring turns green",f:{calls:1}}}}
+   let wx=WX[(li+ch)%5];if(env==="snow"&&wx==="rain")wx="snow";if(env==="snow"&&ch%2)wx="snow";const tod=TD[ch%3][li];
    L.env=env;L.mix=mix;L.type=mix.length===1?mix[0]:"mix";L.f=Object.assign({},M.f,wx!=="clear"?{weather:wx}:{});L.weather=wx==="clear"?undefined:wx;L.tod=(tod==="night"&&ch<1)?"dusk":tod;L.diff=Math.min(5.5,ch*.42+li*.1);
-   L.spot=(SPOTN[env]||SPOTN.lake)[(ch+li)%5];L.n=L.spot;L.c=M.c+" · "+mix.map(m=>({duck:"Ducks",goose:"Geese",turkey:"Turkeys",pheasant:"Pheasants",grouse:"Grouse",quail:"Quail"})[m]).join(" + ")})}
+   L.spot=(SPOTN[env]||SPOTN.lake)[(ch+li)%5];L.n=L.spot;L.c=M.c+" · "+mix.map(m=>({clay:"Clay",duck:"Ducks",goose:"Geese",turkey:"Turkeys",pheasant:"Pheasants",grouse:"Grouse",quail:"Quail"})[m]).join(" + ")})}
 // secret / bonus challenges
 const SECRETS=[{id:"dragons",n:"Dragon Skies Cup",d:"A fictional bonus tournament: dragons, baby dragons and wild arcade effects.",need:"Finish all 12 tournaments",env:"dragon",mix:["dragon"],time:60},
 {id:"goldrush",n:"Golden Bird Rush",d:"Only golden birds, and they are fast.",need:"Collect 10 golden birds",env:"lake",mix:["goldonly"],time:45},
@@ -279,6 +283,9 @@ const CSS=`
 .sy-hud .sy-cb{order:2;background:rgba(0,0,0,.6);border:2px solid #e0a030;font-family:Rye,serif}
 .sy-hud .sy-pause{background:linear-gradient(#5a3a24,#3a2414)!important;border:2px solid #e0a030!important;border-radius:50%;width:42px;height:42px;color:#f2ecd8}
 .sy-hud .sy-vis,.sy-hud .sy-ammo{background:radial-gradient(circle at 40% 35%,#6a4a34,#2e1c0e)!important;border:4px solid #c9b78a!important;box-shadow:0 0 0 2px #2a170a,0 4px 8px rgba(0,0,0,.5)}
+
+.sy-call{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6a4a34,#2e1c0e)!important;border:4px solid #c9b78a!important;box-shadow:0 0 0 2px #2a170a;color:#f2ecd8;font:400 14px Rye,serif;pointer-events:auto}
+.sy-call i{position:absolute;inset:8px;border-radius:50%;border:4px solid #ffcf3a;transform:scale(calc(1.6 - var(--f,0)*1));opacity:calc(var(--f,0));pointer-events:none}.sy-call.hot{box-shadow:0 0 0 2px #2a170a,0 0 18px #ffcf3a}.sy-call.hot i{border-color:#3BE36B}.sy-call.cd{opacity:.5}.sy-call b{position:relative;font-weight:400}
 `;
 
 
@@ -309,7 +316,7 @@ function drawBg(sc){const c=document.createElement("canvas");c.width=W*DPR;c.hei
   if(E.water){const wg=x.createLinearGradient(0,WTOP(),0,WBOT());wg.addColorStop(0,E.dusk?"#c06a6a":"#6ab8e8");wg.addColorStop(1,E.dusk?"#7a3a4a":"#2a78b8");x.fillStyle=wg;x.fillRect(0,WTOP(),W,WBOT()-WTOP())}
   if(E.magic){for(let i=0;i<80;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;x.fillRect(Math.random()*W,Math.random()*HZ()*.7,2,2)}}
   sc.bg=c}
-function drawScene(sc,dt,slow){sc.t+=dt;const E=sc.E;if(!sc.bg)drawBg(sc);CX.drawImage(sc.bg,0,0,W,H);
+function drawScene(sc,dt,slow){sc.t+=dt;const E=sc.E;if(!sc.bg)drawBg(sc);if(sc.flags.boat){const off=(sc.t*W*.035)%(2*W);[0,1,2].forEach(k=>{const x=k*W-off;if(x>W||x<-W)return;CX.save();if(k%2){CX.translate(x+W,0);CX.scale(-1,1);CX.drawImage(sc.bg,0,0,W,H)}else CX.drawImage(sc.bg,x,0,W,H);CX.restore()})}else CX.drawImage(sc.bg,0,0,W,H);
   // clouds
   sc.clouds.forEach(c=>{c.x+=c.v*dt*(sc.weather==="wind"?3:1);if(c.x>1.3)c.x=-.3;const cx=c.x*W,cy=c.y*H,s=c.s*40*U();CX.fillStyle=sc.weather==="rain"||sc.weather==="blizzard"?"rgba(120,130,140,.8)":"rgba(255,255,255,.85)";[[0,0,1],[.8,.1,.8],[-.8,.15,.7],[.3,-.4,.75]].forEach(([a,b,r])=>{CX.beginPath();CX.arc(cx+a*s,cy+b*s,r*s,0,TAU);CX.fill()})});
   // water shimmer + reflections
@@ -334,7 +341,9 @@ function drawFore(sc){const E=sc.E,t=sc.t,u=U(),wind=sc.weather==="wind"?2.2:1;
   if(sc.flags.back){const g=CX.createRadialGradient(W*.78,HZ()*.3,10,W*.78,HZ()*.3,W*.7);g.addColorStop(0,"rgba(255,240,180,.55)");g.addColorStop(1,"rgba(255,240,180,0)");CX.fillStyle=g;CX.fillRect(0,0,W,H)}}
 
 /* ---------- birds ---------- */
-function drawBird(b,t){const B=BIRDS[b.sp],u=U()*b.scale,s=26*B.sz*u,c=B.c;CX.save();CX.translate(b.x,b.y);if(b.dead){CX.rotate(b.rot)}CX.scale(b.dir,1);
+function drawBird(b,t){const B=BIRDS[b.sp],u=U()*b.scale,s=26*B.sz*u,c=B.c;
+  if(B.k==="clay"){CX.save();CX.translate(b.x,b.y);if(b.dead){CX.fillStyle="#ff7a00";for(let k=0;k<5;k++){const a=k*1.26+b.rot;CX.save();CX.translate(Math.cos(a)*b.t*40*u,Math.sin(a)*b.t*40*u);CX.rotate(a*3);CX.fillRect(-4*u,-2*u,8*u,4*u);CX.restore()}CX.restore();return}
+    CX.rotate(Math.sin(b.t*3)*.3);CX.fillStyle="#3a1e08";CX.beginPath();CX.ellipse(0,2*u,s*.62,s*.26,0,0,TAU);CX.fill();CX.fillStyle="#ff7a00";CX.beginPath();CX.ellipse(0,0,s*.6,s*.24,0,0,TAU);CX.fill();CX.fillStyle="#ffd24a";CX.beginPath();CX.ellipse(0,-1*u,s*.3,s*.1,0,0,TAU);CX.fill();CX.restore();return}CX.save();CX.translate(b.x,b.y);if(b.dead){CX.rotate(b.rot)}CX.scale(b.dir,1);
   if(B.gold||b.gold){CX.shadowColor="#ffe600";CX.shadowBlur=18}
   const flap=Math.sin(t*(B.k==="glide"?5:14)+b.ph);
   if(B.k==="walk"||B.k==="rest"){ // standing birds
@@ -385,15 +394,15 @@ function dogStep(dt,R){DOG.t-=dt;if(DOG.jump>0)DOG.jump=Math.max(0,DOG.jump-dt*1
 
 /* ================= ROUND ENGINE ================= */
 let R=null;
-const PROH={duck:["swimduck","bluejay","redwing","gull"],goose:["restgoose","osprey","hawk"],turkey:["hen"],pheasant:["phen","bluejay"],grouse:["bluejay","redwing","hawk"],quail:["redwing","bluejay"],dragon:["gull","hawk"],goldonly:[]};
-const SPEC={duck:["mallard","mallard","wood","black","pintail"],goose:["canada","canada","snow"],turkey:["turkey"],pheasant:["pheasant"],grouse:["ruffed","spruce"],quail:["bobwhite","calquail"],dragon:["dragon","babydragon","babydragon"],goldonly:["golden"]};
+const PROH={clay:[],duck:["swimduck","bluejay","redwing","gull"],goose:["restgoose","osprey","hawk"],turkey:["hen"],pheasant:["phen","bluejay"],grouse:["bluejay","redwing","hawk"],quail:["redwing","bluejay"],dragon:["gull","hawk"],goldonly:[]};
+const SPEC={clay:["clay"],duck:["mallard","mallard","wood","black","pintail"],goose:["canada","canada","snow"],turkey:["turkey"],pheasant:["pheasant"],grouse:["ruffed","spruce"],quail:["bobwhite","calquail"],dragon:["dragon","babydragon","babydragon"],goldonly:["golden"]};
 const multOf=c=>c>=10?5:c>=8?4:c>=5?3:c>=3?2:1;
 function lvlParams(L){const f=L.f||{},d=L.diff||0;let mix=L.mix||["duck"];if(mix[0]==="random")mix=[pick(Object.keys(SPEC).filter(k=>k!=="goldonly"&&k!=="dragon")),pick(["duck","goose","quail"])];
   const type=mix.length===1?mix[0]:"mix";
   return{mix,type,d,env:L.env==="random"?pick(Object.keys(ENVS).filter(e=>e!=="dragon")):L.env,weather:f.weather||(L.weather)||"clear",tod:L.tod||"day",time:L.time||f.time||(mix.includes("turkey")&&mix.length===1?40:mix.length===1&&["pheasant","grouse"].includes(mix[0])?55:45),
     every:Math.max(.55,(1.75-d*.16)/(f.freq||1)),speed:(.85+d*.11)*(f.fast||1),proh:f.proh!=null?f.proh:[.05,.1,.15,.2,.25,.3][Math.floor(d)]||.3,misses:L.misses||f.misses||0,count:f.count||0,
-    gold:f.gold||0,both:f.both||d>=1,multi:f.multi||1,form:f.form||4,covey:f.covey||4,hide:f.hide,tall:f.tall,sudden:f.sudden,erratic:f.erratic,obst:f.obst,heights:f.heights,dark:f.dark,back:f.back,acc:f.acc||0,comboGoal:f.comboGoal,flockGoal:f.flockGoal,comboOnly:L.comboOnly}}
-function newRound(cfg){const p=lvlParams(cfg.lvl);const sc=sceneFor(p.env,p.weather,{obst:p.obst,tall:p.tall,hide:p.hide||p.mix.includes("turkey"),dark:p.dark,back:p.back,tod:p.tod});
+    gold:f.gold||0,both:f.both||d>=1,multi:f.multi||1,form:f.form||4,covey:f.covey||4,hide:f.hide,tall:f.tall,sudden:f.sudden,erratic:f.erratic,obst:f.obst,heights:f.heights,dark:f.dark,back:f.back,acc:f.acc||0,comboGoal:f.comboGoal,flockGoal:f.flockGoal,comboOnly:L.comboOnly,boss:f.boss,boat:f.boat,calls:f.calls}}
+function newRound(cfg){const p=lvlParams(cfg.lvl);const sc=sceneFor(p.env,p.weather,{obst:p.obst,tall:p.tall,hide:p.hide||p.mix.includes("turkey"),dark:p.dark,back:p.back,tod:p.tod,boat:p.boat});
   R={cfg,p,sc,t:0,time:p.time,timeLeft:p.time,birds:[],balloons:[],floats:[],parts:[],live:false,spawnT:.5,balT:8,trickT:6,flockN:0,flocks:{},validSpawned:0,validEscaped:0,goldEvery:p.gold?Math.max(3,12-p.gold*2):18,spawnN:0,slow:1,banner:null,done:false,
     players:cfg.players.map((pl,i)=>Object.assign({score:0,hits:0,shots:0,misses:0,combo:0,best:0,prohib:0,golds:0,flocks:0,timeB:0,vis:0,visT:0,pw:{},ammo:0,rel:0,cd:0,cx:W/2,cy:H*.4,tricks:0,pups:0,dog:0,counted:0,penalties:0},pl)),active:cfg.active||0,hand:cfg.hand||[]};
   R.players.forEach(pl=>{pl.gear=GEAR.find(g=>g.id===(pl.gear||"cork"))||GEAR[0];pl.ammo=pl.gear.cap});
@@ -419,7 +428,8 @@ function spawnWave(){const p=R.p,typ=pick(p.mix),sp=p.speed*(hand("speed")?1.35:
   case"grouse":{const b=fromSide(pick(SPEC.grouse),rnd(H*.2,H*.6),{erratic:1,kind:"dart"});b.vx*=1.2;break}
   case"quail":{const x=rnd(.15,.85)*W,n=p.covey+Math.floor(Math.random()*2),sp2=pick(SPEC.quail);for(let i=0;i<n;i++){const a=-Math.PI/2+rnd(-.9,.9);spawnBird(sp2,{x:x+rnd(-15,15),y:H*.9,vx:Math.cos(a)*W*.35*sp,vy:Math.sin(a)*H*.6*sp,kind:"covey"})}break}
   case"dragon":{fromSide(pick(SPEC.dragon),skyY());break}
-  case"goldonly":fromSide("golden",skyY(),{vx:(Math.random()<.5?1:-1)*W*.3*sp});break}}
+  case"goldonly":fromSide("golden",skyY(),{vx:(Math.random()<.5?1:-1)*W*.3*sp});break
+  case"clay":{const n=Math.random()<.35+p.d*.06?2:1;for(let i=0;i<n;i++){const left=Math.random()<.5;spawnBird("clay",{x:left?W*rnd(.02,.2):W*rnd(.8,.98),y:H*.9,vx:(left?1:-1)*W*rnd(.18,.32)*sp,vy:-H*rnd(.78,.98)*Math.sqrt(sp),kind:"clay"})}break}}}
 function stepBirds(dt){const g=dt*R.slow;R.birds.forEach(b=>{b.t+=g;
   if(b.dead){b.vy+=H*1.4*g;b.y+=b.vy*g;b.x+=b.vx*g*.3;b.rot+=g*8;return}
   const B=BIRDS[b.sp];
@@ -428,6 +438,7 @@ function stepBirds(dt){const g=dt*R.slow;R.birds.forEach(b=>{b.t+=g;
   else if(b.kind==="rise"||b.kind==="flush"||b.kind==="covey"){b.x+=b.vx*g;b.y+=b.vy*g;b.vy*=Math.pow(b.kind==="covey"?.4:.55,g);if(b.vy>-30&&b.y<H*.5){b.vy=0;b.kind="fly";b.vx=(b.vx>=0?1:-1)*Math.max(Math.abs(b.vx),W*.22*R.p.speed)}if(b.vx)b.dir=b.vx>0?1:-1}
   else if(b.kind==="walk"){if(b.pause>0){b.pause-=g}else b.x+=b.vx*g}
   else if(b.kind==="swim")b.x+=b.vx*g;
+  else if(b.kind==="clay"){b.x+=b.vx*g;b.y+=b.vy*g;b.vy+=H*.55*g}
   if(b.life){b.life-=g;if(b.life<=0)b.gone=1}});
   R.birds=R.birds.filter(b=>{const off=b.x<-80||b.x>W+80||b.y<-80||b.y>H+80||b.gone;if(off&&!b.dead&&b.ok&&b.sp!=="golden"){R.validEscaped++;if(b.flock&&R.flocks[b.flock])R.flocks[b.flock].missed++}return!off})}
 function radiusOf(b,pl){const B=BIRDS[b.sp];return Math.max(18,26*B.sz*U()*b.scale*1.15)*(pl.gear.rad)*(hand("tiny")&&pl===curP()?.55:1)}
@@ -445,7 +456,7 @@ function shoot(pl,x,y){if(!R.live||R.done)return;const isAct=pl===curP();
     if(R.p.misses){pl.misses++;floatT(x,y,`Miss ${pl.misses}/${R.p.misses}`,"#ff6b6b");if(pl.misses>=R.p.misses&&isAct)endRound("misses")}
     return}
   hitBird(pl,best)}
-function hitBird(pl,b){const B=BIRDS[b.sp];if(R.net&&!pl.remote&&b.id)sNetEv({k:"h",id:b.id,p:R.players.indexOf(pl)});b.dead=true;b.vy=-H*.15;b.vx=b.vx||0;feathers(b);
+function hitBird(pl,b){const B=BIRDS[b.sp];if(B.boss&&(b.hp||5)>1&&b.ok){b.hp=(b.hp||5)-1;b.flash=.2;pl.score+=100;pl.hits++;pl.combo++;floatT(b.x,b.y-30,"+100 "+b.hp+" left!","#ffcf3a");if(!pl.bot)sfx("hit");return}if(R.net&&!pl.remote&&b.id)sNetEv({k:"h",id:b.id,p:R.players.indexOf(pl)});b.dead=true;b.vy=-H*.15;b.vx=b.vx||0;feathers(b);
   if(!b.ok){if(pl.pw.shield){pl.pw.shield=0;floatT(b.x,b.y,"🚫 Shield!","#7cf0c0");return}pl.score=Math.max(0,pl.score-300);pl.combo=0;pl.prohib++;pl.penalties++;floatT(b.x,b.y,"−300 Protected!","#ff4d4d");if(!pl.bot){sfx("bad");say(pick(["Whoa, that one's protected!","Careful! Not that bird!","Penalty!"]))}return}
   if(!(hand("freeze")&&pl===curP()))pl.combo++;pl.best=Math.max(pl.best,pl.combo);pl.hits++;
   let base=B.pts;if(b.sp==="golden"){base=500;pl.golds++;if(!pl.bot){say("Golden bird!");sfx("gold")}if(b.dogGold)pl.dog++}
@@ -455,6 +466,7 @@ function hitBird(pl,b){const B=BIRDS[b.sp];if(R.net&&!pl.remote&&b.id)sNetEv({k:
   if(!pl.bot){sfx("hit");if(pl.combo===2)banner("Double Hit!");else if(pl.combo===3)banner("Triple Hit!");else if(pl.combo===5){banner("High Five!");say("High five!")}else if(pl.combo===10){banner("Perfect Ten!");say("Perfect ten! You're on fire!")}else if(pl.combo%10===0&&pl.combo>10){banner(pl.combo+" in a row!");say("Unstoppable!")}}
   if(!(hand("lock")&&pl===curP()))pl.vis=Math.min(100,pl.vis+(b.sp==="golden"?20:7));
   if(b.sp==="turkey"&&R.p.count){pl.counted++;R.timeLeft+=3;pl.timeB++;floatT(b.x,b.y-34,"+3s","#7cf0c0");if(pl.counted>=R.p.count&&pl===curP()){endRound("goal")}}
+  if(B.boss&&!pl.bot){banner("Giant down!");say("What a shot!");pl.score+=1500;floatT(b.x,b.y-50,"+1500 BOSS","#ffe600")}
   if(b.flock&&R.flocks[b.flock]){const F=R.flocks[b.flock];F.hit++;if(F.hit>=F.n&&!F.missed){pl.score+=1000;pl.flocks++;floatT(b.x,b.y-40,"+1000 PERFECT FLOCK","#ffe600");if(!pl.bot){banner("Perfect Flock!");say("Perfect flock!");sfx("gold")}}}
   if(!pl.bot&&Math.random()<.12&&!DOG.hold&&DOG.st!=="hide"){DOG.hold={sp:b.sp,scale:.7,dir:1,ph:0,dead:true};DOG.t=2;bark()}}
 function feathers(b){const c=BIRDS[b.sp].c;for(let i=0;i<10;i++)R.parts.push({k:"f",x:b.x,y:b.y,vx:rnd(-80,80),vy:rnd(-120,20),t:0,col:pick(c),r:rnd(0,6)})}
@@ -481,6 +493,8 @@ function stepRound(dt){if(!R||R.done)return;const ap=curP();R.slow=R.players.som
     R.spawnT-=dt*R.slow;if(R.spawnT<=0){withSeed(R.net&&R.net.seed+":w"+R.spawnN,()=>{R.idOn=1;R.spawnT=R.p.every*rnd(.7,1.3)*(R.p.sudden?rnd(.4,1.6):1);spawnWave();R.idOn=0})}
     if(R.cfg.powerups!==false){R.balT-=dt;if(R.balT<=0){R.balN=(R.balN||0)+1;withSeed(R.net&&R.net.seed+":b"+R.balN,()=>{R.balT=rnd(9,15);R.balloons.push({id:R.balN,x:rnd(.12,.88)*W,y:H+30,pw:pick(PWRK),vy:-H*.09})})}}
     if(R.cfg.mode==="party"&&R.cfg.tricks!==false&&R.players.length>1){R.trickT-=dt;if(R.trickT<=0){R.trickT=rnd(7,11);const others=R.players.map((p,i)=>i).filter(i=>i!==R.active);const i=pick(others);R.balloons.push({x:rnd(.12,.88)*W,y:H+30,trick:i,vy:-H*.1,col:R.players[i].col})}}
+    if(R.p.boss){R.bossT=(R.bossT==null?6:R.bossT)-dt;if(R.bossT<=0&&!R.birds.some(b=>b.sp==="boss"&&!b.dead)){R.bossT=14;const dir=Math.random()<.5?1:-1;spawnBird("boss",{x:dir>0?-60:W+60,y:rnd(H*.15,H*.35),vx:dir*W*.12*R.p.speed,wave:30*U(),hp:5});if(!curP().bot){banner("Giant bird!");say("Here comes a big one!")}}}
+    if(R.p.calls){R.callT=((R.callT||0)+dt)%1.6;R.callCd=Math.max(0,(R.callCd||0)-dt)}
     if(R.timeLeft<=0)endRound("time")}
   R.players.forEach(pl=>{pl.cd=Math.max(0,pl.cd-dt);if(pl.rel>0){pl.rel-=dt;if(pl.rel<=0){pl.rel=0;pl.ammo=pl.gear.cap}}["double","ammo"].forEach(k=>{if(pl.pw[k]>0)pl.pw[k]=Math.max(0,pl.pw[k]-dt)});if(pl.visT>0){pl.visT-=dt;pl.vis=Math.max(0,pl.vis-dt*16)}
     if(pl.bot&&R.live&&(R.cfg.mode==="versus"||pl===ap))botStep(pl,dt)});
@@ -494,7 +508,9 @@ function drawRound(dt){drawScene(R.sc,dt);const t=R.sc.t;
   // birds behind foreground
   R.birds.filter(b=>b.kind!=="walk"&&b.kind!=="rest").forEach(b=>drawBird(b,t));
   R.birds.filter(b=>b.kind==="walk"||b.kind==="rest").forEach(b=>drawBird(b,t));
+  R.birds.forEach(b=>{if(b.sp!=="boss"||b.dead)return;const w=70*U();CX.fillStyle="rgba(0,0,0,.6)";CX.fillRect(b.x-w/2,b.y-60*U(),w,8*U());CX.fillStyle="#ff4d4d";CX.fillRect(b.x-w/2,b.y-60*U(),w*(b.hp||5)/5,8*U())});
   drawFore(R.sc);
+  if(R.p.boat){const u=U(),rk=Math.sin(R.t*1.3)*6*u;CX.save();CX.translate(W/2,H+rk);CX.fillStyle="#5a3418";CX.beginPath();CX.moveTo(-W*.42,0);CX.quadraticCurveTo(-W*.1,-H*.13,0,-H*.16);CX.quadraticCurveTo(W*.1,-H*.13,W*.42,0);CX.fill();CX.strokeStyle="#3a1e08";CX.lineWidth=6*u;CX.stroke();CX.fillStyle="#7a4a24";for(let k=1;k<3;k++){CX.fillRect(-W*.3+k*20,-H*.05*k,W*.6-k*40,4*u)}CX.restore()}
   {const tod=R.sc.flags.tod;if(tod==="dusk"){const g=CX.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,110,60,.28)");g.addColorStop(1,"rgba(60,20,80,.35)");CX.fillStyle=g;CX.fillRect(0,0,W,H)}
    else if(tod==="morning"){CX.fillStyle="rgba(255,220,160,.10)";CX.fillRect(0,0,W,H)}
    else if(tod==="night"){const pl=R.players&&R.players[0],lx=pl&&pl.cx!=null?pl.cx:W/2,ly=pl&&pl.cy!=null?pl.cy:H*.35;CX.save();CX.fillStyle="rgba(8,10,30,.72)";CX.beginPath();CX.rect(0,0,W,H);CX.arc(lx,ly,120*U(),0,TAU,true);CX.fill("evenodd");const g=CX.createRadialGradient(lx,ly,60*U(),lx,ly,130*U());g.addColorStop(0,"rgba(8,10,30,0)");g.addColorStop(1,"rgba(8,10,30,.72)");CX.fillStyle=g;CX.beginPath();CX.arc(lx,ly,130*U(),0,TAU);CX.fill();CX.restore();
@@ -569,9 +585,10 @@ function loop(fn){cancelAnimationFrame(LOOP);let last=performance.now();const f=
 function toast(t){const e=h("div",{class:"sy-toast"},esc(t));ROOT.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function hudBuild(){if(HUD)HUD.remove();HUD=h("div",{class:"sy-hud"},`<div class="sy-top" id="sy-top"><div class="sy-sc"><b id="sy-score">0</b><span id="sy-name"></span></div><div class="sy-tm" id="sy-tm">45</div><div class="sy-cb" id="sy-cb">×1</div></div>
   <div class="sy-sub" id="sy-sub"></div><div class="sy-mp" id="sy-mp"></div><div class="sy-hand" id="sy-hand"></div><div class="sy-pw" id="sy-pw"></div>
-  <button class="sy-pause" id="sy-pause">❚❚</button><button class="sy-vis" id="sy-vis">👁️<i id="sy-visb"></i></button><button class="sy-ammo" id="sy-ammo"></button>${R.cfg.skip?'<button class="sy-skip" id="sy-skip">Skip ⏩</button>':""}`);ROOT.appendChild(HUD);
-  HUD.querySelector("#sy-pause").onclick=pauseMenu;HUD.querySelector("#sy-vis").onclick=()=>useVision(curP());HUD.querySelector("#sy-ammo").onclick=()=>reload(curP());const sk=HUD.querySelector("#sy-skip");if(sk)sk.onclick=()=>{R.ff=1}}
-function hudUpdate(){if(!HUD||!R)return;const p=curP(),$=i=>HUD.querySelector(i);$("#sy-score").textContent=fmt(p.score);$("#sy-name").innerHTML=`<i style="background:${p.col}"></i>${esc(p.name)}${R.cfg.label?" · "+esc(R.cfg.label):""}`;
+  <button class="sy-pause" id="sy-pause">❚❚</button><button class="sy-vis" id="sy-vis">👁️<i id="sy-visb"></i></button><button class="sy-ammo" id="sy-ammo"></button>${R.p.calls?'<button class="sy-call" id="sy-call"><i></i><b>CALL</b></button>':""}${R.cfg.skip?'<button class="sy-skip" id="sy-skip">Skip ⏩</button>':""}`);ROOT.appendChild(HUD);
+  HUD.querySelector("#sy-pause").onclick=pauseMenu;HUD.querySelector("#sy-vis").onclick=()=>useVision(curP());HUD.querySelector("#sy-ammo").onclick=()=>reload(curP());{const cb=HUD.querySelector("#sy-call");if(cb)cb.onclick=duckCall}const sk=HUD.querySelector("#sy-skip");if(sk)sk.onclick=()=>{R.ff=1}}
+function duckCall(){if(!R||!R.live||R.callCd>0)return;const f=(R.callT||0)/1.6,perfect=f>.72&&f<.95,pl=curP();R.callCd=2.5;sfx("reload");const n=perfect?4:1;for(let i=0;i<n;i++){const dir=Math.random()<.5?1:-1;spawnBird(pick(SPEC.duck),{x:dir>0?-40-i*40:W+40+i*40,y:rnd(H*.12,H*.42),vx:dir*W*.17*R.p.speed,wave:rnd(10,25)*U()})}if(perfect){pl.score+=200;floatT(W/2,H*.3,"PERFECT CALL! +200","#ffe600");banner("Perfect call!")}else floatT(W/2,H*.3,"Call...","#ffffff")}
+function hudUpdate(){if(!HUD||!R)return;{const cb=HUD.querySelector("#sy-call");if(cb){const f=(R.callT||0)/1.6;cb.style.setProperty("--f",f);cb.classList.toggle("hot",f>.72&&f<.95);cb.classList.toggle("cd",R.callCd>0)}}const p=curP(),$=i=>HUD.querySelector(i);$("#sy-score").textContent=fmt(p.score);$("#sy-name").innerHTML=`<i style="background:${p.col}"></i>${esc(p.name)}${R.cfg.label?" · "+esc(R.cfg.label):""}`;
   const tl=Math.max(0,R.timeLeft);$("#sy-tm").textContent=R.time>=600?"∞":Math.ceil(tl);$("#sy-tm").classList.toggle("hot",tl<10&&R.time<600);$("#sy-cb").textContent="×"+multOf(p.combo)+(p.combo>1?` (${p.combo})`:"");$("#sy-cb").classList.toggle("on",p.combo>=3);
   const sub=[];if(R.p.count)sub.push(`🦃 ${p.counted}/${R.p.count}`);if(R.p.misses)sub.push(`❌ ${p.misses}/${R.p.misses}`);sub.push(`🎯 ${p.hits}/${p.shots}`);$("#sy-sub").textContent=sub.join(" · ");
   const unl=R.p.mix.length===1&&R.p.mix[0]==="duck"||p.pw.ammo>0;$("#sy-ammo").innerHTML=unl?"♾️":p.rel>0?"⟳":Array.from({length:p.gear.cap},(_,i)=>`<i class="${i<p.ammo?"on":""}"></i>`).join("");
@@ -638,7 +655,7 @@ function guide(p){const ok=[...new Set(p.mix.flatMap(m=>SPEC[m]||[]))],no=[...ne
 function birdChip(k){const cv=document.createElement("canvas");cv.width=cv.height=96;const old=CX,ow=W,oh=H;CX=cv.getContext("2d");CX.setTransform(1,0,0,1,0,0);W=96;H=96;const kd=BIRDS[k].k,sc=24/(26*U()*BIRDS[k].sz)*(BIRDS[k].tail?.85:1);drawBird({sp:k,x:kd==="formation"||BIRDS[k].neck?38:46,y:kd==="walk"||kd==="rest"?64:kd==="swim"?60:50,dir:1,scale:sc,ph:1,kind:kd},0.3);CX=old;W=ow;H=oh;return `<span class="sy-bird"><img src="${cv.toDataURL()}" alt=""><i>${esc(BIRDS[k].n)}</i></span>`}
 function brief(i){const L=LEVELS[i],p=lvlParams(L),est=estimate(L),r=HP().lv[i];bgLoop(p.env);const rules=[];if(p.count)rules.push(`Hit ${p.count} male turkeys. Each one adds 3 seconds.`);if(p.misses)rules.push(`Only ${p.misses} misses allowed.`);if(p.acc)rules.push(`Accuracy of ${Math.round(p.acc*100)}% needed for gold.`);if(p.comboGoal)rules.push("Medals come from your longest combo.");if(p.flockGoal)rules.push("Hit a whole flock for a bonus!");
   if(p.mix.includes("goose"))rules.push("Geese fly in formations. Get them all for +1,000.");if(p.mix.length===1&&p.mix[0]==="duck")rules.push("Unlimited ammo, no reloading.");if(p.weather==="rain")rules.push("Rain: reloading is slower.");if(p.weather==="wind")rules.push("Wind pushes your shots. Watch the wind sign.");if(p.weather==="fog")rules.push("Fog: birds appear late.");if(p.tod==="night")rules.push("Night: your flashlight follows your last shot.");
-  const ok=[...new Set(p.mix.flatMap(m=>SPEC[m]||[]))],no=[...new Set(p.mix.flatMap(m=>PROH[m]||[]))];const TT={duck:"DUCK HUNT",goose:"GOOSE HUNT",turkey:"TURKEY HUNT",pheasant:"PHEASANT HUNT",grouse:"GROUSE HUNT",quail:"QUAIL HUNT",mix:"MIXED HUNT"};
+  const ok=[...new Set(p.mix.flatMap(m=>SPEC[m]||[]))],no=[...new Set(p.mix.flatMap(m=>PROH[m]||[]))];const TT={clay:"CLAY SHOOT",duck:"DUCK HUNT",goose:"GOOSE HUNT",turkey:"TURKEY HUNT",pheasant:"PHEASANT HUNT",grouse:"GROUSE HUNT",quail:"QUAIL HUNT",mix:"MIXED HUNT"};
   const med=p.comboGoal?[20,14,8]:est.th.slice().reverse();
   screen(`<div class="bf"><div class="bf-top">${badgeSVG(bdg(),70)}<div><h1>${TT[p.type]||"HUNT"}</h1><span>Chapter ${L.ti+1} · Place ${L.li+1} · ${esc(L.spot)} · ${p.time}s</span></div></div>
    <div class="bf-cols"><div class="bf-l"><h4>RULES</h4><p>${esc(L.c)}.</p>${rules.map(x=>`<p>${esc(x)}</p>`).join("")}<h4>MEDALS</h4>${med.map((v,k)=>`<div class="bf-m"><i class="md m${3-k}"></i><b class="m${3-k}">${p.comboGoal?v+" combo":fmt(v)}</b></div>`).join("")}${r?`<p class="bf-best">Your best: ${fmt(r.s)}</p>`:""}</div>
