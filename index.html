@@ -34,6 +34,30 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 </head>
 <body>
 <style id="v2css">
+body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(section.gland:not(.hide)){background:#F4F1EA radial-gradient(#e7e1d4 1.6px,transparent 1.7px) 0 0/16px 16px!important}
+
+.gland{margin-bottom:-120px;padding-bottom:150px}
+.gland .dr-wallet,.gland .studio .it{background:#fff!important;color:#141414!important;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+.gland .studio .it span{color:#6d6656}
+.gland .dr-buy{background:#141414!important;color:#fff!important}
+
+/* game landings in Cream Clay */
+.gland{background:#F4F1EA radial-gradient(#e7e1d4 1.6px,transparent 1.7px) 0 0/16px 16px;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh}
+.gland .glogo{display:none}
+.gland .gtag,.gland .gms,.gland .gnote,.gland .ghow,.gland .sub,.gland .note{color:#6d6656!important}
+.gland .gcard,.gland .note{background:#fff!important;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.06);color:#141414}
+.gland .gml{font:400 17px "Archivo Black",sans-serif}
+.gland .gsub{font:400 19px "Archivo Black",sans-serif;color:#141414}
+.gland .btn{background:#141414;color:#fff;border-radius:999px;box-shadow:0 5px 0 #6B4EF0;font-family:"Archivo Black",sans-serif;font-weight:400}
+.gland .btn.alt{background:#fff;color:#141414;border:2.5px solid #141414;box-shadow:0 4px 0 #141414}
+.gland input{background:#fff;border:2.5px solid #e2dccd;color:#141414}
+.gland .ghow b{color:#141414}
+.gland .back[data-go=home]{background:#fff;color:#141414;border:2px solid #141414;border-radius:999px;box-shadow:0 3px 0 #141414;font:700 14px Quicksand,sans-serif;padding:8px 14px}
+.ghero2{position:relative;height:170px;border-radius:28px;background-color:var(--c);box-shadow:0 6px 0 var(--d);margin:12px 0 16px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;color:#fff}
+.ghero2 .who{font:700 12px Quicksand;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px}
+.ghero2 .nm{background:#fff;color:#141414;border:2.5px solid #141414;border-radius:16px;padding:5px 14px;font:400 26px/1.05 "Archivo Black";box-shadow:0 4px 0 #141414;transform:rotate(-2deg);max-width:62%}
+.ghero2 img{position:absolute;right:-4px;top:-16px;width:180px;height:180px;animation:gfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
+
 body.v2.v2dark{background:#0E0B14 radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.6px) 0 0/22px 22px!important;color:#fff}
 body.v2.v2dark .back[data-go="home"]{background:#fff;color:#141414;border-radius:999px;font-family:Quicksand,sans-serif;font-weight:700;box-shadow:0 3px 0 #6B4EF0}
 
@@ -3418,7 +3442,7 @@ function f2Search(){const el=$("f2res");if(!el)return;const q=f2q.trim().toLower
 $("social").addEventListener("click",e=>{const w=e.target.closest("#f2who [data-w]");if(w){f2who=w.dataset.w;v2Friends();return}
   const b=e.target.closest("[data-fr]");if(b){frAct(b.dataset.fr,b.dataset.id);v2Friends();return}
   const c=e.target.closest("[data-chat]");if(c){v2Chat(c.dataset.chat);return}
-  const r=e.target.closest("[data-prof]");if(r&&(players[r.dataset.prof]||r.dataset.prof===myKey())){v2Profile(r.dataset.prof);show("profile");window.scrollTo(0,0)}});
+  const r=e.target.closest("[data-prof]");if(r&&(players[r.dataset.prof]||r.dataset.prof===myKey())){v2Profile(r.dataset.prof);show("profile");if(r.dataset.prof!==myKey())document.querySelectorAll("#tabnav button").forEach(b=>{if(b.dataset.tab==="social")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo(0,0)}});
 document.addEventListener("click",e=>{const c=e.target.closest("#m2 [data-chat]");if(c)v2Chat(c.dataset.chat)});
 function v2Chat(fid){const p=players[fid];if(!p)return;if(CHATW)CHATW.remove();const ov=document.createElement("div");ov.className="wd chat";CHATW=ov;CHATW.fid=fid;document.body.appendChild(ov);
   ov.innerHTML=`<div class="wdtop"><button class="bbtn w sm" data-x>‹ Back</button><span class="chh">${avH(fid,p,34)}<b>${esc(nickOf(p))}</b></span><span style="width:70px"></span></div><div class="chl" id="chl"></div><form class="chf" id="chf"><input id="chin" maxlength="200" placeholder="Message ${esc(nickOf(p))}" autocomplete="off" aria-label="Message"><button class="bbtn p sm" type="submit">Send</button></form>`;
@@ -3481,6 +3505,9 @@ $("hjoin").addEventListener("click",()=>{const ov=document.createElement("div");
   const i=ov.querySelector("#jsc");setTimeout(()=>i.focus(),50);ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-c]"))ov.remove();if(e.target.closest("[data-j]")){const c=i.value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){toastJ("Enter the 4-letter code");return}ov.remove();v2PartyEnter(c,false)}}});
 window.JUDOS_BACK=()=>{renderJHome();if(PARTY)v2PartyShow()};
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
+
+/* landing heroes */
+$("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["dangle-land","dangle"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
 
 renderJHome();
 
