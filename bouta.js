@@ -1,5 +1,6 @@
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=1";
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 function rng(seed){let h=1779033703^String(seed).length;for(const c of String(seed)){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -58,7 +59,8 @@ const CH=[
 {id:"shabah",n:"Shabah",c:4,r:2,hp:110,d:16,s:1.3,rg:5,ab:"invis",w:6,av:{b:4,c:7,x:1},t:"Ghost. While on Turbo, the squad is invisible to monsters."},
 // Special (event crossover from Judos)
 {id:"rita",n:"Robo Rita",c:2,r:3,hp:220,d:15,s:1,rg:5,ab:"robo",w:7,ev:1,av:{b:4,c:5,x:1},t:"Judos robot. The whole squad takes 15% less damage."},
-{id:"bolt",n:"Bolt 3000",c:1,r:3,hp:130,d:20,s:1.2,rg:6.5,ab:"boltTurbo",w:7,ev:1,av:{b:1,c:6,x:3},t:"Judos robot. Turbo also boosts squad damage."}];
+{id:"bolt",n:"Bolt 3000",c:1,r:3,hp:130,d:20,s:1.2,rg:6.5,ab:"boltTurbo",w:7,ev:1,av:{b:1,c:6,x:3},t:"Judos robot. Turbo also boosts squad damage."},
+{id:"you3d",n:"You",c:0,r:3,hp:170,d:17,s:1.1,rg:1.8,ab:"elite",w:7,ev:2,av:{b:0,c:0,x:0},t:"Your own Judos avatar, unlocked at level 30! An all-rounder who turns Elite after 6 knockouts."}];
 CH.forEach((c,i)=>c.i=i);const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
 const MEGA=[{id:"m_djeej",n:"Dragon Djeej",base:"djeej"},{id:"m_nimr",n:"Nimr",base:"jabal"},{id:"m_huda",n:"Magical Huda",base:"huda"},{id:"m_sahira",n:"Fox Sahira",base:"sahira"},{id:"m_sultan",n:"Beach Sultan",base:"sultan"},{id:"m_fares",n:"Sunburn Fares",base:"fares"},{id:"m_dababeh",n:"Snack Dababeh",base:"dababeh"},{id:"m_sarraf",n:"Street Sarraf",base:"sarraf"}];
 const EVOTXT=["Starts the journey — basic ability.","Classic: new look, +12% stats and a stronger ability.","Super: ability lasts longer and hits harder (+25%).","Ultra: golden look, ability triggers faster and +50% power."];
@@ -443,7 +445,7 @@ function hatMesh(g,F,y){const h=F.hat,c=F.hc;switch(h){
   case"tiara":cyl(.28,.28,.08,c,0,y+.3,0,g,12);cone(.07,.2,c,0,y+.42,.22,g,4);break;case"witch":cone(.34,1,c,0,y+.6,0,g,10).rotation.z=.2;cyl(.58,.58,.04,c,0,y+.14,0,g,16);break;
   case"turban":sph(.44,c,0,y+.18,0,g).scale.set(1,.7,1);sph(.08,"#e63946",0,y+.2,.4,g,6);break;case"nurse":box(.4,.18,.3,c,0,y+.32,0,g);box(.06,.14,.02,"#2fd46b",0,y+.32,.16,g);box(.14,.05,.02,"#2fd46b",0,y+.32,.16,g);break;
   case"goggles":cyl(.39,.39,.06,"#333",0,y+.08,0,g,14);[-1,1].forEach(s=>cyl(.1,.1,.08,c,s*.13,y+.05,.36,g,10).rotation.x=Math.PI/2);break;case"helmet":sph(.42,c,0,y+.1,0,g).scale.set(1,.7,1);cone(.05,.25,"#e63946",0,y+.42,0,g,6);break}}
-function figure(id,skinIdx){const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
+function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&J.me.look);a.scale.setScalar(.82);a.userData.av3=1;return a}const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
   if(F.kind)return special(F,id);
   const skin=typeof F.sk==="string"?F.sk:SK[F.sk||0],o=skinIdx!=null?SKINCOL[skinIdx]:F.o,b=F.bulk||1,ht=F.ht||1;const body=new THREE.Group();g.add(body);body.scale.set(b,ht,b);P.body=body;
   [-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.17,.62,0);cyl(.11,.1,.6,F.p,0,-.3,0,l,8);box(.18,.1,.28,"#2a1a10",0,-.6,.05,l);body.add(l);P.legs.push(l)});
@@ -483,7 +485,7 @@ function special(F,id){const g=new THREE.Group(),P={g,legs:[],arms:[]};
   else{const b=new THREE.Group();g.add(b);P.body=b;sph(.45,"#b98cff",0,.5,0,b,12).scale.set(1,.8,1);eyes(b,.6,.38)}
   g.userData.P=P;return g}
 // animate a figure: mode 0 idle, 1 walk, 2 attack
-function animFig(g,t,mode,ph=0){const P=g.userData.P;if(!P)return;const w=mode===1?Math.sin(t*12+ph):0;
+function animFig(g,t,mode,ph=0){if(g.userData.av3)return animAvatar(g,t+ph,mode);const P=g.userData.P;if(!P)return;const w=mode===1?Math.sin(t*12+ph):0;
   P.legs.forEach((l,i)=>l.rotation.x=(i%2?w:-w)*.7);
   if(P.fly){P.body.position.y=.25+Math.sin(t*4+ph)*.15;P.arms.forEach(a=>{if(a.userData.s!=null)a.rotation.z=a.userData.s*Math.sin(t*10+ph)*.6})}
   else{P.arms.forEach((a,i)=>a.rotation.x=mode===2&&i===1?-1.4+Math.sin(t*14+ph)*1.2:(i%2?-w:w)*.6);P.body.position.y=mode===1?Math.abs(Math.sin(t*12+ph))*.08:0}
@@ -534,7 +536,7 @@ function newMatch(o){const sc=new THREE.Scene();M={o,mode:o.mode,world:o.world,m
 function makeLineup(world){const pool=CH.filter(c=>charUnlocked(c)&&!c.ev);const r=[0,1,2].map(k=>shuffle(pool.filter(c=>c.r===k)));
   // top up with any character from the unlocked worlds so a lineup always has 15
   const extra=k=>shuffle(CH.filter(c=>c.r===k&&!c.ev)).sort((a,b)=>a.w-b.w);const L=[];[0,1,2].forEach(k=>{L.push(...r[k].slice(0,5))});if(L.length<3)extra(0).forEach(c=>{if(L.length<3&&!L.includes(c))L.push(c)});
-  if(BP().evUnl)CH.filter(c=>c.ev&&BP().col[c.id]).forEach(c=>L.push(c));return L}
+  CH.filter(c=>c.ev&&BP().col[c.id]&&(c.ev===2||BP().evUnl)).forEach(c=>L.push(c));return L}
 
 /* ---------- units ---------- */
 function unitStats(ch,fused,mega){const st=stageOf(ch),k=1+.12*st;let hp=ch.hp*k,d=ch.d*k;if(fused){hp*=3;d*=2}if(mega){hp*=4;d*=2.5}return{hp,d,st}}
@@ -949,7 +951,7 @@ const NEED={};WORLDS.forEach((w,i)=>{let L=CH.filter(c=>c.w===i&&!c.ev);if(i===0
   if(i===0){L.forEach((c,k)=>NEED[c.id]=k<START.length?0:Math.round(6+(k-START.length)*(hi-8)/(L.length-START.length)))}else L.forEach((c,k)=>NEED[c.id]=Math.round(lo+k*(hi-lo)/L.length))});
 const charNeed=c=>c.ev?null:NEED[c.id];
 function nextUnlock(){const e=BP().energy;return CH.filter(c=>!c.ev&&!charUnlocked(c)&&NEED[c.id]>e).sort((a,b)=>NEED[a.id]-NEED[b.id])[0]}
-function syncWorlds(){const b=BP();b.seenEl=b.seenEl||[];const news=eligLocked().filter(c=>!b.seenEl.includes(c.id));news.forEach(c=>b.seenEl.push(c.id));START.forEach(id=>{if(!b.col[id])grantChar(id)});return news}
+function syncWorlds(){const b=BP();b.seenEl=b.seenEl||[];if(J.level&&J.level()>=30&&!b.col.you3d){grantChar("you3d");setTimeout(()=>toast("Level 30! Your avatar joined your Bouta squad!"),600)}const news=eligLocked().filter(c=>!b.seenEl.includes(c.id));news.forEach(c=>b.seenEl.push(c.id));START.forEach(id=>{if(!b.col[id])grantChar(id)});return news}
 const maxStage=()=>Math.max(0,...Object.values(BP().col).map(p=>{let s=0;p.n.forEach((v,i)=>{if(v>0)s=i});return s}));
 const statVal=k=>{const b=BP(),s=b.stats;if(k==="worldsUnl")return WORLDS.filter((w,i)=>worldOpen(i)).length;if(k==="worldsPlayed")return s.worlds.length;if(k==="chars")return Object.keys(b.col).length;if(k==="maxStage")return maxStage();if(k==="decos")return b.placed.length;if(k==="skins")return b.skins.length;if(k==="achs")return b.ach.length;return s[k]||0};
 function checkAch(){const b=BP(),news=[];ACH.forEach((a,i)=>{if(!b.ach.includes(i)&&statVal(a[2])>=a[3]){b.ach.push(i);news.push(a);b.coins+=50;b.stars+=5;b.hammers+=3}});return news}
@@ -986,7 +988,7 @@ function plaza(){ACT={};disposeM();if(HUD){HUD.remove();HUD=null}const news=sync
   screen(`<div class="bc-hm">
    <div class="hm-tl"><button class="hm-prof" data-act="${act("jr",journey)}"><img src="${portrait(fav)}"><div><b>${esc(J.me.nick||"You")}</b><span>${WORLDS[wi].ic} ${esc(WORLDS[wi].n)}</span><u><s style="width:${jp}%"></s></u><i>⚡ ${b.energy}${nw?" / "+nw.need:""}</i></div></button></div>
    <div class="hm-logo">BOUTA<span>CHARBOUTA</span></div>
-   <div class="hm-tr"><span class="hm-cur">🪙 ${b.coins}</span><span class="hm-cur">⭐ ${b.stars}</span><button class="hm-menu" aria-label="Menu" data-act="${act("mn",moreMenu)}"><i></i><i></i><i></i></button></div>
+   <div class="hm-tr"><button class="hm-cur" style="cursor:pointer;font:inherit;font-weight:900;color:#fff" data-act="${act("xj",close)}">‹ Judos</button><span class="hm-cur">🪙 ${b.coins}</span><span class="hm-cur">⭐ ${b.stars}</span><button class="hm-menu" aria-label="Menu" data-act="${act("mn",moreMenu)}"><i></i><i></i><i></i></button></div>
    <div class="hm-l"><button data-act="${act("sh",shop)}"><em>🛒</em>Shop</button><button data-act="${act("gp",gemPass)}"><em>💎</em>Gem Road</button><button data-act="${act("ev",events)}"><em>${E.ic}</em>Event</button></div>
    <div class="hm-r"><button data-act="${act("lg",league)}"><em>${tier[2]||"🏆"}</em>${tier[0]}</button><button data-act="${act("sc",starChest)}"><em>⭐</em>Stars</button><button data-act="${act("pr",netMenu)}"><em>🎉</em>Friends</button></div>
    <div class="hm-b">
@@ -994,7 +996,7 @@ function plaza(){ACT={};disposeM();if(HUD){HUD.remove();HUD=null}const news=sync
     <div class="hm-pc"><button class="hm-mode" data-act="${act("pm",playMenu)}">${MN[lm]} ▾</button><button class="hm-play" data-act="${act("play",()=>{const o={mode:lm,world:wi,map:Math.floor(Math.random()*3)};if(lm==="practice")o.mod=null;launch(o)})}">PLAY</button>${nx?`<small>Next buster: ${esc(nx.n)} at ${charNeed(nx)} ⚡</small>`:""}</div>
     <button class="hm-big" data-act="${act("jr2",journey)}"><em>🗺️</em>Journey</button>
    </div></div>`,"plaza");
-  if(J.autoJoin&&J.autoJoin.g==="bouta"){const c=J.autoJoin.c;J.autoJoin=null;b.lore=1;save();return netEnter(c,false)}if(!b.lore){b.lore=1;save();return lore(0,plaza)}if(news.length)setTimeout(()=>toast(`🎁 ${news.map(c=>c.n).join(", ")} can now be found in reward chests!`),400);if(0)setTimeout(()=>toast(`New characters: ${news.map(c=>c.n).join(", ")}`),400)}
+  J.closeMe=close;if(J.autoHost&&J.autoHost.g==="bouta"){const c=J.autoHost.c;J.autoHost=null;b.lore=1;save();return netEnter(c,true)}if(J.autoJoin&&J.autoJoin.g==="bouta"){const c=J.autoJoin.c;J.autoJoin=null;b.lore=1;save();return netEnter(c,false)}if(!b.lore){b.lore=1;save();return lore(0,plaza)}if(news.length)setTimeout(()=>toast(`🎁 ${news.map(c=>c.n).join(", ")} can now be found in reward chests!`),400);if(0)setTimeout(()=>toast(`New characters: ${news.map(c=>c.n).join(", ")}`),400)}
 
 function moreMenu(){screen(`<h2>Menu</h2><div class="bc-list">
   <button data-act="${act("ac",achievements)}"><b>🏅 Achievements</b><i>${BP().ach.length}/50</i></button>
@@ -1025,6 +1027,7 @@ function afterMatch(r,o,p,scene){const b=BP(),s=b.stats,top5=r.place<=5,practice
     const E=curEvent(),ev=b.ev;const add={pinatas:r.st.pinatas,bounty:r.st.bounty,icespirits:r.st.icespirits,lavaGems:r.world===5?r.gems:0,pumpkins:r.world===6?r.st.monsters:0,robotWins:r.place<=3?1:0,hatchlings:Math.round((r.gems-(p.gems||0))/5)}[E.k]||0;ev.v+=add;gained.event=add;
     if(E.k==="robotWins"&&ev.v>=E.goal[0]&&!b.evUnl){b.evUnl=1;grantChar("rita");grantChar("bolt")}
     gained.coins=Math.round(10+r.gems/4);b.coins+=gained.coins}
+  if(!practice)try{J.result&&J.result("bouta",r.place,r.n)}catch(e){}
   const newsW=syncWorlds();const achs=checkAch();save();
   const tier=practice?-1:r.place<=1?2:r.place<=4?1:0;const mult=PTAPS[Math.min(9,r.place-1)]+(b.streak>=10?3:b.streak>=5?2:b.streak>=2?1:0);
   if(TOUR){TOUR.res.push(r.order);r.order.forEach(x=>{TOUR.pts[x.name]=(TOUR.pts[x.name]||0)+TPTS[x.place-1];TOUR.gems[x.name]=(TOUR.gems[x.name]||0)+(x.gems||0)})}
@@ -1133,12 +1136,12 @@ function settings(){const s=BP().set;const opt=(l,k,vals,names)=>`<div class="bc
   <div class="bc-card"><b>Keyboard</b><br>WASD/arrows move · Shift Turbo · Space spell · Esc pause</div><button class="bc-bk danger" data-act="${act("rs",()=>{if(confirm("Reset all Bouta Charbouta progress?")){const st=s;J.me.gx.bouta={set:st};save();plaza()}})}">Reset progress</button>${bk(plaza)}`)}
 
 /* ================= OPEN / CLOSE ================= */
-function close(){netLeave();cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
+function close(){netLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
 let ROT=()=>{};
 export function open(judos){J=judos;if(document.getElementById("bc"))return;BP();ROOT=h("div",{id:"bc"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
-  UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
+  UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui:has(.bc-hm)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const _test={get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit};
 
 

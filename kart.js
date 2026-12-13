@@ -1,5 +1,6 @@
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=1";
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -97,7 +98,7 @@ const CHARS=[
 {id:"yara",n:"Yara",w:1,av:{b:3,c:2,x:2},u:"tt16"},{id:"zaatar",n:"Zaatar",w:1,av:{b:5,c:1,x:3},u:"done50c7"},{id:"karim",n:"Karim",w:1,av:{b:1,c:5,x:2},u:"star100classic"},{id:"clanky",n:"Clanky",w:1,av:{b:5,c:1,x:2},u:"win150c3"},
 {id:"mikel",n:"Prof. Mikel",w:2,mikel:1},{id:"tony",n:"Big Tony",w:2,av:{b:1,c:4,x:1}},{id:"grizz",n:"Grizz",w:2,av:{b:3,c:6,x:3}},{id:"tank",n:"Tank",w:2,av:{b:4,c:3,x:3}},
 {id:"shadow",n:"Shadow",w:2,av:{b:2,c:0,x:1},u:"win50c2"},{id:"kiki",n:"Queen Kiki",w:2,av:{b:0,c:2,x:2},u:"starmirror"},{id:"fadi",n:"Funky Fadi",w:2,av:{b:1,c:0,x:1},u:"exp4"},{id:"iron",n:"Iron Bones",w:2,av:{b:5,c:7,x:3},u:"star150new"},
-{id:"youa",n:"You · Outfit A",me:1,u:"win100c3"},{id:"youb",n:"You · Outfit B",me:2,u:"exp32"}];
+{id:"youa",n:"You · Outfit A",me:1,u:"win100c3"},{id:"youb",n:"You · Outfit B",me:2,u:"exp32"},{id:"you3d",n:"You · 3D avatar",me:3,u:"lv20"}];
 const WN=["Light","Medium","Heavy"];
 // base stats by weight: speed, accel, weight, handling, drift, offroad, mt
 const WSTAT=[[3,7,2,7,7,4,6],[5,5,5,5,5,5,5],[7,3,8,4,4,6,3]];
@@ -115,7 +116,7 @@ VEH.forEach(v=>v.u=VUNLOCK[v.id]||null);
 const STATN=["Speed","Acceleration","Weight","Handling","Drift","Off-road","Mini-turbo"];
 
 /* ---------- unlock rules ---------- */
-function ruleText(u){if(!u)return"";let m;
+function ruleText(u){if(!u)return"";if(u==="lv20")return"Reach Judos level 20";let m;
   if(m=u.match(/^win(50|100|150|mir)c(\d)$/))return `Win the ${m[1]==="mir"?"Mirror":m[1]+"cc"} ${CUPS[+m[2]].n} (gold)`;
   if(m=u.match(/^done(50|100|150|mir)c(\d)$/))return `Finish the ${m[1]==="mir"?"Mirror":m[1]+"cc"} ${CUPS[+m[2]].n}`;
   if(m=u.match(/^star(50|100|150|mirror)(new|classic)?$/))return `At least ★ in all ${m[1]==="mirror"?"Mirror":m[1]+"cc"}${m[2]?" "+(m[2]==="new"?"new":"classic"):""} cups`;
@@ -446,7 +447,7 @@ function propMesh(t,R,th){const g=new THREE.Group(),S=(c,geo,y)=>{const m=new TH
 
 /* ================= RACERS, PHYSICS, ITEMS, AI ================= */
 const AVTEX={};
-function charSVG(ch,J){if(ch.mikel)return J.NOGGIN;const av=ch.me?Object.assign({},J.me.av||{b:0,c:0,x:0}):ch.av;if(ch.me===2)av.c=(av.c+3)%8;return J.CHARX(J.AVCOLS[av.c],av.b,av.x)}
+function charSVG(ch,J){if(ch.mikel)return J.NOGGIN;if(ch.me===3&&J.me.pic)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="cc"><circle cx="50" cy="50" r="48"/></clipPath><image href="${J.me.pic}" width="100" height="100" clip-path="url(#cc)"/></svg>`;const av=ch.me?Object.assign({},J.me.av||{b:0,c:0,x:0}):ch.av;if(ch.me===2)av.c=(av.c+3)%8;return J.CHARX(J.AVCOLS[av.c],av.b,av.x)}
 function charTex(ch,J){if(AVTEX[ch.id])return AVTEX[ch.id];const cv=document.createElement("canvas");cv.width=cv.height=128;const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;AVTEX[ch.id]=tex;
   let s=charSVG(ch,J);if(!/xmlns=/.test(s))s=s.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');s=s.replace(/<svg([^>]*)>/,'<svg$1 width="128" height="128"><style>.mg,.mo,.ex,.sw,.ngm2{display:none}</style>');
   const img=new Image();img.onload=()=>{const c=cv.getContext("2d");c.clearRect(0,0,128,128);c.drawImage(img,0,0,128,128);tex.needsUpdate=true};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);return tex}
@@ -460,7 +461,8 @@ function kartMesh(k,J){
     if(v.i===1||v.i===4)S(0x222222,new THREE.CylinderGeometry(.18,.25,.7,6),-.5,1.1,-L/2+.2).rotation.x=Math.PI/2;
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>wheel(a*(Wd/2+.15),b*(L/2-.45),.42+(b<0?.08:0)));}
   else{S(col,new THREE.BoxGeometry(.6,.6,2.6),0,.9,0);S(0x333333,new THREE.BoxGeometry(.9,.15,.2),0,1.5,.9);wheel(0,1.1,.5);wheel(0,-1.1,.55)}
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(k.ch,J),transparent:true}));sp.scale.set(1.75,1.75,1);sp.position.set(0,v.bike?2.15:1.85,v.bike?-.2:-.35);body.add(sp);k.sprite=sp;
+  if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look);av.scale.setScalar(.95);av.position.set(0,v.bike?.75:.5,v.bike?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av}
+  else{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(k.ch,J),transparent:true}));sp.scale.set(1.75,1.75,1);sp.position.set(0,v.bike?2.15:1.85,v.bike?-.2:-.35);body.add(sp);k.sprite=sp}
   // sparks + orbit + extras
   const spk=new THREE.Mesh(new THREE.SphereGeometry(.35,6,4),new THREE.MeshBasicMaterial({color:0x4fb0ff}));spk.position.set(0,.4,-1.5);spk.visible=false;g.add(spk);k.spark=spk;
   const orb=new THREE.Group();g.add(orb);k.orb=orb;
@@ -972,7 +974,7 @@ function ruleMet(u){const k=KP();if(!u)return true;let m;
   if(m=u.match(/^tt(\d+)$/))return k.ttp.length>=+m[1];return false}
 // alternative unlock: race enough times (like the original's race-count milestones)
 const ALT=u=>u?60+Object.keys(VUNLOCK).concat(CHARS.map(c=>c.u)).filter(Boolean).indexOf(u)%14*15:0;
-const charOpen=c=>!c.u||KP().uc.includes(c.id);
+const charOpen=c=>!c.u||(c.u==="lv20"?(J.level?J.level():0)>=20:KP().uc.includes(c.id));
 const vehOpen=v=>!v.u||KP().uv.includes(v.id);
 function checkUnlocks(){const k=KP(),news=[];CHARS.forEach(c=>{if(c.u&&!k.uc.includes(c.id)&&(ruleMet(c.u)||k.races>=ALT(c.u))){k.uc.push(c.id);news.push({ch:c})}});
   VEH.forEach(v=>{if(v.u&&!k.uv.includes(v.id)&&(ruleMet(v.u)||k.races>=ALT(v.u))){k.uv.push(v.id);news.push({v})}});if(news.length)saveP();return news}
@@ -1063,7 +1065,7 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
   const order=g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
-  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
+  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{J.result&&J.result("kart",p.place,g.karts.length)}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
   const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
@@ -1149,11 +1151,12 @@ function pauseMenu(){if(!G)return;PAUSED=!G.net;engineSnd(false);const p=h("div"
 window.addEventListener("keydown",e=>{if(e.code==="Escape"&&G&&!PAUSED&&document.getElementById("yk"))pauseMenu()});
 
 /* ================= OPEN / CLOSE ================= */
-function close(){kNetLeave();stopLoop();musicStop();G=null;HUD=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
+function close(){kNetLeave();if(J.closeMe===close)J.closeMe=null;stopLoop();musicStop();G=null;HUD=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
 export function open(judos){J=judos;if(document.getElementById("yk"))return;KP();
   ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
-  r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);
+  r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".yk-ui.hide~.jback2,.yk-ui:has(.yk-pre)~.jback2{display:none}.yk-scr{padding-top:44px}";ROOT.appendChild(jbs);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
+  J.closeMe=close;if(J.autoHost&&J.autoHost.g==="kart"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return kNetEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
   mainMenu()}
 export const _test={get KN(){return KN},get G(){return G},TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
@@ -1174,7 +1177,7 @@ async function kNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Join
   let R;try{R=await Promise.race([RM.join("kart-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${back(act("b",kNetMenu))}`);return}
   Object.assign(KN,{R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
   if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
-  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
+  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
   if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
   R.onPeers(kOnPeers);kNetLobby()}
 function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
@@ -1202,10 +1205,10 @@ function kInvite(){const url=location.href.split("#")[0]+"#kart="+KN.code;const 
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+KN.code.toUpperCase())}}
 function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;const used=new Set(ps.map(p=>p.presence.ch));
   const bots=CHARS.filter(x=>!x.me&&!used.has(x.id)).sort(()=>Math.random()-.5).slice(0,12-ps.length).map(ch=>{const vs=VEH.filter(v=>v.w===ch.w);return{ch:ch.id,veh:(vs[Math.floor(Math.random()*vs.length)]||VEH[0]).id}});
-  const g={id:Math.random().toString(36).slice(2,8),track:c.track>=0?c.track:Math.floor(Math.random()*TRACKS.length),cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),bots,host:kMe().peer,t0:Date.now()+9000};
+  const g={id:Math.random().toString(36).slice(2,8),track:c.track>=0?c.track:Math.floor(Math.random()*TRACKS.length),cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots,host:kMe().peer,t0:Date.now()+9000};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
 function kStart(g){KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};const me=kMe(),k=g.order.indexOf(me&&me.peer),nh=g.order.length;
-  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,name:String(g.names[j]||"Player").slice(0,16),owner:peer}))
+  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}))
     .concat(g.bots.map(b=>{const ch=CHARS.find(x=>x.id===b.ch)||CHARS[0];return{ch,veh:VEH.find(v=>v.id===b.veh)||VEH[0],name:ch.n,owner:g.host}}));
   RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:0,tracks:[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
   setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J});
