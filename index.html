@@ -94,6 +94,7 @@ svg .mg,svg .mo,svg .ex,svg .sw{display:none}
 .g-meme i{position:absolute;right:12px;top:12px;width:62px;height:44px;background:#fff;border:2px solid #111014;transform:rotate(5deg)}
 .g-brain{background:#7B2FF7;color:#fff}.g-brain b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:21px;color:#E6FF3D}
 .g-bouta{background:linear-gradient(120deg,#7b2ff7,#ff7a59);color:#fff;height:120px}.g-bouta b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:22px;color:#FFE600;text-shadow:0 3px 0 #1a0b30}.g-bouta svg{position:absolute;right:10px;top:12px;width:120px}
+.g-sayyad{background:linear-gradient(120deg,#ff7a59,#ffb000);color:#fff;height:120px}.g-sayyad b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:26px;color:#fff;text-shadow:0 3px 0 #1a0b30}.g-sayyad svg{position:absolute;right:10px;top:8px;width:130px}
 .g-kart{background:linear-gradient(120deg,#1d4ed8,#ff2e88);color:#fff;height:120px}.g-kart b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:24px;color:#FFE600;text-shadow:0 3px 0 #1a0b30}.g-kart svg{position:absolute;right:10px;top:10px;width:130px}
 #yk-load{position:fixed;inset:0;z-index:9998;background:#0E0B14;color:#FFE600;display:grid;place-items:center;font:400 28px "Bowlby One",sans-serif}
 body.yk-open{overflow:hidden}
@@ -342,6 +343,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="jg g-brain" data-go="brain"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M20 30c-8 0-12-10-4-15 0-8 10-11 15-6 5-6 16-4 17 3 8-1 13 8 8 14 4 7-3 15-10 12-4 6-14 6-17 0-7 2-13-3-9-8z" fill="#E6FF3D" stroke="#2A0E5C" stroke-width="3"/><path d="M30 44q0 8-4 12M44 46q2 6 0 10" stroke="#E6FF3D" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="26" r="3" fill="#2A0E5C"/><circle cx="46" cy="26" r="3" fill="#2A0E5C"/></svg><b>MIND MELT</b><span>Quick-fire brain teasers</span></button>
     <button class="jg g-kart" id="go-kart" style="grid-column:1/-1"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44h104" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/><rect x="30" y="22" width="54" height="16" rx="6" fill="#E63946" stroke="#1a0b30" stroke-width="3"/><circle cx="40" cy="42" r="7" fill="#1a0b30"/><circle cx="76" cy="42" r="7" fill="#1a0b30"/><circle cx="58" cy="16" r="10" fill="#FFE600" stroke="#1a0b30" stroke-width="3"/><path d="M14 28h12M8 34h16" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/></svg><b>YALLA KART</b><span>3D kart racing · 8 cups · battle</span></button>
     <button class="jg g-bouta" id="go-bouta" style="grid-column:1/-1"><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="30" cy="36" r="14" fill="#B6FF3B" stroke="#1a0b30" stroke-width="3"/><circle cx="58" cy="30" r="17" fill="#FF2E88" stroke="#1a0b30" stroke-width="3"/><circle cx="88" cy="36" r="14" fill="#4FB0FF" stroke="#1a0b30" stroke-width="3"/><path d="M50 26h4M62 26h4M24 32h3M33 32h3M82 32h3M91 32h3" stroke="#1a0b30" stroke-width="3" stroke-linecap="round"/><path d="M104 10l4 8 8 1-6 5 2 8-8-4-7 4 2-8-6-5 8-1z" fill="#FFE600" stroke="#1a0b30" stroke-width="2"/></svg><b>BOUTA CHARBOUTA</b><span>Build a squad · fuse · grab gems</span></button>
+    <button class="jg g-sayyad" id="go-sayyad" style="grid-column:1/-1"><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="96" cy="16" r="10" fill="#FFE600"/><path d="M20 30q10-12 20 0q-10-4-20 0zM48 18q8-9 16 0q-8-3-16 0z" fill="#1a0b30"/><circle cx="70" cy="38" r="12" fill="none" stroke="#fff" stroke-width="3"/><path d="M70 22v32M54 38h32" stroke="#fff" stroke-width="3"/><path d="M0 56q30-10 60 0t60 0v4H0z" fill="#2f8f3a"/></svg><b>SAYYAD!</b><span>Arcade bird hunt · 60 levels · party mode</span></button>
   </div>
 </section>
 
@@ -1388,7 +1390,7 @@ function clean(d){
    {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?50:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
-  m.pic=picOk(d.pic)?d.pic:"";["kart","bouta"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
+  m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
   const ids=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==="string"&&x.length<100&&/^[\w\-:.@+~]+$/.test(x)))].slice(0,300):[];
   m.fr=ids(d.fr);m.rq=ids(d.rq);m.dc=ids(d.dc);
   const rc=d.race||{};m.race={played:n(rc.played),wins:n(rc.wins),podiums:n(rc.podiums),best:n(rc.best),solo:n(rc.solo),soloWins:n(rc.soloWins),comeback:n(rc.comeback),fastMax:n(rc.fastMax)};
@@ -3018,6 +3020,8 @@ joinFlow("brain");
 
 
 window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN};
+$("go-sayyad").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
+  try{const m=await import("./sayyad.js?v=1");l.remove();window.JUDOS.onClose=()=>renderJHome();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
   try{const m=await import("./bouta.js?v=1");l.remove();window.JUDOS.onClose=()=>renderJHome();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
