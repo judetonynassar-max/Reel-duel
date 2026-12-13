@@ -335,6 +335,10 @@ label[for=pfile],#pdel{display:none!important}
       <div class="jr hide" id="draw-jr"><input id="draw-code" placeholder="Room code" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn alt" id="draw-join">Join</button></div>
       <div class="ost" id="draw-st"></div>
     </div>
+    <div class="gcard">
+      <b class="gml">Vs 3 robots</b><span class="gms">You draw, the robots guess. When it's a robot's turn, it sketches and you spell the answer.</span>
+      <button class="btn" id="draw-solo" style="width:100%">Play vs robots</button>
+    </div>
     <h3 class="gsub">Your studio</h3>
     <p class="gnote">You start with the primary colours, a pencil and a marker. Level up, win games and climb the leaderboard to unlock more.</p>
     <div id="draw-studio"></div>
@@ -378,6 +382,10 @@ label[for=pfile],#pdel{display:none!important}
       <div class="ost" id="dangle-st"></div>
     </div>
     <div class="gcard">
+      <b class="gml">Vs 3 robots</b><span class="gms">Party rules against Robo Rita, Bolt 3000 and Clanky. Don't be the one who drops the buddy.</span>
+      <button class="btn" id="dangle-solo" style="width:100%">Play vs robots</button>
+    </div>
+    <div class="gcard">
       <b class="gml">Daily Dangle</b><span class="gms" id="dangle-dinfo">One new word a day for everyone.</span>
       <button class="btn" id="dangle-daily" style="width:100%">Play today's word</button>
     </div>
@@ -398,6 +406,10 @@ label[for=pfile],#pdel{display:none!important}
       <div class="gtwo"><button class="btn" id="meme-create">Create room</button><button class="btn alt" data-jt="meme">Join with code</button></div>
       <div class="jr hide" id="meme-jr"><input id="meme-code" placeholder="Room code" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn alt" id="meme-join">Join</button></div>
       <div class="ost" id="meme-st"></div>
+    </div>
+    <div class="gcard">
+      <b class="gml">Vs 3 robots</b><span class="gms">The robots write captions too, and everyone votes for the funniest.</span>
+      <button class="btn" id="meme-solo" style="width:100%">Play vs robots</button>
     </div>
     <h3 class="gsub">Your Hall of Fame</h3>
     <div id="meme-hof"></div>
@@ -2403,7 +2415,9 @@ const DRAW={min:2,
     else if(st.ph==="reveal"){const got=Object.keys(st.solved).map(k=>st.names[k]);$("dr-msg").textContent=got.length?`${got.join(", ")} got it`:"Nobody got it!"}
     else if(st.ph==="draw"&&meP&&meP.peer===art&&$("dr-msg").textContent.startsWith("Get"))$("dr-msg").textContent="Go!";
     $("dr-sc").innerHTML=scoreChips(st,k=>k===art?"now":k in st.solved?"ok":"");
-    if(!(meP&&meP.peer===art&&st.ph==="draw")){const ap=prPeers().find(p=>p.peer===art),dr=ap&&ap.presence.dr,s=dr&&dr.t===st.id+st.turn?dr.s:"";if(s!==DRAWST.seen&&$("dr-cv")){DRAWST.seen=s;drPaint($("dr-cv"),drParse(s))}}
+    if(!(meP&&meP.peer===art&&st.ph==="draw")){const ap=prPeers().find(p=>p.peer===art),dr=ap&&ap.presence.dr,ok=dr&&dr.t===st.id+st.turn;
+      if(ok&&typeof dr.e==="string"){const fr=st.ph==="reveal"?1:Math.max(0,Math.min(1,(n-st.t0)/((DTIME[st.mode]||60)*550))),s="E"+Math.round(fr*64);if(s!==DRAWST.seen&&$("dr-cv")){DRAWST.seen=s;drEmoji($("dr-cv"),dr.e.slice(0,20),fr)}}
+      else{const s=ok?dr.s:"";if(s!==DRAWST.seen&&$("dr-cv")){DRAWST.seen=s;drPaint($("dr-cv"),drParse(s))}}}
   },
   onEnd(){}
 };
@@ -2748,18 +2762,61 @@ const BRAIN={min:1,
 };
 /* solo: you vs 3 robots, same rules, local room */
 const BZBOTS=[["Robo Rita",{b:4,c:5,x:1},.55],["Bolt 3000",{b:1,c:6,x:3},.42],["Clanky",{b:5,c:1,x:2},.3]];
-function bzBotRoom(){
+function botRoom(tickFn){
   const subs=[],mine={},T0=Date.now(),bots=BZBOTS.map(([nm,av,rate],i)=>({peer:"bot"+i,rate,pres:{nm,av,sx:i===0?"f":"m",acts:[]},s:0,done:{}}));
   let snap=[];const rebuild=()=>{snap=[{peer:"me",by:null,isMe:true,sameTab:true,kind:"viewer",guest:false,presence:{...mine},updatedAt:Date.now()}].concat(bots.map(b=>({peer:b.peer,by:null,isMe:false,sameTab:false,kind:"viewer",guest:false,presence:{...b.pres},updatedAt:Date.now()})))};
   const fire=()=>{rebuild();subs.forEach(f=>{try{f({peers:snap,joined:[],left:[],updated:[]})}catch(e){}})};
   const act=(b,x)=>{x.s=++b.s;b.pres.acts=b.pres.acts.concat([x]).slice(-6);fire()};
-  const tick=setInterval(()=>{const st=mine.st;if(!st||!st.order)return;const who=st.order[st.turn],b=bots.find(x=>x.peer===who);if(!b)return;const key=st.id+"-"+st.round+"-"+st.turn,n=Date.now();
+  const tick=setInterval(()=>{const st=mine.st;if(!st||!st.order)return;try{tickFn(st,bots,act,fire,Date.now())}catch(e){console.error(e)}},250);
+  return{presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}setTimeout(fire,0);return Promise.resolve()},peers(){return snap},onPeers(f){subs.push(f);setTimeout(fire,0);return()=>{}},leave(){clearInterval(tick);return Promise.resolve()}};
+}
+const bzBotRoom=()=>botRoom(brainBots);
+function brainBots(st,bots,act,fire,n){const who=st.order[st.turn],b=bots.find(x=>x.peer===who);if(!b)return;const key=st.id+"-"+st.round+"-"+st.turn;
     if(st.ph==="pick"&&!b.done[key+"p"]){b.done[key+"p"]=n+1400}
     if(st.ph==="pick"&&b.done[key+"p"]&&n>b.done[key+"p"]&&b.done[key+"p"]!==1){b.done[key+"p"]=1;const av=BZK.filter(k=>!st.taken[k]);act(b,{k:"pick",v:av[Math.floor(Math.random()*av.length)]})}
     if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=[30,45][Math.floor(Math.random()*2)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*6)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
     if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
-  },250);
-  return{presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}setTimeout(fire,0);return Promise.resolve()},peers(){return snap},onPeers(f){subs.push(f);setTimeout(fire,0);return()=>{}},leave(){clearInterval(tick);return Promise.resolve()}};
+}
+/* ---------- robots for Picass-Oh!, Dangle, Memesis ---------- */
+const DEMO={PARIS:"🗼🥐",LONDON:"💂🇬🇧",ROME:"🏛️🍝",VENICE:"🛶🌊",CAIRO:"🐪🔺",TOKYO:"🗾🍣",DUBAI:"🏙️🐪",BEIRUT:"🌲🇱🇧",SYDNEY:"🦘🎭",MOSCOW:"🪆❄️",ATHENS:"🏛️🫒",LISBON:"🚋🐟",BYBLOS:"⚓🏰",MADRID:"💃⚽",BERLIN:"🐻🧱",DELHI:"🛺🍛",
+GIRAFFE:"🦒",PENGUIN:"🐧",SNAIL:"🐌",OCTOPUS:"🐙",CAMEL:"🐫",ZEBRA:"🦓",SHARK:"🦈",RABBIT:"🐇",SPIDER:"🕷️",TURTLE:"🐢",PARROT:"🦜",LION:"🦁",WHALE:"🐋",MONKEY:"🐒",DUCK:"🦆",FROG:"🐸",CROCODILE:"🐊",BUTTERFLY:"🦋",
+TITANIC:"🚢🧊",JAWS:"🦈🏊",FROZEN:"⛄❄️",SHREK:"👹🧅",AVATAR:"🔵🌳",COCO:"💀🎸",CARS:"🏎️⚡",BATMAN:"🦇🌃",JOKER:"🃏🤡",GREASE:"🕺🚗",ROCKY:"🥊🏃",ALIEN:"👽🚀",UP:"🎈🏠",MOANA:"🌊⛵",PSYCHO:"🚿🏨",GODZILLA:"🦖🏙️",ALADDIN:"🧞🪔",BARBIE:"👱‍♀️💖",
+PIZZA:"🍕",BURGER:"🍔",SUSHI:"🍣",BANANA:"🍌",DONUT:"🍩",TACO:"🌮",HUMMUS:"🫘🥣",FALAFEL:"🧆",NOODLES:"🍜",POPCORN:"🍿",CHERRY:"🍒",CAKE:"🎂",CARROT:"🥕",PANCAKE:"🥞",CHEESE:"🧀",WATERMELON:"🍉",
+UMBRELLA:"☂️",GUITAR:"🎸",CANDLE:"🕯️",LADDER:"🪜",ROCKET:"🚀",SCISSORS:"✂️",GLASSES:"👓",KEY:"🔑",CLOCK:"⏰",PHONE:"📱",BALLOON:"🎈",CAMERA:"📷",ANCHOR:"⚓",BICYCLE:"🚲",MIRROR:"🪞",TOOTHBRUSH:"🪥",
+PYRAMIDS:"🔺🐪",COLOSSEUM:"🏟️⚔️",STONEHENGE:"🪨🪨",BAALBEK:"🏛️🇱🇧",SPHINX:"🦁🔺",EVEREST:"🏔️🧗",NIAGARA:"🌊💦",PETRA:"🏜️🏛️",KREMLIN:"🏰❄️",ALCATRAZ:"⛓️🏝️",OLYMPUS:"⚡⛰️"};
+function drEmoji(cv,e,frac){
+  const ctx=cv.getContext("2d"),W=cv.width,em=[...(e.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Regional_Indicator})*|\p{Regional_Indicator}{2}/gu)||[e])];
+  ctx.fillStyle="#FFFDF8";ctx.fillRect(0,0,W,W);ctx.textAlign="center";ctx.textBaseline="middle";
+  const sz=em.length>1?W*.36:W*.6;ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  em.forEach((c,i)=>ctx.fillText(c,W/2+(em.length>1?(i-(em.length-1)/2)*W*.42:0),W/2+sz*.05));
+  const G=8,g=W/G,cells=sshuf([...Array(G*G).keys()],e),show=Math.round(Math.max(0,Math.min(1,frac))*G*G);
+  ctx.fillStyle="#FFFDF8";cells.slice(show).forEach(i=>ctx.fillRect((i%G)*g-1,Math.floor(i/G)*g-1,g+2,g+2));
+  if(show<G*G){ctx.fillStyle="#B9AFCC";ctx.font=`bold ${W*.045}px sans-serif`;ctx.fillText("✏️ robot is drawing…",W/2,W*.95)}
+}
+function drawBots(st,bots,act,fire,n){
+  if(st.ph!=="draw")return;const art=st.order[st.turn],key=st.id+st.turn,len=(DTIME[st.mode]||60)/60;
+  const ab=bots.find(b=>b.peer===art);if(ab&&(!ab.pres.dr||ab.pres.dr.t!==key)){ab.pres.dr={t:key,e:DEMO[st.word]||"❓"};fire()}
+  bots.forEach(b=>{if(b.peer===art||b.peer in st.solved||!(b.peer in st.scores))return;
+    if(b.done[key]==null){const slow=ab?1.15:1;b.done[key]=Math.random()<.35+b.rate?st.t0+(5+Math.random()*28)*1000*len*slow*(1.2-b.rate):-1}
+    if(b.done[key]>0&&n>b.done[key]){b.done[key]=-1;act(b,{k:"solve",t:st.turn})}});
+}
+function dangleBots(st,bots,act,fire,n){
+  if(st.ph!=="play"||st.mode==="duel")return;const b=bots.find(x=>x.peer===st.order[st.turn]);if(!b)return;
+  const key=st.id+st.round+"|"+st.g2+"|"+st.turn+"|"+st.wrong;if(b.done.dk!==key){b.done.dk=key;b.done.dt=n+1600+Math.random()*1800;return}
+  if(!b.done.dt||n<b.done.dt)return;b.done.dt=0;
+  const left=[...new Set(st.word.replace(/[^A-Z]/g,""))].filter(c=>!st.g2.includes(c));
+  if(left.length&&left.length<=2&&Math.random()<.5){act(b,{k:"solve",v:st.word,r:st.round});return}
+  let v;if(left.length&&Math.random()<b.rate+.2)v=left[Math.random()*left.length|0];
+  else v=[..."EAIORNTSLUDCMHPBGYKFWVZXJQ"].find(c=>!st.g2.includes(c)&&(Math.random()<.6))||[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(c=>!st.g2.includes(c));
+  if(v)act(b,{k:"letter",v,r:st.round});
+}
+const MBCAPS=["When the generator cuts right before the goal","Me pretending to understand the group chat","My last brain cell at 3 AM","When mom says we have food at home","Ya mastoul, it's a Tuesday","When someone says just one more round","POV: you said you'd be there in 5 minutes","Me after one gym session","When the teacher says it's an easy test","My wallet after the weekend","When the Wi-Fi drops mid-game","Me explaining my plans for 2027","When your teta finds out you skipped lunch","The face I make when the bill arrives","When you hear your full name from the kitchen","Me waiting for the electricity to come back","When you open the fridge for the 9th time","Nobody: Me at a wedding dabke","When the group project is due tomorrow","Me after saying 'I'll sleep early tonight'"];
+function memeBots(st,bots,act,fire,n){
+  const rk=st.id+st.round;
+  if(st.ph==="write")bots.forEach((b,i)=>{if(b.done.mw!==rk){b.done.mw=rk;b.done.mt=n+4000+Math.random()*14000;return}
+    if(b.done.mt&&n>b.done.mt){b.done.mt=0;const L=sshuf(MBCAPS,rk);b.pres.cap={r:rk,t:L[i%L.length]};fire()}});
+  if(st.ph==="vote")bots.forEach(b=>{if(b.done.mv!==rk){b.done.mv=rk;b.done.vt=n+3000+Math.random()*8000;return}
+    if(b.done.vt&&n>b.done.vt){b.done.vt=0;const c=st.cord.filter(k=>k!==b.peer);if(c.length){b.pres.vote={r:rk,v:c[Math.random()*c.length|0]};fire()}}});
 }
 function landBrain(){const g=gx("brain");$("brain-best").textContent=g.p?`${g.p} played · ${g.w} wins · best ${g.best}`:"Play all three rounds against three robots."}
 
@@ -2798,6 +2855,9 @@ GAMES.brain=BRAIN;LAND.brain=landBrain;PRNAME.brain="Mind Melt";
 BRAIN.onEnd=(st,meP)=>{const s=st.scores[meP.peer];if(s>gx("brain").best){gx("brain").best=s;save()}};
 $("brain-create").addEventListener("click",()=>prEnter("brain",newCode(),true));
 $("brain-solo").addEventListener("click",()=>prEnter("brain","solo",true,{},bzBotRoom()));
+$("draw-solo").addEventListener("click",()=>prEnter("draw","solo",true,{},botRoom(drawBots)));
+$("dangle-solo").addEventListener("click",()=>prEnter("dangle","solo",true,{mode:"party"},botRoom(dangleBots)));
+$("meme-solo").addEventListener("click",()=>prEnter("meme","solo",true,{},botRoom(memeBots)));
 joinFlow("brain");
 
 
