@@ -126,30 +126,31 @@ const RANKS=["★★★","★★","★","A","B","C","D","E"];
 
 /* ---------- items ---------- */
 // p(r): weight by race position ratio r (0 leader, 1 last)
+const BAND=(lo,hi,w)=>r=>r<lo||r>hi?0:w*(1-.5*Math.abs((r-(lo+hi)/2)/((hi-lo)/2||1)));
 const ITEMS={
-banana:{n:"Banana",ic:"🍌",p:r=>14*(1-r)+2},
-banana3:{n:"Triple Bananas",ic:"🍌",x:3,p:r=>6*(1-r)+1},
-bouncer:{n:"Bouncer",ic:"🟢",p:r=>9},
-bouncer3:{n:"Triple Bouncers",ic:"🟢",x:3,p:r=>5*(1-Math.abs(r-.4))},
-puck:{n:"Homing Puck",ic:"🔴",p:r=>r<.05?0:9},
-puck3:{n:"Triple Pucks",ic:"🔴",x:3,p:r=>r<.2?0:6*r},
-buster:{n:"Leader Buster",ic:"🌀",p:r=>r<.35?0:1.6},
-fakebox:{n:"Fake Box",ic:"🎁",p:r=>7*(1-r)},
-nitro:{n:"Nitro",ic:"🔥",p:r=>4+6*r},
-nitro3:{n:"Triple Nitro",ic:"🔥",x:3,p:r=>r<.3?0:7*r},
-golden:{n:"Golden Nitro",ic:"✨",p:r=>r<.5?0:5*r},
-bomb:{n:"Boom Bomb",ic:"💣",p:r=>r<.15?0:3},
-ink:{n:"Ink Squid",ic:"🦑",p:r=>r<.2||r>.85?0:2.5},
-shrink:{n:"Shrink Ray",ic:"⚡",p:r=>r<.75?0:3*r},
-star:{n:"Star Power",ic:"⭐",p:r=>r<.45?0:4*r},
-autopilot:{n:"Autopilot Rocket",ic:"🚀",p:r=>r<.7?0:5*r},
-mega:{n:"Mega Juice",ic:"🥤",p:r=>r<.35?0:3*r},
-quake:{n:"Quake Block",ic:"🧱",p:r=>r<.25||r>.9?0:1.5},
-cloud:{n:"Storm Cloud",ic:"⛈️",p:r=>r<.2?0:2}};
+banana:{n:"Banana",ic:"🍌",p:BAND(0,.45,14)},
+banana3:{n:"Triple Bananas",ic:"🍌",x:3,p:BAND(0,.5,8)},
+bouncer:{n:"Bouncer",ic:"🟢",p:BAND(0,.75,10)},
+bouncer3:{n:"Triple Bouncers",ic:"🟢",x:3,p:BAND(.15,.8,8)},
+puck:{n:"Homing Puck",ic:"🔴",p:BAND(.1,.85,10)},
+puck3:{n:"Triple Pucks",ic:"🔴",x:3,p:BAND(.35,1,7)},
+buster:{n:"Leader Buster",ic:"🌀",p:BAND(.5,1,2.5)},
+fakebox:{n:"Fake Box",ic:"🎁",p:BAND(0,.4,8)},
+nitro:{n:"Nitro",ic:"🔥",p:BAND(.15,.9,7)},
+nitro3:{n:"Triple Nitro",ic:"🔥",x:3,p:BAND(.45,1,7)},
+golden:{n:"Golden Nitro",ic:"✨",p:BAND(.6,1,6)},
+bomb:{n:"Boom Bomb",ic:"💣",p:BAND(.25,.85,5)},
+ink:{n:"Ink Squid",ic:"🦑",p:BAND(.3,.8,4)},
+shrink:{n:"Shrink Ray",ic:"⚡",p:BAND(.75,1,4)},
+star:{n:"Star Power",ic:"⭐",p:BAND(.5,1,6)},
+autopilot:{n:"Rocket",ic:"🚀",p:r=>r<.62?0:8*r},
+mega:{n:"Mega Juice",ic:"🥤",p:BAND(.4,1,5)},
+quake:{n:"Quake Block",ic:"🧱",p:BAND(.3,.8,2.5)},
+cloud:{n:"Storm Cloud",ic:"⛈️",p:BAND(.2,.7,2.5)}};
 const BATTLE_ITEMS=["banana","banana3","bouncer","bouncer3","puck","fakebox","nitro","bomb","star","mega","cloud","quake"];
 const BASIC_ITEMS=["banana","bouncer","puck","nitro"];
-function rollItem(r,mode,battle){let pool=battle?BATTLE_ITEMS:mode==="basic"?BASIC_ITEMS:Object.keys(ITEMS);if(mode==="frantic")r=Math.min(1,r*.4+.6);
-  const ws=pool.map(k=>Math.max(0,battle?(k==="star"||k==="mega"?2:5):ITEMS[k].p(r)));let t=ws.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<pool.length;i++){t-=ws[i];if(t<=0)return pool[i]}return pool[0]}
+function rollItem(r,mode,battle,last){let pool=battle?BATTLE_ITEMS:mode==="basic"?BASIC_ITEMS:Object.keys(ITEMS);if(mode==="frantic")r=Math.min(1,r*.4+.6);
+  const ws=pool.map(k=>Math.max(0,battle?(k==="star"||k==="mega"?2:5):ITEMS[k].p(r))*(k===last||ITEMS[k]&&last&&ITEMS[k].n.split(" ").pop()===ITEMS[last].n.split(" ").pop()?.25:1));let t=ws.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<pool.length;i++){t-=ws[i];if(t<=0)return pool[i]}return pool[0]}
 
 /* ---------- battle arenas ---------- */
 const ARENAS=[
@@ -316,6 +317,17 @@ const CSS=`
 .yk-hud[data-steer="swipe"] .yk-steer,.yk-hud[data-steer="tilt"] .yk-steer{display:none}
 .yk-hud:not([data-steer="swipe"]) .yk-swz{display:none} .yk-hud[data-steer=swipe] .yk-ctl,.yk-hud[data-steer=tilt] .yk-ctl{justify-content:flex-start} .yk-hud[data-steer=swipe] .yk-ctl,.yk-hud[data-steer=tilt] .yk-ctl{justify-content:flex-end} .yk-hud[data-steer=swipe] .yk-ctl{pointer-events:none} .yk-hud[data-steer=swipe] .yk-ctl>*:not(.yk-steer){pointer-events:auto}
 .yk-steerpick{display:flex;gap:6px;align-items:center;justify-content:center;font-weight:900;margin-bottom:10px}.yk-steerpick button{border-radius:999px;padding:8px 14px;background:#ffffff22;color:#fff;border:2px solid #fff6;font-weight:900}.yk-steerpick button.on{background:#FFE14D;color:#141414}
+
+/* candy glass race buttons */
+.yk-hud .yk-item{width:78px;height:78px;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 35% 25%,#ffe1f3 0,#ff4fb0 42%,#b0157a 100%)!important;box-shadow:inset 0 -7px 12px rgba(0,0,0,.3),inset 0 4px 6px rgba(255,255,255,.5),0 5px 12px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;cursor:pointer}
+.yk-hud .yk-item::after{content:"";position:absolute;left:16%;top:9%;width:38%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px);pointer-events:none}
+.yk-hud .yk-item.on{transform:scale(.92)}.yk-hud .yk-item:empty{opacity:.55;filter:saturate(.4)}
+.yk-hud .yk-item .yk-isvg{width:62%;height:62%}
+.yk-hud .yk-pause{width:46px!important;height:46px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 35% 25%,#fff4c2,#ffc300 45%,#b07a00)!important;box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.4);color:#5a3a00!important;font-size:14px!important}
+.yk-hud .yk-b{border:0!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#d9f6ff,#34BEED 45%,#126a9c)!important;box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),inset 0 3px 5px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.4)}
+.yk-hud .yk-b[data-b=brake]{background:radial-gradient(circle at 35% 25%,#ffd6d6,#ff4d4d 45%,#9c1212)!important}.yk-hud .yk-b[data-b=trick]{background:radial-gradient(circle at 35% 25%,#e6ffd6,#3BE36B 45%,#16802f)!important}
+.yk-hud .yk-b.on{transform:scale(.9)}.yk-hud .yk-b svg{stroke:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.yk-hud .yk-btns{grid-template-columns:repeat(3,auto)}
 `;
 
 
@@ -792,6 +804,11 @@ function kartMesh(k,J){
   const spk=new THREE.Mesh(new THREE.SphereGeometry(.35,6,4),new THREE.MeshBasicMaterial({color:0x4fb0ff}));spk.position.set(0,.4,-1.5);spk.visible=false;g.add(spk);k.spark=spk;
   const orb=new THREE.Group();g.add(orb);k.orb=orb;
   const shad=new THREE.Mesh(new THREE.CircleGeometry(1.4,12),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3}));shad.rotation.x=-Math.PI/2;shad.position.y=.05;g.add(shad);k.shadow=shad;
+  {const rk=new THREE.Group();const tb=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,5.4,16),lam(0x2b2f3a));tb.rotation.x=Math.PI/2;tb.position.set(0,1.4,0);rk.add(tb);const nose=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,10,0,TAU,0,Math.PI/2),lam(0xe63946));nose.rotation.x=Math.PI/2;nose.position.set(0,1.4,2.7);rk.add(nose);
+   [-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),lam(0xffffff));e.position.set(sx*.7,2.2,2.2);rk.add(e);const pu=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lam(0x141414));pu.position.set(sx*.7,2.25,2.55);rk.add(pu)});
+   for(let q=0;q<4;q++){const f=new THREE.Mesh(new THREE.BoxGeometry(.25,1.8,1.6),lam(0xe63946));const a=q/4*TAU+Math.PI/4;f.position.set(Math.cos(a)*1.7,1.4+Math.sin(a)*1.7,-2.1);f.rotation.z=a;rk.add(f)}
+   const fl=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.6,10),new THREE.MeshBasicMaterial({color:0xffb000}));fl.rotation.x=-Math.PI/2;fl.position.set(0,1.4,-4.4);rk.add(fl);const fl2=new THREE.Mesh(new THREE.ConeGeometry(.7,2.4,10),new THREE.MeshBasicMaterial({color:0xfff3a0}));fl2.rotation.x=-Math.PI/2;fl2.position.set(0,1.4,-3.9);rk.add(fl2);rk.userData.fl=fl;
+   rk.visible=false;g.add(rk);k.rocketM=rk}
   k.body=body;return g}
 
 function newKart(o,J){const k=Object.assign({pos:new THREE.Vector3(),vel:new THREE.Vector2(),head:0,spd:0,vy:0,y:0,air:false,dr:{on:0,dir:0,t:0,lvl:0},
@@ -816,6 +833,7 @@ function hit(k,type,by,G){if(!k||k.remote||k.finished&&G.mode!=="battle")return 
 
 function stepKart(k,dt,G,inp){
   const tr=G.tr,P=k.P,cls=G.cls;
+  if(k.rocketGo){if(k.autoT<=0)k.rocketGo=0;else if(k.place===1&&k.autoT>1.2)k.autoT=1.2}if(k.rocketM){const rv=k.autoT>0;k.rocketM.visible=rv;k.body.visible=!rv;if(rv)k.rocketM.userData.fl.scale.setScalar(.8+Math.random()*.5)}
   k.invT=Math.max(0,k.invT-dt);["boostT","spinT","tumbleT","squashT","shrinkT","starT","megaT","autoT","inkT","goldT","stallT","wheel"].forEach(f=>{if(k[f]>0)k[f]=Math.max(0,k[f]-dt)});
   if(k.cloudT>0){k.cloudT-=dt;if(k.cloudT<=0){k.cloudT=0;k.shrinkT=4;k.spinT=.8;k.spd*=.4;G.sfx("zap",k)}}
   if(k.roul>0){k.roul-=dt;if(k.roul<=0){k.roul=0;k.item=k.pending;k.cnt=ITEMS[k.item]&&ITEMS[k.item].x||1;k.itemHold=0;if(k.item==="cloud"){k.cloudT=9;k.item=null;k.cnt=0}}}
@@ -836,7 +854,7 @@ function stepKart(k,dt,G,inp){
   // speed
   let max=P.max*cls.sp*(k.isPlayer?1:k.aiMul||1);
   const boosting=k.boostT>0||k.starT>0||k.autoT>0||k.goldT>0&&k.boostT>0;
-  if(k.shrinkT>0||k.squashT>0)max*=.62;if(k.megaT>0)max*=1.1;if(k.starT>0)max*=1.15;if(k.autoT>0)max*=1.55;if(k.cloudT>0)max*=1.06;if(k.wheel>0)max*=1.09;
+  if(k.shrinkT>0||k.squashT>0)max*=.62;if(k.megaT>0)max*=1.1;if(k.starT>0)max*=1.15;if(k.autoT>0)max*=k.rocketGo?1.75:1.55;if(k.cloudT>0)max*=1.06;if(k.wheel>0)max*=1.09;
   if(k.boostT>0)max*=1.32;
   const off=k.surf==="off"||k.surf==="mud";if(off&&!(k.boostT>0||k.starT>0||k.autoT>0||k.megaT>0))max*=k.surf==="mud"?P.off*.8:P.off;
   if(k.boostT>0&&k.spd<max*.9)k.spd=Math.max(k.spd,max*.9);
@@ -879,12 +897,13 @@ function kartVisual(k,G){
   const sc=(k.shrinkT>0||k.squashT>0?.55:1)*(k.megaT>0?2.1:1);k.mesh.scale.y=lerp(k.mesh.scale.y,k.squashT>0?.25:sc,.2);k.mesh.scale.x=k.mesh.scale.z=lerp(k.mesh.scale.x,sc,.2);
   k.spark.visible=!!(k.dr.on&&k.dr.lvl)||k.boostT>0;k.spark.material.color.setHex(k.boostT>0&&!k.dr.on?0xffb000:k.dr.lvl===2?0xff7a00:0x4fb0ff);k.spark.scale.setScalar(.8+Math.random()*.6);
   k.mesh.visible=!(k.invT>0&&Math.floor(G.t*12)%2&&k.spinT<=0&&k.tumbleT<=0);
+  if(k.starT>0||k.starWas){const on=k.starT>0;k.starWas=on;const hc=new THREE.Color();k.mesh.traverse(o=>{if(o.material&&!o.userData.own&&o.material.emissive){o.material=o.material.clone();o.userData.own=1}const mt=o.material;if(!mt||!mt.emissive||o===k.shadow)return;if(on){hc.setHSL((G.t*1.6+(o.id%7)/7)%1,1,.45);mt.emissive.copy(hc)}else mt.emissive.setHex(0)});if(!on){}}
   if(k.sprite){const m=k.sprite.material;m.color.setHex(k.starT>0?new THREE.Color().setHSL((G.t*2)%1,1,.7).getHex():k.cloudT>0?0xbfd4ff:0xffffff)}
   k.shadow.position.y=(k.gy-k.y)/Math.max(.3,k.mesh.scale.y)+.05;
   // orbit items
   const oc=["bouncer3","puck3","banana3"].includes(k.item)?k.cnt:k.item&&k.itemHold>.15&&["banana","fakebox"].includes(k.item)?1:0;
-  if(k.orb.children.length!==oc){k.orb.clear();for(let j=0;j<oc;j++){const it=k.item,m=new THREE.Mesh(it.startsWith("banana")?new THREE.SphereGeometry(.45,6,4):it==="fakebox"?new THREE.BoxGeometry(1,1,1):new THREE.SphereGeometry(.5,8,6),lam(it.startsWith("banana")?0xffe14d:it==="fakebox"?0xff4d4d:it.startsWith("puck")?0xe63946:0x2fd46b));k.orb.add(m)}}
-  k.orb.children.forEach((m,j)=>{if(k.item&&k.item.endsWith("3")&&!k.item.startsWith("banana")){const a=G.t*6+j*TAU/oc;m.position.set(Math.cos(a)*2.2,.8,Math.sin(a)*2.2)}else m.position.set(0,.6,-2.2-j*1.1)});
+  if(k.orb.children.length!==oc||k.orbIt!==k.item){k.orb.clear();k.orbIt=k.item;for(let j=0;j<oc;j++){const it=k.item,t=it.startsWith("banana")?"banana":it==="fakebox"?"fakebox":it.startsWith("puck")?"puck":"bouncer",m=projMesh({t});m.scale.multiplyScalar(t==="banana"?.6:.75);k.orb.add(m)}}
+  k.orb.children.forEach((m,j)=>{if(k.item&&k.item.endsWith("3")){const a=G.t*5+j*TAU/oc;m.position.set(Math.cos(a)*2.6,.5,Math.sin(a)*2.6);m.rotation.y=-a}else m.position.set(0,.3,-2.4-j*1.1)});
 }
 
 /* ---- race surface: road/off-road/walls/falls/features ---- */
@@ -927,17 +946,23 @@ function useItem(k,G,back){const it=k.item;if(!it||k.roul>0||k.spinT>0||k.tumble
   case"ink":G.karts.forEach(o=>{if(o!==k&&(G.mode==="battle"?o.team!==k.team:o.place<k.place))o.inkT=4.5});G.sfx("ink",k);G.flash("🦑 Ink!");one();break;
   case"shrink":G.karts.forEach(o=>{if(o===k||G.mode==="battle"&&o.team===k.team||o.starT>0||o.autoT>0||o.megaT>0)return;o.shrinkT=3+4*(1-(o.place-1)/Math.max(1,G.karts.length-1));o.spinT=.6;o.spd*=.5;o.item=null;o.cnt=0;o.dr.on=0});G.sfx("zap",k);G.flash("⚡");one();break;
   case"star":k.starT=7.5;G.sfx("star",k);one();break;
-  case"autopilot":if(G.mode!=="battle"){k.autoT=7;G.sfx("rocket",k)}one();break;
+  case"autopilot":if(G.mode!=="battle"){k.autoT=14;k.rocketGo=1;G.sfx("rocket",k)}one();break;
   case"mega":k.megaT=7.5;G.sfx("mega",k);one();break;
   case"quake":G.karts.forEach(o=>{if(o!==k&&!o.air&&(G.mode==="battle"?o.team!==k.team:o.place<k.place)){if(hit(o,"spin",k,G)){o.item=null;o.cnt=0}}});G.sfx("quake",k);G.shake(.6);one();break;
   case"cloud":one();break}
   if(k.goldT<=0&&it==="golden"){}
 }
+let BANG=null;function bananaMesh(){if(!BANG){const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3,.9,0),new THREE.Vector3(-.7,.35,0),new THREE.Vector3(0,.18,0),new THREE.Vector3(.7,.35,0),new THREE.Vector3(1.25,.95,0)]);
+  const tg=new THREE.TubeGeometry(cv,24,.36,6,false),pos=tg.attributes.position,c=[],col=new THREE.Color();for(let i=0;i<pos.count;i++){const x=pos.getX(i),t=Math.abs(x)/1.3;col.setHex(t>.9?0x6b4a1c:t>.75?0xc9b23a:0xffe14d);const sh=.9+.1*Math.sin(i*1.7);c.push(col.r*sh,col.g*sh,col.b*sh)}tg.setAttribute("color",new THREE.Float32BufferAttribute(c,3));
+  // squash the tube a bit for a faceted banana look
+  for(let i=0;i<pos.count;i++){const y=pos.getY(i);pos.setZ(i,pos.getZ(i)*.85)}tg.computeVertexNormals();BANG=tg}
+  const g=new THREE.Group(),b=new THREE.Mesh(BANG,new THREE.MeshLambertMaterial({vertexColors:true}));b.position.y=.25;g.add(b);const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.5,6),lam(0x5a3a1c));st.position.set(1.4,1.2,0);st.rotation.z=-.6;g.add(st);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(1.2,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25}));sh.rotation.x=-Math.PI/2;sh.scale.y=.5;sh.position.y=.05;g.add(sh);g.scale.setScalar(1.1);return g}
 function projMesh(p){let m;
-  if(p.t==="banana"){m=new THREE.Group();const b=new THREE.Mesh(new THREE.TorusGeometry(.7,.28,6,10,Math.PI*1.2),lam(0xffe14d));b.rotation.z=1;b.position.y=.6;m.add(b)}
+  if(p.t==="banana"){m=bananaMesh()}
   else if(p.t==="fakebox"){m=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshLambertMaterial({color:0xff6b6b,transparent:true,opacity:.85}))}
-  else if(p.t==="bouncer")m=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),lam(0x2fd46b));
-  else if(p.t==="puck")m=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),lam(0xe63946));
+  else if(p.t==="bouncer"||p.t==="puck"){const c=p.t==="puck"?0xe63946:0x2fd46b;m=new THREE.Group();const d=new THREE.Mesh(new THREE.SphereGeometry(.85,16,10,0,TAU,0,Math.PI/2),lam(c));d.scale.y=.85;d.position.y=.35;m.add(d);const rim=new THREE.Mesh(new THREE.TorusGeometry(.85,.2,8,18),lam(0xffffff));rim.rotation.x=Math.PI/2;rim.position.y=.35;m.add(rim);
+    for(let q=0;q<5;q++){const pl=new THREE.Mesh(new THREE.CircleGeometry(.24,6),lam(0xffffff));const a=q/5*TAU;pl.position.set(Math.cos(a)*.52,.95,Math.sin(a)*.52);pl.lookAt(Math.cos(a)*2,2.2,Math.sin(a)*2);m.add(pl)}const top=new THREE.Mesh(new THREE.CircleGeometry(.24,6),lam(0xffffff));top.rotation.x=-Math.PI/2;top.position.y=1.08;m.add(top);if(p.t==="puck"){[-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.14,6,4),lam(0x141414));e.position.set(sx*.3,.55,.78);m.add(e)})}}
   else if(p.t==="buster"){m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,0),lam(0x3b5bff,{emissive:0x10208a}))}
   else if(p.t==="bomb"){m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),lam(0x222222))}
   else if(p.t==="boom"){m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0xffa500,transparent:true,opacity:.7}))}
@@ -1226,13 +1251,15 @@ let HUD=null;
 function banner(t,ms,cls){if(!HUD)return;const b=HUD.querySelector(".yk-ban");b.textContent=t;b.className="yk-ban show "+(cls||"");clearTimeout(b._t);b._t=setTimeout(()=>b.className="yk-ban",ms)}
 function hudBuild(root,S){if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.left?" lh":"")},`
   <div class="yk-tl"><div class="yk-pl" id="yk-pl">1<sup>st</sup></div><div class="yk-lap" id="yk-lap"></div><div class="yk-tm" id="yk-tm">0:00.000</div></div>
-  <div class="yk-tr"><div class="yk-item" id="yk-item"></div><canvas id="yk-map" width="200" height="200"></canvas></div>
+  <div class="yk-tr"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><canvas id="yk-map" width="200" height="200"></canvas></div>
   <button class="yk-pause" id="yk-pause" aria-label="Pause">❚❚</button>
   <div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
   <div class="yk-ctl">
     <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="yk-arrow" data-s="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-    <div class="yk-btns"><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button><button class="yk-b sm" data-b="trick" aria-label="Trick"><svg viewBox="0 0 24 24"><path d="M5 17 12 6l7 11"/><path d="M8 20h8"/></svg></button><button class="yk-b sm" data-b="brake" aria-label="Brake"><svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button class="yk-b item" data-b="item" aria-label="Use item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 9.5a2 2 0 1 1 3 1.7c-.7.4-1 .9-1 1.6M12 16v.1"/></svg></button><button class="yk-b drift" data-b="drift" aria-label="Drift"><svg viewBox="0 0 24 24"><path d="M4 18c3 0 4-3 6-6s4-6 10-6"/><path d="M16 3l4 3-4 3"/><path d="M3 21h6" opacity=".6"/></svg></button>${S.auto?'<span></span>':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
-  root.appendChild(HUD);HUD.dataset.steer=S.steer||"swipe";IN.tilt0=null;IN.sw=null;
+    <div class="yk-btns"><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button><button class="yk-b sm" data-b="trick" aria-label="Trick"><svg viewBox="0 0 24 24"><path d="M5 17 12 6l7 11"/><path d="M8 20h8"/></svg></button><button class="yk-b sm" data-b="brake" aria-label="Brake"><svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>${S.auto?'<span></span>':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
+  root.appendChild(HUD);HUD.dataset.steer=S.steer||"swipe";
+  {const it=HUD.querySelector("#yk-item");let y0=null;it.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();y0=e.clientY;try{it.setPointerCapture(e.pointerId)}catch(_){}it.classList.add("on")});
+   it.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;it.classList.remove("on");IN.item=1;IN.itemBack=dy>28?1:dy<-28?-1:0;if(S.vib&&navigator.vibrate)navigator.vibrate(10)});it.addEventListener("pointercancel",()=>{y0=null;it.classList.remove("on")})}IN.tilt0=null;IN.sw=null;
   {const zone=h("div",{class:"yk-swz"},`<i></i>`);HUD.insertBefore(zone,HUD.firstChild);const dot=zone.firstChild;
    zone.addEventListener("pointerdown",e=>{if((S.steer||"swipe")!=="swipe")return;e.preventDefault();try{zone.setPointerCapture(e.pointerId)}catch(_){}IN.sw={x0:e.clientX,dx:0};dot.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;opacity:1`});
    zone.addEventListener("pointermove",e=>{if(!IN.sw)return;let dx=e.clientX-IN.sw.x0;if(Math.abs(dx)>80){IN.sw.x0+=dx-Math.sign(dx)*80;dx=Math.sign(dx)*80}IN.sw.dx=dx;dot.style.transform=`translateX(${dx}px)`});
@@ -1253,7 +1280,7 @@ function hudUpdate(g){if(!HUD)return;const p=g.player;if(!p)return;
     const ts=[0,1].map(t=>g.karts.filter(k=>k.team===t).reduce((a,k)=>a+(g.bmode==="balloon"?k.pts:k.coins),0));HUD.querySelector("#yk-score").innerHTML=`<span class="r">${ts[0]}</span><span class="b">${ts[1]}</span>`}
   else{HUD.querySelector("#yk-pl").innerHTML=`${p.place}<sup>${ord(p.place).slice(-2)}</sup>`;HUD.querySelector("#yk-pl").className="yk-pl p"+Math.min(p.place,4);HUD.querySelector("#yk-lap").textContent=g.mode==="tt"&&!g.lapT.length?`Lap ${Math.max(1,Math.min(g.laps,p.lap))}/${g.laps}`:`Lap ${Math.max(1,Math.min(g.laps,p.lap))}/${g.laps}`;HUD.querySelector("#yk-tm").textContent=fmtT(g.phase==="race"||g.phase==="post"?(p.finished?p.finishT:g.time):0)}
   const it=HUD.querySelector("#yk-item");const key=p.roul>0?"r"+Math.floor(g.t*14):p.item?p.item+p.cnt+(p.goldT>0?"g":""):"";if(it.dataset.k!==key){it.dataset.k=key;
-    if(p.roul>0){const ks=Object.keys(ITEMS);it.classList.add("spin");it.innerHTML=itemSVG(ks[Math.floor(Math.random()*ks.length)]);sfx("roul")}else if(p.item){it.classList.remove("spin");const I=ITEMS[p.item];if(it.dataset.k!==p.item+p.cnt){it.dataset.k=p.item+p.cnt;it.innerHTML=itemSVG(p.item)+(p.cnt>1?`<b>×${p.cnt}</b>`:"")+`<i>${I.n}</i>`;it.classList.remove("pop");void it.offsetWidth;it.classList.add("pop")}}else{it.classList.remove("spin");it.dataset.k="";it.innerHTML=""}}
+    if(p.roul>0){const ks=Object.keys(ITEMS);it.classList.add("spin");it.innerHTML=itemSVG(ks[Math.floor(Math.random()*ks.length)]);sfx("roul")}else if(p.item){it.classList.remove("spin");const I=ITEMS[p.item];{it.innerHTML=itemSVG(p.item)+(p.cnt>1?`<b>×${p.cnt}</b>`:"")+`<i>${I.n}</i>`;it.classList.remove("pop");void it.offsetWidth;it.classList.add("pop")}}else{it.classList.remove("spin");it.dataset.k="";it.innerHTML=""}}
   const w=HUD.querySelector("#yk-warn");let wt="";if(p.wrong&&g.mode!=="battle")wt="↺ WRONG WAY";else if(g.proj.some(q=>(q.t==="puck"&&q.target===p&&Math.hypot(q.x-p.pos.x,q.z-p.pos.z)<60)||(q.t==="buster"&&p.place===1)))wt="⚠ INCOMING!";else if(p.cloudT>0)wt=`⛈ Storm cloud: pass it on! ${Math.ceil(p.cloudT)}`;if(w.textContent!==wt)w.textContent=wt;
   HUD.querySelector("#yk-ink").classList.toggle("on",p.inkT>0);drawMap(g)}
 
@@ -1275,7 +1302,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   for(const k of g.karts){if(k.prevX==null){k.prevX=k.pos.x;k.prevZ=k.pos.z}
     if(k.remote){kPuppet(k,dt,g);continue}
     let i;if(k.isPlayer)i=(p.finished&&g.mode!=="battle")||g.phase==="post"||window.__ykAuto&&g.mode!=="battle"?aiAuto(k,g,dt):inp;else i=g.mode==="battle"?aiBattle(k,g,dt):aiRace(k,g,dt);
-    if(k.isPlayer&&i.item&&g.phase==="race"){useItem(k,g,i.back?!["banana","banana3","fakebox"].includes(k.item):undefined)}
+    if(k.isPlayer&&i.item&&g.phase==="race"){const bk=IN.itemBack;IN.itemBack=0;const drop=["banana","banana3","fakebox"].includes(k.item);useItem(k,g,drop?(bk===-1?false:true):(bk===1||i.back?true:false))}
     stepKart(k,dt,g,i)}
   // kart vs kart
   const ks=g.karts;for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const A=ks[a],B=ks[b];if(A.fallT>0||B.fallT>0||A.respT>0||B.respT>0)continue;const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,rr=(A.megaT>0?2.6:A.shrinkT>0?.8:1.3)+(B.megaT>0?2.6:B.shrinkT>0?.8:1.3),d2=dx*dx+dz*dz;
@@ -1289,7 +1316,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   const boxes=g.tr?g.tr.boxes.map((b,j)=>({b,m:g.boxMeshes[j]})):(g.aboxes||[]).map(b=>({b,m:b.m}));
   for(const {b,m} of boxes){if(b.t>0){b.t-=dt;m.visible=b.t<=0;continue}m.rotation.y+=dt*1.5;m.rotation.x+=dt*.7;
     for(const k of g.karts){if(k.fallT>0||k.respT>0)continue;const dx=k.pos.x-m.position.x,dz=k.pos.z-m.position.z;if(dx*dx+dz*dz<6&&Math.abs(k.y+1.4-m.position.y)<3){b.t=2;m.visible=false;
-      if(!k.remote&&!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle");if(k.isPlayer)sfx("get")}break}}}
+      if(!k.remote&&!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle",k.lastIt);k.lastIt=k.pending;if(k.isPlayer)sfx("get")}break}}}
   // coins
   if(g.mode==="battle"&&g.bmode==="coins"){for(const c of g.proj){if(c.t!=="coin"||c.dead)continue;for(const k of g.karts){if(k.respT>0||k.fallT>0)continue;if(Math.hypot(k.pos.x-c.x,k.pos.z-c.z)<2.2){c.dead=1;k.coins++;if(k.isPlayer)sfx("coin");break}}}if(g.proj.filter(c=>c.t==="coin"&&!c.dead).length<30&&Math.random()<dt*2)spawnCoin(g)}
   stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));
@@ -1401,7 +1428,7 @@ function pickFlow(o){const k=KP();
   if(o.mode==="gp"&&o.cls==null)return screen(`<h2>Grand Prix · Engine class</h2><div class="yk-list">${CLASSES.map((c,i)=>`<button ${classOpen(i)?"":"disabled"} data-act="${act("c"+i,()=>{o.cls=i;pickFlow(o)})}"><b>${c.n}</b><span>${classOpen(i)?c.d:"🔒 Win gold in all eight 150cc cups"}</span></button>`).join("")}</div>${back(act("b",mainMenu))}`);
   if(o.ch==null)return charSelect(o);
   if(o.veh==null)return vehSelect(o);
-  if(o.drift==null)o.drift=KP().set.drift||"auto";
+  o.drift="auto";
   if(o.drift==null)return screen(`<h2>Drifting</h2><div class="yk-list"><button data-act="${act("dm",()=>{o.drift="manual";pickFlow(o)})}"><b>Manual drift</b><span>Hold DRIFT through corners to charge blue then orange mini-turbos. Faster, harder.</span></button><button data-act="${act("da",()=>{o.drift="auto";pickFlow(o)})}"><b>Automatic drift</b><span>Sharper turns with no effort, but no mini-turbos. Great for beginners.</span></button></div>${back(act("b",()=>{o.veh=null;pickFlow(o)}))}`);
   if(o.mode==="gp"&&o.cup==null)return cupSelect(o);
   if(o.mode==="tt"&&o.track==null)return ttTracks(o);
@@ -1525,7 +1552,7 @@ function records(){const k=KP(),c=completion(),fav=o=>{const e=Object.entries(o)
   <button class="yk-bk danger" data-act="${act("rs",()=>{if(confirmReset())records()})}">Reset kart progress</button>${back(act("b",mainMenu))}`)}
 function confirmReset(){if(!window.confirm("Reset all Yalla Kart progress? This can't be undone."))return false;const s=KP().set;J.me.gx.kart={set:s};for(let i=0;i<32;i++)try{localStorage.removeItem("yk_ghost_"+i)}catch(e){}saveP();return true}
 function settings(){const s=KP().set;const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${s[k]===v?"on":""}" data-act="${act(k+i,()=>{s[k]=v;saveP();setVol();if(k==="steer"&&v==="tilt"&&typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});settings()})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  screen(`<h2>Settings</h2>${opt("m","Music",[0,.3,.6,1],["Off","Low","Mid","High"])}${opt("s","Sound effects",[0,.4,.8,1],["Off","Low","Mid","High"])}${opt("steer","Steering",["swipe","tilt","buttons"],["Swipe","Tilt phone","Buttons"])}${opt("drift","Drifting",["auto","manual"],["Auto (easy)","Manual (mini-turbos)"])}${opt("auto","Auto-accelerate",[true,false],["On","Off"])}${opt("left","Layout",[false,true],["Right-handed","Left-handed"])}${opt("cam","Camera",[.85,1,1.2],["Close","Normal","Far"])}${opt("vib","Vibration",[true,false],["On","Off"])}${opt("map","Mini-map",[true,false],["On","Off"])}
+  screen(`<h2>Settings</h2>${opt("m","Music",[0,.3,.6,1],["Off","Low","Mid","High"])}${opt("s","Sound effects",[0,.4,.8,1],["Off","Low","Mid","High"])}${opt("steer","Steering",["swipe","tilt","buttons"],["Swipe","Tilt phone","Buttons"])}${opt("auto","Auto-accelerate",[true,false],["On","Off"])}${opt("left","Layout",[false,true],["Right-handed","Left-handed"])}${opt("cam","Camera",[.85,1,1.2],["Close","Normal","Far"])}${opt("vib","Vibration",[true,false],["On","Off"])}${opt("map","Mini-map",[true,false],["On","Off"])}
   <div class="yk-card"><b>Keyboard</b><br>Arrows/WASD drive · Space drift · E item · R trick/wheelie · Q look back · Esc pause</div>${back(act("b",mainMenu))}`)}
 function pauseMenu(){if(!G)return;PAUSED=!G.net;engineSnd(false);const p=h("div",{class:"yk-paused"},`<h2>Paused</h2><div class="yk-steerpick">Steering: ${["swipe","tilt","buttons"].map(v=>`<button data-st="${v}" class="${(G.S.steer||"swipe")===v?"on":""}">${{swipe:"Swipe",tilt:"Tilt",buttons:"Buttons"}[v]}</button>`).join("")}</div><button class="yk-cta" data-p="r">Resume</button>${G.mode!=="tt"&&G.mode!=="battle"?"":'<button class="yk-bk" data-p="again">Restart</button>'}<button class="yk-bk" data-p="q">Quit to menu</button>`);ROOT.appendChild(p);
   p.onclick=e=>{const sb=e.target.closest("[data-st]");if(sb){const v=sb.dataset.st;KP().set.steer=v;G.S.steer=v;saveP();if(HUD)HUD.dataset.steer=v;IN.tilt0=null;if(v==="tilt"&&typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});p.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===sb));return}const b=e.target.closest("[data-p]");if(!b)return;p.remove();PAUSED=false;if(b.dataset.p==="q"){const wn=G&&G.net;G=null;musicStop();if(wn){stopLoop();HUD&&HUD.remove();HUD=null;return kNetLobby()}mainMenu()}else if(b.dataset.p==="again"){G=null;musicStop();if(RUN.kind==="tt")ttStart(RUN.o);else battleStart(RUN.o)}}}
