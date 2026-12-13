@@ -478,7 +478,7 @@ function trQuery(tr,pos,hint){const {N,P,TX,TZ}=tr;let best=hint,bd=1e9;const wi
   const i=best,p=P[i],dx=pos.x-p.x,dz=pos.z-p.z,lat=-dx*TZ[i]+dz*TX[i],a=dx*TX[i]+dz*TZ[i],j=a>=0?(i+1)%N:(i-1+N)%N,f=Math.min(1,Math.abs(a)/2.1);
   return{i,lat,y:lerp(p.y,P[j].y,f),along:a}}
 
-function hit(k,type,by,G){if(!k||k.finished&&G.mode!=="battle")return false;
+function hit(k,type,by,G){if(!k||k.remote||k.finished&&G.mode!=="battle")return false;
   if(k.autoT>0||k.starT>0||k.cannon)return false;if(k.megaT>0&&type!=="buster")return false;if(k.invT>0&&type!=="buster")return false;
   if(k.cnt>0&&["bouncer3","puck3"].includes(k.item)&&type==="proj"){k.cnt--;if(!k.cnt)k.item=null;G.sfx("clink",k);return false}
   k.dr.on=0;k.dr.lvl=0;k.wheel=0;k.boostT=0;
@@ -544,6 +544,9 @@ function stepKart(k,dt,G,inp){
   // slipstream
   if(G.mode!=="battle"&&k.spd>15&&!k.air){let got=false;for(const o of G.karts){if(o===k)continue;const dx=o.pos.x-k.pos.x,dz=o.pos.z-k.pos.z,f=dx*Math.sin(k.head)+dz*Math.cos(k.head),side=dx*Math.cos(k.head)-dz*Math.sin(k.head);if(f>3&&f<17&&Math.abs(side)<2.2){got=true;break}}
     if(got){k.slip+=dt;if(k.slip>1.5){k.boostT=Math.max(k.boostT,1.1);k.slip=0;G.sfx("boost",k)}}else k.slip=Math.max(0,k.slip-dt*2)}
+  kartVisual(k,G)
+}
+function kartVisual(k,G){
   // visual
   k.mesh.position.set(k.pos.x,k.y,k.pos.z);k.mesh.rotation.y=k.head;
   const sc=(k.shrinkT>0||k.squashT>0?.55:1)*(k.megaT>0?2.1:1);k.mesh.scale.y=lerp(k.mesh.scale.y,k.squashT>0?.25:sc,.2);k.mesh.scale.x=k.mesh.scale.z=lerp(k.mesh.scale.x,sc,.2);
@@ -584,7 +587,7 @@ function raceProgress(G){return(k,i)=>{const N=G.tr.N,prev=k.idx;k.idx=i;let di=
   const fwd=Math.sin(k.head)*G.tr.TX[i]+Math.cos(k.head)*G.tr.TZ[i];k.wrong=fwd<-.35&&k.spd>3}}
 
 /* ---- items ---- */
-function useItem(k,G,back){const it=k.item;if(!it||k.roul>0||k.spinT>0||k.tumbleT>0)return;const fwd=new THREE.Vector2(Math.sin(k.head),Math.cos(k.head));
+function useItem(k,G,back){const it=k.item;if(!it||k.roul>0||k.spinT>0||k.tumbleT>0)return;if(G.net&&!k.remote)kNetEv({k:"it",i:k.id,it,b:back===undefined?2:back?1:0,x:Math.round(k.pos.x*10),z:Math.round(k.pos.z*10),y:Math.round(k.y*10),h:Math.round(k.head*100)});const fwd=new THREE.Vector2(Math.sin(k.head),Math.cos(k.head));
   const one=()=>{k.cnt--;if(k.cnt<=0){k.item=null;k.cnt=0}};
   switch(it){
   case"banana":case"banana3":case"fakebox":{const thr=back===false;G.spawn({t:it==="fakebox"?"fakebox":"banana",x:k.pos.x+(thr?fwd.x*4:-fwd.x*3),z:k.pos.z+(thr?fwd.y*4:-fwd.y*3),vx:thr?fwd.x*22:0,vz:thr?fwd.y*22:0,vy:thr?7:0,y:k.y+1,owner:k,life:thr?99:99});one();break}
@@ -895,6 +898,7 @@ let LOOP=null,PAUSED=false;
 function startLoop(){cancelAnimationFrame(LOOP);let last=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||PAUSED)return;tick(G,dt);render(G,dt)};LOOP=requestAnimationFrame(fr)}
 function stopLoop(){cancelAnimationFrame(LOOP);LOOP=null;engineSnd(false)}
 function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
+  if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,3.19+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
   if(g.phase==="intro"){if(g.phT>3.2||IN.skip){IN.skip=0;g.phase="count";g.phT=0;g.cdDone={}}}
   if(g.phase==="count"){const c=3-Math.floor(g.phT);const el=HUD.querySelector("#yk-cnt");const lbl=g.phT<3?String(c):"GO!";if(el.textContent!==lbl){el.textContent=lbl;el.className="yk-cnt show";sfx(lbl==="GO!"?"go":"beep")}
     const gas=IN.bt.gas||IN.bt.drift||IN.keys.ArrowUp||IN.keys.KeyW;if(gas&&g.phT<1.6&&!g.early)g.early=1;if(gas&&g.phT>=2.2&&!g.rocket)g.rocket=1;if(!gas&&g.phT<2.2)g.rocket=0;
@@ -905,13 +909,14 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
     if(g.mode==="battle"){const rem=g.dur-g.time/1000;if(g.arena.water||g.arena.vanish)g.shrink=g.arena.vanish?g.arena.sz*.15*Math.floor(clamp(g.time/1000/(g.dur/3),0,2)):g.arena.sz*.28*clamp(g.time/1000/g.dur,0,1);if(rem<=0&&g.phase==="race"){g.phase="post";g.phT=0;battleOver()}}}
   const inp=p?inputFrame(g.S):{};
   for(const k of g.karts){if(k.prevX==null){k.prevX=k.pos.x;k.prevZ=k.pos.z}
+    if(k.remote){kPuppet(k,dt,g);continue}
     let i;if(k.isPlayer)i=(p.finished&&g.mode!=="battle")||g.phase==="post"||window.__ykAuto&&g.mode!=="battle"?aiAuto(k,g,dt):inp;else i=g.mode==="battle"?aiBattle(k,g,dt):aiRace(k,g,dt);
     if(k.isPlayer&&i.item&&g.phase==="race"){useItem(k,g,i.back?!["banana","banana3","fakebox"].includes(k.item):undefined)}
     stepKart(k,dt,g,i)}
   // kart vs kart
   const ks=g.karts;for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const A=ks[a],B=ks[b];if(A.fallT>0||B.fallT>0||A.respT>0||B.respT>0)continue;const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,rr=(A.megaT>0?2.6:A.shrinkT>0?.8:1.3)+(B.megaT>0?2.6:B.shrinkT>0?.8:1.3),d2=dx*dx+dz*dz;
     if(d2<rr*rr&&Math.abs(A.y-B.y)<2.5){const d=Math.sqrt(d2)||.01,o=rr-d,nx=dx/d,nz=dz/d,wa=A.P.wt+(A.megaT>0?20:0),wb=B.P.wt+(B.megaT>0?20:0),fa=wb/(wa+wb),fb=wa/(wa+wb);
-      A.pos.x-=nx*o*fa;A.pos.z-=nz*o*fa;B.pos.x+=nx*o*fb;B.pos.z+=nz*o*fb;A.vel.x-=nx*6*fa;A.vel.y-=nz*6*fa;B.vel.x+=nx*6*fb;B.vel.y+=nz*6*fb;
+      if(!A.remote){A.pos.x-=nx*o*fa;A.pos.z-=nz*o*fa;A.vel.x-=nx*6*fa;A.vel.y-=nz*6*fa}if(!B.remote){B.pos.x+=nx*o*fb;B.pos.z+=nz*o*fb;B.vel.x+=nx*6*fb;B.vel.y+=nz*6*fb}
       const sup=k=>k.starT>0||k.megaT>0||k.autoT>0;if(sup(A)&&!sup(B))hit(B,B.megaT>0?"spin":A.megaT>0?"squash":"spin",A,g);else if(sup(B)&&!sup(A))hit(A,B.megaT>0?"squash":"spin",B,g);
       if(g.mode==="battle"&&A.team===B.team){}
       if(A.cloudT>0&&!B.cloudT&&(!A.ctt||g.t>A.ctt)){B.cloudT=A.cloudT;A.cloudT=0;B.ctt=g.t+1;sfx("zap")}else if(B.cloudT>0&&!A.cloudT&&(!B.ctt||g.t>B.ctt)){A.cloudT=B.cloudT;B.cloudT=0;A.ctt=g.t+1;sfx("zap")}
@@ -920,7 +925,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   const boxes=g.tr?g.tr.boxes.map((b,j)=>({b,m:g.boxMeshes[j]})):(g.aboxes||[]).map(b=>({b,m:b.m}));
   for(const {b,m} of boxes){if(b.t>0){b.t-=dt;m.visible=b.t<=0;continue}m.rotation.y+=dt*1.5;m.rotation.x+=dt*.7;
     for(const k of g.karts){if(k.fallT>0||k.respT>0)continue;const dx=k.pos.x-m.position.x,dz=k.pos.z-m.position.z;if(dx*dx+dz*dz<6&&Math.abs(k.y+1.4-m.position.y)<3){b.t=2;m.visible=false;
-      if(!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle");if(k.isPlayer)sfx("get")}break}}}
+      if(!k.remote&&!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle");if(k.isPlayer)sfx("get")}break}}}
   // coins
   if(g.mode==="battle"&&g.bmode==="coins"){for(const c of g.proj){if(c.t!=="coin"||c.dead)continue;for(const k of g.karts){if(k.respT>0||k.fallT>0)continue;if(Math.hypot(k.pos.x-c.x,k.pos.z-c.z)<2.2){c.dead=1;k.coins++;if(k.isPlayer)sfx("coin");break}}}if(g.proj.filter(c=>c.t==="coin"&&!c.dead).length<30&&Math.random()<dt*2)spawnCoin(g)}
   stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));
@@ -935,7 +940,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   if(g.mode==="tt"&&g.phase==="race"&&!p.finished){while(g.rec.length<=g.time/50){g.rec.push([Math.round(p.pos.x*10)/10,Math.round(p.y*10)/10,Math.round(p.pos.z*10)/10,Math.round(p.head*100)/100])}}
   for(const gg of g.ghosts){const f=gg.gh.f,fi=g.phase==="race"||g.phase==="post"?g.time/50:0,a=f[Math.min(f.length-1,Math.floor(fi))],b=f[Math.min(f.length-1,Math.floor(fi)+1)],u=fi%1;if(!a)continue;gg.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u));gg.m.rotation.y=a[3]}
   // race end conditions
-  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3:9))raceOver()}
+  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3:g.net?30:9))raceOver()}
   if(p&&g.phase!=="post"&&p.finished&&g.mode!=="battle"){}
   engineSnd(g.phase==="race"&&p&&!p.finished,p?p.spd:0)}
 function aiAuto(k,g,dt){if(g.mode==="battle")return{steer:0,gas:0};if(!k.ai)k.ai={skill:1,lane:0,wander:.4,brakeSense:1,drifty:.6,patience:9,rb:0};const i=aiRace(k,g,dt);k.aiMul=.9;return i}
@@ -998,7 +1003,7 @@ function mainMenu(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol(
    <button data-act="${act("bt",()=>battleSetup())}"><b>🎈 Battle</b><span>Balloon Battle and Coin Runners, 6 vs 6</span></button>
    <button data-act="${act("rec",()=>records())}"><b>📊 Records</b><span>Trophies, unlocks, best times</span></button>
    <button data-act="${act("set",()=>settings())}"><b>⚙️ Settings</b><span>Controls, sound, camera</span></button>
-   <button class="dim" data-act="${act("on",()=>toast("Online races with friends are coming in the next update!"))}"><b>🌐 Online</b><span>Coming next</span></button>
+   <button data-act="${act("on",kNetMenu)}"><b>🌐 Online with friends</b><span>Room code or link · robots fill the grid</span></button>
   </div>${back("quit","← Back to Judos")}`,"menu");
   ACTS.quit=()=>close()}
 let MENUSCENE=null;
@@ -1018,11 +1023,12 @@ function pickFlow(o){const k=KP();
   if(o.mode==="gp"&&o.cup==null)return cupSelect(o);
   if(o.mode==="tt"&&o.track==null)return ttTracks(o);
   if(o.mode==="vs"&&o.vs.trackSel==="choose"&&o.trackList==null)return trackChooser(o);
+  if(o.mode==="online"){KN.pick={ch:o.ch,veh:o.veh,drift:o.drift};return kNetLobby()}
   if(o.mode==="gp")return gpStart(o);if(o.mode==="tt")return ttGhostPick(o);if(o.mode==="vs")return vsStart(o);if(o.mode==="battle")return battleStart(o)}
 function charSelect(o){const sel=o._c||CHARS.find(charOpen);o._c=sel;
   const grid=[0,1,2].map(w=>`<h3>${WN[w]}</h3><div class="yk-chars">${CHARS.filter(c=>c.me?false:c.w===w).concat(w===1?CHARS.filter(c=>c.me):[]).map(c=>{const ok=charOpen(c);return `<button class="${c===sel?"on":""} ${ok?"":"lock"}" data-act="${act("ch"+c.id,()=>{if(!ok){sfx("locked");toast("🔒 "+ruleText(c.u)+" (or keep racing)");return}sfx("ui");o._c=c;charSelect(o)})}">${ok?avatarImg(c,52):'<span class="sil">?</span>'}<i>${ok?escH(c.n):"Locked"}</i></button>`}).join("")}</div>`).join("");
   screen(`<h2>Choose your racer</h2><div class="yk-pick"><div class="yk-big">${avatarImg(sel,110)}<b>${escH(sel.n)}</b><span>${WN[charWeight(sel,J)]} weight</span></div></div>${grid}
-  <div class="yk-go"><button class="yk-cta" data-act="${act("ok",()=>{o.ch=sel;pickFlow(o)})}">Choose ${escH(sel.n)}</button></div>${back(act("b",()=>{if(o.mode==="gp"){o.cls=null}else if(o.mode==="vs")return vsSetup(o);else if(o.mode==="battle")return battleSetup(o);else return mainMenu();pickFlow(o)}))}`)}
+  <div class="yk-go"><button class="yk-cta" data-act="${act("ok",()=>{o.ch=sel;pickFlow(o)})}">Choose ${escH(sel.n)}</button></div>${back(act("b",()=>{if(o.mode==="gp"){o.cls=null}else if(o.mode==="vs")return vsSetup(o);else if(o.mode==="battle")return battleSetup(o);else if(o.mode==="online")return kNetLobby();else return mainMenu();pickFlow(o)}))}`)}
 function vehSelect(o){const w=charWeight(o.ch,J),list=VEH.filter(v=>v.w===w&&(o.vehRule==="karts"?!v.bike:o.vehRule==="bikes"?v.bike:true));if(!o._v||!list.includes(o._v))o._v=list.find(vehOpen);const sel=o._v,st=kartStats(o.ch,sel,J);
   screen(`<h2>Choose your ride</h2><p class="yk-sub">${WN[w]} vehicles for ${escH(o.ch.n)}</p><div class="yk-vgrid">${list.map(v=>{const ok=vehOpen(v);return `<button class="${v===sel?"on":""} ${ok?"":"lock"}" data-act="${act("v"+v.id,()=>{if(!ok){sfx("locked");toast("🔒 "+ruleText(v.u)+" (or keep racing)");return}sfx("ui");o._v=v;vehSelect(o)})}"><span>${v.bike?"🏍️":"🏎️"}</span><b>${ok?escH(v.n):"🔒 ???"}</b>${ok?"":`<i>${escH(ruleText(v.u))}</i>`}</button>`}).join("")}</div>
   <div class="yk-card"><b>${escH(sel.n)}</b> · ${sel.bike?(sel.inward?"Bike · inward drift · wheelies":"Bike · outward drift · wheelies"):"Kart · orange mini-turbo"}${bars(st)}</div>
@@ -1061,13 +1067,13 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
   const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
-  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>+${GPPTS[k.place-1]}</em></div>`).join("")}</div>
+  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>+${GPPTS[k.place-1]}</em></div>`).join("")}</div>
    <div class="yk-go"><button class="yk-cta" data-act="${act("st",standings)}">Standings</button></div>`)}
 function standings(){const n=RUN.tracks.length,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a));
   const teams=RUN.o.vs&&RUN.o.vs.teams?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
   screen(`<h2>${RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n)+" standings":"Standings"}</h2>${teams?`<p class="yk-teams"><span class="r">Red ${teams[0]}</span> <span class="b">Blue ${teams[1]}</span></p>`:""}<div class="yk-stand" style="--n:${Math.min(8,RUN.pts[0].length)}"><div class="h"><span>#</span><span>Racer</span>${RUN.pts[0].map((_,i)=>i<8?`<span>R${i+1}</span>`:"").join("")}<span>Total</span></div>
-   ${ids.map((j,ix)=>{const r=RUN.roster[j];return `<div class="${r.isPlayer?"me":""}"><span>${ix<3?["🥇","🥈","🥉"][ix]:ix+1}</span><span class="n">${avatarImg(r.ch,22)}${escH(r.isPlayer?(J.me.nick||"You"):r.ch.n)}</span>${RUN.pts[j].map((p,i)=>i<8?`<span>${p}</span>`:"").join("")}<b>${tot(j)}</b></div>`}).join("")}</div>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("nx",()=>{if(last)return RUN.kind==="gp"?ceremony():vsDone();RUN.race++;nextRace()})}">${last?(RUN.kind==="gp"?"Award ceremony":"Finish"):"Next race"}</button>${RUN.kind==="vs"?`<button class="yk-bk" data-act="${act("q",mainMenu)}">Quit</button>`:""}</div>`)}
+   ${ids.map((j,ix)=>{const r=RUN.roster[j];return `<div class="${r.isPlayer?"me":""}"><span>${ix<3?["🥇","🥈","🥉"][ix]:ix+1}</span><span class="n">${avatarImg(r.ch,22)}${escH(r.isPlayer?(J.me.nick||"You"):r.name||r.ch.n)}</span>${RUN.pts[j].map((p,i)=>i<8?`<span>${p}</span>`:"").join("")}<b>${tot(j)}</b></div>`}).join("")}</div>
+   <div class="yk-go"><button class="yk-cta" data-act="${act("nx",()=>{if(RUN.kind==="net")return kNetLobby();if(last)return RUN.kind==="gp"?ceremony():vsDone();RUN.race++;nextRace()})}">${RUN.kind==="net"?"Back to room":last?(RUN.kind==="gp"?"Award ceremony":"Finish"):"Next race"}</button>${RUN.kind==="vs"?`<button class="yk-bk" data-act="${act("q",mainMenu)}">Quit</button>`:""}</div>`)}
 function vsDone(){const news=checkUnlocks();celebrate(news,mainMenu)}
 function gpRank(){const s=RUN.stats,p=RUN.pts[0].reduce((a,b)=>a+b,0),avg=s.places.reduce((a,b)=>a+b,0)/s.places.length;const sc=p/60*100-s.falls*4-s.hits*1.2+Math.min(8,s.mts*.35)-(avg-1)*2;
   return sc>=99?0:sc>=91?1:sc>=83?2:sc>=72?3:sc>=60?4:sc>=45?5:sc>=30?6:7}
@@ -1138,15 +1144,88 @@ function confirmReset(){if(!window.confirm("Reset all Yalla Kart progress? This 
 function settings(){const s=KP().set;const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${s[k]===v?"on":""}" data-act="${act(k+i,()=>{s[k]=v;saveP();setVol();if(k==="steer"&&v==="tilt"&&typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});settings()})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
   screen(`<h2>Settings</h2>${opt("m","Music",[0,.3,.6,1],["Off","Low","Mid","High"])}${opt("s","Sound effects",[0,.4,.8,1],["Off","Low","Mid","High"])}${opt("auto","Auto-accelerate",[true,false],["On","Off"])}${opt("left","Layout",[false,true],["Right-handed","Left-handed"])}${opt("cam","Camera",[.85,1,1.2],["Close","Normal","Far"])}${opt("vib","Vibration",[true,false],["On","Off"])}${opt("map","Mini-map",[true,false],["On","Off"])}
   <div class="yk-card"><b>Keyboard</b><br>Arrows/WASD drive · Space drift · E item · R trick/wheelie · Q look back · Esc pause</div>${back(act("b",mainMenu))}`)}
-function pauseMenu(){if(!G)return;PAUSED=true;engineSnd(false);const p=h("div",{class:"yk-paused"},`<h2>Paused</h2><button class="yk-cta" data-p="r">Resume</button>${G.mode!=="tt"&&G.mode!=="battle"?"":'<button class="yk-bk" data-p="again">Restart</button>'}<button class="yk-bk" data-p="q">Quit to menu</button>`);ROOT.appendChild(p);
-  p.onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;p.remove();PAUSED=false;if(b.dataset.p==="q"){G=null;musicStop();mainMenu()}else if(b.dataset.p==="again"){G=null;musicStop();if(RUN.kind==="tt")ttStart(RUN.o);else battleStart(RUN.o)}}}
+function pauseMenu(){if(!G)return;PAUSED=!G.net;engineSnd(false);const p=h("div",{class:"yk-paused"},`<h2>Paused</h2><button class="yk-cta" data-p="r">Resume</button>${G.mode!=="tt"&&G.mode!=="battle"?"":'<button class="yk-bk" data-p="again">Restart</button>'}<button class="yk-bk" data-p="q">Quit to menu</button>`);ROOT.appendChild(p);
+  p.onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;p.remove();PAUSED=false;if(b.dataset.p==="q"){const wn=G&&G.net;G=null;musicStop();if(wn){stopLoop();HUD&&HUD.remove();HUD=null;return kNetLobby()}mainMenu()}else if(b.dataset.p==="again"){G=null;musicStop();if(RUN.kind==="tt")ttStart(RUN.o);else battleStart(RUN.o)}}}
 window.addEventListener("keydown",e=>{if(e.code==="Escape"&&G&&!PAUSED&&document.getElementById("yk"))pauseMenu()});
 
 /* ================= OPEN / CLOSE ================= */
-function close(){stopLoop();musicStop();G=null;HUD=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
+function close(){kNetLeave();stopLoop();musicStop();G=null;HUD=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
 export function open(judos){J=judos;if(document.getElementById("yk"))return;KP();
   ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
+  if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
   mainMenu()}
-export const _test={get G(){return G},TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
+export const _test={get KN(){return KN},get G(){return G},TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
+
+/* ================= ONLINE ROOMS (friends + robots) ================= */
+const KN={R:null,code:null,host:false,offs:[],lastClk:0,gid:null,cfg:{cls:1,items:"normal",track:-1},seq:0,evs:[],seen:{},view:null,bt:null,pick:null,g:null,sig:""};
+const KNCH="abcdefghjkmnpqrstuvwxyz23456789",KITEMS=Object.keys(ITEMS);
+const kNow=()=>Date.now()+(!KN.host&&KN.offs.length?KN.offs.slice().sort((a,b)=>a-b)[KN.offs.length>>1]:0);
+const kPeers=()=>KN.R?KN.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
+const kMe=()=>kPeers().find(p=>p.sameTab),kHost=()=>kPeers().find(p=>p.presence.host);
+function kNetMenu(){KN.view="menu";screen(`<h2>🌐 Online with friends</h2>
+  <div class="yk-card"><b>Race your friends</b><p class="yk-sub">Make a room and send the link or code. Robots fill the rest of the 12-racer grid.</p>
+  <div class="yk-go"><button class="yk-cta" data-act="${act("nc",()=>kNetEnter(Array.from({length:4},()=>KNCH[Math.random()*KNCH.length|0]).join(""),true))}">Create a room</button></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="yk-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:2px solid #fff;background:#111;color:#fff;font:900 20px system-ui;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="yk-cta" style="width:auto;margin:0" data-act="${act("nj",()=>{const c=(UI.querySelector("#yk-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");kNetEnter(c,false)})}">Join</button></div></div>${back(act("b",mainMenu))}`)}
+async function kNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="yk-sub">Code ${code.toUpperCase()}</p>`);
+  let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
+  if(!RM){screen(`<h2>Can't reach the game server</h2><p class="yk-sub">Check your internet and try again.</p>${back(act("b",kNetMenu))}`);return}
+  let R;try{R=await Promise.race([RM.join("kart-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${back(act("b",kNetMenu))}`);return}
+  Object.assign(KN,{R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
+  if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
+  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
+  if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  R.onPeers(kOnPeers);kNetLobby()}
+function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
+function kOnPeers(){if(!KN.R)return;const h=kHost();
+  if(!KN.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==KN.lastClk){KN.lastClk=P.clk;KN.offs.push(P.clk-Date.now());if(KN.offs.length>7)KN.offs.shift()}
+    if(P.cfg)KN.cfg=P.cfg;if(P.g&&P.g.id!==KN.gid&&["lobby","pick"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-2000)return kStart(P.g)}}
+  if(G&&G.net){kApply();return}
+  if(KN.view==="lobby"){const sig=kSig();if(sig!==KN.sig)kNetLobby()}}
+const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch]),KN.cfg]);
+function kNetLobby(){if(!KN.R)return mainMenu();if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
+  KN.view="lobby";KN.sig=kSig();const ps=kPeers(),c=KN.cfg,me=kMe();
+  if(me&&(me.presence.ch!==KN.pick.ch.id||me.presence.veh!==KN.pick.veh.id))KN.R.presence({ch:KN.pick.ch.id,veh:KN.pick.veh.id}).catch(()=>{});
+  const set=(k,v)=>{KN.cfg={...KN.cfg,[k]:v};KN.R.presence({cfg:KN.cfg}).catch(()=>{});kNetLobby()};
+  const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${c[k]===v?"on":""}" data-act="${act(k+i,()=>set(k,v))}">${names?names[i]:v}</button>`).join("")}</div></div>`;
+  const tn=c.track>=0&&TRACKS[c.track]?TRACKS[c.track].n:"Random track";
+  screen(`<h2>🌐 Race room</h2><div class="yk-card" style="text-align:center">Room code<div style="font:900 42px system-ui;letter-spacing:8px;color:#FFE600">${KN.code.toUpperCase()}</div><div class="yk-go"><button class="yk-cta" data-act="${act("inv",kInvite)}">📨 Send invite link</button></div></div>
+   <div class="yk-res">${ps.map((p,i)=>{const ch=CHARS.find(x=>x.id===p.presence.ch)||CHARS[0];return `<div class="${p.sameTab?"me":""}"><span class="p">${i+1}</span>${avatarImg(ch,30)}<b>${escH(p.presence.nm)}${p.sameTab?" (you)":""}</b><i>${p.presence.host?"👑 Host":"Ready"}</i></div>`}).join("")}<div><span class="p">+</span><b>🤖 ${Math.max(0,12-ps.length)} robots</b></div></div>
+   <div class="yk-go"><button class="yk-bk" data-act="${act("rc",()=>{KN.view="pick";pickFlow({mode:"online",drift:KN.pick.drift})})}">🏎️ Change racer (${escH(KN.pick.ch.n)} · ${escH(KN.pick.veh.n)})</button></div>
+   ${KN.host?`${opt("cls","Engine class",[0,1,2],CLASSES.slice(0,3).map(x=>x.n))}${opt("items","Items",["normal","frantic","basic","none"],["Normal","Frantic","Basic","None"])}
+    <div class="yk-opt"><span>Track</span><div><button class="on" data-act="${act("tr",kTrackPick)}">${escH(tn)} ▾</button></div></div>
+    <div class="yk-go"><button class="yk-cta" data-act="${act("go",kGo)}">▶ START RACE</button></div>`:`<p class="yk-sub">${CLASSES[c.cls].n} · ${escH(tn)}</p><p class="yk-sub" style="color:#FFE600">${kHost()?"Waiting for the host to start…":"The host left the room."}</p>`}
+   ${back(act("lv",()=>{kNetLeave();kNetMenu()}),"← Leave room")}`)}
+function kTrackPick(){KN.view="tracks";screen(`<h2>Pick a track</h2><div class="yk-tracks"><button data-act="${act("tr-1",()=>{KN.cfg={...KN.cfg,track:-1};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>🎲</span><b>Random</b></button>${TRACKS.map(t=>`<button data-act="${act("t"+t.i,()=>{KN.cfg={...KN.cfg,track:t.i};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>${CUPS[t.cup].ic}</span><b>${escH(t.n)}</b></button>`).join("")}</div>${back(act("b",kNetLobby))}`)}
+function kInvite(){const url=location.href.split("#")[0]+"#kart="+KN.code;const txt=`Race me in Yalla Kart on Judos! Code ${KN.code.toUpperCase()}\n${url}`;
+  try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+KN.code.toUpperCase())}}
+function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;const used=new Set(ps.map(p=>p.presence.ch));
+  const bots=CHARS.filter(x=>!x.me&&!used.has(x.id)).sort(()=>Math.random()-.5).slice(0,12-ps.length).map(ch=>{const vs=VEH.filter(v=>v.w===ch.w);return{ch:ch.id,veh:(vs[Math.floor(Math.random()*vs.length)]||VEH[0]).id}});
+  const g={id:Math.random().toString(36).slice(2,8),track:c.track>=0?c.track:Math.floor(Math.random()*TRACKS.length),cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),bots,host:kMe().peer,t0:Date.now()+9000};
+  KN.R.presence({g}).catch(()=>{});kStart(g)}
+function kStart(g){KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};const me=kMe(),k=g.order.indexOf(me&&me.peer),nh=g.order.length;
+  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,name:String(g.names[j]||"Player").slice(0,16),owner:peer}))
+    .concat(g.bots.map(b=>{const ch=CHARS.find(x=>x.id===b.ch)||CHARS[0];return{ch,veh:VEH.find(v=>v.id===b.veh)||VEH[0],name:ch.n,owner:g.host}}));
+  RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:0,tracks:[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
+  setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J});
+  G.net={t0:g.t0};G.karts.forEach((kk,j)=>{kk.owner=racers[j].owner;kk.remote=kk.owner!==(me&&me.peer);kk.name=racers[j].name});
+  goRace();G.player.name=racers[k].name;KN.bt=setInterval(kSend,100)}
+function kNetEv(e){e.s=++KN.seq;KN.evs=KN.evs.concat([e]).slice(-8)}
+const KFL=["spinT","tumbleT","squashT","shrinkT","starT","megaT","boostT","autoT","invT","cloudT","fallT","inkT"];
+function kSend(){if(!G||!G.net||!KN.R){clearInterval(KN.bt);return}const s={};
+  G.karts.forEach(k=>{if(k.remote)return;let f=0;KFL.forEach((n,i)=>{if(k[n]>0)f|=1<<i});
+    s[k.id]=[Math.round(k.pos.x*10),Math.round(k.y*10),Math.round(k.pos.z*10),Math.round(k.head*100),Math.round(k.spd*10),k.lap,Math.round(k.prog),k.idx,k.finished?Math.round(k.finishT):0,f,k.item?KITEMS.indexOf(k.item):-1,k.cnt||0]});
+  KN.R.presence({s,ev:KN.evs,gi:KN.gid}).catch(()=>{})}
+function kApply(){const g=KN.g;if(!g)return;const now=performance.now();
+  kPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;
+    if(P.s)for(const id in P.s){const k=G.karts[+id];if(!k||!k.remote||k.owner!==p.peer)continue;const a=P.s[id];if(!Array.isArray(a))continue;
+      k.net={x:a[0]/10,y:a[1]/10,z:a[2]/10,h:a[3]/100,s:a[4]/10,at:now};k.lap=a[5];k.prog=a[6];k.idx=a[7];if(a[8]&&!k.finished){k.finished=true;k.finishT=a[8]}
+      KFL.forEach((n,i)=>{k[n]=a[9]&(1<<i)?Math.max(k[n],.3):0});k.item=a[10]>=0?KITEMS[a[10]]:null;k.cnt=a[11]}
+    if(Array.isArray(P.ev))P.ev.forEach(e=>{if(!e||typeof e.s!=="number"||e.s<=(KN.seen[p.peer]||0))return;KN.seen[p.peer]=e.s;const k=G.karts[e.i];
+      if(e.k==="it"&&k&&k.remote&&ITEMS[e.it]){const sv={x:k.pos.x,z:k.pos.z,h:k.head,y:k.y};k.pos.x=e.x/10;k.pos.z=e.z/10;k.y=e.y/10;k.head=e.h/100;k.item=e.it;k.cnt=1;k.roul=0;k.spinT=0;k.tumbleT=0;
+        try{useItem(k,G,e.b===2?undefined:!!e.b)}catch(er){console.error(er)}k.pos.x=sv.x;k.pos.z=sv.z;k.head=sv.h;k.y=sv.y}})})}
+function kPuppet(k,dt,g){const n=k.net;if(n){const age=Math.min(.3,(performance.now()-n.at)/1000),tx=n.x+Math.sin(n.h)*n.s*age,tz=n.z+Math.cos(n.h)*n.s*age;
+    const dx=tx-k.pos.x,dz=tz-k.pos.z;if(dx*dx+dz*dz>900){k.pos.x=tx;k.pos.z=tz;k.y=n.y}else{const a=Math.min(1,dt*12);k.pos.x+=dx*a;k.pos.z+=dz*a;k.y+=(n.y-k.y)*a}
+    k.head+=angWrap(n.h-k.head)*Math.min(1,dt*12);k.spd=n.s;k.gy=k.y}
+  KFL.forEach(f=>{if(k[f]>0)k[f]=Math.max(0,k[f]-dt*.2)});kartVisual(k,g)}
