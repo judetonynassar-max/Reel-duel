@@ -167,6 +167,21 @@ svg .mg,svg .mo,svg .ex,svg .sw{display:none}
 .bz-info{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}.bz-info b{font-size:17px}.bz-info span{font-size:13px;color:var(--dim);font-weight:800}.bz-info #bz-cnt{margin-left:auto;color:#E6FF3D;font-size:16px}
 .bz-res{font:400 22px "Bowlby One","Lilita One",sans-serif;color:#2fd46b}.bz-res.bad{color:#ff6b6b}
 .bz-opts.jig button{aspect-ratio:1;padding:0;overflow:hidden}.bz-opts.jig button svg{width:100%;height:100%}
+.bz-show{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 10px}
+.bz-lights{position:absolute;inset:-10px 0 auto;height:260px;background:radial-gradient(ellipse at 30% 0,#E6FF3D33,transparent 60%),radial-gradient(ellipse at 70% 0,#FF2E8833,transparent 60%);pointer-events:none;animation:bzsweep 2.4s ease-in-out infinite alternate}
+@keyframes bzsweep{to{opacity:.4;transform:translateX(8px)}}
+.ngwrap.big{flex-direction:column;align-items:center;width:100%}.ngwrap.big .ngfig{width:220px;height:240px;animation:bzin .6s ease-out}.ngwrap.big .ngbub{width:100%;font-size:16px}.ngwrap.big .ngbub::before{left:50%;top:-8px;border:8px solid transparent;border-bottom-color:#F6F1E7;border-top:0;transform:translateX(-50%)}
+.ngwrap.mid{width:100%}.ngwrap.mid .ngfig{width:90px;height:98px}
+@keyframes bzin{from{transform:translateY(30px) scale(.8);opacity:0}}
+.bz-meet{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0;width:100%}
+.bz-spot{position:absolute;top:0;left:50%;width:240px;height:240px;transform:translateX(-50%);background:radial-gradient(circle,#E6FF3D40,transparent 65%);border-radius:50%}
+.bz-mav{animation:bzin .5s ease-out}.bz-mav .av{width:120px;height:120px}
+.bz-mnm{font:400 36px "Bowlby One","Lilita One",sans-serif;color:#fff;animation:bzin .7s ease-out}
+.bz-clap{font-size:30px;animation:bzclap .25s ease-in-out infinite alternate}@keyframes bzclap{to{transform:scale(1.15) rotate(-4deg)}}
+.bz-lb{display:grid;gap:6px}.bz-lb>div{display:flex;align-items:center;gap:8px;background:#1D1726;border-radius:14px;padding:6px 12px;font-weight:900;animation:bzin .5s ease-out backwards}.bz-lb>div:first-child{background:#E6FF3D;color:#0E0B14}.bz-lb .av{width:30px;height:30px}.bz-lb .r{width:18px}.bz-lb b{flex:1}.bz-lb .g{color:#2fd46b;font-size:13px}.bz-lb .g.bad{color:#ff6b6b}.bz-lb>div:first-child .g{color:#0a7a35}.bz-lb .t{min-width:44px;text-align:right}
+.bz-chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.bz-chips button.sel{background:#E6FF3D;color:#0E0B14}.bz-chips button.land{background:#E6FF3D;color:#0E0B14;animation:bzclap .3s ease-in-out 3 alternate}
+.bz-cats button.land{background:#E6FF3D;color:#0E0B14;animation:bzclap .3s ease-in-out 3 alternate}.bz-cats button.land span{color:#333}
+.bz-watch{min-height:220px}
 .bz-rnd{font:400 13px "Bowlby One",sans-serif;color:#E6FF3D;letter-spacing:1px}
 #meme .glogo{font-family:Anton,sans-serif;color:#fff;-webkit-text-stroke:2px #FF2E88;letter-spacing:1px}
 /* room shared */
@@ -371,7 +386,7 @@ label[for=pfile],#pdel{display:none!important}
       <button class="btn" id="brain-solo" style="width:100%">Play vs robots</button>
     </div>
     <h3 class="gsub">How the show works</h3>
-    <ol class="ghow"><li><b>Round 1, pick a category:</b> on your turn choose from Mathematics, Memory, Silhouettes, Sequences, Jigsaw or Observation. Once taken, nobody else can pick it. 30 seconds, 100 per right answer.</li><li><b>Round 2, random category:</b> the game picks for you and the puzzles get harder. 30 seconds, 150 per right answer.</li><li><b>Round 3, the bet:</b> choose a category, a time (15, 30, 45 or 60 seconds) and how many you'll get right. Hit it and win big; shorter times pay more. Miss it and you lose points.</li></ol>
+    <ol class="ghow"><li><b>Round 1, pick a category:</b> on your turn choose from Mathematics, Memory, Silhouettes, Sequences, Jigsaw or Observation. Once taken, nobody else can pick it. 30 seconds, 100 per right answer.</li><li><b>Round 2, random category:</b> watch the categories spin until one lands. The game picks for you and the puzzles get harder. 30 seconds, 150 per right answer.</li><li><b>Round 3, the bet:</b> the machine spins a category, then a time (15, 20, 25 or 30 seconds), then a target. Reach the target to win big; shorter times pay more. Miss it and you lose points.</li></ol>
   </div>
   <div id="brain-room" class="hide"></div>
 </section>
@@ -2760,7 +2775,8 @@ $("dangle-prac").addEventListener("click",()=>dSolo("practice",$("dangle-pcat").
 /* ================= MIND MELT (Brain Strain format) ================= */
 const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star flashes in the grid. Remember where it was."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: spot the odd one out or count the shapes."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
-const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,30,45,60],BZFAC={15:2,30:1.5,45:1.2,60:1};
+const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
+const bzTgts=d=>[Math.max(3,Math.round(d*.25)),Math.round(d*.35),Math.round(d*.5)];
 let BS=null;
 function bzNear(r,a,n){const s=new Set([a]);let k=0;while(s.size<n&&k<99){k++;const d=Math.max(1,Math.round(Math.abs(a)*.15));const v=a+(Math.floor(r()*d*2)+1)*(r()<.5?-1:1);if(v!==a&&v>=0)s.add(v)}return sshuf([...s],r()+"")}
 const shp=(t,x,y,s,c,rot)=>t===0?`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`:t===1?`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="3" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`:`<path d="M${x} ${y-s}L${x+s} ${y+s*.85}L${x-s} ${y+s*.85}Z" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`;
@@ -2801,18 +2817,23 @@ const BRAIN={min:1,
   summary:()=>"3 rounds · pick, random, bet",
   begin(st){const here=new Set(prPeers().map(p=>p.peer));
     while(st.turn<st.order.length&&!here.has(st.order[st.turn]))st.turn++;
-    if(st.turn>=st.order.length){st.round++;st.turn=0;if(st.round>=3){st.ph="end";return}return this.begin(st)}
+    if(st.turn>=st.order.length){if(st.round<2){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
     st.res=null;st.tg=0;st.dur=BZPLAY;
     if(st.round===0){st.ph="pick";st.end=Date.now()+20000}
-    else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*6)];st.ph="play";st.start=Date.now()+3500;st.end=st.start+BZPLAY*1000}
-    else{st.ph="bet";st.end=Date.now()+30000}},
+    else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*6)];st.ph="shuf";st.end=Date.now()+BZSHUF}
+    else{st.cat=BZK[Math.floor(Math.random()*6)];st.dur=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];const T=bzTgts(st.dur);st.tg=T[Math.floor(Math.random()*3)];st.ph="bshuf";st.end=Date.now()+BZBSH}},
   play(st,cat,dur,tg){st.cat=cat;st.dur=dur;st.tg=tg;st.ph="play";st.start=Date.now()+3500;st.end=st.start+dur*1000},
   act(st,p,x){const isHost=p.presence.host&&p.sameTab,act=st.order[st.turn]===p.peer;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.turn=0;st.taken={};st.log=[];this.begin(st);return true}
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.turn=0;st.taken={};st.log=[];st.rs={...st.scores};st.ph="intro";st.t0=Date.now();st.end=st.t0+BZI0+st.order.length*BZI1;return true}
+    if(x.k==="skip"&&isHost&&(st.ph==="intro"||st.ph==="recap")){st.end=Date.now();return true}
     if(x.k==="pick"&&act&&st.ph==="pick"&&BZK.includes(x.v)&&!st.taken[x.v]){st.taken[x.v]=p.peer;this.play(st,x.v,BZPLAY,0);return true}
     if(x.k==="bet"&&act&&st.ph==="bet"&&BZK.includes(x.c)&&BZTIMES.includes(x.d)&&Number.isInteger(x.t)&&x.t>=1&&x.t<=30){this.play(st,x.c,x.d,x.t);return true}
     return false},
   tick(st,ps){const n=Date.now();
+    if(st.ph==="intro"&&n>st.end){this.begin(st);return true}
+    if(st.ph==="recap"&&n>st.end){st.round++;st.turn=0;st.rs={...st.scores};this.begin(st);return true}
+    if(st.ph==="bshuf"&&n>st.end){this.play(st,st.cat,st.dur,st.tg);return true}
+    if(st.ph==="shuf"&&n>st.end){st.ph="play";st.start=n+3500;st.end=st.start+BZPLAY*1000;return true}
     if(st.ph==="pick"&&n>st.end){const av=BZK.filter(k=>!st.taken[k]);const k=av[Math.floor(Math.random()*av.length)];st.taken[k]=st.order[st.turn];this.play(st,k,BZPLAY,0);return true}
     if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*6)],30,5);return true}
     if(st.ph==="play"&&n>st.end+900){const who=st.order[st.turn],pp=ps.find(p=>p.peer===who),pr=pp&&pp.presence.prog,ok=pr&&pr.k===bzKey(st);
@@ -2821,15 +2842,32 @@ const BRAIN={min:1,
       st.scores[who]+=pts;st.res={who,c,w,pts,hit:st.round===2?c>=st.tg:null};st.ph="res";st.end=n+4000;return true}
     if(st.ph==="res"&&n>st.end){st.turn++;this.begin(st);return true}
     return false},
-  key:st=>st.ph+st.round+"-"+st.turn+(st.ph==="play"&&prMe()&&st.order[st.turn]===prMe().peer?"A":""),
+  key:st=>st.ph+st.round+"-"+st.turn+(st.ph==="intro"?"s"+bzStep(st):"")+(st.ph==="play"&&prMe()&&st.order[st.turn]===prMe().peer?"A":""),
   html(st){const meP=prMe(),who=st.order[st.turn],mine=meP&&meP.peer===who,wn=esc(st.names[who]||"Player");
+    const skip=PR.host?`<div class="pr-btns" style="margin-top:10px"><button class="btn alt" id="bz-skip">Skip</button></div>`:"";
+    if(st.ph==="intro"){const k=bzStep(st);
+      if(k<0)return topBar("MIND MELT","Tonight's show")+`<div class="bz-show"><div class="bz-lights"></div>${ngBlock("big")}</div>`+skip;
+      const p=st.order[k],nm=esc(st.names[p]||"Player");
+      return topBar("MIND MELT",`Meet the contestants · ${k+1} of ${st.order.length}`)+`<div class="bz-show">${ngBlock("mid")}<div class="bz-meet"><div class="bz-spot"></div><div class="bz-mav">${avHTML(st.avs[p],st.names[p])}</div><div class="bz-mnm">${nm}</div><div class="bz-clap">👏 👏 👏</div></div></div>`+skip}
+    if(st.ph==="recap"){const rk=st.order.slice().sort((a,b)=>st.scores[b]-st.scores[a]);
+      return topBar("MIND MELT",`Round ${st.round+1} recap`)+`<div class="bz-show">${ngBlock("mid")}</div><div class="bz-lb">${rk.map((k,i)=>`<div style="animation-delay:${i*.25}s"><span class="r">${i+1}</span>${avHTML(st.avs[k],st.names[k])}<b>${esc(st.names[k])}</b><span class="g ${st.scores[k]-(st.rs[k]||0)<0?"bad":""}">${st.scores[k]-(st.rs[k]||0)>=0?"+":""}${st.scores[k]-(st.rs[k]||0)}</span><span class="t">${st.scores[k]}</span></div>`).join("")}</div><p class="dr-msg">Next: ${BZRN[st.round+1]}</p>`+skip}
     const head=topBar("MIND MELT",BZRN[st.round])+ngBlock()+`<div class="bz-turn">${avHTML(st.avs[who],st.names[who])}<span>${mine?"Your turn":wn+"'s turn"}</span></div>`;
+    if(st.ph==="bshuf"){const T=bzTgts(st.dur);return head+`<p class="sub" style="text-align:center;margin:6px 0">The machine sets ${mine?"your":wn+"'s"} bet: category, time and target.</p><div class="bz-sec">1 · Category</div>${bzBoard(st,false)}<div class="bz-sec">2 · Time</div><div class="bz-chips" id="bz-st3">${BZTIMES.map(t=>`<button disabled>${t} sec</button>`).join("")}</div><div class="bz-sec">3 · Target to reach</div><div class="bz-chips c3" id="bz-sg3">${T.map(t=>`<button disabled>${t} right</button>`).join("")}</div><div class="bz-bet hide" id="bz-fin"><b>${st.tg} right in ${st.dur} seconds</b><span>${esc(bzName(st.cat))} · Win: +${Math.round(st.tg*150*BZFAC[st.dur])} · Miss: −${st.tg*75}</span></div><div id="bz-sc"></div>`}
+    if(st.ph==="shuf")return head+`<p class="sub" style="text-align:center;margin:6px 0">${mine?"The machine is choosing your category…":`Choosing ${wn}'s category…`}</p>${bzBoard(st,false)}<div id="bz-sc"></div>`;
     if(st.ph==="pick")return head+`<p class="sub" style="text-align:center;margin:6px 0">${mine?"Pick your category. Once you take it, nobody else can.":`${wn} is choosing a category…`}</p>${bzBoard(st,mine)}<div id="bz-sc"></div>`;
     if(st.ph==="bet")return head+(mine?`<p class="sub" style="text-align:center;margin:6px 0">Pick a category, a time and how many you'll get right. Hit your target to win big; miss it and you lose points.</p>${bzBoard(st,true,BS&&BS.c)}<div class="bz-sec">Time limit</div><div class="bz-chips" id="bz-t">${BZTIMES.map(t=>`<button data-t="${t}">${t} sec</button>`).join("")}</div><div class="bz-sec">How many correct answers?</div><div class="bz-step"><button id="bz-m" aria-label="Fewer">−</button><b id="bz-tg">5</b><button id="bz-p" aria-label="More">+</button></div><div class="bz-bet" id="bz-bet"></div><div class="pr-btns"><button class="btn" id="bz-go">Place my bet</button></div><div class="dr-msg" id="bz-msg"></div>`:`<p class="pr-st" style="text-align:center">${wn} is placing a bet…</p><div id="bz-sc"></div>`);
     if(st.ph==="res"){const r=st.res||{};return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big">${r.c||0} right</div><div class="bz-res ${r.pts<0?"bad":""}">${st.round===2?(r.hit?`Bet won! ${st.tg} or more · +${r.pts}`:`Bet lost: needed ${st.tg} · ${r.pts}`):`+${r.pts}`}</div></div><div id="bz-sc"></div>`}
     if(mine)return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round===2?`Target ${st.tg} in ${st.dur} sec`:`${st.dur} sec · ${bzPer(st)} per right answer`}</span><span id="bz-cnt">0 right</span></div><div class="bz-stage" id="bz-st"></div><div id="bz-o"></div><div class="dr-msg" id="bz-msg"></div>`;
-    return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big" id="bz-live">0 right</div><div class="sub" id="bz-lsub">${st.round===2?`Bet: ${st.tg} in ${st.dur} sec`:`${wn} is playing`}</div></div><div id="bz-sc"></div>`},
+    return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round===2?`Bet: ${st.tg} in ${st.dur} sec`:`${wn} is playing · watch live`}</span><span id="bz-live" style="margin-left:auto;color:#E6FF3D;font-weight:900">0 right</span></div><div class="bz-stage bz-watch" id="bz-wst"></div><div id="bz-wo"></div><div id="bz-sc"></div>`},
   mount(st){const meP=prMe(),mine=meP&&meP.peer===st.order[st.turn];
+    if($("bz-skip"))$("bz-skip").onclick=()=>prAct({k:"skip"});
+    if(st.ph==="intro"&&bzStep(st)>=0)bzClap(2.8);
+    if(st.ph==="recap")bzClap(1.6);
+    if(st.ph==="bshuf"){const t0=st.end-BZBSH,a=[...document.querySelectorAll(".bz-cats [data-cat]")],b=[...$("bz-st3").children],c=[...$("bz-sg3").children];
+      bzSpin(a,BZK.indexOf(st.cat),t0+BZS3[0],BZS3[1]-BZS3[0]-400,22);bzSpin(b,BZTIMES.indexOf(st.dur),t0+BZS3[1],BZS3[2]-BZS3[1]-400,15);bzSpin(c,bzTgts(st.dur).indexOf(st.tg),t0+BZS3[2],BZS3[3]-BZS3[2]-400,13,()=>{const f=$("bz-fin");if(f)f.classList.remove("hide")})}
+    if(st.ph==="shuf"){const B=[...document.querySelectorAll(".bz-cats [data-cat]")],ci=BZK.indexOf(st.cat),t0=st.end-BZSHUF,H=26;clearInterval(PR.loc.shi);let last=-1;
+      PR.loc.shi=setInterval(()=>{if(!B[0]||!B[0].isConnected){clearInterval(PR.loc.shi);return}const f=Math.min(1,(prNow()-t0)/(BZSHUF-700)),hops=Math.floor(H*(1-Math.pow(1-f,2.2))),i=((ci-(H-hops))%6+6)%6;
+        if(i!==last){last=i;B.forEach((b,j)=>b.classList.toggle("sel",j===i));0}if(f>=1){B[ci].classList.add("land");clearInterval(PR.loc.shi)}},60)}
     if(st.ph==="pick"&&mine)document.querySelector(".bz-cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b&&!b.disabled){b.classList.add("sel");prAct({k:"pick",v:b.dataset.cat})}};
     if(st.ph==="bet"&&mine){const B={c:"math",d:30,t:5};const draw=()=>{document.querySelectorAll(".bz-cats [data-cat]").forEach(b=>b.classList.toggle("sel",b.dataset.cat===B.c));document.querySelectorAll("#bz-t [data-t]").forEach(b=>b.classList.toggle("sel",+b.dataset.t===B.d));$("bz-tg").textContent=B.t;
         $("bz-bet").innerHTML=`<b>${B.t} correct in ${B.d} seconds</b><span>${esc(bzName(B.c))} · about ${(B.d/B.t).toFixed(1)} sec per answer</span><span>Win: +${Math.round(B.t*150*BZFAC[B.d])} · Miss: −${B.t*75}</span>`};
@@ -2839,8 +2877,9 @@ const BRAIN={min:1,
       $("bz-go").onclick=()=>{prAct({k:"bet",c:B.c,d:B.d,t:B.t});$("bz-go").disabled=true;$("bz-msg").textContent="Bet placed!"};draw()}
     if(st.ph==="play"&&mine){const P=PR.loc.bz={k:bzKey(st),qi:0,c:0,w:0,lock:0,q:null,shown:0};
       $("bz-o").onclick=e=>{const b=e.target.closest("[data-bz]");if(!b||b.disabled||Date.now()<P.lock||!P.q||prNow()<st.start||prNow()>st.end)return;const ok=+b.dataset.bz===P.q.right;
-        if(ok){P.c++;sfx&&sfx("ok");P.qi++;P.q=null}else{P.w++;b.classList.add("no");P.lock=Date.now()+900;$("bz-msg").textContent="Wrong! Wait a moment…";setTimeout(()=>{if($("bz-msg"))$("bz-msg").textContent="";P.qi++;P.q=null},900)}
-        $("bz-cnt").textContent=P.c+" right";PR.R.presence({prog:{k:P.k,c:P.c,w:P.w}}).catch(()=>{})};
+        const aq=P.qi,la={q:aq,j:+b.dataset.bz,ok,n:P.c+P.w+1};
+        if(ok){P.c++;sfx&&sfx("ok");P.qi++;P.q=null}else{P.w++;b.classList.add("no");P.lock=Date.now()+900;$("bz-msg").textContent="Wrong! Wait a moment…";setTimeout(()=>{if($("bz-msg"))$("bz-msg").textContent="";P.qi++;P.q=null;PR.R.presence({prog:{k:P.k,c:P.c,w:P.w,qi:P.qi,la}}).catch(()=>{})},900)}
+        $("bz-cnt").textContent=P.c+" right";PR.R.presence({prog:{k:P.k,c:P.c,w:P.w,qi:P.qi,la}}).catch(()=>{})};
       PR.R.presence({prog:{k:P.k,c:0,w:0}}).catch(()=>{})}},
   update(st){const n=prNow(),meP=prMe(),who=st.order[st.turn],mine=meP&&meP.peer===who;
     ngUpdate(ngLine(st));
@@ -2853,10 +2892,29 @@ const BRAIN={min:1,
       if(P.shown===0){P.shown=1;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div>`+(q.stim||"");if(!fl)$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
       if(P.shown===1&&fl&&el>=fl){P.shown=2;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div><div class="bz-big">?</div>`;$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
       return}
-    if(st.ph==="play"&&$("bz-live")){const pp=prPeers().find(p=>p.peer===who),pr=pp&&pp.presence.prog,c=pr&&pr.k===bzKey(st)?pr.c:0;$("bz-live").textContent=n<st.start?"Get ready…":`${c} right`}
+    if(st.ph==="play"&&$("bz-live")){const pp=prPeers().find(p=>p.peer===who),pr0=pp&&pp.presence.prog,pr=pr0&&pr0.k===bzKey(st)?pr0:null,c=pr?pr.c:0;$("bz-live").textContent=`${c} right`;bzWatch(st,pr,n)}
     if($("bz-sc"))$("bz-sc").innerHTML=scoreChips(st,k=>k===who?"now":"")}
 };
 /* solo: you vs 3 robots, same rules, local room */
+const BZI0=13000,BZI1=5200,BZREC=13000,BZSHUF=7000,BZBSH=17000,BZS3=[0,5500,11000,16300];
+function bzSpin(B,fi,t0,len,H,done){let last=-1;const id=setInterval(()=>{if(!B[0]||!B[0].isConnected){clearInterval(id);return}const f=Math.max(0,Math.min(1,(prNow()-t0)/len));if(f<=0)return;const N=B.length,hops=Math.floor(H*(1-Math.pow(1-f,2.2))),i=((fi-(H-hops))%N+N)%N;
+  if(i!==last){last=i;B.forEach((b,j)=>b.classList.toggle("sel",j===i))}if(f>=1){B[fi].classList.add("land");clearInterval(id);done&&done()}},60);return id}
+const bzStep=st=>{const e=prNow()-st.t0;return e<BZI0?-1:Math.min(st.order.length-1,Math.floor((e-BZI0)/BZI1))};
+let CLAC=null;
+function bzClap(d){if(NGMUTE)return;try{CLAC=CLAC||new (window.AudioContext||window.webkitAudioContext)();const ac=CLAC;if(ac.state==="suspended")ac.resume();const t0=ac.currentTime+.05;
+  const len=Math.floor(ac.sampleRate*.05),buf=ac.createBuffer(1,len,ac.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<len;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+  for(let i=0;i<Math.floor(d*28);i++){const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=900+Math.random()*1600;f.Q.value=.9;const g=ac.createGain();const t=t0+Math.random()*d*(Math.random()<.7?.75:1);g.gain.value=(.25+Math.random()*.6)*(1-((t-t0)/d)*.7);s.connect(f);f.connect(g);g.connect(out);s.start(t)}}catch(e){}}
+function bzWatch(st,pr,n){const W=PR.loc.bw&&PR.loc.bw.k===bzKey(st)?PR.loc.bw:(PR.loc.bw={k:bzKey(st),q:-1,la:""}),stg=$("bz-wst"),op=$("bz-wo");if(!stg)return;
+  if(n<st.start){if(W.q!==-2){W.q=-2;stg.innerHTML=`<div class="bz-p">${esc(bzRule(st.cat))}</div><div class="bz-big">Get ready… </div>`;op.innerHTML=""}return}
+  if(n>st.end){if(W.q!==-3){W.q=-3;stg.innerHTML=`<div class="bz-big">Time!</div>`;op.innerHTML=""}return}
+  const la=pr&&pr.la,lk=la?la.q+"/"+la.n:"";
+  if(la&&lk!==W.la){W.la=lk;if(W.q===la.q){const b=op.querySelector(`[data-bz="${la.j}"]`);if(b)b.classList.add(la.ok?"ok":"no");W.hold=Date.now()+650}}
+  const qi=pr?(typeof pr.qi==="number"?pr.qi:(pr.c|0)+(pr.w|0)):0;
+  if(W.q!==qi&&Date.now()>(W.hold||0)){W.q=qi;const q=bzGen(st.cat,st.id+st.round+st.turn,qi,st.round);W.qt=Date.now();W.fl=q.flash||0;W.fd=0;W.qq=q;
+    stg.innerHTML=`<div class="bz-p">${esc(q.p)}</div>`+(q.stim||"");op.innerHTML=W.fl?"":`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" disabled>${o}</button>`).join("")}</div>`}
+  if(W.fl&&!W.fd&&Date.now()-W.qt>=W.fl){W.fd=1;const q=W.qq;stg.innerHTML=`<div class="bz-p">${esc(q.p)}</div><div class="bz-big">?</div>`;op.innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" disabled>${o}</button>`).join("")}</div>`}
+}
 const BZBOTS=[["Robo Rita",{b:4,c:5,x:1},.55],["Bolt 3000",{b:1,c:6,x:3},.42],["Clanky",{b:5,c:1,x:2},.3]];
 function botRoom(tickFn){
   const subs=[],mine={},T0=Date.now(),bots=BZBOTS.map(([nm,av,rate],i)=>({peer:"bot"+i,rate,pres:{nm,av,sx:i===0?"f":"m",acts:[]},s:0,done:{}}));
@@ -2911,25 +2969,34 @@ const NGON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="
 function ngVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/en-GB/i.test(x.lang)&&/male|daniel|arthur|george|oliver/i.test(x.name))||v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 function ngSay(t){if(NGMUTE||!("speechSynthesis" in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,""));const v=ngVoice();if(v)u.voice=v;u.lang=v?v.lang:"en-GB";u.pitch=.75;u.rate=1.05;
   const box=document.querySelector(".ngwrap");u.onstart=()=>box&&box.classList.add("talk");u.onend=()=>box&&box.classList.remove("talk");speechSynthesis.speak(u)}catch(e){}}
-function ngUnlock(){try{if("speechSynthesis" in window&&!NGMUTE){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function ngUnlock(){try{if(!CLAC)CLAC=new (window.AudioContext||window.webkitAudioContext)();CLAC.resume&&CLAC.resume()}catch(e){}try{if("speechSynthesis" in window&&!NGMUTE){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 const ngPick=(seed,arr)=>arr[hsh(seed)%arr.length];
 function ngM(st,w){const x=(st.sx||{})[w];return x==="f"?"Mastoule":x==="m"?"Mastoul":""}
 function ngRoast(st,w,nm){const M=ngM(st,w);return M?[`Ya ${M}! ${nm}, were you even awake?`,`${nm}... ${M}! My grandmother solves these faster, and she can't find her glasses.`,`Ya ${M}! Did your brain stay home today, ${nm}?`,`${M}! ${nm}, I've seen potatoes with better reflexes.`]:[`${nm}, were you even awake?`,`My grandmother solves these faster, ${nm}, and she can't find her glasses.`,`Did your brain stay home today, ${nm}?`]}
 function ngLine(st){
+  if(st.ph==="intro"){const k=bzStep(st);if(k<0)return "Good evening, ladies and gentlemen, and welcome to Mind Melt! I'm your host, Professor Mikel. Tonight, brains will be tested, egos will be crushed, and somebody will definitely be called mastoul. Let's meet tonight's contestants!";
+    const p=st.order[k],nm=st.names[p]||"contestant",M=ngM(st,p);return (k===0?"Our first contestant: ":k===st.order.length-1?"And finally: ":"Next up: ")+ngPick(st.id+"m"+k,[`${nm}! Rumour has it they solved a Rubik's cube by peeling off the stickers.`,`${nm}! Big brain, even bigger confidence.`,`${nm}! Hobbies include overthinking and snacking.`,`${nm}! I've heard great things. Mostly from ${nm}.`,`${nm}! Brain fully charged... at twelve percent.`,`${nm}! ${M?"A proud "+M+", but":"Not a genius, but"} we love them anyway.`,`${nm}! They say they're here to win. Their mother says they're here for the snacks.`])}
+  if(st.ph==="recap"){const rk=st.order.slice().sort((a,b)=>st.scores[b]-st.scores[a]),g=k=>st.scores[k]-(st.rs[k]||0),top=rk[0],low=rk[rk.length-1],hot=st.order.slice().sort((a,b)=>g(b)-g(a))[0],N=k=>st.names[k]||"someone",M=ngM(st,low);
+    const a=st.round===0?"What a first round! ":"End of round two, and my brain hurts just watching. ";
+    const b=`${N(top)} leads with ${st.scores[top]} points. `+(hot!==top?`${N(hot)} had the round of the night with ${g(hot)} points. `:"");
+    const c=rk.length>1?ngPick(st.id+"r"+st.round,[`And ${N(low)} is at the bottom with ${st.scores[low]}... ${M?"ya "+M+", ":""}wake up!`,`${N(low)}, in last place. Don't worry, there's still time. Not much, but some.`,`${N(low)}, I've seen calculators with more personality. And more points.`]):"";
+    return a+b+c+(st.round===0?" Next round, I pick the categories, and you suffer.":" Now the final round: the machine spins your category, your time, and your target. Hit it and get rich, miss it and go home crying.")}
   const who=st.order[st.turn],nm=st.names[who]||"contestant",meP=prMe(),mine=meP&&meP.peer===who,cat=bzName(st.cat),k=st.id+st.ph+st.round+"-"+st.turn,first=st.turn===0;
   const intro=[["Good evening and welcome to Mind Melt! I'm Professor Mikel, and tonight we find out whose brain melts first. ","Welcome, welcome, brilliant minds! Professor Mikel here. Round one: you choose your category. "],["Round two! No more choosing. I pick the category, and you just have to cope. ","Round two, and the puzzles get nastier. I'm choosing for you now. "],["The final round! Time to bet on your own brain. Choose a category, a time and a target. ","Final round, the bet! Confidence wins big. Overconfidence... loses points. "]][st.round];
+  if(st.ph==="bshuf")return (first?"The final round! The machine decides everything: the category, the time, and the target. ":"")+ngPick(k,[`${nm}, let's see what the machine has planned for you. Pray.`,`Spin it for ${nm}! Category, time, target. No complaints allowed.`,`${nm}, your fate is in the hands of a very rude machine.`]);
+  if(st.ph==="shuf")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`Let's spin the wheel of brain pain for ${nm}!`,`${nm}, the machine is choosing your fate. Fingers crossed.`,`Round and round it goes... ${nm}, where it stops, nobody knows!`]);
   if(st.ph==="pick")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, you're up! Pick a category before someone pinches it.`,`Over to you, ${nm}. Which category is your secret weapon?`,`${nm}! Choose wisely. Once it's taken, it's gone.`]);
   if(st.ph==="bet")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, place your bet. How many can you really get?`,`${nm}, name your category, your time, and your target. Bet bravely, or bet wisely.`]);
   if(st.ph==="play"){const pre=st.round===1&&first?ngPick(k+"i",intro):"";
-    if(st.round===2)return ngPick(k,[`${nm} bets ${st.tg} right in ${st.dur} seconds on ${cat}. Bold! Let's see if that brain can cash the cheque.`,`${st.tg} in ${st.dur} seconds of ${cat}? ${nm}, I admire your nerve. Go!`]);
-    if(st.round===1)return pre+ngPick(k,[`${nm}, I've picked ${cat} for you. Good luck. You'll need it.`,`The machine has spoken: ${cat}! Off you go, ${nm}.`]);
+    if(st.round===2)return ngPick(k,[`${st.tg} right in ${st.dur} seconds of ${cat}. ${nm}, let's see if that brain can cash the cheque. Go!`,`The machine says ${st.tg} in ${st.dur} seconds. ${nm}, no pressure. Actually, lots of pressure. Go!`]);
+    if(st.round===1)return ngPick(k,[`${nm}, I've picked ${cat} for you. Good luck. You'll need it.`,`The machine has spoken: ${cat}! Off you go, ${nm}.`]);
     return ngPick(k,[`${cat}! ${bzRule(st.cat)} Go, ${nm}!`,`${nm} goes for ${cat}. Thirty seconds on the clock. Brains at the ready!`])}
   if(st.ph==="res"){const r=st.res||{},c=r.c||0;
     if(st.round===2)return r.hit?ngPick(k,[`They did it! ${nm} hits the target and wins ${r.pts} points!`,`Magnificent! The bet pays off. ${r.pts} points to ${nm}!`]):ngPick(k,[`Oh dear. ${c} right, but the bet was ${st.tg}. That costs ${-r.pts} points.`,`You bet ${st.tg} and got ${c}. ${ngM(st,who)?"Ya "+ngM(st,who)+"! ":""}Who taught you maths, ${nm}?`].concat(ngRoast(st,who,nm)));
     return c>=8?ngPick(k,[`Splendid! ${c} right. ${nm}, your brain is positively glowing!`,`${c} correct! I may have to retire, ${nm}.`]):c>=4?ngPick(k,[`${c} right, ${nm}. Respectable. Very respectable.`,`Not bad at all, ${nm}. ${c} correct.`]):ngPick(k,[`${c} right. Hmm. I've seen goldfish do better, ${nm}.`,`Only ${c}, ${nm}? The brain was clearly on a coffee break.`].concat(ngRoast(st,who,nm)))}
   return"";
 }
-function ngBlock(){return `<div class="ngwrap"><div class="ngfig">${NOGGIN}</div><div class="ngbub" id="ng-b"></div><button class="ngmute" id="ng-mute" aria-label="${NGMUTE?"Turn host voice on":"Mute host voice"}">${NGMUTE?NGOFF:NGON}</button></div>`}
+function ngBlock(sz){return `<div class="ngwrap${sz?" "+sz:""}"><div class="ngfig">${NOGGIN}</div><div class="ngbub" id="ng-b"></div><button class="ngmute" id="ng-mute" aria-label="${NGMUTE?"Turn host voice on":"Mute host voice"}">${NGMUTE?NGOFF:NGON}</button></div>`}
 function ngUpdate(t){const b=$("ng-b");if(!b)return;if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}if(t&&t!==NGLAST){NGLAST=t;ngSay(t)}}
 document.addEventListener("click",e=>{if(e.target.closest("#ng-mute")){NGMUTE=!NGMUTE;store.set("ngmute",NGMUTE);if(NGMUTE)try{speechSynthesis.cancel()}catch(x){}const b=$("ng-mute");b.innerHTML=NGMUTE?NGOFF:NGON;b.setAttribute("aria-label",NGMUTE?"Turn host voice on":"Mute host voice")}});
 ["brain-create","brain-solo","brain-join"].forEach(id=>$(id).addEventListener("click",ngUnlock));
