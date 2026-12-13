@@ -93,6 +93,9 @@ svg .mg,svg .mo,svg .ex,svg .sw{display:none}
 .g-meme{background:#FF2E88;color:#fff}.g-meme b{font-family:Anton,sans-serif;font-weight:400;font-size:27px;-webkit-text-stroke:1px #111014;letter-spacing:.5px}
 .g-meme i{position:absolute;right:12px;top:12px;width:62px;height:44px;background:#fff;border:2px solid #111014;transform:rotate(5deg)}
 .g-brain{background:#7B2FF7;color:#fff}.g-brain b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:21px;color:#E6FF3D}
+.g-kart{background:linear-gradient(120deg,#1d4ed8,#ff2e88);color:#fff;height:120px}.g-kart b{font-family:"Bowlby One",sans-serif;font-weight:400;font-size:24px;color:#FFE600;text-shadow:0 3px 0 #1a0b30}.g-kart svg{position:absolute;right:10px;top:10px;width:130px}
+#yk-load{position:fixed;inset:0;z-index:9998;background:#0E0B14;color:#FFE600;display:grid;place-items:center;font:400 28px "Bowlby One",sans-serif}
+body.yk-open{overflow:hidden}
 .g-soon{border:2px dashed #3A3448;color:#9A90AE;box-shadow:none}.g-soon b{color:#CFC6E0;font-size:17px;font-weight:900}
 /* apocalypse hub */
 #friends .nban{background:#1B1A17!important;border:0!important;box-shadow:none!important;height:440px}
@@ -336,7 +339,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="jg g-dangle" data-go="dangle"><svg viewBox="0 0 40 70" aria-hidden="true"><path d="M20 0v34" stroke="#0B2E2B" stroke-width="2.5"/><circle cx="20" cy="48" r="14" fill="#FF7A59" stroke="#0B2E2B" stroke-width="2.5"/><circle cx="15" cy="45" r="3" fill="#0B2E2B"/><circle cx="25" cy="45" r="3" fill="#0B2E2B"/><ellipse cx="20" cy="54" rx="3" ry="4" fill="#0B2E2B"/></svg><b>DANGLE</b><span>Hangman over the crocs</span></button>
     <button class="jg g-meme" data-go="meme"><i></i><b>MEMESIS</b><span>Funniest caption wins</span></button>
     <button class="jg g-brain" data-go="brain"><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M20 30c-8 0-12-10-4-15 0-8 10-11 15-6 5-6 16-4 17 3 8-1 13 8 8 14 4 7-3 15-10 12-4 6-14 6-17 0-7 2-13-3-9-8z" fill="#E6FF3D" stroke="#2A0E5C" stroke-width="3"/><path d="M30 44q0 8-4 12M44 46q2 6 0 10" stroke="#E6FF3D" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="26" r="3" fill="#2A0E5C"/><circle cx="46" cy="26" r="3" fill="#2A0E5C"/></svg><b>MIND MELT</b><span>Quick-fire brain teasers</span></button>
-    <div class="jg g-soon" style="grid-column:1/-1;height:70px"><b>Yalla!</b><span>Coming soon</span></div>
+    <button class="jg g-kart" id="go-kart" style="grid-column:1/-1"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44h104" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/><rect x="30" y="22" width="54" height="16" rx="6" fill="#E63946" stroke="#1a0b30" stroke-width="3"/><circle cx="40" cy="42" r="7" fill="#1a0b30"/><circle cx="76" cy="42" r="7" fill="#1a0b30"/><circle cx="58" cy="16" r="10" fill="#FFE600" stroke="#1a0b30" stroke-width="3"/><path d="M14 28h12M8 34h16" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/></svg><b>YALLA KART</b><span>3D kart racing · 8 cups · battle</span></button>
   </div>
 </section>
 
@@ -1383,7 +1386,7 @@ function clean(d){
    {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?50:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
-  m.pic=picOk(d.pic)?d.pic:"";m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
+  m.pic=picOk(d.pic)?d.pic:"";{const k=d.gx&&d.gx.kart;if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx.kart=JSON.parse(j)}catch(e){}}}m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
   const ids=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==="string"&&x.length<100&&/^[\w\-:.@+~]+$/.test(x)))].slice(0,300):[];
   m.fr=ids(d.fr);m.rq=ids(d.rq);m.dc=ids(d.dc);
   const rc=d.race||{};m.race={played:n(rc.played),wins:n(rc.wins),podiums:n(rc.podiums),best:n(rc.best),solo:n(rc.solo),soloWins:n(rc.soloWins),comeback:n(rc.comeback),fastMax:n(rc.fastMax)};
@@ -3012,6 +3015,9 @@ $("meme-solo").addEventListener("click",()=>prEnter("meme","solo",true,{},botRoo
 joinFlow("brain");
 
 
+window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN};
+$("go-kart").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
+  try{const m=await import("./kart.js?v=1");l.remove();window.JUDOS.onClose=()=>renderJHome();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 renderJHome();
 
 }
