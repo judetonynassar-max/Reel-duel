@@ -3017,7 +3017,7 @@ joinFlow("brain");
 
 window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN};
 $("go-kart").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=1");l.remove();window.JUDOS.onClose=()=>renderJHome();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=2");l.remove();window.JUDOS.onClose=()=>renderJHome();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 renderJHome();
 
 }
