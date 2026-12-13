@@ -297,6 +297,35 @@ const CSS=`
 .sqc .ev{position:absolute;right:6px;top:6px;background:#2fd46b;color:#fff;text-decoration:none;border-radius:8px;padding:1px 6px;font:400 12px "Lilita One",sans-serif;animation:bcw .5s infinite alternate}
 .sqtip{flex:none;text-align:center;padding:6px 10px calc(8px + env(safe-area-inset-bottom));font:700 13px Quicksand,sans-serif;color:#e6dcf2;background:#0b0716}
 .bc-ui:has(.sqscr)~.jback2{display:none!important}
+
+/* ===== Treasure Room ===== */
+.bc-ui:has(.trscr){background:#0b0716!important;padding:0!important}.bc-ui:has(.trscr)~.jback2{display:none!important}
+.bc-scr.trscr{max-width:none!important;padding:0!important;margin:0!important;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.trh{position:relative;flex:none;height:calc(min(26vh,120px) + env(safe-area-inset-top));min-height:80px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:16px;border-bottom:5px solid #141414;
+ background:radial-gradient(ellipse at 50% 120%,#FFC21F 0 30%,transparent 31%),radial-gradient(circle at 20% 90%,#FFE14D 0 7%,transparent 8%),radial-gradient(circle at 80% 95%,#FFE14D 0 9%,transparent 10%),radial-gradient(circle at 35% 100%,#ffb000 0 10%,transparent 11%),radial-gradient(circle at 65% 100%,#ffb000 0 12%,transparent 13%),linear-gradient(180deg,#4a2a9a,#8a3fd0)}
+.trh h2{margin:0!important;font:400 clamp(28px,6vw,48px) "Lilita One",sans-serif!important;color:#fff;-webkit-text-stroke:3px #141414;paint-order:stroke fill;text-shadow:0 5px 0 #141414}
+.trbadge{width:64px;height:70px;background:linear-gradient(#FFC21F,#E08A00);border:4px solid #141414;border-radius:16px 16px 40px 40px;display:grid;place-items:center;box-shadow:0 4px 0 #141414;transform:rotate(-6deg)}
+.pe{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff 0 12%,#FF7AE0 13% 40%,#D42FB8 41%);border:2px solid #fff;vertical-align:-5px;margin-right:6px}.pe.big{width:38px;height:38px;margin:0}
+.trbody{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#8a1ff0,#c050f0 60%,#f0b0f0)}
+.trinfo{align-self:center;margin:8px 0 0;background:#2a0a5acc;border-radius:999px;padding:6px 18px;font:400 15px "Lilita One",sans-serif;color:#fff}.trinfo b{color:#FF7AE0;font-weight:400}
+.trroad{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:0 40px 0;gap:0}
+.trline{position:absolute;left:0;bottom:52px;height:14px;background:#2a0a3a;border-top:2px solid #141414;border-bottom:2px solid #141414;width:calc(var(--n,1) * 190px + 80px);min-width:100%}
+.trline i{display:block;height:100%;background:#FF3BD8}
+.trn{position:relative;flex:none;width:190px;height:100%;padding:22px 0 94px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.trc{position:relative;width:160px;height:min(150px,100%);background:linear-gradient(180deg,#3a1a6a 55%,#1a0a2a 55%)!important;border:4px solid #141414!important;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4px 4px 6px;margin-bottom:14px;color:#fff;box-shadow:0 4px 0 #0006}
+.trc::after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#141414;border-bottom:0}
+.trc .art{flex:1;min-height:0;width:100%;display:grid;place-items:center}.trc .art svg{width:86%;height:100%}.trc .art .trf{height:100%;max-height:100px}
+.trc b{font:400 16px "Lilita One",sans-serif;-webkit-text-stroke:2px #141414;paint-order:stroke fill;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.trc b .cn{width:16px;height:16px;border-radius:50%;background:#FFC21F;border:2px solid #141414}
+.trw{font-size:56px}.t-world{background:linear-gradient(180deg,#2fa35b 55%,#1a3a2a 55%)!important}.t-char{background:linear-gradient(180deg,#FFE14D 55%,#1a0a2a 55%)!important}
+.trn.can .trc{animation:trp .7s ease-in-out infinite alternate;border-color:#FFE14D!important;box-shadow:0 0 18px #FFE14D}@keyframes trp{to{transform:translateY(-6px)}}
+.trc u{position:absolute;top:-14px;right:-10px;background:#2fd46b;border:3px solid #141414;border-radius:10px;padding:1px 8px;font:400 14px "Lilita One",sans-serif;text-decoration:none;color:#fff}
+.trc .ck{position:absolute;top:-16px;right:-12px;width:34px;height:34px;background:#2fd46b;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 22%,86% 8%,38% 72%)}
+.trn.got .trc{filter:saturate(.8)}
+.tl{position:absolute;top:0;z-index:4;font:400 14px "Lilita One",sans-serif;font-style:normal;color:#FFE14D;-webkit-text-stroke:2px #141414;paint-order:stroke fill;white-space:nowrap}.tl.new{color:#ff2e4d;-webkit-text-stroke-color:#fff}
+.dia{position:absolute;bottom:36px;width:46px;height:46px;transform:rotate(45deg);background:#8a1ff0;border:4px solid #141414;display:grid;place-items:center;z-index:2}.dia.on{background:#FF3BD8}
+.dia span{transform:rotate(-45deg);font:400 15px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:2px #141414;paint-order:stroke fill}
+.prog{position:absolute;bottom:0;background:#7a1fd0;border:3px solid #141414;border-radius:12px;padding:2px 10px;font:400 16px "Lilita One",sans-serif;color:#fff;white-space:nowrap;z-index:3}
 `;
 
 
@@ -338,7 +367,7 @@ function propMesh(k,R,W){const g=new THREE.Group(),S=(c,geo,y)=>{const m=new THR
 const S=100; // arena half-size
 function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map),sc=M.scene;
   sc.background=new THREE.Color(W.fog);sc.fog=new THREE.Fog(W.fog,70,190);sc.add(new THREE.HemisphereLight(0xffffff,0x556655,M.world>=5&&M.world!==7?.75:1.1));const dl=new THREE.DirectionalLight(0xffffff,M.world>=5?.6:1);dl.position.set(40,80,30);sc.add(dl);
-  const gnd=new THREE.Mesh(new THREE.CircleGeometry(S+40,64),lam(W.gnd));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
+  const gnd=new THREE.Mesh(new THREE.CircleGeometry(S+40,64),new THREE.MeshLambertMaterial({map:checkTex(W.gnd)}));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
   // paths: ring + spokes
   const pth=lam(W.path);{const ring=new THREE.Mesh(new THREE.RingGeometry(55,61,64),pth);ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring)}
   for(let k=0;k<5;k++){const a=k/5*TAU+M.map*.4,m=new THREE.Mesh(new THREE.PlaneGeometry(5,80),pth);m.rotation.x=-Math.PI/2;m.rotation.z=-a;m.position.set(Math.cos(a)*45,.03,Math.sin(a)*45);sc.add(m)}
@@ -349,6 +378,7 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   M.obst=[{x:0,z:0,r:7.5}];
   // spawn points
   M.spawns=[];const off=R()*TAU;for(let k=0;k<10;k++){const a=off+k/10*TAU;M.spawns.push({x:Math.cos(a)*84,z:Math.sin(a)*84,a})}
+  buildLandmarks(M,W,R,sc);
   const free=(x,z,r=4)=>Math.hypot(x,z)<S-4&&Math.hypot(x,z)>9&&!M.obst.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)&&!M.spawns.some(s=>Math.hypot(s.x-x,s.z-z)<9)&&!M.objs.some(o=>Math.hypot(o.x-x,o.z-z)<(o.r||1.5)+r);
   M.objs=[];
   const place=(n,rmin,rmax,mk,tries=40)=>{for(let k=0;k<n;k++){for(let t=0;t<tries;t++){const a=R()*TAU,r=rmin+R()*(rmax-rmin),x=Math.cos(a)*r,z=Math.sin(a)*r;if(free(x,z)){mk(x,z,a);break}}}};
@@ -371,12 +401,12 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   if(M.mods.treeGiants)for(let k=0;k<4;k++){const a=k/4*TAU+.5;camp(Math.cos(a)*50,Math.sin(a)*50,2,["treegiant"])}
   if(M.mods.superIce)for(let k=0;k<4;k++){const a=k/4*TAU+1.2;camp(Math.cos(a)*55,Math.sin(a)*55,2,["icespirit"])}
   // resources
-  place(38,14,94,(x,z)=>{const o=addObj({k:"tree",x,z,r:1.8,hp:3,cd:0,mesh:M.mods.crystal?crystalTree():propMesh(M.world===4?"pine":M.world===3?"palm":M.world===6?"deadtree":"tree",R)});o.mesh.scale.setScalar(.72)});
+  place(38,14,94,(x,z)=>{const o=addObj({k:"tree",x,z,r:1.8,hp:3,cd:0,mesh:M.mods.crystal?crystalTree():propMesh(M.world===4?"pine":M.world===3||M.world===1?"palm":M.world===6||M.world===5?"deadtree":"tree",R)});o.mesh.scale.setScalar(.72)});
   place(14,18,92,(x,z)=>addObj({k:"ore",x,z,r:1.8,hp:4,cd:0,mesh:oreMesh()}));
   place(16,14,94,(x,z)=>addObj({k:"bush",x,z,r:1.6,hp:5,cd:0,mesh:bushMesh()}));
-  place(12,20,88,(x,z)=>addObj({k:"carrot",x,z,r:2,cd:0,mesh:flowerMesh()}));
+  place(20,16,90,(x,z)=>addObj({k:"carrot",x,z,r:2,cd:0,mesh:flowerMesh()}));
   place(26,12,94,(x,z)=>addObj({k:"box",x,z,r:1.2,hp:30,cd:0,mesh:boxMesh()}));
-  place(10,25,90,(x,z)=>addObj({k:"grass",x,z,r:6,mesh:grassMesh()}),20);
+  place(16,22,92,(x,z)=>addObj({k:"grass",x,z,r:6,mesh:grassMesh()}),20);
   place(5,30,80,(x,z)=>addObj({k:"hive",x,z,r:1.2,cd:0,mesh:hiveMesh()}));
   place(7,20,90,(x,z)=>addObj({k:"treasure",x,z,r:1.5,cd:0,mesh:xMesh()}));
   place(3,30,70,(x,z)=>addObj({k:"tank",x,z,r:2,cd:0,mesh:tankMesh()}));
@@ -397,6 +427,44 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
 }
 function oreMesh(){const g=new THREE.Group();const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5,0),lam(0x8a8f99));r.position.y=1;r.scale.set(1,.8,1);g.add(r);for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0),lam(0x4fd8ff,{emissive:0x0a4a66}));const a=k*1.7;c.position.set(Math.cos(a)*1,1.2+(k%2)*.5,Math.sin(a)*1);c.rotation.set(a,a,0);g.add(c)}return g}
 function bushMesh(){const g=new THREE.Group();[[0,1,0,1.3],[.9,.8,.3,1],[-.9,.8,-.2,1],[.1,.7,.9,.9]].forEach(([x,y,z,s])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,10,8),lam(0x3fa34d));m.position.set(x,y,z);g.add(m)});[[.5,1.6,.7],[-.6,1.4,.5],[.2,1.9,-.3]].forEach(([x,y,z])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.2,6,5),lam(0xff4d6d));b.position.set(x,y,z);g.add(b)});return g}
+
+function checkTex(hex){const c0=new THREE.Color(hex),c1=c0.clone().offsetHSL(0,0,.045),cv=document.createElement("canvas");cv.width=cv.height=64;const x=cv.getContext("2d");x.fillStyle="#"+c0.getHexString();x.fillRect(0,0,64,64);x.fillStyle="#"+c1.getHexString();x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t}
+const LMK={0:{water:0x3fb6ff,cliff:0x8a6a4a,top:0x7fd05a,deco:"windmill"},1:{water:0x3fc8d8,cliff:0xc8955a,top:0xe8c27a,deco:"pyramid"},2:{water:0x3fa6ff,cliff:0x8a8a96,top:0x6cc04a,deco:"castle"},3:{water:0x2fc8ff,cliff:0xd8b070,top:0xf0d890,deco:"hut"},4:{water:0x9fe0ff,cliff:0xb8c8d8,top:0xf4f8ff,deco:"igloo",ice:1},5:{water:0xff6a1a,cliff:0x4a3a3a,top:0x5a4a4a,deco:"volcano",lava:1},6:{water:0x5a3a8a,cliff:0x3a3a4a,top:0x3a4a3a,deco:"graves"},7:{water:0xffc21f,cliff:0x8a6a2a,top:0xffd86a,deco:"castle"}};
+function buildLandmarks(M,W,R,sc){const L=LMK[M.world]||LMK[0];M.bridges=[];
+  // river: crosses the whole map, curving, avoiding the centre
+  const ang=R()*Math.PI,off=(R()<.5?-1:1)*(28+R()*10),dx=Math.cos(ang),dz=Math.sin(ang),nx=-dz,nz=dx,pts=[];
+  for(let t=-112;t<=112;t+=3){const w=Math.sin(t*.045+R()*.01)*9;pts.push({x:dx*t+nx*(off+w),z:dz*t+nz*(off+w)})}
+  const near=(p,list,r)=>list.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<r);
+  const brK=[];pts.forEach((p,i)=>{if(Math.hypot(p.x,p.z)<S-2&&(near(p,M.spawns,14)))brK.push(i)});[Math.floor(pts.length*.3),Math.floor(pts.length*.5),Math.floor(pts.length*.7)].forEach(i=>brK.push(i));
+  const isBr=i=>brK.some(k=>Math.abs(k-i)<=2);
+  const wm=new THREE.MeshLambertMaterial({color:L.water,emissive:L.lava?0x802000:0x000000,transparent:!L.lava,opacity:.92}),bank=lam(L.cliff);
+  pts.forEach((p,i)=>{if(Math.hypot(p.x,p.z)>S+30)return;const q=pts[Math.min(pts.length-1,i+1)],a=Math.atan2(q.z-p.z,q.x-p.x);
+    const w=new THREE.Mesh(G2("riv",()=>new THREE.BoxGeometry(3.6,.2,7.5)),wm);w.position.set(p.x,.05,p.z);w.rotation.y=-a;sc.add(w);
+    [-1,1].forEach(sd=>{const b=new THREE.Mesh(G2("bank",()=>new THREE.BoxGeometry(3.6,.6,1)),bank);b.position.set(p.x+Math.cos(a+Math.PI/2)*sd*4.1,.3,p.z+Math.sin(a+Math.PI/2)*sd*4.1);b.rotation.y=-a;sc.add(b)});
+    if(Math.hypot(p.x,p.z)<S-1){if(isBr(i)){if(brK.includes(i)){const br=new THREE.Group();for(let k=-4;k<=4;k++){const pl=new THREE.Mesh(G2("plank",()=>new THREE.BoxGeometry(1,.3,10)),lam(0x9a6a3a));pl.position.set(k*1.05,.35,0);br.add(pl)}[-1,1].forEach(sd=>{const rl=new THREE.Mesh(G2("rail",()=>new THREE.BoxGeometry(.3,.25,9.5)),lam(0x6b4423));rl.position.set(sd*4.6,1.1,0);br.add(rl);[-4,0,4].forEach(k=>{const po=new THREE.Mesh(G2("post",()=>new THREE.BoxGeometry(.4,1.1,.4)),lam(0x6b4423));po.position.set(sd*4.6,.6,k);br.add(po)})});br.position.set(p.x,0,p.z);br.rotation.y=-a;sc.add(br);M.bridges.push(p)}}else M.obst.push({x:p.x,z:p.z,r:4})}});
+  M.river=pts;
+  // plateaus / cliffs
+  for(let k=0,n=0;k<40&&n<5;k++){const a=R()*TAU,r=40+R()*45,x=Math.cos(a)*r,z=Math.sin(a)*r,sz=7+R()*4;if(near({x,z},M.spawns,18)||near({x,z},pts,sz+6)||M.obst.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+sz))continue;n++;
+    const g=new THREE.Group();const h=2.4+R()*1.6;const base=new THREE.Mesh(new THREE.CylinderGeometry(sz,sz+.8,h,7),lam(L.cliff));base.position.y=h/2;g.add(base);const top=new THREE.Mesh(new THREE.CylinderGeometry(sz+.3,sz,.5,7),lam(L.top));top.position.y=h+.2;g.add(top);
+    for(let j=0;j<3;j++){const t=propMesh(pick(W.props),R);if(t){t.position.set((R()-.5)*sz,h+.4,(R()-.5)*sz);t.scale.multiplyScalar(.8);g.add(t)}}g.position.set(x,0,z);g.rotation.y=R()*TAU;sc.add(g);M.obst.push({x,z,r:sz+.6})}
+  // fences along a few path spokes
+  for(let k=0;k<5;k++){const a=k/5*TAU+M.map*.4+.12;for(let r=20;r<52;r+=3.2){const x=Math.cos(a)*r+Math.cos(a+Math.PI/2)*3.6,z=Math.sin(a)*r+Math.sin(a+Math.PI/2)*3.6;if(near({x,z},pts,6))continue;const p=new THREE.Mesh(G2("fp",()=>new THREE.BoxGeometry(.35,1.2,.35)),lam(0xe8d8b8));p.position.set(x,.6,z);sc.add(p);const rl=new THREE.Mesh(G2("fr",()=>new THREE.BoxGeometry(.18,.18,3.2)),lam(0xe8d8b8));rl.position.set(x,.85,z);rl.rotation.y=-a+Math.PI/2;sc.add(rl)}}
+  // themed centre ring decorations
+  for(let k=0;k<6;k++){const a=k/6*TAU+.5,x=Math.cos(a)*13,z=Math.sin(a)*13;const d=landmarkMesh(L.deco,k);if(d){d.position.set(x,0,z);d.rotation.y=-a;sc.add(d);M.obst.push({x,z,r:2})}}
+  // scattered little flowers everywhere
+  const fc=[0xff6fa8,0xffe14d,0xffffff,0xb98cff,0xff8a3d];const fg=new THREE.SphereGeometry(.28,6,4);for(let k=0;k<220;k++){const a=R()*TAU,r=6+R()*(S-6),x=Math.cos(a)*r,z=Math.sin(a)*r;if(near({x,z},pts,5))continue;const m=new THREE.Mesh(fg,lam(fc[k%fc.length]));m.position.set(x,.15,z);m.scale.y=.5;sc.add(m)}
+}
+const G2C={};function G2(k,f){return G2C[k]||(G2C[k]=f())}
+function landmarkMesh(k,i){const g=new THREE.Group(),A=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,lam(c));m.position.set(x,y,z);g.add(m);return m};
+  if(k==="windmill"){A(new THREE.CylinderGeometry(1.2,1.6,5,8),0xf4e8d0,0,2.5,0);A(new THREE.ConeGeometry(1.6,1.6,8),0xc0392b,0,5.8,0);const b=new THREE.Group();b.position.set(0,4.4,1.5);g.add(b);for(let j=0;j<4;j++){const s=new THREE.Mesh(new THREE.BoxGeometry(.5,3.6,.1),lam(0xffffff));s.position.y=1.8;const p=new THREE.Group();p.rotation.z=j*Math.PI/2;p.add(s);b.add(p)}}
+  else if(k==="pyramid"){A(new THREE.ConeGeometry(3,3.6,4),0xe0b060,0,1.8,0)}
+  else if(k==="castle"){A(new THREE.CylinderGeometry(1.3,1.4,5,8),0xb8b8c4,0,2.5,0);A(new THREE.ConeGeometry(1.7,2,8),i%2?0x2b5bd8:0xc1121f,0,6,0)}
+  else if(k==="hut"){A(new THREE.CylinderGeometry(1.6,1.6,2.2,8),0xd8b070,0,1.1,0);A(new THREE.ConeGeometry(2.4,1.8,8),0xc8a050,0,3.1,0)}
+  else if(k==="igloo"){const m=A(new THREE.SphereGeometry(2,12,8,0,TAU,0,Math.PI/2),0xf4f8ff,0,0,0)}
+  else if(k==="volcano"){A(new THREE.CylinderGeometry(.6,2.4,3,8),0x4a3a3a,0,1.5,0);const l=A(new THREE.SphereGeometry(.6,8,6),0xff6a1a,0,3,0);l.material=new THREE.MeshBasicMaterial({color:0xff6a1a})}
+  else if(k==="graves"){A(new THREE.BoxGeometry(1.2,1.6,.4),0x8a8a96,0,.8,0);A(new THREE.BoxGeometry(1.6,.3,.4),0x8a8a96,0,1.3,0)}
+  return g}
+
 function crystalTree(){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.4,.6,3,6),lam(0x6b4423));t.position.y=1.5;g.add(t);const c=new THREE.Mesh(new THREE.OctahedronGeometry(2.2,0),lam(0xb98cff,{emissive:0x301060}));c.position.y=4;g.add(c);return g}
 function carrotMesh(){const g=new THREE.Group();const s=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.3,12),lam(0x6b4423));s.position.y=.15;g.add(s);for(let k=0;k<6;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.25,1,5),lam(0x2fa84f));const a=k/6*TAU;c.position.set(Math.cos(a)*1.1,.8,Math.sin(a)*1.1);g.add(c)}return g}
 function boxMesh(){const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),lam(0xc08a4a));m.position.y=.8;const g=new THREE.Group();g.add(m);return g}
@@ -1241,7 +1309,7 @@ function ceremony(r,p,next){// squad celebrates in the arena
   screen(`<div class="bc-cer"><h1>${r.place===1?"Squad Champion!":ord(r.place)+" place"}</h1><p>💎 ${r.gems} · 🔥 ${BP().streak} streak</p><button class="bc-cta" data-act="${act("n",next)}">${r.mode==="practice"?"Done":"Open your reward chest"}</button></div>`,"cer")}
 const CHEST_SVG=(sz,lv)=>`<svg viewBox="0 0 120 110" class="bc-chsvg l${Math.min(lv,6)}"><ellipse cx="60" cy="102" rx="46" ry="7" fill="rgba(0,0,0,.35)"/><rect x="14" y="48" width="92" height="50" rx="6" fill="${["#9b5a2a","#3a7bd5","#8e3bd8","#e0a800"][sz]}" stroke="#2a1405" stroke-width="4"/><path d="M14 50 Q60 6 106 50Z" fill="${["#b8733a","#5a9bf0","#b05cf0","#ffd23f"][sz]}" stroke="#2a1405" stroke-width="4"/><rect x="30" y="20" width="8" height="78" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><rect x="82" y="20" width="8" height="78" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><rect x="50" y="44" width="20" height="22" rx="4" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><circle cx="60" cy="54" r="4" fill="#2a1405"/><path d="M54 30l6-8 6 8-6 8z" fill="#ff5fb0" stroke="#2a1405" stroke-width="2"/></svg>`;
 function leagueUp(i,done){const b=BP(),L=LEAGUE[i],P=LPRIZE[i];b.coins+=P[0];save();sfx("fusion");announce(L[0].toUpperCase()+"!");screen(`<div class="bc-unl"><span>NEW LEAGUE!</span><div style="font-size:110px">${L[2]}</div><h2>${L[0]} League</h2><p>First-time prize${P[0]?` · +${P[0]} 🪙`:""}${P[1]?` · ${P[1]} Rare Chest${P[1]>1?"s":""}`:""}${P[2]?` · ${P[2]} Epic Chest${P[2]>1?"s":""}`:""}</p><button class="bc-cta" data-act="${act("lu",()=>{const q=[];for(let k=0;k<P[1];k++)q.push(1);for(let k=0;k<P[2];k++)q.push(2);const nx=()=>q.length?rewardChest(q.shift(),4,nx):done();nx()})}">Claim</button></div>`)}
-function rewardChest(tier,ntaps,done){const b=BP();let size=tier,taps=0,copies=[3,6,12,24][tier];if(!ntaps||ntaps<2)ntaps=3;const names=["Common Chest","Rare Chest","Epic Chest","Mega Chest"];
+function rewardChest(tier,ntaps,done){const b=BP();let size=tier,taps=0,copies=[3,6,12,24][tier];if(b.cmult>0){b.cmult--;copies*=2}if(!ntaps||ntaps<2)ntaps=3;const names=["Common Chest","Rare Chest","Epic Chest","Mega Chest"];
   const draw=()=>screen(`<div class="bc-rc"><span>Tap the chest! ${ntaps-taps} tap${ntaps-taps>1?"s":""} left</span><button class="bc-chest2 t${size}" data-act="${act("tap",tap)}">${CHEST_SVG(size,taps)}</button><h2>${names[size]}</h2><p class="bc-sub">${copies} character copies inside</p>${eligLocked().length?`<p style="color:#ffe600;font-weight:900">✨ A NEW buster is waiting inside!</p>`:""}</div>`);
   const tap=()=>{taps++;sfx("tap");copies+=1+Math.floor(Math.random()*(2+size*2));if(Math.random()<.22&&size<3){size++;copies=Math.round(copies*1.6);sfx("chestOpen");toast("⬆️ Upgraded!")}if(taps>=ntaps){sfx("chestOpen");setTimeout(open,350)}else draw()};
   const open=()=>{const n=copies,got={},fresh=[];const el=eligLocked();if(el.length){fresh.push(el[0]);el.slice(1).forEach(c=>{if(Math.random()<.12*(size+1))fresh.push(c)})}fresh.forEach(c=>{grantChar(c.id);got[c.id]=1});const owned=CH.filter(charUnlocked);for(let i=0;i<n;i++){const w=owned.filter(c=>Math.random()<[1,.45+size*.1,.15+size*.1][c.r]);const c=pick(w.length?w:owned);got[c.id]=(got[c.id]||0)+1;grantChar(c.id)}
@@ -1437,8 +1505,32 @@ const LORE=[
  {f:["malik","rita"],h:"Feed the Portal",t:"Every gem you carry home charges the portal with ⚡ energy. A stronger portal calls new busters from far-away worlds, then opens the next world. Fill it to the Treasure Room!"}];
 function lore(i,done){const L=LORE[i];if(!L)return done();sfx(i?"recruit":"fusion");screen(`<div class="bc-unl"><span>${i+1} / ${LORE.length}</span><div style="display:flex;justify-content:center;gap:6px">${L.f.map(id=>CHI[id]?`<img class="bc-pt" style="width:120px;height:120px" src="${portrait(id)}">`:"").join("")}</div><h2>${L.h}</h2><p>${L.t}</p><button class="bc-cta" data-act="${act("lr",()=>lore(i+1,done))}">${i<LORE.length-1?"Next ▶":"Let's bust!"}</button>${i<LORE.length-1?`<button class="bc-sub" style="background:none;border:0;color:#fff;opacity:.7" data-act="${act("ls",done)}">Skip</button>`:""}</div>`)}
 /* ---------- journey, pass, league, stars ---------- */
-function journey(){const b=BP();screen(`<h2>Squad Journey</h2><p class="bc-sub">⚡ ${b.energy} portal energy · earn more by playing</p><div class="bc-jr">${WORLDS.map((w,i)=>{const ok=worldOpen(i),chars=CH.filter(c=>c.w===i&&!c.ev);
-  return `<div class="${ok?"ok":""}"><b>${w.ic} ${w.n}</b><span>${ok?"Unlocked":w.need+" energy"}</span><i>${chars.map(c=>c.n).join(", ")||"Treasure rewards"}</i><em>Monsters: ${w.mon.concat([w.boss]).map(m=>MON[m].n).join(", ")}</em><u style="width:${Math.min(100,b.energy/Math.max(1,w.need)*100)}%"></u></div>`}).join("")}</div>${bk(plaza)}`)}
+function trNodes(){if(trNodes.c)return trNodes.c;const L=[];const P=[["coins",150],["chest",0],["coins",250],["mult",3],["chest",1],["coins",400],["chest",0],["tickets",2],["coins",600],["chest",2]];
+  for(let e=10,k=0;e<=1200;e+=10,k++){const p=P[k%P.length];L.push({e,t:p[0],v:p[0]==="coins"?p[1]+Math.floor(e/100)*50:p[1]})}
+  CH.forEach(c=>{const n=charNeed(c);if(n)L.push({e:n,t:"char",id:c.id})});WORLDS.forEach((w,i)=>{if(w.need)L.push({e:w.need,t:"world",w:i})});
+  L.sort((a,b)=>a.e-b.e||(a.t==="world"?-1:b.t==="world"?1:a.t==="char"?-1:1));L.forEach((n,i)=>n.i=i);return trNodes.c=L}
+const TRCHEST=["#C97A3A","#4FB0FF","#B83FF0"],TRCN=["Common Chest","Rare Chest","Epic Chest"];
+function trArt(n){const chest=(c,x2)=>`<svg viewBox="0 0 120 90"><rect x="14" y="36" width="92" height="46" rx="8" fill="${c}" stroke="#141414" stroke-width="4"/><path d="M14 42c0-30 92-30 92 0z" fill="${c}" stroke="#141414" stroke-width="4"/><rect x="14" y="40" width="92" height="8" fill="#141414" opacity=".25"/><circle cx="60" cy="52" r="13" fill="#FF4FD8" stroke="#FFC21F" stroke-width="5"/><circle cx="60" cy="52" r="5" fill="#fff" opacity=".7"/>${x2?`<path d="M20 6l8 6 10-2-2 10 8 6-10 4-2 10-8-6-10 4 2-10-8-6 10-4z" fill="#FFC21F" stroke="#141414" stroke-width="3"/><text x="28" y="27" font-family="Lilita One,sans-serif" font-size="16" fill="#141414">x2</text>`:""}</svg>`;
+  if(n.t==="coins")return `<svg viewBox="0 0 120 90">${[[40,60],[60,64],[80,60],[50,48],[70,48],[60,34]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="18" ry="9" fill="#FFC21F" stroke="#141414" stroke-width="3"/><ellipse cx="${x}" cy="${y-2}" rx="10" ry="4" fill="#FFE14D"/>`).join("")}</svg>`;
+  if(n.t==="tickets")return `<svg viewBox="0 0 120 90"><g transform="rotate(-12 60 45)"><rect x="18" y="26" width="84" height="40" rx="6" fill="#FF3B6B" stroke="#141414" stroke-width="4"/><path d="M60 34l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFE14D"/></g></svg>`;
+  if(n.t==="chest")return chest(TRCHEST[n.v]);if(n.t==="mult")return chest("#8B5A2B",1);
+  if(n.t==="char")return faceImg(n.id,"trf");
+  if(n.t==="world")return `<div class="trw">${WORLDS[n.w].ic}</div>`;return ""}
+function trLabel(n){return n.t==="coins"?`<span class="cn"></span>${n.v}`:n.t==="tickets"?`${n.v} tickets`:n.t==="chest"?TRCN[n.v]:n.t==="mult"?`Chest Multiplier`:n.t==="char"?esc(CHI[n.id].n):esc(WORLDS[n.w].n)}
+function trClaim(n){const b=BP();b.trc=b.trc||[];if(b.trc.includes(n.i)||b.energy<n.e)return;b.trc.push(n.i);sfx("fusion");
+  if(n.t==="coins"){b.coins+=n.v;save();toast(`+${n.v} coins!`);return treasure()}
+  if(n.t==="tickets"){b.tickets+=n.v;save();return treasure()}
+  if(n.t==="mult"){b.cmult=(b.cmult||0)+3;save();toast("Your next 3 chests give double!");return treasure()}
+  if(n.t==="char"){const c=CHI[n.id];if(!b.col[c.id])grantChar(c.id);save();return unlockShow([c],()=>treasure())}
+  if(n.t==="world"){save();toast(WORLDS[n.w].n+" unlocked!");return treasure()}
+  save();return rewardChest(n.v,3,()=>treasure())}
+function journey(){return treasure()}
+function treasure(){ACT={};const b=BP();b.trc=b.trc||[];const N=trNodes(),E=b.energy;let cur=N.findIndex(n=>n.e>E);if(cur<0)cur=N.length;
+  const nextE=N[cur]?N[cur].e:E,prevE=cur>0?N[cur-1].e:0,frac=N[cur]?Math.max(0,Math.min(1,(E-prevE)/Math.max(1,nextE-prevE))):1;
+  const cards=N.map((n,i)=>{const got=b.trc.includes(i),can=!got&&E>=n.e;return `<div class="trn ${got?"got":can?"can":""} ${i<cur?"past":""}" data-i="${i}">${n.t==="mult"?'<em class="tl">Chest Multiplier</em>':n.t==="char"?'<em class="tl new">NEW!</em>':""}<button class="trc t-${n.t}" ${can?`data-act="${act("tc"+i,()=>trClaim(n))}"`:""}>${got?'<i class="ck"></i>':""}<div class="art">${trArt(n)}</div><b>${trLabel(n)}</b>${can?'<u>Claim!</u>':""}</button><div class="dia ${i<cur?"on":""}"><span>${n.e}</span></div>${i===cur?`<div class="prog"><i class="pe"></i>${E}/${nextE}</div>`:""}</div>`}).join("");
+  screen(`<div class="trh"><button class="sqx" data-act="${act("x",plaza)}" aria-label="Close">✕</button><div class="trbadge"><i class="pe big"></i></div><h2>TREASURE ROOM</h2></div>
+  <div class="trbody"><div class="trinfo"><i class="pe"></i>Collect <b>Portal Energy</b> to earn World Journey Rewards!</div><div class="trroad" id="trroad"><div class="trline" style="--n:${N.length}"><i style="width:${Math.max(0,135+(cur-1+frac)*190)}px"></i></div>${cards}</div></div>`,"trscr");
+  setTimeout(()=>{const r=document.getElementById("trroad");if(r)r.scrollLeft=Math.max(0,(cur-1)*190-40)},30)}
 const PASSR=t=>[["🪙",100],["🔨",5],["⭐",8],["🎟️",1],["🪙",150],["🎁",0]][t%6];const PASSP=t=>[["🪙",250],["🎟️",2],["⭐",15],["🔨",12],["🎁",1]][t%5];
 function gemPass(){const b=BP(),P=b.pass,tier=Math.min(30,Math.floor(P.g/250));
   const claim=(k,t,prem)=>{const r=prem?PASSP(t):PASSR(t);if(r[0]==="🪙")b.coins+=r[1];if(r[0]==="🔨")b.hammers+=r[1];if(r[0]==="⭐")b.stars+=r[1];if(r[0]==="🎟️")b.tickets+=r[1];P.cl.push(k);save();if(r[0]==="🎁")return rewardChest(r[1]?2:1,1,gemPass);gemPass()};
