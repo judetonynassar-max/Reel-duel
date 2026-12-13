@@ -34,7 +34,7 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 </head>
 <body>
 <style id="v2css">
-body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(section.gland:not(.hide)){background:#F4F1EA radial-gradient(#e7e1d4 1.6px,transparent 1.7px) 0 0/16px 16px!important}
+body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(section.gland:not(.hide)){background:#FFD93D!important}
 
 .gland{margin-bottom:-120px;padding-bottom:150px}
 .gland .dr-wallet,.gland .studio .it{background:#fff!important;color:#141414!important;box-shadow:0 3px 10px rgba(0,0,0,.05)}
@@ -42,7 +42,7 @@ body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(sect
 .gland .dr-buy{background:#141414!important;color:#fff!important}
 
 /* game landings in Cream Clay */
-.gland{background:#F4F1EA radial-gradient(#e7e1d4 1.6px,transparent 1.7px) 0 0/16px 16px;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh}
+.gland{background:#FFD93D;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh}
 .gland .glogo{display:none}
 .gland .gtag,.gland .gms,.gland .gnote,.gland .ghow,.gland .sub,.gland .note{color:#6d6656!important}
 .gland .gcard,.gland .note{background:#fff!important;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.06);color:#141414}
@@ -63,11 +63,11 @@ body.v2.v2dark .back[data-go="home"]{background:#fff;color:#141414;border-radius
 
 /* ===== Judos v2 · Cream Clay ===== */
 :root{--cr:#F4F1EA;--crd:#E7E1D4;--ink2:#141414;--mut:#6d6656;--pur:#6B4EF0;--purd:#3f27b0}
-body.v2{background:var(--cr) radial-gradient(#e7e1d4 1.6px,transparent 1.7px) 0 0/16px 16px!important;color:var(--ink2)}
-body.v2 .appbar{background:rgba(244,241,234,.94)!important;border-bottom:0;box-shadow:0 1px 0 #e2dccd;padding-top:env(safe-area-inset-top)}
+body.v2{background:#FFD93D!important;color:var(--ink2)}
+body.v2 .appbar{background:rgba(255,217,61,.94)!important;border-bottom:0;box-shadow:0 1px 0 rgba(0,0,0,.08);padding-top:env(safe-area-inset-top)}
 body.v2 .appbar>div{padding:10px 16px}
 .bword{font-family:Unbounded,"Archivo Black",sans-serif;font-weight:900;font-size:24px;letter-spacing:-1px;display:flex;align-items:center;color:var(--ink2);flex:1;line-height:1}
-.bword i{display:inline-flex;width:19px;height:19px;border-radius:50%;background:#FFE600;margin:0 1px;align-items:center;justify-content:center;font-style:normal}
+.bword i{display:inline-flex;width:19px;height:19px;border-radius:50%;background:#FFE600;box-shadow:0 0 0 2.5px #141414;margin:0 1px;align-items:center;justify-content:center;font-style:normal}
 .bword i::after{content:"";width:6px;height:6px;border-radius:50%;background:#0E0B14;margin:-4px 0 0 5px}
 .bpill{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 12px 5px 5px;font:400 14px "Archivo Black",sans-serif;color:var(--ink2);box-shadow:0 3px 10px rgba(0,0,0,.07)}
 .bpill .av{width:32px;height:32px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:14px;color:#fff}
@@ -103,6 +103,10 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 /* game banners */
 .gbl{display:flex;flex-direction:column;gap:20px}
 .gban{position:relative;height:160px;border-radius:26px;background-color:var(--c);box-shadow:0 6px 0 var(--d);padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;color:#fff;text-align:left;overflow:visible;transition:transform .1s,box-shadow .1s;width:100%}
+.gban.th{height:auto;aspect-ratio:2/1;padding:0;overflow:hidden;border:3px solid #141414;box-shadow:0 6px 0 #141414;background:#141414}
+.gban.th:active{box-shadow:0 2px 0 #141414}
+.gban.th .who,.gban.th .nm,.gban.th .ln{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
+.gban.th img.gth{position:static;width:100%;height:100%;object-fit:cover;animation:none;filter:none;display:block}
 .gban:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
 .gban .who{font:700 12px Quicksand,sans-serif;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px}
 .gban .nm{max-width:58%;background:#fff;border:2.5px solid var(--ink2);border-radius:16px;padding:4px 12px;font:400 21px/1.1 "Archivo Black",sans-serif;color:var(--ink2);box-shadow:0 4px 0 var(--ink2);transform:rotate(-2deg)}
@@ -612,14 +616,14 @@ label[for=pfile],#pdel{display:none!important}
   <div id="tpick" class="tp"></div>
   <h2 class="bh">All games</h2>
   <div class="gbl">
-    <button class="gban burst" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img src="img/3d/meteor.png" alt=""></button>
-    <button class="gban burst" data-go="draw" data-gk="draw" style="--c:#F07A2B;--d:#b5520f"><span class="who">Brushy the brush</span><span class="nm">Picass-Oh!</span><span class="ln">Draw badly. Win anyway.</span><img src="img/3d/brush.png" alt=""></button>
-    <button class="gban burst" data-go="dangle" data-gk="dangle" style="--c:#1E9E66;--d:#136b45"><span class="who">Cubey the block</span><span class="nm">Dangle</span><span class="ln">One letter from doom.</span><img src="img/3d/dangle.png" alt=""></button>
-    <button class="gban burst" data-go="meme" data-gk="meme" style="--c:#E8457A;--d:#aa2652"><span class="who">Giggles</span><span class="nm">Memesis</span><span class="ln">Funniest caption wins.</span><img src="img/3d/laugh.png" alt=""></button>
-    <button class="gban burst" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img src="img/3d/brain.png" alt=""></button>
-    <button class="gban burst" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img src="img/3d/kart.png" alt=""></button>
-    <button class="gban burst" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img src="img/3d/chicken.png" alt=""></button>
-    <button class="gban burst" id="go-sayyad" data-gk="sayyad" style="--c:#2B7A4F;--d:#195232"><span class="who">Labneh the duck</span><span class="nm">SAYYAD!</span><span class="ln">Aim. Quack. Score.</span><img src="img/3d/duck.png" alt=""></button>
+    <button class="gban burst th" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img class="gth" src="img/thumbs/run.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" data-go="draw" data-gk="draw" style="--c:#F07A2B;--d:#b5520f"><span class="who">Brushy the brush</span><span class="nm">Picass-Oh!</span><span class="ln">Draw badly. Win anyway.</span><img class="gth" src="img/thumbs/draw.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" data-go="dangle" data-gk="dangle" style="--c:#1E9E66;--d:#136b45"><span class="who">Cubey the block</span><span class="nm">Dangle</span><span class="ln">One letter from doom.</span><img class="gth" src="img/thumbs/dangle.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" data-go="meme" data-gk="meme" style="--c:#E8457A;--d:#aa2652"><span class="who">Giggles</span><span class="nm">Memesis</span><span class="ln">Funniest caption wins.</span><img class="gth" src="img/thumbs/meme.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-sayyad" data-gk="sayyad" style="--c:#2B7A4F;--d:#195232"><span class="who">Labneh the duck</span><span class="nm">SAYYAD!</span><span class="ln">Aim. Quack. Score.</span><img class="gth" src="img/thumbs/sayyad.jpg" alt="" loading="lazy"></button>
   </div>
   <div hidden><div id="jhchars"></div><button id="jhjoin"></button></div>
 </section>
