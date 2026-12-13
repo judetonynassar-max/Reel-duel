@@ -20,7 +20,7 @@ const CH=[
 {id:"fares",n:"Abu Fares",c:0,r:0,hp:120,d:16,s:1,rg:1.8,ab:"elite",w:0,av:{b:1,c:6,x:3},t:"Sturdy brawler. After 6 knockouts he turns Elite and hits much harder."},
 {id:"zalameh",n:"Zalameh",c:1,r:0,hp:80,d:9,s:2.2,rg:7,ab:"rapid",w:0,av:{b:3,c:4,x:1},t:"Rapid shooter. Every knockout charges a double-damage shot."},
 {id:"huda",n:"Sitt Huda",c:0,r:0,hp:105,d:14,s:1,rg:4.5,ab:"spread",w:0,av:{b:0,c:2,x:2},t:"Throws her slipper so hard it hits two targets and knocks monsters back."},
-{id:"djeej",n:"Djeej",c:4,r:0,hp:70,d:8,s:1.4,rg:1.6,ab:"turboPlus",w:0,av:{b:0,c:4,x:0},t:"A speedy chicken. Bigger Turbo tank and faster Turbo refills."},
+{id:"djeej",n:"Djeej",c:4,r:0,hp:70,d:8,s:1.4,rg:1.6,ab:"turboPlus",w:0,av:{b:0,c:4,x:0},t:"A speedy chicken. Bigger Turbo tank and faster Turbo refills. From Super, she hatches little chicks that peck enemies."},
 {id:"hattab",n:"Hattab",c:3,r:0,hp:95,d:11,s:1,rg:1.8,ab:"chopper",w:0,av:{b:5,c:6,x:3},t:"Woodcutter. Chops down trees and they burst into gems."},
 {id:"fils",n:"Abu Fils",c:3,r:0,hp:70,d:9,s:1.2,rg:1.6,ab:"coinsJoin",w:0,av:{b:2,c:1,x:2},t:"Brings 6 coins when he joins, plus 1 extra coin from every pickup."},
 {id:"nahle",n:"Nahle",c:1,r:1,hp:85,d:10,s:1.2,rg:6,ab:"bees",w:0,av:{b:0,c:4,x:1},t:"Bee queen. Wakes up beehives — a swarm of bees circles the whole squad and stings every enemy it touches, even while you run."},
@@ -553,8 +553,8 @@ function onJoin(sq,u){const a=u.ch.ab,P=abPow(u);
   if(a==="maxHp")sq.units.forEach(x=>{if(x!==u){x.max*=1.2;x.hp=Math.min(x.max,x.hp*1.2)}});
   if(sq.isPlayer&&!u.minion)voice(u.ch);sq.st.recruits++}
 const abPow=u=>1+(u.st>=2?.25:0)+(u.st>=4?.25:0);
-function summon(sq,kind,x,z,life){const T={bear:["bear",160,14,1,1.8,"🐻"],crab:["crab",260,20,.8,2.2,"🦀"],skel:["skel",50,8,1.2,1.6,"💀"],guard:["guard",120,12,1,1.8,"💂"],fire:["fire",50,10,1.2,1.6,"🔥"],pet:["pet",80,9,1,1.6,"🐾"],ghost:["ghost",90,12,1,1.8,"👻"]}[kind];
-  const ch={id:"m_"+kind,n:kind,hp:T[1],d:T[2],s:T[3],rg:T[4],ab:"",c:0,r:0};const u=addUnit(sq,ch,{minion:true,life:life||0,fig:"m_"+kind,fscale:kind==="crab"||kind==="bear"?1.2:.85});u.kind=kind;u.hp=u.max=T[1];u.dmg=T[2];if(x!=null){u.x=x;u.z=z}return u}
+function summon(sq,kind,x,z,life){const T={chick:["chick",45,6,1.4,1.4,"🐥"],bear:["bear",160,14,1,1.8,"🐻"],crab:["crab",260,20,.8,2.2,"🦀"],skel:["skel",50,8,1.2,1.6,"💀"],guard:["guard",120,12,1,1.8,"💂"],fire:["fire",50,10,1.2,1.6,"🔥"],pet:["pet",80,9,1,1.6,"🐾"],ghost:["ghost",90,12,1,1.8,"👻"]}[kind];
+  const ch={id:"m_"+kind,n:kind,hp:T[1],d:T[2],s:T[3],rg:T[4],ab:"",c:0,r:0};const u=addUnit(sq,ch,{minion:true,life:life||0,fig:kind==="chick"?"djeej":"m_"+kind,fscale:kind==="chick"?.5:kind==="crab"||kind==="bear"?1.2:.85});u.kind=kind;u.hp=u.max=T[1];u.dmg=T[2];if(x!=null){u.x=x;u.z=z}return u}
 function emojiTex(e){if(TEX["e"+e])return TEX["e"+e];const cv=document.createElement("canvas");cv.width=cv.height=96;const c=cv.getContext("2d");c.font="78px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(e,48,54);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return TEX["e"+e]=t}
 
 /* ---------- monsters ---------- */
@@ -722,10 +722,15 @@ function stepSquad(sq,dt){const sp=sqSpeed(sq)*(sq.units.some(u=>u.slow>0)?.6:1)
     if(a==="stun"&&u.abT>6*f&&!sq.moving){u.abT=0;enemiesNear({x:u.x,z:u.z,team:sq.team},5).forEach(e=>{e.stun=1.2*P;dmgAny(e,u.dmg,u)});fx("boom",u.x,u.z,false)}
     if(a==="volley"&&u.abT>5*f&&!sq.moving){u.abT=0;enemiesNear({x:u.x,z:u.z,team:sq.team},u.rg+2).slice(0,3).forEach(e=>{shot(u,e,0xffffff);dmgAny(e,u.dmg*1.2*P,u)})}
     if(a==="bear"&&!sq.minions.some(m=>m.kind==="bear")&&u.abT>20){u.abT=0;summon(sq,"bear")}
-    if(a==="crab"&&!sq.minions.some(m=>m.kind==="crab")&&u.abT>25){u.abT=0;summon(sq,"crab")}});
+    if(a==="crab"&&!sq.minions.some(m=>m.kind==="crab")&&u.abT>25){u.abT=0;summon(sq,"crab")}
+    if(a==="slayer"&&sq.moving&&u.abT>8*f){u.abT=0;M.traps=M.traps||[];if(M.traps.filter(t=>t.sq===sq).length<4){const m=new THREE.Group();const bb=new THREE.Mesh(G("trapb",()=>new THREE.SphereGeometry(.45,10,8)),lam(0x222222));bb.position.y=.4;m.add(bb);const ff=new THREE.Mesh(G("trapf",()=>new THREE.SphereGeometry(.15,6,5)),new THREE.MeshBasicMaterial({color:0xff4d00}));ff.position.y=.95;m.add(ff);m.position.set(u.x,0,u.z);M.scene.add(m);M.traps.push({sq,x:u.x,z:u.z,m,ff,life:25,d:u.dmg*2.5*P})}}
+    if(a==="turboPlus"&&u.st>=2&&u.abT>14&&sq.minions.filter(m=>m.kind==="chick").length<(u.st>=3?4:2)){u.abT=0;summon(sq,"chick",u.x,u.z,30);summon(sq,"chick",u.x+.5,u.z,30);if(sq.isPlayer)toast("🐥 Chicks hatched!")}});
+  if(M.traps)M.traps=M.traps.filter(t=>{if(t.sq!==sq)return true;t.life-=dt;t.ff.visible=Math.sin(M.t*10)>0;let hit=t.life<=0;
+    if(!hit){M.squads.forEach(o=>{if(o.team!==sq.team&&o.alive&&o.units.some(v=>Math.hypot(v.x-t.x,v.z-t.z)<1.8))hit=true});if(M.mons.some(m=>!m.dead&&m.hp>0&&Math.hypot(m.x-t.x,m.z-t.z)<2))hit=true}
+    if(hit){M.scene.remove(t.m);if(t.life>0){aoe(sq,t.x,t.z,3.5,t.d,true);M.mons.forEach(m=>{if(!m.dead&&m.hp>0&&Math.hypot(m.x-t.x,m.z-t.z)<3.5)dmgAny(m,t.d,{sq,ch:null})});fx("boom",t.x,t.z,false);if(sq.isPlayer)sfx("boom")}return false}return true});
   // bees orbit
   if(sq.bees>0){sq.beeLife-=dt;const st=sq.beeSt||0,R=2.6+Math.sqrt(sq.units.length)*.9,spd=st>=3?4.2:2.6;sq.beeA=(sq.beeA||0)+dt*spd;
-    if(!sq.beeM)sq.beeM=[];while(sq.beeM.length<sq.bees){const g=new THREE.Group();const bd=new THREE.Mesh(G("beeb",()=>new THREE.SphereGeometry(.32,10,8)),lam(0xffc300));bd.scale.set(1,1,1.4);g.add(bd);const st2=new THREE.Mesh(G("bees",()=>new THREE.TorusGeometry(.3,.07,4,12)),lam(0x111111));g.add(st2);const w=new THREE.Mesh(G("beew",()=>new THREE.CircleGeometry(.3,8)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide}));w.rotation.x=-Math.PI/2;w.position.y=.3;g.add(w);M.scene.add(g);sq.beeM.push(g)}
+    if(!sq.beeM)sq.beeM=[];while(sq.beeM.length<sq.bees){const g=new THREE.Group();const bd=new THREE.Mesh(G("beeb",()=>new THREE.SphereGeometry(.32,10,8)),lam(0xffc300));bd.scale.set(1,1,1.4);g.scale.setScalar(1.6);g.add(bd);const st2=new THREE.Mesh(G("bees",()=>new THREE.TorusGeometry(.3,.07,4,12)),lam(0x111111));g.add(st2);const w=new THREE.Mesh(G("beew",()=>new THREE.CircleGeometry(.3,8)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide}));w.rotation.x=-Math.PI/2;w.position.y=.3;g.add(w);M.scene.add(g);sq.beeM.push(g)}
     while(sq.beeM.length>sq.bees)M.scene.remove(sq.beeM.pop());
     sq.beeT=(sq.beeT||0)+dt;const hitNow=sq.beeT>.45;if(hitNow)sq.beeT=0;const dm=(5+st*2)*(st>=3?1.5:1);
     sq.beeM.forEach((g,i)=>{const a=sq.beeA+i/sq.bees*TAU;const bx=sq.x+Math.cos(a)*R,bz=sq.z+Math.sin(a)*R;g.position.set(bx,1.4+Math.sin(M.t*12+i)*.25,bz);g.rotation.y=-a;
@@ -1133,4 +1138,4 @@ export function open(judos){J=judos;if(document.getElementById("bc"))return;BP()
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
-export const _test={get M(){return M},BP,launch,CH,portrait,figure,FD};
+export const _test={get M(){return M},BP,launch,CH,CHI,portrait,figure,FD,addUnit};
