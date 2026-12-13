@@ -147,6 +147,26 @@ svg .mg,svg .mo,svg .ex,svg .sw{display:none}
 .bz-opts.grid9 button{aspect-ratio:1;min-height:0}
 .bz-opts button.ok{background:#2fd46b}.bz-opts button.no{background:#ff4d4d}.bz-opts button.pick{outline:3px solid #E6FF3D}
 .bz-opts button:disabled{cursor:default}
+.ngwrap{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;position:relative}
+.ngfig{width:64px;height:70px;flex:none}.ngfig svg{width:100%;height:100%}
+.ngwrap.talk .nghead{animation:ngbob .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}
+.ngm2{display:none}.ngwrap.talk .ngm1{display:none}.ngwrap.talk .ngm2{display:inline;animation:ngtalk .18s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes ngbob{to{transform:rotate(-4deg) translateY(-2px)}}@keyframes ngtalk{to{transform:scaleY(.3)}}
+.ngbub{position:relative;flex:1;padding-right:30px!important;background:#F6F1E7;color:#1a0b30;border-radius:16px;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.35;min-height:44px}
+.ngbub::before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:#F6F1E7;border-left:0}
+.ngmute{position:absolute;right:-2px;top:-10px;width:30px;height:30px;border-radius:50%;background:#262033;font-size:14px}
+.bz-turn{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;margin:0 0 8px}.bz-turn .av{width:30px;height:30px}
+.bz-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.bz-cats button{min-height:62px;border-radius:14px;background:#3B1580;color:#fff;text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.bz-cats button b{font-weight:900;font-size:16px}.bz-cats button span{font-size:12px;font-weight:800;color:#d9ccff}
+.bz-cats button:disabled{opacity:.45;cursor:default}.bz-cats button.sel{outline:3px solid #E6FF3D;opacity:1}
+.bz-sec{font-weight:900;font-size:14px;margin:12px 0 6px}
+.bz-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bz-chips button{height:44px;border-radius:12px;background:#262033;font-weight:900;color:#fff}.bz-chips button.sel{background:#E6FF3D;color:#2A0E5C}
+.bz-step{display:flex;align-items:center;justify-content:center;gap:18px}.bz-step button{width:48px;height:48px;border-radius:50%;background:#262033;color:#fff;font-size:26px;font-weight:900}.bz-step b{font:400 40px "Bowlby One","Lilita One",sans-serif;min-width:60px;text-align:center}
+.bz-bet{background:#2A0E5C;border-radius:16px;padding:12px;margin:12px 0;display:grid;gap:2px;text-align:center}.bz-bet b{color:#E6FF3D;font-size:18px}.bz-bet span{font-size:13px;color:#d9ccff;font-weight:800}
+.bz-info{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}.bz-info b{font-size:17px}.bz-info span{font-size:13px;color:var(--dim);font-weight:800}.bz-info #bz-cnt{margin-left:auto;color:#E6FF3D;font-size:16px}
+.bz-res{font:400 22px "Bowlby One","Lilita One",sans-serif;color:#2fd46b}.bz-res.bad{color:#ff6b6b}
+.bz-opts.jig button{aspect-ratio:1;padding:0;overflow:hidden}.bz-opts.jig button svg{width:100%;height:100%}
 .bz-rnd{font:400 13px "Bowlby One",sans-serif;color:#E6FF3D;letter-spacing:1px}
 #meme .glogo{font-family:Anton,sans-serif;color:#fff;-webkit-text-stroke:2px #FF2E88;letter-spacing:1px}
 /* room shared */
@@ -328,19 +348,19 @@ label[for=pfile],#pdel{display:none!important}
   <div id="brain-land">
     <div class="ghd"><button class="back" data-go="home">← Back</button></div>
     <div class="glogo">MIND MELT</div>
-    <p class="gtag">Professor Noggin's quick-fire brain teasers: maths, memory, patterns and sharp eyes. 15 puzzles in 3 rounds, the last one worth double.</p>
+    <p class="gtag">Professor Noggin's brain-teaser show. Take turns in the spotlight across three rounds: pick your category, play a random one, then bet on yourself.</p>
     <div class="gcard">
-      <b class="gml">Head to head</b><span class="gms">Up to 10 friends get the same puzzles. Right and fast wins.</span>
+      <b class="gml">With friends</b><span class="gms">Up to 10 players take turns while everyone watches the score climb.</span>
       <div class="gtwo"><button class="btn" id="brain-create">Create room</button><button class="btn alt" data-jt="brain">Join with code</button></div>
       <div class="jr hide" id="brain-jr"><input id="brain-code" placeholder="Room code" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn alt" id="brain-join">Join</button></div>
       <div class="ost" id="brain-st"></div>
     </div>
     <div class="gcard">
-      <b class="gml">Solo vs the clock</b><span class="gms" id="brain-best">Beat your best score.</span>
-      <button class="btn" id="brain-solo" style="width:100%">Play solo</button>
+      <b class="gml">Vs 3 robots</b><span class="gms" id="brain-best">Play all three rounds against three robots.</span>
+      <button class="btn" id="brain-solo" style="width:100%">Play vs robots</button>
     </div>
-    <h3 class="gsub">The puzzles</h3>
-    <ol class="ghow"><li><b>Quick maths:</b> solve the sum before the clock does.</li><li><b>Memory grid:</b> a star flashes in the grid. Where was it?</li><li><b>Count flash:</b> shapes flash for a second. How many triangles?</li><li><b>Number pattern:</b> what comes next?</li><li><b>Colour clash:</b> tap the colour of the ink, not the word.</li><li><b>Odd one out:</b> one shape is slightly different. Find it.</li><li><b>Which is bigger?</b> Two numbers, one tap.</li></ol>
+    <h3 class="gsub">How the show works</h3>
+    <ol class="ghow"><li><b>Round 1, pick a category:</b> on your turn choose from Mathematics, Memory, Silhouettes, Sequences, Jigsaw or Observation. Once taken, nobody else can pick it. 30 seconds, 100 per right answer.</li><li><b>Round 2, random category:</b> the game picks for you and the puzzles get harder. 30 seconds, 150 per right answer.</li><li><b>Round 3, the bet:</b> choose a category, a time (15, 30, 45 or 60 seconds) and how many you'll get right. Hit it and win big; shorter times pay more. Miss it and you lose points.</li></ol>
   </div>
   <div id="brain-room" class="hide"></div>
 </section>
@@ -2206,11 +2226,11 @@ const prHostPeer=()=>prPeers().find(p=>p.presence.host&&p.presence.st&&p.presenc
 function prSt(){if(!PR)return null;if(PR.host)return PR.st;const h=prHostPeer();return h?h.presence.st:null}
 const prNow=()=>Date.now()+(PR&&!PR.host?PR.off:0);
 const pnm=p=>String(p.presence.nm).slice(0,16)||"Player";
-async function prEnter(game,code,host,opts){
-  if(!room){gst(game,"Can't reach the game server. Check your internet and reload.");return}
+async function prEnter(game,code,host,opts,localR){
+  if(!room&&!localR){gst(game,"Can't reach the game server. Check your internet and reload.");return}
   if(PR)prLeave(true);
   gst(game,host?"Opening a room…":"Joining…");
-  let R;try{R=await joinT(game+"-"+code)}catch(e){gst(game,"Couldn't open that room. Try again.");return}
+  let R;if(localR)R=localR;else try{R=await joinT(game+"-"+code)}catch(e){gst(game,"Couldn't open that room. Try again.");return}
   PR={game,code,R,host,acts:[],seq:0,seen:{},off:0,st:null,lastHc:0,key:"",loc:{}};
   if(host)PR.st=GAMES[game].init(opts||{});
   R.presence({nm:myName(),av:me.av,host,acts:[],st:host?prPub():null}).catch(()=>{});
@@ -2219,6 +2239,7 @@ async function prEnter(game,code,host,opts){
   PR.ui=setInterval(()=>prRender(),250);
   gst(game,"");$(game+"-land").classList.add("hide");$(game+"-room").classList.remove("hide");
   prRender();
+  if(localR)setTimeout(()=>prAct({k:"start"}),400);
 }
 function prLeave(quiet){
   if(!PR)return;const g=PR.game;clearInterval(PR.tick);clearInterval(PR.ui);try{PR.R.leave()}catch(e){}PR=null;
@@ -2625,85 +2646,161 @@ $("dangle-daily").addEventListener("click",()=>dSolo("daily"));
 $("dangle-prac").addEventListener("click",()=>dSolo("practice",$("dangle-pcat").value));
 ["draw","dangle","meme"].forEach(joinFlow);
 
-/* ================= MIND MELT ================= */
-const BZN=15,BZDUR=8000,BZREV=2600;
-const BZCOL=[["RED","#ff3b3b"],["BLUE","#4f8dff"],["GREEN","#22c55e"],["YELLOW","#facc15"],["WHITE","#ffffff"]];
-const bzRound=i=>i<5?0:i<10?1:2,BZRN=["WARM UP","BRAIN BURN","MELTDOWN ×2"];
-function bzNear(r,a,n){const s=new Set([a]);let k=0;while(s.size<n&&k<99){k++;const d=Math.max(1,Math.round(Math.abs(a)*.15));const v=a+(Math.floor(r()*d*2)+1)*(r()<.5?-1:1);if(v!==a)s.add(v)}return sshuf([...s],r()+"")}
-const shp=(t,x,y,s,c,rot)=>t===0?`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`:t===1?`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="3" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`:`<path d="M${x} ${y-s}L${x+s} ${y+s*.85}L${x-s} ${y+s*.85}Z" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`;
-function bzGen(seed,i){
-  const r=srand(seed+"/"+i),hard=bzRound(i);const types=["math","grid","count","seq","clash","odd","big"];
-  const ty=types[Math.floor(srand(seed+"ty")()*7+i*3)%7];
-  if(ty==="math"){let a=2+Math.floor(r()*(hard?12:9)),b=2+Math.floor(r()*9),c=1+Math.floor(r()*(hard?20:10));const f=Math.floor(r()*3);let txt,ans;
-    if(f===0){txt=`${a} + ${b} × ${c}`;ans=a+b*c}else if(f===1){txt=`${a} × ${b} − ${c}`;ans=a*b-c}else{txt=`(${a} + ${b}) × ${Math.min(c,9)}`;ans=(a+b)*Math.min(c,9)}
-    const o=bzNear(r,ans,4);return{ty,p:"Quick maths",stim:`<div class="bz-big">${txt} = ?</div>`,opts:o.map(String),right:o.indexOf(ans),cls:"c2"}}
-  if(ty==="seq"){const k=Math.floor(r()*4);let L;if(k===0){const s=Math.floor(r()*9)+1,d=Math.floor(r()*8)+2;L=[0,1,2,3,4].map(j=>s+d*j)}else if(k===1){const s=Math.floor(r()*3)+1,m=Math.floor(r()*2)+2;L=[0,1,2,3,4].map(j=>s*m**j)}else if(k===2){const s=Math.floor(r()*4)+1;L=[0,1,2,3,4].map(j=>(s+j)**2)}else{let a=Math.floor(r()*4)+1,b=a+Math.floor(r()*3)+1;L=[a,b];while(L.length<5)L.push(L[L.length-1]+L[L.length-2])}
-    const ans=L[4],o=bzNear(r,ans,4);return{ty,p:"What comes next?",stim:`<div class="bz-big" style="font-size:34px">${L.slice(0,4).join(", ")}, ?</div>`,opts:o.map(String),right:o.indexOf(ans),cls:"c2"}}
-  if(ty==="clash"){const w=Math.floor(r()*5);let ink=Math.floor(r()*5);if(ink===w)ink=(ink+1+Math.floor(r()*4))%5;const pool=sshuf([0,1,2,3,4].filter(x=>x!==ink&&x!==w),r()+"").slice(0,2);const o=sshuf([ink,w,...pool],r()+"");
-    return{ty,p:"Tap the INK colour, not the word",stim:`<div class="bz-big" style="color:${BZCOL[ink][1]};font-size:56px">${BZCOL[w][0]}</div>`,opts:o.map(k=>BZCOL[k][0]),right:o.indexOf(ink),cls:"c2"}}
-  if(ty==="big"){const mk=()=>{const t=Math.floor(r()*3);if(t===0){const a=Math.floor(r()*8)+2,b=Math.floor(r()*8)+2;return[`${a}×${b}`,a*b]}if(t===1){const d=[2,3,4,5,6,8][Math.floor(r()*6)],n=Math.floor(r()*(d-1))+1;return[`${n}/${d}`,n/d]}const a=Math.floor(r()*60)+20;return[String(a),a]};
-    let A=mk(),B=mk(),k=0;while(A[1]===B[1]&&k++<20)B=mk();return{ty,p:"Which is bigger?",stim:`<div class="bz-big" style="font-size:30px">${A[0]} or ${B[0]}</div>`,opts:[A[0],B[0]],right:A[1]>B[1]?0:1,cls:"c2"}}
-  if(ty==="count"){const n=3+Math.floor(r()*(hard?7:5)),tot=n+4+Math.floor(r()*6),items=[];const cl=sshuf([...Array(24).keys()],r()+"");for(let j=0;j<tot;j++)items.push([j<n?2:Math.floor(r()*2),25+(cl[j]%6)*50+(r()-.5)*14,25+Math.floor(cl[j]/6)*50+(r()-.5)*14,["#E6FF3D","#ff4fd8","#3b82ff","#22c55e"][Math.floor(r()*4)],r()*40]);
-    const o=bzNear(r,n,4);return{ty,p:"How many TRIANGLES?",flash:hard?1300:1800,stim:`<div class="bz-stim"><svg viewBox="0 0 300 200">${items.map(([t,x,y,c,rot])=>shp(t,x,y,13,c,rot)).join("")}</svg></div>`,opts:o.map(String),right:o.indexOf(n),cls:"c2"}}
-  if(ty==="grid"){const star=Math.floor(r()*9),cells=[...Array(9)].map((_,k)=>k===star?"star":["c","s","t"][Math.floor(r()*3)]);
-    const cell=(k,c)=>{const x=50+(k%3)*100,y=50+Math.floor(k/3)*100;return c==="star"?`<path d="M${x} ${y-30}l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#E6FF3D"/>`:shp(c==="c"?0:c==="s"?1:2,x,y,24,"#a78bfa")};
-    return{ty,p:"Where was the STAR?",flash:hard?1100:1600,stim:`<div class="bz-stim"><svg viewBox="0 0 300 300">${cells.map((c,k)=>`<rect x="${(k%3)*100+4}" y="${Math.floor(k/3)*100+4}" width="92" height="92" rx="12" fill="#3B1580"/>`+cell(k,c)).join("")}</svg></div>`,opts:[...Array(9)].map(()=>""),right:star,cls:"c3 grid9"}}
-  const t=Math.floor(r()*3),odd=Math.floor(r()*6),base=["#E6FF3D","#ff4fd8","#3b82ff","#22c55e"][Math.floor(r()*4)],mode=Math.floor(r()*2);
-  const shade=c=>{const n=parseInt(c.slice(1),16),f=hard?.86:.72;return"#"+[16,8,0].map(b=>Math.round(((n>>b)&255)*f).toString(16).padStart(2,"0")).join("")};
-  return{ty:"odd",p:"Find the odd one out",stim:"",opts:[...Array(6)].map((_,k)=>`<svg viewBox="0 0 60 60">${shp(t,30,30,20,k===odd&&mode===0?shade(base):base,k===odd&&mode===1?(t===0?0:hard?14:28):0)}${k===odd&&mode===1&&t===0?'<circle cx="30" cy="30" r="5" fill="#2A0E5C"/>':""}</svg>`),right:odd,cls:"c3"};
-}
-function bzOptsHTML(q,show,pick){return `<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" class="${show?(j===q.right?"ok":j===pick?"no":""):(j===pick?"pick":"")}" ${show||pick!=null?"disabled":""} aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
-const bzPts=(ms,i)=>Math.round((50+50*Math.max(0,1-ms/BZDUR))*(bzRound(i)===2?2:1));
-const BRAIN={min:1,
-  init:o=>({g:"brain",ph:"lobby",order:[],names:{},avs:{},scores:{},i:0,t0:0,end:0,ans:{},id:""}),
-  settings:()=>`<p class="sub" style="margin:0;text-align:center">15 puzzles · 3 rounds · the Meltdown round counts double</p>`,
-  summary:()=>"15 puzzles · 3 rounds",
-  q(st){const q=bzGen(st.id,st.i);st.ph="q";st.ans={};st.t0=Date.now()+(q.flash||0)+1200;st.end=st.t0+BZDUR},
-  act(st,p,x){const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.i=0;this.q(st);return true}
-    if(x.k==="ans"&&st.ph==="q"&&x.i===st.i&&p.peer in st.scores&&!(p.peer in st.ans)&&Number.isInteger(x.v)){const n=Date.now();if(n<st.t0)return false;const q=bzGen(st.id,st.i),ms=n-st.t0,ok=x.v===q.right;st.ans[p.peer]=[x.v,ms];if(ok)st.scores[p.peer]+=bzPts(ms,st.i);
-      if(Object.keys(st.ans).length>=Object.keys(st.scores).filter(k=>prPeers().some(q2=>q2.peer===k)).length)st.end=Math.min(st.end,n+300);return true}
-    return false},
-  tick(st){const n=Date.now();if(st.ph==="q"&&n>=st.end){st.ph="rev";st.end=n+BZREV;return true}
-    if(st.ph==="rev"&&n>=st.end){st.i++;if(st.i>=BZN){st.ph="end";return true}this.q(st);return true}return false},
-  key:st=>st.ph+st.i,
-  html(st){const q=bzGen(st.id,st.i);return topBar("MIND MELT",`Puzzle ${st.i+1} of ${BZN}`)+`<div class="bz-stage"><div class="bz-rnd">${BZRN[bzRound(st.i)]}</div><div class="bz-p" id="bz-p">${esc(q.p)}</div><div id="bz-stim"></div></div><div id="bz-o"></div><div class="dr-msg" id="bz-msg"></div><div id="bz-sc"></div>`},
-  mount(st){$("bz-o").onclick=e=>{const b=e.target.closest("[data-bz]");if(!b||b.disabled)return;PR.loc.pick=+b.dataset.bz;prAct({k:"ans",i:st.i,v:+b.dataset.bz});PR.loc.ok=""}; PR.loc.pick=null;PR.loc.ok=""},
-  update(st){const q=bzGen(st.id,st.i),n=prNow(),meP=prMe(),show=st.ph==="rev",fl=q.flash||0;
-    const phase=show?"rev":n<st.t0-fl?"ready":fl&&n<st.t0?"flash":"go";
-    const my=meP&&st.ans[meP.peer];const pick=my?my[0]:PR.loc.pick;
-    const ok=phase+"|"+pick+"|"+show;if(PR.loc.ok!==ok){PR.loc.ok=ok;
-      $("bz-stim").innerHTML=phase==="ready"?`<div class="bz-big">Ready…</div>`:fl?(phase==="flash"||show?q.stim:`<div class="bz-big" style="font-size:26px">?</div>`):q.stim;
-      $("bz-o").innerHTML=phase==="go"||show?bzOptsHTML(q,show,pick):""}
-    setClock(st.ph==="q"&&n>=st.t0?st.end-n:null);
-    $("bz-msg").textContent=show?(my?(my[0]===q.right?`Right! +${bzPts(my[1],st.i)}`:"Wrong!"):"Too slow!"):pick!=null?"Locked in…":"";
-    $("bz-sc").innerHTML=scoreChips(st,k=>k in st.ans?"ok":"")}
-};
-/* solo */
+/* ================= MIND MELT (Brain Strain format) ================= */
+const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star flashes in the grid. Remember where it was."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: spot the odd one out or count the shapes."]];
+const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
+const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,30,45,60],BZFAC={15:2,30:1.5,45:1.2,60:1};
 let BS=null;
-function bzSolo(){BS={id:Math.random().toString(36).slice(2,8),i:0,score:0,t0:0,pick:null,timer:null};$("brain-land").classList.add("hide");$("brain-room").classList.remove("hide");bzSoloQ()}
-function bzSoloQ(){const q=bzGen(BS.id,BS.i);BS.pick=null;BS.t0=Date.now()+(q.flash||0)+900;BS.flashT=Date.now()+900;
-  $("brain-room").innerHTML=`<div class="pr-top"><button class="back" id="bs-x" aria-label="Quit">✕</button><div class="t">MIND MELT · solo<small>Puzzle ${BS.i+1} of ${BZN} · score ${BS.score}</small></div><div class="pr-clock" id="pr-clock"></div></div><div class="bz-stage"><div class="bz-rnd">${BZRN[bzRound(BS.i)]}</div><div class="bz-p">${esc(q.p)}</div><div id="bz-stim"><div class="bz-big">Ready…</div></div></div><div id="bz-o"></div><div class="dr-msg" id="bz-msg"></div>`;
-  $("bs-x").onclick=bzSoloQuit;clearInterval(BS.timer);let shown=0;
-  BS.timer=setInterval(()=>{const n=Date.now();
-    if(!shown&&n>=BS.flashT){shown=1;$("bz-stim").innerHTML=q.stim}
-    if(shown===1&&q.flash&&n>=BS.flashT+q.flash){shown=2;$("bz-stim").innerHTML=`<div class="bz-big" style="font-size:26px">?</div>`}
-    if(n>=BS.t0&&!$("bz-o").innerHTML){$("bz-o").innerHTML=bzOptsHTML(q,false,null)}
-    if(n>=BS.t0)setClock(BS.t0+BZDUR-n);
-    if(n>=BS.t0+BZDUR&&BS.pick==null)bzSoloAns(-1)},100);
-  $("bz-o").onclick=e=>{const b=e.target.closest("[data-bz]");if(b&&!b.disabled&&BS.pick==null)bzSoloAns(+b.dataset.bz)}}
-function bzSoloAns(v){const q=bzGen(BS.id,BS.i),ms=Date.now()-BS.t0;BS.pick=v;clearInterval(BS.timer);setClock(null);const ok=v===q.right;if(ok)BS.score+=bzPts(ms,BS.i);
-  if(q.flash)$("bz-stim").innerHTML=q.stim;$("bz-o").innerHTML=bzOptsHTML(q,true,v);$("bz-msg").textContent=ok?`Right! +${bzPts(ms,BS.i)}`:v<0?"Too slow!":"Wrong!";
-  setTimeout(()=>{if(!BS)return;BS.i++;if(BS.i>=BZN)bzSoloEnd();else bzSoloQ()},1500)}
-function bzSoloEnd(){const g=gx("brain"),nb=BS.score>g.best;g.p++;if(nb)g.best=BS.score;me.xp+=20+Math.round(BS.score/50);save();renderChip();
-  $("brain-room").innerHTML=`<div class="pr-end"><div class="ghd"><button class="back" id="bs-x">← Back</button></div><h2 class="big" style="font-size:40px">${nb?"New best!":"Brain melted!"}</h2><div class="bz-big" style="color:#E6FF3D;margin:12px 0">${BS.score}</div><p class="sub">Best ${g.best}</p><div class="pr-btns"><button class="btn" id="bs-again">Play again</button></div></div>`;
-  $("bs-x").onclick=bzSoloQuit;$("bs-again").onclick=bzSolo}
-function bzSoloQuit(){if(BS)clearInterval(BS.timer);BS=null;$("brain-room").classList.add("hide");$("brain-room").innerHTML="";$("brain-land").classList.remove("hide");landBrain()}
-function landBrain(){const g=gx("brain");$("brain-best").textContent=g.best?`Your best: ${g.best} · ${g.p} played`:"15 puzzles against the clock. Beat your best score."}
+function bzNear(r,a,n){const s=new Set([a]);let k=0;while(s.size<n&&k<99){k++;const d=Math.max(1,Math.round(Math.abs(a)*.15));const v=a+(Math.floor(r()*d*2)+1)*(r()<.5?-1:1);if(v!==a&&v>=0)s.add(v)}return sshuf([...s],r()+"")}
+const shp=(t,x,y,s,c,rot)=>t===0?`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`:t===1?`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="3" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`:`<path d="M${x} ${y-s}L${x+s} ${y+s*.85}L${x-s} ${y+s*.85}Z" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`;
+const BZHUE=["#E6FF3D","#ff4fd8","#4f8dff","#22c55e","#ff8a00","#a78bfa"];
+function bzPoly(r){const n=5+Math.floor(r()*4),pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(r()-.5)*.5,d=14+r()*16;pts.push([30+Math.cos(a)*d,30+Math.sin(a)*d])}return "M"+pts.map(p=>p.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z"}
+function bzGen(cat,seed,qi,L){
+  const r=srand(seed+"/"+cat+"/"+qi);
+  if(cat==="math"){let t,ans;const a=2+Math.floor(r()*(L?12:15)),b=2+Math.floor(r()*9),c=1+Math.floor(r()*9),d=1+Math.floor(r()*9);
+    if(L===0){t=`${a} + ${b+c}`;ans=a+b+c}else if(L===1){if(r()<.5){t=`${a} × ${b}`;ans=a*b}else{t=`${a} + ${b} × ${c}`;ans=a+b*c}}else{t=`(${a} + ${b}) × ${c} − ${d}`;ans=(a+b)*c-d}
+    const o=bzNear(r,ans,4);return{p:"Solve it",stim:`<div class="bz-big">${t} = ?</div>`,opts:o.map(String),right:o.indexOf(ans),cls:"c2"}}
+  if(cat==="seq"){let L5;const k=Math.floor(r()*(L+2));
+    if(k===0){const s=1+Math.floor(r()*9),d=2+Math.floor(r()*8);L5=[0,1,2,3,4].map(j=>s+d*j)}
+    else if(k===1){const s=1+Math.floor(r()*3),m=2+Math.floor(r()*2);L5=[0,1,2,3,4].map(j=>s*m**j)}
+    else if(k===2){const s=1+Math.floor(r()*4);L5=[0,1,2,3,4].map(j=>(s+j)**2)}
+    else{let a=1+Math.floor(r()*4),b=a+1+Math.floor(r()*3);L5=[a,b];while(L5.length<5)L5.push(L5[L5.length-1]+L5[L5.length-2])}
+    const o=bzNear(r,L5[4],4);return{p:"What comes next?",stim:`<div class="bz-big" style="font-size:32px">${L5.slice(0,4).join(", ")}, ?</div>`,opts:o.map(String),right:o.indexOf(L5[4]),cls:"c2"}}
+  if(cat==="mem"){const star=Math.floor(r()*9);let s="";for(let k=0;k<9;k++){const x=50+(k%3)*100,y=50+Math.floor(k/3)*100;s+=`<rect x="${x-46}" y="${y-46}" width="92" height="92" rx="12" fill="#3B1580"/>`+(k===star?`<path d="M${x} ${y-30}l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#E6FF3D"/>`:shp(Math.floor(r()*3),x,y,24,"#a78bfa"))}
+    return{p:"Where was the star?",flash:[1700,1300,1000][L],stim:`<div class="bz-stim"><svg viewBox="0 0 300 300">${s}</svg></div>`,opts:Array(9).fill(""),right:star,cls:"c3 grid9"}}
+  if(cat==="sil"){const ps=[0,1,2,3].map(()=>bzPoly(r)),right=Math.floor(r()*4),rot=L===2?Math.floor(r()*4)*90:0;
+    return{p:"Which shape makes this silhouette?",stim:`<div class="bz-stim" style="max-width:160px"><svg viewBox="0 0 60 60"><path d="${ps[right]}" fill="#0b0618" transform="rotate(${rot} 30 30)"/></svg></div>`,opts:ps.map((d,j)=>`<svg viewBox="0 0 60 60"><path d="${d}" fill="${BZHUE[(j+qi)%6]}"/></svg>`),right,cls:"c2"}}
+  if(cat==="jig"){const n=L===0?2:3,cs=300/n,miss=Math.floor(r()*n*n);let pic=`<rect width="300" height="300" fill="#3B1580"/>`;
+    for(let k=0;k<7;k++)pic+=shp(Math.floor(r()*3),20+r()*260,20+r()*260,30+r()*45,BZHUE[Math.floor(r()*6)],r()*90);
+    const crop=c=>`<svg viewBox="${(c%n)*cs} ${Math.floor(c/n)*cs} ${cs} ${cs}">${pic}</svg>`;
+    const others=sshuf([...Array(n*n).keys()].filter(c=>c!==miss),r()+"").slice(0,3),o=sshuf([miss,...others],r()+"");
+    return{p:"Which piece fits the gap?",stim:`<div class="bz-stim" style="max-width:220px"><svg viewBox="0 0 300 300">${pic}<rect x="${(miss%n)*cs}" y="${Math.floor(miss/n)*cs}" width="${cs}" height="${cs}" fill="#0b0618" stroke="#E6FF3D" stroke-width="4" stroke-dasharray="10 8"/></svg></div>`,opts:o.map(crop),right:o.indexOf(miss),cls:"c2 jig"}}
+  if(r()<.5){const n=3+Math.floor(r()*(3+L*2)),tot=n+4+Math.floor(r()*5),cl=sshuf([...Array(24).keys()],r()+""),items=[];for(let j=0;j<tot;j++)items.push(shp(j<n?2:Math.floor(r()*2),25+(cl[j]%6)*50+(r()-.5)*14,25+Math.floor(cl[j]/6)*50+(r()-.5)*14,13,BZHUE[Math.floor(r()*4)],r()*40));
+    const o=bzNear(r,n,4);return{p:"How many triangles?",flash:[2000,1600,1200][L],stim:`<div class="bz-stim"><svg viewBox="0 0 300 200">${items.join("")}</svg></div>`,opts:o.map(String),right:o.indexOf(n),cls:"c2"}}
+  const t=Math.floor(r()*3),odd=Math.floor(r()*6),base=BZHUE[Math.floor(r()*4)],f=[.66,.76,.86][L];
+  const dk="#"+[16,8,0].map(b=>Math.round(((parseInt(base.slice(1),16)>>b)&255)*f).toString(16).padStart(2,"0")).join("");
+  return{p:"Find the odd one out",stim:"",opts:[...Array(6)].map((_,k)=>`<svg viewBox="0 0 60 60">${shp(t,30,30,20,k===odd?dk:base)}</svg>`),right:odd,cls:"c3"};
+}
+const bzKey=st=>st.id+"-"+st.round+"-"+st.turn;
+const bzPer=st=>st.round===0?100:150;
+function bzBoard(st,mine,sel){return `<div class="bz-cats">${BZK.map(k=>{const tk=st.round===0&&st.taken[k];return `<button data-cat="${k}" class="${sel===k?"sel":""}" ${!mine||tk?"disabled":""}><b>${bzName(k)}</b><span>${tk?"Taken by "+esc(st.names[tk]||""):st.round===0?"Available":""}</span></button>`}).join("")}</div>`}
+const BRAIN={min:1,
+  init:o=>({g:"brain",ph:"lobby",order:[],names:{},avs:{},scores:{},round:0,turn:0,taken:{},cat:"",dur:BZPLAY,tg:0,start:0,end:0,res:null,log:[],id:""}),
+  settings:()=>`<p class="sub" style="margin:0;text-align:center">3 rounds · pick a category, then a random one, then place your bet</p>`,
+  summary:()=>"3 rounds · pick, random, bet",
+  begin(st){const here=new Set(prPeers().map(p=>p.peer));
+    while(st.turn<st.order.length&&!here.has(st.order[st.turn]))st.turn++;
+    if(st.turn>=st.order.length){st.round++;st.turn=0;if(st.round>=3){st.ph="end";return}return this.begin(st)}
+    st.res=null;st.tg=0;st.dur=BZPLAY;
+    if(st.round===0){st.ph="pick";st.end=Date.now()+20000}
+    else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*6)];st.ph="play";st.start=Date.now()+3500;st.end=st.start+BZPLAY*1000}
+    else{st.ph="bet";st.end=Date.now()+30000}},
+  play(st,cat,dur,tg){st.cat=cat;st.dur=dur;st.tg=tg;st.ph="play";st.start=Date.now()+3500;st.end=st.start+dur*1000},
+  act(st,p,x){const isHost=p.presence.host&&p.sameTab,act=st.order[st.turn]===p.peer;
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.turn=0;st.taken={};st.log=[];this.begin(st);return true}
+    if(x.k==="pick"&&act&&st.ph==="pick"&&BZK.includes(x.v)&&!st.taken[x.v]){st.taken[x.v]=p.peer;this.play(st,x.v,BZPLAY,0);return true}
+    if(x.k==="bet"&&act&&st.ph==="bet"&&BZK.includes(x.c)&&BZTIMES.includes(x.d)&&Number.isInteger(x.t)&&x.t>=1&&x.t<=30){this.play(st,x.c,x.d,x.t);return true}
+    return false},
+  tick(st,ps){const n=Date.now();
+    if(st.ph==="pick"&&n>st.end){const av=BZK.filter(k=>!st.taken[k]);const k=av[Math.floor(Math.random()*av.length)];st.taken[k]=st.order[st.turn];this.play(st,k,BZPLAY,0);return true}
+    if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*6)],30,5);return true}
+    if(st.ph==="play"&&n>st.end+900){const who=st.order[st.turn],pp=ps.find(p=>p.peer===who),pr=pp&&pp.presence.prog,ok=pr&&pr.k===bzKey(st);
+      const c=ok?Math.max(0,Math.min(99,pr.c|0)):0,w=ok?Math.max(0,Math.min(99,pr.w|0)):0;let pts;
+      if(st.round<2)pts=c*bzPer(st);else pts=c>=st.tg?Math.round(st.tg*150*BZFAC[st.dur]):-st.tg*75;
+      st.scores[who]+=pts;st.res={who,c,w,pts,hit:st.round===2?c>=st.tg:null};st.ph="res";st.end=n+4000;return true}
+    if(st.ph==="res"&&n>st.end){st.turn++;this.begin(st);return true}
+    return false},
+  key:st=>st.ph+st.round+"-"+st.turn+(st.ph==="play"&&prMe()&&st.order[st.turn]===prMe().peer?"A":""),
+  html(st){const meP=prMe(),who=st.order[st.turn],mine=meP&&meP.peer===who,wn=esc(st.names[who]||"Player");
+    const head=topBar("MIND MELT",BZRN[st.round])+ngBlock()+`<div class="bz-turn">${avHTML(st.avs[who],st.names[who])}<span>${mine?"Your turn":wn+"'s turn"}</span></div>`;
+    if(st.ph==="pick")return head+`<p class="sub" style="text-align:center;margin:6px 0">${mine?"Pick your category. Once you take it, nobody else can.":`${wn} is choosing a category…`}</p>${bzBoard(st,mine)}<div id="bz-sc"></div>`;
+    if(st.ph==="bet")return head+(mine?`<p class="sub" style="text-align:center;margin:6px 0">Pick a category, a time and how many you'll get right. Hit your target to win big; miss it and you lose points.</p>${bzBoard(st,true,BS&&BS.c)}<div class="bz-sec">Time limit</div><div class="bz-chips" id="bz-t">${BZTIMES.map(t=>`<button data-t="${t}">${t} sec</button>`).join("")}</div><div class="bz-sec">How many correct answers?</div><div class="bz-step"><button id="bz-m" aria-label="Fewer">−</button><b id="bz-tg">5</b><button id="bz-p" aria-label="More">+</button></div><div class="bz-bet" id="bz-bet"></div><div class="pr-btns"><button class="btn" id="bz-go">Place my bet</button></div><div class="dr-msg" id="bz-msg"></div>`:`<p class="pr-st" style="text-align:center">${wn} is placing a bet…</p><div id="bz-sc"></div>`);
+    if(st.ph==="res"){const r=st.res||{};return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big">${r.c||0} right</div><div class="bz-res ${r.pts<0?"bad":""}">${st.round===2?(r.hit?`Bet won! ${st.tg} or more · +${r.pts}`:`Bet lost: needed ${st.tg} · ${r.pts}`):`+${r.pts}`}</div></div><div id="bz-sc"></div>`}
+    if(mine)return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round===2?`Target ${st.tg} in ${st.dur} sec`:`${st.dur} sec · ${bzPer(st)} per right answer`}</span><span id="bz-cnt">0 right</span></div><div class="bz-stage" id="bz-st"></div><div id="bz-o"></div><div class="dr-msg" id="bz-msg"></div>`;
+    return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big" id="bz-live">0 right</div><div class="sub" id="bz-lsub">${st.round===2?`Bet: ${st.tg} in ${st.dur} sec`:`${wn} is playing`}</div></div><div id="bz-sc"></div>`},
+  mount(st){const meP=prMe(),mine=meP&&meP.peer===st.order[st.turn];
+    if(st.ph==="pick"&&mine)document.querySelector(".bz-cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b&&!b.disabled){b.classList.add("sel");prAct({k:"pick",v:b.dataset.cat})}};
+    if(st.ph==="bet"&&mine){const B={c:"math",d:30,t:5};const draw=()=>{document.querySelectorAll(".bz-cats [data-cat]").forEach(b=>b.classList.toggle("sel",b.dataset.cat===B.c));document.querySelectorAll("#bz-t [data-t]").forEach(b=>b.classList.toggle("sel",+b.dataset.t===B.d));$("bz-tg").textContent=B.t;
+        $("bz-bet").innerHTML=`<b>${B.t} correct in ${B.d} seconds</b><span>${esc(bzName(B.c))} · about ${(B.d/B.t).toFixed(1)} sec per answer</span><span>Win: +${Math.round(B.t*150*BZFAC[B.d])} · Miss: −${B.t*75}</span>`};
+      document.querySelector(".bz-cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){B.c=b.dataset.cat;draw()}};
+      $("bz-t").onclick=e=>{const b=e.target.closest("[data-t]");if(b){B.d=+b.dataset.t;draw()}};
+      $("bz-m").onclick=()=>{B.t=Math.max(1,B.t-1);draw()};$("bz-p").onclick=()=>{B.t=Math.min(30,B.t+1);draw()};
+      $("bz-go").onclick=()=>{prAct({k:"bet",c:B.c,d:B.d,t:B.t});$("bz-go").disabled=true;$("bz-msg").textContent="Bet placed!"};draw()}
+    if(st.ph==="play"&&mine){const P=PR.loc.bz={k:bzKey(st),qi:0,c:0,w:0,lock:0,q:null,shown:0};
+      $("bz-o").onclick=e=>{const b=e.target.closest("[data-bz]");if(!b||b.disabled||Date.now()<P.lock||!P.q||prNow()<st.start||prNow()>st.end)return;const ok=+b.dataset.bz===P.q.right;
+        if(ok){P.c++;sfx&&sfx("ok");P.qi++;P.q=null}else{P.w++;b.classList.add("no");P.lock=Date.now()+900;$("bz-msg").textContent="Wrong! Wait a moment…";setTimeout(()=>{if($("bz-msg"))$("bz-msg").textContent="";P.qi++;P.q=null},900)}
+        $("bz-cnt").textContent=P.c+" right";PR.R.presence({prog:{k:P.k,c:P.c,w:P.w}}).catch(()=>{})};
+      PR.R.presence({prog:{k:P.k,c:0,w:0}}).catch(()=>{})}},
+  update(st){const n=prNow(),meP=prMe(),who=st.order[st.turn],mine=meP&&meP.peer===who;
+    ngUpdate(ngLine(st));
+    setClock(st.ph==="pick"||st.ph==="bet"?st.end-n:st.ph==="play"&&n>=st.start?st.end-n:null);
+    if(st.ph==="play"&&mine){const P=PR.loc.bz;if(!P)return;
+      if(n<st.start){if(P.shown!==-1){P.shown=-1;$("bz-st").innerHTML=`<div class="bz-p">${esc(bzRule(st.cat))}</div><div class="bz-big" id="bz-cd"></div>`}$("bz-cd").textContent="Get ready… "+fmtS(st.start-n);return}
+      if(n>st.end){if(P.shown!==-2){P.shown=-2;$("bz-st").innerHTML=`<div class="bz-big">Time!</div>`;$("bz-o").innerHTML=""}return}
+      if(!P.q){P.q=bzGen(st.cat,st.id+st.round+st.turn,P.qi,st.round);P.qt=Date.now();P.shown=0;$("bz-o").innerHTML=""}
+      const q=P.q,fl=q.flash||0,el=Date.now()-P.qt;
+      if(P.shown===0){P.shown=1;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div>`+(q.stim||"");if(!fl)$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
+      if(P.shown===1&&fl&&el>=fl){P.shown=2;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div><div class="bz-big">?</div>`;$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
+      return}
+    if(st.ph==="play"&&$("bz-live")){const pp=prPeers().find(p=>p.peer===who),pr=pp&&pp.presence.prog,c=pr&&pr.k===bzKey(st)?pr.c:0;$("bz-live").textContent=n<st.start?"Get ready…":`${c} right`}
+    if($("bz-sc"))$("bz-sc").innerHTML=scoreChips(st,k=>k===who?"now":"")}
+};
+/* solo: you vs 3 robots, same rules, local room */
+const BZBOTS=[["Robo Rita",{b:4,c:5,x:1},.55],["Bolt 3000",{b:1,c:6,x:3},.42],["Clanky",{b:5,c:1,x:2},.3]];
+function bzBotRoom(){
+  const subs=[],mine={},T0=Date.now(),bots=BZBOTS.map(([nm,av,rate],i)=>({peer:"bot"+i,rate,pres:{nm,av,acts:[]},s:0,done:{}}));
+  let snap=[];const rebuild=()=>{snap=[{peer:"me",by:null,isMe:true,sameTab:true,kind:"viewer",guest:false,presence:{...mine},updatedAt:Date.now()}].concat(bots.map(b=>({peer:b.peer,by:null,isMe:false,sameTab:false,kind:"viewer",guest:false,presence:{...b.pres},updatedAt:Date.now()})))};
+  const fire=()=>{rebuild();subs.forEach(f=>{try{f({peers:snap,joined:[],left:[],updated:[]})}catch(e){}})};
+  const act=(b,x)=>{x.s=++b.s;b.pres.acts=b.pres.acts.concat([x]).slice(-6);fire()};
+  const tick=setInterval(()=>{const st=mine.st;if(!st||!st.order)return;const who=st.order[st.turn],b=bots.find(x=>x.peer===who);if(!b)return;const key=st.id+"-"+st.round+"-"+st.turn,n=Date.now();
+    if(st.ph==="pick"&&!b.done[key+"p"]){b.done[key+"p"]=n+1400}
+    if(st.ph==="pick"&&b.done[key+"p"]&&n>b.done[key+"p"]&&b.done[key+"p"]!==1){b.done[key+"p"]=1;const av=BZK.filter(k=>!st.taken[k]);act(b,{k:"pick",v:av[Math.floor(Math.random()*av.length)]})}
+    if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=[30,45][Math.floor(Math.random()*2)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*6)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
+    if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
+  },250);
+  return{presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}setTimeout(fire,0);return Promise.resolve()},peers(){return snap},onPeers(f){subs.push(f);setTimeout(fire,0);return()=>{}},leave(){clearInterval(tick);return Promise.resolve()}};
+}
+function landBrain(){const g=gx("brain");$("brain-best").textContent=g.p?`${g.p} played · ${g.w} wins · best ${g.best}`:"Play all three rounds against three robots."}
+
+/* ---------- Professor Noggin, the host ---------- */
+const NOGGIN=`<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M20 128c0-26 18-40 40-40s40 14 40 40z" fill="#F6F1E7" stroke="#1a0b30" stroke-width="3"/><path d="M48 92l12 14 12-14" fill="none" stroke="#1a0b30" stroke-width="3"/><path d="M50 100l10 6-10 6zM70 100l-10 6 10 6z" fill="#E63946" stroke="#1a0b30" stroke-width="2"/>
+<g class="nghead"><path d="M22 40q-10-14 4-20-4-14 12-12 6-12 20-4 12-10 22 2 16-2 14 14 14 6 2 20" fill="#fff" stroke="#1a0b30" stroke-width="3"/><ellipse cx="60" cy="56" rx="34" ry="36" fill="#C9B6FF" stroke="#1a0b30" stroke-width="3"/>
+<circle cx="46" cy="52" r="12" fill="#fff" stroke="#1a0b30" stroke-width="3"/><circle cx="74" cy="52" r="12" fill="#fff" stroke="#1a0b30" stroke-width="3"/><path d="M58 52h4" stroke="#1a0b30" stroke-width="3"/><circle class="ngeye" cx="48" cy="53" r="4.5" fill="#1a0b30"/><circle class="ngeye" cx="76" cy="53" r="4.5" fill="#1a0b30"/>
+<path d="M36 36q10-6 18 0M66 36q10-6 18 0" stroke="#1a0b30" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 78q12 6 24 0" stroke="#1a0b30" stroke-width="3" fill="none" stroke-linecap="round" class="ngm1"/><ellipse class="ngm2" cx="60" cy="79" rx="8" ry="6" fill="#1a0b30"/>
+<path d="M44 70q-8 2-10 8q8 2 14-2zM76 70q8 2 10 8q-8 2-14-2z" fill="#fff" stroke="#1a0b30" stroke-width="2"/></g></svg>`;
+let NGMUTE=store.get("ngmute",false),NGLAST="";
+const NGON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',NGOFF='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+function ngVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/en-GB/i.test(x.lang)&&/male|daniel|arthur|george|oliver/i.test(x.name))||v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+function ngSay(t){if(NGMUTE||!("speechSynthesis" in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,""));const v=ngVoice();if(v)u.voice=v;u.lang=v?v.lang:"en-GB";u.pitch=.75;u.rate=1.05;
+  const box=document.querySelector(".ngwrap");u.onstart=()=>box&&box.classList.add("talk");u.onend=()=>box&&box.classList.remove("talk");speechSynthesis.speak(u)}catch(e){}}
+function ngUnlock(){try{if("speechSynthesis" in window&&!NGMUTE){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+const ngPick=(seed,arr)=>arr[hsh(seed)%arr.length];
+function ngLine(st){
+  const who=st.order[st.turn],nm=st.names[who]||"contestant",meP=prMe(),mine=meP&&meP.peer===who,cat=bzName(st.cat),k=st.id+st.ph+st.round+"-"+st.turn,first=st.turn===0;
+  const intro=[["Good evening and welcome to Mind Melt! I'm Professor Noggin, and tonight we find out whose brain melts first. ","Welcome, welcome, brilliant minds! Professor Noggin here. Round one: you choose your category. "],["Round two! No more choosing. I pick the category, and you just have to cope. ","Round two, and the puzzles get nastier. I'm choosing for you now. "],["The final round! Time to bet on your own brain. Choose a category, a time and a target. ","Final round, the bet! Confidence wins big. Overconfidence... loses points. "]][st.round];
+  if(st.ph==="pick")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, you're up! Pick a category before someone pinches it.`,`Over to you, ${nm}. Which category is your secret weapon?`,`${nm}! Choose wisely. Once it's taken, it's gone.`]);
+  if(st.ph==="bet")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, place your bet. How many can you really get?`,`${nm}, name your category, your time, and your target. Bet bravely, or bet wisely.`]);
+  if(st.ph==="play"){const pre=st.round===1&&first?ngPick(k+"i",intro):"";
+    if(st.round===2)return ngPick(k,[`${nm} bets ${st.tg} right in ${st.dur} seconds on ${cat}. Bold! Let's see if that brain can cash the cheque.`,`${st.tg} in ${st.dur} seconds of ${cat}? ${nm}, I admire your nerve. Go!`]);
+    if(st.round===1)return pre+ngPick(k,[`${nm}, I've picked ${cat} for you. Good luck. You'll need it.`,`The machine has spoken: ${cat}! Off you go, ${nm}.`]);
+    return ngPick(k,[`${cat}! ${bzRule(st.cat)} Go, ${nm}!`,`${nm} goes for ${cat}. Thirty seconds on the clock. Brains at the ready!`])}
+  if(st.ph==="res"){const r=st.res||{},c=r.c||0;
+    if(st.round===2)return r.hit?ngPick(k,[`They did it! ${nm} hits the target and wins ${r.pts} points!`,`Magnificent! The bet pays off. ${r.pts} points to ${nm}!`]):ngPick(k,[`Oh dear. ${c} right, but the bet was ${st.tg}. That costs ${-r.pts} points.`,`So close, ${nm}! The bet is lost. My brain hurts just watching.`]);
+    return c>=8?ngPick(k,[`Splendid! ${c} right. ${nm}, your brain is positively glowing!`,`${c} correct! I may have to retire, ${nm}.`]):c>=4?ngPick(k,[`${c} right, ${nm}. Respectable. Very respectable.`,`Not bad at all, ${nm}. ${c} correct.`]):ngPick(k,[`${c} right. Hmm. I've seen goldfish do better, ${nm}.`,`Only ${c}, ${nm}? The brain was clearly on a coffee break.`])}
+  return"";
+}
+function ngBlock(){return `<div class="ngwrap"><div class="ngfig">${NOGGIN}</div><div class="ngbub" id="ng-b"></div><button class="ngmute" id="ng-mute" aria-label="${NGMUTE?"Turn host voice on":"Mute host voice"}">${NGMUTE?NGOFF:NGON}</button></div>`}
+function ngUpdate(t){const b=$("ng-b");if(!b)return;if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}if(t&&t!==NGLAST){NGLAST=t;ngSay(t)}}
+document.addEventListener("click",e=>{if(e.target.closest("#ng-mute")){NGMUTE=!NGMUTE;store.set("ngmute",NGMUTE);if(NGMUTE)try{speechSynthesis.cancel()}catch(x){}const b=$("ng-mute");b.innerHTML=NGMUTE?NGOFF:NGON;b.setAttribute("aria-label",NGMUTE?"Turn host voice on":"Mute host voice")}});
+["brain-create","brain-solo","brain-join"].forEach(id=>$(id).addEventListener("click",ngUnlock));
+BRAIN.endExtra=st=>{const rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]),w=st.names[rk[0]]||"someone";const t=`And the champion of Mind Melt is... ${w}! Give that magnificent brain a round of applause. Goodnight!`;setTimeout(()=>ngUpdate(t),50);return `<div style="margin-top:14px">${ngBlock()}</div>`};
+
 GAMES.brain=BRAIN;LAND.brain=landBrain;PRNAME.brain="Mind Melt";
+BRAIN.onEnd=(st,meP)=>{const s=st.scores[meP.peer];if(s>gx("brain").best){gx("brain").best=s;save()}};
 $("brain-create").addEventListener("click",()=>prEnter("brain",newCode(),true));
-$("brain-solo").addEventListener("click",bzSolo);
+$("brain-solo").addEventListener("click",()=>prEnter("brain","solo",true,{},bzBotRoom()));
 joinFlow("brain");
+
 
 renderJHome();
 
