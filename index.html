@@ -33,6 +33,38 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 </head>
 <body>
+<style id="jintro">
+#jsplash{position:fixed;inset:0;z-index:100000;background:#FFD93D;display:grid;place-items:center;transition:opacity .45s,transform .45s}
+#jsplash.out{opacity:0;transform:scale(1.15);pointer-events:none}
+#jsplash .w{font:900 min(19vw,96px)/1 Unbounded,"Archivo Black",sans-serif;letter-spacing:-.04em;color:#141414;display:flex;align-items:center}
+#jsplash .w span{display:inline-block;opacity:0;transform:translateY(60px) scale(.4);animation:jsl .55s cubic-bezier(.3,1.6,.5,1) forwards}
+#jsplash .w span:nth-child(2){animation-delay:.08s}#jsplash .w span:nth-child(3){animation-delay:.16s}#jsplash .w span:nth-child(5){animation-delay:.4s}
+#jsplash .w .eye{width:.78em;height:.78em;border-radius:50%;background:#FFE600;box-shadow:0 0 0 .07em #141414;margin:0 .03em;position:relative;animation-delay:.28s}
+#jsplash .w .eye::after{content:"";position:absolute;width:.26em;height:.26em;border-radius:50%;background:#0E0B14;left:50%;top:50%;margin:-.13em;animation:jpu 1.6s .8s ease-in-out forwards}
+#jsplash .w .eye::before{content:"";position:absolute;inset:0;border-radius:50%;background:#141414;transform:scaleY(0);transform-origin:top;animation:jbl .22s 1.55s ease-in-out 2 alternate;z-index:2}
+@keyframes jsl{to{opacity:1;transform:none}}
+@keyframes jpu{0%{transform:translate(0,0)}25%{transform:translate(-.2em,.06em)}50%{transform:translate(.2em,.06em)}75%,100%{transform:translate(.13em,-.13em)}}
+@keyframes jbl{to{transform:scaleY(1)}}
+#jsplash .t{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));font:700 14px Quicksand,sans-serif;color:#141414;opacity:0;animation:jsl .5s 1s forwards;letter-spacing:.2em}
+#jrot{position:fixed;inset:0;z-index:100001;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;overflow:hidden;text-align:center;padding:20px;animation:jrin .3s}
+@keyframes jrin{from{opacity:0}}
+#jrot::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 9deg,transparent 9deg 22deg);animation:jsp 18s linear infinite}
+@keyframes jsp{to{transform:rotate(360deg)}}
+#jrot .ph{position:relative;width:120px;height:210px;border:9px solid #141414;border-radius:28px;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.25);display:grid;place-items:center;animation:jph 2.6s cubic-bezier(.5,1.6,.4,1) infinite}
+#jrot .ph::after{content:"";position:absolute;top:8px;width:34px;height:6px;border-radius:3px;background:#141414}
+#jrot .ph img{width:96px;animation:jch 2.6s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+@keyframes jph{0%,18%{transform:rotate(0)}42%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes jch{0%,18%{transform:rotate(0)}30%{transform:rotate(40deg) translateY(-14px)}42%,80%{transform:rotate(90deg)}100%{transform:rotate(0)}}
+#jrot .ar{position:absolute;width:250px;height:250px;border-radius:50%;border:7px dashed rgba(255,255,255,.55);border-color:rgba(255,255,255,.6) transparent transparent rgba(255,255,255,.6);animation:jsp 2.6s linear infinite reverse}
+#jrot .stage{position:relative;display:grid;place-items:center;width:260px;height:260px}
+#jrot h2{position:relative;margin:0;font:400 38px/1 "Lilita One","Archivo Black",sans-serif;color:#FFE600;-webkit-text-stroke:2px #141414;paint-order:stroke fill;text-shadow:0 5px 0 #141414;animation:jwb .5s ease-in-out infinite alternate}
+@keyframes jwb{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.04)}}
+#jrot p{position:relative;margin:-10px 0 0;font:700 15px Quicksand,sans-serif}
+#jrot button{position:relative;border:3px solid #141414;background:#fff;color:#141414;border-radius:999px;padding:10px 20px;font:700 14px Quicksand,sans-serif;box-shadow:0 4px 0 #141414}
+#jrot.ok h2{animation:none;transform:scale(1.2)}
+</style>
+<div id="jsplash"><div class="w"><span>J</span><span>U</span><span>D</span><span class="eye"></span><span>S</span></div><div class="t">PARTY GAMES</div></div>
+
 <style id="v2css">
 body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(section.gland:not(.hide)){background:#FFD93D!important}
 
@@ -3308,13 +3340,21 @@ joinFlow("brain");
 
 
 window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n)=>window.JUDOS_RESULT&&window.JUDOS_RESULT(k,pl,n)};
-$("go-sayyad").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
-  try{const m=await import("./sayyad.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-$("go-bouta").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=5");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+
+(()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
+window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!port())return res();
+  const G={kart:["#1565D8","kart","Yalla Kart"],bouta:["#F2A516","chicken","Bouta Charbouta"],sayyad:["#2B7A4F","duck","SAYYAD!"]}[k]||["#6B4EF0","popper","This game"];
+  const o=document.createElement("div");o.id="jrot";o.style.setProperty("--c",G[0]);o.innerHTML=`<div class="stage"><div class="ar"></div><div class="ph"><img src="img/3d/${G[1]}.png" alt=""></div></div><h2>Turn your phone!</h2><p>${G[2]} plays sideways</p><button type="button">Play anyway</button>`;document.body.appendChild(o);
+  let done=false;const fin=()=>{if(done)return;done=true;removeEventListener("resize",chk);o.classList.add("ok");o.querySelector("h2").textContent="Yalla!";setTimeout(()=>{o.remove();res()},380)};
+  const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
+  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
+$("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
+  try{const m=await import("./sayyad.js?v=4");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+$("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
+  try{const m=await import("./bouta.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|sayyad)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
-$("go-kart").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=4");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+$("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
+  try{const m=await import("./kart.js?v=5");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");

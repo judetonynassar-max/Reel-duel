@@ -227,6 +227,65 @@ const CSS=`
 .yk-b{border-radius:50%;background:#ffffff26;border:2px solid #ffffff70!important;font-weight:900;touch-action:none}.yk-b.on{background:#ffffff70}
 .yk-b.drift{width:84px;height:84px;grid-column:1;grid-row:1/3;background:#ff2e8866;font-size:14px}.yk-b.item{width:68px;height:68px;background:#ffe60055;font-size:13px}.yk-b.sm{width:52px;height:52px;font-size:11px}.yk-b.gas{width:72px;height:72px;background:#2fd46b66}
 @media (max-width:370px){.yk-arrow{width:76px;height:80px}}
+
+/* ===== Wii-style menus (light) ===== */
+.yk-ui.lt{background:#fff repeating-linear-gradient(180deg,#fff 0 9px,#eceef3 9px 13px);color:#2b2b36;padding:calc(64px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
+.yk-ui.lt::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(54px + env(safe-area-inset-top));background:linear-gradient(180deg,#fff,#f3f4f8);border-bottom:4px solid #8f86e8;z-index:3;clip-path:polygon(0 0,100% 0,100% 30%,62% 30%,55% 100%,0 100%)}
+.yk-ui.lt::after{content:"";position:fixed;right:0;bottom:0;width:120px;height:66px;z-index:4;pointer-events:none;background:conic-gradient(#6c63d8 25%,transparent 0 50%,#6c63d8 0 75%,transparent 0) 0 0/16px 16px;-webkit-mask:linear-gradient(115deg,transparent 30%,#000 75%);mask:linear-gradient(115deg,transparent 30%,#000 75%)}
+.lt .yk-head{position:fixed;left:calc(118px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;font:400 22px "Archivo Black","Lilita One",sans-serif;color:#77777f;letter-spacing:-.5px;white-space:nowrap}
+.lt .yk-foot{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:calc(40px + env(safe-area-inset-bottom));padding:8px 140px calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#8f86e8 0,#3a3480 40%,#1f1b54);color:#fff;font:400 15px "Lilita One",sans-serif;text-align:right;text-shadow:0 2px 0 #000;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:flex-end}
+.lt .yk-scr{max-width:920px}
+.lt h2{display:none}#yk .lt h3{color:#3a3480;font-family:"Lilita One",sans-serif;font-weight:400;margin:10px 0 6px}
+.lt .yk-sub{color:#55556a}
+.lt .yk-menu,.lt .yk-list{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1c1c28 3px 6px);border-radius:6px;padding:10px;gap:6px;box-shadow:0 6px 18px #0004;max-width:640px;margin:6px auto 0}
+.lt .yk-menu button,.lt .yk-list button{align-items:center;text-align:center;border-radius:4px;padding:10px 14px;background:linear-gradient(180deg,#3a3326,#16130d);border:2px solid #6b5a2a!important;box-shadow:inset 0 1px 0 #ffffff22;color:#fff}
+.lt .yk-menu button b,.lt .yk-list button b{font:400 24px "Lilita One",sans-serif;background:linear-gradient(180deg,#fff,#cfc7b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.lt .yk-menu button span,.lt .yk-list button span{display:none}
+.lt .yk-menu button:hover,.lt .yk-list button:hover,.lt .yk-menu button:focus-visible,.lt .yk-list button.hv{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
+.lt .yk-menu button:first-child{background:linear-gradient(180deg,#3a3326,#16130d)}
+.lt .yk-bk{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;margin:0;background:linear-gradient(180deg,#fff,#dfe3ea);color:#333!important;border:2px solid #9aa3b5!important;border-radius:10px;padding:6px 14px;font:400 15px "Lilita One",sans-serif;box-shadow:0 3px 0 #9aa3b5}
+.lt .yk-cta{background:linear-gradient(180deg,#fff,#dbeefe);color:#1b3d6e!important;border:3px solid #7ec1f2!important;border-radius:999px;font:400 22px "Lilita One",sans-serif;box-shadow:0 4px 0 #7ec1f2;max-width:360px;margin:0 auto}
+.lt .yk-card,.lt .yk-opt button,.lt .yk-tracks button,.lt .yk-vgrid button,.lt .yk-cups button,.lt .yk-chars button,.lt .yk-stats div,.lt .yk-ttl>div,.lt .yk-cupgrid>div{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);color:#fff;border:2px solid #4a4232!important}
+.lt .yk-opt>span{color:#3a3480}.lt .yk-opt button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
+.lt .yk-chars{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.lt .yk-chars button{border-radius:4px}.lt .yk-chars button.on{outline:0;background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
+.lt .yk-big{background:radial-gradient(circle,#fff 40%,transparent 70%);padding:8px}.lt .yk-big b{font:400 26px "Lilita One",sans-serif;color:#2b2b36}.lt .yk-big span{color:#666}
+.lt .yk-cups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lt .yk-cups button{border-radius:6px;align-items:center;text-align:center}.lt .yk-cups .ic{font-size:44px;filter:drop-shadow(0 3px 0 #000)}.lt .yk-cups b{font:400 18px "Lilita One",sans-serif;color:#ffe08a}.lt .yk-cups i{color:#7fe3d6;font-size:11px}
+.lt .yk-vgrid button.on,.lt .yk-tracks button:active{background:linear-gradient(180deg,#e2b54a,#8a6413)}
+@media (orientation:landscape){.lt .chs{display:grid;grid-template-columns:minmax(170px,28%) 1fr;gap:0 18px;align-items:start}.lt .chs>*{grid-column:2}.lt .chs>.yk-pick{grid-column:1;grid-row:1/span 9;position:sticky;top:0}
+ .lt .chs .yk-go{grid-column:1;grid-row:10}}
+/* main menu 2x2 */
+.yk-m4{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(860px,calc((100vh - 160px) * 1.85));margin:0 auto}
+.yk-m4 button{position:relative;background:#fff!important;border:2px solid #d8dbe3!important;border-radius:10px;padding:6px!important;box-shadow:0 3px 10px #0002}
+.yk-m4 button>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
+.yk-m4 b{display:block;font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57;margin-bottom:4px}
+.yk-m4 i{display:block;aspect-ratio:2.4/1;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d center/cover no-repeat;box-shadow:0 0 0 2px #d9c04a}
+.yk-m4 button:active{transform:scale(.97)}
+/* title */
+.yk-title{position:fixed;inset:0;z-index:7;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.yk-title .kt-sky{flex:1;position:relative;background:conic-gradient(#eef0f4 25%,#fff 0 50%,#eef0f4 0 75%,#fff 0) 0 0/64px 64px}
+.yk-title .kt-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff0 0,#fff8 40%,#fff0 60%)}
+.yk-title .kt-fl{position:absolute;width:clamp(56px,11vmin,100px);animation:ykfl 3s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px #0003);z-index:1}
+@keyframes ykfl{to{transform:translateY(-12px) rotate(8deg)}}
+.yk-title .kt-lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center}
+.yk-title .kt-ring{position:absolute;left:50%;top:50%;width:clamp(150px,36vmin,260px);aspect-ratio:1;border-radius:50%;border:clamp(12px,3vmin,22px) solid #3fa7e6;box-shadow:inset 0 0 0 4px #fff,0 0 0 4px #fff,0 8px 24px #0003;transform:translate(-50%,-50%);z-index:1}
+.yk-title .kt-lg b{display:block;font:400 clamp(48px,13vmin,104px)/.9 "Lilita One","Bowlby One",sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fff 0,#e5e7ec 45%,#8a8f9c 50%,#d9dce3 75%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3c3f48;filter:drop-shadow(0 5px 0 #3c3f48) drop-shadow(0 10px 14px #0004);transform:rotate(-3deg)}
+.yk-title .kt-lg span{display:inline-block;margin-top:6px;background:#FFE600;border:3px solid #141414;border-radius:12px;padding:2px 14px;font:400 clamp(16px,4vmin,26px) "Lilita One",sans-serif;color:#141414;box-shadow:0 4px 0 #141414;transform:rotate(2deg)}
+.yk-title .kt-bar{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:repeating-linear-gradient(180deg,#f2f2ef 0 3px,#e6e6e1 3px 5px);border-top:2px solid #c9c9c3}
+.yk-title .kt-bar button{flex:0 1 300px;padding:14px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef6fd)!important;border:3px solid #7ec1f2!important;color:#333!important;font:400 clamp(18px,4vmin,26px) "Lilita One",sans-serif;box-shadow:inset 0 -4px 0 #d5e9f8,0 3px 0 #9cc9ea}
+.yk-title .kt-tap{animation:ykpl 1s ease-in-out infinite alternate}@keyframes ykpl{to{transform:scale(1.05)}}
+.yk-ui:has(.yk-title)~.jback2{display:none}.yk-ui.lt~.jback2{display:none}
+/* compact icon controls */
+.yk-ctl{padding:0 max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.yk-arrow{width:64px;height:64px;border-radius:50%;background:#0e0b1455;border:2px solid #ffffffb0!important;display:grid;place-items:center;font-size:0;backdrop-filter:blur(2px)}
+.yk-arrow svg,.yk-b svg{width:46%;height:46%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.yk-steer{gap:10px}.yk-arrow.on{background:#ffffff66;transform:scale(.92)}
+.yk-btns{grid-template-columns:repeat(3,auto);gap:7px}
+.yk-b{display:grid;place-items:center;font-size:0!important;background:#0e0b1455!important;border:2px solid #ffffffb0!important;backdrop-filter:blur(2px)}
+.yk-b.drift{width:62px;height:62px;grid-row:auto;background:#ff2e8855!important}.yk-b.item{width:54px;height:54px;background:#ffe60044!important}.yk-b.sm{width:40px;height:40px}.yk-b.gas{width:62px;height:62px;background:#2fd46b55!important}
+.yk-b.on{background:#ffffff70!important;transform:scale(.92)}
+.yk-item{width:58px;height:58px;border-radius:14px;border-width:2px}.yk-item span{font-size:32px}
+.yk-pl{font-size:46px}.yk-pl sup{font-size:18px}
+@media (orientation:portrait){.yk-arrow{width:58px;height:58px}}
 `;
 
 
@@ -872,8 +931,8 @@ function hudBuild(root,S){if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.lef
   <button class="yk-pause" id="yk-pause" aria-label="Pause">❚❚</button>
   <div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
   <div class="yk-ctl">
-    <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left">◀</button><button class="yk-arrow" data-s="right" aria-label="Steer right">▶</button></div>
-    <div class="yk-btns"><button class="yk-b drift" data-b="drift">DRIFT</button><button class="yk-b item" data-b="item">ITEM</button><button class="yk-b sm" data-b="trick">⤴</button><button class="yk-b sm" data-b="brake">BRAKE</button><button class="yk-b sm" data-b="back">👀</button>${S.auto?"":'<button class="yk-b gas" data-b="gas">GAS</button>'}</div></div>`);
+    <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="yk-arrow" data-s="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="yk-btns"><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button><button class="yk-b sm" data-b="trick" aria-label="Trick"><svg viewBox="0 0 24 24"><path d="M5 17 12 6l7 11"/><path d="M8 20h8"/></svg></button><button class="yk-b sm" data-b="brake" aria-label="Brake"><svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><button class="yk-b item" data-b="item" aria-label="Use item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 9.5a2 2 0 1 1 3 1.7c-.7.4-1 .9-1 1.6M12 16v.1"/></svg></button><button class="yk-b drift" data-b="drift" aria-label="Drift"><svg viewBox="0 0 24 24"><path d="M4 18c3 0 4-3 6-6s4-6 10-6"/><path d="M16 3l4 3-4 3"/><path d="M3 21h6" opacity=".6"/></svg></button>${S.auto?'<span></span>':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
   root.appendChild(HUD);
   HUD.querySelectorAll(".yk-arrow").forEach(b=>{const k=b.dataset.s;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);IN.bt[k]=1;b.classList.add("on");if(S.vib&&navigator.vibrate)navigator.vibrate(6)});const off=()=>{IN.bt[k]=0;b.classList.remove("on")};b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("lostpointercapture",off)});
   HUD.querySelectorAll(".yk-b").forEach(b=>{const k=b.dataset.b;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);IN.bt[k]=1;if(k==="item")IN.item=1;if(k==="trick")IN.trick=1;b.classList.add("on");if(S.vib&&navigator.vibrate)navigator.vibrate(8)});
@@ -985,7 +1044,12 @@ function completion(){const k=KP();const gold=CLASSES.reduce((a,c)=>a+k.cups[c.i
   return{gold,ch,ve,ex,pct:Math.round((gold/32+ch/26+ve/36+ex/32)/4*100)}}
 
 /* ================= UI HELPERS ================= */
-function screen(html,cls){stopLoopIfMenu();UI.innerHTML=`<div class="yk-scr ${cls||""}">${html}</div>`;UI.classList.remove("hide");UI.scrollTop=0;return UI.firstChild}
+function screen(html,cls){stopLoopIfMenu();const lt=!/cer|pre|unl/.test(cls||"")&&!(G&&G.phase);UI.classList.toggle("lt",lt);
+  let head="";if(lt){const m=html.match(/<h2>([\s\S]*?)<\/h2>/);head=m?m[1].replace(/<[^>]+>/g,"").replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu,"").trim():(cls==="menu"?"Menu":"")}
+  UI.innerHTML=(lt?`<div class="yk-head">${escH(head)}</div><div class="yk-foot" id="yk-foot"></div>`:"")+`<div class="yk-scr ${cls||""}">${html}</div>`;UI.classList.remove("hide");UI.scrollTop=0;
+  if(lt){const f=UI.querySelector("#yk-foot"),d=b=>{const sp=b&&(b.dataset.d||(b.querySelector("span")||{}).textContent||(b.querySelector("i")||{}).textContent);if(sp)f.textContent=sp};d(UI.querySelector(".yk-scr button[data-d],.yk-list button,.yk-menu button,.yk-cups button"));
+    UI.onpointerover=UI.onpointerdown=e=>{const b=e.target.closest(".yk-scr button");if(!b)return;UI.querySelectorAll(".hv").forEach(x=>x.classList.remove("hv"));if(b.closest(".yk-list,.yk-menu"))b.classList.add("hv");d(b)}}else UI.onpointerover=UI.onpointerdown=null;
+  return UI.querySelector(".yk-scr")}
 function stopLoopIfMenu(){}
 const back=(fn,t="← Back")=>`<button class="yk-bk" data-act="${fn}">${t}</button>`;
 let ACTS={};function act(name,fn){ACTS[name]=fn;return name}
@@ -996,18 +1060,20 @@ function setVol(){const s=KP().set;AU.set.m=s.m;AU.set.s=s.s;auVol()}
 
 /* ================= MENUS ================= */
 let RUN=null; // current mode run
-function mainMenu(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();menuScene();
-  const c=completion();screen(`<div class="yk-logo">YALLA<span>KART</span></div><p class="yk-sub">${c.pct}% complete · ${KP().races} races · ${KP().wins} wins</p>
-  <div class="yk-menu">
-   <button data-act="${act("gp",()=>pickFlow({mode:"gp"}))}"><b>🏆 Grand Prix</b><span>4-race championships across 8 cups</span></button>
-   <button data-act="${act("vs",()=>vsSetup())}"><b>🏁 VS Race</b><span>Your rules: class, robots, items, tracks</span></button>
-   <button data-act="${act("tt",()=>pickFlow({mode:"tt"}))}"><b>⏱️ Time Trials</b><span>Beat your ghost and the staff ghosts</span></button>
-   <button data-act="${act("bt",()=>battleSetup())}"><b>🎈 Battle</b><span>Balloon Battle and Coin Runners, 6 vs 6</span></button>
-   <button data-act="${act("rec",()=>records())}"><b>📊 Records</b><span>Trophies, unlocks, best times</span></button>
-   <button data-act="${act("set",()=>settings())}"><b>⚙️ Settings</b><span>Controls, sound, camera</span></button>
-   <button data-act="${act("on",kNetMenu)}"><b>🌐 Online with friends</b><span>Room code or link · robots fill the grid</span></button>
-  </div>${back("quit","← Back to Judos")}`,"menu");
-  ACTS.quit=()=>close()}
+let TITLED=false;
+function titleScreen(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();UI.classList.remove("lt");
+  const F=[["banana",8,18,0],["coin",26,8,.4],["gem",74,10,.8],["kart_red",88,22,.2],["kart_green",6,66,1],["coin",30,74,.6],["gem",70,72,.3],["kart_purple",90,64,.9],["banana",50,6,1.2]];
+  UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${F.map(([n,x,y,d])=>`<img class="kt-fl" src="img/ui/${n}.png" alt="" style="left:${x}%;top:${y}%;animation-delay:-${d*2}s;margin-left:-40px">`).join("")}<div class="kt-ring"></div><div class="kt-lg"><b>YALLA<br>KART</b><span>full gas · no brakes</span></div></div>
+  <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;sfx("ui");mainMenu()})}">Start</button></div></div>`;UI.classList.remove("hide")}
+function mainMenu(){if(!TITLED)return titleScreen();ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();try{musicStart("menu","menu")}catch(e){}
+  const c=completion(),tile=(id,t,img,d,fn)=>`<button data-d="${escH(d)}" data-act="${act(id,fn)}"><div><b>${t}</b><i style="background-image:url(${img})"></i></div></button>`;
+  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg","Race friends with a room code or link. Robots fill the grid.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
+  UI.querySelector(".yk-head").textContent="Menu"}
+function singleMenu(){ACTS={};screen(`<h2>Single Player</h2><div class="yk-list">
+   <button data-act="${act("gp",()=>pickFlow({mode:"gp"}))}"><b>Grand Prix</b><span>A four-race championship for the trophy. 8 cups to win.</span></button>
+   <button data-act="${act("tt",()=>pickFlow({mode:"tt"}))}"><b>Time Trials</b><span>Race the clock. Beat your ghost and the staff ghosts.</span></button>
+   <button data-act="${act("vs",()=>vsSetup())}"><b>VS Race</b><span>Your rules: class, robots, items and tracks.</span></button>
+   <button data-act="${act("bt",()=>battleSetup())}"><b>Battle</b><span>Balloon Battle and Coin Runners, 6 vs 6.</span></button></div>${back(act("b",mainMenu),"‹ Back")}`)}
 let MENUSCENE=null;
 function menuScene(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.fog=new THREE.Fog(0x120a24,30,120);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(10,20,10);sc.add(dl);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(60,40),lam(0x2a1a4a));fl.rotation.x=-Math.PI/2;sc.add(fl);const ring=new THREE.Mesh(new THREE.RingGeometry(14,20,60),lam(0x50555e));ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring);
@@ -1027,7 +1093,7 @@ function pickFlow(o){const k=KP();
   if(o.mode==="vs"&&o.vs.trackSel==="choose"&&o.trackList==null)return trackChooser(o);
   if(o.mode==="online"){KN.pick={ch:o.ch,veh:o.veh,drift:o.drift};return kNetLobby()}
   if(o.mode==="gp")return gpStart(o);if(o.mode==="tt")return ttGhostPick(o);if(o.mode==="vs")return vsStart(o);if(o.mode==="battle")return battleStart(o)}
-function charSelect(o){const sel=o._c||CHARS.find(charOpen);o._c=sel;
+function charSelect(o){const sel=o._c||CHARS.find(charOpen);o._c=sel;const _cls="chs";
   const grid=[0,1,2].map(w=>`<h3>${WN[w]}</h3><div class="yk-chars">${CHARS.filter(c=>c.me?false:c.w===w).concat(w===1?CHARS.filter(c=>c.me):[]).map(c=>{const ok=charOpen(c);return `<button class="${c===sel?"on":""} ${ok?"":"lock"}" data-act="${act("ch"+c.id,()=>{if(!ok){sfx("locked");toast("🔒 "+ruleText(c.u)+" (or keep racing)");return}sfx("ui");o._c=c;charSelect(o)})}">${ok?avatarImg(c,52):'<span class="sil">?</span>'}<i>${ok?escH(c.n):"Locked"}</i></button>`}).join("")}</div>`).join("");
   screen(`<h2>Choose your racer</h2><div class="yk-pick"><div class="yk-big">${avatarImg(sel,110)}<b>${escH(sel.n)}</b><span>${WN[charWeight(sel,J)]} weight</span></div></div>${grid}
   <div class="yk-go"><button class="yk-cta" data-act="${act("ok",()=>{o.ch=sel;pickFlow(o)})}">Choose ${escH(sel.n)}</button></div>${back(act("b",()=>{if(o.mode==="gp"){o.cls=null}else if(o.mode==="vs")return vsSetup(o);else if(o.mode==="battle")return battleSetup(o);else if(o.mode==="online")return kNetLobby();else return mainMenu();pickFlow(o)}))}`)}
