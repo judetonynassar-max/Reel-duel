@@ -212,6 +212,13 @@ svg .mg,svg .mo,svg .ex,svg .sw{display:none}
 .dr-tiles button{height:52px;border-radius:12px;background:#262033;color:#fff;font:400 26px "Lilita One";box-shadow:0 4px 0 #0008}
 .dr-tiles button:disabled{opacity:.25}
 .dr-gb{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.dr-opts{display:grid;gap:10px}.dr-opts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:16px;color:#111014;text-align:left}.dr-opts button span{font-weight:900;font-size:12px;opacity:.75}.dr-opts button b{font:400 26px "Lilita One";letter-spacing:1px}.dr-opts .d1{background:#B6FF3B}.dr-opts .d2{background:#FFC300}.dr-opts .d3{background:#FF7A59}
+.dr-wait{font-size:90px;text-align:center;padding:40px 0;animation:ngbob .8s ease-in-out infinite alternate}
+.dr-tab{display:grid;gap:6px;margin:10px 0}.dr-tab>div{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:4px;align-items:center;background:#1D1726;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px}.dr-tab>div.h{background:none;color:var(--dim);font-size:11px;padding:0 10px}.dr-tab>div>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dr-tab.sm>div{grid-template-columns:1fr auto}
+.dr-gal{margin:10px 0;text-align:left}.dr-gal>div{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.dr-gal figure{margin:0;flex:none;width:110px}.dr-gal canvas{width:110px;height:110px;border-radius:10px;display:block}.dr-gal figcaption{font-size:11px;font-weight:900;text-align:center;margin-top:3px}
+.dr-wallet{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1D1726;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-weight:800}.dr-wallet button{margin-left:auto}
+.dr-buy{height:32px;padding:0 12px;border-radius:10px;background:#FFE600;color:#111014;font-weight:900;font-size:12px}.dr-buy:disabled{opacity:.4}
+.dr-coin{font-weight:900;color:#FFE600;font-size:18px}.dr-slots.win span{border-color:#2fd46b;color:#2fd46b}
 .dr-msg{text-align:center;font-weight:900;min-height:1.4em;margin-top:10px;color:#FFE600}
 .shake{animation:shk .4s}
 @keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -329,7 +336,7 @@ label[for=pfile],#pdel{display:none!important}
   <div id="draw-land">
     <div class="ghd"><button class="back" data-go="home">← Back</button></div>
     <div class="glogo">Picass-Oh!</div>
-    <p class="gtag">One player draws the secret word. Everyone else spells it with letter tiles, fast. 2 to 10 players.</p>
+    <p class="gtag">Pick a word, draw it, and watch your friends try to spell it as your drawing plays back. 4 rounds, everyone draws each round. 2 to 10 players.</p>
     <div class="gcard">
       <div class="gtwo"><button class="btn" id="draw-create">Create room</button><button class="btn alt" data-jt="draw">Join with code</button></div>
       <div class="jr hide" id="draw-jr"><input id="draw-code" placeholder="Room code" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn alt" id="draw-join">Join</button></div>
@@ -340,10 +347,10 @@ label[for=pfile],#pdel{display:none!important}
       <button class="btn" id="draw-solo" style="width:100%">Play vs robots</button>
     </div>
     <h3 class="gsub">Your studio</h3>
-    <p class="gnote">You start with the primary colours, a pencil and a marker. Level up, win games and climb the leaderboard to unlock more.</p>
+    <p class="gnote">Earn coins by guessing right (5), finishing a game (10) and winning (25). Spend them on palettes, brushes, canvases and bombs.</p>
     <div id="draw-studio"></div>
     <h3 class="gsub">How to play</h3>
-    <ol class="ghow"><li>Each turn one player gets a secret word from the category and draws it. No letters allowed.</li><li>Everyone else taps the letter tiles to spell the answer. Faster guesses score more: 300, 250, 200…</li><li>The artist gets 50 for each player who guesses it. Everyone draws once.</li></ol>
+    <ol class="ghow"><li><b>4 rounds.</b> Every round, each player draws once while everyone else guesses.</li><li><b>Pick your word:</b> Easy (1 point), Medium (2) or Hard (3). A 💣 bomb swaps all three for new words.</li><li><b>Draw it</b> with colours, brushes, sizes, eraser, undo and redo. No letters! Submit when you're happy.</li><li><b>Guess:</b> the drawing plays back stroke by stroke. Spell the word with the letter tiles, as many tries as you like. A 💣 bomb removes the fake letters. Stuck? Pass.</li><li><b>Points:</b> guessers get the word's points, and the artist gets the same points for every player who guesses it. Highest total after 4 rounds wins.</li></ol>
   </div>
   <div id="draw-room" class="hide"></div>
 </section>
@@ -1358,7 +1365,7 @@ function clean(d){
   m.nick=String(d.nick||"").slice(0,16);
   m.av=avOk(d.av)?{b:d.av.b,c:d.av.c,x:d.av.x}:null;
   {const g=d.gx&&typeof d.gx==="object"?d.gx:{},gg=k=>({p:n((g[k]||{}).p),w:n((g[k]||{}).w)});
-   m.gx={draw:gg("draw"),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})};
+   {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?50:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
@@ -2328,129 +2335,218 @@ function joinFlow(g){
 }
 
 /* ================= PICASS-OH! ================= */
-const DWORDS={"Cities":["PARIS","LONDON","ROME","VENICE","CAIRO","TOKYO","DUBAI","BEIRUT","SYDNEY","MOSCOW","ATHENS","LISBON","BYBLOS","MADRID","BERLIN","DELHI"],
-"Animals":["GIRAFFE","PENGUIN","SNAIL","OCTOPUS","CAMEL","ZEBRA","SHARK","RABBIT","SPIDER","TURTLE","PARROT","LION","WHALE","MONKEY","DUCK","FROG","CROCODILE","BUTTERFLY"],
-"Movies":["TITANIC","JAWS","FROZEN","SHREK","AVATAR","COCO","CARS","BATMAN","JOKER","GREASE","ROCKY","ALIEN","UP","MOANA","PSYCHO","GODZILLA","ALADDIN","BARBIE"],
-"Food":["PIZZA","BURGER","SUSHI","BANANA","DONUT","TACO","HUMMUS","FALAFEL","NOODLES","POPCORN","CHERRY","CAKE","CARROT","PANCAKE","CHEESE","WATERMELON"],
-"Objects":["UMBRELLA","GUITAR","CANDLE","LADDER","ROCKET","SCISSORS","GLASSES","KEY","CLOCK","PHONE","BALLOON","CAMERA","ANCHOR","BICYCLE","MIRROR","TOOTHBRUSH"],
-"Famous places":["PYRAMIDS","COLOSSEUM","STONEHENGE","BAALBEK","SPHINX","EVEREST","NIAGARA","PETRA","VENICE","KREMLIN","ALCATRAZ","OLYMPUS"]};
-const DCOLS=["#111014","#E63946","#1D4ED8","#FFC300","#FFFFFF","#FF7A59","#FF2E88","#B98CFF","#B6FF3B","#00E5FF","#FF00E5","#FFD6E0","#C1F0DC","#CDE7FF","#D4AF37"];
-const PALS=[{n:"Primaries",c:[0,1,2,3,4],need:null},{n:"Sunset",c:[5,6,7],need:["lv",5]},{n:"Neon",c:[8,9,10],need:["wins",20]},{n:"Pastel",c:[11,12,13],need:["lv",15]},{n:"Gold",c:[14],need:["rank",3]}];
-const BRUSH=[{n:"Pencil",need:null},{n:"Marker",need:null},{n:"Spray",need:["lv",5]},{n:"Watercolor",need:["wins",10]},{n:"Pixel",need:["rank",10]}];
-const needMet=n=>!n||(n[0]==="lv"?lvOf(me)>=n[1]:n[0]==="wins"?totalWins()>=n[1]:(overallRank(myKey())||9999)<=n[1]);
-const needTxt=n=>n[0]==="lv"?`Level ${n[1]}`:n[0]==="wins"?`${n[1]} wins`:`Top ${n[1]} overall`;
-const DTIME={classic:60,speed:20,line:60},DNAME={classic:"Classic · 60 seconds",speed:"Speed sketch · 20 seconds",line:"One line · don't lift your finger"};
+/* ================= PICASS-OH! (Draw Something rules) ================= */
+// words: [easy(1), medium(2), hard(3)] per category, "WORD:emoji" (emoji is what robots draw)
+const DW={
+"Cities":[["PARIS:🗼🥐","ROME:🏛️🍝","CAIRO:🐪🔺","TOKYO:🗾🍣","BEIRUT:🌲🇱🇧","LONDON:💂🇬🇧","VENICE:🛶🌊","DUBAI:🏙️🐪"],["SYDNEY:🦘🎭","MOSCOW:🪆❄️","ATHENS:🏛️🫒","LISBON:🚋🐟","MADRID:💃⚽","BERLIN:🐻🧱","DELHI:🛺🍛","BYBLOS:⚓🏰","AMSTERDAM:🚲🌷","ISTANBUL:🕌🫖"],["HOLLYWOOD:🎬⭐","VATICAN:⛪👑","SINGAPORE:🦁🌆","HAVANA:🚗🎺","KYOTO:⛩️🍵","MARRAKECH:🏺🐍","REYKJAVIK:🌋❄️","VEGAS:🎰💸"]],
+"Animals":[["LION:🦁","DUCK:🦆","FROG:🐸","SHARK:🦈","ZEBRA:🦓","SNAIL:🐌","RABBIT:🐇","WHALE:🐋","MONKEY:🐒"],["GIRAFFE:🦒","PENGUIN:🐧","OCTOPUS:🐙","CAMEL:🐫","SPIDER:🕷️","TURTLE:🐢","PARROT:🦜","KANGAROO:🦘","FLAMINGO:🦩"],["CROCODILE:🐊","BUTTERFLY:🦋","CHAMELEON:🦎🌈","PORCUPINE:🦔📌","JELLYFISH:🪼","PEACOCK:🦚","SLOTH:🦥","SEAHORSE:🌊🐴"]],
+"Movies":[["JAWS:🦈🏊","CARS:🏎️⚡","UP:🎈🏠","FROZEN:⛄❄️","SHREK:👹🧅","BATMAN:🦇🌃","ALIEN:👽🚀","COCO:💀🎸"],["TITANIC:🚢🧊","AVATAR:🔵🌳","JOKER:🃏🤡","GREASE:🕺🚗","ROCKY:🥊🏃","MOANA:🌊⛵","ALADDIN:🧞🪔","BARBIE:👱‍♀️💖","GODZILLA:🦖🏙️"],["PSYCHO:🚿🏨","INCEPTION:🌀💤","GLADIATOR:⚔️🏟️","MATRIX:💊🕶️","INTERSTELLAR:🪐⏳","TERMINATOR:🤖🕶️","RATATOUILLE:🐀👨‍🍳","GHOSTBUSTERS:👻🚫","PINOCCHIO:🤥🪵"]],
+"Food":[["PIZZA:🍕","BURGER:🍔","BANANA:🍌","DONUT:🍩","CAKE:🎂","CARROT:🥕","CHERRY:🍒","TACO:🌮"],["SUSHI:🍣","POPCORN:🍿","NOODLES:🍜","PANCAKE:🥞","CHEESE:🧀","FALAFEL:🧆","HOTDOG:🌭","CROISSANT:🥐"],["HUMMUS:🫘🥣","WATERMELON:🍉","SHAWARMA:🌯🔥","TABBOULEH:🥗🍋","MANOUCHE:🫓🌿","SPAGHETTI:🍝","FONDUE:🧀🫕","BAKLAVA:🍯🥮"]],
+"Objects":[["KEY:🔑","CLOCK:⏰","PHONE:📱","BALLOON:🎈","CANDLE:🕯️","ROCKET:🚀","GUITAR:🎸","LADDER:🪜"],["UMBRELLA:☂️","SCISSORS:✂️","GLASSES:👓","CAMERA:📷","ANCHOR:⚓","BICYCLE:🚲","MIRROR:🪞","TOOTHBRUSH:🪥"],["TELESCOPE:🔭","MAGNET:🧲","HOURGLASS:⏳","PARACHUTE:🪂","COMPASS:🧭","BOOMERANG:🪃","MICROSCOPE:🔬","THERMOMETER:🌡️"]],
+"Famous places":[["PYRAMIDS:🔺🐪","EVEREST:🏔️🧗","SPHINX:🦁🔺","NIAGARA:🌊💦","COLOSSEUM:🏟️⚔️"],["STONEHENGE:🪨🪨","PETRA:🏜️🏛️","KREMLIN:🏰❄️","ALCATRAZ:⛓️🏝️","OLYMPUS:⚡⛰️","BAALBEK:🏛️🇱🇧"],["ATLANTIS:🌊🏛️","ACROPOLIS:🏛️⛰️","MACHUPICCHU:⛰️🦙","ANGKORWAT:🛕🌴","TAJMAHAL:🕌💍","JEITA:🦇🕳️"]]};
+const DEMO={};Object.values(DW).forEach(t=>t.forEach(L=>L.forEach(x=>{const[w,e]=x.split(":");DEMO[w]=e})));
+const DDIF=["","Easy","Medium","Hard"],DROUNDS=4;
+const DCOLS=["#111014","#E63946","#1D4ED8","#FFC300","#FFFFFF","#FF7A59","#FF2E88","#B98CFF","#B6FF3B","#00E5FF","#FF00E5","#FFD6E0","#C1F0DC","#CDE7FF","#D4AF37","#2fd46b","#8a5a2b"];
+const ERASE=63;
+const PALS=[{id:"p0",n:"Primaries",c:[0,1,2,3,4,15,16],cost:0},{id:"p1",n:"Sunset",c:[5,6,7],cost:60},{id:"p2",n:"Pastel",c:[11,12,13],cost:80},{id:"p3",n:"Neon",c:[8,9,10],cost:120},{id:"p4",n:"Gold",c:[14],cost:250}];
+const BRUSH=[{id:"b0",n:"Pencil",w:4,cost:0},{id:"b1",n:"Marker",w:11,cost:0},{id:"b2",n:"Spray",w:14,cost:50},{id:"b3",n:"Watercolor",w:26,cost:100},{id:"b4",n:"Pixel",w:16,cost:150}];
+const CANV=[{id:"c0",n:"Paper",bg:"#FFFDF8",cost:0},{id:"c1",n:"Kraft",bg:"#E9CFA3",cost:40},{id:"c2",n:"Mint",bg:"#DDF5E8",cost:40},{id:"c3",n:"Chalkboard",bg:"#24352d",cost:90}];
+const DSIZE=[.5,1,2],DSZN=["S","M","L"],BOMBCOST=20;
+function dshop(){const g=gx("draw");if(!Array.isArray(g.own))g.own=[];if(typeof g.coins!=="number")g.coins=50;if(typeof g.bombs!=="number")g.bombs=3;if(typeof g.cv!=="number")g.cv=0;return g}
+const owns=it=>!it.cost||dshop().own.includes(it.id);
 const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",INK=5400;
-function drTiles(word,seed){const L=word.split(""),n=Math.max(8,L.length+3),r=srand(seed+"t"),AB="ABCDEFGHIJKLMNOPRSTUVWY";while(L.length<n)L.push(AB[r()*AB.length|0]);return sshuf(L,seed+"s")}
-function drParse(str){if(typeof str!=="string"||str.length>INK+600)return[];return str.split(".").filter(s=>s.length>=5).map(s=>{const b=B64.indexOf(s[0]),c=B64.indexOf(s[1]),pts=[];for(let i=2;i+2<s.length+0&&i+3<=s.length;i+=3){const v=(B64.indexOf(s[i])<<12)|(B64.indexOf(s[i+1])<<6)|B64.indexOf(s[i+2]);pts.push([v>>9&511,v&511])}return{b:Math.max(0,b)%BRUSH.length,c:Math.max(0,c)%DCOLS.length,pts}})}
-const drEnc=s=>B64[s.b]+B64[s.c]+s.pts.map(([x,y])=>{const v=(x<<9)|y;return B64[v>>12&63]+B64[v>>6&63]+B64[v&63]}).join("");
-function drPaint(cv,strokes){
-  const ctx=cv.getContext("2d"),W=cv.width,k=W/512;ctx.fillStyle="#FFFDF8";ctx.fillRect(0,0,W,W);ctx.lineCap="round";ctx.lineJoin="round";
-  strokes.forEach((s,si)=>{const col=DCOLS[s.c];ctx.globalAlpha=1;ctx.strokeStyle=ctx.fillStyle=col;
-    if(s.b===2){const r=srand("sp"+si);s.pts.forEach(([x,y])=>{for(let j=0;j<10;j++){const a=r()*6.28,d=r()*14;ctx.fillRect((x+Math.cos(a)*d)*k,(y+Math.sin(a)*d)*k,1.6*k,1.6*k)}});return}
-    if(s.b===4){const g=16;let prev=null;s.pts.forEach(p=>{const pts=prev?Array.from({length:6},(_,t)=>[prev[0]+(p[0]-prev[0])*t/5,prev[1]+(p[1]-prev[1])*t/5]):[p];pts.forEach(([x,y])=>ctx.fillRect(Math.floor(x/g)*g*k,Math.floor(y/g)*g*k,g*k,g*k));prev=p});return}
-    ctx.lineWidth=[4,11,0,26][s.b]*k;if(s.b===3)ctx.globalAlpha=.32;
-    ctx.beginPath();s.pts.forEach(([x,y],i)=>i?ctx.lineTo(x*k,y*k):ctx.moveTo(x*k,y*k));if(s.pts.length===1)ctx.lineTo(s.pts[0][0]*k+.1,s.pts[0][1]*k);ctx.stroke()});
+function drTiles(word,seed){const L=word.split(""),n=Math.max(10,L.length+4),r=srand(seed+"t"),AB="ABCDEFGHIJKLMNOPRSTUVWY";while(L.length<n)L.push(AB[r()*AB.length|0]);return sshuf(L,seed+"s").map((c,i)=>({c,i}))}
+function drParse(str){if(typeof str!=="string"||str.length>INK+600)return[];return str.split(".").filter(s=>s.length>=5).map(s=>{const b=Math.max(0,B64.indexOf(s[0])),c=Math.max(0,B64.indexOf(s[1])),pts=[];for(let i=2;i+3<=s.length;i+=3){const v=(B64.indexOf(s[i])<<12)|(B64.indexOf(s[i+1])<<6)|B64.indexOf(s[i+2]);pts.push([v>>9&511,v&511])}return{b:(b%8)%BRUSH.length,z:Math.min(2,b>>3),c:c===ERASE?ERASE:c%DCOLS.length,pts}})}
+const drEnc=s=>B64[s.b+8*s.z]+B64[s.c]+s.pts.map(([x,y])=>{const v=(x<<9)|y;return B64[v>>12&63]+B64[v>>6&63]+B64[v&63]}).join("");
+const drBg=i=>(CANV[i]||CANV[0]).bg;
+// paint strokes; lim = how many points to draw (for playback)
+function drPaint(cv,strokes,bg,lim){
+  const ctx=cv.getContext("2d"),W=cv.width,k=W/512;ctx.globalAlpha=1;ctx.fillStyle=bg||CANV[0].bg;ctx.fillRect(0,0,W,W);ctx.lineCap="round";ctx.lineJoin="round";
+  let left=lim==null?1e9:lim;
+  for(let si=0;si<strokes.length&&left>0;si++){const s=strokes[si],pts=s.pts.slice(0,left);left-=s.pts.length;
+    const col=s.c===ERASE?(bg||CANV[0].bg):DCOLS[s.c],z=DSIZE[s.z||0]||1,br=s.c===ERASE?1:s.b;ctx.globalAlpha=1;ctx.strokeStyle=ctx.fillStyle=col;
+    if(br===2){const r=srand("sp"+si);pts.forEach(([x,y])=>{for(let j=0;j<10;j++){const a=r()*6.28,d=r()*14*z;ctx.fillRect((x+Math.cos(a)*d)*k,(y+Math.sin(a)*d)*k,1.6*k,1.6*k)}});continue}
+    if(br===4){const g=Math.max(6,16*z);let prev=null;pts.forEach(p=>{const ps=prev?Array.from({length:6},(_,t)=>[prev[0]+(p[0]-prev[0])*t/5,prev[1]+(p[1]-prev[1])*t/5]):[p];ps.forEach(([x,y])=>ctx.fillRect(Math.floor(x/g)*g*k,Math.floor(y/g)*g*k,g*k,g*k));prev=p});continue}
+    ctx.lineWidth=(s.c===ERASE?22:BRUSH[br].w)*z*k;if(br===3)ctx.globalAlpha=.32;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*k,y*k):ctx.moveTo(x*k,y*k));if(pts.length===1)ctx.lineTo(pts[0][0]*k+.1,pts[0][1]*k);ctx.stroke()}
   ctx.globalAlpha=1;
 }
+function drEmoji(cv,e,frac,bg){
+  const ctx=cv.getContext("2d"),W=cv.width,em=[...(e.match(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic}|\p{Regional_Indicator})*|\p{Regional_Indicator}{2}/gu)||[e])];
+  ctx.globalAlpha=1;ctx.fillStyle=bg||CANV[0].bg;ctx.fillRect(0,0,W,W);ctx.textAlign="center";ctx.textBaseline="middle";
+  const sz=em.length>1?W*.36:W*.6;ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  em.forEach((c,i)=>ctx.fillText(c,W/2+(em.length>1?(i-(em.length-1)/2)*W*.42:0),W/2+sz*.05));
+  const G=8,g=W/G,cells=sshuf([...Array(G*G).keys()],e),show=Math.round(Math.max(0,Math.min(1,frac))*G*G);
+  ctx.fillStyle=bg||CANV[0].bg;cells.slice(show).forEach(i=>ctx.fillRect((i%G)*g-1,Math.floor(i/G)*g-1,g+2,g+2));
+}
+const drPts=strokes=>strokes.reduce((a,s)=>a+s.pts.length,0);
+const drPB=n=>Math.max(3000,Math.min(15000,n*30));
+// stroke-by-stroke playback on a canvas, local clock
+function drPlay(cv,dr,from){
+  if(!cv||!dr)return;const id=(DRAWST.play=(DRAWST.play||0)+1);
+  if(typeof dr.e==="string"){const T=9000,f=()=>{if(DRAWST.play!==id||!cv.isConnected)return;const p=(performance.now()-from)/T;drEmoji(cv,dr.e.slice(0,24),p,drBg(dr.bg));if(p<1)requestAnimationFrame(f)};f();return}
+  const S=drParse(dr.s),N=drPts(S),T=drPB(N),f=()=>{if(DRAWST.play!==id||!cv.isConnected)return;const p=Math.min(1,(performance.now()-from)/T);drPaint(cv,S,drBg(dr.bg),Math.ceil(p*N));if(p<1)requestAnimationFrame(f)};f();
+}
+function drShow(cv,dr){if(!cv||!dr)return;DRAWST.play=(DRAWST.play||0)+1;if(typeof dr.e==="string")drEmoji(cv,dr.e.slice(0,24),1,drBg(dr.bg));else drPaint(cv,drParse(dr.s),drBg(dr.bg))}
+const DRAWST={strokes:[],redo:[],cur:null,str:"",typed:[],lock:0,col:0,br:0,z:1,er:false,tk:"",pbFrom:0,gal:{},coins:0,bombed:"",won:{}};
+const tkOf=st=>st.id+"-"+st.round+"-"+st.turn;
+function drArtDr(st){const art=st.order[st.turn],me1=prMe();if(me1&&me1.peer===art&&DRAWST.mine&&DRAWST.mine.t===tkOf(st))return DRAWST.mine;const ap=prPeers().find(p=>p.peer===art),dr=ap&&ap.presence.dr;return dr&&dr.t===tkOf(st)?dr:null}
+function drPickOpts(st){const cats=Object.keys(DW),cat=st.cat==="Random"||!DW[st.cat]?cats[Math.random()*cats.length|0]:st.cat;
+  st.wcat=cat;st.opts=DW[cat].map((L,d)=>{let P=L.filter(x=>!st.used.includes(x.split(":")[0]));if(!P.length)P=L;return[P[Math.random()*P.length|0].split(":")[0],d+1]})}
 const DRAW={min:2,
-  init:o=>({g:"draw",ph:"lobby",cat:o.cat||"Random",mode:o.mode||"classic",order:[],names:{},avs:{},scores:{},turn:-1,word:"",t0:0,end:0,solved:{},used:[],id:""}),
-  settings:st=>`<label>Category<select data-set="cat">${["Random",...Object.keys(DWORDS)].map(c=>`<option${c===st.cat?" selected":""}>${c}</option>`).join("")}</select></label><label>Version<select data-set="mode">${Object.keys(DNAME).map(m=>`<option value="${m}"${m===st.mode?" selected":""}>${DNAME[m]}</option>`).join("")}</select></label>`,
-  summary:st=>`${esc(st.cat)} · ${esc(DNAME[st.mode]||"")}`,
-  next(st,ps){
-    const here=new Set(ps.map(p=>p.peer));
+  init:o=>({g:"draw",ph:"lobby",cat:o.cat||"Random",order:[],names:{},avs:{},scores:{},round:0,turn:-1,opts:[],word:"",diff:1,wcat:"",t0:0,end:0,res:{},used:[],dp:{},gp:{},cg:{},pc:{},sd:{},rs:{},rr:0,id:""}),
+  settings:st=>`<label>Category<select data-set="cat">${["Random",...Object.keys(DW)].map(c=>`<option${c===st.cat?" selected":""}>${c}</option>`).join("")}</select></label><p class="sub" style="margin:0">4 rounds. Everyone draws once each round.</p>`,
+  summary:st=>`${esc(st.cat)} · 4 rounds`,
+  here:()=>new Set(prPeers().map(p=>p.peer)),
+  next(st){
+    const here=this.here();
     do{st.turn++}while(st.turn<st.order.length&&!here.has(st.order[st.turn]));
-    if(st.turn>=st.order.length){st.ph="end";return}
-    const cats=Object.keys(DWORDS),cat=st.cat==="Random"?cats[Math.random()*cats.length|0]:st.cat;
-    const pool=DWORDS[cat].filter(w=>!st.used.includes(w));const w=(pool.length?pool:DWORDS[cat])[Math.random()*(pool.length||DWORDS[cat].length)|0];
-    st.used.push(w);st.word=w;st.wcat=cat;st.solved={};st.ph="draw";st.t0=Date.now()+3000;st.end=st.t0+(DTIME[st.mode]||60)*1000;
+    if(st.turn>=st.order.length){if(st.round<DROUNDS-1){st.ph="round";st.end=Date.now()+8000}else st.ph="end";return}
+    drPickOpts(st);st.rr=0;st.res={};st.word="";st.ph="choose";st.end=Date.now()+20000;
   },
+  pick(st,i){const o=st.opts[i]||st.opts[0];st.word=o[0];st.diff=o[1];st.used.push(o[0]);st.ph="draw";st.t0=Date.now();st.end=st.t0+120000},
+  submit(st){st.ph="guess";st.t0=Date.now();st.end=st.t0+90000;st.res={}},
+  guessers(st){const art=st.order[st.turn],here=this.here();return st.order.filter(k=>k!==art&&here.has(k))},
+  check(st){if(this.guessers(st).every(k=>k in st.res))this.sum(st)},
+  sum(st){const art=st.order[st.turn];this.guessers(st).forEach(k=>{if(!(k in st.res)){st.res[k]="time";st.pc[k]=(st.pc[k]||0)+1}});if(Object.values(st.res).includes("ok"))st.sd[art]=(st.sd[art]||0)+1;st.ph="sum";st.end=Date.now()+7000},
   act(st,p,x){
     const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,sshuf(prPeers(),Math.random()+""),10);st.turn=-1;st.used=[];this.next(st,prPeers());return true}
-    if(st.ph!=="draw"||x.t!==st.turn)return false;
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,sshuf(prPeers(),Math.random()+""),10);["dp","gp","cg","pc","sd"].forEach(f=>{st[f]={};st.order.forEach(k=>st[f][k]=0)});st.rs={...st.scores};st.round=0;st.turn=-1;st.used=[];this.next(st);return true}
+    if(x.t!==tkOf(st))return false;
     const art=st.order[st.turn];
-    if(x.k==="done"&&p.peer===art){st.end=Math.min(st.end,Date.now());return true}
-    if(x.k==="solve"&&p.peer!==art&&!(p.peer in st.solved)&&p.peer in st.scores&&Date.now()>=st.t0){
-      const rank=Object.keys(st.solved).length;st.solved[p.peer]=Date.now()-st.t0;st.scores[p.peer]+=Math.max(100,300-50*rank);st.scores[art]+=50;
-      const need=st.order.filter(k=>k!==art&&prPeers().some(q=>q.peer===k));if(need.every(k=>k in st.solved))st.end=Math.min(st.end,Date.now()+600);
-      return true}
-    return false;
-  },
-  tick(st,ps){const n=Date.now();
-    if(st.ph==="draw"&&n>=st.end){st.ph="reveal";st.end=n+5000;return true}
-    if(st.ph==="reveal"&&n>=st.end){this.next(st,ps);return true}
+    if(p.peer===art){
+      if(x.k==="bomb"&&st.ph==="choose"&&st.rr<5){st.rr++;drPickOpts(st);st.end=Math.max(st.end,Date.now()+10000);return true}
+      if(x.k==="pick"&&st.ph==="choose"){this.pick(st,Math.max(0,Math.min(2,x.i|0)));return true}
+      if(x.k==="submit"&&st.ph==="draw"){this.submit(st);return true}
+      return false}
+    if(st.ph!=="guess"||!(p.peer in st.scores)||p.peer in st.res)return false;
+    if(x.k==="solve"){const d=st.diff;st.res[p.peer]="ok";st.scores[p.peer]+=d;st.gp[p.peer]+=d;st.cg[p.peer]++;st.scores[art]+=d;st.dp[art]+=d;this.check(st);return true}
+    if(x.k==="pass"){st.res[p.peer]="pass";st.pc[p.peer]++;this.check(st);return true}
     return false},
-  key:st=>st.ph+st.turn+(prMe()&&st.order[st.turn]===prMe().peer?"A":"G"),
+  tick(st){const n=Date.now();
+    if(st.ph==="choose"&&n>st.end){this.pick(st,Math.random()*3|0);return true}
+    if(st.ph==="draw"&&n>st.end){this.submit(st);return true}
+    if(st.ph==="draw"&&!this.here().has(st.order[st.turn])){this.next(st);return true}
+    if(st.ph==="guess"&&(n>st.end||this.guessers(st).every(k=>k in st.res))){this.sum(st);return true}
+    if(st.ph==="sum"&&n>st.end){this.next(st);return true}
+    if(st.ph==="round"&&n>st.end){st.round++;st.turn=-1;st.rs={...st.scores};this.next(st);return true}
+    return false},
+  key:st=>st.ph+"|"+tkOf(st)+"|"+(prMe()&&st.order[st.turn]===prMe().peer?"A":"G"),
   html(st){
-    const meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,an=esc(st.names[art]||"Someone");
-    const head=topBar("Picass-Oh!",`Drawing ${st.turn+1} of ${st.order.length} · ${esc(st.wcat)}`);
-    if(st.ph==="reveal")return head+`<div class="dr-word" style="justify-content:center"><b>It was ${esc(st.word)}!</b></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`;
-    if(amArt){const D=DRAWST;D.strokes=[];D.cur=null;D.str="";
-      return head+`<div class="dr-word"><span>Draw this · only you can see it</span><b>${esc(st.word)}</b></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
-      <div class="dr-tools"><div class="dr-row" id="dr-cols"></div><div class="dr-row" id="dr-brs"></div>
-      <div class="dr-row"><span class="sub" style="font-size:12px">Ink</span><div class="dr-ink"><i id="dr-ink"></i></div></div>
-      <div class="dr-row"><button class="btn alt" id="dr-undo" style="flex:1">Undo</button><button class="btn alt" id="dr-clear" style="flex:1">Clear</button><button class="btn" id="dr-done" style="flex:1.3">Done</button></div></div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
-    const tiles=drTiles(st.word,st.id+st.turn);
-    return head+`<p class="sub" style="margin:0 0 8px">${avHTML(st.avs[art],an).replace('class="av"','class="av" style="width:24px;height:24px;display:inline-grid;vertical-align:middle;background:#241c33"')} ${an} is drawing…</p><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
-    <div class="dr-slots" id="dr-slots">${st.word.split("").map(()=>"<span></span>").join("")}</div>
-    <div class="dr-tiles" id="dr-tiles">${tiles.map((c,i)=>`<button data-tl="${i}">${c}</button>`).join("")}</div>
-    <div class="dr-gb"><button class="btn alt" id="dr-back">Undo</button><button class="btn" id="dr-guess">Guess!</button></div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`;
+    const meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,an=esc(st.names[art]||"Someone"),tk=tkOf(st);
+    const head=topBar("Picass-Oh!",st.ph==="round"?`Round ${st.round+1} of ${DROUNDS} done`:`Round ${st.round+1} of ${DROUNDS} · Drawing ${st.turn+1} of ${st.order.length}`);
+    const who=`<p class="sub" style="margin:0 0 8px">${avHTML(st.avs[art],an).replace('class="av"','class="av" style="width:24px;height:24px;display:inline-grid;vertical-align:middle;background:#241c33"')} `;
+    if(st.ph==="round"){const rk=st.order.slice().sort((a,b)=>st.scores[b]-st.scores[a]);
+      return head+`<h2 class="big" style="font-size:30px;text-align:center;margin:8px 0">Round ${st.round+1} results</h2><div class="dr-tab"><div class="h"><span>Player</span><span>Total</span><span>Round</span><span>Right</span><span>Drawn</span></div>${rk.map((k,i)=>`<div><span>${i+1}. ${esc(st.names[k])}</span><b>${st.scores[k]}</b><span>+${st.scores[k]-(st.rs[k]||0)}</span><span>${st.cg[k]||0}</span><span>${st.sd[k]||0}</span></div>`).join("")}</div><p class="dr-msg">${DROUNDS-st.round-1} round${DROUNDS-st.round-1===1?"":"s"} left. Next round starting…</p>`}
+    if(st.ph==="choose"){
+      if(amArt){const g=dshop();return head+`<h2 class="big" style="font-size:28px;text-align:center;margin:6px 0 4px">Your turn to draw!</h2><p class="sub" style="text-align:center;margin:0 0 12px">Pick a word. Harder words score more for you and the guessers. ${esc(st.wcat)}</p>
+        <div class="dr-opts">${st.opts.map((o,i)=>`<button data-pk="${i}" class="d${o[1]}"><span>${DDIF[o[1]]} · ${o[1]} pt${o[1]>1?"s":""}</span><b>${esc(o[0])}</b></button>`).join("")}</div>
+        <div class="pr-btns" style="margin-top:12px"><button class="btn alt" id="dr-bomb" ${g.bombs>0?"":"disabled"}>💣 New words (${g.bombs} bomb${g.bombs===1?"":"s"})</button></div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
+      return head+who+`${an} is choosing a word…</p><div class="dr-wait">🎨</div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
+    if(st.ph==="draw"){
+      if(amArt){const D=DRAWST;D.strokes=[];D.redo=[];D.cur=null;D.str="";D.mine=null;
+        return head+`<div class="dr-word"><span>${DDIF[st.diff]} · only you can see it</span><b>${esc(st.word)}</b></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
+        <div class="dr-tools"><div class="dr-row" id="dr-cols"></div><div class="dr-row" id="dr-brs"></div><div class="dr-row" id="dr-szs"></div>
+        <div class="dr-row"><span class="sub" style="font-size:12px">Ink</span><div class="dr-ink"><i id="dr-ink"></i></div></div>
+        <div class="dr-row"><button class="btn alt" id="dr-undo" style="flex:1">Undo</button><button class="btn alt" id="dr-redo" style="flex:1">Redo</button><button class="btn alt" id="dr-clear" style="flex:1">Clear</button></div>
+        <button class="btn" id="dr-done" style="width:100%">Submit drawing</button></div><div class="dr-msg" id="dr-msg">Take your time. Draw it, no letters!</div>`}
+      return head+who+`${an} is drawing… you'll watch it play back once they submit.</p><div class="dr-wait">✏️</div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
+    if(st.ph==="guess"){
+      if(amArt)return head+`<div class="dr-word"><span>Your word · ${DDIF[st.diff]}</span><b>${esc(st.word)}</b></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas><div class="dr-msg" id="dr-msg">Everyone is guessing your drawing…</div><div id="dr-sc"></div>`;
+      const tl=drTiles(st.word,tk),g=dshop();
+      return head+who+`${an} drew this · ${st.word.length} letters</p><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
+      <div class="dr-slots" id="dr-slots">${st.word.split("").map(()=>"<span></span>").join("")}</div>
+      <div class="dr-tiles" id="dr-tiles">${tl.map((t,i)=>`<button data-tl="${i}">${t.c}</button>`).join("")}</div>
+      <div class="dr-gb"><button class="btn alt" id="dr-back">⌫</button><button class="btn" id="dr-guess">Guess!</button></div>
+      <div class="dr-gb"><button class="btn alt" id="dr-replay">↺ Replay</button><button class="btn alt" id="dr-bomb" ${g.bombs>0?"":"disabled"}>💣 ${g.bombs}</button><button class="btn alt" id="dr-pass">Pass</button></div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
+    if(st.ph==="sum"){const d=st.diff,ok=Object.keys(st.res).filter(k=>st.res[k]==="ok"),ps=Object.keys(st.res).filter(k=>st.res[k]!=="ok");
+      return head+`<div class="dr-word" style="justify-content:center;gap:10px"><b>${esc(st.word)}</b><span>${DDIF[d]} · ${d} pt${d>1?"s":""}</span></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
+      <div class="dr-tab sm"><div><span>🎨 ${esc(st.names[art])} drew it</span><b>+${d*ok.length}</b></div>${ok.map(k=>`<div><span>✅ ${esc(st.names[k])} guessed it</span><b>+${d}</b></div>`).join("")}${ps.map(k=>`<div><span>${st.res[k]==="pass"?"🙈":"⏰"} ${esc(st.names[k])} ${st.res[k]==="pass"?"passed":"ran out of time"}</span><b>0</b></div>`).join("")}</div><div id="dr-sc"></div>`}
+    return head;
   },
   mount(st){
-    const meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art&&st.ph==="draw";DRAWST.seen="";DRAWST.typed=[];DRAWST.lock=0;
-    if(amArt)drArtist(st);
-    else if(st.ph==="draw"){
-      $("dr-tiles").addEventListener("click",e=>{const b=e.target.closest("[data-tl]");if(!b||b.disabled||Date.now()<DRAWST.lock||(meP&&meP.peer in st.solved))return;if(DRAWST.typed.length>=st.word.length)return;DRAWST.typed.push(+b.dataset.tl);b.disabled=true;drSlots(st)});
-      $("dr-back").addEventListener("click",()=>{const i=DRAWST.typed.pop();if(i!=null)$("dr-tiles").children[i].disabled=false;drSlots(st)});
-      $("dr-guess").addEventListener("click",()=>drGuess(st));
+    const meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,tk=tkOf(st),D=DRAWST;
+    if(D.tk!==tk){D.tk=tk;D.typed=[];D.lock=0;D.pbFrom=0}
+    if(st.ph==="choose"&&amArt){
+      document.querySelector(".dr-opts").onclick=e=>{const b=e.target.closest("[data-pk]");if(b)prAct({k:"pick",i:+b.dataset.pk,t:tk})};
+      $("dr-bomb").onclick=()=>{const g=dshop();if(g.bombs<1)return;g.bombs--;save();prAct({k:"bomb",t:tk});$("dr-bomb").disabled=true;$("dr-msg").textContent="Boom! New words coming…"}}
+    if(st.ph==="draw"&&amArt)drArtist(st);
+    if(st.ph==="guess"){
+      if(!amArt){
+        $("dr-tiles").onclick=e=>{const b=e.target.closest("[data-tl]");if(!b||b.disabled||Date.now()<D.lock||D.typed.length>=st.word.length||meP&&meP.peer in st.res)return;D.typed.push(+b.dataset.tl);b.disabled=true;drSlots(st)};
+        $("dr-back").onclick=()=>{const i=D.typed.pop();if(i!=null)$("dr-tiles").children[i].disabled=false;drSlots(st)};
+        $("dr-guess").onclick=()=>drGuess(st);
+        $("dr-replay").onclick=()=>{D.pbFrom=performance.now();drPlay($("dr-cv"),drArtDr(st),D.pbFrom)};
+        $("dr-pass").onclick=()=>{if(meP&&meP.peer in st.res)return;prAct({k:"pass",t:tk});$("dr-msg").textContent="Passed. Waiting for the others…"};
+        $("dr-bomb").onclick=()=>{const g=dshop();if(g.bombs<1||D.bombed===tk)return;g.bombs--;save();D.bombed=tk;drBombTiles(st);$("dr-bomb").disabled=true};
+        if(D.bombed===tk)drBombTiles(st);
+      }
     }
+    if(st.ph==="sum"){const dr=drArtDr(st);drShow($("dr-cv"),dr);if(dr)D.gal[tk]={a:art,w:st.word,dr}}
   },
   update(st){
-    const n=prNow(),meP=prMe(),art=st.order[st.turn];
-    if(st.ph==="draw")setClock(n<st.t0?null:st.end-n);else setClock(null);
-    const sub=$("pr-sub");
-    if(st.ph==="draw"&&n<st.t0&&$("dr-msg"))$("dr-msg").textContent=meP&&meP.peer===art?`Get ready… ${fmtS(st.t0-n)}`:`Get ready… ${fmtS(st.t0-n)}`;
-    else if(st.ph==="draw"&&meP&&meP.peer in st.solved)$("dr-msg").textContent=`You got it! Waiting for the others…`;
-    else if(st.ph==="reveal"){const got=Object.keys(st.solved).map(k=>st.names[k]);$("dr-msg").textContent=got.length?`${got.join(", ")} got it`:"Nobody got it!"}
-    else if(st.ph==="draw"&&meP&&meP.peer===art&&$("dr-msg").textContent.startsWith("Get"))$("dr-msg").textContent="Go!";
-    $("dr-sc").innerHTML=scoreChips(st,k=>k===art?"now":k in st.solved?"ok":"");
-    if(!(meP&&meP.peer===art&&st.ph==="draw")){const ap=prPeers().find(p=>p.peer===art),dr=ap&&ap.presence.dr,ok=dr&&dr.t===st.id+st.turn;
-      if(ok&&typeof dr.e==="string"){const fr=st.ph==="reveal"?1:Math.max(0,Math.min(1,(n-st.t0)/((DTIME[st.mode]||60)*550))),s="E"+Math.round(fr*64);if(s!==DRAWST.seen&&$("dr-cv")){DRAWST.seen=s;drEmoji($("dr-cv"),dr.e.slice(0,20),fr)}}
-      else{const s=ok?dr.s:"";if(s!==DRAWST.seen&&$("dr-cv")){DRAWST.seen=s;drPaint($("dr-cv"),drParse(s))}}}
+    const n=prNow(),meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,D=DRAWST,tk=tkOf(st);
+    setClock(["choose","draw","guess"].includes(st.ph)?st.end-n:null);
+    if($("dr-sc"))$("dr-sc").innerHTML=scoreChips(st,k=>k===art?"now":st.res[k]==="ok"?"ok":"");
+    if(st.ph==="guess"){const dr=drArtDr(st);
+      if(dr&&D.pbFor!==tk+(dr.s||dr.e)){D.pbFor=tk+(dr.s||dr.e);D.gal[tk]={a:art,w:st.word,dr};if(!D.pbFrom)D.pbFrom=performance.now();if(amArt)drShow($("dr-cv"),dr);else drPlay($("dr-cv"),dr,D.pbFrom)}
+      if(!dr&&$("dr-msg")&&!amArt)$("dr-msg").textContent="Loading the drawing…";
+      if(amArt){const ok=Object.keys(st.res).filter(k=>st.res[k]==="ok").length,ps=Object.keys(st.res).length-ok;$("dr-msg").textContent=`${ok} guessed it · ${ps} passed · waiting for ${this.guessers(st).length-ok-ps}`}
+      else if(meP&&st.res[meP.peer]==="ok")$("dr-msg").textContent="You got it! Waiting for the others…";
+      else if(meP&&st.res[meP.peer]==="pass")$("dr-msg").textContent="Passed. Waiting for the others…";
+      else if(dr&&$("dr-msg").textContent==="Loading the drawing…")$("dr-msg").textContent=""}
   },
-  onEnd(){}
+  endExtra(st){
+    const meP=prMe(),rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]),top=st.scores[rk[0]],tied=rk.filter(k=>st.scores[k]===top);
+    const mine=meP&&st.scores[meP.peer]===top,coins=DRAWST.coins+10+(mine?25:0);
+    const byP={};Object.entries(DRAWST.gal).filter(([k])=>k.startsWith(st.id+"-")).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).forEach(([k,v])=>(byP[v.a]=byP[v.a]||[]).push([k,v]));
+    setTimeout(()=>document.querySelectorAll("[data-gal]").forEach(c=>{const v=DRAWST.gal[c.dataset.gal];if(v)drShow(c,v.dr)}),60);
+    return `${tied.length>1?`<p class="dr-msg">${tied.map(k=>esc(st.names[k])).join(" & ")} share first place!</p>`:""}
+    <div class="dr-tab" style="text-align:left"><div class="h"><span>Player</span><span>Total</span><span>Draw</span><span>Guess</span><span>Right</span><span>Pass</span></div>${rk.map(k=>`<div><span>${esc(st.names[k])}</span><b>${st.scores[k]}</b><span>${st.dp[k]||0}</span><span>${st.gp[k]||0}</span><span>${st.cg[k]||0}</span><span>${st.pc[k]||0}</span></div>`).join("")}</div>
+    ${meP?`<p class="dr-coin">🪙 +${coins} coins earned</p>`:""}
+    <h3 class="gsub">Everyone's drawings</h3>${st.order.map(p=>byP[p]?`<div class="dr-gal"><b>${esc(st.names[p])}</b><div>${byP[p].map(([k,v])=>`<figure><canvas data-gal="${esc(k)}" width="240" height="240"></canvas><figcaption>${esc(v.w)}</figcaption></figure>`).join("")}</div></div>`:"").join("")}`},
+  onEnd(st,meP){const g=dshop(),rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]);g.coins+=10+(st.scores[meP.peer]===st.scores[rk[0]]?25:0);save()}
 };
-const DRAWST={strokes:[],cur:null,str:"",seen:"",typed:[],lock:0,col:0,br:0,pushT:0};
-function drSlots(st){const s=$("dr-slots");if(!s)return;const tl=drTiles(st.word,st.id+st.turn);[...s.children].forEach((c,i)=>c.textContent=DRAWST.typed[i]!=null?tl[DRAWST.typed[i]]:"")}
+function drSlots(st){const s=$("dr-slots");if(!s)return;const tl=drTiles(st.word,tkOf(st));[...s.children].forEach((c,i)=>c.textContent=DRAWST.typed[i]!=null?tl[DRAWST.typed[i]].c:"")}
+function drBombTiles(st){const tl=drTiles(st.word,tkOf(st)),need=st.word.split(""),keep=new Set();tl.forEach((t,i)=>{const j=need.indexOf(t.c);if(j>=0){need[j]="";keep.add(i)}});[...$("dr-tiles").children].forEach((b,i)=>{if(!keep.has(i)){b.disabled=true;b.style.visibility="hidden";const k=DRAWST.typed.indexOf(i);if(k>=0)DRAWST.typed.splice(k,1)}});drSlots(st)}
 function drGuess(st){
-  const tl=drTiles(st.word,st.id+st.turn),g=DRAWST.typed.map(i=>tl[i]).join("");if(!g)return;
-  if(g===st.word){prAct({k:"solve",t:st.turn});$("dr-msg").textContent="Correct!";sfx&&sfx("ok")}
-  else{$("dr-slots").classList.remove("shake");void $("dr-slots").offsetWidth;$("dr-slots").classList.add("shake");$("dr-msg").textContent="Nope! Wait 2 seconds…";DRAWST.lock=Date.now()+2000;DRAWST.typed=[];[...$("dr-tiles").children].forEach(b=>b.disabled=false);drSlots(st);setTimeout(()=>{if($("dr-msg")&&$("dr-msg").textContent.startsWith("Nope"))$("dr-msg").textContent=""},2000)}
+  const tk=tkOf(st),tl=drTiles(st.word,tk),g=DRAWST.typed.map(i=>tl[i].c).join(""),meP=prMe();if(!g||(meP&&meP.peer in st.res))return;
+  if(g===st.word){prAct({k:"solve",t:tk});$("dr-msg").textContent="Correct! 🎉";sfx&&sfx("ok");if(!DRAWST.won[tk]){DRAWST.won[tk]=1;DRAWST.coins+=5;dshop().coins+=5;save()}
+    const sl=$("dr-slots");sl.classList.add("win")}
+  else{const sl=$("dr-slots");sl.classList.remove("shake");void sl.offsetWidth;sl.classList.add("shake");$("dr-msg").textContent="Not quite! Try another combination.";DRAWST.lock=Date.now()+800;DRAWST.typed=[];[...$("dr-tiles").children].forEach(b=>{if(b.style.visibility!=="hidden")b.disabled=false});drSlots(st)}
 }
 function drArtist(st){
-  const D=DRAWST,cv=$("dr-cv");if(!needMet(PALS.find(p=>p.c.includes(D.col)).need))D.col=0;if(!needMet(BRUSH[D.br].need))D.br=0;
+  const D=DRAWST,cv=$("dr-cv"),g=dshop(),bg=drBg(g.cv);if(!owns(PALS.find(p=>p.c.includes(D.col))||{}))D.col=0;if(!owns(BRUSH[D.br]))D.br=0;
   const tools=()=>{
-    $("dr-cols").innerHTML=PALS.map(p=>p.c.map(c=>`<button class="dr-sw" data-col="${c}" style="background:${DCOLS[c]}" aria-pressed="${D.col===c}" ${needMet(p.need)?"":"disabled"} aria-label="${needMet(p.need)?"Colour":"Locked: "+needTxt(p.need)}"></button>`).join("")).join("");
-    $("dr-brs").innerHTML=BRUSH.map((b,i)=>`<button class="dr-br" data-br="${i}" aria-pressed="${D.br===i}" ${needMet(b.need)?"":"disabled"}>${b.n}${needMet(b.need)?"":" · "+needTxt(b.need)}</button>`).join("");
-  };tools();
+    $("dr-cols").innerHTML=PALS.filter(owns).map(p=>p.c.map(c=>`<button class="dr-sw" data-col="${c}" style="background:${DCOLS[c]}" aria-pressed="${!D.er&&D.col===c}" aria-label="Colour"></button>`).join("")).join("")+`<button class="dr-br" data-er="1" aria-pressed="${D.er}">Eraser</button>`;
+    $("dr-brs").innerHTML=BRUSH.filter(owns).map(b=>`<button class="dr-br" data-br="${BRUSH.indexOf(b)}" aria-pressed="${D.br===BRUSH.indexOf(b)}">${b.n}</button>`).join("");
+    $("dr-szs").innerHTML=`<span class="sub" style="font-size:12px">Size</span>`+DSZN.map((n,i)=>`<button class="dr-br" data-z="${i}" aria-pressed="${D.z===i}">${n}</button>`).join("");
+    $("dr-undo").disabled=!D.strokes.length;$("dr-redo").disabled=!D.redo.length;
+  };
   const ink=()=>{$("dr-ink").style.width=Math.max(0,100-D.str.length/INK*100)+"%"};
-  const publish=force=>{D.str=D.strokes.map(drEnc).join(".");ink();drPaint(cv,D.strokes);const n=Date.now();if(force||n-D.pushT>140){D.pushT=n;PR.R.presence({dr:{t:st.id+st.turn,s:D.str}}).catch(()=>{})}else{clearTimeout(D.pt);D.pt=setTimeout(()=>publish(true),150)}};
+  const paint=()=>{D.str=D.strokes.map(drEnc).join(".");ink();drPaint(cv,D.strokes,bg)};
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(511,Math.round((e.clientX-r.left)/r.width*511))),Math.max(0,Math.min(511,Math.round((e.clientY-r.top)/r.height*511)))]};
-  cv.addEventListener("pointerdown",e=>{if(prNow()<st.t0||st.ph!=="draw")return;if(st.mode==="line"&&D.strokes.length)return;if(D.str.length>INK)return;cv.setPointerCapture(e.pointerId);D.cur={b:D.br,c:D.col,pts:[pt(e)]};D.strokes.push(D.cur);publish()});
-  cv.addEventListener("pointermove",e=>{if(!D.cur)return;const p=pt(e),l=D.cur.pts[D.cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)return;if(D.str.length>INK){D.cur=null;$("dr-msg").textContent="Out of ink!";return}D.cur.pts.push(p);publish()});
-  const up=()=>{if(D.cur){D.cur=null;publish(true)}};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-  $("dr-cols").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(b&&!b.disabled){D.col=+b.dataset.col;tools()}});
-  $("dr-brs").addEventListener("click",e=>{const b=e.target.closest("[data-br]");if(b&&!b.disabled){D.br=+b.dataset.br;tools()}});
-  $("dr-undo").addEventListener("click",()=>{D.strokes.pop();publish(true)});
-  $("dr-clear").addEventListener("click",()=>{D.strokes=[];publish(true)});
-  $("dr-done").addEventListener("click",()=>prAct({k:"done",t:st.turn}));
-  publish(true);
+  cv.addEventListener("pointerdown",e=>{if(st.ph!=="draw"||D.str.length>INK)return;cv.setPointerCapture(e.pointerId);D.cur={b:D.br,z:D.z,c:D.er?ERASE:D.col,pts:[pt(e)]};D.strokes.push(D.cur);D.redo=[];paint();tools()});
+  cv.addEventListener("pointermove",e=>{if(!D.cur)return;const p=pt(e),l=D.cur.pts[D.cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)return;if(D.str.length>INK){D.cur=null;$("dr-msg").textContent="Out of ink! Submit when you're ready.";return}D.cur.pts.push(p);paint()});
+  const up=()=>{D.cur=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  $("dr-cols").onclick=e=>{const b=e.target.closest("[data-col],[data-er]");if(!b)return;if(b.dataset.er){D.er=!D.er}else{D.col=+b.dataset.col;D.er=false}tools()};
+  $("dr-brs").onclick=e=>{const b=e.target.closest("[data-br]");if(b){D.br=+b.dataset.br;D.er=false;tools()}};
+  $("dr-szs").onclick=e=>{const b=e.target.closest("[data-z]");if(b){D.z=+b.dataset.z;tools()}};
+  $("dr-undo").onclick=()=>{const s=D.strokes.pop();if(s)D.redo.push(s);paint();tools()};
+  $("dr-redo").onclick=()=>{const s=D.redo.pop();if(s)D.strokes.push(s);paint();tools()};
+  $("dr-clear").onclick=()=>{if(!D.strokes.length)return;D.redo=D.strokes.slice().reverse();D.strokes=[];paint();tools()};
+  $("dr-done").onclick=()=>{if(!D.strokes.length){$("dr-msg").textContent="Draw something first!";return}paint();const dr={t:tkOf(st),s:D.str,bg:g.cv};D.mine=dr;$("dr-done").disabled=true;$("dr-msg").textContent="Sending your drawing…";PR.R.presence({dr}).then(()=>prAct({k:"submit",t:tkOf(st)})).catch(()=>{$("dr-done").disabled=false;$("dr-msg").textContent="Couldn't send. Try again."})};
+  tools();paint();
 }
 function landDraw(){
-  $("draw-studio").innerHTML=`<div class="studio">${PALS.map(p=>{const ok=needMet(p.need);return `<div class="it${ok?"":" lock"}"><span class="sw">${p.c.map(c=>`<i style="background:${DCOLS[c]}"></i>`).join("")}</span><b>${p.n} palette</b><span>${ok?"Unlocked":needTxt(p.need)}</span></div>`}).join("")}
-  ${BRUSH.map(b=>{const ok=needMet(b.need);return `<div class="it${ok?"":" lock"}"><b>${b.n} brush</b><span>${ok?"Unlocked":needTxt(b.need)}</span></div>`}).join("")}</div>`;
+  const g=dshop(),row=(it,kind,extra)=>{const ok=owns(it);return `<div class="it${ok?"":" lock"}">${extra||""}<b>${it.n}${kind}</b>${ok?(kind===" canvas"?(g.cv===CANV.indexOf(it)?`<span>Using</span>`:`<button class="dr-buy" data-use="${CANV.indexOf(it)}">Use</button>`):`<span>Owned</span>`):`<button class="dr-buy" data-buy="${it.id}" ${g.coins<it.cost?"disabled":""}>🪙 ${it.cost}</button>`}</div>`};
+  $("draw-studio").innerHTML=`<div class="dr-wallet"><span>🪙 <b>${g.coins}</b> coins</span><span>💣 <b>${g.bombs}</b> bombs</span><button class="dr-buy" data-buy="bomb" ${g.coins<BOMBCOST?"disabled":""}>Buy bomb · 🪙 ${BOMBCOST}</button></div>
+  <div class="studio">${PALS.map(p=>row(p," palette",`<span class="sw">${p.c.map(c=>`<i style="background:${DCOLS[c]}"></i>`).join("")}</span>`)).join("")}${BRUSH.map(b=>row(b," brush")).join("")}${CANV.map(c=>row(c," canvas",`<span class="sw"><i style="background:${c.bg};border:1px solid #fff4"></i></span>`)).join("")}</div>`;
 }
+document.addEventListener("click",e=>{const b=e.target.closest("#draw-studio [data-buy],#draw-studio [data-use]");if(!b)return;const g=dshop();
+  if(b.dataset.use!=null){g.cv=+b.dataset.use;save();landDraw();return}
+  const id=b.dataset.buy;if(id==="bomb"){if(g.coins>=BOMBCOST){g.coins-=BOMBCOST;g.bombs++;save()}landDraw();return}
+  const it=[...PALS,...BRUSH,...CANV].find(x=>x.id===id);if(it&&!owns(it)&&g.coins>=it.cost){g.coins-=it.cost;g.own.push(it.id);save()}landDraw()});
 
 /* ================= DANGLE ================= */
 let DPOOL=null;
@@ -2778,27 +2874,15 @@ function brainBots(st,bots,act,fire,n){const who=st.order[st.turn],b=bots.find(x
     if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
 }
 /* ---------- robots for Picass-Oh!, Dangle, Memesis ---------- */
-const DEMO={PARIS:"🗼🥐",LONDON:"💂🇬🇧",ROME:"🏛️🍝",VENICE:"🛶🌊",CAIRO:"🐪🔺",TOKYO:"🗾🍣",DUBAI:"🏙️🐪",BEIRUT:"🌲🇱🇧",SYDNEY:"🦘🎭",MOSCOW:"🪆❄️",ATHENS:"🏛️🫒",LISBON:"🚋🐟",BYBLOS:"⚓🏰",MADRID:"💃⚽",BERLIN:"🐻🧱",DELHI:"🛺🍛",
-GIRAFFE:"🦒",PENGUIN:"🐧",SNAIL:"🐌",OCTOPUS:"🐙",CAMEL:"🐫",ZEBRA:"🦓",SHARK:"🦈",RABBIT:"🐇",SPIDER:"🕷️",TURTLE:"🐢",PARROT:"🦜",LION:"🦁",WHALE:"🐋",MONKEY:"🐒",DUCK:"🦆",FROG:"🐸",CROCODILE:"🐊",BUTTERFLY:"🦋",
-TITANIC:"🚢🧊",JAWS:"🦈🏊",FROZEN:"⛄❄️",SHREK:"👹🧅",AVATAR:"🔵🌳",COCO:"💀🎸",CARS:"🏎️⚡",BATMAN:"🦇🌃",JOKER:"🃏🤡",GREASE:"🕺🚗",ROCKY:"🥊🏃",ALIEN:"👽🚀",UP:"🎈🏠",MOANA:"🌊⛵",PSYCHO:"🚿🏨",GODZILLA:"🦖🏙️",ALADDIN:"🧞🪔",BARBIE:"👱‍♀️💖",
-PIZZA:"🍕",BURGER:"🍔",SUSHI:"🍣",BANANA:"🍌",DONUT:"🍩",TACO:"🌮",HUMMUS:"🫘🥣",FALAFEL:"🧆",NOODLES:"🍜",POPCORN:"🍿",CHERRY:"🍒",CAKE:"🎂",CARROT:"🥕",PANCAKE:"🥞",CHEESE:"🧀",WATERMELON:"🍉",
-UMBRELLA:"☂️",GUITAR:"🎸",CANDLE:"🕯️",LADDER:"🪜",ROCKET:"🚀",SCISSORS:"✂️",GLASSES:"👓",KEY:"🔑",CLOCK:"⏰",PHONE:"📱",BALLOON:"🎈",CAMERA:"📷",ANCHOR:"⚓",BICYCLE:"🚲",MIRROR:"🪞",TOOTHBRUSH:"🪥",
-PYRAMIDS:"🔺🐪",COLOSSEUM:"🏟️⚔️",STONEHENGE:"🪨🪨",BAALBEK:"🏛️🇱🇧",SPHINX:"🦁🔺",EVEREST:"🏔️🧗",NIAGARA:"🌊💦",PETRA:"🏜️🏛️",KREMLIN:"🏰❄️",ALCATRAZ:"⛓️🏝️",OLYMPUS:"⚡⛰️"};
-function drEmoji(cv,e,frac){
-  const ctx=cv.getContext("2d"),W=cv.width,em=[...(e.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Regional_Indicator})*|\p{Regional_Indicator}{2}/gu)||[e])];
-  ctx.fillStyle="#FFFDF8";ctx.fillRect(0,0,W,W);ctx.textAlign="center";ctx.textBaseline="middle";
-  const sz=em.length>1?W*.36:W*.6;ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  em.forEach((c,i)=>ctx.fillText(c,W/2+(em.length>1?(i-(em.length-1)/2)*W*.42:0),W/2+sz*.05));
-  const G=8,g=W/G,cells=sshuf([...Array(G*G).keys()],e),show=Math.round(Math.max(0,Math.min(1,frac))*G*G);
-  ctx.fillStyle="#FFFDF8";cells.slice(show).forEach(i=>ctx.fillRect((i%G)*g-1,Math.floor(i/G)*g-1,g+2,g+2));
-  if(show<G*G){ctx.fillStyle="#B9AFCC";ctx.font=`bold ${W*.045}px sans-serif`;ctx.fillText("✏️ robot is drawing…",W/2,W*.95)}
-}
 function drawBots(st,bots,act,fire,n){
-  if(st.ph!=="draw")return;const art=st.order[st.turn],key=st.id+st.turn,len=(DTIME[st.mode]||60)/60;
-  const ab=bots.find(b=>b.peer===art);if(ab&&(!ab.pres.dr||ab.pres.dr.t!==key)){ab.pres.dr={t:key,e:DEMO[st.word]||"❓"};fire()}
-  bots.forEach(b=>{if(b.peer===art||b.peer in st.solved||!(b.peer in st.scores))return;
-    if(b.done[key]==null){const slow=ab?1.15:1;b.done[key]=Math.random()<.35+b.rate?st.t0+(5+Math.random()*28)*1000*len*slow*(1.2-b.rate):-1}
-    if(b.done[key]>0&&n>b.done[key]){b.done[key]=-1;act(b,{k:"solve",t:st.turn})}});
+  const art=st.order[st.turn],tk=tkOf(st),ab=bots.find(b=>b.peer===art);
+  if(ab&&st.ph==="choose"&&ab.done.c!==tk){ab.done.c=tk;ab.done.ct=n+2200}
+  if(ab&&st.ph==="choose"&&ab.done.ct&&n>ab.done.ct){ab.done.ct=0;act(ab,{k:"pick",i:Math.random()*3|0,t:tk})}
+  if(ab&&st.ph==="draw"&&ab.done.d!==tk){ab.done.d=tk;ab.pres.dr={t:tk,e:DEMO[st.word]||"❓",bg:0};fire();ab.done.dt=n+3000+Math.random()*3000}
+  if(ab&&st.ph==="draw"&&ab.done.dt&&n>ab.done.dt){ab.done.dt=0;act(ab,{k:"submit",t:tk})}
+  if(st.ph==="guess")bots.forEach(b=>{if(b.peer===art||b.peer in st.res||!(b.peer in st.scores))return;const key="g"+tk;
+    if(!b.done[key]){const p=.45+b.rate-(st.diff-1)*.15;b.done[key]={at:n+(4+Math.random()*18)*1000*(1.3-b.rate),ok:Math.random()<p}}
+    const o=b.done[key];if(o.at&&n>o.at){o.at=0;act(b,{k:o.ok?"solve":"pass",t:tk})}});
 }
 function dangleBots(st,bots,act,fire,n){
   if(st.ph!=="play"||st.mode==="duel")return;const b=bots.find(x=>x.peer===st.order[st.turn]);if(!b)return;
