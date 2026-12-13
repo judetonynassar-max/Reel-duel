@@ -371,6 +371,22 @@ const CSS=`
 .ld-art svg{width:100%;height:100%;display:block;position:absolute;inset:0}.ld-card b{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.55));font:400 22px "Lilita One";-webkit-text-stroke:1px #141414;display:flex;align-items:center;gap:6px}.ld-mapic svg{width:26px;height:26px}
 .ld-bot{height:56px;background:#000;display:grid;place-items:center;font-weight:800;font-size:13px;color:#e8d9ff;position:relative;z-index:2;padding:0 20px;text-align:center;flex:none}
 
+/* ---- party room v2 ---- */
+.nr{position:fixed;inset:0;display:flex;flex-direction:column;background:linear-gradient(#7a1fe6,#c76bff 60%,#e8b9f0)}
+.nr-top{height:54px;background:#000;display:flex;align-items:center;justify-content:center;position:relative;flex:none}.nr-top b{font:400 24px "Lilita One"}
+.nr-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:12px;padding:10px max(14px,env(safe-area-inset-left));overflow:auto}@media (max-aspect-ratio:1/1){.nr-body{grid-template-columns:1fr}}
+.nr-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nr-code{display:flex;align-items:center;gap:10px;background:#262333;border:3px solid #141414;border-radius:14px;padding:8px 10px}.nr-code span{font-size:11px;font-weight:900;color:#c9c1e0;line-height:1.1}.nr-code b{flex:1;font:400 30px "Lilita One";letter-spacing:5px;color:#FFD93D}
+.nr-code button{background:#5ad0ff;color:#141414;border:3px solid #141414!important;border-radius:12px;padding:8px 10px;font:400 14px "Lilita One"!important;box-shadow:0 3px 0 #141414}
+.nr-list{display:grid;gap:5px}.nr-p{display:flex;align-items:center;gap:8px;background:#262333;border:2px solid #141414;border-radius:12px;padding:4px 10px}.nr-p.me{outline:2px solid #FFD93D}.nr-p img{width:34px;height:34px;border-radius:9px}.nr-p b{flex:1;font:400 15px "Lilita One"}
+.nr-p i{font-style:normal;font-weight:900;font-size:12px}.nr-p i.h{color:#FFD93D}.nr-p i.r{color:#3BE36B}.nr-p i.w{color:#ff8a7a}.nr-p.bot{opacity:.75}.nr-n{width:34px;height:34px;border-radius:9px;background:#3a3150;display:grid;place-items:center;font-weight:900}
+.nr-h{font:400 16px "Lilita One"}.nr-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nr-m{position:relative;height:96px;border:3px solid #141414!important;border-radius:12px;overflow:hidden;padding:0;display:flex;flex-direction:column;background:#262333}.nr-m.on{outline:4px solid #FFD93D;outline-offset:-1px}
+.nr-art{flex:1;min-height:0}.nr-art svg{width:100%;height:100%;display:block}.nr-ml{display:flex;align-items:center;gap:4px;padding:3px 6px}.nr-ml svg{width:22px;height:22px;flex:none}.nr-ml b{font:400 13px "Lilita One";color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-m em{position:absolute;top:4px;right:4px;min-width:26px;height:26px;border-radius:13px;background:#ff3b3b;border:2px solid #fff;font:400 15px "Lilita One";font-style:normal;display:grid;place-items:center}
+.nr-st{margin:0;text-align:center;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 0 #000}
+.nr-go{height:52px;flex:none;background:linear-gradient(#FFE95A,#FFC300);border:4px solid #141414!important;border-radius:14px;box-shadow:0 5px 0 #141414;font:400 26px "Lilita One"!important;color:#141414!important}.nr-go.off{filter:grayscale(.8);opacity:.7}.nr-go.rd.on{background:linear-gradient(#7dff9a,#2fd46b)}
+
 `;
 
 
@@ -1724,7 +1740,7 @@ let ROT=()=>{};
 export function open(judos){J=judos;if(document.getElementById("bc"))return;BP();ROOT=h("div",{id:"bc"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
-  UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
+  UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg};
 export const _test={get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON};
 
@@ -1738,11 +1754,11 @@ const netHost=()=>netPeers().find(p=>p.presence.host);
 function netInvite(){const url=location.href.split("#")[0]+"#bouta="+NET.code;const txt=`Join my Bouta Charbouta room on Judos! Code ${NET.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}
   try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+NET.code.toUpperCase())}}
-function netMenu(){screen(`<h2>🎉 Party Room</h2>
-  <div class="bc-card"><b>Play with friends online</b><p class="bc-sub">Make a room, send the link or code, and robots fill any empty seats (10 squads per match).</p>
-  <button class="bc-cta" data-act="${act("nc",()=>netEnter(Array.from({length:4},()=>NCH[Math.random()*NCH.length|0]).join(""),true))}">Create a room</button>
-  <div style="display:flex;gap:8px;margin-top:10px"><input id="bc-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:2px solid #fff;background:#1a0b30;color:#fff;font:900 20px system-ui;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="bc-cta alt" style="width:auto;margin:0" data-act="${act("nj",()=>{const c=(UI.querySelector("#bc-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");netEnter(c,false)})}">Join</button></div></div>
-  <div class="bc-card"><b>Tournament vs robots</b><p class="bc-sub">Several matches in a row against robot squads, with standings.</p><button class="bc-cta alt" data-act="${act("nt",party)}">Set up a tournament</button></div>${bk(plaza)}`)}
+function netMenu(){screen(`<div class="nr"><div class="nr-top"><b>TEAM UP</b><button class="pk-x" aria-label="Close" data-act="${act("x",plaza)}">✕</button></div>
+  <div class="nr-body"><div class="nr-col"><div class="nr-h">Play with friends online</div><p class="nr-st" style="text-align:left">Make a room and send the link. Robots fill the empty seats (10 squads per match).</p>
+   <button class="nr-go" data-act="${act("nc",()=>netEnter(Array.from({length:4},()=>NCH[Math.random()*NCH.length|0]).join(""),true))}">CREATE A ROOM</button></div>
+   <div class="nr-col"><div class="nr-h">Have a code?</div><div style="display:flex;gap:8px"><input id="bc-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:3px solid #141414;background:#262333;color:#FFD93D;font:400 26px 'Lilita One',sans-serif;letter-spacing:6px;text-transform:uppercase;text-align:center"><button class="nr-go" style="width:110px;height:58px" data-act="${act("nj",()=>{const c=(UI.querySelector("#bc-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");netEnter(c,false)})}">JOIN</button></div>
+   <button class="nr-code" style="justify-content:center;font:400 16px 'Lilita One',sans-serif;color:#fff" data-act="${act("nt",party)}">Tournament vs robots</button></div></div></div>`,"pick")}
 async function netEnter(code,host){screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="bc-sub">Code ${code.toUpperCase()}</p>${bk(()=>{netLeave();netMenu()})}`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM){screen(`<h2>Can't reach the game server</h2><p class="bc-sub">Check your internet and try again. You can still play against robots.</p>${bk(netMenu)}`);return}
@@ -1758,26 +1774,32 @@ function netOnPeers(){if(!NET)return;const h=netHost();
   if(!NET.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==NET.lastClk){NET.lastClk=P.clk;NET.offs.push(P.clk-Date.now());if(NET.offs.length>7)NET.offs.shift()}
     if(P.cfg)NET.cfg=P.cfg;if(P.g&&P.g.id!==NET.gid&&(!M||M.phase==="end"||!M.net)){netStart(P.g);return}}
   if(M&&M.net){if(M.phase!=="end")netApply()}
-  else if(NET.view==="lobby"){const sig=JSON.stringify([netPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.fav]),NET.cfg]);if(sig!==NET.sig)netLobby()}}
-function netLobby(){if(!NET)return plaza();if(NET.view==="match"){clearInterval(NET.bt);NET.view="lobby";plaza()}NET.view="lobby";NET.sig=JSON.stringify([netPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.fav]),NET.cfg]);const ps=netPeers(),me=netMe(),b=BP();const c=NET.cfg;
+  else if(NET.view==="lobby"){if(nSig()!==NET.sig)netLobby()}}
+const nSig=()=>JSON.stringify([netPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.fav,!!p.presence.rdy,p.presence.vote||""]),NET.cfg]);
+function netVotes(){const v={gem:0,showdown:0,lucky:0};netPeers().forEach(p=>{if(v[p.presence.vote]!=null)v[p.presence.vote]++});return v}
+function netLobby(){if(!NET)return plaza();const wasM=NET.view==="match";if(wasM){clearInterval(NET.bt);NET.view="lobby";plaza()}NET.view="lobby";const ps=netPeers(),me=netMe(),b=BP();const c=NET.cfg;
+  if(wasM&&me&&me.presence.rdy&&!NET.host)NET.R.presence({rdy:false}).catch(()=>{});NET.sig=nSig();
   const set=(k,v)=>{NET.cfg={...NET.cfg,[k]:v};NET.R.presence({cfg:NET.cfg}).catch(()=>{});netLobby()};
-  const hum=Math.min(10,ps.length);
+  const hum=Math.min(10,ps.length),guests=ps.filter(p=>!p.presence.host),nR=guests.filter(p=>p.presence.rdy).length,allR=nR===guests.length,iR=!!(me&&me.presence.rdy),myV=me&&me.presence.vote,V=netVotes();
   const ow=WORLDS.map((w,i)=>i).filter(worldOpen);
-  screen(`<h2>🎉 Party Room</h2><div class="bc-card" style="text-align:center">Room code<div style="font:400 44px 'Bowlby One',sans-serif;letter-spacing:8px;color:#FFE600">${NET.code.toUpperCase()}</div><button class="bc-cta" data-act="${act("inv",netInvite)}">📨 Send invite link</button></div>
-   <div class="bc-ord">${ps.map((p,i)=>`<div class="${p.sameTab?"me":""}"><span>${i+1}</span><b><img src="${portrait(CHI[p.presence.fav]?p.presence.fav:"fares")}" style="width:28px;height:28px;vertical-align:middle;border-radius:8px;margin-right:6px">${esc(p.presence.nm)}${p.sameTab?" (you)":""}</b><i>${p.presence.host?"👑 Host":"Ready"}</i></div>`).join("")}${hum<10?`<div><span>+</span><b>🤖 ${10-hum} robot squad${10-hum>1?"s":""}</b><i>fill the arena</i></div>`:""}</div>
-   ${NET.host?`<div class="bc-opt"><span>Mode</span><div>${[["gem","Gem Hunt"],["showdown","Showdown"],["duo","Duo"]].map(([k,n])=>`<button class="${c.mode===k?"on":""}" data-act="${act("m"+k,()=>set("mode",k))}">${n}</button>`).join("")}</div></div>
-   <div class="bc-opt"><span>World</span><div>${ow.map(i=>`<button class="${c.world===i?"on":""}" data-act="${act("w"+i,()=>set("world",i))}">${WORLDS[i].ic} ${esc(WORLDS[i].n)}</button>`).join("")}</div></div>
-   <div class="bc-opt"><span>Time</span><div>${[3,4,5].map(m=>`<button class="${c.mins===m?"on":""}" data-act="${act("t"+m,()=>set("mins",m))}">${m} min</button>`).join("")}</div></div>
-   <button class="bc-cta" data-act="${act("go",netGo)}">▶ START MATCH</button>`:`<p class="bc-sub">${{gem:"💎 Gem Hunt",showdown:"💥 Showdown",duo:"👯 Duo"}[c.mode]||""} · ${WORLDS[c.world]?WORLDS[c.world].ic+" "+esc(WORLDS[c.world].n):""} · ${c.mins} min</p><p class="bc-sub" style="color:#FFE600">Waiting for the host to start…</p>`}
-   ${!NET.host&&!netHost()?`<p class="bc-sub">The host left the room.</p>`:""}${bk(()=>{netLeave();netMenu()},"← Leave room")}`)}
-function netGo(){if(!NET||!NET.host)return;const ps=netPeers().slice(0,10),c=NET.cfg;const mods=rollMods(curEvent().mod&&Math.random()<.35?curEvent().mod:null);
+  screen(`<div class="nr"><div class="nr-top"><b>PARTY ROOM</b><button class="pk-x" aria-label="Leave room" data-act="${act("lv",()=>{netLeave();plaza()})}">✕</button></div>
+   <div class="nr-body"><div class="nr-col"><div class="nr-code"><span>Room<br>code</span><b>${NET.code.toUpperCase()}</b><button data-act="${act("inv",netInvite)}">Invite friends</button></div>
+    <div class="nr-list">${ps.map(p=>`<div class="nr-p ${p.sameTab?"me":""}"><img src="${portrait(CHI[p.presence.fav]?p.presence.fav:"fares")}"><b>${esc(p.presence.nm)}${p.sameTab?" (you)":""}</b><i class="${p.presence.host?"h":p.presence.rdy?"r":"w"}">${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}${hum<10?`<div class="nr-p bot"><span class="nr-n">${10-hum}</span><b>Robot squads fill the arena</b></div>`:""}</div></div>
+    <div class="nr-col"><div class="nr-h">Vote for a mode</div><div class="nr-modes">${Object.entries(HMODES).map(([k,m])=>`<button class="nr-m ${myV===k?"on":""}" data-act="${act("v"+k,()=>{sfx("ui");NET.R.presence({vote:myV===k?null:k}).catch(()=>{})})}"><span class="nr-art">${modeArt(k)}</span><span class="nr-ml" style="background:${m.c}">${m.ic}<b>${m.n}</b></span>${V[k]?`<em>${V[k]}</em>`:""}</button>`).join("")}</div>
+    ${NET.host?`<div class="bc-opt"><span>World</span><div>${ow.map(i=>`<button class="${c.world===i?"on":""}" data-act="${act("w"+i,()=>set("world",i))}">${esc(WORLDS[i].n)}</button>`).join("")}</div></div>
+     <div class="bc-opt"><span>Time</span><div>${[3,4,5].map(m=>`<button class="${c.mins===m?"on":""}" data-act="${act("t"+m,()=>set("mins",m))}">${m} min</button>`).join("")}</div></div>
+     <p class="nr-st">${guests.length?`${nR} of ${guests.length} friends ready`:"Invite friends, or play with robots now"}</p>
+     <button class="nr-go ${allR?"":"off"}" data-act="${act("go",()=>{if(!allR){sfx("lock");toast("Wait until everyone taps Ready");return}netGo()})}">${allR?"START":"Waiting…"}</button>`
+    :`<p class="nr-st">${esc(WORLDS[c.world]?WORLDS[c.world].n:"")} · ${c.mins} min</p><button class="nr-go rd ${iR?"on":""}" data-act="${act("rdy",()=>{sfx("ui");NET.R.presence({rdy:!iR}).catch(()=>{})})}">${iR?"READY!":"I'M READY"}</button><p class="nr-st">${netHost()?(iR?"Waiting for the host to start…":"Tap Ready so the host can start"):"The host left the room."}</p>`}
+   </div></div></div>`,"pick")}
+function netGo(){if(!NET||!NET.host)return;const ps=netPeers().slice(0,10),c={...NET.cfg};{const V=netVotes(),mx=Math.max(...Object.values(V));if(mx>0){const top=Object.keys(V).filter(k=>V[k]===mx);c.mode=top[Math.floor(Math.random()*top.length)]}}const lucky=c.mode==="lucky";if(lucky)c.mode="gem";const mods=rollMods(curEvent().mod&&Math.random()<.35?curEvent().mod:null);
   const lineup=makeLineup(c.world).map(ch=>ch.id);
-  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:Date.now()+9000,dur:c.mins*60};
+  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:Date.now()+9000,dur:c.mins*60};
   NET.R.presence({g}).catch(()=>{});netStart(g)}
 function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
   const me=netMe();const k=g.order.indexOf(me&&me.peer);const nh=g.order.length;
   auInit();disposeM();UI.classList.add("hide");UI.innerHTML="";
-  const o={mode:g.mode,world:g.world,map:g.map,mods:g.mods,lineup:g.lineup.map(id=>CHI[id]).filter(Boolean),bots:9,dur:g.dur,net:1};
+  const o={mode:g.mode,lucky:g.lucky,world:g.world,map:g.map,mods:g.mods,lineup:g.lineup.map(id=>CHI[id]).filter(Boolean),bots:9,dur:g.dur,net:1};
   newMatch(o);M.net=1;M.netK=k;M.bounty=pick(WORLDS[g.world].mon.filter(m=>!MON[m].flee));
   M.squads.forEach((sq,i)=>{sq.isPlayer=i===k;sq.owner=i<nh?g.order[i]:g.host;sq.remote=sq.owner!==(me&&me.peer);if(i<nh)sq.name=String(g.names[i]||"Player").slice(0,16);else if(g.bn&&g.bn[i])sq.name=g.bn[i];sq.ring.material.opacity=sq.isPlayer?.55:.25});
   if(k<0){M.player=M.squads[0];M.spectator=1}else M.player=M.squads[k];
