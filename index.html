@@ -31,6 +31,26 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 @keyframes bob{50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style id="jcc-css">
+.jcc{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);animation:jccf .2s ease-out;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.jcc .cd{position:relative;min-width:230px;max-width:86vw;text-align:center;padding:16px 28px 14px;border-radius:18px;animation:jccp .38s cubic-bezier(.2,1.5,.4,1)}
+.jcc .cn{width:62px;height:62px;margin:-46px auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3B0,#FFC83D 45%,#D9901A);border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font:28px "Lilita One",sans-serif;color:#7A4A08;animation:jccs 1.2s ease-in-out infinite alternate}
+.jcc .am{font:44px/1 "Lilita One",sans-serif;letter-spacing:1px}
+.jcc .lb{font:600 13px "Nunito Sans",system-ui;margin-top:2px;opacity:.9}
+.jcc .lv{font:600 12px "Nunito Sans",system-ui;margin-top:4px}
+.jcc .ok{margin-top:10px;border:0;border-radius:12px;padding:9px 34px;font:18px "Lilita One",sans-serif;cursor:pointer}
+.jcc.kart .cd{background:linear-gradient(#fff,#E6F1FB);border:4px solid #FFC83D;color:#0C447C;box-shadow:0 6px 0 #0C447C}
+.jcc.kart .ok{background:linear-gradient(#4E9BFF,#1565D8);color:#fff;box-shadow:0 4px 0 #0C447C}
+.jcc.bouta .cd{background:linear-gradient(#FFE9A8,#F7C548);border:4px solid #7A4A08;color:#4A2A04;box-shadow:0 6px 0 #4A2A04}
+.jcc.bouta .ok{background:linear-gradient(#FFE15A,#F2A516);color:#4A2A04;border:3px solid #7A4A08;box-shadow:0 4px 0 #4A2A04}
+.jcc.sayyad .cd{background:linear-gradient(#7A4E2A,#5A361A);border:4px solid #C99A55;color:#F6E7C8;box-shadow:0 6px 0 #2E1B0B;border-radius:10px}
+.jcc.sayyad .am,.jcc.sayyad .ok{font-family:Rye,serif}
+.jcc.sayyad .ok{background:#2B7A4F;color:#F6E7C8;border:2px solid #C99A55;box-shadow:0 4px 0 #13402A}
+.jcc .sp{position:absolute;width:8px;height:8px;border-radius:50%;background:#FFD54A;pointer-events:none;animation:jccx .9s ease-out forwards}
+@keyframes jccf{from{opacity:0}}@keyframes jccp{from{transform:scale(.4);opacity:0}}@keyframes jccs{to{transform:translateY(-4px) rotate(8deg)}}
+@keyframes jccx{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+</style>
 </head>
 <body>
 <style id="jintro">
@@ -1709,7 +1729,7 @@ function clean(d){
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
-  m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
+  if(Array.isArray(d.paid))m.paid=d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).slice(-60).map(x=>[x[0],n(x[1]),n(x[2])]);m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
   if(d.look&&typeof d.look==="object"){const L={};for(const k of ["hair","top","glasses","hat","face","aura"])if(typeof d.look[k]==="string"&&/^[a-z]{1,12}$/.test(d.look[k]))L[k]=d.look[k];for(const k of ["hc","tc","pc","hatc"])if(typeof d.look[k]==="string"&&/^#[0-9A-Fa-f]{6}$/.test(d.look[k]))L[k]=d.look[k];if(Number.isInteger(d.look.skin))L.skin=Math.max(0,Math.min(5,d.look.skin));if(Number.isInteger(d.look.eyes))L.eyes=Math.max(0,Math.min(2,d.look.eyes));m.look=L}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
   if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
@@ -3339,7 +3359,16 @@ $("meme-solo").addEventListener("click",()=>prEnter("meme","solo",true,{},botRoo
 joinFlow("brain");
 
 
-window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n)=>window.JUDOS_RESULT&&window.JUDOS_RESULT(k,pl,n)};
+
+window.JUDOS_COINCARD=(res,game,done)=>{const r=res||{coins:0,levelBonus:0,total:me.jc||0};const c=(r.coins||0)+(r.levelBonus||0);
+  document.querySelectorAll(".jcc").forEach(e=>e.remove());const o=document.createElement("div");o.className="jcc "+(game||"kart");
+  o.innerHTML=`<div class="cd"><div class="cn">J</div><div class="am">+0</div><div class="lb">JUDOS coins earned</div>${r.levelBonus?`<div class="lv">Includes level-up bonus +${r.levelBonus}</div>`:""}<div class="lb">Balance ${(r.total||0).toLocaleString()}</div><button type="button" class="ok">${game==="bouta"?"Collect":"Continue"}</button></div>`;
+  document.body.appendChild(o);const am=o.querySelector(".am"),t0=performance.now(),D=c?900:1;
+  const tick=t=>{const k=Math.min(1,(t-t0)/D),v=Math.round(c*(1-Math.pow(1-k,3)));am.textContent="+"+v;if(k<1&&o.isConnected)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  try{if(c){const A=new (window.AudioContext||window.webkitAudioContext)();[0,.09,.18].forEach((d,i)=>{const g=A.createGain(),os=A.createOscillator();os.type="triangle";os.frequency.value=[988,1319,1760][i];g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.18,A.currentTime+d+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);os.connect(g).connect(A.destination);os.start(A.currentTime+d);os.stop(A.currentTime+d+.3)});setTimeout(()=>A.close(),900)}}catch(e){}
+  if(c){const cd=o.querySelector(".cd");for(let i=0;i<14;i++){const sp=document.createElement("i");sp.className="sp";const a=i/14*6.283;sp.style.cssText=`left:50%;top:18px;--x:${Math.cos(a)*120}px;--y:${Math.sin(a)*90}px;animation-delay:${i*15}ms`;cd.appendChild(sp)}}
+  let fin=false;const close=()=>{if(fin)return;fin=true;o.remove();try{done&&done()}catch(e){}};o.querySelector(".ok").onclick=close;return close};
+window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n,mid)=>window.JUDOS_RESULT?window.JUDOS_RESULT(k,pl,n,mid):null,coins:()=>me.jc||0,coinCard:(r,g,d)=>window.JUDOS_COINCARD(r,g,d)};
 
 (()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
 window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!port())return res();
@@ -3349,12 +3378,12 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
-  try{const m=await import("./sayyad.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./sayyad.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=10");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./bouta.js?v=11");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|sayyad)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=9");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3398,9 +3427,11 @@ function gStats(p){const gs=p.gs||{},g=p.gx||{},o={run:{p:(p.race?p.race.played:
   ["draw","dangle","meme","brain"].forEach(k=>o[k]={p:(g[k]||{}).p||0,w:(g[k]||{}).w||0});["kart","bouta","sayyad"].forEach(k=>o[k]={p:(gs[k]||{}).p||0,w:(gs[k]||{}).w||0});return o}
 function pTotals(p){const s=gStats(p);let pl=0,w=0;for(const k in s){pl+=s[k].p;w+=s[k].w}return{pl,w,wp:pl?Math.round(w/pl*100):0,lp:pl?100-Math.round(w/pl*100):0,s}}
 function toastJ(t){const e=document.createElement("div");e.className="jtoast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function v2Earn(place,n){const win=place===1&&n>1,c=10+(win?40:place<=3&&n>2?15:0);me.jc=(me.jc||0)+c;toastJ(`+${c} coins${win?" · you won!":""}`);v2LevelCheck();return c}
-function v2LevelCheck(){const L=lvOf(me);if(!me.lvc){me.lvc=L;return}while(me.lvc<L){me.lvc++;const b=50*me.lvc;me.jc+=b;const u=(AV3?AV3.LEVELS:[]).find(x=>x[0]===me.lvc);setTimeout(()=>toastJ(`Level ${me.lvc}! +${b} coins${u?" · Unlocked: "+u[1]:""}`),900)}}
-window.JUDOS_RESULT=(key,place,n)=>{if(!["kart","bouta","sayyad"].includes(key))return;me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);v2Earn(place,n);typeof v2PartyResult==="function"&&v2PartyResult(place,n);save();renderChip()};
+function v2Earn(place,n,quiet){const win=place===1&&n>1,c=10+(win?40:place<=3&&n>2?15:0);me.jc=(me.jc||0)+c;if(!quiet)toastJ(`+${c} coins${win?" · you won!":""}`);const lb=v2LevelCheck()||0;return {c,lb}}
+function v2LevelCheck(){const L=lvOf(me);let tb=0;if(!me.lvc){me.lvc=L;return 0}while(me.lvc<L){me.lvc++;const b=50*me.lvc;me.jc+=b;tb+=b;const u=(AV3?AV3.LEVELS:[]).find(x=>x[0]===me.lvc);setTimeout(()=>toastJ(`Level ${me.lvc}! +${b} coins${u?" · Unlocked: "+u[1]:""}`),900)}return tb}
+window.JUDOS_RESULT=(key,place,n,mid)=>{if(!["kart","bouta","sayyad"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
+  if(id){const hit=me.paid.find(x=>x[0]===id);if(hit)return {coins:hit[1],levelBonus:hit[2]||0,total:me.jc||0,level:lvOf(me),repeat:true}}
+  const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);if(me.paid.length>60)me.paid=me.paid.slice(-60)}save();renderChip();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
 function lookOf(p){return p&&p.look&&typeof p.look==="object"?p.look:null}
 function avOwns(slot,id){if(!AV3)return false;const it=AV3.item(slot,id);if(!it)return false;if(it[2]===0&&!(it[3]>lvOf(me)))return true;return (me.own||[]).includes(slot+":"+id)}
 /* ---- Me / profile ---- */
@@ -3548,7 +3579,7 @@ $("party").addEventListener("click",e=>{const t=e.target.closest("button");if(!t
 $("hparty").addEventListener("click",()=>PARTY?v2PartyShow():v2PartyCreate());
 $("hjoin").addEventListener("click",()=>{const ov=document.createElement("div");ov.className="jsheet";ov.innerHTML=`<div class="bcard"><h3 class="bh2" style="margin-top:0">Join with a code</h3><p class="bmut">Enter the 4-letter code from your friend's party.</p><input id="jsc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Party code" style="text-transform:uppercase;letter-spacing:6px;text-align:center;font:400 26px 'Archivo Black'"><div class="row" style="display:flex;gap:8px;margin-top:12px"><button class="bbtn w" data-c style="flex:1">Cancel</button><button class="bbtn p" data-j style="flex:1">Join</button></div></div>`;document.body.appendChild(ov);
   const i=ov.querySelector("#jsc");setTimeout(()=>i.focus(),50);ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-c]"))ov.remove();if(e.target.closest("[data-j]")){const c=i.value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){toastJ("Enter the 4-letter code");return}ov.remove();v2PartyEnter(c,false)}}});
-window.JUDOS_BACK=()=>{renderJHome();if(PARTY)v2PartyShow()};
+window.JUDOS_BACK=()=>{try{renderChip()}catch(e){}renderJHome();if(PARTY)v2PartyShow()};
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
 
 /* landing heroes */

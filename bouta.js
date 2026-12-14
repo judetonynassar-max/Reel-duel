@@ -1461,7 +1461,7 @@ function afterMatch(r,o,p,scene){const b=BP(),s=b.stats,top5=r.place<=5,practice
     const E=curEvent(),ev=b.ev;const add={pinatas:r.st.pinatas,bounty:r.st.bounty,icespirits:r.st.icespirits,lavaGems:r.world===5?r.gems:0,pumpkins:r.world===6?r.st.monsters:0,robotWins:r.place<=3?1:0,hatchlings:Math.round((r.gems-(p.gems||0))/5)}[E.k]||0;ev.v+=add;gained.event=add;
     if(E.k==="robotWins"&&ev.v>=E.goal[0]&&!b.evUnl){b.evUnl=1;grantChar("rita");grantChar("bolt")}
     gained.coins=Math.round(10+r.gems/4);b.coins+=gained.coins}
-  if(!practice)try{J.result&&J.result("bouta",r.place,r.n)}catch(e){}
+  if(!practice)try{r.mid=r.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));r.jres=J.result?J.result("bouta",r.place,r.n,r.mid):null}catch(e){}
   const newsW=syncWorlds();const achs=checkAch();save();
   const tier=practice?-1:r.place<=1?2:r.place<=4?1:0;const mult=PTAPS[Math.min(9,r.place-1)]+(b.streak>=10?3:b.streak>=5?2:b.streak>=2?1:0);
   if(TOUR){TOUR.res.push(r.order);r.order.forEach(x=>{TOUR.pts[x.name]=(TOUR.pts[x.name]||0)+TPTS[x.place-1];TOUR.gems[x.name]=(TOUR.gems[x.name]||0)+(x.gems||0)})}
@@ -1471,7 +1471,7 @@ function afterMatch(r,o,p,scene){const b=BP(),s=b.stats,top5=r.place<=5,practice
    <div class="bc-stats">${[["Coins",st.coins],["Recruited",st.recruits],["Fusions",st.fusions],["Monsters",st.monsters],["Bosses",st.bosses],["Squads busted",st.busts],["Spells",st.spells],["Survived",mmss(r.surv)]].map(([a,v])=>`<div><b>${v}</b><span>${a}</span></div>`).join("")}</div>
    ${practice?"":`<p class="bc-sub">+${gained.coins} 🪙 · +${gained.energy} portal energy${gained.trophies!=null?` · ${gained.trophies>=0?"+":""}${gained.trophies} 🏆`:""} · 🔥 streak ${b.streak}${mult>1?` (chest ×${mult})`:""}</p>`}
    ${achs.length?`<div class="bc-achn">${achs.map(a=>`<div>🏅 ${esc(a[0])}</div>`).join("")}</div>`:""}
-   <button class="bc-cta" data-act="${act("cer",()=>ceremony(r,p,()=>{const go=()=>tier>=0?rewardChest(tier,mult,()=>afterRewards(o,[])):afterRewards(o,[]);if(gained.lgUp)return leagueUp(gained.lgUp,go);go()}))}">Continue</button>`)}
+   <button class="bc-cta" data-act="${act("cer",()=>ceremony(r,p,()=>{const go=()=>tier>=0?rewardChest(tier,mult,()=>afterRewards(o,[])):afterRewards(o,[]);if(gained.lgUp)return leagueUp(gained.lgUp,go);go()}))}">Continue</button>`);if(!r.jcc){r.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(r.jres||{coins:0,levelBonus:0,total:J.coins?J.coins():0},"bouta")}catch(e){}},900)}}
 function afterRewards(o,newsW){if(NET&&NET.R&&o&&o.net)return netLobby();if(newsW.length)return unlockShow(newsW,()=>afterRewards(o,[]));if(TOUR){TOUR.i++;if(TOUR.i<TOUR.n)return tourStandings(false);return tourStandings(true)}plaza()}
 function unlockShow(list,done){const c=list.shift();if(!c)return done();sfx("fusion");screen(`<div class="bc-unl"><span>NEW CHARACTER!</span>${chImg(c,150)}<h2>${esc(c.n)}</h2><p style="color:${RAR[c.r].c}">${RAR[c.r].n} · ${CLS[c.c].ic} ${CLS[c.c].n}</p><p>${esc(c.t)}</p><button class="bc-cta" data-act="${act("u",()=>unlockShow(list,done))}">Awesome!</button></div>`)}
 function ceremony(r,p,next){// squad celebrates in the arena
