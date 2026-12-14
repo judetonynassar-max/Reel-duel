@@ -54,7 +54,7 @@ fortress2:{sky:0x1e0b0b,fog:0x2e1010,gnd:0x3b3330,road:0x77706a,edge:"lava",sh:3
 /* ---------- 8 cups, 32 tracks ---------- */
 const CUPS=[
 {n:"Cedar Cup",ic:"🌲",k:"new"},{n:"Citrus Cup",ic:"🍊",k:"new"},{n:"Comet Cup",ic:"☄️",k:"new"},{n:"Crown Cup",ic:"👑",k:"new"},
-{n:"Pebble Cup",ic:"🪨",k:"classic"},{n:"Mango Cup",ic:"🥭",k:"classic"},{n:"Fern Cup",ic:"🌿",k:"classic"},{n:"Bolt Cup",ic:"⚡",k:"classic"}];
+{n:"Purple Cup",ic:"🪨",k:"classic"},{n:"Mango Cup",ic:"🥭",k:"classic"},{n:"Fern Cup",ic:"🌿",k:"classic"},{n:"Bold Cup",ic:"⚡",k:"classic"}];
 const TRACKS=[
 ["Judos Circuit","stadium","A friendly stadium loop with wide roads, gentle corners and boost pads before the last turn."],
 ["Goat Meadows","farm","Farm country with wandering goats, grassy shortcuts and rolling hills."],
@@ -276,6 +276,17 @@ const CSS=`
 @media (orientation:landscape){.lt .chs{display:grid;grid-template-columns:minmax(170px,28%) 1fr;gap:0 18px;align-items:start}.lt .chs>*{grid-column:2}.lt .chs>.yk-pick{grid-column:1;grid-row:1/span 9;position:sticky;top:0}
  .lt .chs .yk-go{grid-column:1;grid-row:10}}
 /* main menu 2x2 */
+.kpc{max-width:min(860px,calc((100vh - 120px) * 2.6));margin:0 auto;background:#fff;border:2px solid #d8dbe3;border-radius:10px;padding:6px;box-shadow:0 3px 10px #0002}
+.kpc>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
+.kpc-h{display:flex;align-items:center;gap:10px;margin-bottom:5px}.kpc-h .fav{box-shadow:0 0 0 3px #fff,0 0 0 5px #0b2d57}
+.kpc-h b{font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
+.kpc-h span{margin-left:auto;font:400 15px "Lilita One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
+.kpc-g{display:grid;grid-template-columns:62px repeat(8,1fr);gap:3px;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d;box-shadow:0 0 0 2px #d9c04a;padding:4px}
+.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(28px,8.5vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Lilita One",sans-serif;line-height:1}
+.kpc-g>span.hd{background:none;min-height:0;padding:2px 0;font-size:11px;color:#bfe3ff;text-align:center}.kpc-g>span.cl{background:#14284a;font-size:14px;color:#ffe600}
+.kpc-g>span.un{background:#2c4f86;border:1.5px dashed #7fb4ea}.kpc-g>span.lk{background:#101c33;color:#5d6f91}.kpc-g svg{width:clamp(16px,4.6vh,24px);height:clamp(16px,4.6vh,24px)}
+.kpc-g em{font-style:normal;font-size:10px;margin-top:1px;color:#ffe9a0}
+.kpc-h .kpc-c{margin:0!important;width:auto;padding:4px 20px;font-size:18px;max-width:none}.kpc-h span{margin-left:auto}
 .yk-m4{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(860px,calc((100vh - 160px) * 1.85));margin:0 auto}
 .yk-m4 button{position:relative;background:#fff!important;border:2px solid #d8dbe3!important;border-radius:10px;padding:6px!important;box-shadow:0 3px 10px #0002}
 .yk-m4 button>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
@@ -1394,7 +1405,15 @@ let TITLED=false;
 function titleScreen(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();UI.classList.remove("lt");
   const F=[["banana",8,18,0],["coin",26,8,.4],["gem",74,10,.8],["kart_red",88,22,.2],["kart_green",6,66,1],["coin",30,74,.6],["gem",70,72,.3],["kart_purple",90,64,.9],["banana",50,6,1.2]];
   UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${F.map(([n,x,y,d])=>`<img class="kt-fl" src="img/ui/${n}.png" alt="" style="left:${x}%;top:${y}%;animation-delay:-${d*2}s;margin-left:-40px">`).join("")}<div class="kt-ring"></div><div class="kt-lg"><b>YALLA<br>KART</b><span>full gas · no brakes</span></div></div>
-  <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;sfx("ui");mainMenu()})}">Start</button></div></div>`;UI.classList.remove("hide")}
+  <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;sfx("ui");progressCard()})}">Start</button></div></div>`;UI.classList.remove("hide")}
+function kTrophy(t){const c=t>=3?["#FFD23F","#B07A00"]:t===2?["#E3E8EF","#7B8794"]:["#E39A5C","#8A4A14"];return `<svg viewBox="0 0 24 24"><path d="M6 3h12v3h3c0 4-2 6-4.5 6.5C15.5 15 14 16 13 16v2h3v3H8v-3h3v-2c-1 0-2.5-1-3.5-3.5C5 12 3 10 3 6h3z" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 6h7" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/></svg>`}
+function progressCard(){ACTS={};const k=KP(),lock='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+  const short=n=>n.replace(" Cup","");
+  const cells=CLASSES.map((cl,ci)=>`<span class="cl">${escH(cl.n)}</span>`+CUPS.map((cu,i)=>{const ok=classOpen(ci)&&cupOpen(cl.id,i),r=k.cups[cl.id][i]||{t:0,r:-1};if(!ok)return `<span class="lk" aria-label="${escH(short(cu.n))} ${cl.n} locked">${lock}</span>`;if(!r.t&&r.r<0)return `<span class="un" aria-label="${escH(short(cu.n))} ${cl.n} not raced"></span>`;return `<span aria-label="${escH(short(cu.n))} ${cl.n}">${r.t?kTrophy(r.t):""}${r.r>=0?`<em>${RANKS[r.r]}</em>`:""}</span>`}).join("")).join("");
+  screen(`<div class="kpc"><div><div class="kpc-h">${J.avatar?J.avatar(40):""}<b>${escH(J.name?J.name():(J.me.nick||"Player"))}</b><span>${completion().pct}% complete</span><button class="yk-cta kpc-c" data-act="${act("go",()=>{sfx("ui");mainMenu()})}">Continue ›</button></div>
+   <div class="kpc-g"><span class="hd"></span>${CUPS.map(c=>`<span class="hd">${escH(short(c.n))}</span>`).join("")}${cells}</div></div></div>
+   ${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
+  const h=UI.querySelector(".yk-head");if(h)h.textContent="Your progress"}
 function licFav(){const k=KP();let id=k.lic&&k.lic.ch;if(!id){let b=0;for(const c in k.fc)if(k.fc[c]>b){b=k.fc[c];id=c}}return CHARS.find(c=>c.id===id&&charOpen(c))||CHARS.find(charOpen)||CHARS[0]}
 function licenseScreen(){ACTS={};const k=KP(),ch=licFav(),fv=Object.entries(k.fv||{}).sort((a,b)=>b[1]-a[1])[0],ft=Object.entries(k.tp||{}).sort((a,b)=>b[1]-a[1])[0];
   const veh=fv&&VEH.find(v=>v.id===fv[0]),tr=ft&&TRACKS[+ft[0]],pct=k.races?Math.round(k.wins/k.races*100):0,lv=Math.max(1,Math.floor(Math.sqrt(k.races*2))+1);
