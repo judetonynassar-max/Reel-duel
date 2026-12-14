@@ -760,7 +760,7 @@ function secrets(){const p=HP();screen(`<h2>🐉 Secret Challenges</h2><div clas
 let MP=null;const BOTNAMES=["Abu Sami","Wardeh","Zghir","Abu Toni","Em Elie","Jiddo","Sitt Mona","Abu Fadi"];
 function mkBot(d){return{acc:[.6,.78,.9][d],aim:[.45,.65,.9][d],react:[.6,.35,.22][d],oops:[.12,.06,.03][d]}}
 function versusSetup(o){o=o||{bots:3,rounds:3,env:"random",cat:"mixed",d:1,pw:true,teams:false};const opt=(l,k,vals,names)=>`<div class="sy-opt"><span>${l}</span><div>${vals.map((v,i)=>`<button class="${o[k]===v?"on":""}" data-act="${act(k+i,()=>{o[k]=v;versusSetup(o)})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  screen(`<h2>⚔️ Versus</h2><p class="sy-sub">Everyone shoots at the same birds at the same time. First hit takes the bird. To play friends on their own phones, use 🌐 Online with friends on the main menu.</p>
+  screen(`<h2>⚔️ Versus</h2><p class="sy-sub">Everyone shoots at the same birds at the same time. First hit takes the bird. To play friends on their own phones, use Group Code Friends on the main menu.</p>
   ${opt("Robot hunters","bots",[1,2,3,4,5,6,7])}${opt("Rounds","rounds",[3,4,5])}${opt("Place","env",["random"].concat(Object.keys(ENVS).filter(e=>e!=="dragon")),["🎲 Random"].concat(Object.keys(ENVS).filter(e=>e!=="dragon").map(e=>ENVS[e].n)))}${opt("Birds","cat",["mixed","duck","goose","quail","pheasant","grouse"],["Mixed","Ducks","Geese","Quail","Pheasants","Grouse"])}${opt("Difficulty","d",[0,1,2],["Easy","Normal","Hard"])}${opt("Power-ups","pw",[true,false],["On","Off"])}${opt("Teams","teams",[false,true],["Solo","Red vs Blue"])}
   <button class="sy-cta" data-act="${act("go",()=>{const n=o.bots+1,cfg=TEAMCFG[n]||[1,1];MP={kind:"versus",o,round:0,players:[{name:HP().name,col:PCOL[0],tot:0,rs:[]}].concat(Array.from({length:o.bots},(_,i)=>({name:BOTNAMES[i],col:PCOL[i+1],bot:mkBot(o.d),tot:0,rs:[]})))};
     if(o.teams)MP.players.forEach((p,i)=>p.team=i<cfg[0]?0:1);gearPick(0,()=>vsRound())})}">Start</button>${bk(mainMenu)}`)}
@@ -843,7 +843,7 @@ function withSeed(key,fn){if(!key)return fn();const mr=Math.random;Math.random=s
 const sNow=()=>Date.now()+(!SN.host&&SN.offs.length?SN.offs.slice().sort((a,b)=>a-b)[SN.offs.length>>1]:0);
 const sPeers=()=>SN.R?SN.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
 const sMe=()=>sPeers().find(p=>p.sameTab),sHost=()=>sPeers().find(p=>p.presence.host);
-function sNetMenu(){SN.view="menu";screen(`<h2>🌐 Online with friends</h2>
+function sNetMenu(){SN.view="menu";screen(`<h2>Group Code Friends</h2>
   <div class="sy-card"><b>Hunt with friends</b><p class="sy-sub">Everyone sees the same birds at the same time. First hit takes the bird! Make a room and send the link or code; robot hunters can join too.</p>
   <button class="sy-cta" data-act="${act("nc",()=>sNetEnter(Array.from({length:4},()=>SNCH[Math.random()*SNCH.length|0]).join(""),true))}">Create a room</button>
   <div style="display:flex;gap:8px;margin-top:10px"><input id="sy-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:2px solid #fff;background:#1d2b1a;color:#fff;font:900 20px system-ui;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="sy-cta" style="width:auto;margin:0" data-act="${act("nj",()=>{const c=(UI.querySelector("#sy-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");sNetEnter(c,false)})}">Join</button></div></div>${bk(mainMenu)}`)}
