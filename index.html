@@ -1719,6 +1719,7 @@ const ACH=[
  ["champ","Champion","Be #1 on any topic leaderboard (2+ players)",null]
 ];
 const blank=()=>({av:null,gx:{draw:{p:0,w:0},dangle:{p:0,w:0,daily:null},meme:{p:0,w:0,hof:[]},brain:{p:0,w:0,best:0}},fr:[],rq:[],dc:[],race:{played:0,wins:0,podiums:0,best:0,solo:0,soloWins:0,comeback:0,fastMax:0},pic:"",picAv:0,jc:150,lvc:0,look:null,own:[],gs:{},ch:{},mini:{blitz:{},write:{},odd:0},nick:"",games:0,wins:0,xp:0,perfect:0,top:0,streak:0,bestStreak:0,online:{games:0,wins:0},stats:{},ach:{}});
+window.JPAIDTRIM=a=>{if(!Array.isArray(a))return [];const g=a.filter(x=>String(x[0]).startsWith("grant:")).slice(-200),o=a.filter(x=>!String(x[0]).startsWith("grant:")).slice(-60);return g.concat(o)};
 function clean(d){
   const n=x=>Math.max(0,Math.min(1e7,Math.floor(Number(x)||0))),m=blank();
   if(!d||typeof d!=="object")return m;
@@ -1729,7 +1730,7 @@ function clean(d){
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
-  if(Array.isArray(d.paid))m.paid=d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).slice(-60).map(x=>[x[0],n(x[1]),n(x[2])]);m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
+  if(Array.isArray(d.paid))m.paid=window.JPAIDTRIM(d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).map(x=>[x[0],n(x[1]),n(x[2])]));m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
   if(d.look&&typeof d.look==="object"){const L={};for(const k of ["hair","top","glasses","hat","face","aura"])if(typeof d.look[k]==="string"&&/^[a-z]{1,12}$/.test(d.look[k]))L[k]=d.look[k];for(const k of ["hc","tc","pc","hatc"])if(typeof d.look[k]==="string"&&/^#[0-9A-Fa-f]{6}$/.test(d.look[k]))L[k]=d.look[k];if(Number.isInteger(d.look.skin))L.skin=Math.max(0,Math.min(5,d.look.skin));if(Number.isInteger(d.look.eyes))L.eyes=Math.max(0,Math.min(2,d.look.eyes));m.look=L}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
   if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
@@ -3368,7 +3369,10 @@ window.JUDOS_COINCARD=(res,game,done)=>{const r=res||{coins:0,levelBonus:0,total
   try{if(c){const A=new (window.AudioContext||window.webkitAudioContext)();[0,.09,.18].forEach((d,i)=>{const g=A.createGain(),os=A.createOscillator();os.type="triangle";os.frequency.value=[988,1319,1760][i];g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.18,A.currentTime+d+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);os.connect(g).connect(A.destination);os.start(A.currentTime+d);os.stop(A.currentTime+d+.3)});setTimeout(()=>A.close(),900)}}catch(e){}
   if(c){const cd=o.querySelector(".cd");for(let i=0;i<14;i++){const sp=document.createElement("i");sp.className="sp";const a=i/14*6.283;sp.style.cssText=`left:50%;top:18px;--x:${Math.cos(a)*120}px;--y:${Math.sin(a)*90}px;animation-delay:${i*15}ms`;cd.appendChild(sp)}}
   let fin=false;const close=()=>{if(fin)return;fin=true;o.remove();try{done&&done()}catch(e){}};o.querySelector(".ok").onclick=close;return close};
-window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n,mid)=>window.JUDOS_RESULT?window.JUDOS_RESULT(k,pl,n,mid):null,coins:()=>me.jc||0,coinCard:(r,g,d)=>window.JUDOS_COINCARD(r,g,d)};
+window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n,mid)=>window.JUDOS_RESULT?window.JUDOS_RESULT(k,pl,n,mid):null,coins:()=>me.jc||0,coinCard:(r,g,d)=>window.JUDOS_COINCARD(r,g,d),
+  avatar:(sz=56)=>{const bg=picOk(me.pic)?"#E9E2FF":avOk(me.av)?"#241c33":colOf(myKey());return `<span class="fav" style="width:${sz}px;height:${sz}px;background:${bg}">${avInner(me)}</span>`},
+  name:()=>nickOf(me),
+  grant:(id,amt)=>{me.paid=Array.isArray(me.paid)?me.paid:[];const k="grant:"+id;if(me.paid.some(x=>x[0]===k))return null;const a=Math.max(0,Math.floor(amt)||0),lv0=lvOf(me);me.jc=(me.jc||0)+a;me.paid.push([k,a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return {coins:a,levelBonus:0,total:me.jc,level:lvOf(me),levelUp:lvOf(me)>lv0}}};
 
 (()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
 window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!port())return res();
@@ -3380,7 +3384,7 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
 $("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
   try{const m=await import("./sayyad.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=11");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./bouta.js?v=12");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|sayyad)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
   try{const m=await import("./kart.js?v=9");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
@@ -3431,7 +3435,7 @@ function v2Earn(place,n,quiet){const win=place===1&&n>1,c=10+(win?40:place<=3&&n
 function v2LevelCheck(){const L=lvOf(me);let tb=0;if(!me.lvc){me.lvc=L;return 0}while(me.lvc<L){me.lvc++;const b=50*me.lvc;me.jc+=b;tb+=b;const u=(AV3?AV3.LEVELS:[]).find(x=>x[0]===me.lvc);setTimeout(()=>toastJ(`Level ${me.lvc}! +${b} coins${u?" · Unlocked: "+u[1]:""}`),900)}return tb}
 window.JUDOS_RESULT=(key,place,n,mid)=>{if(!["kart","bouta","sayyad"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
   if(id){const hit=me.paid.find(x=>x[0]===id);if(hit)return {coins:hit[1],levelBonus:hit[2]||0,total:me.jc||0,level:lvOf(me),repeat:true}}
-  const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);if(me.paid.length>60)me.paid=me.paid.slice(-60)}save();renderChip();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
+  const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);me.paid=window.JPAIDTRIM(me.paid)}save();renderChip();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
 function lookOf(p){return p&&p.look&&typeof p.look==="object"?p.look:null}
 function avOwns(slot,id){if(!AV3)return false;const it=AV3.item(slot,id);if(!it)return false;if(it[2]===0&&!(it[3]>lvOf(me)))return true;return (me.own||[]).includes(slot+":"+id)}
 /* ---- Me / profile ---- */
