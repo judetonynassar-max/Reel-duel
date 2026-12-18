@@ -799,8 +799,9 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
   else if(K==="bomb"){sph(.62,"#2A2A3A",0,1.15,0,body,16);box(.26,.18,.26,"#6B7280",0,1.82,0,body);const fu=cyl(.03,.03,.35,"#8B5A2B",.08,2.05,0,body,5);fu.rotation.z=-.4;sph(.09,"#FFC21F",.18,2.22,0,body,6)}
   else if(K==="toaster"){box(1.1,1.0,.8,"#D9DEE8",0,1.15,0,body);box(.32,.28,.5,"#E8B06A",-.22,1.72,0,body);box(.32,.36,.5,"#E8B06A",.22,1.76,0,body)}
   else if(K==="cactus"){cyl(.36,.36,1.0,sk,0,1.05,0,body,10)}
-  else{const tor=cyl(.44,.34,.72,o,0,.82,0,body,12);if(F.plaid){box(.74,.08,.02,"#111",0,1.1,.31,body);box(.74,.08,.02,"#111",0,.85,.29,body)}if(F.belt)cyl(.37,.37,.1,"#FFC21F",0,.72,0,body,12);
-    if(F.stripes)[.85,1.15].forEach(y=>cyl(.37,.35,.09,"#111",0,y,0,body,12))}
+  else{const tor=F.skirt?cyl(.4,.34,.56,o,0,.74,0,body,12):cyl(.44,.34,.72,o,0,.82,0,body,12);if(F.plaid){box(.74,.08,.02,"#111",0,1.1,.31,body);box(.74,.08,.02,"#111",0,.85,.29,body)}if(F.belt)cyl(.37,.37,.1,"#FFC21F",0,.72,0,body,12);
+    if(F.stripes)(F.skirt?[.66,.86]:[.85,1.15]).forEach(y=>cyl(.37,.35,.09,"#111",0,y,0,body,12))}
+  if(F.skirt){cyl(.4,.62,.34,"#FFD23F",0,.44,0,body,14);cyl(.52,.58,.08,"#111",0,.4,0,body,14)}
   if(F.shell){const sh=sph(.58,"#2FA35B",0,1.05,-.25,body,12);sh.scale.set(1,1.05,.7);[[0,1.25],[-.25,.9],[.25,.9]].forEach(([x,y])=>sph(.16,"#1E7A3E",x,y,-.62,body,6).scale.set(1,1,.3))}
   if(F.wings)[-1,1].forEach(s=>{const w=sph(.42,"#CFF1FF",s*.42,1.3,-.3,body,10);w.scale.set(.25,.9,.6);w.rotation.z=s*.5;w.material=new THREE.MeshLambertMaterial({color:0xcff1ff,transparent:true,opacity:.75})});
   if(F.cape){const c=box(.8,1.0,.05,"#D7263D",0,1.0,-.34,body);c.rotation.x=.15}
@@ -820,7 +821,7 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
     if(F.wool)for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sph(.17,"#F7F3EA",Math.cos(a)*.36,Math.sin(a)*.36+.04,-.06,head,8)}
     const hd=sph(hz,sk,0,0,0,head,16);if(F.k==="frog"){hd.scale.set(1.15,.85,1)}if(F.k==="octopus")hd.scale.set(1.05,1.15,1);
     if(F.face)sph(.3,F.face,0,-.06,.12,head,14).scale.set(1,1,.9);
-    if(F.stripes)[-.18,-.3].forEach(y=>cyl(hz*.92,hz*.9,.06,"#111",0,y,0,head,14));
+    if(F.stripes&&!F.skirt)[-.18,-.3].forEach(y=>cyl(hz*.92,hz*.9,.06,"#111",0,y,0,head,14));
     // ears
     const E=F.ears;
     if(E===undefined)[-1,1].forEach(s=>sph(.08,sk,s*.38,0,0,head,8));
@@ -859,6 +860,8 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
     if(SN!=="walrus"){const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,SN==="muzzle"||SN==="fox"||SN==="wolf"||SN==="raccoon"||SN==="beaver"?-.24:-.16,F.ftop?.38:.35);head.add(sm)}
     if(F.be==="white")sph(.26,"#F2F2F2",0,-.22,.16,head,10).scale.set(1.1,.9,.8);
     if(F.hair==="long")sph(.4,F.h||"#2a1a10",0,-.05,-.12,head,12).scale.set(1.05,1.15,.9);
+    if(F.hair==="pony"){const hc2=F.h||"#2a1a10";sph(.4,hc2,0,.1,-.06,head,12).scale.set(1.04,.82,1);sph(.3,hc2,0,.25,.2,head,10).scale.set(1.25,.42,.62);const tl=sph(.2,hc2,.3,.02,-.34,head,10);tl.scale.set(.75,1.9,.75);tl.rotation.z=-.45;
+      [-1,1].forEach(s=>{const b=cone(.09,.18,"#FF4FA3",.24+s*.11,.3,-.26,head,6);b.rotation.z=s*Math.PI/2});sph(.05,"#FF4FA3",.24,.3,-.26,head,6)}
     // hats
     const T=F.hat,hc=F.hc||"#888";
     if(T==="cap"){const c=sph(.39,hc,0,.12,0,head,12);c.scale.set(1,.55,1);box(.32,.04,.25,hc,0,.12,.36,head)}
@@ -1584,7 +1587,7 @@ const FACE={
  djeej:{k:"chicken"},
  hattab:{sk:"#9A5A2E",ears:"round",snout:"beaver",mz:"#D9A070",ex:"buck",o:"#D7263D",plaid:1,hat:"beanie",hc:"#1FA3A3"},
  fils:{k:"slime",sk:"#FFC21F",ex:"gold"},
- nahle:{sk:"#FFD23F",stripes:1,ant:1,wings:1,hair:"long",h:"#2a1a10",ex:"smile",o:"#141414",lash:1},
+ nahle:{sk:"#FFD23F",stripes:1,ant:1,wings:1,hair:"pony",bow:1,skirt:1,h:"#2a1a10",ex:"smile",o:"#141414",lash:1},
  jabal:{sk:"#9AA3AE",ears:"round",horn:"rhino",snout:"muzzle",mz:"#C3CAD3",ex:"angry",o:"#5A6B3A",br:"angry",big:1},
  teta:{k:"mushroom",sk:"#FFE2C2",cap:"#E63946",ex:"smile",gl:1,lash:1,o:"#8E5BD8"},
  sarraf:{k:"pig",sk:"#FF9FB8",ex:"smirk",o:"#2FA35B",hat:"tophat",hc:"#1D2B4F",mono:1},
@@ -1619,7 +1622,7 @@ const FACE={
  bolt:{k:"robot",c:"#2B9BE8"},
  drmichael:{k:"brain"},
  you3d:{s:1,hat:"cap",hc:"#FFE600",hair:"short",h:"#2b1a10",ex:"grin",o:"#6B4EF0"}};
-function faceSVG(id){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"});const K="#141414",SW=w=>`stroke="#141414" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,S=SW(4);
+function faceSVG(id,over){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"},over||{});const K="#141414",SW=w=>`stroke="#141414" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,S=SW(4);
   const eyes=(y=96,dx=20,r=11,pup="#141414")=>[-1,1].map(k=>`<ellipse cx="${100+k*dx}" cy="${y}" rx="${r}" ry="${r*1.15}" fill="#fff" ${S}/><circle cx="${100+k*dx+3}" cy="${y+2}" r="${r*.5}" fill="${pup}"/><circle cx="${100+k*dx+5}" cy="${y-1}" r="${r*.18}" fill="#fff"/>`).join("");
   const wrap=inner=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${inner}</svg>`;
   if(F.k==="chicken")return wrap(`<ellipse cx="100" cy="190" rx="70" ry="40" fill="#fff" ${S}/><path d="M86 34c-4-16 10-22 14-10 4-14 20-10 14 4 12-4 16 10 4 14z" fill="#E63946" ${S}/><ellipse cx="100" cy="100" rx="58" ry="62" fill="#fff" ${S}/>${eyes(88,22,12)}<path d="M84 110l16-8 16 8-16 14z" fill="#FFB000" ${S}/><path d="M96 122c0 12 10 12 10 0" fill="#E63946" ${S}/><path d="M70 74l14 4M130 74l-14 4" ${S}/>`);
@@ -1645,6 +1648,11 @@ function faceSVG(id){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"})
   if(F.claws)body=`<path d="M10 170q10-40 40-40l10 20-20 4 16 16q-30 20-46 0z" fill="${sk}" ${S}/><path d="M190 170q-10-40-40-40l-10 20 20 4-16 16q30 20 46 0z" fill="${sk}" ${S}/><ellipse cx="100" cy="196" rx="60" ry="26" fill="${sk}" ${S}/>`;
   if(F.arms)body=`<path d="M40 200v-50a14 14 0 0 1 28 0v50z" fill="${sk}" ${S}/><path d="M18 150v-26a10 10 0 0 1 20 0v40h20" fill="none" stroke="#141414" stroke-width="22" stroke-linecap="round"/><path d="M18 150v-26a10 10 0 0 1 20 0v40h20" fill="none" stroke="${sk}" stroke-width="14" stroke-linecap="round"/><path d="M182 140v-30a10 10 0 0 0-20 0v44h-20" fill="none" stroke="#141414" stroke-width="22" stroke-linecap="round"/><path d="M182 140v-30a10 10 0 0 0-20 0v44h-20" fill="none" stroke="${sk}" stroke-width="14" stroke-linecap="round"/><rect x="60" y="140" width="80" height="70" rx="30" fill="${sk}" ${S}/><circle cx="166" cy="104" r="9" fill="#FF6FA8" ${S}/>`;
   if(F.hair==="long")hairB=`<path d="M46 96c-6 50 2 80 20 92h68c18-12 26-42 20-92z" fill="${h}" ${S}/>`;
+  {const bang=`<path d="M46 92c0-52 108-52 108 0-12-14-30-18-42-12-10-8-30-8-42 2-8-2-16 2-24 10z" fill="${h}" ${S}/>`,bow=(x,y,c="#FF4FA3")=>`<path d="M${x} ${y}l-16-10v20zM${x} ${y}l16-10v20z" fill="${c}" ${S}/><circle cx="${x}" cy="${y}" r="5" fill="${c}" ${S}/>`;
+   if(F.hair==="pig"){hairB=`<circle cx="36" cy="118" r="24" fill="${h}" ${S}/><circle cx="164" cy="118" r="24" fill="${h}" ${S}/>`;hairF+=bang+bow(48,96)+bow(152,96)}
+   if(F.hair==="pony"){hairB=`<path d="M132 52c46-10 58 50 34 100-6-34-14-56-40-72z" fill="${h}" ${S}/>`;hairF+=bang+bow(140,52)}
+   if(F.hair==="bob"){hairB=`<path d="M40 100c-6-80 126-80 120 0l2 44c-10 10-24 10-30 2h-64c-6 8-20 8-30-2z" fill="${h}" ${S}/>`;hairF+=bang}
+   if(F.bow)hairF+=bow(66,16)}
   if(F.hair==="short")hairF=`<path d="M50 84c0-36 100-40 100 0-14-14-40-18-50-10-12-8-36-6-50 10z" fill="${h}" ${S}/>`;
   // ears
   const E=F.ears;let ears="";
@@ -1696,7 +1704,7 @@ function faceSVG(id){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"})
   let face=`${ears}<ellipse cx="100" cy="100" rx="${54*big}" ry="${56*big}" fill="${sk}" ${S}/>${fc!==sk?`<ellipse cx="100" cy="112" rx="42" ry="40" fill="${fc}"/>`:""}`;
   if(F.k==="frog")face=`<ellipse cx="100" cy="112" rx="62" ry="50" fill="${sk}" ${S}/><circle cx="70" cy="64" r="22" fill="${sk}" ${S}/><circle cx="130" cy="64" r="22" fill="${sk}" ${S}/><ellipse cx="100" cy="130" rx="40" ry="18" fill="#C8F0A0"/>`;
   if(F.k==="octopus")face=`<ellipse cx="100" cy="96" rx="62" ry="66" fill="${sk}" ${S}/><circle cx="70" cy="54" r="6" fill="#FFD0C8"/><circle cx="134" cy="66" r="8" fill="#FFD0C8"/>`;
-  if(F.stripes)face+=`<path d="M56 140q44 14 88 0M66 152q34 10 68 0" stroke="#141414" stroke-width="8" fill="none" opacity=".85"/>`;
+  if(F.stripes&&!F.skirt)face+=`<path d="M56 140q44 14 88 0M66 152q34 10 68 0" stroke="#141414" stroke-width="8" fill="none" opacity=".85"/>`;
   if(F.cheek||F.lash)face+=`<circle cx="66" cy="118" r="8" fill="#FF8FA8" opacity=".55"/><circle cx="134" cy="118" r="8" fill="#FF8FA8" opacity=".55"/>`;
   if(F.dirt)face+=`<circle cx="70" cy="126" r="5" fill="#2a1a10" opacity=".4"/><circle cx="132" cy="80" r="4" fill="#2a1a10" opacity=".4"/>`;
   if(F.wart)face+=`<circle cx="130" cy="120" r="5" fill="#4E9E2A" ${SW(2)}/>`;
@@ -1841,7 +1849,7 @@ export function open(judos){J=judos;if(document.getElementById("bc"))return;BP()
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
-export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg};
+export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg,animFig};
 export const _test={get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
 
 
