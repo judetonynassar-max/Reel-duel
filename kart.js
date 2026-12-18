@@ -216,6 +216,7 @@ const CSS=`
 .kp b{flex:1;font-family:"Archivo Black",system-ui;font-weight:400;font-size:14px;display:flex;flex-direction:column;line-height:1.1}.kp small{font-size:10px;color:#c9bde0;font-weight:700}.kp i{font-style:normal;font-weight:900;font-size:12px}
 .kp i.kh{color:#FFE600}.kp i.kr{color:#5BE37D}.kp i.kw{color:#ff8a7a}.kp.bot{opacity:.75}.kbot{width:38px;height:38px;border-radius:50%;background:#3a3150;display:grid;place-items:center;font-weight:900}
 .kchg{display:flex;align-items:center;gap:8px;background:#1D1726;border:0;border-radius:14px;padding:6px 10px;color:#fff;text-align:left}.kchg b{color:#fff!important;display:flex;flex-direction:column;font-weight:900}.kchg small{font-size:10px;color:#c9bde0}
+.kcupv>span{display:block;font-weight:900;font-size:13px;margin:6px 0 4px}.kcupv>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.kcupv button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;background:#2a2340;color:#fff!important;border:2px solid #3a3256!important;font-size:10px;line-height:1.05}.kcupv button b{font-size:10px}.kcupv button i{font-style:normal;font-weight:900;font-size:11px;color:#ffe14d}.kcupv button.on{background:#ffe600;color:#141414!important;border-color:#141414!important}.kcupv button.on i{color:#141414}
 .kinfo{background:#1D1726;color:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:13px;text-align:center}
 .kroom .yk-opt{margin:0}.kopts{display:grid;gap:4px}.kopts .yk-opt button:not(.on){color:#e6dcff!important}.kgo{width:100%;margin-top:2px}.kready{color:#2a7a3d;font-weight:900;font-size:13px;text-align:center;margin:0}
 .yk-res i.kh{color:#FFE600;font-style:normal}.yk-res i.kr{color:#5BE37D;font-style:normal}.yk-res i.kw{color:#9a8fb0;font-style:normal}.yk-cta.off{filter:grayscale(.8);opacity:.65}.kready-b.on{background:#5BE37D!important;color:#0c2a14!important}.kready{color:#5BE37D!important;font-weight:900}
@@ -316,7 +317,7 @@ const CSS=`
 .kpc-h b{font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
 .kpc-h span{margin-left:auto;font:400 15px "Lilita One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
 .kpc-g{display:grid;grid-template-columns:62px repeat(8,1fr);gap:3px;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d;box-shadow:0 0 0 2px #d9c04a;padding:4px}
-.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(28px,8.5vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Lilita One",sans-serif;line-height:1}
+.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(22px,6.6vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Lilita One",sans-serif;line-height:1}
 .kpc-g>span.hd{background:none;min-height:0;padding:2px 0;font-size:11px;color:#bfe3ff;text-align:center}.kpc-g>span.cl{background:#14284a;font-size:14px;color:#ffe600}
 .kpc-g>span.un{background:#2c4f86;border:1.5px dashed #7fb4ea}.kpc-g>span.lk{background:#101c33;color:#5d6f91}.kpc-g svg{width:clamp(16px,4.6vh,24px);height:clamp(16px,4.6vh,24px)}
 .kpc-g em{font-style:normal;font-size:10px;margin-top:1px;color:#ffe9a0}
@@ -1737,7 +1738,7 @@ function progressCard(){ACTS={};const k=KP(),lock='<svg viewBox="0 0 24 24"><rec
   const short=n=>n.replace(" Cup","");
   const cells=CLASSES.map((cl,ci)=>`<span class="cl">${escH(cl.n)}</span>`+CUPS.map((cu,i)=>{const ok=classOpen(ci)&&cupOpen(cl.id,i),r=k.cups[cl.id][i]||{t:0,r:-1};if(!ok)return `<span class="lk" aria-label="${escH(short(cu.n))} ${cl.n} locked">${lock}</span>`;if(!r.t&&r.r<0)return `<span class="un" aria-label="${escH(short(cu.n))} ${cl.n} not raced"></span>`;return `<span aria-label="${escH(short(cu.n))} ${cl.n}">${r.t?kTrophy(r.t):""}${r.r>=0?`<em>${RANKS[r.r]}</em>`:""}</span>`}).join("")).join("");
   screen(`<div class="kpc"><div><div class="kpc-h">${J.avatar?J.avatar(40):""}<b>${escH(J.name?J.name():(J.me.nick||"Player"))}</b><span>${completion().pct}% complete</span><button class="yk-cta kpc-c" data-act="${act("go",()=>{sfx("ui");mainMenu()})}">Continue ›</button></div>
-   <div class="kpc-g"><span class="hd"></span>${CUPS.map(c=>`<span class="hd">${escH(short(c.n))}</span>`).join("")}${cells}</div></div></div>
+   <div class="kpc-g"><span class="hd"></span>${CUPS.map(c=>`<span class="hd">${escH(short(c.n))}</span>`).join("")}${cells}<span class="cl">Friends</span>${CUPS.map((cu,i)=>{const t=(k.net||{})[i]||0;return t?`<span aria-label="${escH(short(cu.n))} with friends">${kTrophy(t)}</span>`:`<span class="un" aria-label="${escH(short(cu.n))} with friends, no trophy"></span>`}).join("")}</div></div></div>
    ${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
   const h=UI.querySelector(".yk-head");if(h)h.textContent="Your progress"}
 function licFav(){const k=KP();let id=k.lic&&k.lic.ch;if(!id){let b=0;for(const c in k.fc)if(k.fc[c]>b){b=k.fc[c];id=c}}return CHARS.find(c=>c.id===id&&charOpen(c))||CHARS.find(charOpen)||CHARS[0]}
@@ -1820,12 +1821,12 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
   const order=g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
-  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=J.result?J.result("kart",p.place,g.karts.length,g.mid):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
+  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
-  order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
+  order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
   const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
-  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>+${GPPTS[k.place-1]}</em></div>`).join("")}</div>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("st",standings)}">Standings</button></div>`);if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>${RUN.kind==="net"&&!RUN.roster[k.id].human?"–":"+"+GPPTS[k.place-1]}</em></div>`).join("")}</div>
+   <div class="yk-go"><button class="yk-cta" data-act="${act("st",RUN.kind==="net"?kStandings:standings)}">Standings</button></div>`);if(RUN.kind==="net")KN.view="res";if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
 function standings(){const n=RUN.tracks.length,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a));
   const teams=RUN.o.vs&&RUN.o.vs.teams?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
   screen(`<h2>${RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n)+" standings":"Standings"}</h2>${teams?`<p class="yk-teams"><span class="r">Red ${teams[0]}</span> <span class="b">Blue ${teams[1]}</span></p>`:""}<div class="yk-stand" style="--n:${Math.min(8,RUN.pts[0].length)}"><div class="h"><span>#</span><span>Racer</span>${RUN.pts[0].map((_,i)=>i<8?`<span>R${i+1}</span>`:"").join("")}<span>Total</span></div>
@@ -1943,38 +1944,62 @@ async function kNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Join
 function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
 function kOnPeers(){if(!KN.R)return;const h=kHost();
   if(!KN.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==KN.lastClk){KN.lastClk=P.clk;KN.offs.push(P.clk-Date.now());if(KN.offs.length>7)KN.offs.shift()}
-    if(P.cfg)KN.cfg=P.cfg;if(P.g&&P.g.id!==KN.gid&&["lobby","pick"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-2000)return kStart(P.g)}}
+    if(P.cfg)KN.cfg=P.cfg;if(P.cp&&KN.cup&&P.cp.sid===KN.cup.sid){const sg=JSON.stringify(P.cp);if(sg!==KN.cpSig){KN.cpSig=sg;const paid=KN.cup.paid;KN.cup=JSON.parse(sg);KN.cup.paid=paid;if(KN.view==="stand")kStandings()}}if(P.g&&P.g.id!==KN.gid&&["lobby","pick","res","stand"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-2000)return kStart(P.g)}}
   if(G&&G.net){kApply();return}
   if(KN.view==="lobby"){const sig=kSig();if(sig!==KN.sig)kNetLobby()}}
-const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy]),KN.cfg]);
+const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy,p.presence.cv]),KN.cfg]);
 function kNetLobby(){if(!KN.R)return mainMenu();if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
   const wasRace=KN.view==="race";KN.view="lobby";const ps=kPeers(),c=KN.cfg,me=kMe();if(wasRace&&me&&me.presence.rdy&&!KN.host)KN.R.presence({rdy:false}).catch(()=>{});KN.sig=kSig();
   const guests=ps.filter(p=>!p.presence.host),nRdy=guests.filter(p=>p.presence.rdy).length,allRdy=nRdy===guests.length,iRdy=!!(me&&me.presence.rdy);
   if(me&&(me.presence.ch!==KN.pick.ch.id||me.presence.veh!==KN.pick.veh.id))KN.R.presence({ch:KN.pick.ch.id,veh:KN.pick.veh.id}).catch(()=>{});
   const set=(k,v)=>{KN.cfg={...KN.cfg,[k]:v};KN.R.presence({cfg:KN.cfg}).catch(()=>{});kNetLobby()};
   const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${c[k]===v?"on":""}" data-act="${act(k+i,()=>set(k,v))}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  const tn=c.track>=0&&TRACKS[c.track]?TRACKS[c.track].n:"Random track";
+  const votes={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number")votes[v]=(votes[v]||0)+1});const myV=me&&typeof me.presence.cv==="number"?me.presence.cv:null;
+  const cupGrid=`<div class="kcupv"><span>Vote for a cup</span><div>${CUPS.map((cu,i)=>`<button class="${myV===i?"on":""}" data-act="${act("cv"+i,()=>{sfx("ui");KN.R.presence({cv:i}).catch(()=>{});setTimeout(kNetLobby,80)})}">${cupIc(i,"26px")}<b>${escH(cu.n.replace(" Cup",""))}</b><i>${votes[i]||0}</i></button>`).join("")}</div></div>`;
   const plist=ps.map(p=>{const ch=CHARS.find(x=>x.id===p.presence.ch)||CHARS[0];return `<div class="kp ${p.sameTab?"me":""}">${avatarImg(ch,38)}<b>${escH(p.presence.nm)}${p.sameTab?" (you)":""}<small>${escH(ch.n)}</small></b><i class="${p.presence.host?"kh":p.presence.rdy?"kr":"kw"}">${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`}).join("");
   screen(`<h2>Race room</h2><div class="kroom"><div class="kcol"><div class="kcode"><span>Room code</span><b>${KN.code.toUpperCase()}</b><button data-act="${act("inv",kInvite)}">Invite friends</button></div>
    <div class="kplist">${plist}<div class="kp bot"><span class="kbot">${Math.max(0,12-ps.length)}</span><b>Robots fill the rest</b></div></div></div>
    <div class="kcol"><button class="kchg" data-act="${act("rc",()=>{KN.view="pick";pickFlow({mode:"online",drift:KN.pick.drift})})}">${avatarImg(KN.pick.ch,34)}<b>${escH(KN.pick.ch.n)}<small>${escH(KN.pick.veh.n)} · tap to change</small></b></button>
    ${KN.host?`<p class="kready">${guests.length?`${nRdy} of ${guests.length} friends ready`:"Invite friends, or race the robots now"}</p>
-    <button class="yk-cta kgo ${allRdy?"":"off"}" data-act="${act("go",()=>{if(!allRdy){sfx("locked");toast("Wait until everyone taps Ready");return}kGo()})}">${allRdy?"Start race":"Waiting for friends…"}</button><div class="kopts">${opt("cls","Class",[0,1,2],CLASSES.slice(0,3).map(x=>x.n))}${opt("items","Items",["normal","frantic","basic","none"],["Normal","Frantic","Basic","None"])}
-    <div class="yk-opt"><span>Track</span><div><button class="on" data-act="${act("tr",kTrackPick)}">${escH(tn)} ▾</button></div></div></div>`:`<div class="kinfo">${CLASSES[c.cls].n} · Items ${escH(c.items)} · ${escH(tn)}</div>
+    <button class="yk-cta kgo ${allRdy?"":"off"}" data-act="${act("go",()=>{if(!allRdy){sfx("locked");toast("Wait until everyone taps Ready");return}kGo()})}">${allRdy?"Start cup":"Waiting for friends…"}</button>${cupGrid}<div class="kopts">${opt("cls","Class",[0,1,2],CLASSES.slice(0,3).map(x=>x.n))}${opt("items","Items",["normal","frantic","basic","none"],["Normal","Frantic","Basic","None"])}
+    </div>`:`<div class="kinfo">${CLASSES[c.cls].n} · Items ${escH(c.items)} · 4 races per cup</div>${cupGrid}
     <button class="yk-cta kgo kready-b ${iRdy?"on":""}" data-act="${act("rdy",()=>{sfx("ui");KN.R.presence({rdy:!iRdy}).catch(()=>{})})}">${iRdy?"Ready! Tap to cancel":"I'm ready"}</button>
     <p class="kready">${kHost()?(iRdy?"Waiting for the host to start…":"Tap Ready so the host can start"):"The host left the room."}</p>`}</div></div>
    ${back(act("lv",()=>{kNetLeave();kNetMenu()}),"← Leave room")}`)}
+function kCupRecord(order){const C2=KN.cup;if(!C2)return;const ri=RUN.race;order.forEach(k=>{const r=RUN.roster[k.id];if(!r||!r.human)return;const o=r.owner;(C2.pts[o]=C2.pts[o]||[])[ri]=GPPTS[k.place-1];C2.nm[o]=r.name;C2.ch[o]=r.ch.id;C2.veh[o]=r.veh.id});
+  C2.done=Math.max(C2.done||0,ri+1);if(KN.host&&KN.R)KN.R.presence({cp:C2}).catch(()=>{})}
+const kTot=(C2,o)=>(C2.pts[o]||[]).reduce((a,b)=>a+(b||0),0);
+function kStandings(){KN.view="stand";const C2=KN.cup;if(!C2)return kNetLobby();const n=C2.n,last=(RUN?RUN.race:0)>=n-1,ids=Object.keys(C2.pts).sort((a,b)=>kTot(C2,b)-kTot(C2,a)),me=kMe(),mine=me&&me.peer;
+  screen(`<h2>${escH(CUPS[C2.cup].n)} · Race ${Math.min(n,(RUN?RUN.race:0)+1)} of ${n}</h2><div class="yk-stand" style="--n:${n}"><div class="h"><span>#</span><span>Friend</span>${Array.from({length:n},(_,i)=>`<span>R${i+1}</span>`).join("")}<span>Total</span></div>
+   ${ids.map((o,ix)=>{const ch=CHARS.find(c=>c.id===C2.ch[o])||CHARS[0];return `<div class="${o===mine?"me":""}"><span>${ix+1}</span><span class="n">${avatarImg(ch,22)}${escH(C2.nm[o]||"Player")}</span>${Array.from({length:n},(_,i)=>`<span>${(C2.pts[o]||[])[i]!=null?C2.pts[o][i]:"·"}</span>`).join("")}<b>${kTot(C2,o)}</b></div>`}).join("")}</div>
+   <p class="yk-sub" style="text-align:center">Only friends score points. Robots just race.</p>
+   <div class="yk-go">${last?`<button class="yk-cta" data-act="${act("cer",kCeremony)}">Award ceremony</button>`:KN.host?`<button class="yk-cta" data-act="${act("nx",kNextRace)}">Next race</button>`:`<p class="kready" style="text-align:center">Waiting for the host to start race ${(RUN?RUN.race:0)+2}…</p>`}<button class="yk-bk" data-act="${act("lb",kNetLobby)}">Back to room</button></div>`)}
+function kNextRace(){if(!KN.host||!KN.cup||!RUN)return;sfx("ui");KN.next={cup:KN.cup.cup,race:RUN.race+1,sid:KN.cup.sid};kGo()}
+function kCeremony(){const C2=KN.cup;if(!C2)return kNetLobby();KN.view="cer";const ids=Object.keys(C2.pts).sort((a,b)=>kTot(C2,b)-kTot(C2,a)),me=kMe(),mine=me&&me.peer,place=Math.max(1,ids.indexOf(mine)+1),nF=ids.length,t=place<=3&&nF>1?4-place:0,kp=KP();
+  kp.net=kp.net&&typeof kp.net==="object"?kp.net:{};if(t>(kp.net[C2.cup]||0))kp.net[C2.cup]=t;saveP();
+  let res=null;try{if(!C2.paid){C2.paid=1;res=J.result?J.result("kart",place,Math.max(2,nF),"cup"+C2.sid):null}}catch(e){}
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
+  [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const o=ids[j];if(!o)return;const ch=CHARS.find(q=>q.id===C2.ch[o])||CHARS[0],veh=VEH.find(q=>q.id===C2.veh[o])||VEH[0];const km=kartMesh({ch,veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
+  const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);
+  G=null;cancelAnimationFrame(LOOP);const t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);R3.renderer.render(sc,R3.cam)};LOOP=requestAnimationFrame(fr);
+  jingle(place<=3);
+  screen(`<div class="yk-cer"><span>${escH(CUPS[C2.cup].n)} · ${CLASSES[C2.cls||0].n} · with friends</span><h2>${t?["Gold","Silver","Bronze"][place-1]+" trophy! "+kTrophy(t):ord(place)+" place"}</h2>
+   <p>${kTot(C2,mine)} points</p><div class="yk-pod">${ids.slice(0,3).map((o,ix)=>`<div>${kTrophy(3-ix)} ${escH(C2.nm[o]||"Player")} · ${kTot(C2,o)}</div>`).join("")}</div>
+   <div class="yk-go"><button class="yk-cta" data-act="${act("lb",()=>{cancelAnimationFrame(LOOP);KN.view="race";kNetLobby()})}">Back to room</button></div></div>`,"cer");
+  if(res){setTimeout(()=>{try{J.coinCard&&J.coinCard(res,"kart")}catch(e){}},900)}}
 function kTrackPick(){KN.view="tracks";screen(`<h2>Pick a track</h2><div class="yk-tracks"><button data-act="${act("tr-1",()=>{KN.cfg={...KN.cfg,track:-1};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>🎲</span><b>Random</b></button>${TRACKS.map(t=>`<button data-act="${act("t"+t.i,()=>{KN.cfg={...KN.cfg,track:t.i};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>${CUPS[t.cup].ic}</span><b>${escH(t.n)}</b></button>`).join("")}</div>${back(act("b",kNetLobby))}`)}
 function kInvite(){const url=location.href.split("#")[0]+"#kart="+KN.code;const txt=`Race me in Yalla Kart on Judos! Code ${KN.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+KN.code.toUpperCase())}}
 function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;const used=new Set(ps.map(p=>p.presence.ch));
   const bots=CHARS.filter(x=>!x.me&&!used.has(x.id)).sort(()=>Math.random()-.5).slice(0,12-ps.length).map(ch=>{const vs=VEH.filter(v=>v.w===ch.w);return{ch:ch.id,veh:(vs[Math.floor(Math.random()*vs.length)]||VEH[0]).id}});
-  const g={id:Math.random().toString(36).slice(2,8),track:c.track>=0?c.track:Math.floor(Math.random()*TRACKS.length),cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots,host:kMe().peer,t0:Date.now()+9000};
+  const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);
+  const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
+  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots,host:kMe().peer,t0:Date.now()+9000};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
-function kStart(g){KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};const me=kMe(),k=g.order.indexOf(me&&me.peer),nh=g.order.length;
-  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}))
+function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer),nh=g.order.length;
+  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}))
     .concat(g.bots.map(b=>{const ch=CHARS.find(x=>x.id===b.ch)||CHARS[0];return{ch,veh:VEH.find(v=>v.id===b.veh)||VEH[0],name:ch.n,owner:g.host}}));
-  RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:0,tracks:[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
+  RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:g.race||0,tracks:g.tracks||[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
   setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J});
   G.net={t0:g.t0};G.karts.forEach((kk,j)=>{kk.owner=racers[j].owner;kk.remote=kk.owner!==(me&&me.peer);kk.name=racers[j].name});
   goRace();G.player.name=racers[k].name;KN.bt=setInterval(kSend,100)}
