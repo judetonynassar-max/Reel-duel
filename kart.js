@@ -580,18 +580,20 @@ const SETP={
   const bill=(txt,bg,fg,w,h)=>{const mt=ctex(w,h,(c,W2,H2)=>{c.fillStyle=bg;c.fillRect(0,0,W2,H2);c.lineWidth=22;c.strokeStyle="#1d2433";c.strokeRect(11,11,W2-22,H2-22);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";fit(c,txt,W2-100,230);c.fillText(txt,W2/2,H2/2+6)});
     const g=new THREE.Group(),pn=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);pn.position.z=.1;g.add(pn);const fr=M(0x1d2433,new THREE.BoxGeometry(w+.9,h+.9,.5));fr.position.z=-.3;g.add(fr);return g};
   // roof over the indoor stretch (entrance, escalator up, balcony, escalator down)
-  const roof=(a,b,h)=>{const len=seg(a,b);for(let j=0;j<=len;j+=3){const i=(a+j)%N,w=W[i]/2+sh+14,g=new THREE.Group(),rf=M(0xf6efe2,new THREE.BoxGeometry(w*2,1.2,6.4),true);rf.position.y=h;g.add(rf);
-    if(j%12===0){const l=M(0xfff6c8,new THREE.BoxGeometry(w*1.1,.3,1.6),true);l.position.y=h-.8;g.add(l)}
-    if(j%24===0)[-1,1].forEach(s=>{const c=M(0xffffff,new THREE.CylinderGeometry(1.1,1.1,h,10));c.position.set(s*(W[i]/2+sh+3),h/2,0);g.add(c)});put(g,i,0,0)}};
-  roof((mm.ent-8+N)%N,(mm.b1+6)%N,16);
+  // high mall ceiling: one flat level for the whole indoor stretch, with skylights and hanging lights
+  const roof=(a,b,H)=>{const len=seg(a,b),glass=new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.35,side:THREE.DoubleSide});for(let j=0;j<=len;j+=3){const i=(a+j)%N,h=H-P[i].y,w=W[i]/2+sh+16,g=new THREE.Group(),sky=(j%18)<6,rf=sky?new THREE.Mesh(new THREE.BoxGeometry(w*2,.4,6.4),glass):M(0xf6efe2,new THREE.BoxGeometry(w*2,1.2,6.4),true);rf.position.y=h;g.add(rf);
+    if(sky&&j%6===0)[-1,0,1].forEach(x=>{const bm=M(0xd8d0c0,new THREE.BoxGeometry(.6,.8,6.4));bm.position.set(x*w*.66,h-.3,0);g.add(bm)});
+    if(j%12===6){[-1,1].forEach(s2=>{const cb=M(0x8a8f98,new THREE.CylinderGeometry(.06,.06,6,4));cb.position.set(s2*w*.4,h-3,0);g.add(cb);const l=M(0xfff3b0,new THREE.SphereGeometry(1,12,8),true);l.position.set(s2*w*.4,h-6.4,0);g.add(l)})}
+    if(j%24===0)[-1,1].forEach(s2=>{const c=M(0xffffff,new THREE.CylinderGeometry(1.1,1.1,h+P[i].y,10));c.position.set(s2*(W[i]/2+sh+3),h/2-P[i].y/2,0);g.add(c)});put(g,i,0,0,0,1)}};
+  roof((mm.ent-8+N)%N,(mm.b1+6)%N,30);
   // raised upper floor: solid podium under the road wherever the floor is above ground
-  for(let i=0;i<N;i+=3){const y=P[i].y;if(y<1.2)continue;const g=new THREE.Group(),b=M(0xd9cdb8,new THREE.BoxGeometry(W[i]+sh*2+4,y+.3,6.4));b.position.y=-(y+.3)/2-.1;g.add(b);put(g,i,0,y)}
+  for(let i=0;i<N;i+=3){const y=P[i].y;if(y<1.2)continue;const g=new THREE.Group(),b=M(0xd9cdb8,new THREE.BoxGeometry(W[i]+sh*2+4,y+.3,6.4));b.position.y=-(y+.3)/2-.15;g.add(b);put(g,i,0,0,0,1)}
   // cream mall floor under the whole building
   {const f=M(0xe6dac3,new THREE.BoxGeometry(840*SC,.6,500*SC));f.position.set(0,-.45,-95*SC);G.add(f)}
   // escalators: moving steps, one lane up/forward and one lane back
   tr.esc.forEach(e=>{for(let j=0;j<e.len;j+=2){const i=(e.i+j)%N,g=new THREE.Group(),c=e.fw?(j%4?0xffd23f:0x33343a):(j%4?0xe63946:0x33343a),s=M(c,new THREE.BoxGeometry(e.w-.8,.28,1.3));s.position.y=.18;g.add(s);put(g,i,e.lat,.05,0,1)}
     for(let j=0;j<e.len;j+=6){const i=(e.i+j)%N,g=new THREE.Group(),a=M(e.fw?0x1fd16b:0xff3b3b,new THREE.ConeGeometry(1.5,2.2,3),true);a.rotation.x=Math.PI/2;a.rotation.z=e.fw?0:Math.PI;a.position.y=.5;g.add(a);if(e.fw)put(g,i,e.lat,.05,0,1)}});
-  [mm.a0,mm.b0].forEach((a,k)=>{const len=(k?mm.b1:mm.a1);for(let j=0;j<seg(a,len);j+=3){const i=(a+j)%N,g=new THREE.Group(),d=M(0x2b2f3a,new THREE.BoxGeometry(.7,1.1,3.2));d.position.y=.6;g.add(d);put(g,i,0,.05,0,1)}});
+  {const gl=new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:.45,side:THREE.DoubleSide});[mm.a0,mm.b0].forEach((a,k)=>{const len=seg(a,k?mm.b1:mm.a1);for(let j=3;j<len-3;j+=3){const i=(a+j)%N,g=new THREE.Group(),bs=M(0xc9ccd2,new THREE.BoxGeometry(1,.5,3.3));bs.position.y=.25;g.add(bs);const pn=new THREE.Mesh(new THREE.BoxGeometry(.15,1.5,3.3),gl);pn.position.y=1.25;g.add(pn);const rl=M(0x20242c,new THREE.BoxGeometry(.5,.3,3.3));rl.position.y=2.05;g.add(rl);put(g,i,0,.05,0,1);const q=tr.at(i,0,0);addSolid(tr,q.x,q.z,.75)}})}
   // brand shops
   const BR=[["PIP'S PIZZA","#ff5a3d","#fff6e0",0xff5a3d],["ZAATAR BAKERY","#4caf50","#fffbe6",0x4caf50],["BOLT ELECTRONICS","#ffd23f","#16213e",0xffd23f],["QUEEN KIKI","#ff4fa3","#ffffff",0xff4fa3],["JUDOS GAMES","#3b2fb5","#ffd23f",0x3b2fb5],["BIG TONY GYM","#2b2f3a","#ff7a1a",0x4a4f5e]];
   const sMat=BR.map((b,bi)=>ctex(18,5,(c,W2,H2)=>{c.fillStyle=b[1];c.fillRect(0,0,W2,H2);c.fillStyle=b[2];c.beginPath();c.arc(H2*.52,H2/2,H2*.32,0,TAU2);c.fill();c.fillStyle=b[1];c.beginPath();c.arc(H2*.42,H2*.46,H2*.05,0,TAU2);c.arc(H2*.62,H2*.46,H2*.05,0,TAU2);c.fill();c.fillRect(H2*.4,H2*.6,H2*.24,H2*.05);c.fillStyle=b[2];c.textAlign="center";c.textBaseline="middle";fit(c,b[0],W2-H2-90,170);c.fillText(b[0],H2+(W2-H2)/2,H2/2+6)}));
