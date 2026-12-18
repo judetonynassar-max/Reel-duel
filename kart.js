@@ -544,9 +544,34 @@ const SETP={
     // two giant signs on the factory roof
     [[gf.crush[0]+10,"Ma3mal Bayak"],[gf.top[0]+30,"kes Omak (Cheers)"]].forEach(([i,txt],q)=>{const t=BB.find(b=>b[0]===txt),bd=bill(t[0],t[1],t[2],26,6.5);const ii=((i%N)+N)%N,p=tr.at(ii,0,15.5);bd.position.copy(p);bd.rotation.y=-Math.atan2(tr.TZ[ii],tr.TX[ii])+Math.PI/2+Math.PI;G.add(bd)})}
 },
-4:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{put,I,side,tunnel}=K; // Castle Loop
-  put(B.castle(1.3),I(.55),side(I(.55),-60),0,Math.PI);tunnel(.12,.16,{col:0x3fbf4a,wall:0x2f9e44,h:12,step:2});scat(K,30,()=>B.pine(10,0x3fa34d),10,60);
-  for(let k=0;k<6;k++){const i=I(.3+k*.04);put(B.arch(tr.W[i],[0xe63946,0xffc300,0x34BEED][k%3]),i,0,0)}},
+4:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{M,put,I,side,tunnel,G,A,N,P,W}=K; // Castle Loop: castle hill, town, lake, hill tunnel, chained spiked monsters, billboards
+  const SC=1.06*.84,sx=tr.mirror?-1:1,wx=x=>sx*x*SC,wz=z=>z*SC,gy=tr.groundY,MB=(c,geo)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c}));return m},rot=i=>-Math.atan2(tr.TZ[i],tr.TX[i])+Math.PI/2;
+  // castle on a hill behind the top road
+  {const g=new THREE.Group(),h=M(0x58b947,new THREE.CylinderGeometry(78*SC,125*SC,26,28));h.position.y=13;g.add(h);const tp=M(0x6ccb55,new THREE.CylinderGeometry(78*SC,78*SC,1,28));tp.position.y=26.3;g.add(tp);const c=B.castle(3.4);c.position.y=26.8;c.rotation.y=Math.PI;g.add(c);g.position.set(wx(0),gy,wz(-350));G.add(g)}
+  // lake on the right
+  {const lk=MB(0x3fa9e8,new THREE.CylinderGeometry(140*SC,140*SC,.5,40));lk.position.set(wx(560),gy+.3,wz(-40));G.add(lk)}
+  // town houses inside the loop
+  {const cols=[0xfff1e0,0xffd9c7,0xe8f0ff,0xfff6c9,0xe6ffe0],pl=[];for(let k=0;k<400&&pl.length<30;k++){const x=wx(-230+R()*520),z=wz(-150+R()*330);if(!trackClear(tr,x,z,18)||pl.some(q=>Math.hypot(q[0]-x,q[1]-z)<30))continue;pl.push([x,z]);const h=B.house(cols[k%5],8+R()*6);h.position.set(x,gy,z);h.rotation.y=Math.round(R()*4)*Math.PI/2+(R()-.5)*.2;h.scale.setScalar(2.1+R()*.8);G.add(h)}}
+  // trees, round bushes and flowers
+  const tree=(h)=>{const g=new THREE.Group(),t=M(0x7a5232,new THREE.CylinderGeometry(.5,.7,h*.5,6));t.position.y=h*.25;g.add(t);[0x3f9a4a,0x56b85a][0,1];for(let q=0;q<3;q++){const s2=M([0x3f9a4a,0x56b85a,0x2f8a45][q],new THREE.IcosahedronGeometry(h*(.36-q*.06),0));s2.position.set((R()-.5)*.8,h*(.5+q*.2),(R()-.5)*.8);g.add(s2)}return g};
+  for(let k=0;k<110;k++){const x=wx(-430+R()*980),z=wz(-420+R()*820);if(!trackClear(tr,x,z,12))continue;if(Math.hypot(x-wx(560),z-wz(-40))<148*SC||Math.hypot(x-wx(0),z-wz(-350))<130*SC)continue;const m=R()<.45?B.pine(9+R()*5,0x3fa34d):tree(8+R()*6);m.position.set(x,gy,z);G.add(m)}
+  for(let k=0;k<90;k++){const i=I(R()),sg=R()<.5?-1:1,p=tr.at(i,sg*(W[i]/2+(tr.th.sh||0)+2+R()*3),0);const f=M([0xff6fb0,0xffd23f,0xffffff,0xff8a3d][k%4],new THREE.SphereGeometry(.7,6,5));f.position.set(p.x,gy+.7,p.z);G.add(f)}
+  // far green hills and a rainbow
+  for(let k=0;k<16;k++){const a=k/16*TAU+R()*.3,rd=640+R()*140,s2=110+R()*70,m=M(k%3?0x4fb64a:0x63c556,new THREE.SphereGeometry(s2,20,10,0,TAU,0,Math.PI/2));m.scale.y=.5;m.position.set(wx(Math.cos(a)*rd),gy-4,wz(Math.sin(a)*rd));G.add(m)}
+  {const cols=[0xff4b4b,0xff9a3d,0xffe14d,0x5ad16a,0x4aa8ff,0x5b6bd6,0xa05bd6],rg=new THREE.Group();cols.forEach((c,q)=>{const t=MB(c,new THREE.TorusGeometry(430-q*9,5,6,40,Math.PI));t.material.fog=false;rg.add(t)});rg.position.set(wx(60),gy-30,wz(-760));G.add(rg)}
+  for(let k=0;k<18;k++){const g=new THREE.Group(),a=R()*TAU,rd=120+R()*420;for(let q=0;q<4;q++){const m=MB(0xffffff,new THREE.SphereGeometry(14+R()*14,8,6));m.scale.y=.5;m.position.set((q-1.5)*20,R()*4,(R()-.5)*14);g.add(m)}g.position.set(wx(Math.cos(a)*rd),tr.maxY+95+R()*70,wz(Math.sin(a)*rd));G.add(g)}
+  // tunnel through a green hill with stone portals
+  const tu=tr.tun;if(tu){tunnel(tu.a/N,tu.b/N,{col:0x6a6f78,wall:0x8a8f98,h:12,lamp:1,step:3});const mid=Math.floor((tu.a+tu.b)/2),len=Math.abs(tu.b-tu.a)*2+16,dm=M(0x58b947,new THREE.SphereGeometry(1,28,14,0,TAU,0,Math.PI/2));dm.material=lam(0x58b947,{side:THREE.DoubleSide});dm.scale.set(46,24,len/2+8);dm.position.set(P[mid].x,P[mid].y-1.5,P[mid].z);dm.rotation.y=rot(mid);G.add(dm);
+    [tu.a-1,tu.b+1].forEach(i=>{const g=new THREE.Group(),w=W[i]/2+3.4;[-1,1].forEach(sg=>{const p=M(0x9aa0a8,new THREE.BoxGeometry(3.2,15,3.2));p.position.set(sg*w,7.5,0);g.add(p)});const lt=M(0x9aa0a8,new THREE.BoxGeometry(w*2+3.2,3,3.2));lt.position.y=15.5;g.add(lt);put(g,(i+N)%N,0,0)})}
+  // spiked monster towers
+  tr.haz.filter(o=>o.k==="spikeball").forEach(o=>{const g=new THREE.Group(),h=o.anchor.y-gy;const t=M(0x9aa0a8,new THREE.CylinderGeometry(2.4,3.2,h,10));t.position.y=h/2;g.add(t);const cp=M(0x6b6f78,new THREE.CylinderGeometry(3.2,3.2,1.2,10));cp.position.y=h;g.add(cp);g.position.set(o.anchor.x,gy,o.anchor.z);G.add(g)});
+  // billboards on roadside posts and on the tunnel portals
+  const bill=(txt,bg,fg,w,h)=>{const cv=document.createElement("canvas");cv.width=1024;cv.height=Math.round(1024*h/w);const c=cv.getContext("2d");c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);c.lineWidth=18;c.strokeStyle="#1d2433";c.strokeRect(9,9,cv.width-18,cv.height-18);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";let fs=150;c.font="900 "+fs+"px sans-serif";while(c.measureText(txt).width>cv.width-90&&fs>30){fs-=6;c.font="900 "+fs+"px sans-serif"}c.fillText(txt,cv.width/2,cv.height/2+4);
+    const g=new THREE.Group(),pn=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));pn.position.z=.1;g.add(pn);const fr=M(0x1d2433,new THREE.BoxGeometry(w+.8,h+.8,.4));fr.position.z=-.25;g.add(fr);return g};
+  const BBT=[["Ana asraa wehdi b Beirut","#ffd23f","#2a1608"],["Asraa mn Maya Diab","#ff5a9a","#ffffff"],["Ana Haifa Ana","#2ec4b6","#0f2d2a"],["Wsolet","#8e7dff","#ffffff"],["Jahesh Kawe","#ff7a3d","#ffffff"],["Joura ntebeh","#3fa34d","#ffffff"]];let bn=0;
+  const roadBill=(i,sg)=>{for(const off of[5,7,10]){const lat=sg*(W[i]/2+(tr.th.sh||0)+off),p=tr.at(i,lat,0);if(!trackClear(tr,p.x,p.z,7))continue;const t=BBT[bn++%6],u=new THREE.Group(),bd=bill(t[0],t[1],t[2],13,4.4);[-3.4,3.4].forEach(x=>{const lg=M(0x4a3b2c,new THREE.BoxGeometry(.5,7,.5));lg.position.set(x,3.2,0);u.add(lg)});bd.position.y=8;bd.rotation.y=sg*.85;u.add(bd);put(u,i,lat,0,Math.PI,1);addSolid(tr,p.x,p.z,2.5);return true}return false};
+  for(let k=0;k<16;k++){const i=I(k/16+.012);if(tu&&i>tu.a-30&&i<tu.b+30)continue;if(i<24||i>N-30)continue;roadBill(i,k%2?1:-1)}
+  if(tu)[tu.a-1,tu.b+1].forEach((i,k)=>{const t=BBT[bn++%6],u=new THREE.Group(),bd=bill(t[0],t[1],t[2],14,4.6);[-5,5].forEach(x=>{const lg=M(0x4a3b2c,new THREE.BoxGeometry(.6,3,.6));lg.position.set(x,17.2,0);u.add(lg)});bd.position.y=20.8;u.add(bd);put(u,(i+N)%N,0,0,k?0:Math.PI,1)})},
 5:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{M,put,I,side,tunnel}=K; // Mega Mall Dash
   tunnel(.15,.5,{col:0xfff6e8,wall:0xffd6c2,h:14,lamp:1,step:3});
   for(let k=0;k<14;k++){const i=I(.16+k*.024),g=new THREE.Group(),c=[0xff7a59,0x34BEED,0xffc300,0x2fd46b,0xff2e88][k%5],f=M(c,new THREE.BoxGeometry(10,7,1));f.position.y=4;g.add(f);const w=M(0xbfe8ff,new THREE.BoxGeometry(7,4,.3));w.position.set(0,3,.6);g.add(w);put(g,i,(k%2?1:-1)*(tr.W[i]/2+K.sh+.4),0,k%2?-Math.PI/2:Math.PI/2,1)}
@@ -631,7 +656,7 @@ const TL={
 1:[[0,-125,0],[85,-118,3],[145,-70,7],[158,5,9],[118,72,6],[70,38,3],[20,8,4],[-25,40,5],[-55,125,8],[-120,95,6],[-165,45,4],[-125,5,2],[-160,-50,1],[-85,-112,0]],
 2:[[342,150,10],[342,30,12],[336,-80,16],[316,-170,20],[270,-235,24],[215,-268,24],[130,-270,24],[86,-254,24],[70,-215,24],[86,-176,24],[125,-160,24],[215,-160,24],[254,-144,24],[270,-105,24],[254,-66,24],[215,-50,24],[130,-48,24],[40,-50,24],[-50,-58,23],[-135,-22,19],[-205,38,15],[-232,110,11],[-222,175,8],[-196,208,8],[-165,220,8],[-35,266,10],[95,312,12],[175,326,12],[255,322,11],[318,295,10],[342,230,10]],
 3:[[-116.5,-56.9,0],[-116.5,23.8,0],[-110.5,100.3,0],[-95.2,164.0,0],[-44.2,178.5,0],[28.1,172.5,0],[57.8,155.5,1],[73.1,125.8,3],[62.0,93.5,5],[39.1,76.5,6],[34.0,51.0,7],[57.8,34.0,7],[90.1,40.8,7],[108.8,73.1,6],[119.0,115.6,5],[141.1,134.3,4],[164.0,108.8,4],[164.0,40.8,4],[164.0,-44.2,4],[164.0,-125.0,5],[155.5,-184.4,6],[125.8,-205.7,7],[57.8,-207.4,7],[-27.2,-203.2,7],[-95.2,-197.2,6],[-116.5,-167.4,4],[-116.5,-116.5,1]],
-4:[[0,-120,0],[90,-120,0],[150,-90,2],[160,-20,4],[120,30,6],[150,90,4],[100,135,2],[20,120,0],[-30,70,0],[-90,110,2],[-150,70,3],[-150,-20,2],[-110,-90,0]],
+4:[[-250,240,0],[-140,254,0],[-30,236,0],[75,262,0],[190,238,0],[290,254,1],[352,198,2],[350,140,2],[262,98,2],[338,44,2],[348,-26,1],[330,-110,0],[270,-176,0],[190,-212,0],[90,-186,0],[-10,-204,0],[-110,-190,0],[-205,-216,0],[-290,-160,0],[-328,-70,0],[-330,10,0],[-262,40,0],[-190,76,0],[-186,138,0],[-252,168,0],[-300,212,0]],
 5:[[0,-110,0],[80,-110,0],[120,-80,0],[120,-30,5],[70,-10,5],[60,40,5],[110,60,0],[120,120,0],[40,130,0],[-40,120,0],[-90,80,4],[-140,40,4],[-140,-40,0],[-90,-100,0]],
 6:[[0,-110,30],[80,-120,32],[140,-70,26],[110,-10,22],[150,50,18],[100,110,12],[20,95,10],[-30,140,6],[-110,120,4],[-150,50,8],[-120,-20,16],[-140,-90,24],[-70,-120,28]],
 7:[[0,-110,18],[70,-125,20],[130,-90,16],[100,-40,12],[140,10,14],[110,70,8],[50,60,4],[30,120,6],[-50,130,10],[-110,80,14],[-80,20,10],[-140,-20,14],[-120,-90,18]],
@@ -660,7 +685,16 @@ const TL={
 30:[[0,-120,40],[80,-125,44],[140,-90,40],[120,-30,34],[160,30,28],[110,90,22],[40,70,16],[10,130,10],[-70,140,6],[-140,100,8],[-130,30,14],[-150,-40,22],[-100,-110,32]],
 31:[[0,-154,0],[112,-154,0],[140,-112,0],[84,-84,2],[126,-28,4],[196,0,4],[196,98,2],[112,126,0],[84,182,0],[-28,168,0],[-42,98,2],[-140,126,4],[-196,56,2],[-154,-28,0],[-196,-112,0],[-112,-154,0]]};
 const K2=(tr,i)=>tr.K[i];
-const TCFG={3:{scale:1,w:17,th:{boost:0,ramp:0,belt:0,mud:0,haz:[],dec:[]},custom:(tr,X)=>{ // Gadget Factory: traced layout. image coords -> track coords
+const TCFG={4:{scale:.84,w:19,cuts:[[.284,.360,13],[.807,.935,13]],th:{boost:0,ramp:0,haz:[],dec:[]},custom:(tr,X)=>{ // Castle Loop: layout B (castle on a hill, town, lake, hill tunnel, grass shortcuts, guards, chained spiked monsters)
+  const {N,P,W,TX,TZ,K}=tr,{r,used,idxAt,makeHaz}=X,pt=(x,z)=>idxAt(x,z);
+  [[-110,250],[348,40],[10,-198],[-262,185]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);const w=W[i]*.8;for(let k=0;k<5;k++)tr.boxes.push({i,lat:-w/2+w*k/4,t:0})});
+  [[190,238,0],[346,-70,0],[-110,-190,0],[-262,40,0]].forEach(([x,z,lf])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"boost",i,len:6,lat:lf*W[i],w:W[i]*.34})});
+  {const i=pt(-30,236);used.push(i);tr.feat.push({k:"ramp",i,len:3,lat:0,w:W[i]*.6,pow:1})}
+  [[-100,250,"knight"],[130,246,"shroom"],[340,110,"knight"],[336,-60,"shroom"],[130,-196,"knight"],[-150,-198,"shroom"],[-215,90,"knight"]].forEach(([x,z,k])=>{const i=pt(x,z);tr.haz.push(makeHaz(k,i,tr,r))});
+  {const cx=P.reduce((a,p)=>a+p.x,0)/N,cz=P.reduce((a,p)=>a+p.z,0)/N;[[350,-30],[10,-198]].forEach(([x,z])=>{const i=pt(x,z),o=makeHaz("spikeball",i,tr,r),a=tr.at(i,10,0),b=tr.at(i,-10,0);o.sg=Math.hypot(a.x-cx,a.z-cz)>Math.hypot(b.x-cx,b.z-cz)?1:-1;o.r=4.4;o.eff="tumble";o.sp=.9+r()*.3;o.ph=r()*TAU;const an=tr.at(i,o.sg*(W[i]/2+11),0);o.anchor={x:an.x,y:an.y+14,z:an.z};o.faceY=Math.atan2(P[i].x-an.x,P[i].z-an.z);tr.haz.push(o);used.push(i)})}
+  tr.tun={a:pt(-318,-118),b:pt(-331,2)};if(tr.tun.a>tr.tun.b){const t=tr.tun.a;tr.tun.a=tr.tun.b;tr.tun.b=t}
+  {const az=tr.aiSlowAt=new Float32Array(N).fill(1);for(let i=0;i<N;i++){let km=0;for(let j=-14;j<=14;j++)km=Math.max(km,K[(i+j+N)%N]);az[i]=Math.max(.8,Math.min(1,1-(km-.03)*6))}}
+}},3:{scale:1,w:17,th:{boost:0,ramp:0,belt:0,mud:0,haz:[],dec:[]},custom:(tr,X)=>{ // Gadget Factory: traced layout. image coords -> track coords
   const {N,P,W,TX,TZ}=tr,{r,used,idxAt}=X,im=(x,y)=>idxAt((x-352)*.85,(y-402)*.85);
   const sec=tr.gf={crush:[im(215,380),im(232,575)],mud:[im(262,605),im(400,598)],S:[im(432,565),im(530,555)],belt:[im(545,470),im(545,260)],top:[im(505,160),im(245,168)]};
   // item boxes
@@ -753,7 +787,7 @@ function buildTrack(ti,mirror){
   return tr;
 }
 function makeHaz(k,i,tr,r){const W=tr.W[i],o={k,i,lat:0,r:1.6,ph:r()*TAU,eff:"spin",mesh:null,on:true};
-  if(["goat","walker","penguin","duck","crab","cactusguy","worm","boarder","bat"].includes(k)){o.amp=W*.42;o.sp=.5+r()*.6;o.r=k==="worm"?2.2:1.5}
+  if(["goat","walker","penguin","duck","crab","cactusguy","worm","boarder","bat","knight","shroom"].includes(k)){o.amp=W*.42;o.sp=.5+r()*.6;o.r=k==="worm"?2.2:1.5}
   if(["chomp","chomper","boulder"].includes(k)){o.r=3;o.eff="tumble";o.span=24;o.sp=.35+r()*.2;o.lat=(r()-.5)*W*.5}
   if(k==="stomp"||k==="crusher"||k==="pillarfall"){o.r=3.2;o.eff="squash";o.lat=(r()-.5)*W*.55;o.per=3.2+r()*1.5}
   if(k==="fireball"||k==="cannonball"){o.r=2.6;o.eff="tumble";o.per=3.5+r()*2}
@@ -796,6 +830,15 @@ function hz3(o){const k=o.k,g=new THREE.Group(),L=(c)=>lam(c),B=(c,w,h,d,x,y,z,p
   else if(k==="car"||k==="traffic"||k==="cart"){const c=k==="cart"?0x6b4a2a:[0xe63946,0x1d4ed8,0xffc300,0xffffff,0x2fd46b][Math.floor(o.ph*5)%5];const body=new THREE.Group();g.add(body);B(c,3.2,1.3,5.6,0,1.2,0,body);B(c,2.9,1.1,2.8,0,2.4,-.3,body);B(0x9fd8ff,2.7,.9,.1,0,2.4,1.12,body);
     const wh=[];[[-1.55,1.7],[1.55,1.7],[-1.55,-1.7],[1.55,-1.7]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.5,12),L(0x141414));w.rotation.z=Math.PI/2;w.position.set(x,.6,z);body.add(w);wh.push(w)});[-1,1].forEach(sx=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.1),new THREE.MeshBasicMaterial({color:0xfff6c0}));l.position.set(sx*1.1,1.4,2.82);body.add(l);const tl=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.1),new THREE.MeshBasicMaterial({color:0xff2020}));tl.position.set(sx*1.1,1.4,-2.82);body.add(tl)});
     if(k==="cart"){wh.forEach(w=>w.material=L(0x777777))}A.push(t=>{wh.forEach(w=>w.rotation.x=t*12);body.position.y=Math.abs(Math.sin(t*14))*.06})}
+  else if(k==="knight"||k==="shroom"){const body=new THREE.Group();body.position.y=2;g.add(body);g.scale.setScalar(1.5);const isK=k==="knight";
+    if(isK){S(0xaab2bd,1.05,0,0,0,body,1,1.2,.9);S(0xc4ccd6,.78,0,1.45,0,body);B(0x2a2f38,.95,.2,.1,0,1.5,.72,body);B(0xe63946,.28,.9,1.2,0,2.3,-.1,body);B(0x1d4ed8,.2,1.5,1.1,-1.2,.1,.1,body);B(0x7a5a3a,.12,3.4,.12,1.15,.9,.25,body);const tp=new THREE.Mesh(new THREE.ConeGeometry(.2,.6,4),L(0xdde3ea));tp.position.set(1.15,2.8,.25);body.add(tp)}
+    else{S(0xf0e0c0,.75,0,-.1,0,body,1,1.1,1);S(0x8a4fbf,1.6,0,.8,0,body,1,.62,1);[[.7,.5],[-.7,.6],[0,-.9],[.9,-.4],[-.8,-.5]].forEach(([x,z])=>S(0xfff2dc,.28,x,1.45,z,body,1,.5,1));eyes(body,.1,.68,.34,.26);[-1,1].forEach(sx=>{const br=B(0x141414,.5,.12,.1,sx*.34,.45,.85,body);br.rotation.z=sx*.5});B(0x7a5a3a,.1,2.6,.1,1.2,.6,.2,body)}
+    const ls=[[-.45,.2],[.45,.2]].map(([x,z])=>leg(body,x,-.45,z,isK?0xaab2bd:0xf0e0c0,1.5,.22));A.push((t,mv)=>{ls.forEach((l,i)=>l.rotation.x=Math.sin(t*9+(i?Math.PI:0))*.6);body.position.y=2+Math.abs(Math.sin(t*9))*.15})}
+  else if(k==="spikeball"){const r=o.r,ball=new THREE.Group();ball.position.y=r;g.add(ball);S(0x7b66c8,r,0,0,0,ball);const up=new THREE.Vector3(0,1,0);
+    for(let q=0;q<28;q++){const u=(q+.5)/28,ph=Math.acos(1-2*u),th=q*2.399963,dir=new THREE.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)),sp=new THREE.Mesh(new THREE.ConeGeometry(r*.17,r*.5,6),L(0xf3e6c8));sp.position.copy(dir).multiplyScalar(r*1.05);sp.quaternion.setFromUnitVectors(up,dir);ball.add(sp)}
+    eyes(ball,r*.3,r*.78,r*.34,r*.26);[-1,1].forEach(sx=>{const br=B(0x141414,r*.5,r*.1,r*.1,sx*r*.34,r*.62,r*.84,ball);br.rotation.z=sx*.5});S(0x2a0a14,r*.34,0,-r*.3,r*.8,ball,1.4,.55,.4);for(let q=0;q<4;q++){const f=new THREE.Mesh(new THREE.ConeGeometry(r*.06,r*.2,4),L(0xffffff));f.position.set(-r*.3+q*r*.2,-r*.15,r*.95);f.rotation.x=Math.PI;ball.add(f)}
+    const links=[];for(let q=0;q<12;q++){const ln=new THREE.Mesh(new THREE.TorusGeometry(.5,.16,6,10),L(0x6b6f78));g.add(ln);links.push(ln)}
+    A.push((t,mv)=>{ball.rotation.y=(o.faceY||0)+Math.sin(t*1.3+o.ph)*.5;if(!o.anchor||!o.mesh)return;const ax=o.anchor.x-o.mesh.position.x,ay=o.anchor.y-o.mesh.position.y,az=o.anchor.z-o.mesh.position.z;links.forEach((ln,q)=>{const f=(q+1)/(links.length+1);ln.position.set(ax*f,r+(ay-r)*f-Math.sin(f*Math.PI)*1.4,az*f);ln.rotation.set(q*1.1,q*.7,0)})})}
   else return null;
   return g}
 function hazMesh(o){{const g3=hz3(o);if(g3)return g3}const g=new THREE.Group(),k=o.k;let m;
@@ -924,7 +967,7 @@ function liven(tr){const {N,P,TX,TZ,W,th,group:G}=tr,sh=th.sh||0,R=rng("live"+tr
       [body,eye,pup,arm,hat].forEach(im=>im.instanceMatrix.needsUpdate=true)});
     [body,arm,hat].forEach(im=>{if(im.instanceColor)im.instanceColor.needsUpdate=true})}
   // arches with balloon bunches
-  const bal=[];for(let k=1;k<(tr.ti===2?1:5);k++){const i=Math.floor(N*k/5+R()*8)%N,w=W[i]/2+1.6,g=new THREE.Group();g.position.copy(P[i]);g.rotation.y=rot(i);
+  const bal=[];for(let k=1;k<(tr.ti===2||tr.ti===4?1:5);k++){const i=Math.floor(N*k/5+R()*8)%N,w=W[i]/2+1.6,g=new THREE.Group();g.position.copy(P[i]);g.rotation.y=rot(i);
     const cols=[0xff2e88,0xffe600,0x00e5ff,0x2fd46b];[-1,1].forEach(sg=>{const pl=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,8,8),lam(0xffffff));pl.position.set(sg*w,4,0);g.add(pl);
       for(let b=0;b<5;b++){const s3=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),lam(cols[(b+k)%4]));s3.position.set(sg*w+(b-2)*.5,8.3+(b%2)*.7,0);g.add(s3);bal.push({m:s3,y:s3.position.y,ph:R()*TAU})}});
     const ban=new THREE.Mesh(new THREE.BoxGeometry(w*2,1.4,.3),lam(cols[k%4]));ban.position.y=7.4;g.add(ban);
@@ -1295,7 +1338,8 @@ function stepProj(G,dt){const tr=G.tr;
 function stepHaz(G,dt){const tr=G.tr;if(!tr)return;const t=G.t;
   for(const o of tr.haz){let p,yy=0,act=true;const i=o.i,N=tr.N;
     switch(o.k){
-    case"goat":case"walker":case"penguin":case"duck":case"crab":case"cactusguy":case"worm":case"boarder":{const s=Math.sin(t*o.sp+o.ph);p=tr.at(i,s*o.amp,0);o.mesh.rotation.y=-Math.atan2(tr.TZ[i],tr.TX[i])+(Math.cos(t*o.sp+o.ph)>0?0:Math.PI);break}
+    case"goat":case"walker":case"penguin":case"duck":case"crab":case"cactusguy":case"worm":case"boarder":case"knight":case"shroom":{const s=Math.sin(t*o.sp+o.ph);p=tr.at(i,s*o.amp,0);o.mesh.rotation.y=-Math.atan2(tr.TZ[i],tr.TX[i])+(Math.cos(t*o.sp+o.ph)>0?0:Math.PI);break}
+    case"spikeball":{const f=.5+.5*Math.sin(t*o.sp+o.ph),lat=o.sg*(tr.W[i]*.5+3-f*tr.W[i]*.8);p=tr.at(i,lat,0);yy=(1-f)*5;act=f>.18;break}
     case"bat":{const a=t*1.2+o.ph;p=tr.at((i+Math.round(Math.sin(a)*8)+N)%N,Math.cos(a)*tr.W[i]*.35,2.6);yy=2.6;break}
     case"chomp":case"chomper":case"boulder":{const fi=((i+Math.round(Math.sin(t*o.sp+o.ph)*o.span))%N+N)%N;p=tr.at(fi,o.lat,0);o.mesh.rotation.x+=dt*3;break}
     case"stomp":case"crusher":case"pillarfall":{const f=((t+o.ph)/o.per)%1;yy=f<.45?7:f<.55?7*(1-(f-.45)/.1):f<.8?0:7*(f-.8)/.2;p=tr.at(i,o.lat,0);act=yy<2.2;o.mesh.children[0].position.y=2.5+yy;break}
@@ -1306,7 +1350,7 @@ function stepHaz(G,dt){const tr=G.tr;if(!tr)return;const t=G.t;
     case"oil":p=tr.at(i,o.lat,0);break;
     case"mole":{const f=((t+o.ph)/o.per)%1;act=f>.55&&f<.92;p=tr.at(i,o.lat,0);const up=f<.5?0:f<.6?(f-.5)/.1:f<.88?1:Math.max(0,1-(f-.88)/.08);o.glow.position.y=-2.4+2.4*up;break}
     default:p=tr.at(i,0,0)}
-    o.mesh.position.set(p.x,p.y+(o.k==="bat"?yy:0),p.z);o.x=p.x;o.z=p.z;o.act=act;if(o.anim)o.anim(t,true);
+    o.mesh.position.set(p.x,p.y+(o.k==="bat"||o.k==="spikeball"?yy:0),p.z);o.x=p.x;o.z=p.z;o.act=act;if(o.anim)o.anim(t,true);
     if(!act)continue;
     for(const k of G.karts){if(k.air&&k.y>k.gy+2.5&&o.k!=="bat")continue;const dx=k.pos.x-o.x,dz=k.pos.z-o.z,R=o.r+1.1;if(dx*dx+dz*dz<R*R){
       if(k.megaT>0&&!["stomp","crusher","pillarfall","fireball","cannonball","zap"].includes(o.k))continue;hit(k,o.eff==="squash"?"squash":o.eff==="tumble"?"tumble":"spin",null,G)}}}
