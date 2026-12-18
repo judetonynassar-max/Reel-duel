@@ -509,15 +509,41 @@ const SETP={
   archAt(N-14);if(gp)archAt(gp.g0-8);
   // clouds
   {let cx=0,cz=0;P.forEach(p=>{cx+=p.x;cz+=p.z});cx/=N;cz/=N;for(let k=0;k<18;k++){const g=new THREE.Group(),a=R()*TAU,r=120+R()*420;for(let q=0;q<4;q++){const m=MB(0xffffff,new THREE.SphereGeometry(14+R()*14,8,6));m.scale.y=.5;m.position.set((q-1.5)*20,R()*4,(R()-.5)*14);g.add(m)}g.position.set(cx+Math.cos(a)*r,tr.maxY+95+R()*70,cz+Math.sin(a)*r);G.add(g)}}},
-3:(tr,R)=>{const K=setKit(tr,R),{M,put,I,side,A,tunnel}=K; // Gadget Factory: indoor hall, chimneys with smoke, crane, crates, big gears
-  tunnel(.22,.42,{col:0x5d6470,wall:0x8a9098,h:12,lamp:1,arch:0xffc300});tunnel(.7,.8,{col:0x3d4148,wall:0xffc300,h:10,lamp:1});
-  for(let k=0;k<5;k++){const i=I(.05+k*.19),g=new THREE.Group(),hh=40+R()*20,ch=M(0xa84a3a,new THREE.CylinderGeometry(3,4,hh,10));ch.position.y=hh/2;g.add(ch);for(let r=0;r<3;r++){const b=M(0xffffff,new THREE.TorusGeometry(3.2,.4,6,14));b.rotation.x=Math.PI/2;b.position.y=hh*(.3+r*.25);g.add(b)}
-    const sm=[];for(let s2=0;s2<6;s2++){const pf=M(0xcfd3d8,new THREE.SphereGeometry(3+s2*.6,8,6));pf.material.transparent=true;g.add(pf);sm.push(pf)}A.push(t=>sm.forEach((pf,j)=>{const f=((t*.25+j/6)%1);pf.position.set(f*8,hh+f*30,0);pf.material.opacity=.8*(1-f);pf.scale.setScalar(.6+f*1.4)}));put(g,i,side(i,(k%2?1:-1)*(30+R()*20)),0)}
-  {const i=I(.55),g=new THREE.Group(),tw=M(0xffc300,new THREE.BoxGeometry(2.4,50,2.4));tw.position.y=25;g.add(tw);const arm=new THREE.Group();arm.position.y=50;g.add(arm);const jb=M(0xffc300,new THREE.BoxGeometry(46,2,2));jb.position.x=14;arm.add(jb);const cb=M(0x333333,new THREE.CylinderGeometry(.15,.15,20,4));cb.position.set(30,-10,0);arm.add(cb);const cr=M(0x1d4ed8,new THREE.BoxGeometry(6,5,6));cr.position.set(30,-22,0);arm.add(cr);
-    A.push(t=>{arm.rotation.y=t*.15});put(g,i,side(i,-30),0)}
-  for(let k=0;k<20;k++){const i=I(R()),g=new THREE.Group();const n=1+Math.floor(R()*3);for(let r=0;r<n;r++){const c=M([0xb07a3c,0x1d4ed8,0xe63946,0x2fd46b][Math.floor(R()*4)],new THREE.BoxGeometry(4,4,4));c.position.set((R()-.5)*1,2+r*4,(R()-.5)*1);c.rotation.y=R();g.add(c)}put(g,i,side(i,(R()<.5?-1:1)*(4+R()*16)),0)}
-  for(let k=0;k<4;k++){const i=I(.12+k*.25),g=new THREE.Group();const gr=M(0x9aa0a8,new THREE.CylinderGeometry(9,9,2,16));gr.rotation.x=Math.PI/2;g.add(gr);for(let tt=0;tt<10;tt++){const tooth=M(0x9aa0a8,new THREE.BoxGeometry(2.6,3,2));const a=tt/10*TAU;tooth.position.set(Math.cos(a)*10,Math.sin(a)*10,0);tooth.rotation.z=a;gr.add(tooth)}
-    gr.position.y=14;const sp=(k%2?1:-1)*.6;A.push(t=>{gr.rotation.y=t*sp});put(g,i,side(i,(k%2?1:-1)*24),0,Math.PI/2)}},
+3:(tr,R)=>{const K=setKit(tr,R),{M,put,I,side,A,tunnel}=K,{N,P,W,group:G}=tr,gf=tr.gf; // Gadget Factory: traced from the reference map
+  const SC=1.06,sx=tr.mirror?-1:1,wx=x=>sx*(x-352)*.85*SC,wz=y=>(y-402)*.85*SC,gy=tr.groundY;
+  const patch=(x0,y0,x1,y1,c,dy=.05,basic)=>{const w=Math.abs(wx(x1)-wx(x0)),d=Math.abs(wz(y1)-wz(y0)),m=M(c,new THREE.PlaneGeometry(w,d),basic);m.rotation.x=-Math.PI/2;m.position.set((wx(x0)+wx(x1))/2,gy+dy,(wz(y0)+wz(y1))/2);G.add(m);return m};
+  // ground: grass outside, sand yard, factory floor, water around
+  patch(-200,-200,140,900,0x5aa046,.02);patch(140,300,235,700,0xd9b866,.04);patch(140,600,420,720,0xd9b866,.04);patch(230,95,410,340,0x7a6a52,.03);
+  const wat=[patch(420,-200,900,900,0x3a9ad8,.06,true),patch(235,112,405,330,0x4fb3ea,.08,true)];A.push(t=>wat.forEach((w,k)=>w.material.color.setHSL(.56,.7,.55+.04*Math.sin(t*1.3+k))));
+  // pool stripes
+  for(let k=0;k<7;k++){const m=patch(240,120+k*30,400,126+k*30,0x9fdcff,.1,true)}
+  const fr=(i)=>i/N;
+  // warehouse hall over the crushers, conveyor hall over the top belt
+  if(gf){tunnel(fr(gf.crush[0]-6),fr(gf.crush[1]+6),{col:0x4a5060,wall:0xffc300,h:13,lamp:1,arch:0xffc300,step:3});tunnel(fr(gf.top[0]+4),fr(gf.top[1]-4),{col:0x3d4148,wall:0x6b7280,h:11,lamp:1,step:3})}
+  // gears (rotating) like the reference corners
+  const gear=(rad,c)=>{const g=new THREE.Group(),gr=M(c,new THREE.CylinderGeometry(rad,rad,1.6,18));g.add(gr);const n=Math.round(rad*1.3);for(let t=0;t<n;t++){const th=M(c,new THREE.BoxGeometry(rad*.28,1.6,rad*.3));const a=t/n*TAU;th.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);th.rotation.y=-a;gr.add(th)}const hub=M(0x2a2e36,new THREE.CylinderGeometry(rad*.3,rad*.3,2,10));g.add(hub);g.userData.gr=gr;return g};
+  [[180,145,14,0x8a5a3a,.5],[235,170,9,0x8a5a3a,-.8],[300,135,10,0x2f5fd0,.6],[345,145,8,0x2f5fd0,-.9],[440,450,12,0x2f5fd0,.5],[425,490,8,0x2f5fd0,-.8],[510,545,9,0x8a5a3a,.7],[345,180,7,0x8a5a3a,.9]].forEach(([x,y,rad,c,sp])=>{const g=gear(rad*.9,c);g.position.set(wx(x),gy+.9+(y<300?4:0),wz(y));g.rotation.x=y<300?0:0;G.add(g);A.push(t=>{g.userData.gr.rotation.y=t*sp})});
+  // tall factory walls with stripes around the inner yard
+  const wall=(x0,y0,x1,y1,h,c)=>{const dx=wx(x1)-wx(x0),dz=wz(y1)-wz(y0),L2=Math.hypot(dx,dz),m=M(c,new THREE.BoxGeometry(L2,h,2));m.position.set((wx(x0)+wx(x1))/2,gy+h/2,(wz(y0)+wz(y1))/2);m.rotation.y=-Math.atan2(dz,dx);G.add(m);addSolid&&0;return m};
+  wall(150,95,410,95,10,0xb07a3c);wall(150,95,150,300,10,0xb07a3c);wall(410,95,410,110,10,0xb07a3c);
+  // chimneys with smoke behind the top hall
+  [[200,70],[330,60],[470,75]].forEach(([x,y],k)=>{const g=new THREE.Group(),hh=42+k*6,ch=M(0xa84a3a,new THREE.CylinderGeometry(3,4,hh,10));ch.position.y=hh/2;g.add(ch);const sm=[];for(let q=0;q<5;q++){const pf=M(0xcfd3d8,new THREE.SphereGeometry(3+q*.6,8,6));pf.material.transparent=true;g.add(pf);sm.push(pf)}
+    A.push(t=>sm.forEach((pf,j)=>{const f=((t*.25+j/5+k*.3)%1);pf.position.set(f*8,hh+f*28,0);pf.material.opacity=.8*(1-f);pf.scale.setScalar(.6+f*1.4)}));g.position.set(wx(x),gy,wz(y));G.add(g)});
+  // crates and barrels along the yard
+  for(let k=0;k<22;k++){const i=I(R()),g=new THREE.Group(),n=1+Math.floor(R()*3);for(let q=0;q<n;q++){const c=M([0xb07a3c,0x1d4ed8,0xe63946,0x2fd46b][Math.floor(R()*4)],new THREE.BoxGeometry(4,4,4));c.position.set((R()-.5),2+q*4,(R()-.5));c.rotation.y=R();g.add(c)}put(g,i,side(i,(R()<.5?-1:1)*(5+R()*14)),0)}
+  // hazard stripes on the S-curve edges
+  // billboards
+  const bill=(txt,bg,fg,w,h)=>{const cv=document.createElement("canvas");cv.width=1024;cv.height=Math.round(1024*h/w);const c=cv.getContext("2d");c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);c.lineWidth=18;c.strokeStyle="#141414";c.strokeRect(9,9,cv.width-18,cv.height-18);
+      c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";let fs=170;c.font="900 "+fs+"px sans-serif";while(c.measureText(txt).width>cv.width-90&&fs>30){fs-=6;c.font="900 "+fs+"px sans-serif"}c.fillText(txt,cv.width/2,cv.height/2+6);
+      const g=new THREE.Group(),pn=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));pn.position.z=.12;g.add(pn);const f2=M(0x141414,new THREE.BoxGeometry(w+.8,h+.8,.4));f2.position.z=-.2;g.add(f2);return g};
+  const BB=[["Ma3mal Bayak","#ffc300","#141414"],["Omak","#e8452a","#ffffff"],["la Boussa","#ff6fb0","#ffffff"],["kes Omak (Cheers)","#1d4ed8","#ffe14d"],["Job your love","#2fd46b","#141414"],["bade makhit","#7a5cff","#ffffff"]];
+  const roadBill=(i,sg,t,big)=>{for(const off of[5,7,10]){const lat=sg*(W[i]/2+(tr.th.sh||0)+off),p=tr.at(i,lat,0);if(!trackClear(tr,p.x,p.z,6))continue;const u=new THREE.Group(),bw=big?18:13,bh=big?6:4.4,bd=bill(t[0],t[1],t[2],bw,bh);
+      [-bw*.35,bw*.35].forEach(x=>{const lg=M(0x5a6070,new THREE.BoxGeometry(.6,7,.6));lg.position.set(x,3.5,0);u.add(lg)});bd.position.y=7+bh/2;bd.rotation.y=sg>0?-Math.PI/2+.6:Math.PI/2-.6;u.add(bd);put(u,i,lat,0,Math.PI,1);addSolid(tr,p.x,p.z,3);return true}return false};
+  if(gf){const spots=[[gf.crush[0]-14,1,0],[gf.mud[0]+4,1,1],[gf.S[0]-6,-1,2],[gf.belt[0]+18,-1,3],[gf.top[0]-6,1,4],[gf.top[1]+10,-1,5],[gf.mud[1]-6,1,3],[gf.belt[1]-14,-1,0]];
+    tr.nBill=spots.filter(([i,sg,k],q)=>roadBill(((i%N)+N)%N,sg,BB[k],q<6)).length;
+    // two giant signs on the factory roof
+    [[gf.crush[0]+10,"Ma3mal Bayak"],[gf.top[0]+30,"kes Omak (Cheers)"]].forEach(([i,txt],q)=>{const t=BB.find(b=>b[0]===txt),bd=bill(t[0],t[1],t[2],26,6.5);const ii=((i%N)+N)%N,p=tr.at(ii,0,15.5);bd.position.copy(p);bd.rotation.y=-Math.atan2(tr.TZ[ii],tr.TX[ii])+Math.PI/2+Math.PI;G.add(bd)})}
+},
 4:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{put,I,side,tunnel}=K; // Castle Loop
   put(B.castle(1.3),I(.55),side(I(.55),-60),0,Math.PI);tunnel(.12,.16,{col:0x3fbf4a,wall:0x2f9e44,h:12,step:2});scat(K,30,()=>B.pine(10,0x3fa34d),10,60);
   for(let k=0;k<6;k++){const i=I(.3+k*.04);put(B.arch(tr.W[i],[0xe63946,0xffc300,0x34BEED][k%3]),i,0,0)}},
@@ -604,7 +630,7 @@ const TL={
 0:[[0,-115,0],[95,-115,0],[145,-85,1],[155,-25,2],[115,5,3],[60,15,3],[35,55,2],[70,95,1],[35,135,0],[-60,140,0],[-135,105,1],[-160,25,2],[-130,-60,1],[-75,-108,0]],
 1:[[0,-125,0],[85,-118,3],[145,-70,7],[158,5,9],[118,72,6],[70,38,3],[20,8,4],[-25,40,5],[-55,125,8],[-120,95,6],[-165,45,4],[-125,5,2],[-160,-50,1],[-85,-112,0]],
 2:[[342,150,10],[342,30,12],[336,-80,16],[316,-170,20],[270,-235,24],[215,-268,24],[130,-270,24],[86,-254,24],[70,-215,24],[86,-176,24],[125,-160,24],[215,-160,24],[254,-144,24],[270,-105,24],[254,-66,24],[215,-50,24],[130,-48,24],[40,-50,24],[-50,-58,23],[-135,-22,19],[-205,38,15],[-232,110,11],[-222,175,8],[-196,208,8],[-165,220,8],[-35,266,10],[95,312,12],[175,326,12],[255,322,11],[318,295,10],[342,230,10]],
-3:[[0,-110,0],[95,-110,0],[125,-75,0],[70,-45,0],[65,0,0],[125,25,4],[130,90,6],[45,115,3],[-35,100,0],[-55,50,0],[-120,45,0],[-135,-35,0],[-85,-105,0]],
+3:[[-116.5,-56.9,0],[-116.5,23.8,0],[-110.5,100.3,0],[-95.2,164.0,0],[-44.2,178.5,0],[28.1,172.5,0],[57.8,155.5,1],[73.1,125.8,3],[62.0,93.5,5],[39.1,76.5,6],[34.0,51.0,7],[57.8,34.0,7],[90.1,40.8,7],[108.8,73.1,6],[119.0,115.6,5],[141.1,134.3,4],[164.0,108.8,4],[164.0,40.8,4],[164.0,-44.2,4],[164.0,-125.0,5],[155.5,-184.4,6],[125.8,-205.7,7],[57.8,-207.4,7],[-27.2,-203.2,7],[-95.2,-197.2,6],[-116.5,-167.4,4],[-116.5,-116.5,1]],
 4:[[0,-120,0],[90,-120,0],[150,-90,2],[160,-20,4],[120,30,6],[150,90,4],[100,135,2],[20,120,0],[-30,70,0],[-90,110,2],[-150,70,3],[-150,-20,2],[-110,-90,0]],
 5:[[0,-110,0],[80,-110,0],[120,-80,0],[120,-30,5],[70,-10,5],[60,40,5],[110,60,0],[120,120,0],[40,130,0],[-40,120,0],[-90,80,4],[-140,40,4],[-140,-40,0],[-90,-100,0]],
 6:[[0,-110,30],[80,-120,32],[140,-70,26],[110,-10,22],[150,50,18],[100,110,12],[20,95,10],[-30,140,6],[-110,120,4],[-150,50,8],[-120,-20,16],[-140,-90,24],[-70,-120,28]],
@@ -633,7 +659,27 @@ const TL={
 29:[[0,-154,0],[98,-154,0],[140,-112,0],[84,-70,0],[154,-28,0],[154,56,0],[84,84,0],[126,154,0],[28,168,0],[-28,112,0],[-98,168,0],[-168,126,0],[-140,56,0],[-196,0,0],[-154,-112,0]],
 30:[[0,-120,40],[80,-125,44],[140,-90,40],[120,-30,34],[160,30,28],[110,90,22],[40,70,16],[10,130,10],[-70,140,6],[-140,100,8],[-130,30,14],[-150,-40,22],[-100,-110,32]],
 31:[[0,-154,0],[112,-154,0],[140,-112,0],[84,-84,2],[126,-28,4],[196,0,4],[196,98,2],[112,126,0],[84,182,0],[-28,168,0],[-42,98,2],[-140,126,4],[-196,56,2],[-154,-28,0],[-196,-112,0],[-112,-154,0]]};
-const TCFG={2:{scale:.9,w:23,custom:(tr,X)=>{
+const K2=(tr,i)=>tr.K[i];
+const TCFG={3:{scale:1,w:17,th:{boost:0,ramp:0,belt:0,mud:0,haz:[],dec:[]},custom:(tr,X)=>{ // Gadget Factory: traced layout. image coords -> track coords
+  const {N,P,W,TX,TZ}=tr,{r,used,idxAt}=X,im=(x,y)=>idxAt((x-352)*.85,(y-402)*.85);
+  const sec=tr.gf={crush:[im(215,380),im(232,575)],mud:[im(262,605),im(400,598)],S:[im(432,565),im(530,555)],belt:[im(545,470),im(545,260)],top:[im(505,160),im(245,168)]};
+  // item boxes
+  [[215,365],[395,600],[545,400],[380,159]].forEach(([x,y])=>{const i=im(x,y);used.push(i);const w=W[i]*.8;for(let k=0;k<5;k++)tr.boxes.push({i,lat:-w/2+w*k/4,t:0})});
+  // crushers: stamping machines staggered across the warehouse road
+  {const [a,b]=sec.crush;[0,1,2,3].forEach(k=>{const i=Math.round(a+(b-a)*(k+.5)/4),o=makeHaz("crusher",i,tr,r);o.lat=[-.27,.27,0,-.27][k]*W[i];o.per=3.4;o.ph=k*.85;tr.haz.push(o)})}
+  // mud patches + two jump ramps in the dirt yard
+  {const [a,b]=sec.mud,L=(b-a+N)%N;tr.feat.push({k:"mud",i:(a+Math.round(L*.08))%N,len:12,lat:W[a]*.24,w:W[a]*.42});tr.feat.push({k:"mud",i:(a+Math.round(L*.55))%N,len:12,lat:-W[a]*.24,w:W[a]*.42});
+   [.32,.8].forEach((f,k)=>{const i=(a+Math.round(L*f))%N;used.push(i);tr.feat.push({k:"ramp",i,len:3,lat:(k?.2:-.2)*W[i],w:W[i]*.5,pow:1})})}
+  // banked S curve
+  {const [a,b]=sec.S,len=(b-a+N)%N;for(let j=0;j<=len;j++){const i=(a+j)%N,aa=(i+4)%N,c=(i-4+N)%N,turn=angWrap(Math.atan2(TZ[aa],TX[aa])-Math.atan2(TZ[c],TX[c])),ramp=Math.min(1,j/10,(len-j)/10);tr.BK[i]=-Math.sign(turn)*.2*ramp}}
+  // sideways conveyor belts (right side over the water, and the top hall)
+  {const [a,b]=sec.belt,L=(b-a+N)%N;[0,1,2].forEach(k=>tr.push.push({i:(a+Math.round(L*(.08+k*.32)))%N,len:12,f:(k%2?1:-1)*8,belt:1}))}
+  {const [a,b]=sec.top,L=(b-a+N)%N;[0,1].forEach(k=>tr.push.push({i:(a+Math.round(L*(.2+k*.42)))%N,len:14,f:(k%2?-1:1)*8,belt:1}))}
+  // boost pads: S exit and before the finish
+  [[545,505,0],[215,290,0]].forEach(([x,y,lf])=>{const i=im(x,y);used.push(i);tr.feat.push({k:"boost",i,len:6,lat:lf,w:W[i]*.34})});
+  // CPU braking through the S
+  {const az=tr.aiSlowAt=new Float32Array(N).fill(1);const [a,b]=sec.S,len=(b-a+N)%N;for(let j=-10;j<=len+4;j++){const i=(a+j+N)%N;az[i]=Math.min(az[i],.8+.2*Math.max(0,1-K2(tr,i)*12))}}
+}},2:{scale:.9,w:23,custom:(tr,X)=>{
   const {N,P,W,TX,TZ}=tr,{r,used,idxAt}=X,pt=(x,z)=>idxAt(x,z);
   // item boxes
   [[338,50],[130,-48],[-232,95],[255,322]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);const w=W[i]*.8;for(let k=0;k<5;k++)tr.boxes.push({i,lat:-w/2+w*k/4,t:0})});
@@ -656,7 +702,7 @@ const TCFG={2:{scale:.9,w:23,custom:(tr,X)=>{
   [[338,-20],[-170,10]].forEach(([x,z])=>tr.haz.push(makeHaz("boulder",pt(x,z),tr,r)));
 }},1:{scale:1.25,w:20,edge:"grass",sh:14,cuts:[[.28,.48,11],[.53,.71,11]],ramps:[[.14,.25,.34],[.38,-.22,.34],[.62,.22,.34],[.86,-.25,.34]]},0:{scale:1.45,w:20,edge:"grass",sh:12,bank:[[.865,.985,.16]],cuts:[[.344,.492,11]],pads:[[.9,-.22],[.925,-.24],[.95,-.22]]}};
 function buildTrack(ti,mirror){
-  const T0=TRACKS[ti],CF=TCFG[ti]||{},th=Object.assign({},TH[T0.th],CF.edge?{edge:CF.edge}:{},CF.sh!=null?{sh:CF.sh}:{},CF.pads?{boost:0}:{}),r=rng("yk-track-"+ti);
+  const T0=TRACKS[ti],CF=TCFG[ti]||{},th=Object.assign({},TH[T0.th],CF.edge?{edge:CF.edge}:{},CF.sh!=null?{sh:CF.sh}:{},CF.pads?{boost:0}:{},CF.th||{}),r=rng("yk-track-"+ti);
   const n=8+Math.floor(r()*6),R=95+r()*45,sx=1+r()*.45,pts=[],hill=th.hill||3,ph=r()*TAU,f1=1+Math.floor(r()*3);
   const flat=T0.th==="flat"||T0.th==="raceway";
   if(TL[ti]){let q=TL[ti].map(([x,z,y])=>new THREE.Vector3(mirror?-x:x,y,z));for(let it=0;it<2;it++){const n2=[];for(let k=0;k<q.length;k++){const a=q[k],b=q[(k+1)%q.length];n2.push(a.clone().lerp(b,.25),a.clone().lerp(b,.75))}q=n2}q.forEach(v=>{v.x*=1.06*(CF.scale||1);v.z*=1.06*(CF.scale||1);pts.push(v)})}
