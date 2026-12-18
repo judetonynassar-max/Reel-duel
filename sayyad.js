@@ -790,7 +790,8 @@ function partyTurn(){auInit();const o=MP.o,P=MP.players[MP.turn],q=MP.queue[MP.t
 function teamScores(){const o=MP.o;const t=[0,1].map(k=>{const m=MP.players.filter(p=>p.team===k);const s=m.reduce((a,p)=>a+p.tot,0);return o.avg?Math.round(s/Math.max(1,m.length)):s});return t}
 function standings(){const o=MP.o,last=MP.round>=o.rounds,rows=MP.players.slice().sort((a,b)=>b.tot-a.tot||((b.hits/Math.max(1,b.shots))-(a.hits/Math.max(1,a.shots)))||(b.best-a.best)||(a.prohib-b.prohib));
   if(MP.round===o.rounds-1)MP.lastBefore=rows[rows.length-1];
-  const tie=last&&rows.length>1&&rows[0].tot===rows[1].tot&&(rows[0].hits/Math.max(1,rows[0].shots))===(rows[1].hits/Math.max(1,rows[1].shots))&&rows[0].best===rows[1].best&&rows[0].prohib===rows[1].prohib;
+  const tie=!(J.gameNight&&MP.kind==="net")&&last&&rows.length>1&&rows[0].tot===rows[1].tot&&(rows[0].hits/Math.max(1,rows[0].shots))===(rows[1].hits/Math.max(1,rows[1].shots))&&rows[0].best===rows[1].best&&rows[0].prohib===rows[1].prohib;
+  if(J.gameNight&&MP.kind==="net"){const k="gn"+MP.round+(last?"L":"");if(MP.gnk!==k){MP.gnk=k;const mp0=MP;if(last)setTimeout(()=>{if(MP===mp0&&SN.view==="stand")ceremony()},5000);else if(SN.host)setTimeout(()=>{if(MP===mp0&&SN.view==="stand")sRoundGo()},7000)}}
   bgLoop("sunset");const ts=MP.players[0].team!=null?teamScores():null;
   screen(`<h2>${last?"Final standings":`After round ${MP.round}`}</h2>${ts?`<p class="sy-teams"><span class="r">🔴 ${fmt(ts[0])}</span><span class="b">🔵 ${fmt(ts[1])}</span></p>`:""}<div class="sy-stand" style="--n:${MP.round}"><div class="h"><span>#</span><span>Hunter</span>${MP.players[0].rs.map((_,i)=>`<span>R${i+1}</span>`).join("")}<span>Total</span></div>
    ${rows.map((p,i)=>`<div><span>${i<3?["🥇","🥈","🥉"][i]:i+1}</span><span class="n"><i style="background:${p.col}"></i>${esc(p.name)}</span>${p.rs.map(s=>`<span>${fmt(s/1000)}k</span>`).join("")}<b>${fmt(p.tot)}</b></div>`).join("")}</div>
@@ -836,6 +837,7 @@ export const _test={birdChip:(k)=>birdChip(k),lineup:(cv,ks,fl)=>{const o=CX,ow=
 
 
 /* ================= ONLINE ROOMS (friends + robots) ================= */
+const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
 const SN={R:null,code:null,host:false,offs:[],lastClk:0,cfg:{rounds:3,bots:2,env:"random",cat:"mixed",d:1},seq:0,evs:[],seen:{},view:null,bt:null,rid:null,sig:"",me:-1,g:null};
 const SNCH="abcdefghjkmnpqrstuvwxyz23456789";
 function sRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -854,6 +856,7 @@ async function sNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Join
   Object.assign(SN,{R:Rm,code,host,offs:[],lastClk:0,seq:0,evs:[],seen:{},view:"lobby",rid:null,sig:"",g:null,mp:null});
   Rm.presence({nm:(HP().name||"Hunter").slice(0,16),host,cfg:host?SN.cfg:null,rd:null,clk:host?Date.now():null}).catch(()=>{});
   if(host)SN.clkT=setInterval(()=>{SN.R&&SN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  if(host&&J.gameNight){SN.cfg={...SN.cfg,rounds:J.gameNight.rounds||2,bots:0};Rm.presence({cfg:SN.cfg}).catch(()=>{});gnWait(()=>sPeers().length,()=>{if(SN.R&&SN.view==="lobby")sGo()})}
   Rm.onPeers(sOnPeers);sNetLobby()}
 function sNetLeave(){clearInterval(SN.clkT);clearInterval(SN.bt);if(SN.R)try{SN.R.leave()}catch(e){}SN.R=null;SN.view=null}
 const sSig=()=>JSON.stringify([sPeers().map(p=>[p.peer,p.presence.nm,p.presence.host]),SN.cfg]);
@@ -874,7 +877,7 @@ function sNetLobby(){if(!SN.R)return mainMenu();SN.view="lobby";SN.sig=sSig();co
    ${bk(()=>{sNetLeave();sNetMenu()},"← Leave room")}`)}
 function sInvite(){const url=location.href.split("#")[0]+"#sayyad="+SN.code;const txt=`Hunt with me in SAYYAD! on Judos! Code ${SN.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+SN.code.toUpperCase())}}
-function sGo(){if(!SN.host)return;const ps=sPeers().slice(0,8-SN.cfg.bots);const c=SN.cfg;
+function sGo(){if(!SN.host)return;const ps=sPeers().slice(0,(J.gameNight?12:8)-SN.cfg.bots);const c=SN.cfg;
   const players=ps.map((p,i)=>({name:p.presence.nm,peer:p.peer,col:PCOL[i%PCOL.length]})).concat(Array.from({length:c.bots},(_,i)=>({name:BOTNAMES[i],bot:1,col:PCOL[(ps.length+i)%PCOL.length]})));
   SN.mp={o:{...c},players:players.map(p=>({...p,tot:0,rs:[]})),round:0};sRoundGo()}
 function sRoundGo(){if(!SN.host)return;const c=SN.mp.o,n=SN.mp.round;const env=c.env==="random"?pick(Object.keys(ENVS).filter(e=>e!=="dragon")):c.env;

@@ -1,6 +1,7 @@
 /* Judos · Ensan Hayawan Shay2 — online party game (host phone referees, like the other Judos games) */
+const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
 let J=null,ROOT=null,UI=null,R=null,WD=null,AC=null,HT=null,CT=null,TT=null;
-const ROUNDS=12,ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const ROUNDS=12,RN=()=>(S.st&&S.st.nr)||(S.hs&&S.hs.nr)||ROUNDS,ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const CATS=[
  {k:"person",n:"Person",c:"#E8457A",d:"#6e1532",tl:-3},
  {k:"animal",n:"Animal",c:"#1FA971",d:"#04342C",tl:2},
@@ -64,7 +65,7 @@ async function enter(code,host){S.code=code;S.host=host;view(`<div class="eh-mid
   if(!RM)return view(`<div class="eh-mid"><h1 class="eh-h">Can't reach the game server</h1><p class="eh-s">Check your internet and try again.</p><button class="eh-btn" data-a="menu">Back</button></div>`);
   try{R=await Promise.race([RM.join("ensan-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="eh-mid"><h1 class="eh-h">Couldn't open that room</h1><button class="eh-btn" data-a="menu">Back</button></div>`)}
   const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,host,jt:Date.now(),rdy:!!host}).catch(()=>{});
-  if(host){S.hs={ph:"lobby",cfg:{dur:60,classic:false},gid:Date.now().toString(36)};pub();HT=setInterval(htick,200)}
+  if(host){S.hs={ph:"lobby",cfg:{dur:60,classic:false},gid:Date.now().toString(36)};if(J.gameNight)S.hs.nr=J.gameNight.rounds||10;pub();HT=setInterval(htick,200);if(J.gameNight)gnWait(()=>peers().length,()=>{if(R&&S.hs&&S.hs.ph==="lobby")hstart()})}
   R.onPeers(onPeers);CT=setInterval(clock,200)}
 function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view=""}
 function pub(){if(R&&S.host)R.presence({st:S.hs,clk:Date.now()}).catch(()=>{})}
@@ -78,7 +79,7 @@ function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P
 /* ---------------- host referee ---------------- */
 function inOrder(){return S.hs.order||[]}
 function nextSpin(rd){const o=inOrder(),now=Date.now();hset({ph:"spin",rd,sp:o[(rd-1)%o.length],L:null,t:now,e:now+10000,stopBy:null,res:null,ci:0})}
-function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null});
+function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,J.gameNight?12:10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null});
   const order=ps.map(p=>p.by);const z={};order.forEach(u=>z[u]=0);
   S.hs=Object.assign({},S.hs,{order,pl,used:[],tot:z,prev:null,stats:Object.fromEntries(order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}])),gid:Date.now().toString(36),hist:[]});nextSpin(1)}
 function htick(){if(!S.host||!R||!S.hs)return;const st=S.hs,now=Date.now();
@@ -95,7 +96,7 @@ function htick(){if(!S.host||!R||!S.hs)return;const st=S.hs,now=Date.now();
      if(all||now>=st.e)hscore();break}
    case"rev":if(now>=st.e){if(st.ci<CATS.length-1)hset({ci:st.ci+1,t:now,e:now+revDur()});else hset({ph:"table",t:now,e:now+11000})}break;
    case"table":if(now>=st.e)hset({ph:"board",t:now,e:now+9000});break;
-   case"board":if(now>=st.e){if(st.rd>=ROUNDS)hset({ph:"final",t:now});else nextSpin(st.rd+1)}break}}
+   case"board":if(now>=st.e){if(st.rd>=RN())hset({ph:"final",t:now});else nextSpin(st.rd+1)}break}}
 const revDur=()=>2600+600*inOrder().length;
 function hcompute(){const st=S.hs,L=st.L,cells={},q=[];
   st.order.forEach(u=>{const p=byU(u),a=p&&p.presence.ans&&p.presence.ans.rd===st.rd?p.presence.ans:null;
@@ -133,7 +134,7 @@ function render(){const st=S.st;
   if(!R)return;
   if(!st||st.ph==="lobby")return stage("lobby",lobby);
   const me=myId();
-  if(st.order&&!st.order.includes(me)&&st.ph!=="final")return stage("spec"+st.ph+st.rd,()=>view(`<div class="eh-mid"><h1 class="eh-h">Game in progress</h1><p class="eh-s">Round ${st.rd}/${ROUNDS}. You'll be in the next game.</p>${boardHTML(false)}<button class="eh-btn alt" data-a="leave">Leave room</button></div>`));
+  if(st.order&&!st.order.includes(me)&&st.ph!=="final")return stage("spec"+st.ph+st.rd,()=>view(`<div class="eh-mid"><h1 class="eh-h">Game in progress</h1><p class="eh-s">Round ${st.rd}/${RN()}. You'll be in the next game.</p>${boardHTML(false)}<button class="eh-btn alt" data-a="leave">Leave room</button></div>`));
   switch(st.ph){
    case"spin":return stage("spin"+st.rd,()=>wheelView(false));
    case"wheel":return stage("wheel"+st.rd,()=>wheelView(true));
@@ -169,7 +170,7 @@ function wheelSVG(st){const n=26,sg=360/n,r=150;let s="";ABC.forEach((l,i)=>{con
   return `<svg viewBox="-160 -160 320 320" class="eh-wsvg"><circle r="157" fill="#1b1538"/>${s}<circle r="40" fill="#FFD23F" stroke="#1b1538" stroke-width="5"/><text y="2" fill="#1b1538" font-size="17" font-family="Lilita One,sans-serif" text-anchor="middle" dominant-baseline="central">SPIN</text>
    ${Array.from({length:n},(_,i)=>{const a=(i*sg-90)*Math.PI/180;return `<circle cx="${(150*Math.cos(a)).toFixed(1)}" cy="${(150*Math.sin(a)).toFixed(1)}" r="3.4" fill="#fff"/>`}).join("")}</svg>`}
 function wheelView(spinning){const st=S.st,me=myId(),mine=st.sp===me;
-  view(`<div class="eh-wv"><div class="eh-wl"><div class="eh-rd">ROUND ${st.rd}/${ROUNDS}</div><div class="eh-spinner ${spinning?"go":"wait"}">${av(st.sp,74)}</div>
+  view(`<div class="eh-wv"><div class="eh-wl"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-spinner ${spinning?"go":"wait"}">${av(st.sp,74)}</div>
    <p class="eh-big">${spinning?(st.auto?"The wheel spun itself!":`${mine?"You spun":nmOf(st.sp)+" spun"} the wheel!`):mine?"Your turn! Tap or drag the wheel":`${nmOf(st.sp)} is spinning`}</p>
    ${spinning?"":`<p class="eh-s">${mine?"Spins by itself in":"Auto spin in"} <b data-tm>10</b>s</p>`}
    <div class="eh-used">${ABC.map(l=>`<i class="${st.used&&st.used.includes(l)&&!(spinning&&st.L===l)?"x":""}">${l}</i>`).join("")}</div></div>
@@ -182,10 +183,10 @@ function wheelView(spinning){const st=S.st,me=myId(),mine=st.sp===me;
 function doSpin(){const st=S.st;if(!st||st.ph!=="spin"||st.sp!==myId()||S.spun===st.rd)return;S.spun=st.rd;snd("wob");const w=UI.querySelector("#eh-wheel");if(w){w.style.transition="transform .5s ease-in";w.style.transform="rotate(200deg)"}R.presence({spin:st.rd}).catch(()=>{})}
 function landed(){const st=S.st;if(S.landRd===st.rd)return;S.landRd=st.rd;snd("land");const b=UI.querySelector(".eh-wl .eh-big");if(b)b.innerHTML=`It's <span class="eh-lt">${st.L}</span>!`;UI.querySelector(".eh-spinner")&&UI.querySelector(".eh-spinner").classList.add("cheer")}
 function countView(){const st=S.st;S.cnt=0;S.ans={};S.full=null;S.locked=0;S.lastBeep=0;
-  view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${ROUNDS}</div><div class="eh-bigL">${st.L}</div><p class="eh-big">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
+  view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-bigL">${st.L}</div><p class="eh-big">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
    <div class="eh-crowd">${(st.order||[]).map((u,i)=>`<span style="animation-delay:${i*.08}s">${av(u,40)}</span>`).join("")}</div></div>`,"cv")}
 function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;S.ans={};S.full=null}
-  view(`<div class="eh-wbar"><div class="eh-rd sm">${st.rd}/${ROUNDS}</div><div class="eh-lb">${st.L}</div><div class="eh-tm" data-tm>${fmt(Math.ceil((st.e-hnow())/1000))}</div><button class="eh-stop" data-a="stop" disabled>STOP</button></div>
+  view(`<div class="eh-wbar"><div class="eh-rd sm">${st.rd}/${RN()}</div><div class="eh-lb">${st.L}</div><div class="eh-tm" data-tm>${fmt(Math.ceil((st.e-hnow())/1000))}</div><button class="eh-stop" data-a="stop" disabled>STOP</button></div>
    <div class="eh-cards">${CATS.map((c,ci)=>`<label class="eh-card" style="--c:${c.c};--d:${c.d};--tl:${c.tl}deg"><span class="eh-ch">${icon(c.k,30)}<b>${c.n}</b></span>
      <input class="eh-in" data-ci="${ci}" value="${esc(S.ans[ci]||"")}" placeholder="${st.L}…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${ci<CATS.length-1?"next":"done"}"></label>`).join("")}</div>
    <div class="eh-lockov"><b>Pens down!</b><span>Checking answers…</span></div><div class="eh-stopov"></div>`,"wr");
@@ -217,7 +218,7 @@ function sorted(){const st=S.st;return st.order.slice().sort((a,b)=>st.tot[b]-st
 function boardHTML(full){const st=S.st;if(!st||!st.tot)return"";const rk=ranks(st.tot),pr=st.prev||{};
   return `<div class="eh-bd">${sorted().map(u=>{const d=(pr[u]||rk[u])-rk[u];const sx=st.stats[u];return `<div class="eh-br" data-u="${esc(u)}"><span class="eh-rk">${rk[u]}</span>${av(u,36)}<b>${nmOf(u)}</b>
     ${full?`<span class="eh-mv ${d>0?"up":d<0?"dn":""}">${d>0?"▲"+d:d<0?"▼"+(-d):"–"}</span><span class="eh-rp">+${st.res?st.res.rp[u]||0:0}</span><span class="eh-ud">${sx.u} unique · ${sx.d} shared</span>`:""}<span class="eh-tt">${st.tot[u]}</span></div>`}).join("")}</div>`}
-function boardView(){const st=S.st,next=st.rd<ROUNDS?st.order[st.rd%st.order.length]:null;const pr=st.prev||{};
+function boardView(){const st=S.st,next=st.rd<RN()?st.order[st.rd%st.order.length]:null;const pr=st.prev||{};
   view(`<div class="eh-bv"><div class="eh-hrow"><h2 class="eh-h2">Leaderboard · after round ${st.rd}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
    ${boardHTML(true)}<p class="eh-big sm">${next?`${next===myId()?"You spin":nmOf(next)+" spins"} the wheel next`:"Final results coming up!"}</p></div>`,"bvv");clock();
   const rows=[...UI.querySelectorAll(".eh-br")],h=rows[0]?rows[0].getBoundingClientRect().height+6:50;const po=st.order.slice().sort((a,b)=>(pr[a]||1)-(pr[b]||1));

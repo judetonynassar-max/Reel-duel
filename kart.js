@@ -2232,7 +2232,7 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
   const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
   screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>${RUN.kind==="net"&&!RUN.roster[k.id].human?"–":"+"+GPPTS[k.place-1]}</em></div>`).join("")}</div>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("st",RUN.kind==="net"?kStandings:standings)}">Standings</button></div>`);if(RUN.kind==="net")KN.view="res";if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+   <div class="yk-go"><button class="yk-cta" data-act="${act("st",RUN.kind==="net"?kStandings:standings)}">Standings</button></div>`);if(RUN.kind==="net"){KN.view="res";if(J.gameNight){const gid=KN.gid;setTimeout(()=>{if(KN.view==="res"&&KN.gid===gid)kStandings()},6000)}}if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
 function standings(){const n=RUN.tracks.length,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a));
   const teams=RUN.o.vs&&RUN.o.vs.teams?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
   screen(`<h2>${RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n)+" standings":"Standings"}</h2>${teams?`<p class="yk-teams"><span class="r">Red ${teams[0]}</span> <span class="b">Blue ${teams[1]}</span></p>`:""}<div class="yk-stand" style="--n:${Math.min(8,RUN.pts[0].length)}"><div class="h"><span>#</span><span>Racer</span>${RUN.pts[0].map((_,i)=>i<8?`<span>R${i+1}</span>`:"").join("")}<span>Total</span></div>
@@ -2329,6 +2329,7 @@ export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=16").then(m=>
 export const _test={get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (friends + robots) ================= */
+const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
 const KN={R:null,code:null,host:false,offs:[],lastClk:0,gid:null,cfg:{cls:1,items:"normal",track:-1},seq:0,evs:[],seen:{},view:null,bt:null,pick:null,g:null,sig:""};
 const KNCH="abcdefghjkmnpqrstuvwxyz23456789",KITEMS=Object.keys(ITEMS);
 const kNow=()=>Date.now()+(!KN.host&&KN.offs.length?KN.offs.slice().sort((a,b)=>a-b)[KN.offs.length>>1]:0);
@@ -2346,6 +2347,7 @@ async function kNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Join
   if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
   R.presence({nm:(J.me.nick||"Player").slice(0,16),host,look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
   if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  if(J.gameNight){R.presence({rdy:true}).catch(()=>{});if(host)gnWait(()=>kPeers().length,()=>{if(KN.R&&KN.view!=="race")kGo()})}
   R.onPeers(kOnPeers);kNetLobby()}
 function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
 function kOnPeers(){if(!KN.R)return;const h=kHost();
@@ -2376,6 +2378,7 @@ function kCupRecord(order){const C2=KN.cup;if(!C2)return;const ri=RUN.race;order
   C2.done=Math.max(C2.done||0,ri+1);if(KN.host&&KN.R)KN.R.presence({cp:C2}).catch(()=>{})}
 const kTot=(C2,o)=>(C2.pts[o]||[]).reduce((a,b)=>a+(b||0),0);
 function kStandings(){KN.view="stand";const C2=KN.cup;if(!C2)return kNetLobby();const n=C2.n,last=(RUN?RUN.race:0)>=n-1,ids=Object.keys(C2.pts).sort((a,b)=>kTot(C2,b)-kTot(C2,a)),me=kMe(),mine=me&&me.peer;
+  if(J.gameNight){const k=C2.sid+":"+(RUN?RUN.race:0);if(KN.gnk!==k){KN.gnk=k;if(last)setTimeout(()=>{if(KN.view==="stand")kCeremony()},5000);else if(KN.host)setTimeout(()=>{if(KN.view==="stand")kNextRace()},7000)}}
   screen(`<h2>${escH(CUPS[C2.cup].n)} · Race ${Math.min(n,(RUN?RUN.race:0)+1)} of ${n}</h2><div class="yk-stand" style="--n:${n}"><div class="h"><span>#</span><span>Friend</span>${Array.from({length:n},(_,i)=>`<span>R${i+1}</span>`).join("")}<span>Total</span></div>
    ${ids.map((o,ix)=>{const ch=CHARS.find(c=>c.id===C2.ch[o])||CHARS[0];return `<div class="${o===mine?"me":""}"><span>${ix+1}</span><span class="n">${avatarImg(ch,22)}${escH(C2.nm[o]||"Player")}</span>${Array.from({length:n},(_,i)=>`<span>${(C2.pts[o]||[])[i]!=null?C2.pts[o][i]:"·"}</span>`).join("")}<b>${kTot(C2,o)}</b></div>`}).join("")}</div>
    <p class="yk-sub" style="text-align:center">Only friends score points. Robots just race.</p>
@@ -2397,9 +2400,10 @@ function kTrackPick(){KN.view="tracks";screen(`<h2>Pick a track</h2><div class="
 function kInvite(){const url=location.href.split("#")[0]+"#kart="+KN.code;const txt=`Race me in Yalla Kart on Judos! Code ${KN.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+KN.code.toUpperCase())}}
 function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;const used=new Set(ps.map(p=>p.presence.ch));
-  const bots=CHARS.filter(x=>!x.me&&!used.has(x.id)).sort(()=>Math.random()-.5).slice(0,12-ps.length).map(ch=>{const vs=VEH.filter(v=>v.w===ch.w);return{ch:ch.id,veh:(vs[Math.floor(Math.random()*vs.length)]||VEH[0]).id}});
+  const bots=CHARS.filter(x=>!x.me&&!used.has(x.id)).sort(()=>Math.random()-.5).slice(0,J.gameNight?0:12-ps.length).map(ch=>{const vs=VEH.filter(v=>v.w===ch.w);return{ch:ch.id,veh:(vs[Math.floor(Math.random()*vs.length)]||VEH[0]).id}});
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);
-  const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
+  const gnc=!KN.next&&J.gameNight?J.gameNight:null;if(gnc&&gnc.tracks)pool=[TRACKS[gnc.tracks[0]].cup];else if(gnc&&gnc.cup!=null)pool=[gnc.cup];
+  const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=gnc&&gnc.tracks?gnc.tracks.slice():KN.next&&KN.g&&KN.g.tracks?KN.g.tracks.slice():TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
   const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots,host:kMe().peer,t0:Date.now()+9000};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
 function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer),nh=g.order.length;

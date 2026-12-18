@@ -130,7 +130,7 @@ body.v2 .appbar>div{padding:10px 16px}
 .bgem{display:inline-block;width:11px;height:11px;background:#22B573;transform:rotate(45deg);border-radius:3px;vertical-align:0}
 /* bottom tabs */
 body.v2 .tabs-nav{background:#fff!important;border-top:0;box-shadow:0 -6px 24px rgba(0,0,0,.08);border-radius:26px 26px 0 0}
-body.v2 .tabs-nav>div{grid-template-columns:repeat(3,1fr);padding:8px 14px 6px;gap:8px}
+body.v2 .tabs-nav>div{grid-template-columns:repeat(4,1fr);padding:8px 10px 6px;gap:6px}
 body.v2 .tabs-nav button{color:#8f887a;font:700 12px Quicksand,sans-serif;min-height:56px;border-radius:18px;padding:6px 2px}
 body.v2 .tabs-nav button svg{width:26px;height:26px}
 body.v2 .tabs-nav button[aria-current=page]{color:#fff!important;background:var(--ink2);box-shadow:0 4px 0 var(--pur)}
@@ -636,6 +636,7 @@ label[for=pfile],#pdel{display:none!important}
 </div></header>
 <nav class="tabs-nav" id="tabnav"><div>
   <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="gamenight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>Game Night</button>
   <button data-tab="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .1 5 2 5.5 5.3"/></svg>Friends<span class="tbadge hide" id="frbadge"></span></button>
   <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-7 8-7s7.2 2.5 8 7"/></svg>Me</button>
 </div></nav>
@@ -685,6 +686,7 @@ label[for=pfile],#pdel{display:none!important}
 </section>
 
 <section id="party" class="hide"></section>
+<section id="gamenight" class="hide"></section>
 <section id="social" class="hide">
 <div id="f2"></div><div hidden>
   <h2 class="pagehd jpage">Friends</h2>
@@ -1439,9 +1441,9 @@ function renderHome(){
     return `<button class="topic" data-k="${k}" style="--c:${t.c};animation-delay:${(n++)*25}ms"><span class="ib"><svg viewBox="0 0 64 64">${ICONS[k]||""}</svg></span><h3>${esc(t.n)}</h3><small>${t.q.length} questions${b!=null?`<br>Best ${b} · ${w} win${w==1?"":"s"}`:""}</small></button>`}).join("")+`</div></div>`}).join("");
   renderMiniBests();renderChip();
 }
-const TABS=["home","social","profile"];
+const TABS=["home","gamenight","social","profile"];
 const SCREENS=TABS.concat(["party","trivia","minitab","friends","board","draw","dangle","meme","brain","game","end","lobby","pick","mini","rlobby","race"]);
-function show(id){if(id==="board"){renderSocial();id="social"}document.body.classList.toggle("v2dark",!["home","social","profile","party"].includes(id));
+function show(id){if(id==="board"){renderSocial();id="social"}document.body.classList.toggle("v2dark",!["home","gamenight","social","profile","party"].includes(id));
   SCREENS.forEach(s=>{const el=$(s);if(el)el.classList.toggle("hide",s!==id)});
   const tab=TABS.includes(id);
   $("tabnav").classList.toggle("hide",!tab);$("topbar").classList.toggle("hide",!tab);
@@ -1449,13 +1451,14 @@ function show(id){if(id==="board"){renderSocial();id="social"}document.body.clas
   window.scrollTo(0,0);
 }
 function goTab(t){
-  if(!ORDER.length&&!["home","profile","social"].includes(t))return;
+  if(!ORDER.length&&!["home","profile","social","gamenight"].includes(t))return;
   if(t==="board")t="social";
   if(t==="home")renderJHome();
   if(t==="trivia")renderHome();
   if(t==="minitab")renderMiniBests();
   if(t==="social")renderSocial();
   if(t==="profile"){curProf=myKey();renderProfile(curProf)}
+  if(t==="gamenight"&&typeof gnOpenTab==="function")gnOpenTab();
   if(t==="friends"&&RC){renderRLobby();show(RC.race?"race":"rlobby");return}
   if(LAND[t]&&!(PR&&PR.game===t)&&!(t==="dangle"&&DS)&&!(t==="brain"&&BS))LAND[t]();
   show(t);
@@ -2691,7 +2694,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{if(!PR||!PR.host)return;const s=e.target.closest("[data-set]");if(s){PR.st[s.dataset.set]=s.value;prPush()}});
 const PRNAME={draw:"Picass-Oh!",dangle:"Dangle",meme:"Memesis"};
-function roster(st,ps,max){const r=ps.slice(0,max);st.order=r.map(p=>p.peer);st.names={};st.avs={};st.sx={};st.scores={};r.forEach(p=>{st.names[p.peer]=pnm(p);st.sx[p.peer]=p.presence&&p.presence.sx==="f"?"f":p.presence&&p.presence.sx==="m"?"m":"";st.avs[p.peer]=pAv(p);st.scores[p.peer]=0});st.id=Date.now().toString(36)}
+function roster(st,ps,max){const r=ps.slice(0,window.GN_ON?Math.max(max,12):max);st.order=r.map(p=>p.peer);st.names={};st.avs={};st.sx={};st.scores={};r.forEach(p=>{st.names[p.peer]=pnm(p);st.sx[p.peer]=p.presence&&p.presence.sx==="f"?"f":p.presence&&p.presence.sx==="m"?"m":"";st.avs[p.peer]=pAv(p);st.scores[p.peer]=0});st.id=Date.now().toString(36)}
 function scoreChips(st,mark){return `<div class="pr-sc">${st.order.filter(k=>k in st.scores).map(k=>`<span class="${mark?mark(k):""}">${avHTML(st.avs[k],st.names[k])}${esc(st.names[k])} · ${st.scores[k]}</span>`).join("")}</div>`}
 function topBar(title,sub){return `<div class="pr-top"><button class="back" data-pl aria-label="Leave game">✕</button><div class="t">${title}<small id="pr-sub">${sub||""}</small></div><div class="pr-clock" id="pr-clock"></div></div>`}
 function setClock(ms){const c=$("pr-clock");if(c)c.textContent=ms==null?"":fmtS(ms)}
@@ -3056,7 +3059,7 @@ const MEME={min:2,
     if(st.mode==="photo"){st.ph="pick";st.end=Date.now()+40000}else{st.ph="write";st.end=Date.now()+60000}},
   act(st,p,x){
     const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.usedS=[];st.hof=[];this.newRound(st);return true}
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.nr=window.GN_ON?4:5;st.round=0;st.usedS=[];st.hof=[];this.newRound(st);return true}
     if(x.k==="pic"&&isHost&&st.ph==="pick"&&x.r===st.round){st.photo=!!x.v;st.ph="write";st.end=Date.now()+60000;return true}
     return false},
   caps(st){const m={};prPeers().forEach(p=>{const c=p.presence.cap;if(c&&c.r===st.id+st.round&&typeof c.t==="string"&&c.t.trim()&&p.peer in st.scores)m[p.peer]=c.t.trim().slice(0,80)});return m},
@@ -3066,11 +3069,11 @@ const MEME={min:2,
     if(st.ph==="write"){const c=this.caps(st);if(n>st.end||here.every(p=>p.peer in c)){st.cord=sshuf(Object.keys(c),st.id+st.round);st.ctext=c;if(st.cord.length<2){st.ph="result";st.end=n+5000}else{st.ph="vote";st.end=n+25000}return true}}
     if(st.ph==="vote"){const v=this.votes(st);if(n>st.end||here.every(p=>p.peer in v||(st.cord.length===1&&st.cord[0]===p.peer))){const t={};st.cord.forEach(k=>t[k]=0);Object.values(v).forEach(k=>t[k]++);st.tally=t;const mx=Math.max(0,...Object.values(t));
       Object.entries(t).forEach(([k,c])=>{st.scores[k]+=c*100+(c===mx&&mx>0?200:0)});const w=st.cord.find(k=>t[k]===mx&&mx>0);if(w)st.hof.push({t:st.ctext[w],s:st.photo?-1:st.scene,n:st.names[w]});st.ph="result";st.end=n+7000;return true}}
-    if(st.ph==="result"&&n>st.end){st.round++;if(st.round>=5){st.ph="end";return true}this.newRound(st);return true}
+    if(st.ph==="result"&&n>st.end){st.round++;if(st.round>=(st.nr||5)){st.ph="end";return true}this.newRound(st);return true}
     return false},
   key:st=>st.ph+st.round,
   pic(st){if(st.photo){const h=prHostPeer()||(PR.host?prMe():null),src=h&&h.presence.pic;if(typeof src==="string"&&/^data:image\/jpeg;base64,/.test(src))return `<img src="${src}" alt="Photo picked by the host">`}return memeSVG(st.scene)},
-  html(st){const head=topBar("MEMESIS",`Round ${st.round+1} of 5`);
+  html(st){const head=topBar("MEMESIS",`Round ${st.round+1} of ${st.nr||5}`);
     if(st.ph==="pick")return head+(PR.host?`<div class="gcard"><b class="gml">Pick a photo for this round</b><span class="gms">A friend, a pet, a moment from tonight. Everyone captions it.</span><label class="btn" for="mm-file" style="text-align:center">Choose photo</label><input type="file" id="mm-file" accept="image/*" class="hide"><button class="btn alt" id="mm-cart">Use a cartoon instead</button><div class="pr-st" id="mm-pst"></div></div>`:`<p class="pr-st" style="text-align:center">The host is picking a photo…</p>`);
     if(st.ph==="write")return head+`<div class="mm-pic" id="mm-pic">${this.pic(st)}<div class="cap" id="mm-prev"></div></div><textarea class="mm-in" id="mm-in" maxlength="80" placeholder="Write your caption…" aria-label="Your caption"></textarea><div class="pr-btns" style="margin-top:10px"><button class="btn" id="mm-send">Submit caption</button></div><div class="dr-msg" id="mm-msg"></div><div id="mm-sc"></div>`;
     if(st.ph==="vote")return head+`<div class="mm-pic">${this.pic(st)}</div><p class="sub" style="margin:12px 0 0">Vote for the funniest. You can't vote for your own.</p><div class="mm-c" id="mm-c"></div><div class="dr-msg" id="mm-msg"></div>`;
@@ -3365,7 +3368,7 @@ joinFlow("brain");
 
 
 
-window.JUDOS_COINCARD=(res,game,done)=>{const r=res||{coins:0,levelBonus:0,total:me.jc||0};const c=(r.coins||0)+(r.levelBonus||0);
+window.JUDOS_COINCARD=(res,game,done)=>{if(window.GN_ON){setTimeout(()=>{try{done&&done()}catch(e){}},0);return ()=>{}}const r=res||{coins:0,levelBonus:0,total:me.jc||0};const c=(r.coins||0)+(r.levelBonus||0);
   document.querySelectorAll(".jcc").forEach(e=>e.remove());const o=document.createElement("div");o.className="jcc "+(game||"kart");
   o.innerHTML=`<div class="cd"><div class="cn">J</div><div class="am">+0</div><div class="lb">JUDOS coins earned</div>${r.levelBonus?`<div class="lv">Includes level-up bonus +${r.levelBonus}</div>`:""}<div class="lb">Balance ${(r.total||0).toLocaleString()}</div><button type="button" class="ok">${game==="bouta"?"Collect":"Continue"}</button></div>`;
   document.body.appendChild(o);const am=o.querySelector(".am"),t0=performance.now(),D=c?900:1;
@@ -3388,16 +3391,16 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading SAYYAD!…";document.body.appendChild(l);
-  try{const m=await import("./sayyad.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./sayyad.js?v=9");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
   try{const m=await import("./bouta.js?v=17");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|sayyad|ensan|rkod)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=2");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./ensan.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=31");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=32");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3441,7 +3444,7 @@ function gStats(p){const gs=p.gs||{},g=p.gx||{},o={run:{p:(p.race?p.race.played:
   ["draw","dangle","meme","brain"].forEach(k=>o[k]={p:(g[k]||{}).p||0,w:(g[k]||{}).w||0});["kart","bouta","sayyad"].forEach(k=>o[k]={p:(gs[k]||{}).p||0,w:(gs[k]||{}).w||0});return o}
 function pTotals(p){const s=gStats(p);let pl=0,w=0;for(const k in s){pl+=s[k].p;w+=s[k].w}return{pl,w,wp:pl?Math.round(w/pl*100):0,lp:pl?100-Math.round(w/pl*100):0,s}}
 function toastJ(t){const e=document.createElement("div");e.className="jtoast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function v2Earn(place,n,quiet){const win=place===1&&n>1,c=10+(win?40:place<=3&&n>2?15:0);me.jc=(me.jc||0)+c;if(!quiet)toastJ(`+${c} coins${win?" · you won!":""}`);const lb=v2LevelCheck()||0;return {c,lb}}
+function v2Earn(place,n,quiet){if(window.GN_ON)return {c:0,lb:v2LevelCheck()||0};const win=place===1&&n>1,c=10+(win?40:place<=3&&n>2?15:0);me.jc=(me.jc||0)+c;if(!quiet)toastJ(`+${c} coins${win?" · you won!":""}`);const lb=v2LevelCheck()||0;return {c,lb}}
 function v2LevelCheck(){const L=lvOf(me);let tb=0;if(!me.lvc){me.lvc=L;return 0}while(me.lvc<L){me.lvc++;const b=50*me.lvc;me.jc+=b;tb+=b;const u=(AV3?AV3.LEVELS:[]).find(x=>x[0]===me.lvc);setTimeout(()=>toastJ(`Level ${me.lvc}! +${b} coins${u?" · Unlocked: "+u[1]:""}`),900)}return tb}
 window.JUDOS_RESULT=(key,place,n,mid)=>{if(!["kart","bouta","sayyad","ensan","rkod"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
   if(id){const hit=me.paid.find(x=>x[0]===id);if(hit)return {coins:hit[1],levelBonus:hit[2]||0,total:me.jc||0,level:lvOf(me),repeat:true}}
@@ -3582,7 +3585,7 @@ function v2PartyLaunch(pk){toastJ(`Starting ${V2G[pk.g]?V2G[pk.g][0]:"the game"}
   if(g==="kart"||g==="bouta"||g==="sayyad"||g==="rkod"){if(host)window.JUDOS.autoHost={g,c};else window.JUDOS.autoJoin={g,c};setTimeout(()=>$("go-"+g).click(),host?0:900);return}
   if(g==="run"){$("nm").value=me.nick||"";setTimeout(()=>renter(c,host),host?0:900);return}
   show(g);setTimeout(()=>prEnter(g,c,host,g==="dangle"?{mode:"party"}:undefined),host?0:900)}
-function v2PartyResult(place,n){if(!PARTY||n<2)return;PARTY.pts+=PTS[place]||0;PARTY.R.presence({pts:PARTY.pts}).catch(()=>{})}
+function v2PartyResult(place,n){if(window.GN_ON&&window.GNRES)try{window.GNRES(place,n)}catch(e){console.error(e)}if(!PARTY||n<2)return;PARTY.pts+=PTS[place]||0;PARTY.R.presence({pts:PARTY.pts}).catch(()=>{})}
 $("party").addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!PARTY&&t.dataset.pexit==null)return;
   if(t.dataset.pexit!=null){goTab("home");return}
   if(t.dataset.pleave!=null){v2PartyLeave();return}
@@ -3593,8 +3596,35 @@ $("party").addEventListener("click",e=>{const t=e.target.closest("button");if(!t
 $("hparty").addEventListener("click",()=>PARTY?v2PartyShow():v2PartyCreate());
 $("hjoin").addEventListener("click",()=>{const ov=document.createElement("div");ov.className="jsheet";ov.innerHTML=`<div class="bcard"><h3 class="bh2" style="margin-top:0">Join with a code</h3><p class="bmut">Enter the 4-letter code from your friend's party.</p><input id="jsc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Party code" style="text-transform:uppercase;letter-spacing:6px;text-align:center;font:400 26px 'Archivo Black'"><div class="row" style="display:flex;gap:8px;margin-top:12px"><button class="bbtn w" data-c style="flex:1">Cancel</button><button class="bbtn p" data-j style="flex:1">Join</button></div></div>`;document.body.appendChild(ov);
   const i=ov.querySelector("#jsc");setTimeout(()=>i.focus(),50);ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-c]"))ov.remove();if(e.target.closest("[data-j]")){const c=i.value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){toastJ("Enter the 4-letter code");return}ov.remove();v2PartyEnter(c,false)}}});
-window.JUDOS_BACK=()=>{try{renderChip()}catch(e){}renderJHome();if(PARTY)v2PartyShow()};
+window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}try{renderChip()}catch(e){}renderJHome();if(PARTY)v2PartyShow()};
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
+
+
+/* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
+window.GN_ON=false;
+let GNMOD=null;
+async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=1");return GNMOD}
+function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
+function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
+window.GNI={
+  get me(){return me},level:()=>lvOf(me),nick:()=>nickOf(me),look:()=>lookOf(me),uid:()=>myKey(),
+  room:()=>room,joinT:n=>joinT(n),newCode,show,goTab,toast:toastJ,esc,
+  av3:()=>av3(),three:()=>TH3,
+  grant:(id,a)=>window.JUDOS.grant(id,a),
+  coinCard:(r,done)=>{const on=window.GN_ON;window.GN_ON=false;try{return window.JUDOS_COINCARD(r,"kart",done)}finally{window.GN_ON=on}},
+  launch(ev){window.JUDOS.gameNight=ev;const g=ev.g,c=ev.code,host=ev.host;
+    try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}window.JUDOS.closeMe=null;
+    if(g==="kart"||g==="sayyad"||g==="ensan"){if(host)window.JUDOS.autoHost={g,c};else window.JUDOS.autoJoin={g,c};setTimeout(()=>$("go-"+g).click(),host?0:1500);return}
+    if(g==="run"){$("nm").value=me.nick||"";setTimeout(()=>{renter(c,host);if(host)gnWaitN(()=>RC?rpeers().length:0,ev.n,()=>{if(RC&&RC.host&&!RC.race)rHostStart()})},host?0:1500);return}
+    show(g);setTimeout(()=>{prEnter(g,c,host);if(host)gnWaitN(()=>PR&&PR.code===c?prPeers().length:0,ev.n,()=>{if(PR&&PR.code===c)prAct({k:"start"})})},host?0:1500)},
+  runNext(){if(RC&&RC.host&&!RC.race)rHostStart()},
+  close(g){window.JUDOS.gameNight=null;window.JUDOS.autoHost=null;window.JUDOS.autoJoin=null;
+    if(g==="kart"||g==="sayyad"||g==="ensan"){const f=window.JUDOS.closeMe;window.JUDOS.closeMe=null;if(f)try{f()}catch(e){console.error(e)}document.querySelectorAll("#jrot,#yk-load").forEach(e=>e.remove())}
+    else if(g==="run"){if(RC){try{sndStop()}catch(e){}clearInterval(RC.clkT);cancelAnimationFrame(RC.raf);clearTimeout(RC.endT);if(RM)RM.leave().catch(()=>{});RM=null;RC=null;mode="bot"}}
+    else if(PR&&PR.game===g){prLeave(true);const r=$(g+"-room"),l=$(g+"-land");if(r){r.classList.add("hide");r.innerHTML=""}if(l)l.classList.remove("hide")}
+    show("gamenight")}
+};
+(()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();const go=()=>room?goTab("gamenight"):setTimeout(go,400);setTimeout(go,600)})();
 
 /* landing heroes */
 $("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["dangle-land","dangle"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
