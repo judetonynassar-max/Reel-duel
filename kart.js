@@ -897,6 +897,26 @@ const SETP={
   const fallN=Math.max(near(pt(137,150),90),0),riv=Math.max(inside(L9.river)*.8,near(mid(L9.river),120)*.6),un=((i-tA+N)%N)<tLen?1:0;let el=0;for(const o of rot4){el=Math.max(el,1-Math.hypot(pl.pos.x-o.x,pl.pos.z-o.z)/40)}
   am.wind.gn.gain.setTargetAtTime(.12*(pl.y>15?1:.3)*(1-un),T,.4);am.river.gn.gain.setTargetAtTime(.1*riv,T,.3);am.fall.gn.gain.setTargetAtTime(.3*fallN,T,.3);am.under.gn.gain.setTargetAtTime(.14*un,T,.3);am.elec.gn.gain.setTargetAtTime(.05*Math.max(0,el)*un*(.6+.4*Math.sin(t*40)),T,.05);
   if(AU.mus&&AU.mus.gain){if(tr._mb==null)tr._mb=AU.mus.gain.value;AU.mus.gain.setTargetAtTime(tr._mb*(un?.5:1),T,.4)}})
+ // ---------- giant octopus ----------
+ {const oi=pt(22,256),on=W[oi],bp=tr.at(oi,-(on/2+sh+5),-3),og=G3(),pur=0x8e44ad,pur2=0xc07be0;
+  const body=SP(pur,6.5,0,5,0,og);body.scale.set(1,1.15,1);const hd=SP(pur2,4.5,0,11,0,og);hd.scale.set(1,1.2,1);
+  [-1,1].forEach(e=>{SP(0xffffff,1.5,e*2.6,6.6,5.2,og,1);SP(0x111111,.7,e*2.6,6.6,6.5,og,1)});
+  og.position.set(bp.x,bp.y-1,bp.z);og.scale.setScalar(1.5);G.add(og);
+  const TN=3,SEG=12,tents=[];for(let q=0;q<TN;q++){const ss=[];for(let j=0;j<SEG;j++){const m=SP(j%2?0xa95bd0:pur,1.9-j*.1,0,0,0,G,0);ss.push(m)}
+   const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,3.2,24),new THREE.MeshBasicMaterial({color:0xff2d4a,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-PI/2;G.add(ring);
+   const lat=[-.28,0,.28][q]*on,tp=tr.at((oi+4+q*2)%N,lat,.1);tents.push({ss,ring,tp,ph:q*2.4,held:[]})}
+  const base=new THREE.Vector3(bp.x,bp.y+9,bp.z),CYC=7.2;let lt2=0;
+  A.push(t=>{const dt=Math.min(.05,Math.max(0,t-lt2));lt2=t;const gg=gGame();const ks=(gg&&gg.tr===tr)?gg.karts||[]:[];
+   for(const T of tents){const c=((t+T.ph)%CYC),warn=c<1.2,strike=c>=1.2&&c<1.5,hold=c>=1.5&&c<3.0,back=c>=3.0&&c<3.6;let e=0;if(strike)e=(c-1.2)/.3;else if(hold)e=1;else if(back)e=1-(c-3.0)/.6;
+    T.ring.visible=warn||strike;T.ring.position.set(T.tp.x,T.tp.y+.3,T.tp.z);T.ring.material.opacity=warn?.35+.35*Math.sin(t*18):.8;
+    if(strike&&!T._g){T._g=1;for(const k of ks){if(k.finished||k.air||k.fallT>0)continue;if(Math.hypot(k.pos.x-T.tp.x,k.pos.z-T.tp.z)<4.6){T.held.push(k);k.shrinkT=3.5;k.spd=0;gg.sfx("bump",k)}}}
+    if(c<1.2)T._g=0;
+    if(hold)for(const k of T.held){k.spd=0;k.vel.x=0;k.vel.y=0;k.boostT=0;k.pos.x+=(T.tp.x-k.pos.x)*.2;k.pos.z+=(T.tp.z-k.pos.z)*.2}
+    if(back&&T.held.length){for(const k of T.held)k.spd=16;T.held.length=0}
+    const wob=Math.sin(t*3+T.ph)*.6,tipx=T.tp.x,tipy=T.tp.y+1.8,tipz=T.tp.z;
+    for(let j=0;j<SEG;j++){const u=j/(SEG-1)*Math.max(.12,e);const m=T.ss[j];
+     if(e<=.02){m.position.set(base.x+Math.sin(j*.7+t*2+T.ph)*(1+j*.4),base.y-1+Math.cos(j*.5+t)*.6+j*.2,base.z+j*.5)}
+     else m.position.set(base.x+(tipx-base.x)*u,base.y+(tipy-base.y)*u+Math.sin(u*PI)*8*(1-.3*e)+Math.sin(u*9+t*4+T.ph)*.5*(1-e*.6)+wob*u,base.z+(tipz-base.z)*u)}}})}
  tr.noLiven=1},
 10:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{put,I,side}=K; // Autumn Treeway
   for(let k=0;k<26;k++){const i=I(k/26+R()*.02);put(B.trunk(70+R()*30),i,side(i,(k%2?1:-1)*(14+R()*30)),-30)}},
@@ -1012,7 +1032,7 @@ const TCFG={9:{scale:1,w:26,cuts:[],th:{boost:0,ramp:0,haz:[],dec:[],sh:3,gnd:0x
   const rmp=(x,z,lf,w,pow)=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"ramp",i,len:3,lat:(lf||0)*W[i],w:(w||.6)*W[i],pow:pow||1})};
   rmp(-35,-30,0,.8,1.5);rmp(35,-34,-.35,.2,1);rmp(190,-247,0,.6,1.2);rmp(250,-241,.4,.3,1.1);rmp(280,-205,.42,.2,1.2);rmp(190,-184,0,.9,1.1);rmp(140,-165,-.35,.25,1);rmp(80,267,0,.5,1);rmp(-10,254,0,.9,1.6);rmp(-130,222,.38,.2,1.1);
   // currents: gentle river push, lateral final waterfall
-  tr.esc=[];tr.esc.push({i:L9.river.a,len:L9.river.l,lat:0,w:1e3,f:9,fw:1},{i:pt(-150,214),len:(pt(-172,190)-pt(-150,214)+N)%N,lat:0,w:1e3,f:0,s:-12});
+  tr.esc=[];[[.18,-1],[.4,1],[.6,-1],[.8,1]].forEach(([f,sg])=>{const a=(L9.tun.a+Math.floor(L9.tun.l*f))%N;tr.esc.push({i:a,len:22,lat:sg*W[a]*.24,w:W[a]*.5,f:-15,fw:0})});tr.esc.push({i:L9.river.a,len:L9.river.l,lat:0,w:1e3,f:9,fw:1},{i:pt(-150,214),len:(pt(-172,190)-pt(-150,214)+N)%N,lat:0,w:1e3,f:0,s:-12});
   tr.fork=[{a:pt(185,-186),len:(pt(155,-182)-pt(185,-186)+N)%N,s:1,o:[-1,0,1]}];
   // creatures at the right corner
   [[62,-226],[88,-240],[120,-249]].forEach(([x,z])=>{const o=makeHaz("goat",pt(x,z),tr,r);o.eff="spin";tr.haz.push(o)});
@@ -1766,7 +1786,7 @@ function aiRace(k,G,dt){const tr=G.tr,N=tr.N,A=k.ai;if(k.finished&&G.mode!=="bat
   // avoid bananas / hazards ahead
   let lane=A.lane;
   if(tr.fork)tr.fork.forEach((f,fi)=>{const d=((ti-f.a)%N+N)%N;if(d<f.len){A.fkm=A.fkm||{};if(A.fkm[fi]==null)A.fkm[fi]=f.o?f.o[Math.floor(Math.random()*f.o.length)]:(Math.random()<.5?-1:1);lane=A.fkm[fi]*f.s*tr.W[ti]*.3}})
-  if(tr.esc)for(const e of tr.esc){const d=((ti-e.i)%N+N)%N;if(d<e.len){if(e.s)lane=-Math.sign(e.s)*tr.W[ti]*.28;else if(e.f>0)lane=e.lat}}
+  if(tr.esc)for(const e of tr.esc){const d=((ti-e.i)%N+N)%N;if(d<e.len){if(e.s)lane=-Math.sign(e.s)*tr.W[ti]*.28;else if(e.f>0)lane=e.lat;else if(e.f<0&&e.lat)lane=-Math.sign(e.lat)*tr.W[ti]*.26}}
   for(const p of G.proj){if(p.t!=="banana"&&p.t!=="fakebox")continue;const dx=p.x-k.pos.x,dz=p.z-k.pos.z,f=dx*Math.sin(k.head)+dz*Math.cos(k.head);if(f>0&&f<20){const q=trQuery(tr,{x:p.x,z:p.z},k.idx);if(Math.abs(q.lat-lane)<3)lane=q.lat+(q.lat>0?-5:5)}}
   for(const o of tr.haz){if(o.x==null)continue;const dx=o.x-k.pos.x,dz=o.z-k.pos.z,f=dx*Math.sin(k.head)+dz*Math.cos(k.head);if(f>0&&f<18&&Math.abs(dx*Math.cos(k.head)-dz*Math.sin(k.head))<o.r+2.5){const q=trQuery(tr,{x:o.x,z:o.z},k.idx);lane=q.lat+(q.lat>0?-o.r-4:o.r+4)}}
   lane=clamp(lane,-tr.W[ti]/2+2,tr.W[ti]/2-2);if(tr.hopAt&&(tr.hopAt[ti]||tr.hopAt[k.idx]))lane=0;
