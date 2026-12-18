@@ -368,7 +368,7 @@ const CSS=`
 /* candy glass race buttons */
 .yk-hud .yk-item{width:78px;height:78px;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 35% 25%,#ffe1f3 0,#ff4fb0 42%,#b0157a 100%)!important;box-shadow:inset 0 -7px 12px rgba(0,0,0,.3),inset 0 4px 6px rgba(255,255,255,.5),0 5px 12px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;cursor:pointer}
 .yk-hud .yk-item::after{content:"";position:absolute;left:16%;top:9%;width:38%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px);pointer-events:none}
-.yk-hud .yk-item.on{transform:scale(.92)}.yk-hud .yk-item:empty{opacity:.55;filter:saturate(.4)}
+.yk-hud .yk-item.on{transform:scale(.88)!important;animation:none!important}.yk-hud .yk-item.rdy{animation:ykbob 1.4s ease-in-out infinite,ykglow 1.4s ease-in-out infinite}@keyframes ykbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes ykglow{0%,100%{outline:3px solid rgba(255,255,255,.9);outline-offset:0}50%{outline:3px solid rgba(255,255,255,.25);outline-offset:8px}}.yk-hud .yk-btns .yk-item{position:relative;margin-right:4px}.yk-hud .yk-item:empty{opacity:.55;filter:saturate(.4)}
 .yk-hud .yk-item .yk-isvg{width:62%;height:62%}
 .yk-hud .yk-pause{width:46px!important;height:46px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at 35% 25%,#fff4c2,#ffc300 45%,#b07a00)!important;box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.4);color:#5a3a00!important;font-size:14px!important}
 .yk-hud .yk-b{border:0!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#d9f6ff,#34BEED 45%,#126a9c)!important;box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),inset 0 3px 5px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.4)}
@@ -1475,7 +1475,7 @@ function stepKart(k,dt,G,inp){
   }else if(k.air){k.head+=steer*P.turn*.35*dt}
   if(k.spinT>0)k.body.rotation.y+=dt*14;else if(k.tumbleT>0){k.body.rotation.x+=dt*9}else{k.body.rotation.y=lerp(k.body.rotation.y,k.dr.on?k.dr.dir*-.45:0,.2);k.body.rotation.x=lerp(k.body.rotation.x,k.wheel>0?-.35:0,.2)}
   // wheelie / trick
-  if(inp.trick){if(k.air&&!k.tricked&&k.trickOK){k.tricked=1;k.trick=1;G.sfx("trick",k)}else if(!k.air&&k.veh.bike&&!k.dr.on&&Math.abs(steer)<.35&&k.spd>10&&!k.wheel)k.wheel=2.4}
+  if(inp.trick||(k.isPlayer&&k.air&&k.trickOK&&!k.tricked&&k.vy<4)){if(k.air&&!k.tricked&&k.trickOK){k.tricked=1;k.trick=1;G.sfx("trick",k)}else if(!k.air&&k.veh.bike&&!k.dr.on&&Math.abs(steer)<.35&&k.spd>10&&!k.wheel)k.wheel=2.4}
   if(k.wheel>0&&(Math.abs(steer)>.6||k.dr.on))k.wheel=0;
   // move
   const mv=k.head+(k.dr.on?(k.veh.inward?-.12:-.3)*k.dr.dir:0),grip=(k.surf==="ice"?1.6:9)*(k.air?.2:1);
@@ -1878,12 +1878,12 @@ let HUD=null;
 function banner(t,ms,cls){if(!HUD)return;const b=HUD.querySelector(".yk-ban");b.textContent=t;b.className="yk-ban show "+(cls||"");clearTimeout(b._t);b._t=setTimeout(()=>b.className="yk-ban",ms)}
 function hudBuild(root,S){if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.left?" lh":"")},`
   <div class="yk-tl"><div class="yk-pl" id="yk-pl">1<sup>st</sup></div><div class="yk-lap" id="yk-lap"></div><div class="yk-tm" id="yk-tm">0:00.000</div></div>
-  <div class="yk-tr"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><canvas id="yk-map" width="200" height="200"></canvas></div>
+  <div class="yk-tr"><canvas id="yk-map" width="200" height="200"></canvas></div>
   <button class="yk-pause" id="yk-pause" aria-label="Pause">❚❚</button>
   <div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
   <div class="yk-ctl">
     <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="yk-arrow" data-s="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-    <div class="yk-btns"><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button><button class="yk-b sm" data-b="trick" aria-label="Trick"><svg viewBox="0 0 24 24"><path d="M5 17 12 6l7 11"/><path d="M8 20h8"/></svg></button><button class="yk-b sm" data-b="brake" aria-label="Brake"><svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>${S.auto?'<span></span>':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
+    <div class="yk-btns"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button>${S.auto?'':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
   root.appendChild(HUD);HUD.dataset.steer=S.steer||"swipe";
   {const it=HUD.querySelector("#yk-item");let y0=null;it.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();y0=e.clientY;try{it.setPointerCapture(e.pointerId)}catch(_){}it.classList.add("on")});
    it.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;it.classList.remove("on");IN.item=1;IN.itemBack=dy>28?1:dy<-28?-1:0;if(S.vib&&navigator.vibrate)navigator.vibrate(10)});it.addEventListener("pointercancel",()=>{y0=null;it.classList.remove("on")})}IN.tilt0=null;IN.sw=null;
@@ -1906,7 +1906,7 @@ function hudUpdate(g){if(!HUD)return;const p=g.player;if(!p)return;
   if(g.mode==="battle"){HUD.querySelector("#yk-pl").innerHTML=g.bmode==="balloon"?`🎈${p.balloons}`:`🪙${p.coins}`;HUD.querySelector("#yk-lap").textContent=g.bmode==="balloon"?`${p.pts} pts`:"";const rem=Math.max(0,g.dur-g.time/1000);HUD.querySelector("#yk-tm").textContent=`${Math.floor(rem/60)}:${String(Math.floor(rem%60)).padStart(2,"0")}`;
     const ts=[0,1].map(t=>g.karts.filter(k=>k.team===t).reduce((a,k)=>a+(g.bmode==="balloon"?k.pts:k.coins),0));HUD.querySelector("#yk-score").innerHTML=`<span class="r">${ts[0]}</span><span class="b">${ts[1]}</span>`}
   else{HUD.querySelector("#yk-pl").innerHTML=`${p.place}<sup>${ord(p.place).slice(-2)}</sup>`;HUD.querySelector("#yk-pl").className="yk-pl p"+Math.min(p.place,4);HUD.querySelector("#yk-lap").textContent=g.mode==="tt"&&!g.lapT.length?`Lap ${Math.max(1,Math.min(g.laps,p.lap))}/${g.laps}`:`Lap ${Math.max(1,Math.min(g.laps,p.lap))}/${g.laps}`;HUD.querySelector("#yk-tm").textContent=fmtT(g.phase==="race"||g.phase==="post"?(p.finished?p.finishT:g.time):0)}
-  const it=HUD.querySelector("#yk-item");const key=p.roul>0?"r"+Math.floor(g.t*14):p.item?p.item+p.cnt+(p.goldT>0?"g":""):"";if(it.dataset.k!==key){it.dataset.k=key;
+  const it=HUD.querySelector("#yk-item");it.classList.toggle("rdy",!!(p.item&&!(p.roul>0)));const key=p.roul>0?"r"+Math.floor(g.t*14):p.item?p.item+p.cnt+(p.goldT>0?"g":""):"";if(it.dataset.k!==key){it.dataset.k=key;
     if(p.roul>0){const ks=Object.keys(ITEMS);it.classList.add("spin");it.innerHTML=itemSVG(ks[Math.floor(Math.random()*ks.length)]);sfx("roul")}else if(p.item){it.classList.remove("spin");const I=ITEMS[p.item];{it.innerHTML=itemSVG(p.item)+(p.cnt>1?`<b>×${p.cnt}</b>`:"")+`<i>${I.n}</i>`;it.classList.remove("pop");void it.offsetWidth;it.classList.add("pop")}}else{it.classList.remove("spin");it.dataset.k="";it.innerHTML=""}}
   const w=HUD.querySelector("#yk-warn");let wt="";if(p.wrong&&g.mode!=="battle")wt="↺ WRONG WAY";else if(g.proj.some(q=>(q.t==="puck"&&q.target===p&&Math.hypot(q.x-p.pos.x,q.z-p.pos.z)<60)||(q.t==="buster"&&p.place===1)))wt="⚠ INCOMING!";else if(p.cloudT>0)wt=`⛈ Storm cloud: pass it on! ${Math.ceil(p.cloudT)}`;if(w.textContent!==wt)w.textContent=wt;
   HUD.querySelector("#yk-ink").classList.toggle("on",p.inkT>0);drawMap(g)}
