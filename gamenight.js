@@ -1,5 +1,6 @@
 /* GAME NIGHT — Judos party show: lobby, 3D studio, 7 events in a row, finale for the top 2, ceremony.
    The games themselves are untouched: each one is opened in its own room through the Game Night switch (J.gameNight). */
+import * as SH from "./gnshow.js?v=1";
 let I=null;            // glue from index.html (window.GNI)
 let G=null;            // the room I'm in
 let CAST=null,THREE=null,AV3=null;
@@ -76,11 +77,12 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 #gnst canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #gnst .gnbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;pointer-events:none}
 #gnst .gnbar b{font:900 14px Unbounded,sans-serif}#gnst .gnbar span{flex:1;font-size:12px;font-weight:900;color:#6d6656}
-#gnst .gnbar button{pointer-events:auto;min-height:40px;border:0;border-radius:12px;background:#F4F1EA;font:900 13px Nunito,sans-serif;padding:0 12px;cursor:pointer}
+#gnst .gnbar button{pointer-events:auto;min-height:40px;border:2px solid #141414;border-radius:12px;background:#F4F1EA;font:900 13px Nunito,sans-serif;padding:0 12px;cursor:pointer}
 #gnst .gnban{position:absolute;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);background:#F4F1EA;border:4px solid #141414;border-radius:18px;padding:4px 16px;text-align:center;box-shadow:0 4px 0 #141414;min-width:220px;max-width:58vw}
 #gnst .gnban small{display:block;font-size:12px;font-weight:900;color:#6B4EF0;letter-spacing:.5px}
 #gnst .gnban b{display:block;font:19px/1.15 "Lilita One",sans-serif}
 #gnst .gnpan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#F4F1EA;border:4px solid #141414;border-radius:22px;box-shadow:0 7px 0 #141414;padding:14px 18px;width:min(420px,92vw);max-height:80vh;overflow:auto}
+#gnst .gnpan.side{left:12px;top:calc(54px + env(safe-area-inset-top));transform:none;width:min(280px,46vw);padding:8px 12px;max-height:60vh}#gnst .gnpan.side h2{font-size:19px}#gnst .gnpan.side .gnr{font-size:13px;padding:3px 0}
 #gnst .gnpan h2{font:26px "Lilita One",sans-serif;margin:0 0 6px;text-align:center}
 #gnst .gnpan .gnr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:2px solid #E7E1D4;font-weight:900}
 #gnst .gnpan .gnr:last-child{border:0}#gnst .gnpan .gnr span{flex:1}#gnst .gnpan .gnr em{font-style:normal;color:#6B4EF0}
@@ -89,6 +91,19 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 #gnst .gnpod div{width:31%;text-align:center;font-weight:900;font-size:13px}
 #gnst .gnpod div img{width:64px;height:64px;display:block;margin:0 auto -4px}
 #gnst .gnpod div .gnst2{background:#6B4EF0;color:#FFD93D;border-radius:10px 10px 0 0;font:26px "Lilita One",sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:4px}
+#gnst .gnbub{position:absolute;max-width:min(330px,60vw);background:#fff;border:4px solid #141414;border-radius:18px;padding:6px 12px 8px;box-shadow:0 4px 0 #141414;font:900 15px/1.25 Nunito,sans-serif;z-index:3}
+#gnst .gnbub b{display:block;color:#141414;font-weight:900}
+#gnst .gnbub small{display:block;font:900 9px Unbounded,sans-serif;color:#6B4EF0;letter-spacing:.5px}
+#gnst .gnbub.in{animation:gnpop .35s cubic-bezier(.3,1.6,.5,1)}#gnst .gnbub.sub{max-width:min(560px,92vw)}
+@keyframes gnpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#gnst #gn-dark{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 50% 66%,rgba(255,230,120,.25) 0,rgba(255,230,120,.12) 9%,rgba(10,6,20,.93) 16%)}
+#gnst #gn-dark.on{opacity:1}
+#gnst #gn-words{position:absolute;left:0;right:0;bottom:8%;height:30%;pointer-events:none;overflow:hidden}
+#gnst #gn-words span{position:absolute;bottom:0;font:900 26px Unbounded,sans-serif;transform:rotate(var(--r));animation:gnw 1.8s ease-out forwards;text-shadow:0 3px 0 #fff}
+@keyframes gnw{from{transform:translateY(20px) rotate(var(--r)) scale(.6);opacity:0}20%{opacity:1}to{transform:translateY(-110px) rotate(var(--r)) scale(1.1);opacity:0}}
+#gnst .gncard{position:absolute;right:6%;top:30%;background:#F4F1EA;border:4px solid #141414;border-radius:16px;padding:8px 16px;box-shadow:0 6px 0 #141414;animation:gnpop .45s cubic-bezier(.3,1.6,.5,1)}
+#gnst .gncard small{display:block;font:900 11px Unbounded,sans-serif;color:#6B4EF0}#gnst .gncard b{font:400 34px/1 "Lilita One",sans-serif}
+@media (prefers-reduced-motion:reduce){#gnst .gnbub.in,#gnst .gncard{animation:none}#gnst #gn-words span{animation:none;display:none}}
 #gnst .gnwatch{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#141414;color:#FFD93D;border-radius:12px;padding:6px 12px;font-weight:900;font-size:13px;white-space:nowrap}
 `;document.head.appendChild(s)}
 
@@ -124,13 +139,13 @@ async function enter(code,host){const el=$("gamenight");css();
   el.innerHTML=`<div class="gn"><p class="gn-msg" style="margin-top:30vh">${host?"Opening your Game Night…":"Joining Game Night "+esc(code.toUpperCase())+"…"}</p></div>`;
   let R;try{R=await I.joinT("gnight-"+code)}catch(e){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">Couldn't open that room</h2><p class="gn-msg">Check the code and try again.</p><button class="gn-btn w" data-gn="home">Back</button></div>`;return}
   await loadCast().catch(()=>{});
-  G={R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
+  G={sayN:0,popped:0,R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
   if(host)G.st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],board:{},wins:{},i:0};
   pub({nm:(I.nick()||"Player").slice(0,16),lv:I.level(),look:I.look(),host,jt:Date.now(),ch:null,cht:0,rdy:false,hb:Date.now(),res:{},st:host?G.st:null});
   R.onPeers(onPeers);G.tick=setInterval(tick,500);render()}
 
 function leave(quiet){if(!G)return;if(G.cur)try{I.close(G.cur)}catch(e){}
-  clearInterval(G.tick);try{G.R.leave()}catch(e){}creditsStop();studioStop(true);G=null;window.GN_ON=false;window.JUDOS&&(window.JUDOS.gameNight=null);
+  clearInterval(G.tick);try{G.R.leave()}catch(e){}creditsStop();studioStop(true);SH.hush();SH.bedStop();G=null;window.GN_ON=false;window.JUDOS&&(window.JUDOS.gameNight=null);
   if(!quiet){I.goTab("gamenight")}renderHome()}
 
 function onPeers(){if(!G)return;const now=Date.now();
@@ -153,9 +168,18 @@ function tick(){if(!G)return;const now=Date.now();
   if(G.studio)studioUi()}
 
 /* ---------------- host: runs the night ---------------- */
+const rosterName=p=>{const st=G.st||stNow();const r=st&&st.roster.find(x=>x.p===p);return r?r.nm:"someone"};
+function show(kind,ctx,minMs){const used=G.used||(G.used=new Set());const d=SH.director(kind,Object.assign({name:rosterName},ctx),used);G.showN=(G.showN||0)+1;
+  return{show:{id:G.st.gid+":"+G.showN,kind,beats:d.beats},e:Date.now()+Math.max(minMs||0,d.dur+1800)}}
+function nextShow(i){const st=G.st,rows=standings(),rk={};rows.forEach((r,ix)=>rk[r.p]=ix);let comeback=null;const pr=st.prevRank||{};
+  rows.forEach(r=>{if(pr[r.p]!=null&&pr[r.p]-rk[r.p]>=2&&!comeback)comeback=r.p});
+  const alive=st.roster.map(r=>r.p).filter(k=>byPeer(k));const E=evAt(i);
+  const o=show("next",{i,g:E.g,lead:i>0&&rows[0]&&rows[0].pts>0?rows[0].p:null,bottom:rows.length>2?rows[rows.length-1].p:null,comeback:i>0?comeback:null,rand:alive[Math.floor(Math.random()*alive.length)]||rows[0].p},9000);
+  o.prevRank=rk;return o}
 function hostTick(now){const st=G.st;if(!st)return;
   if(st.ph==="lobby")return;
-  if(st.ph==="credits"){if(now>=st.e)hset({ph:"studio",e:now+10000});return}
+  if(st.ph==="credits"){if(now>=st.e)hset(Object.assign({ph:"reveal"},show("reveal",{roster:st.roster.map(r=>r.p)},12000)));return}
+  if(st.ph==="reveal"){if(now>=st.e)hset(Object.assign({ph:"studio",i:0},nextShow(0)));return}
   if(st.ph==="studio"||st.ph==="finale"){if(now>=st.e)startEvent(st.i);return}
   if(st.ph==="event"){const ev=st.ev;let all=true,any=false;
     ev.pl.forEach(k=>{const r=repOf(k,ev.key);const p=byPeer(k);
@@ -163,14 +187,16 @@ function hostTick(now){const st=G.st;if(!st)return;
       const done=(r&&r.length>=ev.need)||(p&&p.presence.quit===ev.key)||(G.gone[k]&&now-G.gone[k]>20000);
       if(r&&r.length>=ev.need)any=true;if(!done)all=false});
     if(any&&!ev.fd){ev.fd=now;hset({ev:{...ev}})}
+    ev.pl.forEach(k=>{if(G.gone[k]&&!(G.saidLeft||(G.saidLeft={}))[k]&&now-G.gone[k]>4000){G.saidLeft[k]=1;hset(show("left",{p:k}))}});
+    if(any&&now-(G.lastWait||0)>30000&&now-ev.fd>8000){G.lastWait=now;const notDone=ev.pl.filter(k=>{const r=repOf(k,ev.key);return !(r&&r.length>=ev.need)&&byPeer(k)});if(notDone.length)hset(show("wait",{rand:notDone[Math.floor(Math.random()*notDone.length)]}))}
     const lim=ev.g==="run"?240000:150000;
     if(all||(ev.fd&&now-ev.fd>lim)||now-ev.t0>40*60000)finishEvent();return}
   if(st.ph==="results"&&now>=st.e){const i=st.i;
-    if(i<6)return hset({ph:"studio",i:i+1,e:now+9000,last:null});
-    if(i===6){const fin=standings().slice(0,2).map(r=>r.p);return hset({ph:"finale",i:7,fin,wins:{[fin[0]]:0,[fin[1]]:0},e:now+12000,last:null})}
-    if(i===7)return hset({ph:"studio",i:8,e:now+8000,last:null});
+    if(i<6)return hset(Object.assign({ph:"studio",i:i+1,last:null},nextShow(i+1)));
+    if(i===6){const sr=standings(),fin=sr.slice(0,2).map(r=>r.p),out=sr.slice(2).map(r=>r.p).sort(()=>Math.random()-.5);return hset(Object.assign({ph:"finale",i:7,fin,wins:{[fin[0]]:0,[fin[1]]:0},last:null},show("finale",{fin,out},12000)))}
+    if(i===7)return hset({ph:"studio",i:8,e:now+8000,last:null,show:null});
     const f=st.fin,w=st.wins||{},champ=(w[f[1]]||0)>(w[f[0]]||0)?f[1]:f[0],sec=champ===f[0]?f[1]:f[0],third=standings().map(r=>r.p).filter(p=>p!==champ&&p!==sec)[0]||null;
-    return hset({ph:"cer",top:[champ,sec,third].filter(Boolean),last:null})}}
+    const top=[champ,sec,third].filter(Boolean);return hset(Object.assign({ph:"cer",top,last:null},show("cer",{top})))}}
 const repOf=(k,key)=>{const p=byPeer(k);if(p&&p.sameTab)return G.res[key];const r=p&&p.presence.res;return r&&Array.isArray(r[key])?r[key]:G.lastRes&&G.lastRes[k]&&G.lastRes[k][key]||null};
 function startEvent(i){const st=G.st,E=evAt(i),now=Date.now();
   const alive=st.roster.map(r=>r.p).filter(k=>byPeer(k));
@@ -179,7 +205,7 @@ function startEvent(i){const st=G.st,E=evAt(i),now=Date.now();
   const gh=i<7?(pl.includes(myPeer())?myPeer():pl[0]):pl[0];
   const ev={key:st.gid+":"+i,i,g:E.g,code:I.newCode(),gh,pl,need:E.need,t0:now,fd:0};
   if(E.rounds)ev.rounds=E.rounds;if(E.cup)ev.cup=Math.floor(Math.random()*8);if(E.track)ev.tracks=[Math.floor(Math.random()*32)];
-  hset({ph:"event",ev})}
+  hset({ph:"event",ev,show:null})}
 function finishEvent(){const st=G.st,ev=st.ev,now=Date.now();
   const rows=ev.pl.map(k=>{const r=repOf(k,ev.key)||[];let sc=null;if(r.length){sc=ev.g==="run"?r.reduce((a,b)=>a+b,0)+(ev.need-r.length)*(ev.pl.length+1):r[r.length-1]}return{p:k,sc}});
   const ok=rows.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc),out=rows.filter(r=>r.sc==null);
@@ -188,7 +214,7 @@ function finishEvent(){const st=G.st,ev=st.ev,now=Date.now();
   ok.forEach(r=>{if(ev.i<7){r.pts=PTS[r.place-1]||1;board[r.p]=(board[r.p]||0)+r.pts;lastPts[r.p]=r.pts}else{r.pts=r.place===1?1:0;wins[r.p]=(wins[r.p]||0)+r.pts}});
   out.forEach(r=>{r.place=0;r.pts=0;if(ev.i<7)lastPts[r.p]=0});
   const hist=(st.hist||[]).concat([{i:ev.i,rows:ok.concat(out).map(r=>[r.p,r.place,r.pts])}]);
-  G.st=Object.assign({},st,{ph:"results",e:now+10000,board,wins,lastPts,hist,last:{key:ev.key,i:ev.i,rows:ok.concat(out)},ev:null});pub({st:G.st});render()}
+  G.st=Object.assign({},st,{ph:"results",e:now+10000,board,wins,lastPts,hist,last:{key:ev.key,i:ev.i,rows:ok.concat(out)},ev:null});Object.assign(G.st,show("results",{rows:ok,finale:ev.i>=7},10000));pub({st:G.st});render()}
 function standings(){const st=stNow();if(!st)return[];const b=st.board||{},lp=st.lastPts||{};
   const firsts={};(st.hist||[]).forEach(h=>h.rows.forEach(([p,pl])=>{if(pl===1&&h.i<7)firsts[p]=(firsts[p]||0)+1}));
   return st.roster.map((r,ix)=>({...r,pts:b[r.p]||0,ix})).sort((a,c)=>c.pts-a.pts||(firsts[c.p]||0)-(firsts[a.p]||0)||(lp[c.p]||0)-(lp[a.p]||0)||a.ix-c.ix)}
@@ -206,17 +232,18 @@ function follow(now){const st=stNow(),k=myPeer();
   if(st.ph!=="lobby"&&st.ph!=="cer")window.GN_ON=true;
   /* clean old result keys */
   if(st.ev&&st.ev.pl.includes(k)&&st.ph==="event"){const ev=st.ev,mine=(G.res[ev.key]||[]).length;
-    if(G.launched!==ev.key&&mine<ev.need){G.launched=ev.key;G.cur=ev.g;G.curKey=ev.key;studioStop();
-      I.launch({g:ev.g,code:ev.code,host:ev.gh===k,n:ev.pl.filter(x=>byPeer(x)).length,rounds:ev.rounds,cup:ev.cup,tracks:ev.tracks})}}
+    if(G.launched!==ev.key&&mine<ev.need){G.launched=ev.key;G.cur=ev.g;G.curKey=ev.key;SH.hush();SH.fx("whoosh");SH.iris(true,650);
+      setTimeout(()=>{if(!G||G.curKey!==ev.key)return;studioStop();SH.bedStop();I.launch({g:ev.g,code:ev.code,host:ev.gh===k,n:ev.pl.filter(x=>byPeer(x)).length,rounds:ev.rounds,cup:ev.cup,tracks:ev.tracks});setTimeout(()=>SH.iris(false,650),900)},700)}}
   if(G.cur&&(st.ph!=="event"||!st.ev||st.ev.key!==G.curKey))backToStudio();
   if(st.ph==="credits"){if(!G.cur&&!CR)creditsStart()}else{if(CR)creditsStop();if(!G.cur&&st.ph!=="lobby"&&!G.studio)studioStart()}
+  if(G.studio&&st.show&&st.show.id!==G.playing)playShow(st.show)
   if(st.ph==="cer"&&!G.paid){G.paid=1;payOut(st)}}
 function onResult(place,n){if(!G||!G.cur)return;const st=stNow(),key=G.curKey,ev=st&&st.ev&&st.ev.key===key?st.ev:null;
   const a=(G.res[key]||[]).concat([place]);G.res={[key]:a};pub({res:G.res});
   const need=ev?ev.need:1;
   if(a.length>=need)setTimeout(()=>{if(G&&G.curKey===key)backToStudio()},6500);
   else if(ev&&ev.g==="run"&&ev.gh===myPeer())setTimeout(()=>{if(G&&G.curKey===key)I.runNext()},10000)}
-function backToStudio(){if(!G||!G.cur)return;const g=G.cur;G.cur=null;G.closing=true;try{I.close(g)}catch(e){console.error(e)}G.closing=false;I.show("gamenight");studioStart();render()}
+function backToStudio(){if(!G||!G.cur)return;const g=G.cur;G.cur=null;G.closing=true;SH.iris(true,350);setTimeout(()=>{try{I.close(g)}catch(e){console.error(e)}G.closing=false;I.show("gamenight");studioStart();render();SH.iris(false,700);SH.fx("cheer");if(S3)S3.mood={k:"cheer",until:performance.now()+2500}},380)}
 function onBack(){if(!G){window.GN_ON=false;return}if(G.closing)return;
   /* the player closed the game themselves */
   if(G.cur){const key=G.curKey;G.cur=null;const st=stNow();if(st&&st.ev&&st.ev.key===key&&(G.res[key]||[]).length<st.ev.need)pub({quit:key});I.show("gamenight");studioStart();render()}}
@@ -248,7 +275,7 @@ function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.sli
    <div class="gn-h">${ps.length} of ${MAXP} in · need ${MINP}+</div><div class="gn-pl">${ps.map(prow).join("")}</div>
    ${G.host?`<button class="gn-btn" data-gn="start" ${readyAll?"":"disabled"}>START GAME NIGHT</button><p class="gn-msg">${ps.length<MINP?`Waiting for at least ${MINP} players…`:readyAll?"Everyone's ready!":"Waiting for everyone to pick and tap Ready…"}</p>`:`<p class="gn-msg">${hostP()?"The host starts the show when everyone's ready.":"Looking for the host…"}</p>`}</div>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 
-document.addEventListener("click",e=>{const b=e.target.closest("[data-gn],[data-pick]");if(!b||!b.closest("#gamenight,.gn-sheet,#gnst"))return;
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gamenight,.gn-sheet,#gnst,#gncr"))SH.audioUnlock();const b=e.target.closest("[data-gn],[data-pick]");if(!b||!b.closest("#gamenight,.gn-sheet,#gnst"))return;
   if(b.dataset.pick){if(!G)return;const id=b.dataset.pick;if(id!==MYAV&&takenBy(id))return;G.sel=id;render();return}
   const a=b.dataset.gn;
   if(a==="create")return enter(I.newCode(),true);
@@ -260,7 +287,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-gn],[data-
   if(a==="confirm"){if(G.sel===MYAV&&I.level()<60){G.sel=null;render();return}if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;if(G.sel===MYAV&&I.level()<60)return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
   if(a==="ready"){const me=meP();pub({rdy:!(me&&me.presence.rdy)});setTimeout(render,60);return}
   if(a==="start"&&G.host)return startNight();
-  if(a==="skipcr"){const s=stNow();if(G.host&&s&&s.ph==="credits")hset({ph:"studio",e:Date.now()+10000});return}
+  if(a==="skipcr"){const s=stNow();if(G.host&&s&&s.ph==="credits")hset(Object.assign({ph:"reveal"},show("reveal",{roster:s.roster.map(r=>r.p)},12000)));return}
+  if(a==="mute"){SH.setMuted(!SH.isMuted());if(SH.isMuted())SH.hush();b.textContent=SH.isMuted()?"Sound off":"Sound on";b.setAttribute("aria-pressed",SH.isMuted()?"true":"false");return}
   if(a==="studio"){studioStart();return}});
 function joinSheet(){const ov=document.createElement("div");ov.className="gn-sheet";ov.innerHTML=`<div><h2 class="lil" style="font:24px 'Lilita One',sans-serif;margin:0 0 6px">Join Game Night</h2><p style="margin:0 0 10px;font-weight:700">Type the 4-letter code from your friend.</p><input maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Room code" placeholder="CODE"><div style="display:flex;gap:8px;margin-top:12px"><button class="gn-btn w" data-c style="margin:0;flex:1">Cancel</button><button class="gn-btn" data-j style="margin:0;flex:1">Join</button></div></div>`;
   document.body.appendChild(ov);const i=ov.querySelector("input");setTimeout(()=>i.focus(),50);
@@ -379,7 +407,7 @@ function creditsStop(){if(!CR)return;CR.dead=true;cancelAnimationFrame(CR.raf);i
 
 /* ---------------- 3D studio ---------------- */
 let S3=null;
-function studioStart(){if(!G)return;let o=$("gnst");if(!o){o=document.createElement("div");o.id="gnst";o.innerHTML=`<div class="gnbar"><b>GAME NIGHT</b><span id="gn-code"></span><button data-gn="leave" type="button">Leave</button></div><div id="gn-watch"></div><div id="gn-pan"></div><div class="gnban" id="gn-ban"><small></small><b>Loading the studio…</b></div>`;document.body.appendChild(o)}
+function studioStart(){if(!G)return;SH.audioUnlock();setTimeout(()=>{if(G&&G.studio)SH.bedStart()},300);let o=$("gnst");if(!o){o=document.createElement("div");o.id="gnst";o.innerHTML=`<div class="gnbar"><b>GAME NIGHT</b><span id="gn-code"></span><button data-gn="mute" type="button" aria-pressed="${SH.isMuted()}">${SH.isMuted()?"Sound off":"Sound on"}</button><button data-gn="leave" type="button">Leave</button></div><div id="gn-watch"></div><div id="gn-dark"></div><div id="gn-bub" class="gnbub" hidden><small>MALIK MAKTABI</small><b></b></div><div id="gn-words"></div><div id="gn-card"></div><div id="gn-pan"></div><div class="gnban" id="gn-ban"><small></small><b>Loading the studio…</b></div>`;document.body.appendChild(o)}
   o.style.display="block";G.studio=true;$("gn-code").textContent="Code "+G.code.toUpperCase();studioUi(true);
   build3D().catch(e=>console.error("studio",e))}
 function studioStop(remove){if(G)G.studio=false;const o=$("gnst");if(S3){cancelAnimationFrame(S3.raf);S3.raf=0}if(o){if(remove){o.remove();if(S3){try{S3.r.dispose()}catch(e){}S3=null}}else o.style.display="none"}}
@@ -412,13 +440,21 @@ async function build3D(){await load3D();await loadCast();if(!G||!G.studio)return
     const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.914),new THREE.MeshBasicMaterial({map:lt,transparent:true}));lab.position.set(0,.6,.505);g.add(lab);
     let fig=null;try{fig=ro.ch===MYAV?AV3.buildAvatar(THREE,ro.look):CAST.figure(ro.ch)}catch(e){console.error(e)}
     if(!fig){fig=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.7,6,12),mat(ro.c))}
-    if(ro.ch===MYAV){fig.scale.setScalar(.9);fig.position.y=1.1}else{const box=new THREE.Box3().setFromObject(fig),hgt=Math.max(.2,box.max.y-box.min.y),k=1.55/hgt;fig.scale.multiplyScalar(k);fig.position.y=1.1-box.min.y*k}
+    if(ro.ch===MYAV){fig.userData.av3=1;fig.scale.setScalar(.9);fig.position.y=1.1}else{const box=new THREE.Box3().setFromObject(fig),hgt=Math.max(.2,box.max.y-box.min.y),k=1.55/hgt;fig.scale.multiplyScalar(k);fig.position.y=1.1-box.min.y*k}
     const holder=new THREE.Group();holder.position.y=0;holder.add(fig);g.add(holder);
-    return{p:ro.p,g,fig,holder,lc,lt,ph:ix*.7,ro,sig:""}});
-  S3={r,sc,cam,scv,stx,pods,bulbs,sig,raf:0,W,t0:performance.now(),screenSig:""};
+    g.updateMatrixWorld(true);const fb=new THREE.Box3().setFromObject(fig);const top=isFinite(fb.max.y)?fb.max.y:2.65;
+    return{p:ro.p,g,fig,holder,lc,lt,ph:ix*.7,ro,sig:"",head:new THREE.Vector3(x,top-.42,z)}});
+  // host, desk, trapdoor, crowd (Phase 3)
+  const span=(N-1)*1.75,hx=-span/2-2.3,host=SH.buildHost(THREE),desk=SH.buildDesk(THREE);
+  host.scale.setScalar(.95);desk.position.set(hx,0,1.25);sc.add(desk);sc.add(host);
+  const trap=new THREE.Mesh(new THREE.CircleGeometry(.9,32),bmat("#141414"));trap.rotation.x=-Math.PI/2;trap.position.set(0,.02,2.3);trap.scale.set(1.2,1,1);sc.add(trap);
+  const crowd=SH.buildCrowd(THREE,W);sc.add(crowd);
+  const desks={desk:new THREE.Vector3(hx,0,.55),trap:new THREE.Vector3(0,0,2.3)};
+  S3={r,sc,cam,scv,stx,pods,bulbs,sig,raf:0,W,t0:performance.now(),screenSig:"",host,desk,trap,crowd,spots:desks,hostAt:"desk",hostY:0,shot:{k:"wide"},camP:null,camL:null,puff:null,mood:null,talk:false,dark:false,last:performance.now()};
+  const reveal=st.ph==="reveal"&&!G.popped;S3.hostAt=reveal?"trap":"desk";S3.hostY=reveal?-2.6:0;host.visible=!reveal;
   const fit=()=>{if(!S3)return;const w=o.clientWidth||innerWidth,h=o.clientHeight||innerHeight;r.setSize(w,h,false);cam.aspect=w/h;
-    const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect),needW=W*.5+.6,dW=needW/Math.tan(hf/2),dH=4.6/Math.tan(vf/2);const d=Math.max(dW,dH,8);
-    cam.position.set(0,3.4+d*.06,d-.5);cam.lookAt(0,3.5,-3);cam.updateProjectionMatrix()};
+    const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*cam.aspect),needW=W*.5+1.9,dW=needW/Math.tan(hf/2),dH=5.3/Math.tan(vf/2);const d=Math.max(dW,dH,8);
+    S3.wide={pos:new THREE.Vector3(0,3.5+d*.06,d+.5),look:new THREE.Vector3(0,2.75,-3)};S3.vf=vf;S3.hf=hf;if(!S3.camP){S3.camP=S3.wide.pos.clone();S3.camL=S3.wide.look.clone();cam.position.copy(S3.camP);cam.lookAt(S3.camL)}cam.updateProjectionMatrix()};
   S3.fit=fit;fit();if(!S3.rs){S3.rs=1;addEventListener("resize",()=>S3&&S3.fit&&S3.fit())}
   drawScreen(true);loop()}
 function loop(){if(!S3)return;cancelAnimationFrame(S3.raf);const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -427,7 +463,45 @@ function loop(){if(!S3)return;cancelAnimationFrame(S3.raf);const rm=matchMedia("
     S3.pods.forEach(P=>{if(!rm){try{CAST.animFig(P.fig,t,0,P.ph)}catch(e){}P.holder.position.y=P.p===champ?Math.abs(Math.sin(t*5))*.5:0;P.holder.rotation.y=P.p===champ?t*2:0}
       const out=fin&&!fin.includes(P.p);P.g.position.y=out?-.05:0});
     if(!rm)S3.bulbs.forEach((b,i)=>b.material.color.set(((i+Math.floor(t*2))%2)?0xffffff:0xFFE680));
-    S3.r.render(S3.sc,S3.cam)};S3.raf=requestAnimationFrame(f)}
+    const nowp=performance.now(),dt=Math.min(.05,(nowp-S3.last)/1000);S3.last=nowp;
+    // host: rises from the trapdoor in the reveal, then lives at his desk
+    const H=S3.host,spot=S3.spots[S3.hostAt];S3.hostY+=(0-S3.hostY)*Math.min(1,dt*5);H.position.set(spot.x,S3.hostY,spot.z);H.rotation.y=S3.hostAt==="desk"?.35:0;
+    if(!rm)SH.animHost(H,t,S3.talk,S3.mood&&S3.mood.until>nowp?S3.mood.k:null);
+    const mood=S3.mood&&S3.mood.until>nowp?S3.mood.k:null;if(!rm)SH.animCrowd(S3.crowd,t,mood);
+    if(S3.puff&&!SH.stepPuff(S3.puff,S3.sc,dt))S3.puff=null;
+    camStep(dt,rm);
+    S3.r.render(S3.sc,S3.cam);bubblePos()};S3.raf=requestAnimationFrame(f)}
+/* camera shots: wide, host close-up, one contestant, the two finalists. Full face, never cropped. */
+function shotPose(sh){if(!S3||!S3.wide)return null;const V=THREE.Vector3,vf=S3.vf,hf=S3.hf;
+  const frame=(c,hgt,wid)=>{const d=Math.max((hgt/2)/Math.tan(vf/2),(wid/2)/Math.tan(hf/2));return{pos:new V(c.x+d*.04,c.y+d*.1,c.z+d),look:c.clone()}};
+  if(!sh||sh.k==="wide")return S3.wide;
+  if(sh.k==="host"){const sp=S3.spots[S3.hostAt],c=new V(sp.x,1.62,sp.z);return frame(c,2.3,2.2)}
+  const P=(sh.p||[]).map(k=>S3.pods.find(x=>x.p===k)).filter(Boolean);if(!P.length)return S3.wide;
+  if(P.length===1){const c=P[0].head.clone();c.y-=.15;return frame(c,2.1,2.4)}
+  const a=P[0].head,b=P[1].head,c=a.clone().add(b).multiplyScalar(.5);c.y-=.35;return frame(c,2.8,Math.abs(a.x-b.x)+Math.abs(a.z-b.z)+3.4)}
+function camStep(dt,rm){const tg=shotPose(S3.shot);if(!tg)return;const k=rm?1:Math.min(1,dt*2.6);S3.camP.lerp(tg.pos,k);S3.camL.lerp(tg.look,k);S3.cam.position.copy(S3.camP);S3.cam.lookAt(S3.camL)}
+function bubblePos(){const b=$("gn-bub");if(!b||b.hidden||!S3)return;const sp=S3.spots[S3.hostAt],v=new THREE.Vector3(sp.x,S3.hostY+2.35,sp.z).project(S3.cam);
+  const o=$("gnst"),W=o.clientWidth,H=o.clientHeight,x=(v.x+1)/2*W,y=(1-v.y)/2*H,on=v.z<1&&x>40&&x<W-40&&y>60&&y<H-20&&S3.host.visible;
+  if(on){b.classList.remove("sub");const bw=b.offsetWidth,bh=b.offsetHeight;b.style.left=Math.max(8,Math.min(W-bw-8,x-40))+"px";b.style.top=Math.max(54,y-bh-14)+"px"}
+  else{b.classList.add("sub");b.style.left=Math.max(8,(W-b.offsetWidth)/2)+"px";b.style.top=(H-b.offsetHeight-14)+"px"}}
+/* play the host's beats (same on every phone) */
+let BT=[];
+function playShow(sh){G.playing=sh.id;BT.forEach(clearTimeout);BT=[];SH.hush();
+  const go=()=>{if(!G||!G.studio||G.playing!==sh.id)return;sh.beats.forEach(b=>BT.push(setTimeout(()=>beat(b,sh),b.at)))};
+  if(!S3)setTimeout(go,600);else go()}
+function beat(b,sh){if(!G||!G.studio||G.playing!==sh.id)return;if(!S3)return;
+  if(b.cam)S3.shot=b.cam;
+  if(b.fx){const k=b.fx;
+    if(k==="dark"){S3.dark=true;darkUi()}
+    else if(k==="pop"){S3.dark=false;darkUi();G.popped=1;S3.hostAt="trap";S3.hostY=-2.6;S3.host.visible=true;S3.puff=SH.puff(THREE,S3.sc,S3.spots.trap);SH.fx("pop");S3.mood={k:"cheer",until:performance.now()+3000};hostCard();words("YALLA!")}
+    else{SH.fx(k);if(k==="cheer"||k==="laugh"||k==="boo")S3.mood={k,until:performance.now()+2600};words({cheer:"YEEEH!",laugh:"HAHAHA",boo:"BOOO",ooh:"OOOOH"}[k]||"")}}
+  if(b.say){const bb=$("gn-bub");if(bb){bb.hidden=false;bb.querySelector("b").textContent=b.say.ar;bb.classList.remove("in");void bb.offsetWidth;bb.classList.add("in")}
+    S3.talk=true;const my=++G.sayN;SH.speak(b.say.en,()=>{if(G&&G.sayN===my&&S3){S3.talk=false;setTimeout(()=>{if(G&&G.sayN===my){const x=$("gn-bub");if(x)x.hidden=true}},1400)}})}
+  /* after the reveal the host walks to his desk */
+  if(sh.kind==="reveal"&&b===sh.beats[sh.beats.length-1])setTimeout(()=>{if(S3){S3.hostAt="desk";S3.puff=S3.puff||null}},1200)}
+function darkUi(){const d=$("gn-dark");if(!d)return;d.className=S3&&S3.dark?"on":""}
+function hostCard(){const c=$("gn-card");if(!c)return;c.innerHTML=`<div class="gncard"><small>YOUR HOST</small><b>${esc(SH.HOST_NAME)}</b></div>`;setTimeout(()=>{if(c)c.innerHTML=""},4200)}
+function words(w){if(!w)return;const box=$("gn-words");if(!box)return;const e=document.createElement("span");e.textContent=w;e.style.left=(10+Math.random()*70)+"%";e.style.setProperty("--r",(Math.random()*16-8)+"deg");e.style.color=["#6B4EF0","#E8457A","#141414"][Math.floor(Math.random()*3)];box.appendChild(e);setTimeout(()=>e.remove(),1800)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function drawScreen(force){if(!S3)return;const st=stNow();if(!st)return;const rows=standings(),fin=st.fin||[];
   const sig=JSON.stringify([st.ph,st.i,st.board,st.wins,fin,st.top]);if(!force&&sig===S3.screenSig)return;S3.screenSig=sig;
@@ -460,17 +534,18 @@ function studioUi(force){if(!G||!G.studio)return;const st=stNow();if(!st)return;
   const ban=$("gn-ban"),pan=$("gn-pan"),wt=$("gn-watch");if(!ban)return;
   const secs=Math.max(0,Math.ceil(((st.e||0)-now)/1000)),nm=p=>{const r=st.roster.find(x=>x.p===p);return r?esc(r.nm):"?"};
   let sm="",bg="",ph="";
-  if(st.ph==="studio"){const E=evAt(st.i);sm=st.i>=7?"FINALE":`EVENT ${st.i+1} OF 7`;bg=`Next up: ${esc(E.n)} in ${secs}`;}
+  if(st.ph==="reveal"){sm="GAME NIGHT";bg=G.popped?"Your host: "+esc(SH.HOST_NAME):"Here comes your host…"}
+  else if(st.ph==="studio"){const E=evAt(st.i);sm=st.i>=7?"FINALE":`EVENT ${st.i+1} OF 7`;bg=`Next up: ${esc(E.n)} in ${secs}`;}
   else if(st.ph==="finale"){sm="THE FINALE";bg=`${nm(st.fin[0])} vs ${nm(st.fin[1])}`;ph=`<h2>Only the top 2 play on!</h2><p style="text-align:center;font-weight:800;margin:0">Everyone else stays on stage and watches. First up: Final Apocalypse Run, then 1 Yalla Kart track. A tie at 1-1 goes to the higher board place.</p>`}
   else if(st.ph==="event"){const E=evAt(st.i),inIt=st.ev&&st.ev.pl.includes(k),done=st.ev&&(G.res[st.ev.key]||[]).length>=st.ev.need;sm=E.n.toUpperCase();
     bg=inIt?(done?"Waiting for the others to finish…":"Get ready…"):`${esc(E.n)} is on. Watching from the stage`;
     if(st.ev){const fin=st.ev.pl.filter(p=>{const r=repOf(p,st.ev.key);return r&&r.length>=st.ev.need}).length;sm+=` · ${fin}/${st.ev.pl.length} done`}}
   else if(st.ph==="results"&&st.last){const E=evAt(st.last.i);sm="RESULTS";bg=esc(E.n);
-    ph=`<h2>${esc(E.n)}</h2>${st.last.rows.map(r=>{const ro=st.roster.find(x=>x.p===r.p);return `<div class="gnr"><b style="width:44px">${r.place?ord(r.place):"–"}</b><i style="background:${ro?ro.c:"#999"}"></i><span>${ro?esc(ro.nm):"?"}${r.p===k?" (you)":""}</span><em>${st.last.i<7?"+"+r.pts:r.pts?"WIN":""}</em></div>`}).join("")}`}
+    ph=`<div class="side"></div><h2>${esc(E.n)}</h2>${st.last.rows.map(r=>{const ro=st.roster.find(x=>x.p===r.p);return `<div class="gnr"><b style="width:44px">${r.place?ord(r.place):"–"}</b><i style="background:${ro?ro.c:"#999"}"></i><span>${ro?esc(ro.nm):"?"}${r.p===k?" (you)":""}</span><em>${st.last.i<7?"+"+r.pts:r.pts?"WIN":""}</em></div>`}).join("")}`}
   else if(st.ph==="cer"){const tp=st.top.map(p=>st.roster.find(r=>r.p===p));sm="CHAMPION";bg=tp[0]?esc(tp[0].nm)+" wins Game Night!":"";
     const col=(r,h,n)=>r?`<div>${face(r.ch,"x")}<b>${esc(r.nm)}</b><div class="gnst2" style="height:${h}px">${n}</div></div>`:"<div></div>";
     ph=`<h2>Game Night champions</h2><div class="gnpod">${col(tp[1],70,2)}${col(tp[0],100,1)}${col(tp[2],50,3)}</div><p style="text-align:center;font-weight:800;margin:6px 0">Coins: 1st 300 · 2nd 200 · 3rd 150 · everyone else 75</p><button class="gn-btn" data-gn="leave">Finish</button>`}
   ban.innerHTML=`<small>${sm}</small><b>${bg}</b>`;
-  if(pan.dataset.h!==ph){pan.dataset.h=ph;pan.innerHTML=ph?`<div class="gnpan">${ph}</div>`:""}
+  if(pan.dataset.h!==ph){pan.dataset.h=ph;pan.innerHTML=ph?`<div class="gnpan${ph.startsWith('<div class="side">')?" side":""}">${ph}</div>`:""}
   const out=st.fin&&st.i>=7&&!st.fin.includes(k)&&st.ph!=="cer";wt.innerHTML=out?`<div class="gnwatch">You're out, but stay and watch the finale!</div>`:""}
 export const _test={creditsStart,creditsStop,crTimes,get CR(){return CR},get G(){return G},get S3(){return S3},stNow,standings,EVENTS,FINALE};
