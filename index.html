@@ -3603,7 +3603,7 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 /* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
 window.GN_ON=false;
 let GNMOD=null;
-async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=1");return GNMOD}
+async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=2");return GNMOD}
 function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
 function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
 window.GNI={

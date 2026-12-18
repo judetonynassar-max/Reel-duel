@@ -48,10 +48,10 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 .gn-code .c{flex:1}.gn-code small{font-size:12px;font-weight:900;color:#6d6656}
 .gn-code b{display:block;font:30px "Lilita One",sans-serif;letter-spacing:6px}
 .gn-h{font:20px "Lilita One",sans-serif;margin:16px 0 8px}
-.gn-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px 2px}
-.gn-ch{position:relative;aspect-ratio:1;border:0;border-radius:16px;background:#F4F1EA;padding:4px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:900 10px Nunito,sans-serif;color:#141414;overflow:hidden}
-.gn-ch img,.gn-ch .fav{width:70%;height:auto;flex:1;object-fit:contain;min-height:0}
-.gn-ch span.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gn-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;align-items:start;gap:8px;max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px}
+.gn-ch{position:relative;display:block;width:100%;border:0;border-radius:16px;background:#F4F1EA;padding:8px 2px 5px;cursor:pointer;font:900 10px/1.2 Nunito,sans-serif;color:#141414;text-align:center;overflow:hidden}
+.gn-ch img,.gn-ch .fav{display:block;width:72%;height:auto;aspect-ratio:1/1;margin:0 auto 3px;object-fit:contain}
+.gn-ch span.n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gn-ch.sel{outline:3px dashed #6B4EF0;outline-offset:-3px}
 .gn-ch.mine{outline:4px solid #6B4EF0;outline-offset:-4px;background:#fff}
 .gn-ch.taken{opacity:.42;cursor:not-allowed}
@@ -95,6 +95,7 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 /* ---------------- cast ---------------- */
 async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=17");CAST=m.CAST;return CAST}
 async function load3D(){if(THREE)return;AV3=await I.av3();THREE=I.three()}
+const castList=()=>CAST?CAST.CH.filter(c=>c.id!==MYAV):[];
 const chName=id=>id===MYAV?"Own avatar":((CAST&&CAST.CH.find(c=>c.id===id))||{n:"?"}).n;
 const face=(id,cls)=>{try{return id&&id!==MYAV&&CAST?CAST.faceImg(id,cls||"fc"):`<span class="fav fc" style="display:inline-grid;place-items:center;background:#6B4EF0;color:#fff;font-weight:900">★</span>`}catch(e){return ""}};
 
@@ -112,7 +113,7 @@ export function tab(glue){I=glue;window.GNRES=onResult;window.GNBACK=onBack;css(
   if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return enter(c,false)}
   if(!G)renderHome();else render()}
 
-function renderHome(){const el=$("gamenight");if(!el)return;el.dataset.h="";const cast=CAST?CAST.CH.slice(0,5):[];
+function renderHome(){const el=$("gamenight");if(!el)return;el.dataset.h="";const cast=CAST?castList().slice(0,5):[];
   el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>7 games · 3 to 12 friends · 1 champion</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
   <button class="gn-btn" data-gn="create">CREATE ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button>
   <div class="gn-card"><b>Tonight's games:</b> ${EVENTS.map(e=>esc(e.n)).join(" · ")} · then the Finale for the top 2.</div>
@@ -234,7 +235,7 @@ function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.sli
   const tile=(id,n,img,extra)=>{const tk=id!==MYAV&&takenBy(id);const cls=["gn-ch",mine===id?"mine":"",sel===id&&mine!==id?"sel":"",tk?"taken":"",extra||""].join(" ");
     return `<button class="${cls}" data-pick="${esc(id)}" aria-label="${esc(n)}${tk?" (taken)":""}" ${tk?"disabled":""}>${tk?`<span class="tg">TAKEN</span>`:""}${img}<span class="n">${esc(n)}</span></button>`};
   const own=lv>=60?tile(MYAV,"My avatar",`<span class="fav" style="display:grid;place-items:center;background:#6B4EF0;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span>`):`<button class="gn-ch lock" disabled aria-label="Own avatar unlocks at level 60"><span class="tg" style="color:#6d6656">LV 60</span><span class="fav" style="display:grid;place-items:center;background:#c9c2b2;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span><span class="n">My avatar</span></button>`;
-  const grid=own+(CAST?CAST.CH.map(c=>tile(c.id,c.n,face(c.id,"x"))).join(""):"");
+  const grid=own+(CAST?castList().map(c=>tile(c.id,c.n,face(c.id,"x"))).join(""):"");
   const prow=p=>{const P=p.presence,cOk=P.ch&&claimOk(p,all),net=netOf(p.peer);
     return `<div class="gn-p">${cOk?face(P.ch):`<span class="fc" style="display:inline-block;background:#E7E1D4"></span>`}<span class="nm"><b>${esc(P.nm)}${p.sameTab?" (you)":""}</b><i>Lv ${P.lv||1} · ${cOk?esc(chName(P.ch)):"picking…"}${P.host?" · Host":""}</i></span><span class="net ${net}">${net==="s"?"Strong":net==="w"?"Weak":"Lost"}</span><span class="rd ${P.rdy||P.host&&cOk?"y":""}">${P.rdy||P.host&&cOk?"Ready":cOk?"Not ready":"Picking"}</span></div>`};
   const iRdy=me&&me.presence.rdy;
@@ -255,7 +256,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-gn],[data-
   if(a==="leave"){if(G&&stNow()&&stNow().ph!=="lobby"&&!confirm("Leave Game Night? You can't come back in."))return;leave(true);return}
   if(!G)return;
   if(a==="invite"){const url=location.href.split("#")[0]+"#gn="+G.code,txt=`Join my Judos Game Night! Code ${G.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(txt);I.toast("Invite copied")}catch(er){I.toast("Code: "+G.code.toUpperCase())}return}
-  if(a==="confirm"){if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;if(G.sel===MYAV&&I.level()<60)return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
+  if(a==="confirm"){if(G.sel===MYAV&&I.level()<60){G.sel=null;render();return}if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;if(G.sel===MYAV&&I.level()<60)return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
   if(a==="ready"){const me=meP();pub({rdy:!(me&&me.presence.rdy)});setTimeout(render,60);return}
   if(a==="start"&&G.host)return startNight();
   if(a==="studio"){studioStart();return}});
