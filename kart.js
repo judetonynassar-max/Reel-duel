@@ -796,6 +796,14 @@ const SETP={
  let lt=0;A.push(t=>{const dt=Math.min(.05,Math.max(0,t-lt));lt=t;const gg=gGame(),ks=(gg&&gg.karts)||[];
   for(const c of cones){if(c.t<=0){for(const k of ks){const dx=c.g.position.x-k.pos.x,dz=c.g.position.z-k.pos.z,d=Math.hypot(dx,dz);if(d<1.9){const v=Math.max(6,Math.abs(k.spd||0)*.6);c.vx=dx/(d||1)*v;c.vz=dz/(d||1)*v;c.vy=7;c.t=7;c.y=0;break}}}
    else{c.t-=dt;c.vy-=24*dt;c.y+=c.vy*dt;c.g.position.x+=c.vx*dt;c.g.position.z+=c.vz*dt;if(c.y<0){c.y=0;c.vy=0;c.vx*=.9;c.vz*=.9}c.g.position.y=c.hy+c.y;c.g.rotation.x+=dt*(c.y>0?9:0);c.g.rotation.z+=dt*(c.y>0?6:0);if(c.t<=0){c.g.position.set(c.hx,c.hy,c.hz);c.g.rotation.set(0,0,0);c.vx=c.vz=0}}}});
+ // ---------- fountain geysers (timed) and coast waves ----------
+ const jets2=[];[[by.plaza1,-55,1],[by.plaza1,-10,-1],[by.plaza1,35,1],[by.plaza2,-35,-1],[by.plaza2,10,1],[by.plaza2,50,-1]].forEach(([c,o,sg],k)=>{const i=(c+o+N)%N,p=tr.at(i,sg*W[i]*.36,0),g=G3(),disc=new THREE.Mesh(new THREE.CircleGeometry(2.2,20),new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.5}));disc.rotation.x=-PI/2;disc.position.y=.07;g.add(disc);const jt=CY(0xdff8ff,1.1,1.5,10,0,5,0,g,10,1);jt.material=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.75});jt.visible=false;g.position.set(p.x,p.y,p.z);G.add(g);jets2.push({g,disc,jt,x:p.x,z:p.z,ph:k*.7})});
+ const waves=[[30,262],[100,305],[170,322]].map(([x,z],k)=>{const i=pt(x,z),m=new THREE.Mesh(new THREE.PlaneGeometry(W[i]+6,7),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;const p=tr.at(i,0,.1);m.position.set(p.x,p.y+.1,p.z);m.rotation.z=-rot(i)+PI/2;G.add(m);return{m,i,ph:k*2.1}});
+ [[30,262],[75,290],[120,310]].forEach(([x,z])=>{const i=pt(x,z),r2=new THREE.Mesh(new THREE.TorusGeometry(W[i]*.3,.45,8,28),new THREE.MeshBasicMaterial({color:0xffd23f}));const p=tr.at(i,0,W[i]*.3+1);r2.position.set(p.x,p.y,p.z);r2.rotation.y=rot(i);G.add(r2);A.push(t=>{r2.rotation.z=t*1.5})});
+ {let lt2=0;A.push(t=>{const dt=Math.min(.05,Math.max(0,t-lt2));lt2=t;const gg=gGame(),ks=(gg&&gg.karts)||[];
+  for(const j of jets2){const f=((t+j.ph)%3.4)/3.4,act=f>.72&&f<.92,warn=f>.5&&f<=.72;j.jt.visible=act;j.jt.scale.y=act?1:.1;j.disc.material.color.setHex(warn?0xff6a4a:0x9fe8ff);j.disc.material.opacity=warn?.5+.4*Math.sin(t*20):.45;
+   if(act)for(const k of ks){if(k.air||k.finished)continue;if(Math.hypot(k.pos.x-j.x,k.pos.z-j.z)<2.6&&(!k._jt||t-k._jt>1.5)){k._jt=t;hit(k,"spin",null,gg)}}}
+  for(const w of waves){const f=((t+w.ph)%6)/6,on=f<.25;w.m.material.opacity=on?.55*Math.sin(f/.25*PI):0;if(on)for(const k of ks){if(Math.abs(((k.idx-w.i+N+N/2)%N)-N/2)<3.5)k.spd*=Math.pow(.35,dt)}}})}
  // ---------- cheering crowd, instanced ----------
  {const n=CR.length,bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.45,1.3,6),new THREE.MeshLambertMaterial({color:0xffffff}),n),hm=new THREE.InstancedMesh(new THREE.SphereGeometry(.34,8,6),new THREE.MeshLambertMaterial({color:0xf0c8a0}),n),o=new THREE.Object3D();CR.forEach((c,k)=>bm.setColorAt(k,new THREE.Color(c.c)));G.add(bm);G.add(hm);
   A.push(t=>{CR.forEach((c,k)=>{const j=Math.abs(Math.sin(t*4+c.ph))*.5;o.position.set(c.x,c.y+.65+j,c.z);o.rotation.set(0,0,0);o.updateMatrix();bm.setMatrixAt(k,o.matrix);o.position.y=c.y+1.55+j;o.updateMatrix();hm.setMatrixAt(k,o.matrix)});bm.instanceMatrix.needsUpdate=true;hm.instanceMatrix.needsUpdate=true;bm.frustumCulled=hm.frustumCulled=false;if(pend.length)for(let q=pend.length-1;q>=0;q--)if(pend[q]())pend.splice(q,1)})}
@@ -920,6 +928,12 @@ const TCFG={8:{scale:1.12,w:26,cuts:[],th:{boost:0,ramp:0,haz:[],dec:[],sun:1,li
   [[110,-60,0],[-8,-204,0],[-268,6,.3],[-250,112,0],[60,290,0],[196,235,0]].forEach(([x,z,lf])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"boost",i,len:6,lat:lf*W[i],w:W[i]*.3})});
   [[96,312],[140,237]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"ramp",i,len:3,lat:0,w:W[i]*.5,pow:1})});
   {const az=tr.aiSlowAt=new Float32Array(N).fill(1);for(let i=0;i<N;i++){let km=0;for(let j=-14;j<=14;j++)km=Math.max(km,K[(i+j+N)%N]);az[i]=Math.max(.8,Math.min(1,1-(km-.03)*6))}}
+  {const hz=(k,x,z,fn)=>{const o=makeHaz(k,pt(x,z),tr,r);if(fn)fn(o);tr.haz.push(o)};
+   [[110,70],[110,-60],[-60,-262],[-140,-300],[-268,-85],[-272,5],[-266,60],[60,290],[190,230],[150,236]].forEach(([x,z])=>hz("walker",x,z,o=>{o.eff="spin"}));
+   [[110,50],[40,-195],[-270,10],[60,290],[210,228]].forEach(([x,z])=>hz("car",x,z,o=>{o.eff="spin";o.spd=15}));
+   [[298,275],[270,235],[130,315]].forEach(([x,z])=>hz("boulder",x,z));
+   [[-268,-130],[-268,-30],[-272,-4],[-264,60]].forEach(([x,z],k)=>{const i=pt(x,z);used.push(i);[-1,1].forEach(sg=>tr.feat.push({k:"ramp",i,len:3,lat:sg*W[i]*.3,w:7,pow:1}))});
+   [[30,262],[75,290],[120,310]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"boost",i,len:6,lat:0,w:W[i]*.34})})}
   tr.pt=pt;{let ia=pt(-55,-250),ib=pt(-264,-150);if((ib-ia+N)%N>N/2)[ia,ib]=[ib,ia];const at=(i,lat)=>tr.at(i,lat,0),latOf=(i,q)=>-(q.x-P[i].x)*TZ[i]+(q.z-P[i].z)*TX[i];tr.cuts=[];const sa=Math.sign(latOf(ia,P[ib]))||1,sb=Math.sign(latOf(ib,P[ia]))||1;
    const A=at(ia,sa*(W[ia]/2+.5)),B=at(ib,sb*(W[ib]/2+.5));tr.cuts.push({ia,ib,sa,sb,A,B,cw:12,len:Math.hypot(B.x-A.x,B.z-A.z),hump:5.5,pads:[.2,.32,.44],gate:1,ai:.6})}
   tr.pts8=Object.fromEntries(Object.entries(by).map(([k,v])=>[k,v]));
