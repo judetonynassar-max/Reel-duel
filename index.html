@@ -45,7 +45,8 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 .jcc.bouta .cd{background:linear-gradient(#FFE9A8,#F7C548);border:4px solid #7A4A08;color:#4A2A04;box-shadow:0 6px 0 #4A2A04}
 .jcc.bouta .ok{background:linear-gradient(#FFE15A,#F2A516);color:#4A2A04;border:3px solid #7A4A08;box-shadow:0 4px 0 #4A2A04}
 .jcc.sayyad .cd{background:linear-gradient(#7A4E2A,#5A361A);border:4px solid #C99A55;color:#F6E7C8;box-shadow:0 6px 0 #2E1B0B;border-radius:10px}
-.jcc.sayyad .am,.jcc.sayyad .ok{font-family:Rye,serif}
+.jcc.sayyad .am,.jcc.ensan .cd{background:#8C6CF0;border:4px solid #FFD23F;color:#fff;box-shadow:0 6px 0 #26185e}.jcc.ensan .ok{background:#FFD23F;color:#2a1f00;box-shadow:0 4px 0 #b8860b}
+.jcc.sayyad .ok{font-family:Rye,serif}
 .jcc.sayyad .ok{background:#2B7A4F;color:#F6E7C8;border:2px solid #C99A55;box-shadow:0 4px 0 #13402A}
 .jcc .sp{position:absolute;width:8px;height:8px;border-radius:50%;background:#FFD54A;pointer-events:none;animation:jccx .9s ease-out forwards}
 @keyframes jccf{from{opacity:0}}@keyframes jccp{from{transform:scale(.4);opacity:0}}@keyframes jccs{to{transform:translateY(-4px) rotate(8deg)}}
@@ -675,6 +676,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-sayyad" data-gk="sayyad" style="--c:#2B7A4F;--d:#195232"><span class="who">Labneh the duck</span><span class="nm">SAYYAD!</span><span class="ln">Aim. Quack. Score.</span><img class="gth" src="img/thumbs/sayyad.jpg" alt="" loading="lazy"></button>
   </div>
   <div hidden><div id="jhchars"></div><button id="jhjoin"></button></div>
@@ -3371,6 +3373,7 @@ window.JUDOS_COINCARD=(res,game,done)=>{const r=res||{coins:0,levelBonus:0,total
   let fin=false;const close=()=>{if(fin)return;fin=true;o.remove();try{done&&done()}catch(e){}};o.querySelector(".ok").onclick=close;return close};
 window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>lvOf(me),result:(k,pl,n,mid)=>window.JUDOS_RESULT?window.JUDOS_RESULT(k,pl,n,mid):null,coins:()=>me.jc||0,coinCard:(r,g,d)=>window.JUDOS_COINCARD(r,g,d),
   avatar:(sz=56)=>{const bg=picOk(me.pic)?"#E9E2FF":avOk(me.av)?"#241c33":colOf(myKey());return `<span class="fav" style="width:${sz}px;height:${sz}px;background:${bg}">${avInner(me)}</span>`},
+  avOf:(a,nm,sz=40)=>{const p={av:avOk(a)?a:null,nick:nm||"?"};return `<span class="fav" style="width:${sz}px;height:${sz}px;background:${p.av?"#241c33":"#8C6CF0"}">${p.av?`<span class="avs">${AVSVG(p.av)}</span>`:esc(String(nm||"?")[0].toUpperCase())}</span>`},
   name:()=>nickOf(me),
   grant:(id,amt)=>{me.paid=Array.isArray(me.paid)?me.paid:[];const k="grant:"+id;if(me.paid.some(x=>x[0]===k))return null;const a=Math.max(0,Math.floor(amt)||0),lv0=lvOf(me);me.jc=(me.jc||0)+a;me.paid.push([k,a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return {coins:a,levelBonus:0,total:me.jc,level:lvOf(me),levelUp:lvOf(me)>lv0}}};
 
@@ -3385,7 +3388,9 @@ $("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");co
   try{const m=await import("./sayyad.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
   try{const m=await import("./bouta.js?v=13");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-(()=>{const m=location.hash.match(/^#(bouta|kart|sayyad)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
+(()=>{const m=location.hash.match(/^#(bouta|kart|sayyad|ensan)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
+$("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
+  try{const m=await import("./ensan.js?v=1");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
   try{const m=await import("./kart.js?v=16");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
@@ -3433,7 +3438,7 @@ function pTotals(p){const s=gStats(p);let pl=0,w=0;for(const k in s){pl+=s[k].p;
 function toastJ(t){const e=document.createElement("div");e.className="jtoast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function v2Earn(place,n,quiet){const win=place===1&&n>1,c=10+(win?40:place<=3&&n>2?15:0);me.jc=(me.jc||0)+c;if(!quiet)toastJ(`+${c} coins${win?" · you won!":""}`);const lb=v2LevelCheck()||0;return {c,lb}}
 function v2LevelCheck(){const L=lvOf(me);let tb=0;if(!me.lvc){me.lvc=L;return 0}while(me.lvc<L){me.lvc++;const b=50*me.lvc;me.jc+=b;tb+=b;const u=(AV3?AV3.LEVELS:[]).find(x=>x[0]===me.lvc);setTimeout(()=>toastJ(`Level ${me.lvc}! +${b} coins${u?" · Unlocked: "+u[1]:""}`),900)}return tb}
-window.JUDOS_RESULT=(key,place,n,mid)=>{if(!["kart","bouta","sayyad"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
+window.JUDOS_RESULT=(key,place,n,mid)=>{if(!["kart","bouta","sayyad","ensan"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
   if(id){const hit=me.paid.find(x=>x[0]===id);if(hit)return {coins:hit[1],levelBonus:hit[2]||0,total:me.jc||0,level:lvOf(me),repeat:true}}
   const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);me.paid=window.JPAIDTRIM(me.paid)}save();renderChip();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
 function lookOf(p){return p&&p.look&&typeof p.look==="object"?p.look:null}
