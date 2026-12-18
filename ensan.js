@@ -18,24 +18,27 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const S={view:"",code:"",host:false,off:0,lastClk:0,me:null,hs:null,st:null,rd:0,ans:{},full:null,locked:false,sent:0,paid:{},voted:{},spun:0,wheelRd:0,lastStage:""};
 
 /* ---------------- words + validation ---------------- */
-async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json?v=1");const d=await r.json();WD={set:{},by:{},alias:{}};
-  CATS.forEach(c=>{const L=d[c.k]||[];WD.set[c.k]=new Set(L);const b={};L.forEach(w=>{(b[w[0]]=b[w[0]]||[]).push(w)});WD.by[c.k]=b;WD.alias[c.k]=(d.alias||{})[c.k]||{}});return WD}
+async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json?v=2");const d=await r.json();WD={set:{},by:{},alias:{}};
+  CATS.forEach(c=>{const L=d[c.k]||[];WD.set[c.k]=new Set(L);const b={};L.forEach(w=>{(b[w[0]]=b[w[0]]||[]).push(w)});WD.by[c.k]=b;WD.alias[c.k]=(d.alias||{})[c.k]||{}});
+  WD.dict=new Set(d.dict||[]);CATS.forEach(c=>(d[c.k]||[]).forEach(w=>w.split(" ").forEach(t=>WD.dict.add(t))));
+  const bb={};(d.big||[]).forEach(w=>{(bb[w[0]]=bb[w[0]]||[]).push(w)});WD.fz={cities:bb};return WD}
 const nrm=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 function sing(w){const o=[w];if(w.length>4&&w.endsWith("ies"))o.push(w.slice(0,-3)+"y");if(w.length>3&&w.endsWith("es"))o.push(w.slice(0,-2));if(w.length>2&&w.endsWith("s")&&!w.endsWith("ss"))o.push(w.slice(0,-1));return o}
 function look(cat,n){const set=WD.set[cat],al=WD.alias[cat];for(const v of sing(n)){if(al[v])return al[v];if(set.has(v))return v}
   if(cat==="person"){const f=n.split(" ")[0];if(f!==n)for(const v of sing(f))if(set.has(v))return v}return null}
 function lev(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;let pp=null,p=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<mn)mn=v}if(mn>lim)return lim+1;pp=p;p=c}return p[b.length]}
-function fuzzy(cat,n){if(n.length<5)return null;const lim=n.length>=8?2:1;let best=null,bd=lim+1;for(const w of(WD.by[cat][n[0]]||[])){const d=lev(w,n,lim);if(d<bd){bd=d;best=w;if(d===1&&lim===1)break}}return bd<=lim?best:null}
-function gib(n){const w=n.replace(/ /g,"");if(w.length<2)return true;if(w.length>2&&!/[aeiouy]/.test(w))return true;if(/([a-z])\1\1/.test(w))return true;if(/[^aeiouy\s]{5,}/.test(w))return true;
+function fuzzy(cat,n){if(n.length<5)return null;const lim=n.length>=10?2:1;let best=null,bd=lim+1;for(const w of(((WD.fz||{})[cat]||WD.by[cat])[n[0]]||[])){const d=lev(w,n,lim);if(d<bd){bd=d;best=w;if(d===1&&lim===1)break}}return bd<=lim?best:null}
+function gib(n){const w=n.replace(/ /g,"");if(w.length<2)return true;if(w.length>2&&!/[aeiouy]/.test(w))return true;if(/([a-z])\1\1/.test(w))return true;if(/([a-z]{2,3})\1\1/.test(w))return true;if(w.length>3&&/^([a-z]{2})\1/.test(w)&&!WD.set.person.has(w))return true;if(/[^aeiouy\s]{5,}/.test(w))return true;
   if(w.length>5&&/[qxzjkvw]{2}/.test(w))return true;return false}
 export function judge(cat,raw,L){const n=nrm(raw);if(!n)return{s:"empty"};if(n[0]!==L.toLowerCase())return{s:"letter",c:n};
   let c=look(cat,n);if(c)return{s:"ok",c};if(gib(n))return{s:"word",c:n};
-  for(const o of CATS)if(o.k!==cat&&look(o.k,n))return{s:"cat",c:n,o:o.k};c=fuzzy(cat,n);if(c)return{s:"ok",c,fix:1};const sg=sing(n);return{s:"q",c:sg[sg.length-1]}}
+  for(const o of CATS)if(o.k!==cat&&look(o.k,n))return{s:"cat",c:n,o:o.k};const real=n.split(" ").every(t=>sing(t).some(v=>WD.dict.has(v)));if(!real){c=fuzzy(cat,n);if(c)return{s:"ok",c,fix:1};if(cat!=="person"&&cat!=="cities")return{s:"word",c:n}}
+  const sg=sing(n);return{s:"q",c:sg[sg.length-1]}}
 const NAMEV={mohamed:"mohammad",mohammed:"mohammad",muhammad:"mohammad",muhammed:"mohammad",mohamad:"mohammad",ahmed:"ahmad",youssef:"yousef",yusuf:"yousef",youssif:"yousef",omer:"omar",khaled:"khalid",kareem:"karim",tarik:"tarek",hisham:"hicham",hussain:"hussein",husein:"hussein",layla:"leila",laila:"leila",yasmine:"yasmin",yasmina:"yasmin",noor:"nour",sarah:"sara",mariam:"maryam",myriam:"maryam",zainab:"zeinab",jihane:"jihan",elie:"elias"};
 export function gkey(cat,c){let k=String(c||"").replace(/[ -]/g,"");if(cat==="person"&&NAMEV[k])k=NAMEV[k];
   k=k.replace(/([^aeiou])re$/,"$1er").replace(/our$/,"or").replace(/ise$/,"ize").replace(/yse$/,"yze").replace(/ae/g,"e").replace(/ph/g,"f").replace(/ghurt$/,"gurt");return k}
-const WHY={empty:"Empty",letter:"Wrong letter",word:"Not a word",cat:"Wrong category",q:"Not in our word list",rej:"Voted out"};
+const WHY={empty:"Empty",letter:"Wrong letter",word:"Not a word",cat:"Wrong category",q:"Not in our word list",nol:"Not in our list",rej:"Voted out"};
 
 /* ---------------- sound ---------------- */
 function snd(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime;
@@ -99,16 +102,16 @@ function hcompute(){const st=S.hs,L=st.L,cells={},q=[];
     cells[u]=CATS.map((c,ci)=>{const raw=a&&Array.isArray(a.a)?String(a.a[ci]||"").slice(0,40):"";const j=judge(c.k,raw,L);if(j.s==="q")q.push(u+"|"+ci);return{a:raw.trim(),s:j.s,c:j.c||"",o:j.o||null,p:0}});
     cells[u].t=a&&typeof a.t==="number"?a.t:null});
   const res={L,cells,q,rp:{}};
-  if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+16000})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="acc"});hscore()}}
+  if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+16000})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="nol"});hscore()}}
 function hscore(){const st=S.hs,res=st.res,now=Date.now();
   res.q.forEach(id=>{const[u,ci]=id.split("|"),cell=res.cells[u][ci];if(cell.s!=="q")return;let y=0,n=0;
     st.order.forEach(v=>{if(v===u)return;const p=byU(v);const vv=p&&p.presence.vote;if(vv&&vv.rd===st.rd&&vv.v&&vv.v[id]!=null){vv.v[id]?y++:n++}});
-    let ok=y>n;if(y===n){const hv=meP()&&meP().presence.vote;ok=hv&&hv.rd===st.rd&&hv.v&&hv.v[id]!=null&&myId()!==u?!!hv.v[id]:true}
+    let ok=y>n;if(y===n){const hv=meP()&&meP().presence.vote;ok=hv&&hv.rd===st.rd&&hv.v&&hv.v[id]!=null&&myId()!==u?!!hv.v[id]:false}
     cell.s=ok?"acc":"rej";cell.y=y;cell.n=n});
   const tot=Object.assign({},st.tot),stats=JSON.parse(JSON.stringify(st.stats)),prevRank=ranks(st.tot);
   CATS.forEach((c,ci)=>{const g={};st.order.forEach(u=>{const x=res.cells[u][ci];if(x.s==="ok"||x.s==="acc"){const k=gkey(c.k,x.c);(g[k]=g[k]||[]).push(u)}});
     let gi=0;Object.values(g).forEach(us=>{const dup=us.length>1;if(dup)gi++;us.forEach(u=>{const x=res.cells[u][ci];x.p=dup?5:10;if(dup)x.g=gi;stats[u][dup?"d":"u"]++;stats[u].v++})});
-    st.order.forEach(u=>{const x=res.cells[u][ci];if(!["ok","acc"].includes(x.s)&&x.s!=="empty")stats[u].x++;if(x.s==="rej")stats[u].rj++})});
+    st.order.forEach(u=>{const x=res.cells[u][ci];if(!["ok","acc"].includes(x.s)&&x.s!=="empty")stats[u].x++;if(x.s==="rej"||x.s==="nol")stats[u].rj++})});
   st.order.forEach(u=>{res.rp[u]=res.cells[u].reduce((a,x)=>a+x.p,0);tot[u]=(tot[u]||0)+res.rp[u];const t=res.cells[u].t;if(t!=null&&CATS.every((c,ci)=>res.cells[u][ci].a))stats[u].sp.push(t)});
   hset({ph:"rev",res,tot,stats,prev:prevRank,ci:0,t:now,e:now+revDur()})}
 function ranks(tot){const r={};Object.keys(tot||{}).forEach(u=>{r[u]=1+Object.keys(tot).filter(v=>tot[v]>tot[u]).length});return r}
@@ -195,7 +198,7 @@ function stopBanner(){const st=S.st,ov=UI.querySelector(".eh-stopov");if(!ov||ov
   ov.innerHTML=`<div class="eh-stopc">${av(st.stopBy,70)}<b>${st.stopBy===myId()?"You":nmOf(st.stopBy)} shouted STOP!</b>${st.cfg.classic?"":`<span>Finish up! <i class="eh-stopn">3</i></span>`}</div>`;ov.classList.add("on");stopBtn();
   setTimeout(()=>ov.classList.add("small"),1400)}
 function voteView(){const st=S.st,me=myId(),res=st.res;
-  view(`<div class="eh-vt"><div class="eh-hrow"><h2 class="eh-h2">Is this legit?</h2><span class="eh-pill">Letter ${st.L} · <b data-tm></b>s</span></div><p class="eh-s">These answers aren't in our word list. Vote, and the majority decides.</p>
+  view(`<div class="eh-vt"><div class="eh-hrow"><h2 class="eh-h2">Is this legit?</h2><span class="eh-pill">Letter ${st.L} · <b data-tm></b>s</span></div><p class="eh-s">Real words, but not in our list for that category. Accept only if it truly fits. A tie rejects it.</p>
    <div class="eh-vl">${res.q.map(id=>{const[u,ci]=id.split("|"),c=CATS[ci],x=res.cells[u][ci],own=u===me,v=S.voted[st.rd+":"+id];
      return `<div class="eh-vc" style="--c:${c.c};--d:${c.d}"><span class="eh-ch">${icon(c.k,24)}<b>${c.n}</b></span><div class="eh-va">${av(u,34)}<b>${esc(x.a)}</b></div>
       ${own?`<i class="eh-s sm">Your answer: the others decide</i>`:`<div class="eh-vb"><button class="${v===1?"on":""}" data-a="vote" data-id="${id}" data-v="1">Accept</button><button class="${v===0?"on no":"no"}" data-a="vote" data-id="${id}" data-v="0">Reject</button></div>`}</div>`}).join("")}</div></div>`,"vtv");clock()}
