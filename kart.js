@@ -998,7 +998,7 @@ const SETP={
      for(let q=0;q<8;q++){const b=burst[bi++%burst.length];b.m.visible=true;b.t=0;b.m.position.set(pl.x,pl.g.position.y+.5,pl.z);b.vx=rnd(-6,6);b.vy=rnd(5,10);b.vz=rnd(-6,6)}break}}}
   for(const b of burst){if(b.t>1.6){b.m.visible=false;continue}b.t+=dt;b.vy-=12*dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;b.m.rotation.x+=dt*8;b.m.rotation.z+=dt*6}});
  // ---------- billboards: big, readable, facing the drivers ----------
- const BB=[["REJ3IT L SHATWIYI","#e8742a","#ffffff"],["FALL IS HERE","#f2c14e","#3b2412"],["ILAYKOM AALAMAT LAHNAT AL TAHKIM","#b8321a","#ffffff"],["CHARBEL KIK HARAME","#5a3a1e","#f2c14e"]];
+ const BB=[["REJ3IT L SHATWIYI","#e8742a","#ffffff"],["FALL IS HERE","#f2c14e","#3b2412"],["ILAYKOM AALAMAT LAHNAT AL TAHKIM","#b8321a","#ffffff"],["WARA2 L KHARIF","#5a3a1e","#f2c14e"]];
  [[-150,-176,1],[20,-110,-1],[150,-180,1],[290,-90,-1],[250,0,1],[240,216,1],[-75,196,-1],[-250,80,-1]].forEach(([x,z,sg],k)=>{const i=pt(x,z);if(inGap(i))return;const t=BB[k%4],u=G3(),bd=bill(t[0],t[1],t[2],34,10.5);bd.position.y=10;bd.rotation.y=-sg*.4;u.add(bd);[-11,11].forEach(xx=>MB(0x5a3a1e,1,10,1,xx,5,0,u));put(u,i,sg*(W[i]/2+sh+11),0,PI,1)});
  // ---------- forest sound: wind up high, creek, rustle, echo in the mill ----------
  A.push(()=>{const gg=gGame(),c=AU.ctx;if(!gg||gg.tr!==tr||!c)return;const pl=gg.player;if(!pl)return;
