@@ -370,6 +370,7 @@ const CSS=`
 .h2-tt{margin-left:-26px;padding:6px 12px 6px 30px;background:linear-gradient(#b05cff,#7a1fd0);border:3px solid #141414;border-radius:14px;box-shadow:0 4px 0 #141414;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .h2-tt b{font-weight:400;font-size:19px;color:#FFD93D;-webkit-text-stroke:1px #141414;white-space:nowrap}.h2-pb{display:flex;align-items:center;gap:6px}.h2-pb em{font-style:normal;background:#ff3fb0;border:2px solid #141414;border-radius:10px;padding:0 5px;font-size:12px}
 .h2-pb u{width:110px;height:14px;background:#2a1240;border:2px solid #141414;border-radius:8px;overflow:hidden;position:relative}.h2-pb s{position:absolute;inset:0 auto 0 0;background:#3BE36B}.h2-pb i{font-style:normal;font-size:11px;margin-left:-112px;width:110px;text-align:center;position:relative}
+.bc-fs{position:fixed;left:0;right:0;top:26%;z-index:60;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:bcfs 2.8s ease-in-out forwards}.bc-fs b{font:400 clamp(40px,9vw,84px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:3px #141414;paint-order:stroke fill;text-shadow:0 6px 0 var(--c),0 10px 0 #141414;letter-spacing:2px;transform:rotate(-3deg)}.bc-fs i{font:400 20px "Lilita One",sans-serif;font-style:normal;color:#fff;background:#141414cc;border-radius:12px;padding:4px 14px;margin-top:6px}@keyframes bcfs{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(.92)}18%{transform:scale(1.05)}24%,82%{transform:scale(1);opacity:1}100%{opacity:0;transform:scale(1.2)}}
 .h2-col{position:absolute;left:max(12px,env(safe-area-inset-left));top:44%;width:118px;height:74px;background:linear-gradient(#b05cff,#7a1fd0);border:3px solid #141414!important;border-radius:14px;box-shadow:0 4px 0 #141414;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px}
 .h2-cf{position:absolute;top:-26px;left:0;right:0;height:60px}.h2-cf img{position:absolute;width:56px;height:56px}.h2-f1{left:10px}.h2-f2{right:8px;top:6px;width:48px!important;height:48px!important}
 .h2-col b{font-weight:400;font-size:17px;-webkit-text-stroke:1px #141414;position:relative}.h2-dot{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;font-style:normal;font-size:14px;display:grid;place-items:center}
@@ -1044,8 +1045,31 @@ function aoe(sq,x,z,r,d,push){M.squads.forEach(o=>{if(o.team===sq.team||!o.alive
 function dmgAny(t,d,by){if(t.D)hurtMon(t,d,by);else hurtUnit(t,d,by)}
 function enemiesNear(sq,r){const L=[];M.squads.forEach(o=>{if(o.team===sq.team||!o.alive)return;o.units.forEach(u=>{if(Math.hypot(u.x-sq.x,u.z-sq.z)<r)L.push(u)})});M.mons.forEach(m=>{if(Math.hypot(m.x-sq.x,m.z-sq.z)<r)L.push(m)});return L.sort((a,b)=>Math.hypot(a.x-sq.x,a.z-sq.z)-Math.hypot(b.x-sq.x,b.z-sq.z))}
 
+/* ---------- match timeline (240 s: sealed mine, vines at 2:00, FINAL STRETCH at 1:00, mine opens 0:57, explodes 0:15) ---------- */
+const TIER=[{n:"Common",w:[.6,.3,.1]},{n:"Rare",w:[.15,.6,.25],c:0x3a8dff},{n:"Epic",w:[0,.35,.65],c:0xa24dff}];
+function tintChests(tier){const col=TIER[tier].c;M.objs.forEach(o=>{if(o.k!=="chest"||!o.mesh)return;o.mesh.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&!m.userData.keep){if(m.userData.c0==null)m.userData.c0=m.material.color.getHex();if(m.userData.c0===0x8b4513){m.material=m.material.clone();m.material.color.setHex(col)}}});
+  if(!o.tierRing){o.tierRing=new THREE.Mesh(new THREE.RingGeometry(1.9,2.5,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide}));o.tierRing.rotation.x=-Math.PI/2;o.tierRing.position.set(o.x,.1,o.z);M.scene.add(o.tierRing)}else o.tierRing.material.color.setHex(col)})}
+function timeline(dt,t){const rem=M.dur-t;M.tl=M.tl||{};M.vineIn=M.vineIn||{};const once=(k,cond,f)=>{if(!M.tl[k]&&cond){M.tl[k]=1;try{f()}catch(e){console.error(e)}}};
+  const lava=(WORLDS[M.world]||{}).n==="Lava World",boomAt=lava?13:15,timed=M.dur>=150;
+  if(M.mineOpen==null)M.mineOpen=M.mods.superMine||!timed?1:0;
+  if(timed){
+   once("rare",rem<=120,()=>{M.chTier=1;tintChests(1);bigBanner("CHESTS ARE RARE","The vines are coming",0x3a8dff);sfx("pickup")});
+   once("final",rem<=60,()=>{M.chTier=2;tintChests(2);M.rumbleT=3;bigBanner("FINAL STRETCH","Chests are Epic. The mine is waking up!",0xff2e88);shake(.6);sfx("go")});
+   once("open",rem<=57,()=>{M.mineOpen=1;M.lastMine=t-10;feed("💎 The mine is open!");fx("boom",0,0,false)});
+   once("boom",rem<=boomAt&&M.mineOpen===1,()=>{M.mineOpen=2;const mg=M.mineCrystal&&M.mineCrystal.parent;for(let i=0;i<36;i++){const a=rnd(0,TAU),r=rnd(9,22);drop(Math.cos(a)*r,Math.sin(a)*r,i%3?0:1,1)}
+     for(let i=0;i<6;i++)fx("boom",rnd(-5,5),rnd(-5,5));shake(1.2);sfx("boom");bigBanner("MINE EXPLOSION!","Grab the gems!",0xffc300);
+     M.obst=M.obst.filter(o=>!(o.x===0&&o.z===0));if(mg){mg.children.forEach((c,i)=>{if(i>0)c.visible=false});mg.scale.set(1,.35,1)}})}
+  const mc=M.mineCrystal;if(!mc)return;
+  if(M.rumbleT>0){M.rumbleT-=dt;mc.position.x=rnd(-.35,.35);mc.position.z=rnd(-.35,.35);if(Math.random()<dt*6)shake(.15)}else{mc.position.x=mc.position.z=0}
+  if(M.mineOpen===1){const per=M.mods.superMine?1.6:timed?3.5:5;if(t-(M.lastMine||0)>per){M.lastMine=t;const n=timed?5:2;for(let i=0;i<n;i++){const a=rnd(0,TAU),r=timed?rnd(8.5,10.5):rnd(0,3);drop(Math.cos(a)*r,Math.sin(a)*r,0,1)}mc.rotation.y+=.6}
+    mc.rotation.y+=dt;mc.position.y=5+Math.sin(t*2)*.4;if(mc.material.emissive)mc.material.emissive.setHex(0x900050)}
+  else if(M.mineOpen===0){mc.position.y=4.2;if(mc.material.emissive)mc.material.emissive.setHex(0x200010)}
+  else{mc.visible=false}
+  // vines eat trees, carrot patches and chests they reach
+  if(!M.vineEatT||t>M.vineEatT){M.vineEatT=t+.4;M.objs.forEach(o=>{if(!o.mesh||o.vined||!["tree","carrot","chest","bush"].includes(o.k))return;if(RD(o.x,o.z)>M.vR+1){o.vined=1;o.cd=1e9;o.mesh.visible=false;if(o.tierRing)o.tierRing.visible=false;if(o.hint)o.hint.visible=false;fx("leaf",o.x,o.z,false)}})}}
+
 /* ---------- chests ---------- */
-function chestChoices(sq,lucky){const L=M.lineup;let pool;if(M.mods.epicOver)pool=L.filter(c=>c.r>=2);else{const r=Math.random();const want=r<.6?0:r<.9?1:2;pool=L.filter(c=>c.r===want);if(!pool.length)pool=L}
+function chestChoices(sq,lucky){const L=M.lineup;let pool;if(M.mods.epicOver)pool=L.filter(c=>c.r>=2);else{const r=Math.random(),w=TIER[M.chTier||0].w;const want=r<w[0]?0:r<w[0]+w[1]?1:2;pool=L.filter(c=>c.r===want);if(!pool.length)pool=L}
   let ch=shuffle(pool).slice(0,3);while(ch.length<3)ch.push(pick(L));const opts=ch.map(c=>({ch:c}));
   if(M.mode==="classic"&&Math.random()<.12){const mg=pick(MEGA);opts[2]={ch:CHI[mg.base],mega:mg}}
   if(lucky){const own=sq.units.filter(u=>!u.fused&&!u.mega).map(u=>u.ch);const c=own.length?pick(own):pick(L);opts[0]={ch:c,lucky:1,fusion:1}}
@@ -1073,11 +1097,10 @@ function feed(t){M.feed.unshift({t,at:M.t});M.feed=M.feed.slice(0,4)}
 /* ---------- per-frame simulation ---------- */
 function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M.hintT=t+.5;const P=M.player;M.hintOn={c:P.alive&&sqHas(P,"chopper"),o:P.alive&&sqHas(P,"burrow"),f:P.alive&&sqHas(P,"farmer")}}if(M.pops&&M.pops.length)M.pops=M.pops.filter(p=>{p.t+=dt;if(p.sl){p.s.material.opacity=.9-p.t*5;p.s.scale.setScalar(1+p.t*3);if(p.t>.18){M.scene.remove(p.s);return false}return true}p.s.position.y+=dt*2.6;p.s.material.opacity=Math.max(0,1-p.t/.85);if(p.t>.85){M.scene.remove(p.s);return false}return true});
   // vines
-  const st=M.mods.angry?25:60,en=M.mods.angry?M.dur-50:M.dur-25,minR=M.mode==="showdown"?14:24;M.vR=S-(S-minR)*clamp((t-st)/(en-st),0,1);if(M.mode==="showdown")M.vR=Math.min(M.vR,S-(S-minR)*clamp((t-20)/(M.dur-40),0,1));
+  const st=M.mods.angry?25:Math.max(10,M.dur-120),en=M.mods.angry?M.dur-50:M.dur-25,minR=M.mode==="showdown"?14:24;M.vR=S-(S-minR)*clamp((t-st)/(en-st),0,1);if(M.mode==="showdown")M.vR=Math.min(M.vR,S-(S-minR)*clamp((t-20)/(M.dur-40),0,1));
   M.vineMesh.scale.set(M.vR,1,M.vR);M.vineWall.scale.set(M.vR,1,M.vR);
   // gem mine
-  const per=M.mods.superMine?1.6:5*(M.dur-t<60?.5:1);if(t-M.lastMine>per){M.lastMine=t;drop(rnd(-3,3),rnd(-3,3),0,2);M.mineCrystal.rotation.y+=.6}
-  M.mineCrystal.rotation.y+=dt;M.mineCrystal.position.y=5+Math.sin(t*2)*.4;
+  timeline(dt,t);
   if(M.mods.surge){M.surgeT-=dt;if(M.surgeT<=0){M.surgeT=30;for(let i=0;i<12;i++)drop(rnd(-80,80),rnd(-80,80),2,1);feed("🌧️ Loot surge!")}}
   if(M.mods.meteors){M.meteorT-=dt;if(M.meteorT<=0){M.meteorT=45;const a=rnd(0,TAU),r=rnd(10,60);spawnMon("golem",Math.cos(a)*r,Math.sin(a)*r,null,{gemCoated:1});fx("boom",Math.cos(a)*r,Math.sin(a)*r);feed("☄️ A gem golem crashed in!")}}
   if(M.mods.megaShow&&!M.megaSpawned&&M.dur-t<=120){M.megaSpawned=1;spawnMon("megaboss",0,16,null);feed("👹 The Megaboss has landed!")}
@@ -1114,7 +1137,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
   // end conditions
   const alive=M.squads.filter(s=>s.alive);const teams=new Set(alive.map(s=>s.team));
   if(t>=M.dur||teams.size<=1)endMatch()}
-function collect(sq,p){M.scene.remove(p.m);M.pick=M.pick.filter(x=>x!==p);if(sq.remote)return;
+function collect(sq,p){if(M.phase==="end")return;M.scene.remove(p.m);M.pick=M.pick.filter(x=>x!==p);if(sq.remote)return;
   if(p.k==="coin"){const c=1+(sqHas(sq,"coinsJoin")?1:0);sq.coins+=c;sq.st.coins+=c;if(sqHas(sq,"trader")){sq.coinAcc+=c;while(sq.coinAcc>=5){sq.coinAcc-=5;sq.gems++;sq.st.gems++}}if(sq.isPlayer)sfx("coin")}
   else if(p.k==="gem"){sq.gems++;sq.st.gems++;if(sq.isPlayer)sfx("gem")}
   else pickSpot(sq,p.k)}
@@ -1169,7 +1192,7 @@ function stepSquad(sq,dt){const sp=sqSpeed(sq)*(sq.units.some(u=>u.slow>0)?.6:1)
   all.forEach(u=>{if(u.life){u.life-=dt;if(u.life<=0){removeUnit(u);return}}if(u.stun>0){u.stun-=dt;return}u.slow=Math.max(0,u.slow-dt);u.shrinkT=Math.max(0,u.shrinkT-dt);
     const ix=u.minion?k+8:k;k++;const r=1.5*Math.sqrt(ix+.5)*(u.fused||u.mega?1.15:1),a=ix*2.399,sx=sq.x+Math.cos(a)*r,sz=sq.z+Math.sin(a)*r;
     // vines damage
-    if(RD(u.x,u.z)>M.vR){u.vineT=(u.vineT||0)+dt;if(u.vineT>.5){u.vineT=0;hurtUnit(u,u.max*.06+4,null)}}
+    if(RD(u.x,u.z)>M.vR){u.vineT=(u.vineT||0)+dt;if(u.vineT>.5){u.vineT=0;const esc2=1+Math.max(0,(M.vineIn[sq.id]=(M.vineIn[sq.id]||0)+.5/Math.max(1,sq.units.length))/6);hurtUnit(u,(u.max*.06+4)*Math.min(3,esc2),null)}}else if(M.vineIn&&M.vineIn[sq.id]&&k===1)M.vineIn[sq.id]=Math.max(0,M.vineIn[sq.id]-dt)
     // tanks
     if(u.ch.ab==="tankRider"&&!u.inTank){const tk=M.objs.find(o=>o.k==="tank"&&o.cd<=0&&Math.hypot(o.x-u.x,o.z-u.z)<3);if(tk){tk.cd=60;tk.mesh.visible=false;u.inTank=true;u.max*=2;u.hp=u.max;const tm=tankMesh();tm.scale.setScalar(.8);u.g.add(tm);u.fig.position.y=1.6;if(sq.isPlayer)toast("🚜 Debebe found a tank!")}}
     const fight=!sq.moving&&sq.stillT>.12;let tx=sx,tz=sz;
@@ -1304,6 +1327,7 @@ addEventListener("keyup",e=>{IN.keys[e.code]=0});
 function readInput(){const k=IN.keys;let x=IN.jx,z=IN.jz;if(k.ArrowLeft||k.KeyA)x-=1;if(k.ArrowRight||k.KeyD)x+=1;if(k.ArrowUp||k.KeyW)z-=1;if(k.ArrowDown||k.KeyS)z+=1;const l=Math.hypot(x,z);return{x:l>1?x/l:x,z:l>1?z/l:z,mag:Math.min(1,l),turbo:IN.turbo||k.ShiftLeft||k.ShiftRight}}
 
 /* ================= HUD ================= */
+function bigBanner(t,sub,col){if(!ROOT)return;ROOT.querySelectorAll(".bc-fs").forEach(e=>e.remove());const c="#"+(col||0xff2e88).toString(16).padStart(6,"0");const e=h("div",{class:"bc-fs"},`<b style="--c:${c}">${esc(t)}</b>${sub?`<i>${esc(sub)}</i>`:""}`);ROOT.appendChild(e);setTimeout(()=>e.remove(),2800)}
 function toast(t){if(!ROOT)return;const e=h("div",{class:"bc-toast"},esc(t));ROOT.appendChild(e);setTimeout(()=>e.remove(),1900)}
 function hudBuild(){if(HUD)HUD.remove();HUD=h("div",{class:"bc-hud"},`
  <div class="bc-tl"><div class="bc-left"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 6-4 9-8 11-4-2-8-5-8-11V5z" fill="#2B5BD8" stroke="#141414" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="#fff"/><path d="M7 17c1-3 9-3 10 0" fill="#fff"/></svg><b id="bc-left">10/10</b></div><div class="bc-place" id="bc-rk">1<sup>st</sup></div><div class="bc-lb" id="bc-lb"></div></div>
