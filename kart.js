@@ -617,10 +617,27 @@ const SETP={
     tr.alive.push(t=>{bl.position.y=24+Math.sin(t*.8)*1.2;bl.rotation.y=t*.15})}
   scat(K,18,()=>B.palm(9),6,22)
 },
-6:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{M,put,I,side}=K; // Sannine Summit
-  for(let k=0;k<12;k++){const i=I(k/12),g=B.peak(70+R()*60);put(g,i,side(i,(k%2?1:-1)*(90+R()*60)),-40)}scat(K,60,()=>B.pine(12,0x2f6a3a),6,60);
-  {const i=I(.05),g=new THREE.Group(),lo=M(0x7a4a2a,new THREE.BoxGeometry(24,10,14));lo.position.y=5;g.add(lo);const rf=M(0xe63946,new THREE.ConeGeometry(16,8,4));rf.rotation.y=Math.PI/4;rf.position.y=14;g.add(rf);put(g,i,side(i,-24),0,Math.PI)}
-  for(let k=0;k<10;k++){const i=I(.2+k*.06),g=new THREE.Group(),po=M(0x666a70,new THREE.CylinderGeometry(.5,.5,16,6));po.position.y=8;g.add(po);const ch=M(0xffc300,new THREE.BoxGeometry(2.4,1.6,1.6));ch.position.set(0,12,0);g.add(ch);put(g,i,side(i,18),0)}},
+6:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{M,put,I,side,N,P,W,G}=K,sn=tr.sn,sh=K.sh; // Sannine Summit
+  const seg=(a,b)=>((b-a)%N+N)%N;
+  for(let k=0;k<14;k++){const i=I(k/14),g=B.peak(80+R()*70,[0xdce8f4,0xc9d8ea,0xe8f0f8][k%3]);put(g,i,side(i,(k%2?1:-1)*(130+R()*70)),-60)}scat(K,70,()=>B.pine(12,0x2f6a3a),8,60);
+  // lodge by the start line and red fences along the start straight
+  {const i=sn.top,g=new THREE.Group(),lo=M(0x7a4a2a,new THREE.BoxGeometry(34,12,18));lo.position.y=6;g.add(lo);const rf=M(0xe63946,new THREE.ConeGeometry(23,9,4));rf.rotation.y=Math.PI/4;rf.position.y=16;g.add(rf);const sn2=M(0xffffff,new THREE.BoxGeometry(34,1,18));sn2.position.y=12.4;g.add(sn2);put(g,i,side(i,-26),0,0)}
+  for(let j=-24;j<40;j+=4){const i=(((0+j)%N)+N)%N;[-1,1].forEach(sg=>{const g=new THREE.Group(),f=M(j%8?0xe63946:0xffffff,new THREE.BoxGeometry(.5,2.2,4.2));f.position.y=1.1;g.add(f);put(g,i,sg*(W[i]/2+sh*.35+1),0,0,1)})}
+  // halfpipe ice walls
+  [sn.hp1,sn.hp2].forEach(([a,b])=>{const len=seg(a,b);for(let j=0;j<=len;j+=2){const i=(a+j)%N;[-1,1].forEach(sg=>{const g=new THREE.Group(),w=M(0x4fa8ff,new THREE.BoxGeometry(1.2,2.6,4.4));w.position.y=1.3;g.add(w);const t=M(0xffffff,new THREE.BoxGeometry(1.4,.5,4.4));t.position.y=2.7;g.add(t);put(g,i,sg*(W[i]/2+1.8),0,0,1)})}});
+  // ski lift along the east slope: pylons, cable and chairs
+  {const [a,b]=sn.lift,len=seg(a,b);let prev=null;for(let j=0;j<=len;j+=14){const i=(a+j)%N,sg=1,p=tr.at(i,sg*(W[i]/2+sh+12),0),g=new THREE.Group(),po=M(0x666a70,new THREE.CylinderGeometry(.6,.6,22,6));po.position.y=11;g.add(po);const ar=M(0x666a70,new THREE.BoxGeometry(9,.7,.7));ar.position.y=21.5;g.add(ar);put(g,i,sg*(W[i]/2+sh+12),0,0,1);
+      if(j%28===0){const ch=new THREE.Group(),bar=M(0x333333,new THREE.BoxGeometry(.2,5,.2));bar.position.y=17;ch.add(bar);const seat=M([0xffc300,0xe63946,0x2fd46b][(j/28)%3],new THREE.BoxGeometry(3,.5,1.4));seat.position.y=14.4;ch.add(seat);put(ch,i,sg*(W[i]/2+sh+12)+3,0,0,1)}}}
+  // the mountain barrel cannon
+  {const i=sn.cannon,g=new THREE.Group(),bar=M(0x9a5a2a,new THREE.CylinderGeometry(4.6,4.6,9,16));bar.rotation.x=Math.PI/2;bar.position.set(0,4.6,0);g.add(bar);[-3,3].forEach(z=>{const rg=M(0x2b2f3a,new THREE.TorusGeometry(4.6,.35,6,16));rg.position.set(0,4.6,z);g.add(rg)});const mo=M(0x1a1008,new THREE.CylinderGeometry(3.2,3.2,.3,16));mo.rotation.x=Math.PI/2;mo.position.set(0,4.6,4.7);g.add(mo);put(g,i,side(i,-9),0,-.3)}
+  // big billboards facing the drivers
+  const bill=(txt,bg,fg,w,h)=>{const cv=document.createElement("canvas");cv.width=1024;cv.height=Math.round(1024*h/w);const c=cv.getContext("2d");c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);c.lineWidth=22;c.strokeStyle="#1d2433";c.strokeRect(11,11,cv.width-22,cv.height-22);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";let fs=230;c.font="900 "+fs+"px sans-serif";while(c.measureText(txt).width>cv.width-100&&fs>30){fs-=6;c.font="900 "+fs+"px sans-serif"}c.fillText(txt,cv.width/2,cv.height/2+6);
+    const g=new THREE.Group(),pn=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));pn.position.z=.1;g.add(pn);const fr=M(0x1d2433,new THREE.BoxGeometry(w+.9,h+.9,.5));fr.position.z=-.3;g.add(fr);return g};
+  const BB=[["TALJ TALJ","#e6f4ff","#0c447c"],["FAYROUZ BTERBAH","#ff3d6e","#ffffff"],["JALLAD AYRE","#2ec4b6","#0f2d2a"],["A7777777777777777777","#ffd23f","#2a1608"],["KTIRR SA23A","#8e7dff","#ffffff"],["DAFINE B HOBAK","#ff8a3d","#ffffff"]];
+  const bigBill=(i,sg,k)=>{const t=BB[k%6],u=new THREE.Group(),bd=bill(t[0],t[1],t[2],36,11.5);bd.position.y=10;bd.rotation.y=-sg*.4;u.add(bd);[-12,12].forEach(x=>{const lg=M(0x4a3b2c,new THREE.BoxGeometry(1,10,1));lg.position.set(x,5,0);u.add(lg)});put(u,((i%N)+N)%N,sg*(W[i]/2+sh+5),0,Math.PI,1)};
+  [[.06,1],[.2,-1],[.33,1],[.46,-1],[.58,1],[.7,-1],[.82,1],[.93,-1]].forEach(([f,sg],k)=>bigBill(I(f),sg,k));
+  [[.12,1],[.5,-1],[.86,1]].forEach(([f,sg])=>{const i=I(f),g=new THREE.Group(),b=M(0xffffff,new THREE.SphereGeometry(2,10,8));b.position.y=2;g.add(b);const h2=M(0xffffff,new THREE.SphereGeometry(1.4,10,8));h2.position.y=4.8;g.add(h2);put(g,i,sg*(W[i]/2+sh+3),0,0)})
+},
 7:(tr,R)=>{const K=setKit(tr,R),B=LB(K),{M,put,I,side,tunnel}=K; // Gold Mine Drop
   tunnel(.3,.42,{col:0x4a3020,wall:0x5a3a24,h:10,step:2,arch:0x8b5a2b});tunnel(.7,.78,{col:0x4a3020,wall:0x5a3a24,h:10,step:2,arch:0x8b5a2b});
   for(let k=0;k<20;k++){const i=I(R()),g=new THREE.Group();for(let j=0;j<5;j++){const n=M(0xffd23f,new THREE.OctahedronGeometry(1.4));n.position.set((R()-.5)*4,R()*2,(R()-.5)*4);g.add(n)}put(g,i,side(i,(R()<.5?-1:1)*(4+R()*12)),-3)}
@@ -699,7 +716,7 @@ const TL={
 3:[[-116.5,-56.9,0],[-116.5,23.8,0],[-110.5,100.3,0],[-95.2,164.0,0],[-44.2,178.5,0],[28.1,172.5,0],[57.8,155.5,1],[73.1,125.8,3],[62.0,93.5,5],[39.1,76.5,6],[34.0,51.0,7],[57.8,34.0,7],[90.1,40.8,7],[108.8,73.1,6],[119.0,115.6,5],[141.1,134.3,4],[164.0,108.8,4],[164.0,40.8,4],[164.0,-44.2,4],[164.0,-125.0,5],[155.5,-184.4,6],[125.8,-205.7,7],[57.8,-207.4,7],[-27.2,-203.2,7],[-95.2,-197.2,6],[-116.5,-167.4,4],[-116.5,-116.5,1]],
 4:[[-250,240,0],[-140,254,0],[-30,236,0],[75,262,0],[190,238,0],[290,254,1],[352,198,2],[350,140,2],[262,98,2],[338,44,2],[348,-26,1],[330,-110,0],[270,-176,0],[190,-212,0],[90,-186,0],[-10,-204,0],[-110,-190,0],[-205,-216,0],[-290,-160,0],[-328,-70,0],[-330,10,0],[-262,40,0],[-190,76,0],[-186,138,0],[-252,168,0],[-300,212,0]],
 5:[[230,300,0],[110,312,0],[-10,300,0],[-130,312,0],[-240,290,0],[-310,225,0],[-318,140,0],[-290,60,0],[-230,10,0],[-140,-8,0],[-40,-22,3],[60,-18,6],[150,-40,6],[215,-100,6],[150,-160,6],[60,-170,6],[-40,-155,3],[-140,-165,0],[-230,-190,0],[-290,-240,0],[-200,-285,0],[-100,-275,0],[0,-290,0],[100,-280,0],[210,-290,0],[300,-270,0],[345,-200,0],[350,-100,0],[345,0,0],[340,100,0],[320,200,0],[290,270,0]],
-6:[[0,-110,30],[80,-120,32],[140,-70,26],[110,-10,22],[150,50,18],[100,110,12],[20,95,10],[-30,140,6],[-110,120,4],[-150,50,8],[-120,-20,16],[-140,-90,24],[-70,-120,28]],
+6:[[20,-340,40],[-40,-300,40],[-80,-240,38],[-40,-185,35],[40,-165,32],[30,-115,29],[-50,-95,26],[-110,-50,22],[-100,10,19],[-40,40,16],[30,70,12],[40,130,8],[0,190,4],[-30,250,1],[10,300,0],[80,310,0],[150,290,1],[190,230,3],[200,150,12],[205,60,22],[200,-30,31],[185,-120,37],[150,-210,40],[100,-280,40]],
 7:[[0,-110,18],[70,-125,20],[130,-90,16],[100,-40,12],[140,10,14],[110,70,8],[50,60,4],[30,120,6],[-50,130,10],[-110,80,14],[-80,20,10],[-140,-20,14],[-120,-90,18]],
 8:[[0,-115,0],[85,-115,0],[130,-70,0],[100,-20,1],[140,30,2],[120,100,2],[50,110,1],[10,70,0],[-40,110,0],[-110,100,0],[-150,30,1],[-120,-40,0],[-140,-100,0],[-70,-120,0]],
 9:[[0,-115,4],[80,-110,6],[140,-60,10],[130,10,6],[70,30,0],[20,10,-4],[-20,50,-4],[30,100,0],[-30,140,4],[-110,110,6],[-150,30,8],[-120,-60,6]],
@@ -726,7 +743,22 @@ const TL={
 30:[[0,-120,40],[80,-125,44],[140,-90,40],[120,-30,34],[160,30,28],[110,90,22],[40,70,16],[10,130,10],[-70,140,6],[-140,100,8],[-130,30,14],[-150,-40,22],[-100,-110,32]],
 31:[[0,-154,0],[112,-154,0],[140,-112,0],[84,-84,2],[126,-28,4],[196,0,4],[196,98,2],[112,126,0],[84,182,0],[-28,168,0],[-42,98,2],[-140,126,4],[-196,56,2],[-154,-28,0],[-196,-112,0],[-112,-154,0]]};
 const K2=(tr,i)=>tr.K[i];
-const TCFG={5:{scale:.72,w:18,th:{boost:0,ramp:0,haz:[],dec:[]},custom:(tr,X)=>{ // Mega Mall Dash: parking lot, mall entrance, twin escalators, pool atrium, east exit
+const TCFG={6:{scale:1.4,w:20,cuts:[],th:{boost:0,ramp:0,cannon:0,mud:0,haz:[]},custom:(tr,X)=>{ // Sannine Summit: downhill from the lodge, halfpipes, deep snow, boarders, barrel cannon back up
+  const {N,P,W,TX,TZ,K}=tr,{r,used,idxAt,makeHaz}=X,pt=(x,z)=>idxAt(x,z);
+  const sn=tr.sn={cannon:pt(190,232),top:pt(100,-280),hp1:[pt(30,-125),pt(-60,-80)],hp2:[pt(-112,-40),pt(-60,32)],lift:[pt(205,200),pt(190,-110)]};
+  [[-70,-235],[10,-100],[-95,5],[40,100],[-20,255],[200,120],[170,-170]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);const w=W[i]*.8;for(let k=0;k<5;k++)tr.boxes.push({i,lat:-w/2+w*k/4,t:0})});
+  [[-35,-262,0],[40,-140,0],[-30,45,0],[150,300,0],[203,10,0],[140,-240,0]].forEach(([x,z,lf])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"boost",i,len:6,lat:lf*W[i],w:W[i]*.34})});
+  // halfpipes: banked turns with a trick ramp on the way out
+  [sn.hp1,sn.hp2].forEach(([a,b])=>{const len=(b-a+N)%N;for(let j=0;j<=len;j++){const i=(a+j)%N,aa=(i+4)%N,c=(i-4+N)%N,turn=angWrap(Math.atan2(TZ[aa],TX[aa])-Math.atan2(TZ[c],TX[c])),ramp=Math.min(1,j/10,(len-j)/10);tr.BK[i]=-Math.sign(turn)*.24*ramp}
+    const i=(b+8)%N;used.push(i);tr.feat.push({k:"ramp",i,len:3,lat:0,w:W[i]*.55,pow:1.1})});
+  // deep snow patches (slow, like mud)
+  [[-62,-205,-.2],[25,-30,.22],[28,158,-.2],[-30,-60,.2]].forEach(([x,z,lf])=>{const i=pt(x,z);used.push(i);tr.feat.push({k:"mud",i,len:12,lat:lf*W[i],w:W[i]*.42,col:0xdfe9f5})});
+  // snowboarders crossing the road
+  [[-40,-270],[10,-60],[-85,18],[45,95],[-35,262],[200,70]].forEach(([x,z])=>{const i=pt(x,z);tr.haz.push(makeHaz("boarder",i,tr,r))});
+  // the mountain barrel cannon at the bottom, shoots you up the east slope
+  {const i=sn.cannon;used.push(i);tr.feat.push({k:"cannon",i,len:3,lat:0,w:W[i],to:Math.round(N*.075)})}
+  {const az=tr.aiSlowAt=new Float32Array(N).fill(1);for(let i=0;i<N;i++){let km=0;for(let j=-14;j<=14;j++)km=Math.max(km,K[(i+j+N)%N]);az[i]=Math.max(.8,Math.min(1,1-(km-.03)*6))}}
+}},5:{scale:.72,w:18,th:{boost:0,ramp:0,haz:[],dec:[]},custom:(tr,X)=>{ // Mega Mall Dash: parking lot, mall entrance, twin escalators, pool atrium, east exit
   const {N,P,W,TX,TZ,K}=tr,{r,used,idxAt,makeHaz}=X,pt=(x,z)=>idxAt(x,z);
   const mm=tr.mm={ent:pt(-312,150),a0:pt(-140,-8),a1:pt(58,-18),u1:pt(210,-100),b0:pt(62,-170),b1:pt(-140,-165),c0:pt(-200,-285),c1:pt(210,-290),ex:pt(350,-100),pool:pt(0,-290),bmid:pt(0,-160),lot0:pt(230,300),lot1:pt(-230,290)};
   [[110,312],[-150,308],[-300,95],[-195,6],[150,-162],[-100,-276],[100,-282],[348,-20]].forEach(([x,z])=>{const i=pt(x,z);used.push(i);const w=W[i]*.8;for(let k=0;k<5;k++)tr.boxes.push({i,lat:-w/2+w*k/4,t:0})});
@@ -966,7 +998,7 @@ function buildTrackMesh(tr,r){
       for(let d=0;d<6;d++){const a=d/6*TAU,sp=new THREE.Mesh(new THREE.SphereGeometry(f.w*.09,8,6),lam(0xffffff));sp.position.set(Math.cos(a)*f.w*.38,f.w*.62*.55*.62,Math.sin(a)*f.w*.38);sp.scale.y=.4;cap.add(sp)}
       const top=new THREE.Mesh(new THREE.SphereGeometry(f.w*.12,8,6),lam(0xffffff));top.position.y=f.w*.62*.98;top.scale.y=.4;cap.add(top);
       f.cap=cap;const A2=tr.alive||(tr.alive=[]);A2.push(t=>{if(f.sq>0){f.sq=Math.max(0,f.sq-.04);cap.scale.set(1+f.sq*.25,.55*(1-f.sq*.55),1+f.sq*.25)}else cap.scale.set(1,.55+Math.sin(t*3+f.i)*.02,1)})}
-    else if(f.k==="mud"){m=new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.len*2),lam(0x4a2f1a))}
+    else if(f.k==="mud"){m=new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.len*2),lam(f.col||0x4a2f1a))}
     if(!m)return;const mid=(i+Math.floor(f.len/2))%N,p=tr.at(mid,f.lat,.08);const g=new THREE.Group();g.add(m);if(f.k==="boost"||f.k==="mud"){m.rotation.x=-Math.PI/2}g.position.copy(p);g.rotation.y=-Math.atan2(TZ[mid],TX[mid])+Math.PI/2;if(tr.BK&&tr.BK[mid])g.rotation.z=-Math.atan(tr.BK[mid]);G.add(g)});
   tr.push.forEach(pp=>{if(!pp.belt)return;for(let j=0;j<pp.len;j+=3){const i=(pp.i+j)%N,m=new THREE.Mesh(new THREE.PlaneGeometry(W[i],1.2),lam(0x333333));m.rotation.x=-Math.PI/2;const g=new THREE.Group();g.add(m);g.position.copy(tr.at(i,0,.05));g.rotation.y=-Math.atan2(TZ[i],TX[i])+Math.PI/2;G.add(g)}});
   tr.haz.forEach(o=>{o.mesh=hazMesh(o);G.add(o.mesh)});
