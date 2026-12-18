@@ -677,7 +677,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-rkod" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-rkod" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-sayyad" data-gk="sayyad" style="--c:#2B7A4F;--d:#195232"><span class="who">Labneh the duck</span><span class="nm">SAYYAD!</span><span class="ln">Aim. Quack. Score.</span><img class="gth" src="img/thumbs/sayyad.jpg" alt="" loading="lazy"></button>
   </div>
@@ -3391,9 +3391,9 @@ $("go-sayyad").addEventListener("click",async()=>{await window.JROT("sayyad");co
   try{const m=await import("./sayyad.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
   try{const m=await import("./bouta.js?v=16");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-(()=>{const m=location.hash.match(/^#(bouta|kart|sayyad|ensan)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
+(()=>{const m=location.hash.match(/^#(bouta|kart|sayyad|ensan|rkod)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
-  try{const m=await import("./rkod.js?v=2");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./rkod.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
   try{const m=await import("./ensan.js?v=2");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
@@ -3579,7 +3579,7 @@ function v2PartyBar(){let b=$("pbar");if(!PARTY||!$("party").classList.contains(
 function v2PartyLaunch(pk){toastJ(`Starting ${V2G[pk.g]?V2G[pk.g][0]:"the game"}!`);const host=PARTY.host;
   try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}window.JUDOS.closeMe=null;
   const g=pk.g,c=pk.c;
-  if(g==="kart"||g==="bouta"||g==="sayyad"){if(host)window.JUDOS.autoHost={g,c};else window.JUDOS.autoJoin={g,c};setTimeout(()=>$("go-"+g).click(),host?0:900);return}
+  if(g==="kart"||g==="bouta"||g==="sayyad"||g==="rkod"){if(host)window.JUDOS.autoHost={g,c};else window.JUDOS.autoJoin={g,c};setTimeout(()=>$("go-"+g).click(),host?0:900);return}
   if(g==="run"){$("nm").value=me.nick||"";setTimeout(()=>renter(c,host),host?0:900);return}
   show(g);setTimeout(()=>prEnter(g,c,host,g==="dangle"?{mode:"party"}:undefined),host?0:900)}
 function v2PartyResult(place,n){if(!PARTY||n<2)return;PARTY.pts+=PTS[place]||0;PARTY.R.presence({pts:PARTY.pts}).catch(()=>{})}
