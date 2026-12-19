@@ -562,6 +562,11 @@ body.yk-open{overflow:hidden}
 .bz-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bz-opts button{min-height:58px;border-radius:16px;background:#3B1580;color:#fff;font:400 24px "Bowlby One","Lilita One",sans-serif;box-shadow:0 4px 0 #1a0638;display:grid;place-items:center;padding:6px}
 .bz-opts button svg{width:60px;height:60px}
+.bz-opts.col{display:none}.bzc{width:100%;max-width:340px;display:grid;gap:12px}.bzc-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;height:120px}.bzc-sw i{display:block;border-radius:22px;border:4px solid #fff;box-shadow:0 5px 0 #1a0638}
+.bzc-q{position:absolute;left:0;width:calc(50% - 6px);top:0;height:100%;display:grid;place-items:center;font:400 54px "Bowlby One",sans-serif;color:#fff;opacity:0}@keyframes bzchide{to{opacity:0;transform:scale(.9)}}@keyframes bzcq{to{opacity:1}}
+.bzc-bar{position:relative;height:14px;border-radius:7px;background:#1a0638}.bzc-bar u{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:linear-gradient(90deg,#ff4fd8,#E6FF3D)}.bzc-bar s{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
+.bzc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;border-radius:17px;border:3px solid #fff;outline:0;touch-action:none}.bzc input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid #3B1580;box-shadow:0 2px 6px #0008}.bzc input::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid #3B1580}
+.bzc-h{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
 .bz-opts.grid9 button{aspect-ratio:1;min-height:0}
 .bz-opts button.ok{background:#2fd46b}.bz-opts button.no{background:#ff4d4d}.bz-opts button.pick{outline:3px solid #E6FF3D}
 .bz-opts button:disabled{cursor:default}
@@ -3050,7 +3055,7 @@ $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
 ["draw","meme"].forEach(joinFlow);
 
 /* ================= MIND MELT (Brain Strain format) ================= */
-const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: find the odd one out. It gets harder and harder."]];
+const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["col","Color Match","Slide to match the left color before time runs out."],["obs","Observation","Sharp eyes: find the odd one out. It gets harder and harder."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
 const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
 const bzTgts=d=>[Math.max(3,Math.round(d*.25)),Math.round(d*.35),Math.round(d*.5)];
@@ -3089,6 +3094,9 @@ function bzGen(cat,seed,qi,L){
     else if(L===1){ps=[0,1,2,3].map(()=>bzPoly(r));rot=[90,180,270][Math.floor(r()*3)]}
     else{const base=bzPts(r,6+Math.floor(r()*3),13,30);ps=[0,1,2,3].map(j=>j===right?bzPath(base):bzPath(base.map(q=>[q[0]+(r()-.5)*11,q[1]+(r()-.5)*11])));rot=30*(1+Math.floor(r()*11))}
     return{p:"Which shape makes this silhouette?",stim:`<div class="bz-stim" style="max-width:160px"><svg viewBox="0 0 60 60"><path d="${ps[right]}" fill="#0b0618" transform="rotate(${rot} 30 30)"/></svg></div>`,opts:ps.map((d,j)=>`<svg viewBox="0 0 60 60"><path d="${d}" fill="${BZHUE[(j+qi)%6]}"/></svg>`),right,cls:"c2"}}
+  if(cat==="col"){const stp=Math.min(qi<3?0:qi<6?1:qi<10?2:3,L+2),th=[16,12,9,6][stp],tl=[99,11,8,6][stp],hide=[0,0,4200,2600][stp],h=Math.floor(r()*360),sat=72+Math.floor(r()*20),l=38+Math.floor(r()*26),sh=(h+90+Math.floor(r()*180))%360,sl=stp===0?l:(r()<.5?24:76);
+    const col={h,s:sat,l,th,tl,hide,sh,sl,ho:stp===0?1:0},tgt=`hsl(${h} ${sat}% ${l}%)`;
+    return{p:stp===0?"Slide the hue to match":"Match the left color",stim:`<div class="bzc" data-h="${h}" data-s="${sat}" data-l="${l}" data-th="${th}" data-tl="${tl}" data-sh="${sh}" data-sl="${sl}" data-ho="${col.ho}"><div class="bzc-sw"><i class="bzc-t" style="background:${tgt}${hide?`;animation:bzchide .5s ease ${hide}ms forwards`:""}"></i><i class="bzc-m" id="bzc-m" style="background:hsl(${sh} ${sat}% ${sl}%)"></i>${hide?`<b class="bzc-q" style="animation:bzcq .3s ease ${hide+300}ms forwards">?</b>`:""}</div><div class="bzc-bar"><u id="bzc-f"></u><s style="left:${100-Math.round(th/1.8)}%"></s></div><input type="range" class="bzc-h" id="bzc-h" min="0" max="359" value="${sh}" aria-label="Hue">${col.ho?"":`<input type="range" class="bzc-l" id="bzc-l" min="15" max="85" value="${sl}" aria-label="Shade">`}</div>`,opts:[""],right:0,cls:"col",col:1}}
   if(cat==="jig"){L=Math.min(qi<3?0:qi<7?1:2,L+1);const n=L===0?2:3,cs=300/n,miss=Math.floor(r()*n*n);let pic=`<rect width="300" height="300" fill="#3B1580"/>`;
     const combos=sshuf([...Array(18).keys()],r()+"");/* every cell gets its own distinct shape+colour, so no piece is ever blank or a twin */
     for(let c=0;c<n*n;c++){const cx=(c%n+.5)*cs,cy=(Math.floor(c/n)+.5)*cs,k=combos[c];
@@ -3107,6 +3115,11 @@ function bzGen(cat,seed,qi,L){
      if(!ro&&!o&&stp===3&&t!==0)ro=0;return `<svg viewBox="0 0 60 60">${shp(T,30,30,sz,c,ro)}</svg>`};
    return{p:"Find the odd one out",stim:"",opts:[...Array(n)].map((_,k)=>tile(k)),right:odd,cls:"c3"+(n===9?" grid9":"")}}
 }
+function bzColInit(){const w=document.querySelector(".bzc");if(!w)return;const g=k=>+w.dataset[k],H=g("h"),S=g("s"),Lt=g("l"),th=g("th"),tl=g("tl"),ho=g("ho"),hs=$("bzc-h"),ls=$("bzc-l"),m=$("bzc-m"),f=$("bzc-f");let done=0,since=0;
+  const upd=()=>{const hh=+hs.value,ll=ho?Lt:+ls.value;m.style.background=`hsl(${hh} ${S}% ${ll}%)`;if(ls)ls.style.background=`linear-gradient(90deg,hsl(${hh} ${S}% 15%),hsl(${hh} ${S}% 50%),hsl(${hh} ${S}% 85%))`;
+    const dh=Math.min(Math.abs(hh-H),360-Math.abs(hh-H)),dl=Math.abs(ll-Lt),c=1-Math.min(1,Math.max(dh/90,dl/45));f.style.width=Math.max(0,c*100)+"%";
+    if(!done&&dh<=th&&dl<=tl){if(!since)since=Date.now();setTimeout(()=>{if(done||!since||Date.now()-since<200)return;const dh2=Math.min(Math.abs(+hs.value-H),360-Math.abs(+hs.value-H)),dl2=ho?0:Math.abs(+ls.value-Lt);if(dh2<=th&&dl2<=tl){done=1;const b=document.querySelector("#bz-o button");if(b)b.click()}},220)}else if(!(dh<=th&&dl<=tl))since=0};
+  hs.oninput=upd;if(ls)ls.oninput=upd;upd()}
 const bzKey=st=>st.id+"-"+st.round+"-"+st.turn;
 const bzPer=st=>st.round===0?100:150;
 function bzBoard(st,mine,sel){return `<div class="bz-cats">${BZK.map(k=>{const tk=st.round===0&&st.taken[k];return `<button data-cat="${k}" class="${sel===k?"sel":""}" ${!mine||tk?"disabled":""}><b>${bzName(k)}</b><span>${tk?"Taken by "+esc(st.names[tk]||""):st.round===0?"Available":""}</span></button>`}).join("")}</div>`}
@@ -3119,8 +3132,8 @@ const BRAIN={min:1,
     if(st.turn>=st.order.length){if(st.round<2){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
     st.res=null;st.tg=0;st.dur=BZPLAY;
     if(st.round===0){st.ph="pick";st.end=Date.now()+20000}
-    else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*6)];st.ph="shuf";st.end=Date.now()+BZSHUF}
-    else{st.cat=BZK[Math.floor(Math.random()*6)];st.dur=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];const T=bzTgts(st.dur);st.tg=T[Math.floor(Math.random()*3)];st.ph="bshuf";st.end=Date.now()+BZBSH}},
+    else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.ph="shuf";st.end=Date.now()+BZSHUF}
+    else{st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.dur=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];const T=bzTgts(st.dur);st.tg=T[Math.floor(Math.random()*3)];st.ph="bshuf";st.end=Date.now()+BZBSH}},
   play(st,cat,dur,tg){st.cat=cat;st.dur=dur;st.tg=tg;st.ph="play";st.start=Date.now()+3500;st.end=st.start+dur*1000},
   act(st,p,x){const isHost=p.presence.host&&p.sameTab,act=st.order[st.turn]===p.peer;
     if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.turn=0;st.taken={};st.log=[];st.rs={...st.scores};st.ph="intro";st.t0=Date.now();st.end=st.t0+BZI0+st.order.length*BZI1;return true}
@@ -3134,7 +3147,7 @@ const BRAIN={min:1,
     if(st.ph==="bshuf"&&n>st.end){this.play(st,st.cat,st.dur,st.tg);return true}
     if(st.ph==="shuf"&&n>st.end){st.ph="play";st.start=n+3500;st.end=st.start+BZPLAY*1000;return true}
     if(st.ph==="pick"&&n>st.end){const av=BZK.filter(k=>!st.taken[k]);const k=av[Math.floor(Math.random()*av.length)];st.taken[k]=st.order[st.turn];this.play(st,k,BZPLAY,0);return true}
-    if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*6)],30,5);return true}
+    if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*BZK.length)],30,5);return true}
     if(st.ph==="play"&&n>st.end+900){const who=st.order[st.turn],pp=ps.find(p=>p.peer===who),pr=pp&&pp.presence.prog,ok=pr&&pr.k===bzKey(st);
       const c=ok?Math.max(0,Math.min(99,pr.c|0)):0,w=ok?Math.max(0,Math.min(99,pr.w|0)):0;let pts;
       if(st.round<2)pts=c*bzPer(st);else pts=c>=st.tg?Math.round(st.tg*150*BZFAC[st.dur]):-st.tg*75;
@@ -3188,7 +3201,7 @@ const BRAIN={min:1,
       if(n>st.end){if(P.shown!==-2){P.shown=-2;$("bz-st").innerHTML=`<div class="bz-big">Time!</div>`;$("bz-o").innerHTML=""}return}
       if(!P.q){P.q=bzGen(st.cat,st.id+st.round+st.turn,P.qi,st.round);P.qt=Date.now();P.shown=0;$("bz-o").innerHTML=""}
       const q=P.q,fl=q.flash||0,el=Date.now()-P.qt;
-      if(P.shown===0){P.shown=1;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div>`+(q.stim||"");if(!fl)$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
+      if(P.shown===0){P.shown=1;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div>`+(q.stim||"");if(!fl)$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`;if(q.col)bzColInit()}
       if(P.shown===1&&fl&&el>=fl){P.shown=2;$("bz-st").innerHTML=`<div class="bz-p">${esc(q.p)}</div><div class="bz-big">?</div>`;$("bz-o").innerHTML=`<div class="bz-opts ${q.cls}">${q.opts.map((o,j)=>`<button data-bz="${j}" aria-label="Option ${j+1}">${o}</button>`).join("")}</div>`}
       return}
     if(st.ph==="play"&&$("bz-live")){const pp=prPeers().find(p=>p.peer===who),pr0=pp&&pp.presence.prog,pr=pr0&&pr0.k===bzKey(st)?pr0:null,c=pr?pr.c:0;$("bz-live").textContent=`${c} right`;bzWatch(st,pr,n)}
@@ -3227,7 +3240,7 @@ const bzBotRoom=()=>botRoom(brainBots);
 function brainBots(st,bots,act,fire,n){const who=st.order[st.turn],b=bots.find(x=>x.peer===who);if(!b)return;const key=st.id+"-"+st.round+"-"+st.turn;
     if(st.ph==="pick"&&!b.done[key+"p"]){b.done[key+"p"]=n+1400}
     if(st.ph==="pick"&&b.done[key+"p"]&&n>b.done[key+"p"]&&b.done[key+"p"]!==1){b.done[key+"p"]=1;const av=BZK.filter(k=>!st.taken[k]);act(b,{k:"pick",v:av[Math.floor(Math.random()*av.length)]})}
-    if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=[30,45][Math.floor(Math.random()*2)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*6)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
+    if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=[30,45][Math.floor(Math.random()*2)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*BZK.length)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
     if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
 }
 /* ---------- robots for Picass-Oh! and Memesis ---------- */
