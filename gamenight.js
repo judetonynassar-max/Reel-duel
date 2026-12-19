@@ -19,6 +19,7 @@ const COLS=["#FF5D8F","#29D3B5","#FFCF3A","#6B4EF0","#2FD46B","#FF7A3D","#4FB0FF
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ord=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
 const MAXP=12,MINP=3,MYAV="you3d";
+const minP=()=>G&&G.trial?1:MINP;
 const $=id=>document.getElementById(id);
 
 /* ---------------- styles ---------------- */
@@ -130,7 +131,7 @@ export function tab(glue){I=glue;window.GNRES=onResult;window.GNBACK=onBack;css(
 
 function renderHome(){const el=$("gamenight");if(!el)return;el.dataset.h="";const cast=CAST?castList().slice(0,5):[];
   el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>${NE} games · 3 to 12 friends · 1 champion</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
-  <button class="gn-btn" data-gn="create">CREATE ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button>
+  <button class="gn-btn" data-gn="create">CREATE ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button><button class="gn-btn k" data-gn="trial">SOLO TRIAL (TEST ALONE)</button>
   <div class="gn-card"><b>Tonight's games:</b> ${EVENTS.map(e=>esc(e.n)).join(" · ")} · then the Finale for the top 2.</div>
   <div class="gn-card">Everyone picks a Judos character. After each game you come back to the studio and the scoreboard updates. 1st place gets 12 points, then 10, 8, 7, 6 and down to 1.</div></div>`}
 
@@ -139,8 +140,8 @@ async function enter(code,host){const el=$("gamenight");css();
   el.innerHTML=`<div class="gn"><p class="gn-msg" style="margin-top:30vh">${host?"Opening your Game Night…":"Joining Game Night "+esc(code.toUpperCase())+"…"}</p></div>`;
   let R;try{R=await I.joinT("gnight-"+code)}catch(e){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">Couldn't open that room</h2><p class="gn-msg">Check the code and try again.</p><button class="gn-btn w" data-gn="home">Back</button></div>`;return}
   await loadCast().catch(()=>{});
-  G={sayN:0,popped:0,R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
-  if(host)G.st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],board:{},wins:{},i:0};
+  G={trial:!!(host&&window.GN_TRIAL),sayN:0,popped:0,R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
+  window.GN_TRIAL=0;if(host)G.st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],board:{},wins:{},i:0};
   pub({nm:(I.nick()||"Player").slice(0,16),lv:I.level(),look:I.look(),host,jt:Date.now(),ch:null,cht:0,rdy:false,hb:Date.now(),res:{},st:host?G.st:null});
   R.onPeers(onPeers);G.tick=setInterval(tick,500);render()}
 
@@ -193,6 +194,7 @@ function hostTick(now){const st=G.st;if(!st)return;
     if(all||(ev.fd&&now-ev.fd>lim)||now-ev.t0>40*60000)finishEvent();return}
   if(st.ph==="results"&&now>=st.e){const i=st.i;
     if(i<NE-1)return hset(Object.assign({ph:"studio",i:i+1,last:null},nextShow(i+1)));
+    if(i===NE-1&&st.roster.length<2){const top=standings().map(r=>r.p).slice(0,1);return hset(Object.assign({ph:"cer",top,last:null},show("cer",{top})))}
     if(i===NE-1){const sr=standings(),fin=sr.slice(0,2).map(r=>r.p),out=sr.slice(2).map(r=>r.p).sort(()=>Math.random()-.5);return hset(Object.assign({ph:"finale",i:NE,fin,wins:{[fin[0]]:0,[fin[1]]:0},last:null},show("finale",{fin,out},12000)))}
     if(i===NE)return hset({ph:"studio",i:NE+1,e:now+8000,last:null,show:null});
     const f=st.fin,w=st.wins||{},champ=(w[f[1]]||0)>(w[f[0]]||0)?f[1]:f[0],sec=champ===f[0]?f[1]:f[0],third=standings().map(r=>r.p).filter(p=>p!==champ&&p!==sec)[0]||null;
@@ -220,7 +222,7 @@ function standings(){const st=stNow();if(!st)return[];const b=st.board||{},lp=st
   return st.roster.map((r,ix)=>({...r,pts:b[r.p]||0,ix})).sort((a,c)=>c.pts-a.pts||(firsts[c.p]||0)-(firsts[a.p]||0)||(lp[c.p]||0)-(lp[a.p]||0)||a.ix-c.ix)}
 
 function startNight(){const all=peersAll().filter(p=>p.presence.ch&&claimOk(p,peersAll())).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
-  if(all.length<MINP)return I.toast(`You need at least ${MINP} players with characters`);
+  if(all.length<minP())return I.toast(`You need at least ${minP()} players with characters`);
   const roster=all.map((p,ix)=>({p:p.peer,nm:String(p.presence.nm).slice(0,16),lv:p.presence.lv||1,ch:p.presence.ch,look:p.presence.ch===MYAV?p.presence.look||null:null,c:COLS[ix%COLS.length]}));
   const board={};roster.forEach(r=>board[r.p]=0);
   window.GN_ON=true;const cn=Date.now();hset({ph:"credits",roster,board,wins:{},i:0,cs:cn,e:cn+crTimes(roster.length).total,hist:[],lastPts:{}})}
@@ -259,7 +261,7 @@ function render(){if(!G)return renderHome();const el=$("gamenight");if(!el)retur
 function lobby(el){const gs=el.querySelector(".gn-grid"),sy=gs?gs.scrollTop:0;lobby0(el);const g2=el.querySelector(".gn-grid");if(g2)g2.scrollTop=sy}
 function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0));
   const myIx=ord.findIndex(p=>p.sameTab);if(myIx>=MAXP&&!G.host){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">This room is full</h2><p class="gn-msg">Game Night fits 12 players.</p><button class="gn-btn w" data-gn="leave">Back</button></div>`;return}
-  const mine=me&&me.presence.ch,sel=G.sel||mine,ps=ord.slice(0,MAXP),readyAll=ps.length>=MINP&&ps.every(p=>p.presence.ch&&claimOk(p,all)&&(p.presence.rdy||p.presence.host));
+  const mine=me&&me.presence.ch,sel=G.sel||mine,ps=ord.slice(0,MAXP),readyAll=ps.length>=minP()&&ps.every(p=>p.presence.ch&&claimOk(p,all)&&(p.presence.rdy||p.presence.host));
   const tile=(id,n,img,extra)=>{const tk=id!==MYAV&&takenBy(id);const cls=["gn-ch",mine===id?"mine":"",sel===id&&mine!==id?"sel":"",tk?"taken":"",extra||""].join(" ");
     return `<button class="${cls}" data-pick="${esc(id)}" aria-label="${esc(n)}${tk?" (taken)":""}" ${tk?"disabled":""}>${tk?`<span class="tg">TAKEN</span>`:""}${img}<span class="n">${esc(n)}</span></button>`};
   const own=lv>=60?tile(MYAV,"My avatar",`<span class="fav" style="display:grid;place-items:center;background:#6B4EF0;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span>`):`<button class="gn-ch lock" disabled aria-label="Own avatar unlocks at level 60"><span class="tg" style="color:#6d6656">LV 60</span><span class="fav" style="display:grid;place-items:center;background:#c9c2b2;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span><span class="n">My avatar</span></button>`;
@@ -272,13 +274,14 @@ function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.sli
    <div class="gn-h">Pick your contestant</div><div class="gn-grid">${grid}</div>
    <div class="gn-row2"><button class="gn-btn k" data-gn="confirm" ${sel&&sel!==mine?"":"disabled"}>${sel&&sel!==mine?"Confirm "+esc(chName(sel)):mine?"Locked in: "+esc(chName(mine)):"Tap a character"}</button>
    ${G.host?"":`<button class="gn-btn w" data-gn="ready" ${mine?"":"disabled"}>${iRdy?"Ready! (undo)":"I'm ready"}</button>`}</div>
-   <div class="gn-h">${ps.length} of ${MAXP} in · need ${MINP}+</div><div class="gn-pl">${ps.map(prow).join("")}</div>
-   ${G.host?`<button class="gn-btn" data-gn="start" ${readyAll?"":"disabled"}>START GAME NIGHT</button><p class="gn-msg">${ps.length<MINP?`Waiting for at least ${MINP} players…`:readyAll?"Everyone's ready!":"Waiting for everyone to pick and tap Ready…"}</p>`:`<p class="gn-msg">${hostP()?"The host starts the show when everyone's ready.":"Looking for the host…"}</p>`}</div>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
+   <div class="gn-h">${ps.length} of ${MAXP} in · ${G.trial?"solo trial":"need "+MINP+"+"}</div><div class="gn-pl">${ps.map(prow).join("")}</div>
+   ${G.host?`<button class="gn-btn" data-gn="start" ${readyAll?"":"disabled"}>START GAME NIGHT</button><p class="gn-msg">${ps.length<minP()?`Waiting for at least ${minP()} players…`:readyAll?"Everyone's ready!":"Waiting for everyone to pick and tap Ready…"}</p>`:`<p class="gn-msg">${hostP()?"The host starts the show when everyone's ready.":"Looking for the host…"}</p>`}</div>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gamenight,.gn-sheet,#gnst,#gncr"))SH.audioUnlock();const b=e.target.closest("[data-gn],[data-pick]");if(!b||!b.closest("#gamenight,.gn-sheet,#gnst"))return;
   if(b.dataset.pick){if(!G)return;const id=b.dataset.pick;if(id!==MYAV&&takenBy(id))return;G.sel=id;render();return}
   const a=b.dataset.gn;
   if(a==="create")return enter(I.newCode(),true);
+  if(a==="trial"){window.GN_TRIAL=1;return enter(I.newCode(),true)}
   if(a==="join")return joinSheet();
   if(a==="home"){renderHome();return}
   if(a==="leave"){if(G&&stNow()&&stNow().ph!=="lobby"&&!confirm("Leave Game Night? You can't come back in."))return;leave(true);return}
