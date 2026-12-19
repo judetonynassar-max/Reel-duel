@@ -3050,7 +3050,7 @@ $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
 ["draw","meme"].forEach(joinFlow);
 
 /* ================= MIND MELT (Brain Strain format) ================= */
-const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star flashes in the grid. Remember where it was."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: spot the odd one out or count the shapes."]];
+const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: spot the odd one out or count the shapes."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
 const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
 const bzTgts=d=>[Math.max(3,Math.round(d*.25)),Math.round(d*.35),Math.round(d*.5)];
@@ -3072,8 +3072,18 @@ function bzGen(cat,seed,qi,L){
     else if(k===2){const s=1+Math.floor(r()*4);L5=[0,1,2,3,4].map(j=>(s+j)**2)}
     else{let a=1+Math.floor(r()*4),b=a+1+Math.floor(r()*3);L5=[a,b];while(L5.length<5)L5.push(L5[L5.length-1]+L5[L5.length-2])}
     const o=bzNear(r,L5[4],4);return{p:"What comes next?",stim:`<div class="bz-big" style="font-size:32px">${L5.slice(0,4).join(", ")}, ?</div>`,opts:o.map(String),right:o.indexOf(L5[4]),cls:"c2"}}
-  if(cat==="mem"){const star=Math.floor(r()*9);let s="";for(let k=0;k<9;k++){const x=50+(k%3)*100,y=50+Math.floor(k/3)*100;s+=`<rect x="${x-46}" y="${y-46}" width="92" height="92" rx="12" fill="#3B1580"/>`+(k===star?`<path d="M${x} ${y-30}l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#E6FF3D"/>`:shp(Math.floor(r()*3),x,y,24,"#a78bfa"))}
-    return{p:"Where was the star?",flash:[1700,1300,1000][L],stim:`<div class="bz-stim"><svg viewBox="0 0 300 300">${s}</svg></div>`,opts:Array(9).fill(""),right:star,cls:"c3 grid9"}}
+  if(cat==="mem"){const stp=qi<3?0:qi<6?1:qi<10?2:3,n=[3,4,5,6][stp],cols=[3,2,3,3][stp],rows=Math.ceil(n/cols),ns=[3,4,6,8][stp]+(L>1?1:0),sd=[.75,.6,.46,.36][stp]*(L>0?.92:1),T0=1500,tot=T0+ns*(sd*1000+80)+250;
+    const slotOf=[...Array(n).keys()],card=[...Array(n).keys()],sw=[];/* card[i]=slot of card i */
+    const star=Math.floor(r()*n),pos=c=>[(card[c]%cols)*110,Math.floor(card[c]/cols)*110];
+    const kf=card.map((_,c)=>[[0,pos(c)]]);
+    for(let k=0;k<ns;k++){let a=Math.floor(r()*n),b=Math.floor(r()*(n-1));if(b>=a)b++;const ta=T0+k*(sd*1000+80);
+      kf.forEach((f,c)=>{const p0=pos(c);f.push([ta,p0])});const ca=card.indexOf(a),cb=card.indexOf(b);card[ca]=b;card[cb]=a;
+      kf.forEach((f,c)=>{f.push([ta+sd*1000,pos(c)])})}
+    const id="bm"+qi+Math.floor(r()*1e6);let css="";
+    kf.forEach((f,c)=>{css+=`@keyframes ${id}${c}{`+f.map(([t,p])=>`${(t/tot*100).toFixed(2)}%{transform:translate(${p[0]}%,${p[1]}%)}`).join("")+`100%{transform:translate(${f[f.length-1][1][0]}%,${f[f.length-1][1][1]}%)}}`});
+    const sc=`.${id}{position:absolute;left:0;top:0;width:${(100/(cols*1.1)).toFixed(2)}%;aspect-ratio:1;border-radius:14%;background:#3B1580;box-shadow:0 4px 0 #1a0638;display:grid;place-items:center}.${id} svg{width:70%;opacity:0}.${id}.s svg{animation:${id}s ${tot}ms linear forwards}@keyframes ${id}s{0%,10%{opacity:0;transform:scale(.4)}18%,${(1100/tot*100).toFixed(1)}%{opacity:1;transform:scale(1)}${(1450/tot*100).toFixed(1)}%,100%{opacity:0;transform:scale(.4)}}`;
+    let cs="";for(let c=0;c<n;c++)cs+=`<div class="${id}${c===star?" s":""}" style="animation:${id}${c} ${tot}ms ease-in-out forwards">${c===star?`<svg viewBox="0 0 100 100"><path d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#E6FF3D"/></svg>`:""}</div>`;
+    return{p:stp===0?"Watch the star card!":"Keep your eyes on the star!",flash:tot,stim:`<style>${css+sc}</style><div class="bz-stim" style="position:relative;width:100%;max-width:${cols*92}px;aspect-ratio:${cols}/${rows}">${cs}</div>`,opts:Array(n).fill(""),right:card[star],cls:"c"+cols+" grid9"}}
   if(cat==="sil"){let ps,right=Math.floor(r()*4),rot;L=Math.min(2,L+(qi>=4?1:0)+(qi>=9?1:0));
     if(L===0){const ns=[3,4,5,6,7,8].sort(()=>r()-.5).slice(0,4);ps=ns.map(n=>bzPath(bzPts(r,n,20,28)));rot=0}
     else if(L===1){ps=[0,1,2,3].map(()=>bzPoly(r));rot=[90,180,270][Math.floor(r()*3)]}
