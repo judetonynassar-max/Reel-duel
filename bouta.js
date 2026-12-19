@@ -993,6 +993,13 @@ let M=null;
 const SQC=[0xffe600,0xff4d6d,0x4fb0ff,0x2fd46b,0xff7a59,0xb98cff,0x00e5ff,0xff2e88,0xffffff,0x9c6b3a];
 const BOTN=["Abu Sami","Wardeh","Zghir","Abu Toni","Em Elie","Jiddo","Habibi","Sitt Mona","Abu Fadi","Ammo Joe","Khalto","Zaatar","Mansoura","Abu Ali","Chouchou"];
 const PERS=["aggressive","farmer","defensive","fusion","gem","balanced","opportunist"];
+/* ---------- visual evolution: stage 0 baby (as is) -> 1 pads+belt -> 2 helmet -> 3 horns+cape ---------- */
+const EVS=[1,1.08,1.16,1.26];
+function evolveFig(fig,st){const P=fig&&fig.userData&&fig.userData.P;if(!P||!P.body||!st)return;const B=P.body,H=P.head,GD="#FFC21F";
+  [-1,1].forEach(s=>{const p=sph(.25,GD,s*.54,1.3,0,B,10);p.scale.set(1.1,.8,1.1);if(st>=3)cone(.07,.3,"#FFE66A",s*.54,1.52,0,B,5)});
+  box(.9,.13,.8,GD,0,.88,0,B);box(.18,.15,.05,"#D7263D",0,.88,.42,B);
+  if(st>=2&&H){const hm=sph(.42,"#C9D1DB",0,.12,0,H,12);hm.scale.set(1.05,.8,1.05);cone(.09,.32,"#D7263D",0,.55,0,H,5)}
+  if(st>=3){if(H)[-1,1].forEach(s=>{const c=cone(.08,.4,"#FFE66A",s*.38,.35,0,H,5);c.rotation.z=-s*.7});const cp=box(.9,1.15,.06,"#D7263D",0,.98,-.4,B);cp.rotation.x=.12}}
 function stageOf(ch){if(M&&M.mods.baby)return 0;if(ch.mega)return 2;const p=BP().col[ch.id];if(!p)return 0;let s=0;for(let i=3;i>=0;i--)if(p.n[i]>0){s=i;break}return s}
 function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.35)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
 function newMatch(o){const sc=new THREE.Scene();M={o,mode:o.mode,world:o.world,map:o.map,mods:o.mods,t:0,dur:o.dur||240,scene:sc,squads:[],mons:[],pick:[],proj:[],zones:[],fx:[],objs:[],phase:"roulette",phT:0,busted:[],feed:[],vR:S,lastMine:0,surgeT:30,meteorT:50};
@@ -1021,7 +1028,7 @@ function makeLineup(world){const pool=CH.filter(c=>charUnlocked(c)&&!c.ev);const
 function unitStats(ch,fused,mega){const st=stageOf(ch),k=1+.12*st;let hp=ch.hp*k,d=ch.d*k;if(fused){hp*=3;d*=2}if(mega){hp*=4;d*=2.5}return{hp,d,st}}
 function addUnit(sq,ch,o={}){const s=unitStats(ch,o.fused,o.mega);const u={sq,ch,fused:!!o.fused,mega:o.mega||null,hp:s.hp,max:s.hp,dmg:s.d,rate:ch.s,rg:ch.rg,st:s.st,cd:Math.random(),x:sq.x+rnd(-2,2),z:sq.z+rnd(-2,2),tgt:null,kills:0,abT:rnd(0,3),first:true,minion:!!o.minion,life:o.life||0,slow:0,stun:0,shrinkT:0,charged:0};
   if(sq.units.some(x=>x.ch.ab==="maxHp")&&!u.minion){u.max*=1.2;u.hp*=1.2}
-  const skin=sq.isPlayer?BP().skin[ch.id]:null,sk=skin&&SKINS.find(k=>k.id===skin);const fig=figure(o.fig||ch.id,sk?sk.c:null);const fs=(o.fscale||(u.mega?1.8:u.fused?1.55:1))*1.3;fig.scale.setScalar(fs);const sz=2.3*fs;u.sz=sz;u.fs=fs;
+  const skin=sq.isPlayer?BP().skin[ch.id]:null,sk=skin&&SKINS.find(k=>k.id===skin);const fig=figure(o.fig||ch.id,sk?sk.c:null);const fs=(o.fscale||(u.mega?1.8:u.fused?1.55:1))*1.3*EVS[Math.min(3,u.st||0)];fig.scale.setScalar(fs);try{evolveFig(fig,Math.min(3,u.st||0))}catch(e){}const sz=2.3*fs;u.sz=sz;u.fs=fs;
   const g=new THREE.Group();g.add(fig);u.fig=fig;if(u.fused||u.mega){const aura=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,24),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:0xffd700,transparent:true,opacity:.7,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.1;g.add(aura);u.aura=aura}const foot=new THREE.Mesh(new THREE.CircleGeometry(u.fused||u.mega?1.3:.8,16),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:u.fused?0xffd700:sq.col,transparent:true,opacity:.75}));foot.rotation.x=-Math.PI/2;foot.position.y=.06;g.add(foot);
   const b=bar();b.position.y=sz+.35;g.add(b);u.bar=b;u.g=g;g.position.set(u.x,0,u.z);M.scene.add(g);
   if(o.minion){sq.minions.push(u)}else if(o.net){sq.units.push(u)}else{sq.units.push(u);onJoin(sq,u);checkFusion(sq,ch)}
@@ -1932,7 +1939,7 @@ export function open(judos){J=judos;if(document.getElementById("bc"))return;SATO
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg,animFig};
-export const _test={get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
+export const _test={evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
 
 
 /* ---------- online party rooms (friends + robots) ---------- */
