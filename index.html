@@ -3084,7 +3084,7 @@ $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
 /* ================= MIND MELT (Brain Strain format) ================= */
 const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["cnt","Count Up","Numbers flash, then hide. Tap them in order from 1."],["col","Color Match","Slide to match the left color before time runs out."],["obs","Observation","Sharp eyes: find the odd one out. It gets harder and harder."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
-const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
+const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · Your bet: double or half","Round 4 · The machine's bet: double or half"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
 const bzTgts=d=>[10,10+Math.ceil(d/10),10+Math.ceil(d/5)];
 let BS=null;
 function bzNear(r,a,n){const s=new Set([a]);let k=0;while(s.size<n&&k<99){k++;const d=Math.max(1,Math.round(Math.abs(a)*.15));const v=a+(Math.floor(r()*d*2)+1)*(r()<.5?-1:1);if(v!==a&&v>=0)s.add(v)}return sshuf([...s],r()+"")}
@@ -3169,14 +3169,15 @@ const bzPer=st=>st.round===0?100:150;
 function bzBoard(st,mine,sel){return `<div class="bz-cats">${BZK.map(k=>{const tk=st.round===0&&st.taken[k];return `<button data-cat="${k}" class="${sel===k?"sel":""}" ${!mine||tk?"disabled":""}><b>${bzName(k)}</b><span>${tk?"Taken by "+esc(st.names[tk]||""):st.round===0?"Available":""}</span></button>`}).join("")}</div>`}
 const BRAIN={min:1,
   init:o=>({g:"brain",ph:"lobby",order:[],names:{},avs:{},scores:{},round:0,turn:0,taken:{},cat:"",dur:BZPLAY,tg:0,start:0,end:0,res:null,log:[],id:""}),
-  settings:()=>`<p class="sub" style="margin:0;text-align:center">3 rounds · pick a category, then a random one, then place your bet</p>`,
-  summary:()=>"3 rounds · pick, random, bet",
+  settings:()=>`<p class="sub" style="margin:0;text-align:center">4 rounds · pick, random, your bet, machine bet</p>`,
+  summary:()=>"4 rounds · pick, random, 2 bets",
   begin(st){const here=new Set(prPeers().map(p=>p.peer));
     while(st.turn<st.order.length&&!here.has(st.order[st.turn]))st.turn++;
-    if(st.turn>=st.order.length){if(st.round<2){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
+    if(st.turn>=st.order.length){if(st.round<3){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
     st.res=null;st.tg=0;st.dur=BZPLAY;
     if(st.round===0){st.ph="pick";st.end=Date.now()+20000}
     else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.ph="shuf";st.end=Date.now()+BZSHUF}
+    else if(st.round===2){st.ph="bet";st.end=Date.now()+30000}
     else{st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.dur=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];const T=bzTgts(st.dur);st.tg=T[Math.floor(Math.random()*3)];st.ph="bshuf";st.end=Date.now()+BZBSH}},
   play(st,cat,dur,tg){st.cat=cat;st.dur=dur;st.tg=tg;st.ph="play";st.start=Date.now()+3500;st.end=st.start+dur*1000},
   act(st,p,x){const isHost=p.presence.host&&p.sameTab,act=st.order[st.turn]===p.peer;
@@ -3194,8 +3195,8 @@ const BRAIN={min:1,
     if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*BZK.length)],30,10);return true}
     if(st.ph==="play"&&n>st.end+900){const who=st.order[st.turn],pp=ps.find(p=>p.peer===who),pr=pp&&pp.presence.prog,ok=pr&&pr.k===bzKey(st);
       const c=ok?Math.max(0,Math.min(99,pr.c|0)):0,w=ok?Math.max(0,Math.min(99,pr.w|0)):0;let pts;
-      if(st.round<2)pts=c*bzPer(st);else pts=c>=st.tg?Math.round(st.tg*150*BZFAC[st.dur]):-st.tg*75;
-      st.scores[who]+=pts;st.res={who,c,w,pts,hit:st.round===2?c>=st.tg:null};st.ph="res";st.end=n+4000;return true}
+      if(st.round<2)pts=c*bzPer(st);else{const s0=st.scores[who]||0;pts=c>=st.tg?s0:-Math.trunc(s0/2)}
+      st.scores[who]+=pts;st.res={who,c,w,pts,hit:st.round>=2?c>=st.tg:null};st.ph="res";st.end=n+4000;return true}
     if(st.ph==="res"&&n>st.end){st.turn++;this.begin(st);return true}
     return false},
   key:st=>st.ph+st.round+"-"+st.turn+(st.ph==="intro"?"s"+bzStep(st):"")+(st.ph==="play"&&prMe()&&st.order[st.turn]===prMe().peer?"A":""),
@@ -3215,10 +3216,10 @@ const BRAIN={min:1,
     if(st.ph==="bshuf"){const T=bzTgts(st.dur);return head+`<p class="sub" style="text-align:center;margin:6px 0">The machine sets ${mine?"your":wn+"'s"} bet: category, time and target.</p><div class="bz-sec">1 · Category</div>${bzBoard(st,false)}<div class="bz-sec">2 · Time</div><div class="bz-chips" id="bz-st3">${BZTIMES.map(t=>`<button disabled>${t} sec</button>`).join("")}</div><div class="bz-sec">3 · Target to reach</div><div class="bz-chips c3" id="bz-sg3">${T.map(t=>`<button disabled>${t} right</button>`).join("")}</div><div class="bz-bet hide" id="bz-fin"><b>${st.tg} right in ${st.dur} seconds</b><span>${esc(bzName(st.cat))} · Win: +${Math.round(st.tg*150*BZFAC[st.dur])} · Miss: −${st.tg*75}</span></div><div id="bz-sc"></div>`}
     if(st.ph==="shuf")return head+`<p class="sub" style="text-align:center;margin:6px 0">${mine?"The machine is choosing your category…":`Choosing ${wn}'s category…`}</p>${bzBoard(st,false)}<div id="bz-sc"></div>`;
     if(st.ph==="pick")return head+`<p class="sub" style="text-align:center;margin:6px 0">${mine?"Pick your category. Once you take it, nobody else can.":`${wn} is choosing a category…`}</p>${bzBoard(st,mine)}<div id="bz-sc"></div>`;
-    if(st.ph==="bet")return head+(mine?`<p class="sub" style="text-align:center;margin:6px 0">Pick a category, a time and how many you'll get right. Hit your target to win big; miss it and you lose points.</p>${bzBoard(st,true,BS&&BS.c)}<div class="bz-sec">Time limit</div><div class="bz-chips" id="bz-t">${BZTIMES.map(t=>`<button data-t="${t}">${t} sec</button>`).join("")}</div><div class="bz-sec">How many correct answers?</div><div class="bz-step"><button id="bz-m" aria-label="Fewer">−</button><b id="bz-tg">5</b><button id="bz-p" aria-label="More">+</button></div><div class="bz-bet" id="bz-bet"></div><div class="pr-btns"><button class="btn" id="bz-go">Place my bet</button></div><div class="dr-msg" id="bz-msg"></div>`:`<p class="pr-st" style="text-align:center">${wn} is placing a bet…</p><div id="bz-sc"></div>`);
-    if(st.ph==="res"){const r=st.res||{};return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big">${r.c||0} right</div><div class="bz-res ${r.pts<0?"bad":""}">${st.round===2?(r.hit?`Bet won! ${st.tg} or more · +${r.pts}`:`Bet lost: needed ${st.tg} · ${r.pts}`):`+${r.pts}`}</div></div><div id="bz-sc"></div>`}
-    if(mine)return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round===2?`Target ${st.tg} in ${st.dur} sec`:`${st.dur} sec · ${bzPer(st)} per right answer`}</span><span id="bz-cnt">0 right</span></div><div class="bz-pl"><div class="bz-stage" id="bz-st"></div><div id="bz-o"></div></div><div class="dr-msg" id="bz-msg"></div>`;
-    return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round===2?`Bet: ${st.tg} in ${st.dur} sec`:`${wn} is playing · watch live`}</span><span id="bz-live" style="margin-left:auto;color:#E6FF3D;font-weight:900">0 right</span></div><div class="bz-pl"><div class="bz-stage bz-watch" id="bz-wst"></div><div id="bz-wo"></div></div><div id="bz-sc"></div>`},
+    if(st.ph==="bet")return head+(mine?`<p class="sub" style="text-align:center;margin:6px 0">Pick a category, a time and how many you'll get right. Hit your target and your whole score is doubled. Miss it and your score is cut in half.</p>${bzBoard(st,true,BS&&BS.c)}<div class="bz-sec">Time limit</div><div class="bz-chips" id="bz-t">${BZTIMES.map(t=>`<button data-t="${t}">${t} sec</button>`).join("")}</div><div class="bz-sec">How many correct answers?</div><div class="bz-step"><button id="bz-m" aria-label="Fewer">−</button><b id="bz-tg">10</b><button id="bz-p" aria-label="More">+</button></div><div class="bz-bet" id="bz-bet"></div><div class="pr-btns"><button class="btn" id="bz-go">Place my bet</button></div><div class="dr-msg" id="bz-msg"></div>`:`<p class="pr-st" style="text-align:center">${wn} is placing a bet…</p><div id="bz-sc"></div>`);
+    if(st.ph==="res"){const r=st.res||{};return head+`<div class="bz-stage"><div class="bz-p">${esc(bzName(st.cat))}</div><div class="bz-big">${r.c||0} right</div><div class="bz-res ${r.pts<0?"bad":""}">${st.round>=2?(r.hit?`Bet won! ${st.tg} or more · score doubled (+${r.pts})`:`Bet lost: needed ${st.tg} · score halved (${r.pts})`):`+${r.pts}`}</div></div><div id="bz-sc"></div>`}
+    if(mine)return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round>=2?`Target ${st.tg} in ${st.dur} sec`:`${st.dur} sec · ${bzPer(st)} per right answer`}</span><span id="bz-cnt">0 right</span></div><div class="bz-pl"><div class="bz-stage" id="bz-st"></div><div id="bz-o"></div></div><div class="dr-msg" id="bz-msg"></div>`;
+    return head+`<div class="bz-info"><b>${esc(bzName(st.cat))}</b><span>${st.round>=2?`Bet: ${st.tg} in ${st.dur} sec`:`${wn} is playing · watch live`}</span><span id="bz-live" style="margin-left:auto;color:#E6FF3D;font-weight:900">0 right</span></div><div class="bz-pl"><div class="bz-stage bz-watch" id="bz-wst"></div><div id="bz-wo"></div></div><div id="bz-sc"></div>`},
   mount(st){const meP=prMe(),mine=meP&&meP.peer===st.order[st.turn];
     if($("bz-skip"))$("bz-skip").onclick=()=>prAct({k:"skip"});
     if(st.ph==="recap")bzTV("card");if(st.ph==="intro"){const k=bzStep(st);bzTV(k<0?"theme":k<st.order.length?"card":"host")}
@@ -3229,8 +3230,8 @@ const BRAIN={min:1,
       PR.loc.shi=setInterval(()=>{if(!B[0]||!B[0].isConnected){clearInterval(PR.loc.shi);return}const f=Math.min(1,(prNow()-t0)/(BZSHUF-700)),hops=Math.floor(H*(1-Math.pow(1-f,2.2))),i=((ci-(H-hops))%6+6)%6;
         if(i!==last){last=i;B.forEach((b,j)=>b.classList.toggle("sel",j===i));0}if(f>=1){B[ci].classList.add("land");clearInterval(PR.loc.shi)}},60)}
     if(st.ph==="pick"&&mine)document.querySelector(".bz-cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b&&!b.disabled){b.classList.add("sel");prAct({k:"pick",v:b.dataset.cat})}};
-    if(st.ph==="bet"&&mine){const B={c:"math",d:30,t:5};const draw=()=>{document.querySelectorAll(".bz-cats [data-cat]").forEach(b=>b.classList.toggle("sel",b.dataset.cat===B.c));document.querySelectorAll("#bz-t [data-t]").forEach(b=>b.classList.toggle("sel",+b.dataset.t===B.d));$("bz-tg").textContent=B.t;
-        $("bz-bet").innerHTML=`<b>${B.t} correct in ${B.d} seconds</b><span>${esc(bzName(B.c))} · about ${(B.d/B.t).toFixed(1)} sec per answer</span><span>Win: +${Math.round(B.t*150*BZFAC[B.d])} · Miss: −${B.t*75}</span>`};
+    if(st.ph==="bet"&&mine){const B={c:"math",d:30,t:10};const draw=()=>{document.querySelectorAll(".bz-cats [data-cat]").forEach(b=>b.classList.toggle("sel",b.dataset.cat===B.c));document.querySelectorAll("#bz-t [data-t]").forEach(b=>b.classList.toggle("sel",+b.dataset.t===B.d));$("bz-tg").textContent=B.t;
+        $("bz-bet").innerHTML=`<b>${B.t} correct in ${B.d} seconds</b><span>${esc(bzName(B.c))} · about ${(B.d/B.t).toFixed(1)} sec per answer</span><span>Hit it: score ×2 · Miss: score ÷2</span>`};
       document.querySelector(".bz-cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){B.c=b.dataset.cat;draw()}};
       $("bz-t").onclick=e=>{const b=e.target.closest("[data-t]");if(b){B.d=+b.dataset.t;draw()}};
       $("bz-m").onclick=()=>{B.t=Math.max(1,B.t-1);draw()};$("bz-p").onclick=()=>{B.t=Math.min(30,B.t+1);draw()};
@@ -3288,7 +3289,7 @@ const bzBotRoom=()=>botRoom(brainBots);
 function brainBots(st,bots,act,fire,n){const who=st.order[st.turn],b=bots.find(x=>x.peer===who);if(!b)return;const key=st.id+"-"+st.round+"-"+st.turn;
     if(st.ph==="pick"&&!b.done[key+"p"]){b.done[key+"p"]=n+1400}
     if(st.ph==="pick"&&b.done[key+"p"]&&n>b.done[key+"p"]&&b.done[key+"p"]!==1){b.done[key+"p"]=1;const av=BZK.filter(k=>!st.taken[k]);act(b,{k:"pick",v:av[Math.floor(Math.random()*av.length)]})}
-    if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=[30,45][Math.floor(Math.random()*2)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*BZK.length)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
+    if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];setTimeout(()=>act(b,{k:"bet",c:BZK[Math.floor(Math.random()*BZK.length)],d,t:Math.max(1,Math.round(d*b.rate*(.75+Math.random()*.45)))}),1800)}
     if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
 }
 /* ---------- robots for Picass-Oh! and Memesis ---------- */
@@ -3327,10 +3328,10 @@ function ngLine(st){
   if(st.ph==="intro"){const k=bzStep(st);if(k<0)return "";if(k>=st.order.length)return "Good evening, ladies and gentlemen, and welcome to Mind Melt! I'm your host, Professor Mikel. Tonight, brains will be tested, egos will be crushed, and somebody will definitely be called mastoul. Let's play!";
     const p=st.order[k],nm=st.names[p]||"contestant",M=ngM(st,p);return (k===0?"Our first contestant: ":k===st.order.length-1?"And finally: ":"Next up: ")+ngPick(st.id+"m"+k,[`${nm}! Rumour has it they solved a Rubik's cube by peeling off the stickers.`,`${nm}! Big brain, even bigger confidence.`,`${nm}! Hobbies include overthinking and snacking.`,`${nm}! I've heard great things. Mostly from ${nm}.`,`${nm}! Brain fully charged... at twelve percent.`,`${nm}! ${M?"A proud "+M+", but":"Not a genius, but"} we love them anyway.`,`${nm}! They say they're here to win. Their mother says they're here for the snacks.`])}
   if(st.ph==="recap"){const rk=st.order.slice().sort((a,b)=>st.scores[b]-st.scores[a]),g=k=>st.scores[k]-(st.rs[k]||0),top=rk[0],low=rk[rk.length-1],hot=st.order.slice().sort((a,b)=>g(b)-g(a))[0],N=k=>st.names[k]||"someone",M=ngM(st,low);
-    const a=st.round===0?"What a first round! ":"End of round two, and my brain hurts just watching. ";
+    const a=st.round===0?"What a first round! ":st.round===1?"End of round two, and my brain hurts just watching. ":"The first bet is done, and the scoreboard is a bloodbath. ";
     const b=`${N(top)} leads with ${st.scores[top]} points. `+(hot!==top?`${N(hot)} had the round of the night with ${g(hot)} points. `:"");
     const c=rk.length>1?ngPick(st.id+"r"+st.round,[`And ${N(low)} is at the bottom with ${st.scores[low]}... ${M?"ya "+M+", ":""}wake up!`,`${N(low)}, in last place. Don't worry, there's still time. Not much, but some.`,`${N(low)}, I've seen calculators with more personality. And more points.`]):"";
-    return a+b+c+(st.round===0?" Next round, I pick the categories, and you suffer.":" Now the final round: the machine spins your category, your time, and your target. Hit it and get rich, miss it and go home crying.")}
+    return a+b+c+(st.round===0?" Next round, I pick the categories, and you suffer.":st.round===1?" Now the bets! You choose your category, your time and your target. Hit it and your score doubles. Miss it and it is cut in half.":" Now the final round: the machine decides your category, your time, and your target. Double or half. Good luck!")}
   const who=st.order[st.turn],nm=st.names[who]||"contestant",meP=prMe(),mine=meP&&meP.peer===who,cat=bzName(st.cat),k=st.id+st.ph+st.round+"-"+st.turn,first=st.turn===0;
   const intro=[["Good evening and welcome to Mind Melt! I'm Professor Mikel, and tonight we find out whose brain melts first. ","Welcome, welcome, brilliant minds! Professor Mikel here. Round one: you choose your category. "],["Round two! No more choosing. I pick the category, and you just have to cope. ","Round two, and the puzzles get nastier. I'm choosing for you now. "],["The final round! Time to bet on your own brain. Choose a category, a time and a target. ","Final round, the bet! Confidence wins big. Overconfidence... loses points. "]][st.round];
   if(st.ph==="bshuf")return (first?"The final round! The machine decides everything: the category, the time, and the target. ":"")+ngPick(k,[`${nm}, let's see what the machine has planned for you. Pray.`,`Spin it for ${nm}! Category, time, target. No complaints allowed.`,`${nm}, your fate is in the hands of a very rude machine.`]);
@@ -3338,11 +3339,11 @@ function ngLine(st){
   if(st.ph==="pick")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, you're up! Pick a category before someone pinches it.`,`Over to you, ${nm}. Which category is your secret weapon?`,`${nm}! Choose wisely. Once it's taken, it's gone.`]);
   if(st.ph==="bet")return (first?ngPick(k+"i",intro):"")+ngPick(k,[`${nm}, place your bet. How many can you really get?`,`${nm}, name your category, your time, and your target. Bet bravely, or bet wisely.`]);
   if(st.ph==="play"){const pre=st.round===1&&first?ngPick(k+"i",intro):"";
-    if(st.round===2)return ngPick(k,[`${st.tg} right in ${st.dur} seconds of ${cat}. ${nm}, let's see if that brain can cash the cheque. Go!`,`The machine says ${st.tg} in ${st.dur} seconds. ${nm}, no pressure. Actually, lots of pressure. Go!`]);
+    if(st.round>=2)return ngPick(k,[`${st.tg} right in ${st.dur} seconds of ${cat}. ${nm}, let's see if that brain can cash the cheque. Go!`,`The machine says ${st.tg} in ${st.dur} seconds. ${nm}, no pressure. Actually, lots of pressure. Go!`]);
     if(st.round===1)return ngPick(k,[`${nm}, I've picked ${cat} for you. Good luck. You'll need it.`,`The machine has spoken: ${cat}! Off you go, ${nm}.`]);
     return ngPick(k,[`${cat}! ${bzRule(st.cat)} Go, ${nm}!`,`${nm} goes for ${cat}. Thirty seconds on the clock. Brains at the ready!`])}
   if(st.ph==="res"){const r=st.res||{},c=r.c||0;
-    if(st.round===2)return r.hit?ngPick(k,[`They did it! ${nm} hits the target and wins ${r.pts} points!`,`Magnificent! The bet pays off. ${r.pts} points to ${nm}!`]):ngPick(k,[`Oh dear. ${c} right, but the bet was ${st.tg}. That costs ${-r.pts} points.`,`You bet ${st.tg} and got ${c}. ${ngM(st,who)?"Ya "+ngM(st,who)+"! ":""}Who taught you maths, ${nm}?`].concat(ngRoast(st,who,nm)));
+    if(st.round>=2)return r.hit?ngPick(k,[`They did it! ${nm} hits the target and the score is DOUBLED! Plus ${r.pts}!`,`Magnificent! The bet pays off. Double score for ${nm}!`]):ngPick(k,[`Oh dear. ${c} right, but the bet was ${st.tg}. The score is cut in half, minus ${-r.pts}.`,`You bet ${st.tg} and got ${c}. ${ngM(st,who)?"Ya "+ngM(st,who)+"! ":""}Who taught you maths, ${nm}?`].concat(ngRoast(st,who,nm)));
     return c>=8?ngPick(k,[`Splendid! ${c} right. ${nm}, your brain is positively glowing!`,`${c} correct! I may have to retire, ${nm}.`]):c>=4?ngPick(k,[`${c} right, ${nm}. Respectable. Very respectable.`,`Not bad at all, ${nm}. ${c} correct.`]):ngPick(k,[`${c} right. Hmm. I've seen goldfish do better, ${nm}.`,`Only ${c}, ${nm}? The brain was clearly on a coffee break.`].concat(ngRoast(st,who,nm)))}
   return"";
 }
