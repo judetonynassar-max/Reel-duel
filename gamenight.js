@@ -109,7 +109,7 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 `;document.head.appendChild(s)}
 
 /* ---------------- cast ---------------- */
-async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=18");CAST=m.CAST;return CAST}
+async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=19");CAST=m.CAST;return CAST}
 async function load3D(){if(THREE)return;AV3=await I.av3();THREE=I.three()}
 const castList=()=>CAST?CAST.CH.filter(c=>c.id!==MYAV):[];
 const chName=id=>id===MYAV?"Own avatar":((CAST&&CAST.CH.find(c=>c.id===id))||{n:"?"}).n;

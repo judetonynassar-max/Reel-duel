@@ -3,14 +3,16 @@
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const D={look:null,cat:"face",hist:[],fut:[],saveT:0,status:"",dirty:0};
+const D={look:null,cat:"face",hist:[],fut:[],saveT:0,status:"",dirty:0,tab:"me",target:null,q:"",sort:"recent",favOnly:0};
+const REL=[["family","Family"],["friend","Friend"],["partner","Partner"],["madeup","Made up"]],FREE_SLOTS=10,SLOT_PRICE=400;
+const charsOf=()=>{const p=me();if(!Array.isArray(p.chars))p.chars=[];return p.chars},curChar=()=>D.target?charsOf().find(c=>c.id===D.target):null;
 
 /* ---------------- categories ---------------- */
 const CATS=[["face","Face"],["hair","Hair"],["eyes","Eyes"],["brows","Brows"],["nose","Nose"],["mouth","Mouth"],["beard","Beard"],["extras","Extras"],["body","Body"],["clothes","Clothes"],["special","Specials"]];
 const SLN={eS:"Size",eW:"Width",eH:"Height",eX:"Spacing",eY:"Up / down",eR:"Rotate",bS:"Size",bT:"Thickness",bR:"Rotate",bX:"Spacing",bY:"Up / down",nS:"Size",nW:"Width",nH:"Length",nY:"Up / down",mS:"Size",mW:"Width",mY:"Up / down",fS:"Size",fY:"Up / down",bh:"Height",bwd:"Body width",kX:"Mark left / right",kY:"Mark up / down"};
 /* which look keys each category owns (for Reset) */
 const KEYS={face:["fs","skin","fr","bl","bm","wr","kX","kY"],hair:["hair","hc","hf"],eyes:["ey","ec","eS","eW","eH","eX","eY","eR"],brows:["bw","bc","bS","bT","bR","bX","bY"],nose:["ns","nS","nW","nH","nY"],mouth:["mt","lc","mS","mW","mY"],
-  beard:["fh","fhc","fS","fY"],extras:["glasses","hat","hatc","hb","hbc","er","pi"],body:["bh","bwd","pt"],clothes:["top","tc","pc","sc"],special:["ex","aura","pet"]};
+  beard:["fh","fhc","fS","fY"],extras:["glasses","hat","hatc","hb","hbc","er","pi"],body:["bh","bwd","pt","pers"],clothes:["top","tc","pc","sc"],special:["ex","aura","pet"]};
 
 /* ---------------- ownership and saving ---------------- */
 const lv=()=>J.level?J.level():1,me=()=>J.me||{};
@@ -19,10 +21,10 @@ const neonOk=()=>(me().own||[]).includes("col:neon");
 function missing(L){const out=[];for(const s of Object.keys(A.CAT)){if(!owns(s,L[s]))out.push([s,L[s]])}
   if(["hc","tc","pc","hatc","sc","hbc"].some(k=>A.NEON.includes(L[k]))&&!neonOk())out.push(["col","neon"]);return out}
 /* what actually goes to the profile: anything not owned yet falls back to what the profile has now */
-function savable(L){const cur=A.clean(me().look),o=Object.assign({},L);for(const s of Object.keys(A.CAT))if(!owns(s,o[s]))o[s]=owns(s,cur[s])?cur[s]:A.DEF[s];
+function savable(L,base){const cur=A.clean(base||me().look),o=Object.assign({},L);for(const s of Object.keys(A.CAT))if(!owns(s,o[s]))o[s]=owns(s,cur[s])?cur[s]:A.DEF[s];
   if(!neonOk())for(const k of ["hc","tc","pc","hatc","sc","hbc"])if(A.NEON.includes(o[k]))o[k]=A.NEON.includes(cur[k])?A.DEF[k]||"#141414":cur[k];return A.clean(o)}
-function persist(now){clearTimeout(D.saveT);const go=()=>{const p=me(),L=savable(D.look),was=JSON.stringify(A.clean(p.look));p.look=L;
-    if(p.pic&&p.picAv)try{p.pic=A.portrait(THREE,L,A.buildAvatar,120)}catch(e){}
+function persist(now){clearTimeout(D.saveT);const go=()=>{const p=me(),ch=curChar(),L=savable(D.look,ch&&ch.look),was=JSON.stringify(A.clean(ch?ch.look:p.look));if(ch)ch.look=L;else p.look=L;
+    if(!ch&&p.pic&&p.picAv)try{p.pic=A.portrait(THREE,L,A.buildAvatar,120)}catch(e){}
     if(JSON.stringify(L)!==was){J.save&&J.save();window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()}D.status=missing(D.look).length?"part":"ok";paintStatus()};
   if(now)go();else{D.status="saving";paintStatus();D.saveT=setTimeout(go,450)}}
 
@@ -51,7 +53,7 @@ class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=new T.WebGLR
  setZoom(z){this.zoom=Math.max(-1,Math.min(3,z));if(this.zoom>=2.2)this.face=1;else if(this.zoom<1.2)this.face=0}
  show(L){if(this.av){this.sc.remove(this.av);disp(this.av)}if(this.pet){this.sc.remove(this.pet);disp(this.pet)}this.av=A.buildAvatar(THREE,L);this.sc.add(this.av);this.pet=A.buildPet(THREE,L.pet);this.pet.position.set(1.05,0,.35);this.sc.add(this.pet)}
  wave(){this.mode=3;clearTimeout(this.wt);this.wt=setTimeout(()=>this.mode=0,1800)}cheer(){this.mode=2;clearTimeout(this.wt);this.wt=setTimeout(()=>{this.mode=0;if(this.av)this.av.position.y=0},1400)}
- frame(dt){if(!this.el.isConnected)return;this.t+=dt;if(!this.drag){this.vel*=.93;this.rot+=this.vel}
+ frame(dt){if(!this.el.isConnected||this.el.offsetParent===null||D.tab!=="me")return;this.t+=dt;if(!this.drag){this.vel*=.93;this.rot+=this.vel}
   const T=THREE,por=this.cam.aspect<.9,fz=this.face?1:0,dist=(por?7.6:6.6)-this.zoom*(por?1.6:1.3)-fz*1.2,ty=fz?1.86:1.35;
   const k=1-Math.pow(.0015,dt);this.cp.lerp(new T.Vector3(0,ty+.15,Math.max(2.2,dist)),k);this.cl.lerp(new T.Vector3(0,ty,0),k);this.cam.position.copy(this.cp);this.cam.lookAt(this.cl);
   if(this.av){this.av.rotation.y=this.rot;A.animAvatar(this.av,this.t,this.mode)}if(this.pet&&this.pet.children.length){A.animPet(this.pet,this.t)}this.r.render(this.sc,this.cam)}
@@ -94,7 +96,7 @@ function panel(){const L=D.look,c=D.cat;let h="";
   if(c==="mouth")h=`${grid("mt",A.COUNTS.mouth,"mouth")}<div class="avs-h">Lip colour</div>${sw("lc",A.LIPC,L.lc)}${sliders(["mS","mW","mY"])}`;
   if(c==="beard")h=`${grid("fh",A.CAT.fh.length,"mouth",A.CAT.fh)}<div class="avs-h">Beard colour</div>${sw("fhc",A.HAIRC,L.fhc,1)}${sliders(["fS","fY"])}`;
   if(c==="extras")h=chips("glasses","Glasses")+chips("hat","Hats")+`<div class="avs-h">Hat colour</div>${sw("hatc",A.PAL.concat(A.NEON),L.hatc)}`+chips("hb","Headbands")+`${L.hb!=="none"?sw("hbc",A.PAL.concat(A.NEON),L.hbc):""}`+chips("er","Earrings")+chips("pi","Piercings");
-  if(c==="body")h=`${sliders(["bh","bwd"])}`+chips("pt","Bottoms");
+  if(c==="body")h=`${sliders(["bh","bwd"])}`+chips("pt","Bottoms")+`<div class="avs-h">Personality</div><div class="avs-chips">${A.PERS.map(([k,n])=>`<button data-k="pers" data-v="${k}" class="${L.pers===k?"on":""}">${n}</button>`).join("")}</div><p class="avs-note">Personality changes how they move and what they say in the Plaza. Just for fun.</p>`;
   if(c==="clothes")h=chips("top","Outfit")+`<div class="avs-h">Outfit colour</div>${sw("tc",A.PAL.concat(A.NEON),L.tc)}<div class="avs-h">Trousers / skirt colour</div>${sw("pc",A.PAL.concat(A.NEON),L.pc)}<div class="avs-h">Shoes</div>${sw("sc",A.PAL.concat(A.NEON),L.sc)}<p class="avs-note">Neon colours: all four for 150 coins.</p>`;
   if(c==="special")h=`<p class="avs-note">Exclusive extras. Try them on for free, buy to keep them.</p>`+chips("ex","Face expressions")+chips("aura","Auras")+chips("pet","Pets")+`<p class="avs-note">Pets live in your Studio and on your profile.</p>`;
   return h+`<div class="avs-reset"><button data-reset="${c}">Reset ${esc((CATS.find(x=>x[0]===c)||[])[1]||"")}</button></div>`}
@@ -104,25 +106,49 @@ function paintStatus(){const b=$(".avs-bar"),s=$(".avs-save");if(!b)return;const
   const [sl,id]=miss[0],it=sl==="col"?["neon","Neon colours",150,0]:A.item(sl,id),lock=it[3]&&lv()<it[3],cost=it[2],c=J.coins?J.coins():me().jc||0;
   b.classList.add("on");b.innerHTML=lock?`<span><b>${esc(it[1])}</b> unlocks at level ${it[3]}</span><button data-undoitem="${sl}">Take off</button>`:
     `<span><b>${esc(it[1])}</b> · ${cost} coins${miss.length>1?` <small>+${miss.length-1} more</small>`:""}</span><button data-undoitem="${sl}">Take off</button><button class="buy" data-buy="${sl}:${id}" ${c<cost?"disabled":""}>${c<cost?"Need "+(cost-c)+" more":"Buy"}</button>`}
-function draw(){if(!ROOT)return;const p=$(".avs-panel"),y=p?p.scrollTop:0;
+function tabs(){$(".avs-tabs").innerHTML=[["me","My Avatar"],["chars","Characters"],["plaza","Plaza"]].map(([k,n])=>`<button data-tab="${k}" class="${D.tab===k||(k==="chars"&&D.tab==="me"&&D.target)?"on":""}">${n}</button>`).join("");
+  ROOT.dataset.tab=D.tab;const w=$(".avs-who"),c=curChar();
+  w.innerHTML=D.tab==="me"&&c?`<button data-tab="chars">‹ Characters</button><input id="avs-cn" maxlength="16" value="${esc(c.nm)}" placeholder="Name" aria-label="Character name"><select id="avs-cr" aria-label="Who is this">${REL.map(([k,n])=>`<option value="${k}" ${c.rel===k?"selected":""}>${n}</option>`).join("")}</select>`:"";w.classList.toggle("on",!!(D.tab==="me"&&c))}
+function draw(){if(!ROOT)return;tabs();if(D.tab==="chars")return drawList();const p=$(".avs-panel"),y=p?p.scrollTop:0;
   $(".avs-cats").innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" class="${k===D.cat?"on":""}">${n}</button>`).join("");
   TH.clear();p.innerHTML=panel();p.scrollTop=y;$("[data-a=undo]").disabled=D.hist.length<2;$("[data-a=redo]").disabled=!D.fut.length;
   $(".avs-coins b").textContent=(J.coins?J.coins():me().jc||0).toLocaleString();paintStatus()}
 
+/* ---------------- Characters tab ---------------- */
+const GREY={skin:6,hair:"none",tc:"#9A9A9A",pc:"#7A7A7A",ey:0,mt:9,bl:0};
+function realOf(id){const pl=J.player?J.player(id):null,c=(me().comm||{})[id]||{};const lk=pl&&pl.look&&Object.keys(pl.look).length?pl.look:null;return{id,nm:(pl&&pl.nick)||c.n||"Player",look:lk,lv:pl?pl.lv:null,c:c.c||1,t:c.t||0,f:c.f?1:0}}
+function reals(){return Object.keys(me().comm||{}).map(realOf)}
+function face(L,id){const src=TH.get(A.clean(L||GREY),"face",u=>{const im=ROOT&&ROOT.querySelector("#"+id);if(im)im.src=u});return `<img id="${id}" alt="" src="${src||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="}">`}
+function slots(){return FREE_SLOTS+(me().cslots||0)}
+function drawList(){const L=$(".avs-list");TH.clear();const cs=charsOf(),q=D.q.trim().toLowerCase(),rel=k=>(REL.find(r=>r[0]===k)||REL[1])[1];
+  let rs=reals().filter(r=>!q||r.nm.toLowerCase().includes(q));if(D.favOnly)rs=rs.filter(r=>r.f);rs.sort(D.sort==="az"?(a,b)=>a.nm.localeCompare(b.nm):(a,b)=>b.f-a.f||b.t-a.t);
+  const full=cs.length>=slots();
+  L.innerHTML=`${full?`<button class="avs-new buy" data-slot="1">+ New character slot · ${SLOT_PRICE} coins</button>`:`<button class="avs-new" data-newc="1">+ Create a character <small>${cs.length}/${slots()}</small></button>`}
+   <div class="avs-h">Made by you · ${cs.length}</div>${cs.length?cs.map((c,i)=>`<div class="avs-row"><span class="pf">${face(c.look,"cf"+i)}</span><div class="nm"><b>${esc(c.nm||"No name")}</b><span>${rel(c.rel)}</span></div><button data-favc="${c.id}" class="st ${c.fav?"on":""}" aria-label="Favourite">${c.fav?"★":"☆"}</button><button data-editc="${c.id}" class="ed">Edit</button><button data-delc="${c.id}" class="del" aria-label="Delete">✕</button></div>`).join(""):`<p class="avs-note">Make avatars of your family, friends or anyone you like. They hang out with you in the Plaza.</p>`}
+   <div class="avs-h">People you played with · ${Object.keys(me().comm||{}).length}</div>
+   <div class="avs-find"><input id="avs-q" placeholder="Search by name" value="${esc(D.q)}" aria-label="Search people"><button data-sort="1" class="${D.sort==="az"?"on":""}">A–Z</button><button data-favonly="1" class="${D.favOnly?"on":""}">★</button></div>
+   ${rs.length?rs.map((r,i)=>`<div class="avs-row" data-real="${esc(r.id)}"><span class="pf">${face(r.look,"rf"+i)}</span><div class="nm"><b>${esc(r.nm)}</b><span>${r.look?"":"No avatar yet · "}Played ${r.c} game${r.c==1?"":"s"} together</span></div><button data-fav="${esc(r.id)}" class="st ${r.f?"on":""}" aria-label="Favourite">${r.f?"★":"☆"}</button></div>`).join(""):`<p class="avs-note">${q||D.favOnly?"Nobody matches.":"Play a room game with friends and they'll show up here by themselves."}</p>`}`;
+  const qi=$("#avs-q");if(qi&&D.qFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+function realCard(id){const r=realOf(id),o=document.createElement("div");o.className="avs-modal";
+  o.innerHTML=`<div><div class="avs-card-pf">${face(r.look,"rc0")}</div><p><b style="font-size:18px">${esc(r.nm)}</b><br><span class="avs-note">Real player${r.lv?" · Level "+r.lv:""} · played ${r.c} game${r.c==1?"":"s"} together${r.look?"":"<br>Hasn't made an avatar yet"}</span></p><div class="col"><button class="p" data-m="prof">View profile</button><button data-m="fav">${r.f?"★ Remove favourite":"☆ Favourite"}</button><button data-m="no">Close</button></div></div>`;ROOT.appendChild(o);
+  o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(!b)return;if(b.dataset.m==="prof"){J.profile&&J.profile(id)}if(b.dataset.m==="fav"){const c=me().comm[id];if(c){c.f=c.f?0:1;J.save&&J.save()}draw()}}}
+export const _cards={realCard:id=>realCard(id)};
+function edit(id){D.target=id;const c=curChar();D.look=A.clean(c?c.look:me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.tab="me";D.cat="face";ST.show(D.look);draw()}
+function editMe(){D.target=null;D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.tab="me";ST.show(D.look);draw()}
 /* random picks only free or owned things */
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
-function randomize(what){const L=Object.assign({},D.look),ok=s=>A.CAT[s].filter(it=>owns(s,it[0])).map(it=>it[0]),pick=s=>rnd(ok(s)),r=(n)=>Math.floor(Math.random()*n),sl=()=>r(5)-2;
+function randomize(what,quiet){const L=Object.assign({},D.look),ok=s=>A.CAT[s].filter(it=>owns(s,it[0])).map(it=>it[0]),pick=s=>rnd(ok(s)),r=(n)=>Math.floor(Math.random()*n),sl=()=>r(5)-2;
   if(what==="all"||what==="face"){Object.assign(L,{fs:r(A.COUNTS.face),skin:r(A.SKIN.length),ey:r(A.COUNTS.eye),ec:rnd(A.EYEC),bw:r(A.COUNTS.brow),ns:r(A.COUNTS.nose),mt:r(A.COUNTS.mouth),lc:rnd(A.LIPC),fr:r(4)?0:1,bl:r(2),bm:r(6)?0:1,wr:0,fh:Math.random()<.3?pick("fh"):"none",bc:""});
     ["eS","eW","eH","eX","eY","bS","bT","bY","nS","nW","mS","mW"].forEach(k=>L[k]=sl())}
   if(what==="all"||what==="hair"){L.hair=pick("hair");L.hc=rnd(A.HAIRC);L.hf=r(2)}
   if(what==="all"||what==="clothes"){L.top=pick("top");L.tc=rnd(A.PAL);L.pc=rnd(A.PAL);L.pt=pick("pt");L.sc=rnd(A.PAL);L.glasses=Math.random()<.3?pick("glasses"):"none";L.hat=Math.random()<.25?pick("hat"):"none";L.hatc=rnd(A.PAL)}
-  setLook(L);ST.cheer()}
+  setLook(L);if(!quiet)ST.cheer()}
 function confirmBox(msg,yes){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p>${esc(msg)}</p><div class="row"><button data-m="no">Cancel</button><button data-m="yes" class="p">Yes</button></div></div>`;ROOT.appendChild(o);
   o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.m==="yes")yes()}}
 function randomMenu(){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p><b>Randomize</b></p><div class="col">${[["all","Everything"],["face","Face only"],["hair","Hair only"],["clothes","Clothes only"]].map(([k,n])=>`<button data-r="${k}">${n}</button>`).join("")}<button data-r="">Cancel</button></div></div>`;ROOT.appendChild(o);
   o.onclick=e=>{const b=e.target.closest("[data-r]");if(!b&&e.target!==o)return;o.remove();if(!b||!b.dataset.r)return;const k=b.dataset.r;if(k==="all")confirmBox("Replace your whole avatar with a random one? You can undo it.",()=>randomize("all"));else randomize(k)}}
 
-function onClick(e){const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+function onClick(e){const row=e.target.closest(".avs-row[data-real]");if(row&&!e.target.closest("button")){realCard(row.dataset.real);return}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.a==="close"){close();return}
   if(d.a==="undo"){if(D.hist.length>1){D.fut.push(D.hist.pop());setLook(JSON.parse(D.hist[D.hist.length-1]),1);persist()}return}
   if(d.a==="redo"){if(D.fut.length){const s=D.fut.pop();D.hist.push(s);setLook(JSON.parse(s),1);persist()}return}
@@ -131,7 +157,15 @@ function onClick(e){const b=e.target.closest("button");if(!b)return;const d=b.da
   if(d.a==="zin"){ST.setZoom(ST.zoom+.8);return}if(d.a==="zout"){ST.setZoom(ST.zoom-.8);return}
   if(d.a==="facev"){ST.face=ST.face?0:1;ST.zoom=ST.face?2.4:0;b.textContent=ST.face?"Body":"Face";return}
   if(d.a==="save"){persist(1);ST.wave();toast(missing(D.look).length?"Saved. Buy the new items to keep them.":"Saved to your profile");return}
-  if(d.soon){toast(d.soon+" is coming in the next update");return}
+  if(d.tab){if(d.tab==="me"&&D.tab==="me"&&!D.target)return;closePlaza();if(d.tab==="me")editMe();else if(d.tab==="chars"){persist(1);D.target=null;D.tab="chars";draw()}else{persist(1);D.target=null;D.tab="plaza";draw();openPlaza()}return}
+  if(d.newc){const id="c"+Date.now().toString(36);charsOf().push({id,nm:"",rel:"friend",t:Date.now(),look:A.clean({}),fav:0});J.save&&J.save();edit(id);randomize("all",1);const ci=$("#avs-cn");if(ci)setTimeout(()=>ci.focus(),300);return}
+  if(d.slot){if(!J.spend||!J.spend(SLOT_PRICE,"avatar:slot")){toast("Not enough coins");return}me().cslots=(me().cslots||0)+1;J.save&&J.save();toast("New slot unlocked!");draw();return}
+  if(d.editc){edit(d.editc);return}
+  if(d.delc){const c=charsOf().find(x=>x.id===d.delc);confirmBox(`Delete ${c&&c.nm?c.nm:"this character"}? This can't be undone.`,()=>{const a=charsOf(),i=a.findIndex(x=>x.id===d.delc);if(i>=0)a.splice(i,1);J.save&&J.save();draw()});return}
+  if(d.favc){const c=charsOf().find(x=>x.id===d.favc);if(c){c.fav=c.fav?0:1;J.save&&J.save();draw()}return}
+  if(d.fav){const c=(me().comm||{})[d.fav];if(c){c.f=c.f?0:1;J.save&&J.save();draw()}return}
+  if(d.sort){D.sort=D.sort==="az"?"recent":"az";draw();return}
+  if(d.favonly){D.favOnly=D.favOnly?0:1;draw();return}
   if(d.cat){D.cat=d.cat;const p=$(".avs-panel");draw();p.scrollTop=0;if(["eyes","brows","nose","mouth"].includes(d.cat)&&!ST.face){ST.face=1;ST.zoom=2.4;$("[data-a=facev]").textContent="Body"}else if(["body","clothes","special"].includes(d.cat)&&ST.face){ST.face=0;ST.zoom=0;$("[data-a=facev]").textContent="Face"}return}
   if(d.k!=null&&d.v!=null){let v=d.v;if(d.k==="skin")v=A.SKIN.indexOf(v);else if(d.n==="1")v=+v;
     if(A.NEON.includes(v)&&!neonOk()){}
@@ -142,8 +176,10 @@ function onClick(e){const b=e.target.closest("button");if(!b)return;const d=b.da
   if(d.undoitem){const s=d.undoitem,cur=A.clean(me().look);if(s==="col"){["hc","tc","pc","hatc","sc","hbc"].forEach(k=>{if(A.NEON.includes(D.look[k]))D.look[k]=A.NEON.includes(cur[k])?A.DEF[k]:cur[k]})}else D.look[s]=owns(s,cur[s])?cur[s]:A.DEF[s];setLook(D.look);return}
   if(d.buy){const [s,id]=d.buy.split(":"),pr=s==="col"?150:A.priceOf(s,id);if(!J.spend||!J.spend(pr,"avatar:"+s+":"+id)){toast("Not enough coins");return}
     const p=me();p.own=(p.own||[]).concat([s+":"+id]);J.save&&J.save();ST.cheer();toast("Bought! It's yours.");persist(1);draw();return}}
-function onInput(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value,1)}}
-function onChange(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value)}}
+function onInput(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value,1)}
+  if(t.id==="avs-q"){D.q=t.value;D.qFocus=1;drawList();D.qFocus=0}
+  if(t.id==="avs-cn"){const c=curChar();if(c){c.nm=t.value.slice(0,16);clearTimeout(D.nmT);D.nmT=setTimeout(()=>J.save&&J.save(),500)}}}
+function onChange(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value)}if(t.id==="avs-cr"){const c=curChar();if(c){c.rel=t.value;J.save&&J.save()}}}
 function toast(t){const o=document.createElement("div");o.className="avs-toast";o.textContent=t;ROOT.appendChild(o);setTimeout(()=>o.remove(),2200)}
 
 const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#2a1f6e,#141033 60%);color:#fff;font-family:Nunito,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -189,26 +225,44 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 #avs .avs-modal .row{display:flex;gap:8px;justify-content:center}#avs .avs-modal .col{display:flex;flex-direction:column;gap:8px}
 #avs .avs-modal button{padding:11px 14px;border-radius:12px;background:#2b2266;font-weight:900}#avs .avs-modal button.p{background:#F5C542;color:#141414}
 #avs .avs-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:#141414;color:#fff;padding:10px 16px;border-radius:14px;font-weight:900;font-size:13px;pointer-events:none;white-space:nowrap}
+#avs .avs-list,#avs .avs-plaza{display:none;grid-column:1/-1;grid-row:3/5;min-height:0;position:relative}
+#avs[data-tab=chars] .avs-list{display:block;overflow-y:auto;padding:6px 14px calc(20px + env(safe-area-inset-bottom))}#avs[data-tab=plaza] .avs-plaza{display:block}
+#avs[data-tab=chars] .avs-stage,#avs[data-tab=chars] .avs-bottom,#avs[data-tab=chars] .avs-bar,#avs[data-tab=plaza] .avs-stage,#avs[data-tab=plaza] .avs-bottom,#avs[data-tab=plaza] .avs-bar{display:none!important}
+#avs .avs-who{display:none}#avs .avs-who.on{display:flex;gap:6px;align-items:center;position:absolute;left:10px;right:10px;top:8px;z-index:4}#avs .avs-who.on~.avs-side{top:58px}
+#avs .avs-who button{flex:0 0 auto;padding:8px 10px;border-radius:11px;background:#2b2266;font-weight:900;font-size:12px;white-space:nowrap}#avs .avs-who select{max-width:112px}#avs .avs-who input,#avs .avs-who select{min-width:0;flex:1 1 90px;padding:8px 10px;border-radius:11px;border:0;background:#fff;color:#141414;font:800 14px Nunito,sans-serif}#avs .avs-who select{flex:0 0 auto}
+#avs .avs-new{width:100%;padding:14px;border-radius:14px;background:#6B4EF0;font-weight:900;font-size:15px;margin-top:4px}#avs .avs-new.buy{background:#F5C542;color:#141414}#avs .avs-new small{opacity:.8;margin-left:6px}
+#avs .avs-row{display:flex;align-items:center;gap:10px;background:#2b2266;border-radius:14px;padding:6px 8px;margin-bottom:7px}#avs .avs-row[data-real]{cursor:pointer}
+#avs .avs-row .pf{width:52px;height:52px;border-radius:12px;overflow:hidden;background:#3b2f8a;flex:0 0 auto}#avs .avs-row .pf img{width:100%;height:100%;display:block}
+#avs .avs-row .nm{flex:1;min-width:0}#avs .avs-row .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avs .avs-row .nm span{font-size:11px;color:#a59de0;font-weight:700}
+#avs .avs-row button{min-width:38px;height:38px;border-radius:11px;background:#3b2f8a;font-weight:900}#avs .avs-row .ed{background:#F5C542;color:#141414;padding:0 12px}#avs .avs-row .st{background:none;font-size:20px;color:#a59de0}#avs .avs-row .st.on{color:#F5C542}
+#avs .avs-find{display:flex;gap:6px;margin-bottom:8px}#avs .avs-find input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:0;background:#2b2266;color:#fff;font:800 14px Nunito,sans-serif}#avs .avs-find button{padding:0 12px;border-radius:12px;background:#2b2266;font-weight:900}#avs .avs-find button.on{background:#F5C542;color:#141414}
+#avs .avs-card-pf{width:110px;height:110px;margin:0 auto 6px;border-radius:20px;overflow:hidden;background:#3b2f8a}#avs .avs-card-pf img{width:100%;height:100%}
+@media (orientation:landscape) and (min-width:640px){#avs .avs-list,#avs .avs-plaza{grid-row:2/4}#avs[data-tab=chars] .avs-tabs,#avs[data-tab=plaza] .avs-tabs{position:static;width:auto;grid-row:auto}}
 @media (orientation:landscape) and (min-width:640px){#avs{grid-template-columns:minmax(0,1fr) minmax(330px,46%);grid-template-rows:auto minmax(0,1fr) auto}
  #avs .avs-top{grid-column:1/-1}#avs .avs-tabs{grid-column:1;grid-row:2;position:absolute;top:auto;bottom:calc(48px + env(safe-area-inset-bottom));left:0;width:54%;z-index:3}
  #avs .avs-stage{grid-column:1;grid-row:2/4}#avs .avs-bottom{grid-column:2;grid-row:2;height:auto;border-radius:22px 0 0 0}#avs .avs-bar{grid-column:2;grid-row:3}}
 @media (prefers-reduced-motion:reduce){#avs *{transition:none!important;animation:none!important}}`;
 
+/* ---------------- Plaza ---------------- */
+let PZ=null;
+async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
+  try{const m=await import("./avplaza.js?v=1");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat){J=judos;if(ROOT)close();
   const ld=document.createElement("div");ld.id="yk-load";ld.textContent="Opening Avatar Studio…";document.body.appendChild(ld);
-  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=2"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
+  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=3"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="avs";ROOT.setAttribute("role","dialog");ROOT.setAttribute("aria-label","Avatar Studio");
   ROOT.innerHTML=`<div class="avs-top"><button class="bk" data-a="close">‹ Judos</button><h1>AVATAR STUDIO</h1><span class="avs-coins"><b>0</b> coins</span></div>
-   <div class="avs-tabs"><button class="on">My Avatar</button><button data-soon="Characters">Characters<small>soon</small></button><button data-soon="Plaza">Plaza<small>soon</small></button></div>
-   <div class="avs-stage"><div class="avs-cv"></div>
+   <div class="avs-tabs"></div><div class="avs-list"></div><div class="avs-plaza"></div>
+   <div class="avs-stage"><div class="avs-cv"></div><div class="avs-who"></div>
     <div class="avs-side l"><button data-a="undo" aria-label="Undo">↶</button><button data-a="redo" aria-label="Redo">↷</button><button data-a="rand" aria-label="Randomize">🎲</button></div>
     <div class="avs-side r"><button data-a="rl" aria-label="Turn left">⟲</button><button data-a="rr" aria-label="Turn right">⟳</button><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="facev"><small>Face</small></button><button data-a="save"><small>Save</small></button></div>
     ${lv()<A.AV_LV?`<div class="avs-lv">Play as your avatar in games from Level ${A.AV_LV}</div>`:""}<div class="avs-save ok">Saved ✓</div></div>
    <div class="avs-bottom"><div class="avs-cats"></div><div class="avs-panel"></div></div><div class="avs-bar"></div>`;
   document.body.appendChild(ROOT);ROOT.addEventListener("click",onClick);ROOT.addEventListener("input",onInput);ROOT.addEventListener("change",onChange);
-  D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";
+  D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab="me";D.target=null;D.q="";
   ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();setTimeout(()=>ST&&ST.wave(),500)}
-export function close(){if(!ROOT)return;clearTimeout(D.saveT);try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
+export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
 export const _test={D,get look(){return D.look},owns,missing,savable};

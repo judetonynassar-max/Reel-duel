@@ -29,10 +29,11 @@ export const CAT={
 };
 export const LEVELS=[[5,"Rainbow wig in the shop"],[10,"Sparkles aura + Superhero suit + Star eyes"],[15,"Cyber visor + Robo pup + Crying laughing"],[20,"Your avatar plays in Yalla Kart, Bouta, Game Night and Aayle aa Fared Mayle"],[25,"Gold aura (free)"],[30,"Baby dragon pet"],[35,"Galaxy wig"],[40,"Neon ring aura (free)"],[50,"JUDOS LEGEND: diamond crown, diamond shades, golden suit and legend glow"]];
 export const AV_LV=20;
+export const PERS=[["happy","Happy"],["shy","Shy"],["confident","Confident"],["dramatic","Dramatic"],["energetic","Energetic"],["calm","Calm"],["serious","Serious"],["sleepy","Sleepy"],["competitive","Competitive"],["silly","Silly"]];
 const SL=["eS","eX","eY","eR","eW","eH","bS","bT","bR","bX","bY","nS","nW","nH","nY","mS","mW","mY","fS","fY","bh","bwd","kX","kY"];
 export const SLIDERS=SL;
 export const DEF={skin:1,fs:1,hair:"short",hc:"#141414",hf:0,top:"tee",tc:"#1D9BFF",pc:"#2B2D42",pt:"pants",sc:"#FFFFFF",glasses:"none",hat:"none",hatc:"#E63946",aura:"none",
-  ey:0,ec:"#141414",bw:0,bc:"",ns:0,mt:0,lc:"#7a1a2a",fh:"none",fhc:"",fr:0,bl:1,bm:0,wr:0,hb:"none",hbc:"#E63946",er:"none",pi:"none",ex:"none",pet:"none",petc:"#F2A516"};
+  ey:0,ec:"#141414",bw:0,bc:"",ns:0,mt:0,lc:"#7a1a2a",fh:"none",fhc:"",fr:0,bl:1,bm:0,wr:0,hb:"none",hbc:"#E63946",er:"none",pi:"none",ex:"none",pet:"none",petc:"#F2A516",pers:"happy"};
 SL.forEach(k=>DEF[k]=0);
 export function item(slot,id){return (CAT[slot]||[]).find(x=>x[0]===id)}
 export function priceOf(slot,id){const it=item(slot,id);return it?it[2]:0}
@@ -44,6 +45,7 @@ export function clean(l){const o=Object.assign({},DEF);if(!l||typeof l!=="object
   ["hf","fr","bl","bm","wr"].forEach(k=>I(k,0,1));SL.forEach(k=>I(k,-5,5));
   for(const s of Object.keys(CAT))if(typeof l[s]==="string"&&item(s,l[s]))o[s]=l[s];
   for(const c of ["hc","tc","pc","hatc","ec","lc","sc","hbc","petc"])if(typeof l[c]==="string"&&HEX.test(l[c]))o[c]=l[c];
+  if(typeof l.pers==="string"&&PERS.some(p=>p[0]===l.pers))o.pers=l.pers;
   for(const c of ["bc","fhc"])if(typeof l[c]==="string"&&(l[c]===""||HEX.test(l[c])))o[c]=l[c];
   /* old looks: "face" slot and 3 eye styles */
   if(l.ey==null){if(l.eyes===1)o.ey=25;else if(l.eyes===2)o.ey=20;else if(l.eyes===0)o.ey=5}
@@ -294,12 +296,28 @@ export function buildPet(THREE,id,col){const g=new THREE.Group();if(!id||id==="n
     add(new THREE.CapsuleGeometry(.035,.18,4,8),m,[0,.28,-.3],null,[-.9,0,0])}
   g.userData.pet=id;return g}
 export function animPet(p,t){if(!p||!p.children.length)return;p.position.y=Math.abs(Math.sin(t*3))*.04;p.rotation.y=-.5+Math.sin(t*.7)*.3}
-export function animAvatar(g,t,mode){const P=g.userData.P;if(!P||!P.head)return;const s=Math.sin(t*(mode===1?9:2.2));const by=P.bodyY||.95;
-  if(mode===1){P.legs[0].rotation.x=s*.6;P.legs[1].rotation.x=-s*.6;P.arms[0].rotation.x=-s*.6;P.arms[1].rotation.x=s*.6;P.body.position.y=by+Math.abs(s)*.04}
-  else if(mode===2){P.arms[0].rotation.z=-2.4+s*.3;P.arms[1].rotation.z=2.4-s*.3;g.position.y=Math.abs(Math.sin(t*5))*.25}
-  else if(mode===3){P.arms[1].rotation.z=2.5+Math.sin(t*9)*.35;P.arms[0].rotation.z=-.18}
-  else{P.head.rotation.z=s*.05;P.head.rotation.y=Math.sin(t*.45)*.22;P.body.position.y=by+s*.012;P.arms[0].rotation.z=-.18-s*.04;P.arms[1].rotation.z=.18+s*.04}
-  if(P.eyes){const ph=(t+(P.bk||0))%4.2,b=ph<.13?Math.max(.08,Math.abs(ph-.065)/.065):1;P.eyes.forEach(e=>{if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=e.userData.sy*b})}
+/* modes: 0 idle, 1 walk, 2 cheer, 3 wave, 4 dance, 5 sit, 6 run. Personality changes the idle. */
+export function animAvatar(g,t,mode,pers){const P=g.userData.P;if(!P||!P.head)return;const by=P.bodyY||.95,lz=(v,k)=>v+(0-v)*k;
+  const sp=pers==="energetic"?1.6:pers==="sleepy"||pers==="calm"?.6:1,s=Math.sin(t*(mode===1?9:mode===6?13:2.2*sp));
+  if(mode!==5){P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)});if(P.sit){P.sit=0;P.body.position.z=0;P.legs.forEach(l=>l.position.z=0)}}
+  if(mode!==2&&mode!==4)g.position.y=lz(g.position.y,.2);
+  P.head.rotation.x=0;
+  if(mode===1||mode===6){const a=mode===6?.9:.6;P.legs[0].rotation.x=s*a;P.legs[1].rotation.x=-s*a;P.arms[0].rotation.x=-s*a;P.arms[1].rotation.x=s*a;P.arms[0].rotation.z=-.18;P.arms[1].rotation.z=.18;P.body.position.y=by+Math.abs(s)*.04;P.head.rotation.z=0}
+  else if(mode===2){P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[0].rotation.z=-2.4+s*.3;P.arms[1].rotation.z=2.4-s*.3;g.position.y=Math.abs(Math.sin(t*5))*.25}
+  else if(mode===3){P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[1].rotation.z=2.5+Math.sin(t*9)*.35;P.arms[0].rotation.z=-.18;P.head.rotation.z=.08}
+  else if(mode===4){const b=t*6.5,q=Math.sin(b);P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[0].rotation.z=-1.2-Math.sin(b)*.9;P.arms[1].rotation.z=1.2-Math.sin(b+Math.PI)*.9;
+    P.body.rotation.z=q*.12;P.head.rotation.z=-q*.15;g.position.y=Math.abs(Math.sin(b))*.12;P.legs[0].rotation.x=Math.max(0,q)*.5;P.legs[1].rotation.x=Math.max(0,-q)*.5;P.body.position.y=by}
+  else if(mode===5){P.sit=1;P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)+(-1.45-l.rotation.x)*.2;l.position.z=.05});P.body.position.y=by-.02;g.position.y=lz(g.position.y,.2)+(-.5-g.position.y)*.2;P.arms[0].rotation.z=-.3;P.arms[1].rotation.z=.3;P.arms[0].rotation.x=P.arms[1].rotation.x=-.4;P.head.rotation.z=s*.03}
+  else{P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.body.rotation.z=lz(P.body.rotation.z,.2);P.head.rotation.z=s*.05;P.head.rotation.y=Math.sin(t*.45*sp)*.22;P.body.position.y=by+s*.012;P.arms[0].rotation.z=-.18-s*.04;P.arms[1].rotation.z=.18+s*.04;
+    if(pers==="shy"){P.head.rotation.x=.18;P.head.rotation.y*=.4;P.arms[0].rotation.z=.25;P.arms[1].rotation.z=-.25;P.arms[0].rotation.x=P.arms[1].rotation.x=-.5}
+    else if(pers==="confident"){P.arms[0].rotation.z=-.55;P.arms[1].rotation.z=.55;P.head.rotation.x=-.08}
+    else if(pers==="dramatic"){P.arms[0].rotation.z=-.4-Math.max(0,Math.sin(t*.9))*1.4;P.head.rotation.x=-.12}
+    else if(pers==="sleepy"){P.head.rotation.z=.15+Math.sin(t*.6)*.1;P.head.rotation.x=.12}
+    else if(pers==="energetic"){g.position.y=Math.abs(Math.sin(t*4))*.06}
+    else if(pers==="serious"){P.head.rotation.y*=.3;P.arms[0].rotation.z=-.08;P.arms[1].rotation.z=.08}
+    else if(pers==="silly"){P.head.rotation.z=Math.sin(t*3)*.18;P.arms[1].rotation.z=.18+Math.abs(Math.sin(t*2.2))*.7}
+    else if(pers==="competitive"){P.arms[0].rotation.x=P.arms[1].rotation.x=-.3;P.body.rotation.z=Math.sin(t*2)*.04}}
+  if(P.eyes){const ph=(t+(P.bk||0))%4.2,b=ph<.13?Math.max(.08,Math.abs(ph-.065)/.065):1;P.eyes.forEach(e=>{if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=e.userData.sy*(pers==="sleepy"?.55:1)*b})}
   if(P.ring){P.ring.rotation.z=t*.8}}
 export function makeEnv(THREE,ren){const sc=new THREE.Scene();const box=new THREE.Mesh(new THREE.BoxGeometry(10,10,10),new THREE.MeshBasicMaterial({color:0x8a8580,side:THREE.BackSide}));sc.add(box);
   const pan=(c,i,p,s)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:c}));m.material.color.multiplyScalar(i);m.position.set(...p);m.scale.set(...s);m.lookAt(0,0,0);sc.add(m)};
