@@ -766,7 +766,7 @@ label[for=pfile],#pdel{display:none!important}
   <div class="gbl" style="position:relative"><button id="wmus" aria-label="Music">♪</button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=4" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=2" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=3" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img class="gth" src="img/thumbs/run.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg" alt="" loading="lazy"></button>
@@ -3424,7 +3424,7 @@ const GIL=["kart","ensan","run","brain","bouta","draw","meme","rkod","feud"],
  draw:["Picass-Oh!","Draw badly. Win anyway.","#F07A2B","img/3d/brush.png",["hfar","rita","teta","dababeh","fares","nahle"]],
  meme:["Memesis","Funniest caption wins.","#E8457A","img/3d/laugh.png",["ghoul","teta","krab","djeej","sultan","dababeh"]],
  rkod:["Rkod Wle","Run. Jump. Slam. Win.","#E8457A","img/thumbs/rkod.jpg?v=2",["nahle","bolt","fares","kalb","djeej","krab"]],
- feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=2",["djeej","rita","bolt","krab","teta","sultan"]]};
+ feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=3",["djeej","rita","bolt","krab","teta","sultan"]]};
 let GIBY=0;
 function openGame(k){if(["kart","bouta","rkod","ensan","feud"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}
 function gameIntro(k,go){if(!GID[k]||document.querySelector(".gi")){go&&go();return}
