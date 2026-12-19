@@ -1,6 +1,9 @@
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=1";
+/* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
+let SATON=false;const _setHex=THREE.Color.prototype.setHex,_hsl={h:0,s:0,l:0};
+THREE.Color.prototype.setHex=function(h,cs){_setHex.call(this,h,cs);if(SATON){this.getHSL(_hsl);if(_hsl.s>.06){this.setHSL(_hsl.h,Math.min(1,_hsl.s*1.45+.1),_hsl.l>.62?_hsl.l-.05:_hsl.l)}}return this};
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 function rng(seed){let h=1779033703^String(seed).length;for(const c of String(seed)){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -163,7 +166,7 @@ const LPRIZE=[[0,0,0],[300,0,0],[0,1,0],[400,1,0],[0,2,0],[0,0,1],[600,1,1],[0,1
 const PTAPS=[5,4,4,3,3,2,2,1,1,1],PTROPH=[30,25,20,15,10,0,-5,-10,-15,-20];
 
 const CSS=`
-#bc{position:fixed;inset:0;z-index:9999;background:#0E0B14;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#bc .bc-ui,#bc .bc-hud,#bc .bc-over,#bc .bc-fs,#bc .pc-wrap{filter:saturate(1.3) contrast(1.04)}#bc{position:fixed;inset:0;z-index:9999;background:#0E0B14;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #bc button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bc-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bc-ui{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,#0e0b14aa,#0e0b14ee 45%);padding:max(14px,env(safe-area-inset-top)) 14px 40px}.bc-ui.hide{display:none}
@@ -513,7 +516,7 @@ function propMesh(k,R,W){const g=new THREE.Group(),S=(c,geo,y)=>{const m=new THR
 /* ================= ARENA ================= */
 const S=100; // arena half-size
 function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map),sc=M.scene;
-  sc.background=new THREE.Color(W.fog);sc.fog=new THREE.Fog(W.fog,70,190);sc.add(new THREE.HemisphereLight(0xffffff,0x556655,M.world>=5&&M.world!==7?.75:1.1));const dl=new THREE.DirectionalLight(0xffffff,M.world>=5?.6:1);dl.position.set(40,80,30);sc.add(dl);
+  sc.background=new THREE.Color(W.fog);sc.fog=new THREE.Fog(W.fog,70,190);sc.add(new THREE.HemisphereLight(0xffffff,0x556655,M.world>=5&&M.world!==7?.7:.9));const dl=new THREE.DirectionalLight(0xffffff,M.world>=5?.6:.85);dl.position.set(40,80,30);sc.add(dl);
   const gnd=new THREE.Mesh(new THREE.PlaneGeometry(2*S+8,2*S+8),new THREE.MeshLambertMaterial({map:checkTex(W.gnd,26)}));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
   {const L0=LMK[M.world]||LMK[0];const base=new THREE.Mesh(new THREE.BoxGeometry(2*S+8,10,2*S+8),lam(L0.cliff));base.position.y=-5.02;sc.add(base);const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),lam(L0.lava?0x3a1a10:0x2f9ee8));sea.rotation.x=-Math.PI/2;sea.position.y=-4;sc.add(sea);
    for(let k=-S-4;k<=S+4;k+=4.2)[[k,-S-4],[k,S+4],[-S-4,k],[S+4,k]].forEach(([x,z])=>{const b=new THREE.Mesh(G2("edgeb",()=>new THREE.BoxGeometry(4.4,2.2,4.4)),lam(0x9aa3ad));b.position.set(x,-.6+((k*7)%3+3)%3*.15,z);sc.add(b)})}
@@ -1911,9 +1914,9 @@ function settings(){const s=BP().set;const opt=(l,k,vals,names)=>`<div class="bc
   <div class="bc-card"><b>Keyboard</b><br>WASD/arrows move · Shift Turbo · Space spell · Esc pause</div><button class="bc-bk danger" data-act="${act("rs",()=>{if(confirm("Reset all Bouta Charbouta progress?")){const st=s;J.me.gx.bouta={set:st};save();plaza()}})}">Reset progress</button>${bk(plaza)}`)}
 
 /* ================= OPEN / CLOSE ================= */
-function close(){netLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
+function close(){SATON=false;netLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
 let ROT=()=>{};
-export function open(judos){J=judos;if(document.getElementById("bc"))return;BP();ROOT=h("div",{id:"bc"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
+export function open(judos){J=judos;if(document.getElementById("bc"))return;SATON=true;BP();ROOT=h("div",{id:"bc"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
   ROT=()=>{if(!ROOT)return;ROOT.classList.toggle("rot",innerHeight>innerWidth);R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
