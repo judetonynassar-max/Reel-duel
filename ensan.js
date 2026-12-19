@@ -19,7 +19,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const S={view:"",code:"",host:false,off:0,lastClk:0,me:null,hs:null,st:null,rd:0,ans:{},full:null,locked:false,sent:0,paid:{},voted:{},spun:0,wheelRd:0,lastStage:""};
 
 /* ---------------- words + validation ---------------- */
-async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json?v=2");const d=await r.json();WD={set:{},by:{},alias:{}};
+async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json?v=3");const d=await r.json();WD={set:{},by:{},alias:{}};
   CATS.forEach(c=>{const L=d[c.k]||[];WD.set[c.k]=new Set(L);const b={};L.forEach(w=>{(b[w[0]]=b[w[0]]||[]).push(w)});WD.by[c.k]=b;WD.alias[c.k]=(d.alias||{})[c.k]||{}});
   WD.dict=new Set(d.dict||[]);CATS.forEach(c=>(d[c.k]||[]).forEach(w=>w.split(" ").forEach(t=>WD.dict.add(t))));
   const bb={};(d.big||[]).forEach(w=>{(bb[w[0]]=bb[w[0]]||[]).push(w)});WD.fz={cities:bb};return WD}
