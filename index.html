@@ -419,6 +419,23 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 .gi .lt3 small{display:block;margin-top:6px;font:700 16px Quicksand,sans-serif}
 .gi .dots{bottom:8px}
 @keyframes gild{to{width:100%}}
+body.v2:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 25%,rgba(255,255,255,.32),transparent 32%),radial-gradient(circle at 80% 70%,rgba(255,236,150,.45),transparent 34%);animation:wdrift 18s ease-in-out infinite alternate}
+@keyframes wdrift{to{transform:translate(6%,4%) scale(1.08)}}
+.gbl .gban.th{animation:wtin .7s cubic-bezier(.2,1.2,.4,1) both,wbreath 5s ease-in-out infinite;animation-delay:calc(var(--i,0)*.09s),calc(.8s + var(--i,0)*.35s)}
+@keyframes wtin{from{opacity:0;transform:translateY(14px) scale(.92);filter:brightness(1.6)}}
+@keyframes wbreath{50%{transform:translateY(-3px)}}
+.gbl .gban.th:after{content:"";position:absolute;inset:0;border-radius:9px;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);transform:translateX(-130%);animation:wshine 7s ease-in-out infinite;animation-delay:calc(var(--i,0)*.8s + 2s);pointer-events:none}
+@keyframes wshine{18%,100%{transform:translateX(130%)}}
+.gbl .gh{animation:wghost 4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.5s)}
+@keyframes wghost{50%{filter:brightness(1.12)}}
+.wbar{animation:wbglow 4s ease-in-out infinite}
+@keyframes wbglow{50%{border-top-color:#9be0ff;box-shadow:0 -3px 14px rgba(94,195,236,.45)}}
+.wc .cl{animation:wblink 2s steps(1) infinite}@keyframes wblink{50%{opacity:.25}}
+.gi .ar.l svg{animation:wal 1.6s ease-in-out infinite}.gi .ar.r svg{animation:war 1.6s ease-in-out infinite}
+@keyframes wal{50%{transform:translateX(-7px)}}@keyframes war{50%{transform:translateX(7px)}}
+#wmus{position:absolute;right:8px;top:-12px;width:36px;height:36px;border-radius:50%;border:3px solid #5ec3ec;background:#fff;color:#2aa3de;font:400 16px "Archivo Black",sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #b9b9b5;z-index:3}
+#wmus.off{color:#aaa;border-color:#ccc}
+@media(prefers-reduced-motion:reduce){body.v2:before,.gbl .gban.th,.gbl .gban.th:after,.gbl .gh,.wbar,.gi .ar svg{animation:none!important}}
 .gbl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:18px;background:linear-gradient(#f4f4f2,#dcdcd8);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 6px 0 rgba(0,0,0,.16)}
 .gbl .gban.th{border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px #c9c9c5,0 3px 0 2px #b4b4b0;background:#fff;transition:transform .12s,box-shadow .12s}
 .gbl .gban.th:hover,.gbl .gban.th:focus-visible{box-shadow:0 0 0 3px #29a8e8,0 0 14px 4px rgba(41,168,232,.55);transform:scale(1.03)}
@@ -710,7 +727,7 @@ label[for=pfile],#pdel{display:none!important}
   <div class="bseg" id="hseg"><button class="on" type="button">Games</button><button class="pp" type="button" id="hparty">+ Create party</button><button type="button" id="hjoin">Join code</button></div>
   <div id="tpick" class="tp"></div>
   <h2 class="bh">All games</h2>
-  <div class="gbl">
+  <div class="gbl" style="position:relative"><button id="wmus" aria-label="Music">♪</button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=1" alt="" loading="lazy"></button>
@@ -3283,7 +3300,7 @@ $("go-feud").addEventListener("click",async()=>{const l=document.createElement("
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
   try{const m=await import("./ensan.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=38");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=39");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3337,8 +3354,32 @@ function renderJHome(){const k=v2DayPick(),g=V2G[k],el=$("tpick");if(!el)return;
   const ms=new Date(new Date().setHours(24,0,0,0))-Date.now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);const cd=$("tpcd");if(cd)cd.textContent=`New pick in ${h}h ${m}m`;
   renderChip()}
 setInterval(()=>{if(!$("home").classList.contains("hide"))renderJHome()},60000);
-function wclock(){const d=new Date(),c=$("wclk"),t=$("wdt");if(!c)return;c.textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});t.textContent=d.toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric"})}
+function wclock(){const d=new Date(),c=$("wclk"),t=$("wdt");if(!c)return;c.innerHTML=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(":",'<span class="cl">:</span>');t.textContent=d.toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric"})}
 wclock();setInterval(wclock,10000);
+(function(){const gb=document.querySelector(".gbl");if(gb)[...gb.children].filter(e=>e.classList.contains("gban")||e.classList.contains("gh")).forEach((e,i)=>e.style.setProperty("--i",i));
+/* soothing menu music (original, synthesised) */
+let AC=null,MG=null,on=false,tmr=0,next=0,step=0;const LS="judos_mus";let pref=true;try{pref=localStorage.getItem(LS)!=="0"}catch(e){}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const CH=[[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65],[64,67,71,74],[57,60,64,67],[53,57,60,64],[55,59,62,64]];
+const MEL=[[0,76],[2,79],[4,71],[6,74],[8,76],[11,72],[14,67],[16,69],[18,72],[20,76],[22,72],[24,69],[27,64],[30,69],[32,74],[34,77],[36,69],[38,72],[40,74],[43,65],[46,69],[48,67],[50,71],[52,74],[54,71],[56,79],[58,76],[60,74],[62,71],[64,76],[66,79],[68,83],[70,79],[72,81],[75,76],[78,72],[80,72],[82,69],[84,65],[86,69],[88,72],[91,77],[94,76],[96,71],[98,74],[100,79],[102,74],[104,76],[106,79],[110,71],[112,76],[114,74],[116,71],[118,67],[120,71],[124,74]];
+function tone(t,f,d,type,g,a){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+(a||.01));e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(MG);o.start(t);o.stop(t+d+.05)}
+function sched(){const spb=60/88/2;while(next<AC.currentTime+.4){const bar=Math.floor(step/8)%8,st=step%8,t=next;
+  if(st===0){CH[bar].forEach((m,i)=>{tone(t,hz(m),spb*8.5,"triangle",.045,.9);tone(t,hz(m)*1.004,spb*8.5,"sine",.03,1.2)});tone(t,hz(CH[bar][0]-24),spb*3.8,"sine",.16,.02)}
+  if(st===4)tone(t,hz(CH[bar][0]-24+(bar%2?7:0)),spb*3,"sine",.12,.02);
+  MEL.forEach(([k,m])=>{if(k===step%128)tone(t,hz(m),1.3,"sine",.11,.006)&&0});
+  if(st%2===1){const b=AC.createBufferSource(),n=AC.createBuffer(1,2000,AC.sampleRate),dd=n.getChannelData(0);for(let i=0;i<2000;i++)dd[i]=(Math.random()*2-1)*(1-i/2000);b.buffer=n;const e=AC.createGain();e.gain.value=.03;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=6000;b.connect(f);f.connect(e);e.connect(MG);b.start(t)}
+  next+=spb;step=(step+1)%128}}
+function mInit(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;MG.connect(lp);const dry=AC.createGain();dry.gain.value=.8;lp.connect(dry);dry.connect(AC.destination);
+  const cv=AC.createConvolver(),n=AC.sampleRate*2,ib=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}cv.buffer=ib;const wet=AC.createGain();wet.gain.value=.5;lp.connect(cv);cv.connect(wet);wet.connect(AC.destination)}
+function mOn(){if(on)return;mInit();AC.resume();on=true;next=AC.currentTime+.1;MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.linearRampToValueAtTime(.8,AC.currentTime+2.5);clearInterval(tmr);tmr=setInterval(()=>{try{sched()}catch(e){}},120)}
+function mOff(){if(!on)return;on=false;MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>{if(!on){clearInterval(tmr);try{AC.suspend()}catch(e){}}},1000)}
+let unlocked=false;const want=()=>pref&&unlocked&&((!$("home").classList.contains("hide")&&!document.body.classList.contains("yk-open"))||!!document.querySelector(".gi"));
+const btn=$("wmus");const paint=()=>{if(btn){btn.classList.toggle("off",!pref);btn.textContent=pref?"♪":"×"}};paint();
+const unl=()=>{unlocked=true};document.addEventListener("pointerdown",unl,{passive:true});document.addEventListener("touchend",unl,{passive:true});
+if(btn)btn.addEventListener("click",e=>{e.stopPropagation();pref=!pref;try{localStorage.setItem(LS,pref?"1":"0")}catch(_){}paint();unlocked=true});
+setInterval(()=>{if(want())mOn();else mOff()},400);
+})();
+
 document.addEventListener("click",e=>{const o=e.target.closest("[data-v2open]");if(o){v2Open(o.dataset.v2open);return}
   const p=e.target.closest("[data-v2party]");if(p){typeof v2PartyCreate==="function"&&v2PartyCreate(p.dataset.v2party)}});
 
