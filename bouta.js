@@ -312,7 +312,7 @@ const CSS=`
 .evs{position:absolute;width:11%;aspect-ratio:1.5;transform:translate(-50%,-50%);border-radius:50%;border:.5vh solid #b6abc9;background:#cfc7dc}
 .evf{position:absolute;width:11%;transform:translate(-50%,-72%);animation:bcw .7s infinite alternate;pointer-events:none}.evf img{width:100%!important;height:auto!important;display:block}
 .evbig{position:absolute;left:50%;top:50%;width:34%;transform:translate(-50%,-62%);animation:bcw .9s infinite alternate}.evbig img{width:100%!important;height:auto!important;display:block;filter:drop-shadow(0 1vh 0 #0003)}
-.evg3 img{filter:sepia(.5) saturate(2.2) hue-rotate(-8deg) brightness(1.1)!important}
+.evg3 img{filter:drop-shadow(0 0 8px #ffd23a)!important}
 .evtr{position:absolute;width:7vmin;height:12vmin;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,#e070f0,#8a2fd0);z-index:1}.evtr.a{right:6vw;top:26vh}.evtr.b{right:2vw;top:38vh;transform:scale(.9);background:linear-gradient(180deg,#5f7bff,#6a2fd0)}.evtr.c{left:4vw;bottom:24vh;width:9vmin;height:14vmin}
 .evinfo{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));z-index:4;width:min(25vw,32vh*1.55)}
 .evcard{width:100%;aspect-ratio:1.55;background:linear-gradient(135deg,#2a8fff,#27c4f4);border:.6vh solid #141414;border-radius:12px;transform:skewX(-6deg);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 .6vh 0 #0005}.evcard img{height:112%!important;width:auto!important;transform:skewX(6deg)}
@@ -488,7 +488,7 @@ function svgTex(key,svg){if(TEX[key])return TEX[key];const cv=document.createEle
 function chAv(ch,skin){const s=skin&&SKINS.find(k=>k.id===skin&&k.ch===ch.id);return s?{b:ch.av.b,c:s.c,x:s.x}:ch.av}
 function chSVG(ch,skin){const a=chAv(ch,skin);return J.CHARX(J.AVCOLS[a.c],a.b,a.x)}
 function chTex(ch,skin){return svgTex(ch.id+"|"+(skin||""),chSVG(ch,skin))}
-function chImg(ch,sz=56,skin){if(ch.id!=="you3d"&&typeof faceImg==="function")return `<img class="bc-pt" alt="" width="${sz}" height="${sz}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(faceSVG(ch.id))}">`;return chImg0(ch,sz,skin)}
+function chImg(ch,sz=56,skin,evo){if(ch.id!=="you3d"&&typeof faceImg==="function")return `<img class="bc-pt" alt="" width="${sz}" height="${sz}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(faceSVG(ch.id,evo?{evo}:undefined))}">`;return chImg0(ch,sz,skin)}
 function chImg0(ch,sz=56,skin){const k=skin&&SKINS.find(x=>x.id===skin);return `<img class="bc-pt" alt="" width="${sz}" height="${sz}" src="${portrait(ch.id,k?k.c:null)}">`}
 function textSprite(txt,col="#fff",bg="rgba(14,11,20,.7)",w=256){const cv=document.createElement("canvas");cv.width=w;cv.height=64;const c=cv.getContext("2d");c.fillStyle=bg;c.beginPath();c.roundRect?c.roundRect(4,8,w-8,48,20):c.rect(4,8,w-8,48);c.fill();c.fillStyle=col;c.font="bold 30px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(txt,w/2,33);
   const t=new THREE.CanvasTexture(cv);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(w/64*1.6,1.6,1);s.renderOrder=10;s.userData.cv=cv;s.userData.txt=txt;return s}
@@ -994,12 +994,17 @@ const SQC=[0xffe600,0xff4d6d,0x4fb0ff,0x2fd46b,0xff7a59,0xb98cff,0x00e5ff,0xff2e
 const BOTN=["Abu Sami","Wardeh","Zghir","Abu Toni","Em Elie","Jiddo","Habibi","Sitt Mona","Abu Fadi","Ammo Joe","Khalto","Zaatar","Mansoura","Abu Ali","Chouchou"];
 const PERS=["aggressive","farmer","defensive","fusion","gem","balanced","opportunist"];
 /* ---------- visual evolution: stage 0 baby (as is) -> 1 pads+belt -> 2 helmet -> 3 horns+cape ---------- */
-const EVS=[1,1.08,1.16,1.26];
-function evolveFig(fig,st){const P=fig&&fig.userData&&fig.userData.P;if(!P||!P.body||!st)return;const B=P.body,H=P.head,GD="#FFC21F";
-  [-1,1].forEach(s=>{const p=sph(.25,GD,s*.54,1.3,0,B,10);p.scale.set(1.1,.8,1.1);if(st>=3)cone(.07,.3,"#FFE66A",s*.54,1.52,0,B,5)});
-  box(.9,.13,.8,GD,0,.88,0,B);box(.18,.15,.05,"#D7263D",0,.88,.42,B);
-  if(st>=2&&H){const hm=sph(.42,"#C9D1DB",0,.12,0,H,12);hm.scale.set(1.05,.8,1.05);cone(.09,.32,"#D7263D",0,.55,0,H,5)}
-  if(st>=3){if(H)[-1,1].forEach(s=>{const c=cone(.08,.4,"#FFE66A",s*.38,.35,0,H,5);c.rotation.z=-s*.7});const cp=box(.9,1.15,.06,"#D7263D",0,.98,-.4,B);cp.rotation.x=.12}}
+const EVS=[1,1.12,1.25,1.4];
+function evolveFig(fig,st){const P=fig&&fig.userData&&fig.userData.P;if(!P||!P.body||!st)return;const B=P.body,H=P.head,GD="#FFC21F",GL="#FFE66A",SV="#C9D1DB",RD="#D7263D";
+  [-1,1].forEach(s=>{const p=sph(.27,st>=3?GL:GD,s*.54,1.3,0,B,10);p.scale.set(1.15,.85,1.15);if(st>=2)cone(.08,.34,GL,s*.54,1.55,0,B,5)});
+  box(.92,.14,.82,GD,0,.88,0,B);box(.2,.16,.05,RD,0,.88,.42,B);
+  if(H){const hm=sph(.43,st>=3?GD:SV,0,.12,0,H,12);hm.scale.set(1.05,.8,1.05);const bd=cyl(.43,.43,.07,GD,0,.1,0,H,14);bd.scale.set(1.04,1,1.04);cone(.09,st>=2?.5:.32,RD,0,.56,0,H,5)}
+  if(st>=2){const cp=box(.95,1.25,.06,RD,0,.98,-.4,B);cp.rotation.x=.12;const ch=sph(.3,GD,0,1.0,.28,B,10);ch.scale.set(1.2,1,.35);sph(.07,"#7AF0FF",0,1.0,.36,B,6);
+    const rg=new THREE.Mesh(G("evring",()=>new THREE.TorusGeometry(.95,.05,6,32)),new THREE.MeshBasicMaterial({color:st>=3?0xff3bd4:0x7af0ff}));rg.rotation.x=Math.PI/2;rg.position.y=.1;fig.add(rg)}
+  if(st>=3){if(H)[-1,1].forEach(s=>{const c=cone(.09,.5,GL,s*.4,.38,0,H,5);c.rotation.z=-s*.7});
+    [-1,1].forEach(s=>[0,1,2].forEach(k=>{const w=new THREE.Mesh(G("evw",()=>new THREE.ConeGeometry(.18,1.1-k*.2,4)),new THREE.MeshBasicMaterial({color:k==1?0xff9de0:0x7af0ff,transparent:true,opacity:.85}));w.position.set(s*(.5+k*.22),1.5-k*.28,-.42);w.rotation.z=s*(1.0+k*.25);B.add(w)}));
+    const gl=new THREE.Mesh(G("evgl",()=>new THREE.SphereGeometry(1.7,16,12)),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.16}));gl.position.y=1.3;fig.add(gl);
+    for(let k=0;k<6;k++){const a=k*1.05;const o=new THREE.Mesh(G("evor",()=>new THREE.SphereGeometry(.09,8,6)),new THREE.MeshBasicMaterial({color:0xfff3a0}));o.position.set(Math.cos(a)*1.15,.6+k*.28,Math.sin(a)*1.15);fig.add(o)}}}
 function stageOf(ch){if(M&&M.mods.baby)return 0;if(ch.mega)return 2;const p=BP().col[ch.id];if(!p)return 0;let s=0;for(let i=3;i>=0;i--)if(p.n[i]>0){s=i;break}return s}
 function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.35)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
 function newMatch(o){const sc=new THREE.Scene();M={o,mode:o.mode,world:o.world,map:o.map,mods:o.mods,t:0,dur:o.dur||240,scene:sc,squads:[],mons:[],pick:[],proj:[],zones:[],fx:[],objs:[],phase:"roulette",phT:0,busted:[],feed:[],vR:S,lastMine:0,surgeT:30,meteorT:50};
@@ -1684,7 +1689,17 @@ const FACE={
  bolt:{k:"robot",c:"#2B9BE8"},
  drmichael:{k:"brain"},
  you3d:{s:1,hat:"cap",hc:"#FFE600",hair:"short",h:"#2b1a10",ex:"grin",o:"#6B4EF0"}};
-function faceSVG(id,over){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"},over||{});const K="#141414",SW=w=>`stroke="#141414" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,S=SW(4);
+function evoSVG(svg,st){const S='stroke="#141414" stroke-width="5" stroke-linejoin="round"';const GD=st>=3?"#FFD23A":"#FFC21F";
+  let back="",front="";
+  if(st>=3)back+=`<defs><radialGradient id="eag"><stop offset="0" stop-color="#FFF3A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFD23A" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="108" r="98" fill="url(#eag)"/><path d="M52 130Q4 96 10 36Q40 60 62 96z" fill="#7AF0FF" ${S}/><path d="M148 130Q196 96 190 36Q160 60 138 96z" fill="#7AF0FF" ${S}/><path d="M56 140Q14 124 8 86Q38 98 64 118z" fill="#FF9DE0" ${S}/><path d="M144 140Q186 124 192 86Q162 98 136 118z" fill="#FF9DE0" ${S}/>`;
+  if(st>=2)back+=`<path d="M48 112L26 200H174L152 112z" fill="#D7263D" ${S}/>`;
+  front+=`<ellipse cx="42" cy="150" rx="20" ry="14" fill="${GD}" ${S}/><ellipse cx="158" cy="150" rx="20" ry="14" fill="${GD}" ${S}/><rect x="52" y="172" width="96" height="14" rx="6" fill="${GD}" ${S}/><rect x="92" y="170" width="16" height="18" rx="4" fill="#D7263D" ${S}/>`;
+  front+=`<path d="M50 80Q52 26 100 22Q148 26 150 80Q100 66 50 80z" fill="${st>=3?GD:"#C9D1DB"}" ${S}/><rect x="50" y="72" width="100" height="10" rx="5" fill="${GD}" ${S}/><path d="M100 24L92 ${st>=2?-2:8}L108 ${st>=2?-2:8}z" fill="#D7263D" ${S}/>`;
+  if(st>=2)front+=`<ellipse cx="100" cy="158" rx="28" ry="18" fill="${GD}" ${S}/><circle cx="100" cy="158" r="7" fill="#7AF0FF" ${S}/><path d="M20 40l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#FFF3A0" ${S}/><path d="M176 58l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#FFF3A0" ${S}/>`;
+  if(st>=3)front+=`<path d="M56 46L34 4 78 34zM144 46L166 4 122 34z" fill="#FFE66A" ${S}/><circle cx="100" cy="46" r="9" fill="#FF3BD4" ${S}/>`;
+  return svg.replace(/(<svg[^>]*>)/,"$1"+back).replace("</svg>",front+"</svg>")}
+function faceSVG(id,over){const s=faceSVG0(id,over);const e=over&&over.evo;return e?evoSVG(s,e):s}
+function faceSVG0(id,over){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#888"},over||{});const K="#141414",SW=w=>`stroke="#141414" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,S=SW(4);
   const eyes=(y=96,dx=20,r=11,pup="#141414")=>[-1,1].map(k=>`<ellipse cx="${100+k*dx}" cy="${y}" rx="${r}" ry="${r*1.15}" fill="#fff" ${S}/><circle cx="${100+k*dx+3}" cy="${y+2}" r="${r*.5}" fill="${pup}"/><circle cx="${100+k*dx+5}" cy="${y-1}" r="${r*.18}" fill="#fff"/>`).join("");
   const wrap=inner=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${inner}</svg>`;
   if(F.k==="chicken")return wrap(`<ellipse cx="100" cy="190" rx="70" ry="40" fill="#fff" ${S}/><path d="M86 34c-4-16 10-22 14-10 4-14 20-10 14 4 12-4 16 10 4 14z" fill="#E63946" ${S}/><ellipse cx="100" cy="100" rx="58" ry="62" fill="#fff" ${S}/>${eyes(88,22,12)}<path d="M84 110l16-8 16 8-16 14z" fill="#FFB000" ${S}/><path d="M96 122c0 12 10 12 10 0" fill="#E63946" ${S}/><path d="M70 74l14 4M130 74l-14 4" ${S}/>`);
@@ -1800,7 +1815,7 @@ function faceSVG(id,over){let F=Object.assign({},FACE[id]||{s:1,ex:"smile",o:"#8
   if(F.feath)hairF+=`<path d="M100 46q-10-30 6-40 4 20 2 40M100 46q14-28 30-30-8 18-24 34" fill="#FFE14D" ${S}/>`;
   if(F.k==="frog"){hairF=hairF.replace(/y="(\d+)"/g,(q,y)=>`y="${+y+28}"`).replace(/<path d="M46 86c-4-50[^>]*>/,"");front+=`<circle cx="70" cy="64" r="22" fill="${sk}" ${S}/><circle cx="130" cy="64" r="22" fill="${sk}" ${S}/>`+eyes(64,30,14)}
   return wrap(back+body+hairB+face+nose+(F.ex==="buck"?m:mouth)+fh+hairF+front)}
-function faceImg(id,cls){return `<img class="${cls||"fc"}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(faceSVG(id))}">`}
+function faceImg(id,cls,evo){return `<img class="${cls||"fc"}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(faceSVG(id,evo?{evo}:undefined))}">`}
 
 const ROLEIC=["<path d='M5 19 17 7M7 7l12 12' stroke='#fff' stroke-width='3' stroke-linecap='round'/>","<circle cx='12' cy='12' r='7' fill='none' stroke='#fff' stroke-width='2.5'/><circle cx='12' cy='12' r='2.5' fill='#fff'/>","<path d='M12 4 19 7v5c0 4-3 7-7 8-4-1-7-4-7-8V7z' fill='#fff'/>","<circle cx='12' cy='12' r='7' fill='#fff'/><rect x='10.5' y='8' width='3' height='8' rx='1.5' fill='#c98a00'/>","<path d='M6 7h7l1 7c3 0 5 2 5 4H5z' fill='#fff'/>","<path d='M12 19s-7-4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5-7 9-7 9z' fill='#fff'/>"];
 const roleBadge=c=>`<svg class="rb" viewBox="0 0 24 24" style="background:${(CLS[c.c]||CLS[0]).c}">${ROLEIC[c.c]||ROLEIC[0]}</svg>`;
@@ -1818,7 +1833,7 @@ const EVLOCK=`<svg viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="10"
 const EVABIL=`<svg viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="#FFB020" stroke="#141414" stroke-width="4"/><path d="M32 12l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z" fill="#fff" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const EVSLOT=[[.5,.2],[.28,.42],[.43,.38],[.58,.38],[.72,.44],[.38,.56],[.62,.56],[.5,.68],[.35,.72],[.65,.74]];
 const evHi=p=>{let h=0;p.n.forEach((v,i)=>{if(v>0)h=i});return h};
-function evFace(c,b,i,sz){return `<span class="evg${i}">${chImg(c,sz,i===3?"":b.skin[c.id])}</span>`}
+function evFace(c,b,i,sz){return `<span class="evg${i}">${chImg(c,sz,i===3?"":b.skin[c.id],i)}</span>`}
 function evoDo(c,i){const b=BP(),p=b.col[c.id];p.n[i]-=10;p.n[i+1]++;b.stats.evos++;b.stars+=5*(i+1);checkAch();save();sfx("fusion");evoReveal(c,i+1)}
 function evoPop(c,i){const b=BP(),nx=STAGES[i+1],root=UI.querySelector(".bc-scr");if(!root)return;
   root.insertAdjacentHTML("beforeend",`<div class="evpop"><div class="evbox"><div class="evbh"><b>Evolution</b><button class="evpx" data-act="${act("evpx",()=>{const e=UI.querySelector(".evpop");if(e)e.remove()})}">✕</button></div>
