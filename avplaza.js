@@ -1,5 +1,13 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
+const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
+wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
+dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
+sit:w(`<path d="M13 5h18l-2 20H15z" fill="#ffd23f" ${o}/><path d="M12 25h26v6H12z" fill="#ff9a3c" ${o}/><path d="M15 31l-3 13 M35 31l3 13 M18 31v9 M32 31v9" fill="none" ${o}/>`),
+scene:w(`<circle cx="35" cy="12" r="6" fill="#ffd23f" ${o}/><path d="M3 40l14-24 9 14 6-8 13 18z" fill="#4cd964" ${o}/><path d="M13 22l4-6 4 6-4-2z" fill="#fff"/>`),
+cam:w(`<rect x="4" y="13" width="28" height="22" rx="5" fill="#7cc4ff" ${o}/><path d="M32 21l12-7v20l-12-7z" fill="#ffd23f" ${o}/><circle cx="12" cy="20" r="2.5" fill="#fff"/>`),
+on:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#ffd23f" ${o}/><path d="M31 17c3 4 3 10 0 14 M37 11c6 7 6 19 0 26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`),
+off:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#c9c3dc" ${o}/><path d="M32 18l12 12 M44 18L32 30" fill="none" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/>`)}})();
 export const SCENES=[["beach","Beach Boardwalk",0,0],["park","Park Square",6000,0],["roof","Beirut Rooftop",9000,0],["moon","Moon Base",20000,30]];
 const LINES={happy:["What a day!","Love this place","Hiii!","Best plaza ever"],shy:["…hi","Oh, um, hello","Nice shoes…","*waves quietly*"],confident:["Looking good today","I'd win that game","Watch and learn","Yeah, it's me"],
  dramatic:["This sunset!! I can't","Nobody understands me","The DRAMA","Life is a stage"],energetic:["Let's GOOO","Race you!","Dance party?","Can't stop moving!"],calm:["Breathe in…","Nice breeze","No rush","All good"],
@@ -10,9 +18,9 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const me=()=>J.me||{},own=id=>{const s=SCENES.find(x=>x[0]===id);if(!s)return false;if(s[3]&&(J.level?J.level():1)<s[3])return false;return s[2]===0||(me().own||[]).includes("scene:"+id)};
   let scene=own(me().pscene)?me().pscene:"beach";
   box.innerHTML=`<div class="pz-cv"></div><div class="pz-lab"></div>
-   <button class="pz-sc" data-p="scenes">🏝 Scenery</button><button class="pz-vw" data-p="view">🎥 Close view</button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
+   <button class="pz-sc" data-p="scenes">${IC.scene}<span>Scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
    <div class="pz-joy" aria-label="Move your avatar"><i></i></div>
-   <div class="pz-act"><button data-p="wave">👋<small>Wave</small></button><button data-p="dance">💃<small>Dance</small></button><button data-p="sit">🪑<small>Sit</small></button></div>
+   <div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
    <div class="pz-hint">Drag the stick to walk · tap anyone</div>`;
   if(!document.getElementById("pz-css")){const s=document.createElement("style");s.id="pz-css";s.textContent=CSS;document.head.appendChild(s)}
   const cv=box.querySelector(".pz-cv"),lab=box.querySelector(".pz-lab");
@@ -114,7 +122,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){actors.filter(a=>a.kind!=="me"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
     if(k==="sit"){M0.state=M0.state==="sit"?"idle":"sit";M0.until=0}
     if(k==="mute"){setMute(!muted)}
-    if(k==="view"){view=view==="top"?"close":"top";if(view==="top"){dist=21;pitch=1.02}else{dist=11;pitch=.45}b.textContent=view==="top"?"🎥 Close view":"🎥 Plaza view"}
+    if(k==="view"){view=view==="top"?"close":"top";if(view==="top"){dist=21;pitch=1.02}else{dist=11;pitch=.45}b.innerHTML=IC.cam+"<span>"+(view==="top"?"Close view":"Plaza view")+"</span>"}
     if(k==="scenes")sheet()});
 
   /* ---------------- sceneries: buy with coins ---------------- */
@@ -127,7 +135,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
 
   /* ---------------- original light music per scenery ---------------- */
   let AC=null,MG=null,SQ=null,muted=false,hype=0;try{muted=localStorage.getItem("pz-mute")==="1"}catch(e){}
-  const mb=box.querySelector(".pz-mu");const paintMute=()=>mb.textContent=muted?"🔇":"🔊";paintMute();
+  const mb=box.querySelector(".pz-mu");const paintMute=()=>mb.innerHTML=muted?IC.off:IC.on;paintMute();
   function setMute(m){muted=m;try{localStorage.setItem("pz-mute",m?"1":"0")}catch(e){}if(MG)MG.gain.value=m?0:.22;paintMute()}
   function unlock(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=muted?0:.22;MG.connect(AC.destination);music(scene)}catch(e){}}else if(AC.state!=="running")AC.resume()}
   function musicHype(h){hype=h}
@@ -174,11 +182,17 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-tag small{display:block;font-size:8px;opacity:.85;font-weight:800}.pz-tag.me{background:#F5C542;color:#141414}.pz-tag.real{background:#1D9BFF}
 .pz-bub{position:absolute;left:0;top:0;max-width:170px;padding:7px 11px;border-radius:14px 14px 14px 4px;background:#fff;color:#141414;font:800 13px Nunito,sans-serif;opacity:0;transition:opacity .2s;white-space:normal;text-align:center}.pz-bub.on{opacity:1}
 .avs-plaza button{position:absolute;z-index:3;border:0;cursor:pointer;color:#fff;font:900 13px Nunito,sans-serif}
-.pz-vw{left:10px;top:56px;padding:9px 13px;border-radius:13px;background:rgba(20,16,51,.78)}.pz-sc{left:10px;top:10px;padding:9px 13px;border-radius:13px;background:rgba(20,16,51,.78)}.pz-mu{right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:rgba(20,16,51,.78);font-size:17px!important}
+.pz-sc,.pz-vw,.pz-mu,.pz-act button{font:400 15px "Lilita One","Nunito",sans-serif!important;letter-spacing:.3px;color:#fff;border:3px solid #1a0f3a!important;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35);text-shadow:0 2px 0 #1a0f3a;transition:transform .08s,box-shadow .08s}
+.pz-sc,.pz-vw{display:flex!important;align-items:center;gap:7px;background:linear-gradient(#8a6bff,#5b3fd6)!important}.pz-vw{background:linear-gradient(#4fb6ff,#1f7fe0)!important}
+.pz-sc svg,.pz-vw svg{width:26px;height:26px;margin:-2px 0}.pz-mu{display:flex!important;align-items:center;justify-content:center;background:linear-gradient(#ff8fc3,#e8368f)!important}
+.pz-act button.c-y{background:linear-gradient(#ffd23f,#f5a800)!important}.pz-act button.c-p{background:linear-gradient(#ff8fc3,#e8368f)!important}.pz-act button.c-g{background:linear-gradient(#5be37d,#1fae4b)!important}
+.pz-act button small{font:400 11px "Lilita One","Nunito",sans-serif!important;margin-top:1px;text-shadow:0 1px 0 #1a0f3a}.pz-act button svg{width:30px;height:30px;flex:none}
+.pz-sc:active,.pz-vw:active,.pz-mu:active,.pz-act button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
+.pz-vw{left:10px;top:64px;padding:6px 13px;border-radius:15px}.pz-sc{left:10px;top:10px;padding:6px 13px;border-radius:15px}.pz-mu{right:10px;top:10px;width:46px;height:46px;border-radius:50%}
 .pz-joy{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.35);z-index:3;touch-action:none}
 .pz-joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#F5C542;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .pz-act{position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:3}
-.pz-act button{position:static!important;width:62px;height:56px;border-radius:16px;background:rgba(20,16,51,.82);font-size:20px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.pz-act small{font-size:10px;margin-top:3px}
+.pz-act button{position:static!important;width:68px;height:72px;border-radius:18px;gap:2px;padding:4px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.pz-act small{font-size:10px;margin-top:3px}
 .pz-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 12px;border-radius:11px;background:rgba(20,16,51,.6);font:800 11px Nunito,sans-serif;color:#fff;pointer-events:none;white-space:nowrap;animation:pzh 1s 6s forwards}
 @keyframes pzh{to{opacity:0}}
 @media (max-width:420px){.pz-hint{top:58px}}`;

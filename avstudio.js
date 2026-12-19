@@ -246,7 +246,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
-  try{const m=await import("./avplaza.js?v=1");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+  try{const m=await import("./avplaza.js?v=3");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat){J=judos;if(ROOT)close();
