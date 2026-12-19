@@ -534,6 +534,14 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   for(let k=0;k<7;k++){const cr=new THREE.Mesh(new THREE.OctahedronGeometry(1.4+R()*1.4,0),lam(0xb98cff,{emissive:0x401080}));const a=k/7*TAU;cr.position.set(Math.cos(a)*3.2,2.4+R()*1.5,Math.sin(a)*3.2);cr.rotation.set(R(),R(),R());mine.add(cr)}
   const big=new THREE.Mesh(new THREE.OctahedronGeometry(3,0),lam(0xff2e88,{emissive:0x600030}));big.position.y=5;mine.add(big);M.mineCrystal=big;sc.add(mine);
   M.obst=[{x:0,z:0,r:7.5}];
+  // central fortress: walled courtyard around the gem mine, 4 gates, ring road
+  {const HS=17,wc=[0x9a8f80,0xb8a77a,0x9a8f80,0xbcd8ee,0x4a3a35,0x4a4458,0x6a6070][M.world]||0x9a8f80,wt=new THREE.MeshLambertMaterial({color:wc}),tp=new THREE.MeshLambertMaterial({color:0xd9d0bf});
+   const rd=lam(M.world===5||M.world===6?W.path:0xf2dc8a),strip=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),rd);m.rotation.x=-Math.PI/2;m.position.set(x,.04,z);sc.add(m)};
+   strip(0,-21,50,5);strip(0,21,50,5);strip(-21,0,5,50);strip(21,0,5,50);
+   const wall=(x,z,alongX)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(alongX?3.2:2.2,3,alongX?2.2:3.2),wt);b.position.set(x,1.5,z);sc.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(alongX?3.3:2.4,.4,alongX?2.4:3.3),tp);t.position.set(x,3.2,z);sc.add(t);M.obst.push({x,z,r:2.3})};
+   for(let t=7.5;t<=HS;t+=3){[1,-1].forEach(sg=>{wall(sg*t,HS,1);wall(sg*t,-HS,1);wall(HS,sg*t,0);wall(-HS,sg*t,0)})}
+   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.4,5.2,8),wt);tw.position.set(a*HS,2.6,b*HS);sc.add(tw);const rf=new THREE.Mesh(new THREE.ConeGeometry(2.7,2.2,8),new THREE.MeshLambertMaterial({color:0xc0392b}));rf.position.set(a*HS,6.3,b*HS);sc.add(rf);M.obst.push({x:a*HS,z:b*HS,r:2.8})});
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{[-1,1].forEach(sg=>{const px=a?a*HS:sg*6,pz=a?sg*6:b*HS;const pl=new THREE.Mesh(new THREE.BoxGeometry(1.2,4,1.2),tp);pl.position.set(px,2,pz);sc.add(pl);const ft=new THREE.Mesh(new THREE.ConeGeometry(.8,1.2,4),new THREE.MeshLambertMaterial({color:0xffc21f}));ft.position.set(px,4.6,pz);sc.add(ft)})})}
   // spawn points
   M.spawns=[];const off=R()*TAU;for(let k=0;k<10;k++){const a=off+k/10*TAU;M.spawns.push({x:Math.cos(a)*84,z:Math.sin(a)*84,a})}
   buildLandmarks(M,W,R,sc);
