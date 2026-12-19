@@ -1,6 +1,7 @@
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=1";
+import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -1963,6 +1964,21 @@ function kartMesh(k,J){
    rk.visible=false;g.add(rk);k.rocketM=rk}
   k.body=body;return g}
 
+/* ---- character life: voices, speech bubbles, hands on the wheel, cheering and crying ---- */
+function kBub(k,kind){if(!k.mesh)return;if(k.bub){k.mesh.remove(k.bub.sp);k.bub=null}const col={yoohoo:"#e8368f",woohoo:"#e8368f",yay:"#e8368f",whee:"#1d9bf0",ouch:"#e63946",uhoh:"#f59f00",cry:"#1d6fd8",nooo:"#1d6fd8"}[kind]||"#e8368f";const sp=bubble(THREE,lineText(kind),col);sp.position.set(0,4.4,0);k.mesh.add(sp);k.bub={sp,t:1.3}}
+function kReact(G,k,kind,force){if(!k||!k.ch)return;if(k.vCd>0&&!force)return;const near=k.isPlayer||(G.player&&k.pos&&G.player.pos&&k.pos.distanceTo(G.player.pos)<26);if(!near)return;k.vCd=kind==="whee"?5:2.5;
+  const vol=(AU.set.s==null?1:AU.set.s)*(k.isPlayer?1:.45);if(AU.ctx&&vol>0)try{say(k.ch.id,kind,{vol,w:k.ch.w})}catch(e){}kBub(k,kind)}
+const KVOICE={get:"yoohoo",boost:"whee",hit:"ouch",star:"yay",trick:"woohoo"};
+function driverAnim(k,dt,steer,G){k.at=(k.at||0)+dt;if(k.vCd>0)k.vCd-=dt;
+  if(k.bub){k.bub.t-=dt;const b=k.bub;b.sp.position.y=4.4+(1.3-b.t)*.5;b.sp.material.opacity=Math.min(1,b.t/.3);if(b.t<=0){k.mesh.remove(b.sp);b.sp.material.map.dispose();b.sp.material.dispose();k.bub=null}}
+  const em=k.emote,f=k.fig||k.av3,P=f&&f.userData.P;
+  if(em&&AU.ctx&&k.at>=(em.next||0)&&(k.isPlayer||(G.player&&k.pos.distanceTo(G.player.pos)<26))){em.next=k.at+(em.kind==="cry"?3.4:3);const vol=(AU.set.s==null?1:AU.set.s)*(k.isPlayer?1:.4);try{say(k.ch.id,em.kind==="cry"?"cry":"woohoo",{vol,w:k.ch.w})}catch(e){}if(!k.bub)kBub(k,em.kind==="cry"?"cry":"woohoo")}
+  if(P&&P.arms){if(k.figY==null)k.figY=f.position.y;
+    if(em&&em.kind==="win"){P.arms.forEach((a,i)=>{a.rotation.x=-2.9+Math.sin(k.at*10+i*3.14)*.4;a.rotation.z=(i?-1:1)*.3});f.position.y=k.figY+Math.abs(Math.sin(k.at*7))*.4;if(P.head)P.head.rotation.x=-.25}
+    else if(em&&em.kind==="cry"){P.arms.forEach((a,i)=>{a.rotation.x=-2.3;a.rotation.z=(i?-1:1)*(.55+Math.sin(k.at*14)*.07)});if(P.head)P.head.rotation.x=.5+Math.sin(k.at*14)*.06;f.position.y=k.figY+Math.sin(k.at*14)*.03;if(!k.tearG&&P.head){k.tearG=tears(THREE);k.tearG.position.set(0,0,.1);P.head.add(k.tearG)}if(k.tearG)k.tearG.tick(dt)}
+    else{P.arms.forEach((a,i)=>{a.rotation.x=-1.15+Math.sin(k.at*9+i)*.03;a.rotation.z=(i?-1:1)*.1+steer*.4});f.position.y=k.figY;
+      if(P.head){P.head.rotation.y+=(steer*.45-P.head.rotation.y)*.2;P.head.rotation.z+=(-steer*.12-P.head.rotation.z)*.2;P.head.rotation.x+=((k.boostT>0?-.18:k.hitT>0?.3:0)-P.head.rotation.x)*.2}}
+  }else if(k.sprite){const e=em?em.kind:"";k.sprite.material.rotation=e==="cry"?Math.sin(k.at*14)*.06:e==="win"?Math.sin(k.at*9)*.12:-steer*.15;if(k.spY==null)k.spY=k.sprite.position.y;k.sprite.position.y=k.spY+(e==="win"?Math.abs(Math.sin(k.at*7))*.5:e==="cry"?-.15:0)}}
 function newKart(o,J){const k=Object.assign({pos:new THREE.Vector3(),vel:new THREE.Vector2(),head:0,spd:0,vy:0,y:0,air:false,dr:{on:0,dir:0,t:0,lvl:0},
   boostT:0,spinT:0,tumbleT:0,squashT:0,shrinkT:0,starT:0,megaT:0,autoT:0,inkT:0,cloudT:0,goldT:0,invT:0,stallT:0,item:null,cnt:0,roul:0,lap:0,cp:3,idx:0,prog:0,finished:false,finishT:0,place:1,
   wrongT:0,fallT:0,lastGood:0,trick:0,tricked:0,wheel:0,slip:0,hits:0,falls:0,mts:0,cannon:null,itemHold:0,balloons:3,pts:0,coins:0,respT:0,ink:0},o);
@@ -2030,7 +2046,7 @@ function stepKart(k,dt,G,inp){
   if(k.spinT>0)k.body.rotation.y+=dt*14;else if(k.tumbleT>0){k.body.rotation.x+=dt*9}else{k.body.rotation.y=lerp(k.body.rotation.y,k.dr.on?k.dr.dir*-.45:0,.2);k.body.rotation.x=lerp(k.body.rotation.x,k.wheel>0?-.35:0,.2)}
   // wheelie / trick
   if(inp.trick||(k.isPlayer&&k.air&&k.trickOK&&!k.tricked&&k.vy<4)){if(k.air&&!k.tricked&&k.trickOK){k.tricked=1;k.trick=1;G.sfx("trick",k)}else if(!k.air&&k.veh.bike&&!k.dr.on&&Math.abs(steer)<.35&&k.spd>10&&!k.wheel)k.wheel=2.4}
-  if(k.wheel>0&&(Math.abs(steer)>.6||k.dr.on))k.wheel=0;
+  if(k.wheel>0&&(Math.abs(steer)>.6||k.dr.on))k.wheel=0;driverAnim(k,dt,steer,G);
   // move
   const mv=k.head+(k.dr.on?(k.veh.inward?-.12:-.3)*k.dr.dir:0),grip=(k.surf==="ice"?1.6:9)*(k.air?.2:1);
   const dvx=Math.sin(mv)*k.spd,dvz=Math.cos(mv)*k.spd;k.vel.x=lerp(k.vel.x,dvx,Math.min(1,grip*dt));k.vel.y=lerp(k.vel.y,dvz,Math.min(1,grip*dt));
@@ -2237,7 +2253,7 @@ function aiRace(k,G,dt){const tr=G.tr,N=tr.N,A=k.ai;if(k.finished&&G.mode!=="bat
 
 /* ================= AUDIO ================= */
 const AU={ctx:null,mus:null,sfxG:null,eng:null,seq:null,set:{m:.6,s:.8}};
-function auInit(){if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}try{const c=AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.mus=c.createGain();AU.sfxG=c.createGain();AU.mus.connect(c.destination);AU.sfxG.connect(c.destination);auVol()}catch(e){}}
+function auInit(){if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}try{const c=AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.mus=c.createGain();AU.sfxG=c.createGain();AU.mus.connect(c.destination);AU.sfxG.connect(c.destination);auVol();useCtx(c,AU.sfxG)}catch(e){}}
 function auVol(){if(!AU.ctx)return;AU.mus.gain.value=AU.set.m*.35;AU.sfxG.gain.value=AU.set.s*.6}
 function tone(f,d,type="square",v=.2,when=0,dest){const c=AU.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||AU.sfxG);o.start(t);o.stop(t+d+.02);return o}
 let NOISE=null;function noise(d,v=.3,fq=1200,when=0,dest,q=.8){const c=AU.ctx;if(!c)return;if(!NOISE){NOISE=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
@@ -2336,7 +2352,7 @@ window.addEventListener("deviceorientation",e=>{const a=(screen.orientation&&scr
 let G=null;function gGame(){return G}
 function makeG(o){disposeScene(G&&G.scene);const scene=new THREE.Scene();
   const g={scene,karts:[],proj:[],t:0,time:0,phase:"intro",phT:0,mode:o.mode,cls:CLASSES[o.cls],laps:o.laps||3,items:o.items||"normal",driftMode:o.drift||"manual",S:o.S,J:o.J,o,shakeT:0,banners:[],done:false,ghosts:[],rec:[],lapT:[],lastLapT:0};
-  g.sfx=(n,k)=>{if(!k||k.isPlayer||!g.player||k.pos.distanceTo(g.player.pos)<30)sfx(n)};
+  g.sfx=(n,k)=>{if(!k||k.isPlayer||!g.player||k.pos.distanceTo(g.player.pos)<30)sfx(n);if(k&&KVOICE[n]&&(n!=="boost"||k.isPlayer||Math.random()<.5)&&(n!=="trick"||k.isPlayer))kReact(g,k,KVOICE[n])};
   g.flash=t=>banner(t,900);g.shake=s=>g.shakeT=Math.max(g.shakeT,s);
   g.spawn=p=>{p.y=p.y||0;p.born=g.t;g.proj.push(p)};
   g.leader=()=>g.karts.reduce((a,b)=>a.place<b.place?a:b);
@@ -2349,7 +2365,7 @@ function lightScene(scene,sky,fog,night,light,sun){scene.background=new THREE.Co
 function setupRace(o){const g=G=makeG(o);const tr=g.tr=buildTrack(o.track,o.cls===3);g.scene.add(tr.group);lightScene(g.scene,tr.th.sky,tr.th.fog,tr.th.night,tr.th.light||1,tr.th.sun);
   g.surface=raceSurface(g);g.trackProgress=raceProgress(g);
   g.respawn=k=>{const i=(k.lastGood-3+tr.N)%tr.N,p=tr.at(i,0,0);k.pos.set(p.x,0,p.z);k.y=p.y+4;k.gy=p.y;k.air=true;k.vy=0;k.head=Math.atan2(tr.TX[i],tr.TZ[i]);k.spd=0;k.vel.set(0,0);k.idx=i;k.invT=2;k.fallT=0};
-  g.onLap=k=>{if(k.lap>g.laps&&!k.finished){k.finished=true;k.finishT=g.time;if(k.isPlayer){playerFinished()}}else if(k.isPlayer&&k.lap>1){const lt=g.time-g.lastLapT;g.lapT.push(lt);g.lastLapT=g.time;
+  g.onLap=k=>{if(k.lap>g.laps&&!k.finished){k.finished=true;k.finishT=g.time;{const n=g.karts.length,pl=k.place||1;k.emote={kind:pl<=Math.max(1,Math.ceil(n/4))?"win":pl>n*.6?"cry":"ok"};if(k.emote.kind==="ok")k.emote=null;else if(AU.ctx)kReact(g,k,k.emote.kind==="win"?"woohoo":"cry",true)}if(k.isPlayer){playerFinished()}}else if(k.isPlayer&&k.lap>1){const lt=g.time-g.lastLapT;g.lapT.push(lt);g.lastLapT=g.time;
       if(k.lap===g.laps){banner("FINAL LAP!",1800,"fl");sfx("lap");if(AU.seq)AU.seq.fast=1.14}else banner(`Lap ${k.lap}/${g.laps}`,1000)}};
   // racers
   const roster=o.racers;roster.forEach((rc,j)=>{const k=newKart(Object.assign({id:j},rc),o.J);const gp=tr.grid[o.mode==="tt"?1:j],p=tr.at(gp.i,gp.lat,0);k.pos.set(p.x,0,p.z);k.y=k.gy=p.y;k.head=Math.atan2(tr.TX[gp.i],tr.TZ[gp.i]);k.idx=gp.i;k.lastGood=gp.i;
@@ -2779,7 +2795,7 @@ export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=16").then(m=>
   J.closeMe=close;if(J.autoHost&&J.autoHost.g==="kart"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return kNetEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
   mainMenu()}
-export const _test={get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
+export const _test={driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (friends + robots) ================= */
 const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
