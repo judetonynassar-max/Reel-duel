@@ -3058,7 +3058,7 @@ $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
 const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["col","Color Match","Slide to match the left color before time runs out."],["obs","Observation","Sharp eyes: find the odd one out. It gets harder and harder."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
 const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
-const bzTgts=d=>[Math.max(3,Math.round(d*.25)),Math.round(d*.35),Math.round(d*.5)];
+const bzTgts=d=>[10,10+Math.ceil(d/10),10+Math.ceil(d/5)];
 let BS=null;
 function bzNear(r,a,n){const s=new Set([a]);let k=0;while(s.size<n&&k<99){k++;const d=Math.max(1,Math.round(Math.abs(a)*.15));const v=a+(Math.floor(r()*d*2)+1)*(r()<.5?-1:1);if(v!==a&&v>=0)s.add(v)}return sshuf([...s],r()+"")}
 const shp=(t,x,y,s,c,rot)=>t===0?`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`:t===1?`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="3" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`:`<path d="M${x} ${y-s}L${x+s} ${y+s*.85}L${x-s} ${y+s*.85}Z" fill="${c}" transform="rotate(${rot||0} ${x} ${y})"/>`;
@@ -3147,7 +3147,7 @@ const BRAIN={min:1,
     if(st.ph==="bshuf"&&n>st.end){this.play(st,st.cat,st.dur,st.tg);return true}
     if(st.ph==="shuf"&&n>st.end){st.ph="play";st.start=n+3500;st.end=st.start+BZPLAY*1000;return true}
     if(st.ph==="pick"&&n>st.end){const av=BZK.filter(k=>!st.taken[k]);const k=av[Math.floor(Math.random()*av.length)];st.taken[k]=st.order[st.turn];this.play(st,k,BZPLAY,0);return true}
-    if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*BZK.length)],30,5);return true}
+    if(st.ph==="bet"&&n>st.end){this.play(st,BZK[Math.floor(Math.random()*BZK.length)],30,10);return true}
     if(st.ph==="play"&&n>st.end+900){const who=st.order[st.turn],pp=ps.find(p=>p.peer===who),pr=pp&&pp.presence.prog,ok=pr&&pr.k===bzKey(st);
       const c=ok?Math.max(0,Math.min(99,pr.c|0)):0,w=ok?Math.max(0,Math.min(99,pr.w|0)):0;let pts;
       if(st.round<2)pts=c*bzPer(st);else pts=c>=st.tg?Math.round(st.tg*150*BZFAC[st.dur]):-st.tg*75;
