@@ -2805,7 +2805,7 @@ const DRAW={min:2,
     drPickOpts(st);st.rr=0;st.res={};st.word="";st.ph="choose";st.end=Date.now()+20000;
   },
   pick(st,i){const o=st.opts[i]||st.opts[0];st.word=o[0];st.diff=o[1];st.used.push(o[0]);st.ph="draw";st.t0=Date.now();st.end=st.t0+120000},
-  submit(st){st.ph="guess";st.t0=Date.now();st.end=st.t0+90000;st.res={}},
+  submit(st){st.ph="guess";st.t0=Date.now();st.end=st.t0+90000;st.res=st.res||{}},
   guessers(st){const art=st.order[st.turn],here=this.here();return st.order.filter(k=>k!==art&&here.has(k))},
   check(st){if(this.guessers(st).every(k=>k in st.res))this.sum(st)},
   sum(st){const art=st.order[st.turn];this.guessers(st).forEach(k=>{if(!(k in st.res)){st.res[k]="time";st.pc[k]=(st.pc[k]||0)+1}});if(Object.values(st.res).includes("ok"))st.sd[art]=(st.sd[art]||0)+1;st.ph="sum";st.end=Date.now()+7000},
@@ -2819,7 +2819,7 @@ const DRAW={min:2,
       if(x.k==="pick"&&st.ph==="choose"){this.pick(st,Math.max(0,Math.min(2,x.i|0)));return true}
       if(x.k==="submit"&&st.ph==="draw"){this.submit(st);return true}
       return false}
-    if(st.ph!=="guess"||!(p.peer in st.scores)||p.peer in st.res)return false;
+    if((st.ph!=="guess"&&st.ph!=="draw")||!(p.peer in st.scores)||p.peer in st.res)return false;
     if(x.k==="solve"){const d=st.diff;st.res[p.peer]="ok";st.scores[p.peer]+=d;st.gp[p.peer]+=d;st.cg[p.peer]++;st.scores[art]+=d;st.dp[art]+=d;this.check(st);return true}
     if(x.k==="pass"){st.res[p.peer]="pass";st.pc[p.peer]++;this.check(st);return true}
     return false},
@@ -2850,7 +2850,12 @@ const DRAW={min:2,
         <div class="dr-row"><span class="sub" style="font-size:12px">Ink</span><div class="dr-ink"><i id="dr-ink"></i></div></div>
         <div class="dr-row"><button class="btn alt" id="dr-undo" style="flex:1">Undo</button><button class="btn alt" id="dr-redo" style="flex:1">Redo</button><button class="btn alt" id="dr-clear" style="flex:1">Clear</button></div>
         <button class="btn" id="dr-done" style="width:100%">Submit drawing</button></div><div class="dr-msg" id="dr-msg">Take your time. Draw it, no letters!</div>`}
-      return head+who+`${an} is drawing… you'll watch it play back once they submit.</p><div class="dr-wait">✏️</div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}
+      {const tl=drTiles(st.word,tk),g=dshop();
+      return head+who+`${an} is drawing · ${st.word.length} letters · guess while you watch!</p><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas>
+      <div class="dr-slots" id="dr-slots">${st.word.split("").map(()=>"<span></span>").join("")}</div>
+      <div class="dr-tiles" id="dr-tiles">${tl.map((t,i)=>`<button data-tl="${i}">${t.c}</button>`).join("")}</div>
+      <div class="dr-gb"><button class="btn alt" id="dr-back">⌫</button><button class="btn" id="dr-guess">Guess!</button></div>
+      <div class="dr-gb"><button class="btn alt" id="dr-replay">↺ Replay</button><button class="btn alt" id="dr-bomb" ${g.bombs>0?"":"disabled"}>💣 ${g.bombs}</button><button class="btn alt" id="dr-pass">Pass</button></div><div class="dr-msg" id="dr-msg"></div><div id="dr-sc"></div>`}}
     if(st.ph==="guess"){
       if(amArt)return head+`<div class="dr-word"><span>Your word · ${DDIF[st.diff]}</span><b>${esc(st.word)}</b></div><canvas class="dr-cv" id="dr-cv" width="720" height="720"></canvas><div class="dr-msg" id="dr-msg">Everyone is guessing your drawing…</div><div id="dr-sc"></div>`;
       const tl=drTiles(st.word,tk),g=dshop();
@@ -2871,7 +2876,8 @@ const DRAW={min:2,
       document.querySelector(".dr-opts").onclick=e=>{const b=e.target.closest("[data-pk]");if(b)prAct({k:"pick",i:+b.dataset.pk,t:tk})};
       $("dr-bomb").onclick=()=>{const g=dshop();if(g.bombs<1)return;g.bombs--;save();prAct({k:"bomb",t:tk});$("dr-bomb").disabled=true;$("dr-msg").textContent="Boom! New words coming…"}}
     if(st.ph==="draw"&&amArt)drArtist(st);
-    if(st.ph==="guess"){
+    if(st.ph==="draw"&&!amArt){D.liveS=null;const cv=$("dr-cv");if(cv)drPaint(cv,[],drBg(0))}
+    if(st.ph==="guess"||(st.ph==="draw"&&!amArt)){
       if(!amArt){
         $("dr-tiles").onclick=e=>{const b=e.target.closest("[data-tl]");if(!b||b.disabled||Date.now()<D.lock||D.typed.length>=st.word.length||meP&&meP.peer in st.res)return;D.typed.push(+b.dataset.tl);b.disabled=true;drSlots(st)};
         $("dr-back").onclick=()=>{const i=D.typed.pop();if(i!=null)$("dr-tiles").children[i].disabled=false;drSlots(st)};
@@ -2880,6 +2886,8 @@ const DRAW={min:2,
         $("dr-pass").onclick=()=>{if(meP&&meP.peer in st.res)return;prAct({k:"pass",t:tk});$("dr-msg").textContent="Passed. Waiting for the others…"};
         $("dr-bomb").onclick=()=>{const g=dshop();if(g.bombs<1||D.bombed===tk)return;g.bombs--;save();D.bombed=tk;drBombTiles(st);$("dr-bomb").disabled=true};
         if(D.bombed===tk)drBombTiles(st);
+        D.typed.forEach(i=>{const b=$("dr-tiles").children[i];if(b)b.disabled=true});drSlots(st);
+        if(meP&&st.res[meP.peer]==="ok"){$("dr-slots").classList.add("win");[...$("dr-tiles").children].forEach(b=>b.disabled=true)}
       }
     }
     if(st.ph==="sum"){const dr=drArtDr(st);drShow($("dr-cv"),dr);if(dr)D.gal[tk]={a:art,w:st.word,dr}}
@@ -2888,6 +2896,9 @@ const DRAW={min:2,
     const n=prNow(),meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,D=DRAWST,tk=tkOf(st);
     setClock(["choose","draw","guess"].includes(st.ph)?st.end-n:null);
     if($("dr-sc"))$("dr-sc").innerHTML=scoreChips(st,k=>k===art?"now":st.res[k]==="ok"?"ok":"");
+    if(st.ph==="draw"&&!amArt){const dr=drArtDr(st),cv=$("dr-cv");if(cv&&dr&&typeof dr.s==="string"&&D.liveS!==tk+dr.s){D.liveS=tk+dr.s;drPaint(cv,drParse(dr.s),drBg(dr.bg))}
+      if(!amArt&&$("dr-msg")){if(meP&&st.res[meP.peer]==="ok")$("dr-msg").textContent="You got it! Keep watching…";else if(meP&&st.res[meP.peer]==="pass")$("dr-msg").textContent="Passed. Keep watching…"}
+      if(amArt&&$("dr-msg")){const ok=Object.keys(st.res).filter(k=>st.res[k]==="ok").length;if(ok)$("dr-msg").textContent=`${ok} already guessed it!`}}
     if(st.ph==="guess"){const dr=drArtDr(st);
       if(dr&&D.pbFor!==tk+(dr.s||dr.e)){D.pbFor=tk+(dr.s||dr.e);D.gal[tk]={a:art,w:st.word,dr};if(!D.pbFrom)D.pbFrom=performance.now();if(amArt)drShow($("dr-cv"),dr);else drPlay($("dr-cv"),dr,D.pbFrom)}
       if(!dr&&$("dr-msg")&&!amArt)$("dr-msg").textContent="Loading the drawing…";
@@ -2924,7 +2935,8 @@ function drArtist(st){
     $("dr-undo").disabled=!D.strokes.length;$("dr-redo").disabled=!D.redo.length;
   };
   const ink=()=>{$("dr-ink").style.width=Math.max(0,100-D.str.length/INK*100)+"%"};
-  const paint=()=>{D.str=D.strokes.map(drEnc).join(".");ink();drPaint(cv,D.strokes,bg)};
+  let lt=0;D.lq=0;const live=()=>{if(D.sent)return;const send=()=>{D.lq=0;if(D.sent)return;lt=Date.now();try{PR.R.presence({dr:{t:tkOf(st),s:D.str,bg:g.cv,live:1}}).catch(()=>{})}catch(e){}};if(D.lq)return;const w=700-(Date.now()-lt);if(w<=0)send();else D.lq=setTimeout(send,w)};
+  D.sent=0;const paint=()=>{D.str=D.strokes.map(drEnc).join(".");ink();drPaint(cv,D.strokes,bg);live()};
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(511,Math.round((e.clientX-r.left)/r.width*511))),Math.max(0,Math.min(511,Math.round((e.clientY-r.top)/r.height*511)))]};
   cv.addEventListener("pointerdown",e=>{if(st.ph!=="draw"||D.str.length>INK)return;cv.setPointerCapture(e.pointerId);D.cur={b:D.br,z:D.z,c:D.er?ERASE:D.col,pts:[pt(e)]};D.strokes.push(D.cur);D.redo=[];paint();tools()});
   cv.addEventListener("pointermove",e=>{if(!D.cur)return;const p=pt(e),l=D.cur.pts[D.cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)return;if(D.str.length>INK){D.cur=null;$("dr-msg").textContent="Out of ink! Submit when you're ready.";return}D.cur.pts.push(p);paint()});
@@ -2935,7 +2947,7 @@ function drArtist(st){
   $("dr-undo").onclick=()=>{const s=D.strokes.pop();if(s)D.redo.push(s);paint();tools()};
   $("dr-redo").onclick=()=>{const s=D.redo.pop();if(s)D.strokes.push(s);paint();tools()};
   $("dr-clear").onclick=()=>{if(!D.strokes.length)return;D.redo=D.strokes.slice().reverse();D.strokes=[];paint();tools()};
-  $("dr-done").onclick=()=>{if(!D.strokes.length){$("dr-msg").textContent="Draw something first!";return}paint();const dr={t:tkOf(st),s:D.str,bg:g.cv};D.mine=dr;$("dr-done").disabled=true;$("dr-msg").textContent="Sending your drawing…";PR.R.presence({dr}).then(()=>prAct({k:"submit",t:tkOf(st)})).catch(()=>{$("dr-done").disabled=false;$("dr-msg").textContent="Couldn't send. Try again."})};
+  $("dr-done").onclick=()=>{if(!D.strokes.length){$("dr-msg").textContent="Draw something first!";return}paint();clearTimeout(D.lq);D.lq=0;D.sent=1;const dr={t:tkOf(st),s:D.str,bg:g.cv};D.mine=dr;$("dr-done").disabled=true;$("dr-msg").textContent="Sending your drawing…";PR.R.presence({dr}).then(()=>prAct({k:"submit",t:tkOf(st)})).catch(()=>{$("dr-done").disabled=false;$("dr-msg").textContent="Couldn't send. Try again."})};
   tools();paint();
 }
 function landDraw(){
