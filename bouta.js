@@ -564,7 +564,7 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   place(7,20,90,(x,z)=>addObj({k:"treasure",x,z,r:1.5,cd:0,mesh:xMesh()}));
   place(3,30,70,(x,z)=>addObj({k:"tank",x,z,r:2,cd:0,mesh:tankMesh()}));
   const pk=(k,n,rmin,rmax)=>place(n,rmin,rmax,(x,z)=>addObj({k:"spot",sub:k,x,z,r:1,cd:R()*5}));
-  pk("spell",M.mods.spellOver?24:8,20,85);pk("boot",M.mods.turboOver?24:8,25,92);pk("heart",8,20,90);
+  
   if(M.mods.pinata)place(10,20,85,(x,z)=>addObj({k:"pinata",x,z,r:1.4,hp:60,cd:0,mesh:pinataMesh()}));
   if(M.mods.hotPot)place(8,15,70,(x,z)=>addObj({k:"pot",x,z,r:1.4,hp:80,cd:0,mesh:potMesh()}));
   if(M.mods.rings)pk("ring",10,15,90);if(M.mods.hatch)pk("hatch",16,15,90);if(M.mods.timeout)pk("clock",14,15,90);
@@ -624,15 +624,24 @@ function carrotMesh(){const g=new THREE.Group();const s=new THREE.Mesh(new THREE
 function boxMesh(){const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),lam(0xc08a4a));m.position.y=.8;const g=new THREE.Group();g.add(m);return g}
 function leafClump(c1,c2,sz,n){const g=new THREE.Group();for(let k=0;k<n;k++){const a=k/n*TAU+Math.random()*.4,l=new THREE.Mesh(G2("leaf",()=>new THREE.ConeGeometry(.42,2.2,4)),lam(k%3?c1:c2));l.scale.set(sz*.8,sz*.75,sz*.35);l.position.set(Math.cos(a)*.35*sz,.8*sz,Math.sin(a)*.35*sz);l.rotation.set(Math.sin(a)*.6,a,-Math.cos(a)*.6);g.add(l)}return g}
 function grassMesh(gold){const g=new THREE.Group();for(let k=0;k<26;k++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*5.2;const c=leafClump(gold?0xe8b830:0x3cb83c,gold?0xffd85a:0x62d44e,.9+Math.random()*.4,7);c.position.set(Math.cos(a)*r,0,Math.sin(a)*r);c.rotation.y=Math.random()*3;g.add(c)}return g}
-function hiveMesh(){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),lam(0xffc300));m.scale.y=1.3;m.position.y=1.2;g.add(m);return g}
+function hiveMesh(){const g=new THREE.Group();const HG="#F2B52B",HD="#E09A12",BR="#B8741A";
+  cyl(1.7,1.55,.3,"#7a4a22",0,.15,0,g,18);cyl(1.3,1.2,.5,"#9a6030",0,.55,0,g,14);
+  [[1.25,.95,1.05,HG],[1.1,.85,1.55,HD],[.92,.72,2.0,HG],[.74,.55,2.4,HD],[.54,.34,2.75,HG]].forEach(([r1,r2,y,c])=>{cyl(r2,r1,.46,c,0,y,0,g,16);cyl(r1+.05,r1+.05,.07,BR,0,y-.22,0,g,16)});
+  sph(.24,BR,0,3.05,0,g,8);cyl(.05,.05,.3,"#5a3a12",0,3.28,0,g,5);
+  const en=sph(.34,"#2a1706",0,1.35,1.05,g,10);en.scale.set(1.1,1.2,.45);cyl(.5,.5,.06,"#6b4423",0,.8,1.1,g,10);
+  [[.5,1.7,.95],[-.6,1.5,.9],[.2,1.2,1.15]].forEach(([x,y,z])=>{const d=sph(.13,"#FFD23F",x,y,z,g,6);d.scale.y=1.7});
+  [[-1.1,1.9,.2],[1.15,2.2,-.1]].forEach(([x,y,z])=>{const hx=cyl(.32,.32,.1,"#FFD23F",x,y,z,g,6);hx.rotation.z=Math.PI/2;hx.rotation.y=.4;cyl(.2,.2,.12,HD,x,y,z,g,6).rotation.z=Math.PI/2});
+  [[-1.9,.1,.6,"#ff2e88"],[1.9,.1,.9,"#ffffff"],[1.5,.1,-1.4,"#b98cff"],[-1.5,.1,-1.2,"#ff7a59"]].forEach(([x,y,z,c])=>{cyl(.04,.04,.5,"#2fa84f",x,.3,z,g,4);for(let p=0;p<5;p++){const a=p/5*6.283;sph(.1,c,x+Math.cos(a)*.14,.58,z+Math.sin(a)*.14,g,6)}sph(.07,"#FFC300",x,.6,z,g,6)});
+  g.userData.bees=[];for(let k=0;k<3;k++){const b=new THREE.Group();const bd=sph(.18,"#FFD23F",0,0,0,b,8);bd.scale.set(1,.9,1.3);box(.3,.07,.1,"#141414",0,0,.02,b);[-1,1].forEach(w=>{const wg=sph(.12,"#ffffff",w*.14,.14,0,b,6);wg.scale.set(1,.2,1.3)});g.add(b);g.userData.bees.push(b)}
+  g.scale.setScalar(1.15);return g}
 function xMesh(){const g=new THREE.Group();[1,-1].forEach(s=>{const m=new THREE.Mesh(new THREE.BoxGeometry(2.4,.1,.5),new THREE.MeshBasicMaterial({color:0xe63946}));m.rotation.y=s*.78;m.position.y=.06;g.add(m)});g.visible=false;return g}
 function tankMesh(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,4),lam(0x5a6b3a));b.position.y=.8;g.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.8,10),lam(0x4a5a2a));t.position.y=1.8;g.add(t);const gun=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,2.4,6),lam(0x333333));gun.rotation.x=Math.PI/2;gun.position.set(0,1.8,1.4);g.add(gun);return g}
 function pinataMesh(){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),lam(0xff2e88));m.position.y=2.4;g.add(m);[0xffe600,0x00e5ff,0x2fd46b].forEach((c,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1.2,.12,4,16),lam(c));r.position.y=1.9+i*.5;r.rotation.x=Math.PI/2;g.add(r)});return g}
 function potMesh(){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,8),lam(0x8a4a2a));m.position.y=1.1;g.add(m);const c=new THREE.Mesh(new THREE.OctahedronGeometry(.6,0),lam(0xb98cff,{emissive:0x401080}));c.position.y=2.3;g.add(c);return g}
 function machineMesh(){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(2,3,1.4),lam(0xe63946));m.position.y=1.5;g.add(m);const s=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,.1),new THREE.MeshBasicMaterial({color:0xffe600}));s.position.set(0,2.2,.75);g.add(s);return g}
 function spotMesh(k){const g=new THREE.Group();let m;
-  if(k==="spell"){m=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,.3),lam(0x7b2ff7,{emissive:0x301060}))}else if(k==="boot"){m=new THREE.Mesh(new THREE.BoxGeometry(.8,1.2,1.4),lam(0x2fd46b))}
-  else if(k==="heart"){m=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),lam(0xff4d6d,{emissive:0x400010}))}else if(k==="ring"){m=new THREE.Mesh(new THREE.TorusGeometry(.8,.25,8,16),lam(0xffd700,{emissive:0x504000}))}
+  if(k==="spell"){m=new THREE.Mesh(new THREE.OctahedronGeometry(.7,0),lam(0xb98cff,{emissive:0x4a2090}));m.scale.y=1.4}else if(k==="boot"){m=new THREE.Group();const bt=new THREE.Mesh(new THREE.BoxGeometry(.5,.9,.5),lam(0xffc21f));bt.position.y=.2;const ft=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,.9),lam(0xffc21f));ft.position.set(0,-.15,.25);const wg=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,4),lam(0xffffff,{emissive:0x555555}));wg.position.set(-.45,.2,0);wg.rotation.z=Math.PI/2;m.add(bt,ft,wg)}
+  else if(k==="heart"){m=new THREE.Group();const hm=lam(0xff4d6d,{emissive:0x400010});[-.28,.28].forEach(x=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),hm);b.position.set(x,.2,0);m.add(b)});const cn=new THREE.Mesh(new THREE.ConeGeometry(.66,.9,4),hm);cn.rotation.z=Math.PI;cn.position.y=-.3;cn.rotation.y=Math.PI/4;m.add(cn)}else if(k==="ring"){m=new THREE.Mesh(new THREE.TorusGeometry(.8,.25,8,16),lam(0xffd700,{emissive:0x504000}))}
   else if(k==="hatch"){m=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),lam(0xfff6c0));m.scale.y=1.3}else if(k==="clock"){m=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.3,16),lam(0xffffff));m.rotation.x=Math.PI/2}
   else if(k==="mole"){m=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),lam(0x8b5a2b))}else if(k==="critter"){m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),lam(0xff7a59))}
   m.position.y=1.2;g.add(m);g.userData.m=m;return g}
@@ -1183,7 +1192,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
     if(o.cd>0){o.cd-=dt;if(o.cd<=0&&o.mesh){if(o.mesh.userData.lanes)o.mesh.userData.lanes.forEach(l=>l.visible=true);o.mesh.visible=o.k!=="treasure"||!!(M.player.alive&&sqHas(M.player,"treasure"));if(o.k==="spot")o.mesh.visible=true}}
     if(M.hintOn&&(o.k==="tree"||o.k==="ore"||o.k==="carrot")){const can=o.k==="tree"?M.hintOn.c:o.k==="ore"?M.hintOn.o:M.hintOn.f;if(can&&!o.hint){o.hint=new THREE.Mesh(new THREE.RingGeometry(2.3,2.7,24),new THREE.MeshBasicMaterial({color:o.k==="ore"?0x4fd8ff:o.k==="tree"?0xffe600:0xff7ad9,transparent:true,opacity:.8,side:THREE.DoubleSide}));o.hint.rotation.x=-Math.PI/2;o.hint.position.set(o.x,.08,o.z);M.scene.add(o.hint)}if(o.hint){o.hint.visible=!!can&&o.mesh.visible&&o.cd<=0;o.hint.material.opacity=.45+.35*Math.sin(t*5)}}
     if(o.k==="chest"&&o.mesh.visible){const p=M.mods.oneCoin?1:chestPrice(M.player.units.length);setText(o.mesh.userData.price,p+" coins",M.player.coins>=p?"#FFE600":"#ff8a8a");o.mesh.userData.glow.material.opacity=.4+.3*Math.sin(t*4)}
-    if(o.k==="spot"&&o.mesh.visible){o.mesh.userData.m.rotation.y+=dt*2;o.mesh.userData.m.position.y=1.2+Math.sin(t*3+o.x)*.25}
+    if(o.k==="spot"&&o.mesh.visible){o.mesh.userData.m.rotation.y+=dt*2;o.mesh.userData.m.position.y=1.2+Math.sin(t*3+o.x)*.25}if(o.k==="hive"&&o.mesh.visible&&o.mesh.userData.bees)o.mesh.userData.bees.forEach((b,i)=>{const an=t*2+i*2.1;b.position.set(Math.cos(an)*1.9,2+Math.sin(t*3+i)*.3,Math.sin(an)*1.9);b.rotation.y=-an});
     if(o.k==="treasure"&&o.cd<=0)o.mesh.visible=!!(M.player.alive&&sqHas(M.player,"treasure"))});
   // squads
   M.squads.forEach(sq=>{if(!sq.alive)return;if(!sq.isPlayer&&!sq.remote)botThink(sq,dt);stepSquad(sq,dt)});
@@ -1954,7 +1963,7 @@ export function open(judos){J=judos;if(document.getElementById("bc"))return;SATO
   ROT=()=>{if(!ROOT)return;const rt=innerHeight>innerWidth;ROOT.classList.toggle("rot",rt);ROOT.style.setProperty("--vw",(rt?innerHeight:innerWidth)/100+"px");ROOT.style.setProperty("--vh",(rt?innerWidth:innerHeight)/100+"px");R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg,animFig};
-export const _test={evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
+export const _test={hiveMesh,spotMesh,evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
 
 
 /* ---------- online party rooms (friends + robots) ---------- */
