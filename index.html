@@ -3127,11 +3127,8 @@ function bzGen(cat,seed,qi,L){
   if(cat==="col"){const stp=Math.min(qi<3?0:qi<6?1:qi<10?2:3,L+2),th=[16,12,9,6][stp],tl=[99,11,8,6][stp],hide=[0,0,4200,2600][stp],h=Math.floor(r()*360),sat=72+Math.floor(r()*20),l=38+Math.floor(r()*26),sh=(h+90+Math.floor(r()*180))%360,sl=stp===0?l:(r()<.5?24:76);
     const col={h,s:sat,l,th,tl,hide,sh,sl,ho:stp===0?1:0},tgt=`hsl(${h} ${sat}% ${l}%)`;
     return{p:stp===0?"Slide the hue to match":"Match the left color",stim:`<div class="bzc" data-h="${h}" data-s="${sat}" data-l="${l}" data-th="${th}" data-tl="${tl}" data-sh="${sh}" data-sl="${sl}" data-ho="${col.ho}"><div class="bzc-sw"><i class="bzc-t" style="background:${tgt}${hide?`;animation:bzchide .5s ease ${hide}ms forwards`:""}"></i><i class="bzc-m" id="bzc-m" style="background:hsl(${sh} ${sat}% ${sl}%)"></i>${hide?`<b class="bzc-q" style="animation:bzcq .3s ease ${hide+300}ms forwards">?</b>`:""}</div><div class="bzc-bar"><u id="bzc-f"></u><s style="left:${100-Math.round(th/1.8)}%"></s></div><input type="range" class="bzc-h" id="bzc-h" min="0" max="359" value="${sh}" aria-label="Hue">${col.ho?"":`<input type="range" class="bzc-l" id="bzc-l" min="15" max="85" value="${sl}" aria-label="Shade">`}</div>`,opts:[""],right:0,cls:"col",col:1}}
-  if(cat==="jig"){L=Math.min(qi<3?0:qi<7?1:2,L+1);const n=L===0?2:3,cs=300/n,miss=Math.floor(r()*n*n);let pic=`<rect width="300" height="300" fill="#3B1580"/>`;
-    const combos=sshuf([...Array(18).keys()],r()+"");/* every cell gets its own distinct shape+colour, so no piece is ever blank or a twin */
-    for(let c=0;c<n*n;c++){const cx=(c%n+.5)*cs,cy=(Math.floor(c/n)+.5)*cs,k=combos[c];
-      pic+=shp(k%3,cx+(r()-.5)*cs*.22,cy+(r()-.5)*cs*.22,cs*.27,BZHUE[Math.floor(k/3)],r()*90);
-      for(let e=0;e<L;e++)pic+=shp(Math.floor(r()*3),cx+(r()-.5)*cs*.7,cy+(r()-.5)*cs*.7,cs*.1,BZHUE[Math.floor(r()*6)],r()*90)}
+  if(cat==="jig"){const n=L===0?2:3,cs=300/n,miss=Math.floor(r()*n*n);let pic=`<rect width="300" height="300" fill="#3B1580"/>`;
+    for(let k=0;k<7;k++)pic+=shp(Math.floor(r()*3),20+r()*260,20+r()*260,30+r()*45,BZHUE[Math.floor(r()*6)],r()*90);
     const crop=c=>`<svg viewBox="${(c%n)*cs} ${Math.floor(c/n)*cs} ${cs} ${cs}">${pic}</svg>`;
     const others=sshuf([...Array(n*n).keys()].filter(c=>c!==miss),r()+"").slice(0,3),o=sshuf([miss,...others],r()+"");
     return{p:"Which piece fits the gap?",stim:`<div class="bz-stim" style="max-width:220px"><svg viewBox="0 0 300 300">${pic}<rect x="${(miss%n)*cs}" y="${Math.floor(miss/n)*cs}" width="${cs}" height="${cs}" fill="#0b0618" stroke="#E6FF3D" stroke-width="4" stroke-dasharray="10 8"/></svg></div>`,opts:o.map(crop),right:o.indexOf(miss),cls:"c2 jig"}}
