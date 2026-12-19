@@ -3050,7 +3050,7 @@ $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
 ["draw","meme"].forEach(joinFlow);
 
 /* ================= MIND MELT (Brain Strain format) ================= */
-const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: spot the odd one out or count the shapes."]];
+const BZC=[["math","Mathematics","Mental arithmetic. Solve each sum as fast as you can."],["mem","Memory","A star hides under a card, then the cards shuffle. Find it."],["sil","Silhouettes","Match the black silhouette to the right shape."],["seq","Sequences","Find the number that comes next."],["jig","Jigsaw","One piece is missing. Pick the piece that fits."],["obs","Observation","Sharp eyes: find the odd one out. It gets harder and harder."]];
 const BZK=BZC.map(c=>c[0]),bzName=k=>(BZC.find(c=>c[0]===k)||[,k])[1],bzRule=k=>(BZC.find(c=>c[0]===k)||[,,""])[2];
 const BZRN=["Round 1 · Pick a category","Round 2 · Random category","Round 3 · The bet"],BZPLAY=30,BZTIMES=[15,20,25,30],BZFAC={15:2,20:1.75,25:1.6,30:1.5,45:1.2,60:1};
 const bzTgts=d=>[Math.max(3,Math.round(d*.25)),Math.round(d*.35),Math.round(d*.5)];
@@ -3097,11 +3097,15 @@ function bzGen(cat,seed,qi,L){
     const crop=c=>`<svg viewBox="${(c%n)*cs} ${Math.floor(c/n)*cs} ${cs} ${cs}">${pic}</svg>`;
     const others=sshuf([...Array(n*n).keys()].filter(c=>c!==miss),r()+"").slice(0,3),o=sshuf([miss,...others],r()+"");
     return{p:"Which piece fits the gap?",stim:`<div class="bz-stim" style="max-width:220px"><svg viewBox="0 0 300 300">${pic}<rect x="${(miss%n)*cs}" y="${Math.floor(miss/n)*cs}" width="${cs}" height="${cs}" fill="#0b0618" stroke="#E6FF3D" stroke-width="4" stroke-dasharray="10 8"/></svg></div>`,opts:o.map(crop),right:o.indexOf(miss),cls:"c2 jig"}}
-  if(r()<.5){const n=3+Math.floor(r()*(3+L*2)),tot=n+4+Math.floor(r()*5),cl=sshuf([...Array(24).keys()],r()+""),items=[];for(let j=0;j<tot;j++)items.push(shp(j<n?2:Math.floor(r()*2),25+(cl[j]%6)*50+(r()-.5)*14,25+Math.floor(cl[j]/6)*50+(r()-.5)*14,13,BZHUE[Math.floor(r()*4)],r()*40));
-    const o=bzNear(r,n,4);return{p:"How many triangles?",flash:[2000,1600,1200][L],stim:`<div class="bz-stim"><svg viewBox="0 0 300 200">${items.join("")}</svg></div>`,opts:o.map(String),right:o.indexOf(n),cls:"c2"}}
-  const t=Math.floor(r()*3),odd=Math.floor(r()*6),base=BZHUE[Math.floor(r()*4)],f=[.66,.76,.86][L];
-  const dk="#"+[16,8,0].map(b=>Math.round(((parseInt(base.slice(1),16)>>b)&255)*f).toString(16).padStart(2,"0")).join("");
-  return{p:"Find the odd one out",stim:"",opts:[...Array(6)].map((_,k)=>`<svg viewBox="0 0 60 60">${shp(t,30,30,20,k===odd?dk:base)}</svg>`),right:odd,cls:"c3"};
+  {const stp=Math.min(qi<3?0:qi<6?1:qi<10?2:3,L+2),n=stp>=2?9:6,odd=Math.floor(r()*n),hi=Math.floor(r()*4),base=BZHUE[hi],t=Math.floor(r()*3),v=Math.floor(r()*2);
+   const dk=f=>"#"+[16,8,0].map(b=>Math.round(((parseInt(base.slice(1),16)>>b)&255)*f).toString(16).padStart(2,"0")).join("");
+   const tile=k=>{const o=k===odd;let T=t,c=base,sz=20,ro=0;
+     if(stp===0){if(o){T=(t+1+Math.floor(r()*2))%3;c=BZHUE[(hi+2)%6]}}
+     else if(stp===1){if(o){if(v)T=(t+1+Math.floor(r()*2))%3;else c=dk(.55)}}
+     else if(stp===2){if(o){if(v)c=dk(.78);else sz=14.5}}
+     else{if(o){if(v)c=dk(.9);else if(t===0)sz=17.5;else ro=t===1?22:180}}
+     if(!ro&&!o&&stp===3&&t!==0)ro=0;return `<svg viewBox="0 0 60 60">${shp(T,30,30,sz,c,ro)}</svg>`};
+   return{p:"Find the odd one out",stim:"",opts:[...Array(n)].map((_,k)=>tile(k)),right:odd,cls:"c3"+(n===9?" grid9":"")}}
 }
 const bzKey=st=>st.id+"-"+st.round+"-"+st.turn;
 const bzPer=st=>st.round===0?100:150;
