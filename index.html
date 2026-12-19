@@ -589,6 +589,10 @@ body.yk-open{overflow:hidden}
 .tvs-cone{width:44vmin;height:90vmin}.tvs-aud{height:calc(7vmin + 20px)}.tvs-host{max-width:min(420px,60vw)}.tvs-host .ngwrap.big .ngfig{width:clamp(110px,28vmin,230px);height:clamp(120px,31vmin,250px)}
 @media (orientation:landscape){.tvs-cur{width:15%}.tvs-main{width:64%;gap:4px}.tvs-host .ngwrap.big .ngbub{font-size:clamp(11px,3vmin,16px);padding:6px 10px}}
 @media (orientation:landscape) and (max-height:560px){.tvs{min-height:0}.tvs-main{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(46px + env(safe-area-inset-bottom))}.tvs-av .av{width:26vmin;height:26vmin}}
+#tvbg{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#6a2cc0 0,#3a1470 28%,#1b0a38 62%,#0a0414 100%);animation:tvbgh 16s ease-in-out infinite alternate}body.mm-live #tvbg{display:block}
+@keyframes tvbgh{to{filter:hue-rotate(35deg) saturate(1.2)}}#tvbg .tvs-cur{width:9%;z-index:1}#tvbg .tvs-beams{z-index:0}#tvbg .tvs-aud{z-index:2}
+.tvbg-fl{position:absolute;left:-10%;right:-10%;bottom:-30px;height:34%;background:radial-gradient(ellipse at 50% 100%,#ff2e8866 0,#7b2ff733 45%,transparent 70%);z-index:0}
+body.mm-live{background:#0a0414}body.mm-live:before{opacity:.0}
 .bz-opts.col{display:none}.bzn{position:relative;width:100%;max-width:300px;aspect-ratio:4/5}.bzn-t{position:absolute;width:22%;aspect-ratio:1;border-radius:18%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 0 #1a0638;font-style:normal;color:#1a0638;cursor:pointer}.bzn-t b{font:400 clamp(20px,7vw,30px) "Bowlby One",sans-serif}.bzn-t.up{animation:bznpop .25s ease}@keyframes bznpop{50%{transform:scale(1.18)}}.bzn.bad{animation:bznshk .4s}@keyframes bznshk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.bzc{width:100%;max-width:340px;display:grid;gap:12px}.bzc-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;height:120px}.bzc-sw i{display:block;border-radius:22px;border:4px solid #fff;box-shadow:0 5px 0 #1a0638}
 .bzc-q{position:absolute;left:0;width:calc(50% - 6px);top:0;height:100%;display:grid;place-items:center;font:400 54px "Bowlby One",sans-serif;color:#fff;opacity:0}@keyframes bzchide{to{opacity:0;transform:scale(.9)}}@keyframes bzcq{to{opacity:1}}
 .bzc-bar{position:relative;height:14px;border-radius:7px;background:#1a0638}.bzc-bar u{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:linear-gradient(90deg,#ff4fd8,#E6FF3D)}.bzc-bar s{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
@@ -3354,6 +3358,11 @@ document.addEventListener("click",e=>{if(e.target.closest("#ng-mute")){NGMUTE=!N
 BRAIN.endExtra=st=>{const rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]),w=st.names[rk[0]]||"someone";const lw=rk[rk.length-1],LM=ngM(st,lw),ln=st.names[lw]||"someone";const t=`And the champion of Mind Melt is... ${w}! Give that magnificent brain a round of applause.`+(rk.length>1?` As for ${ln} in last place... ${LM?"ya "+LM+"! ":""}Maybe get some sleep before next time.`:"")+` Goodnight!`;setTimeout(()=>ngUpdate(t),50);return `<div style="margin-top:14px">${ngBlock()}</div>`};
 
 GAMES.brain=BRAIN;LAND.brain=landBrain;PRNAME.brain="Mind Melt";
+/* studio stage backdrop behind every Mind Melt screen */
+{const tvb=document.createElement("div");tvb.id="tvbg";tvb.innerHTML=`<div class="tvs-beams"><i></i><i></i><i></i><i></i></div><div class="tvs-cur l"></div><div class="tvs-cur r"></div><div class="tvbg-fl"></div><div class="tvs-aud">${Array.from({length:14},(_,x)=>`<u style="left:${x*7.4-1}%;animation-delay:${(x*.37)%1.4}s;height:${26+(x*13)%18}px"></u>`).join("")}</div>`;document.body.appendChild(tvb);
+ let mmT=0;const touch=()=>{mmT=Date.now();document.body.classList.add("mm-live")};
+ ["render","update"].forEach(f=>{const o=BRAIN[f];if(o)BRAIN[f]=function(...a){touch();return o.apply(this,a)}});
+ setInterval(()=>{if(document.body.classList.contains("mm-live")&&Date.now()-mmT>1800)document.body.classList.remove("mm-live")},600)}
 BRAIN.onEnd=(st,meP)=>{const s=st.scores[meP.peer];if(s>gx("brain").best){gx("brain").best=s;save()}};
 $("brain-create").addEventListener("click",()=>prEnter("brain",newCode(),true));
 $("brain-solo").addEventListener("click",()=>prEnter("brain","solo",true,{},bzBotRoom()));
