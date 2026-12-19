@@ -713,13 +713,14 @@ label[for=pfile],#pdel{display:none!important}
   <div class="gbl">
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=2" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img class="gth" src="img/thumbs/run.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="draw" data-gk="draw" style="--c:#F07A2B;--d:#b5520f"><span class="who">Brushy the brush</span><span class="nm">Picass-Oh!</span><span class="ln">Draw badly. Win anyway.</span><img class="gth" src="img/thumbs/draw.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="meme" data-gk="meme" style="--c:#E8457A;--d:#aa2652"><span class="who">Giggles</span><span class="nm">Memesis</span><span class="ln">Funniest caption wins.</span><img class="gth" src="img/thumbs/meme.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-rkod" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg?v=2" alt="" loading="lazy"></button>
-  <div class="gh">Judos</div><div class="gh">Judos</div><div class="gh">Judos</div><div class="gh">Judos</div>
+  <div class="gh">Judos</div><div class="gh">Judos</div><div class="gh">Judos</div>
   </div>
   <div class="wbar"><button data-go="profile" aria-label="Me">Me</button><div class="wc"><span id="wclk">12:00 AM</span><small id="wdt"></small></div><button data-go="social" aria-label="Friends">Chat</button></div>
   <div hidden><div id="jhchars"></div><button id="jhjoin"></button></div>
@@ -1752,7 +1753,7 @@ function clean(d){
   if(Array.isArray(d.paid))m.paid=window.JPAIDTRIM(d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).map(x=>[x[0],n(x[1]),n(x[2])]));m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
   if(d.look&&typeof d.look==="object"){const L={};for(const k of ["hair","top","glasses","hat","face","aura"])if(typeof d.look[k]==="string"&&/^[a-z]{1,12}$/.test(d.look[k]))L[k]=d.look[k];for(const k of ["hc","tc","pc","hatc"])if(typeof d.look[k]==="string"&&/^#[0-9A-Fa-f]{6}$/.test(d.look[k]))L[k]=d.look[k];if(Number.isInteger(d.look.skin))L.skin=Math.max(0,Math.min(5,d.look.skin));if(Number.isInteger(d.look.eyes))L.eyes=Math.max(0,Math.min(2,d.look.eyes));m.look=L}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
-  if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
+  if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad","feud"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
   if(d.ch&&typeof d.ch==="object")for(const k of Object.keys(d.ch).slice(0,40)){const a=d.ch[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&Array.isArray(a))m.ch[k]=a.filter(x=>Array.isArray(x)&&typeof x[0]==="number"&&typeof x[1]==="string").slice(-25).map(x=>[x[0],x[1].slice(0,200)])}
   const ids=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==="string"&&x.length<100&&/^[\w\-:.@+~]+$/.test(x)))].slice(0,300):[];
   m.fr=ids(d.fr);m.rq=ids(d.rq);m.dc=ids(d.dc);
@@ -3274,9 +3275,11 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
   try{const m=await import("./bouta.js?v=17");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-(()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
+(()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+$("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
+  try{const m=await import("./feud.js?v=1");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
   try{const m=await import("./ensan.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
@@ -3291,16 +3294,17 @@ const V2G={run:["Apocalypse Run","Ignis the meteor","The sky is falling and only
  kart:["Yalla Kart","Turbo Toufic","12 racers, 32 tracks, banana chaos. Drift, boost and bump your friends off the road.","kart","#1565D8","#082c66"],
  bouta:["Bouta Charbouta","Djeej the chicken","Build a squad of crazy characters, fuse them, bust other squads and hoard the gems.","chicken","#F2A516","#7a4c00"]};
 const V2K=Object.keys(V2G);
-const GIL=["kart","ensan","run","brain","bouta","draw","meme","rkod"],
+const GIL=["kart","ensan","run","brain","bouta","draw","meme","rkod","feud"],
  GID={kart:["Yalla Kart","Full gas. No brakes.","#1565D8","kart",[]],ensan:["Ensan Hayawan Shay2","One letter. Shout STOP.","#8C6CF0","img/thumbs/ensan.jpg?v=2",["hfar","drmichael","rita","fares","thalj","sultan"]],
  run:["Apocalypse Run","Outrun the fire.","#E0402A","img/3d/meteor.png",["bolt","barq","nahle","fares","thalj","kalb"]],
  brain:["Mind Melt","Three rounds of brain melt.","#3A2A8C","img/3d/brain.png",["drmichael","rita","hfar","bolt","fils","teta"]],
  bouta:["Bouta Charbouta","Bust squads. Grab gems.","#F2A516","img/3d/chicken.png",["djeej","hfar","fils","krab","sultan","barq"]],
  draw:["Picass-Oh!","Draw badly. Win anyway.","#F07A2B","img/3d/brush.png",["hfar","rita","teta","dababeh","fares","nahle"]],
  meme:["Memesis","Funniest caption wins.","#E8457A","img/3d/laugh.png",["ghoul","teta","krab","djeej","sultan","dababeh"]],
- rkod:["Rkod Wle","Run. Jump. Slam. Win.","#E8457A","img/thumbs/rkod.jpg?v=2",["nahle","bolt","fares","kalb","djeej","krab"]]};
+ rkod:["Rkod Wle","Run. Jump. Slam. Win.","#E8457A","img/thumbs/rkod.jpg?v=2",["nahle","bolt","fares","kalb","djeej","krab"]],
+ feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=1",["djeej","rita","bolt","krab","teta","sultan"]]};
 let GIBY=0;
-function openGame(k){if(["kart","bouta","rkod","ensan"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}
+function openGame(k){if(["kart","bouta","rkod","ensan","feud"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}
 function gameIntro(k,go){if(!GID[k]||document.querySelector(".gi")){go&&go();return}
   const o=document.createElement("div");o.className="gi";let cur=k;
   const arr=d=>`<svg viewBox="0 0 40 60"><path d="${d?"M6 4L34 30L6 56Z":"M34 4L6 30L34 56Z"}" fill="#7cc9ec" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
@@ -3318,6 +3322,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".gban[data-gk]")
 function v2DayPick(){if(window.__pick)return window.__pick;const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);const n=V2K.length;return sshuf(V2K,"pick"+Math.floor(d/n))[d%n]}
 const im=(k,st,cl)=>`<img src="img/3d/${k}.png" alt="" class="${cl||""}" style="${st||""}">`;
 function srHTML(k){
+  if(k==="feud")return `<div class="sr sr-feud" style="background:#141033"><div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);width:84%;max-width:330px;background:#0E1C4D;border:5px solid #F5C542;border-radius:16px;padding:8px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,30px);gap:5px">${["SLEEP 32","",["EAT 21"],"","PHONE 14","","",""].map((t,i)=>`<div style="border:2px solid #F5C542;border-radius:6px;background:${t&&t.length?"#F5C542":"#221a52"};color:${t&&t.length?"#141414":"#F5C542"};font:900 13px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;animation:tile 4s ${i*.3}s infinite">${t&&t.length?t:i+1}</div>`).join("")}</div><div style="position:absolute;left:0;right:0;bottom:18%;display:flex;justify-content:center;gap:40px"><i style="width:56px;height:56px;border-radius:50%;background:#E63946;border:5px solid #141414;box-shadow:0 6px 0 #6b0010"></i><i style="width:56px;height:56px;border-radius:50%;background:#E63946;border:5px solid #141414;box-shadow:0 6px 0 #6b0010"></i></div><div style="position:absolute;right:10%;top:52%;font:900 54px Unbounded,sans-serif;color:#ff2d3d;text-shadow:0 5px 0 #6b0010">X</div></div>`;
   if(k==="kart")return `<div class="sr sr-kart" style="background:#7ccfff"><div class="hill" style="left:-10%"></div><div class="hill" style="right:-14%;background:#2f9a4c"></div><div class="road"></div>${im("kart","","k2")}${im("kart","","k3")}${im("kart","","k1")}<div class="hud">LAP 2/3 · 1st</div></div>`;
   if(k==="bouta")return `<div class="sr sr-bouta"><div class="field"></div><div class="path"></div>${im("chicken","","s1")}${im("chicken","","s2")}${im("chicken","","s3")}${im("chicken","","c")}<i class="gem" style="left:56%;top:40%"></i><i class="gem" style="left:40%;top:50%;animation-delay:.7s"></i><i class="gem" style="left:66%;top:56%;animation-delay:1.3s"></i><div class="pop">FUSION!</div><div class="hud">💎 18</div></div>`.replace("💎 18","GEMS 18");
   if(k==="brain")return `<div class="sr sr-brain">${im("brain","","b")}<div class="q"><b>QUESTION 4</b>Which planet has the most moons?<i>Jupiter</i><i class="ok">Saturn</i><i>Mars</i></div><div class="t"></div></div>`;
