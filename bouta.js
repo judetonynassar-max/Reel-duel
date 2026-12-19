@@ -326,10 +326,10 @@ const CSS=`
 .evbar{position:absolute;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#000;display:flex;align-items:center;justify-content:center;gap:10px;z-index:5}
 .evar{background:none!important;color:#fff!important;font:900 52px/1 sans-serif!important;padding:0 14px;height:100%}
 .evcards{display:flex;align-items:center;gap:6px}.evch{color:#a15cff;font:900 26px sans-serif;letter-spacing:-6px}
-.evcd{position:relative;width:min(calc(var(--vw)*17),112px);height:62px;border-radius:12px;background:#7a3fd8!important;border:0!important;padding:0;color:#fff!important}
+.evcd{position:relative;width:min(calc(var(--vw)*17),112px);height:74px;border-radius:12px;background:#7a3fd8!important;border:0!important;padding:0;color:#fff!important}
 .evcd.on{background:#27c4f4!important;outline:calc(var(--vh)*.5) solid #ffd23f;outline-offset:3px}.evcd.lock{background:#555!important}
-.evcf{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:50px}.evcf img{width:100%!important;height:auto!important}.evcf.gr img{filter:grayscale(1) brightness(1.7) contrast(.5)!important}
-.evcd em{position:absolute;left:0;right:0;top:22px;font-style:normal;color:#FFC21F;font-size:13px;-webkit-text-stroke:1px #141414;letter-spacing:-1px}
+.evcf{position:absolute;left:50%;top:-66px;transform:translateX(-50%);width:84px}.evcf img{width:100%!important;height:auto!important}.evcf img.evbody{filter:drop-shadow(0 3px 2px #0006)}.evcf.gr img{filter:grayscale(1) brightness(1.6) contrast(.5)!important}
+.evcd em{position:absolute;left:0;right:0;top:32px;font-style:normal;color:#FFC21F;font-size:13px;-webkit-text-stroke:1px #141414;letter-spacing:-1px}
 .evn{position:absolute;left:6px;right:6px;bottom:5px;background:#0003;border-radius:8px;font:400 17px/1.3 "Lilita One",sans-serif;display:flex;align-items:center;justify-content:center}
 .evpop{position:absolute;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center}
 .evbox{width:min(calc(var(--vw)*80),640px);background:#fff;border:calc(var(--vh)*.6) solid #6a2fc0;border-radius:6px;overflow:hidden;color:#141414;position:relative;padding-bottom:12px}
@@ -987,6 +987,12 @@ function portrait(id,skinIdx){const key=id+"|"+(skinIdx==null?"":skinIdx);if(PIM
   if(!PORT){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(160,160,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);s.add(d);const c=new THREE.PerspectiveCamera(30,1,.1,50);PORT={r,s,c}}
   const f=figure(id,skinIdx);f.rotation.y=-.35;PORT.s.add(f);const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");PORT.c.position.set(0,big?1.7:1.45,big?7:5.6);PORT.c.lookAt(0,big?1.35:1.15,0);
   PORT.r.setClearColor(0x000000,0);PORT.r.render(PORT.s,PORT.c);const url=PORT.r.domElement.toDataURL();PORT.s.remove(f);return PIMG[key]=url}
+const BIMG={};let BODYR=null;
+function bodyImg(id,st){const key=id+"|"+st;if(BIMG[key])return BIMG[key];try{
+  if(!BODYR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,250,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);sc.add(d);BODYR={r,s:sc,c:new THREE.PerspectiveCamera(30,.8,.1,60)}}
+  const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);
+  const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");const k=EVS[Math.min(3,st)];
+  BODYR.c.position.set(0,(big?2.3:1.9)*k,(big?10:6.8)*(.85+.15*k));BODYR.c.lookAt(0,(big?1.9:1.5)*k,0);BODYR.r.setClearColor(0,0);BODYR.r.render(BODYR.s,BODYR.c);const url=BODYR.r.domElement.toDataURL();BODYR.s.remove(f);return BIMG[key]=url}catch(e){return null}}
 /* ---------- chest / gem / coin / flowers ---------- */
 function chestMesh(){const g=new THREE.Group(),W="#8b4513",GD="#ffc300";const base=new THREE.Group();g.add(base);
   box(2.4,1.2,1.6,W,0,.6,0,base);[-.9,0,.9].forEach(x=>box(.18,1.24,1.64,GD,x,.6,0,base));box(2.44,.14,1.64,GD,0,1.18,0,base);
@@ -1848,7 +1854,7 @@ const EVLOCK=`<svg viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="10"
 const EVABIL=`<svg viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="#FFB020" stroke="#141414" stroke-width="4"/><path d="M32 12l6 14 15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z" fill="#fff" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const EVSLOT=[[.5,.2],[.28,.42],[.43,.38],[.58,.38],[.72,.44],[.38,.56],[.62,.56],[.5,.68],[.35,.72],[.65,.74]];
 const evHi=p=>{let h=0;p.n.forEach((v,i)=>{if(v>0)h=i});return h};
-function evFace(c,b,i,sz){return `<span class="evg${i}">${chImg(c,sz,i===3?"":b.skin[c.id],i)}</span>`}
+function evFace(c,b,i,sz){const u=c.id!=="you3d"&&bodyImg(c.id,i);if(u)return `<span class="evg${i}"><img class="bc-pt evbody" alt="" src="${u}"></span>`;return `<span class="evg${i}">${chImg(c,sz,i===3?"":b.skin[c.id],i)}</span>`}
 function evoDo(c,i){const b=BP(),p=b.col[c.id];p.n[i]-=10;p.n[i+1]++;b.stats.evos++;b.stars+=5*(i+1);checkAch();save();sfx("fusion");evoReveal(c,i+1)}
 function evoPop(c,i){const b=BP(),nx=STAGES[i+1],root=UI.querySelector(".bc-scr");if(!root)return;
   root.insertAdjacentHTML("beforeend",`<div class="evpop"><div class="evbox"><div class="evbh"><b>Evolution</b><button class="evpx" data-act="${act("evpx",()=>{const e=UI.querySelector(".evpop");if(e)e.remove()})}">✕</button></div>
