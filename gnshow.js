@@ -6,7 +6,7 @@ export const HOST_NAME="Malik Maktabi";
 const L={
  intro:[
   {ar:"Ahla w sahla ya shabeb! Ana Malik Maktabi, w lleyle ma fi rahme!",en:"Good evening, losers! I am Malik Maktabi, and tonight, there is no mercy."},
-  {ar:"Masa el kheir! Jebtelkon 7 le3ab w wa7ad bas byorbah… w ma2koul ykoun enta.",en:"Welcome! Seven games, one winner. And statistically? Not you."},
+  {ar:"Masa el kheir! Jebtelkon 6 le3ab w wa7ad bas byorbah… w ma2koul ykoun enta.",en:"Welcome! Six games, one winner. And statistically? Not you."},
   {ar:"Yalla ya 3esabe, 2a3do bel 2adab… aw la, ma b3ref, a3mlo shi.",en:"Welcome to Game Night. Sit down, behave… or don't. I get paid either way."},
   {ar:"Shu hal wjouh! Akid jeyin terbaho? Ha ha. Ok.",en:"Look at these faces. You think you came to win? Ha. Cute."}],
  meet:[
@@ -23,9 +23,7 @@ const L={
   {ar:"{n}! Ahla bel nejme… nejme 3am tenetfe.",en:"{n}! Our star tonight. A dying star, but still."},
   {ar:"{n}, ma t3ayyet iza khserit… ra7 tekhsar.",en:"{n}, don't cry when you lose. When. Not if."}],
  next:{
-  sayyad:[{ar:"Awwal le3be: SAYYAD! Ishta2o 3al 3asafir, mesh 3ala ba3ed ya 7ayawanet.",en:"First up, SAYYAD! Shoot the birds, not each other. Animals."},
-          {ar:"SAYYAD! Labneh l kalb 7adder… iza 2tal7to l ba6, ana mesh mas2oul.",en:"SAYYAD! If you shoot the dog, that's on you."}],
-  run:[{ar:"Apocalypse Run! El sama 3am tewa2a3, w {n} ba3do 3am ye2ra l so2al.",en:"Apocalypse Run! The sky is falling, and {n} is still reading the first question."},
+  run:[{ar:"Awwal le3be: Apocalypse Run! El sama 3am tewa2a3, w {n} ba3do 3am ye2ra l so2al.",en:"Apocalypse Run! The sky is falling, and {n} is still reading the first question."},
        {ar:"5 sbe2at! Ya3ne 5 marrat ra7 nchouf {n} 3am yekhsar.",en:"Five races. Five chances to watch {n} lose. I love this job."}],
   draw:[{ar:"Picass-Oh! Rsemo… aw a3mlo hek shi biyeshbah l rasem.",en:"Picass-Oh! Draw something. Or something shaped like a crime."},
         {ar:"Wa2t l fan! {n}, ma tersom ras2ak, ma 3anna wa2t.",en:"Art time. {n}, please don't draw yourself, we don't have the budget."}],
@@ -89,7 +87,7 @@ const L={
 };
 const pickFrom=(a,used)=>{const fresh=a.map((x,i)=>i).filter(i=>!used.has(a[i].en));const i=fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:Math.floor(Math.random()*a.length);used.add(a[i].en);return a[i]};
 const fill=(s,v)=>s.replace(/\{(\w)\}/g,(m,k)=>v[k]!=null?v[k]:m);
-const GN={sayyad:"SAYYAD!",run:"Apocalypse Run",draw:"Picass-Oh!",meme:"Memesis",brain:"Mind Melt",kart:"Yalla Kart",ensan:"Ensan Hayawan Shay2"};
+const GN={run:"Apocalypse Run",draw:"Picass-Oh!",meme:"Memesis",brain:"Mind Melt",kart:"Yalla Kart",ensan:"Ensan Hayawan Shay2"};
 
 /* ---------------- director (runs on the room host's phone only) ----------------
    Returns a list of beats {at:ms, say:{ar,en}, cam:{k,p}, fx}. */

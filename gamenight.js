@@ -1,12 +1,11 @@
-/* GAME NIGHT — Judos party show: lobby, 3D studio, 7 events in a row, finale for the top 2, ceremony.
+/* GAME NIGHT — Judos party show: lobby, 3D studio, 6 events in a row, finale for the top 2, ceremony.
    The games themselves are untouched: each one is opened in its own room through the Game Night switch (J.gameNight). */
-import * as SH from "./gnshow.js?v=1";
+import * as SH from "./gnshow.js?v=2";
 let I=null;            // glue from index.html (window.GNI)
 let G=null;            // the room I'm in
 let CAST=null,THREE=null,AV3=null;
 const PTS=[12,10,8,7,6,5,4,3,2,1];
 const EVENTS=[
-  {g:"sayyad",n:"SAYYAD!",sub:"2 rounds",need:1,rounds:2},
   {g:"run",n:"Apocalypse Run",sub:"5 races",need:5},
   {g:"draw",n:"Picass-Oh!",sub:"4 rounds",need:1},
   {g:"meme",n:"Memesis",sub:"4 rounds",need:1},
@@ -14,7 +13,8 @@ const EVENTS=[
   {g:"kart",n:"Yalla Kart",sub:"1 cup · 4 tracks",need:1,cup:1},
   {g:"ensan",n:"Ensan Hayawan Shay2",sub:"10 rounds",need:1,rounds:10}];
 const FINALE=[{g:"run",n:"Final Apocalypse Run",sub:"1 race",need:1},{g:"kart",n:"Final Yalla Kart",sub:"1 track",need:1,track:1}];
-const evAt=i=>i<7?EVENTS[i]:FINALE[i-7];
+const NE=EVENTS.length;
+const evAt=i=>i<NE?EVENTS[i]:FINALE[i-NE];
 const COLS=["#FF5D8F","#29D3B5","#FFCF3A","#6B4EF0","#2FD46B","#FF7A3D","#4FB0FF","#B98CFF","#E8457A","#F2A516","#1E9E66","#8C6CF0"];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ord=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
@@ -129,7 +129,7 @@ export function tab(glue){I=glue;window.GNRES=onResult;window.GNBACK=onBack;css(
   if(!G)renderHome();else render()}
 
 function renderHome(){const el=$("gamenight");if(!el)return;el.dataset.h="";const cast=CAST?castList().slice(0,5):[];
-  el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>7 games · 3 to 12 friends · 1 champion</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
+  el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>${NE} games · 3 to 12 friends · 1 champion</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
   <button class="gn-btn" data-gn="create">CREATE ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button>
   <div class="gn-card"><b>Tonight's games:</b> ${EVENTS.map(e=>esc(e.n)).join(" · ")} · then the Finale for the top 2.</div>
   <div class="gn-card">Everyone picks a Judos character. After each game you come back to the studio and the scoreboard updates. 1st place gets 12 points, then 10, 8, 7, 6 and down to 1.</div></div>`}
@@ -192,17 +192,17 @@ function hostTick(now){const st=G.st;if(!st)return;
     const lim=ev.g==="run"?240000:150000;
     if(all||(ev.fd&&now-ev.fd>lim)||now-ev.t0>40*60000)finishEvent();return}
   if(st.ph==="results"&&now>=st.e){const i=st.i;
-    if(i<6)return hset(Object.assign({ph:"studio",i:i+1,last:null},nextShow(i+1)));
-    if(i===6){const sr=standings(),fin=sr.slice(0,2).map(r=>r.p),out=sr.slice(2).map(r=>r.p).sort(()=>Math.random()-.5);return hset(Object.assign({ph:"finale",i:7,fin,wins:{[fin[0]]:0,[fin[1]]:0},last:null},show("finale",{fin,out},12000)))}
-    if(i===7)return hset({ph:"studio",i:8,e:now+8000,last:null,show:null});
+    if(i<NE-1)return hset(Object.assign({ph:"studio",i:i+1,last:null},nextShow(i+1)));
+    if(i===NE-1){const sr=standings(),fin=sr.slice(0,2).map(r=>r.p),out=sr.slice(2).map(r=>r.p).sort(()=>Math.random()-.5);return hset(Object.assign({ph:"finale",i:NE,fin,wins:{[fin[0]]:0,[fin[1]]:0},last:null},show("finale",{fin,out},12000)))}
+    if(i===NE)return hset({ph:"studio",i:NE+1,e:now+8000,last:null,show:null});
     const f=st.fin,w=st.wins||{},champ=(w[f[1]]||0)>(w[f[0]]||0)?f[1]:f[0],sec=champ===f[0]?f[1]:f[0],third=standings().map(r=>r.p).filter(p=>p!==champ&&p!==sec)[0]||null;
     const top=[champ,sec,third].filter(Boolean);return hset(Object.assign({ph:"cer",top,last:null},show("cer",{top})))}}
 const repOf=(k,key)=>{const p=byPeer(k);if(p&&p.sameTab)return G.res[key];const r=p&&p.presence.res;return r&&Array.isArray(r[key])?r[key]:G.lastRes&&G.lastRes[k]&&G.lastRes[k][key]||null};
 function startEvent(i){const st=G.st,E=evAt(i),now=Date.now();
   const alive=st.roster.map(r=>r.p).filter(k=>byPeer(k));
-  const pl=i<7?alive:st.fin.filter(k=>byPeer(k));
-  if(i>=7&&pl.length<2){/* a finalist left: the other one wins the rest */const w={...st.wins};pl.forEach(k=>w[k]=(w[k]||0)+1);G.st.wins=w;G.st.ph="results";G.st.e=now+3000;G.st.last={key:"skip"+i,rows:pl.map(k=>({p:k,place:1,pts:0}))};pub({st:G.st});return}
-  const gh=i<7?(pl.includes(myPeer())?myPeer():pl[0]):pl[0];
+  const pl=i<NE?alive:st.fin.filter(k=>byPeer(k));
+  if(i>=NE&&pl.length<2){/* a finalist left: the other one wins the rest */const w={...st.wins};pl.forEach(k=>w[k]=(w[k]||0)+1);G.st.wins=w;G.st.ph="results";G.st.e=now+3000;G.st.last={key:"skip"+i,rows:pl.map(k=>({p:k,place:1,pts:0}))};pub({st:G.st});return}
+  const gh=i<NE?(pl.includes(myPeer())?myPeer():pl[0]):pl[0];
   const ev={key:st.gid+":"+i,i,g:E.g,code:I.newCode(),gh,pl,need:E.need,t0:now,fd:0};
   if(E.rounds)ev.rounds=E.rounds;if(E.cup)ev.cup=Math.floor(Math.random()*8);if(E.track)ev.tracks=[Math.floor(Math.random()*32)];
   hset({ph:"event",ev,show:null})}
@@ -211,12 +211,12 @@ function finishEvent(){const st=G.st,ev=st.ev,now=Date.now();
   const ok=rows.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc),out=rows.filter(r=>r.sc==null);
   let place=0,prev=null;ok.forEach((r,ix)=>{if(r.sc!==prev){place=ix+1;prev=r.sc}r.place=place});
   const board={...st.board},wins={...(st.wins||{})},lastPts={...(st.lastPts||{})};
-  ok.forEach(r=>{if(ev.i<7){r.pts=PTS[r.place-1]||1;board[r.p]=(board[r.p]||0)+r.pts;lastPts[r.p]=r.pts}else{r.pts=r.place===1?1:0;wins[r.p]=(wins[r.p]||0)+r.pts}});
-  out.forEach(r=>{r.place=0;r.pts=0;if(ev.i<7)lastPts[r.p]=0});
+  ok.forEach(r=>{if(ev.i<NE){r.pts=PTS[r.place-1]||1;board[r.p]=(board[r.p]||0)+r.pts;lastPts[r.p]=r.pts}else{r.pts=r.place===1?1:0;wins[r.p]=(wins[r.p]||0)+r.pts}});
+  out.forEach(r=>{r.place=0;r.pts=0;if(ev.i<NE)lastPts[r.p]=0});
   const hist=(st.hist||[]).concat([{i:ev.i,rows:ok.concat(out).map(r=>[r.p,r.place,r.pts])}]);
-  G.st=Object.assign({},st,{ph:"results",e:now+10000,board,wins,lastPts,hist,last:{key:ev.key,i:ev.i,rows:ok.concat(out)},ev:null});Object.assign(G.st,show("results",{rows:ok,finale:ev.i>=7},10000));pub({st:G.st});render()}
+  G.st=Object.assign({},st,{ph:"results",e:now+10000,board,wins,lastPts,hist,last:{key:ev.key,i:ev.i,rows:ok.concat(out)},ev:null});Object.assign(G.st,show("results",{rows:ok,finale:ev.i>=NE},10000));pub({st:G.st});render()}
 function standings(){const st=stNow();if(!st)return[];const b=st.board||{},lp=st.lastPts||{};
-  const firsts={};(st.hist||[]).forEach(h=>h.rows.forEach(([p,pl])=>{if(pl===1&&h.i<7)firsts[p]=(firsts[p]||0)+1}));
+  const firsts={};(st.hist||[]).forEach(h=>h.rows.forEach(([p,pl])=>{if(pl===1&&h.i<NE)firsts[p]=(firsts[p]||0)+1}));
   return st.roster.map((r,ix)=>({...r,pts:b[r.p]||0,ix})).sort((a,c)=>c.pts-a.pts||(firsts[c.p]||0)-(firsts[a.p]||0)||(lp[c.p]||0)-(lp[a.p]||0)||a.ix-c.ix)}
 
 function startNight(){const all=peersAll().filter(p=>p.presence.ch&&claimOk(p,peersAll())).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
@@ -459,7 +459,7 @@ async function build3D(){await load3D();await loadCast();if(!G||!G.studio)return
   drawScreen(true);loop()}
 function loop(){if(!S3)return;cancelAnimationFrame(S3.raf);const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const f=()=>{if(!S3||!G||!G.studio){if(S3)S3.raf=0;return}S3.raf=requestAnimationFrame(f);const t=(performance.now()-S3.t0)/1000;const st=stNow();
-    const champ=st&&st.ph==="cer"?st.top[0]:null,fin=st&&st.fin&&st.i>=7?st.fin:null;
+    const champ=st&&st.ph==="cer"?st.top[0]:null,fin=st&&st.fin&&st.i>=NE?st.fin:null;
     S3.pods.forEach(P=>{if(!rm){try{CAST.animFig(P.fig,t,0,P.ph)}catch(e){}P.holder.position.y=P.p===champ?Math.abs(Math.sin(t*5))*.5:0;P.holder.rotation.y=P.p===champ?t*2:0}
       const out=fin&&!fin.includes(P.p);P.g.position.y=out?-.05:0});
     if(!rm)S3.bulbs.forEach((b,i)=>b.material.color.set(((i+Math.floor(t*2))%2)?0xffffff:0xFFE680));
@@ -509,7 +509,7 @@ function drawScreen(force){if(!S3)return;const st=stNow();if(!st)return;const ro
   const F=(s,w,f)=>`${w||900} ${s}px ${f||"Nunito, sans-serif"}`;
   if(st.ph==="cer"){const ch=st.roster.find(r=>r.p===st.top[0]);c.fillStyle="#6B4EF0";c.font=F(44,900,"Unbounded, sans-serif");c.textAlign="center";c.fillText("CHAMPION",W/2,120);c.fillStyle="#141414";c.font=F(110,400,"'Lilita One', sans-serif");c.fillText(ch?ch.nm:"",W/2,260);
     c.font=F(36,800);c.fillStyle="#6d6656";const two=st.roster.find(r=>r.p===st.top[1]),thr=st.roster.find(r=>r.p===st.top[2]);c.fillText(`2nd ${two?two.nm:""}${thr?"   ·   3rd "+thr.nm:""}`,W/2,360);S3.stx.needsUpdate=true;return}
-  if(st.i>=7&&fin.length===2&&st.ph!=="results"||st.ph==="finale"){const a=st.roster.find(r=>r.p===fin[0]),b=st.roster.find(r=>r.p===fin[1]),w=st.wins||{};
+  if(st.i>=NE&&fin.length===2&&st.ph!=="results"||st.ph==="finale"){const a=st.roster.find(r=>r.p===fin[0]),b=st.roster.find(r=>r.p===fin[1]),w=st.wins||{};
     c.textAlign="center";c.fillStyle="#6B4EF0";c.font=F(44,900,"Unbounded, sans-serif");c.fillText("THE FINALE",W/2,80);c.fillStyle="#141414";c.font=F(72,400,"'Lilita One', sans-serif");
     c.fillText(a?a.nm:"",W*.25,210);c.fillText(b?b.nm:"",W*.75,210);c.font=F(120,400,"'Lilita One', sans-serif");c.fillStyle="#6B4EF0";c.fillText(`${w[fin[0]]||0} - ${w[fin[1]]||0}`,W/2,360);
     c.font=F(24,800);c.fillStyle="#6d6656";c.fillText("Run, then Kart · 1 point per win · 1-1: higher board place wins",W/2,450);S3.stx.needsUpdate=true;return}
@@ -522,7 +522,7 @@ function drawScreen(force){if(!S3)return;const st=stNow();if(!st)return;const ro
     c.fillStyle="#141414";c.font=F(32,900);c.fillText(r.nm.slice(0,11),664,y+35);c.textAlign="right";c.fillStyle="#6B4EF0";c.fillText(String(r.pts),1000,y+35);c.textAlign="left"});
   if(rows.length>8){c.fillStyle="#6d6656";c.font=F(22,800);c.fillText(`+${rows.length-8} more on stage`,600,476)}
   S3.stx.needsUpdate=true}
-function drawLabels(){if(!S3)return;const st=stNow();if(!st)return;const b=st.board||{},fin=st.fin&&st.i>=7?st.fin:null,w=st.wins||{};
+function drawLabels(){if(!S3)return;const st=stNow();if(!st)return;const b=st.board||{},fin=st.fin&&st.i>=NE?st.fin:null,w=st.wins||{};
   S3.pods.forEach(P=>{const out=fin&&!fin.includes(P.p),gone=!byPeer(P.p),txt=fin&&!out?`${w[P.p]||0} WIN${(w[P.p]||0)===1?"":"S"}`:String(b[P.p]||0),sig=[txt,out,gone].join();if(sig===P.sig)return;P.sig=sig;
     const c=P.lc.getContext("2d");c.clearRect(0,0,256,180);c.fillStyle=out?"#8d84b5":"#6B4EF0";c.fillRect(0,0,256,180);
     c.fillStyle="#fff";c.textAlign="center";c.font="900 34px Nunito, sans-serif";c.fillText(P.ro.nm.slice(0,11),128,52);
@@ -535,17 +535,17 @@ function studioUi(force){if(!G||!G.studio)return;const st=stNow();if(!st)return;
   const secs=Math.max(0,Math.ceil(((st.e||0)-now)/1000)),nm=p=>{const r=st.roster.find(x=>x.p===p);return r?esc(r.nm):"?"};
   let sm="",bg="",ph="";
   if(st.ph==="reveal"){sm="GAME NIGHT";bg=G.popped?"Your host: "+esc(SH.HOST_NAME):"Here comes your host…"}
-  else if(st.ph==="studio"){const E=evAt(st.i);sm=st.i>=7?"FINALE":`EVENT ${st.i+1} OF 7`;bg=`Next up: ${esc(E.n)} in ${secs}`;}
+  else if(st.ph==="studio"){const E=evAt(st.i);sm=st.i>=NE?"FINALE":`EVENT ${st.i+1} OF ${NE}`;bg=`Next up: ${esc(E.n)} in ${secs}`;}
   else if(st.ph==="finale"){sm="THE FINALE";bg=`${nm(st.fin[0])} vs ${nm(st.fin[1])}`;ph=`<h2>Only the top 2 play on!</h2><p style="text-align:center;font-weight:800;margin:0">Everyone else stays on stage and watches. First up: Final Apocalypse Run, then 1 Yalla Kart track. A tie at 1-1 goes to the higher board place.</p>`}
   else if(st.ph==="event"){const E=evAt(st.i),inIt=st.ev&&st.ev.pl.includes(k),done=st.ev&&(G.res[st.ev.key]||[]).length>=st.ev.need;sm=E.n.toUpperCase();
     bg=inIt?(done?"Waiting for the others to finish…":"Get ready…"):`${esc(E.n)} is on. Watching from the stage`;
     if(st.ev){const fin=st.ev.pl.filter(p=>{const r=repOf(p,st.ev.key);return r&&r.length>=st.ev.need}).length;sm+=` · ${fin}/${st.ev.pl.length} done`}}
   else if(st.ph==="results"&&st.last){const E=evAt(st.last.i);sm="RESULTS";bg=esc(E.n);
-    ph=`<div class="side"></div><h2>${esc(E.n)}</h2>${st.last.rows.map(r=>{const ro=st.roster.find(x=>x.p===r.p);return `<div class="gnr"><b style="width:44px">${r.place?ord(r.place):"–"}</b><i style="background:${ro?ro.c:"#999"}"></i><span>${ro?esc(ro.nm):"?"}${r.p===k?" (you)":""}</span><em>${st.last.i<7?"+"+r.pts:r.pts?"WIN":""}</em></div>`}).join("")}`}
+    ph=`<div class="side"></div><h2>${esc(E.n)}</h2>${st.last.rows.map(r=>{const ro=st.roster.find(x=>x.p===r.p);return `<div class="gnr"><b style="width:44px">${r.place?ord(r.place):"–"}</b><i style="background:${ro?ro.c:"#999"}"></i><span>${ro?esc(ro.nm):"?"}${r.p===k?" (you)":""}</span><em>${st.last.i<NE?"+"+r.pts:r.pts?"WIN":""}</em></div>`}).join("")}`}
   else if(st.ph==="cer"){const tp=st.top.map(p=>st.roster.find(r=>r.p===p));sm="CHAMPION";bg=tp[0]?esc(tp[0].nm)+" wins Game Night!":"";
     const col=(r,h,n)=>r?`<div>${face(r.ch,"x")}<b>${esc(r.nm)}</b><div class="gnst2" style="height:${h}px">${n}</div></div>`:"<div></div>";
     ph=`<h2>Game Night champions</h2><div class="gnpod">${col(tp[1],70,2)}${col(tp[0],100,1)}${col(tp[2],50,3)}</div><p style="text-align:center;font-weight:800;margin:6px 0">Coins: 1st 300 · 2nd 200 · 3rd 150 · everyone else 75</p><button class="gn-btn" data-gn="leave">Finish</button>`}
   ban.innerHTML=`<small>${sm}</small><b>${bg}</b>`;
   if(pan.dataset.h!==ph){pan.dataset.h=ph;pan.innerHTML=ph?`<div class="gnpan${ph.startsWith('<div class="side">')?" side":""}">${ph}</div>`:""}
-  const out=st.fin&&st.i>=7&&!st.fin.includes(k)&&st.ph!=="cer";wt.innerHTML=out?`<div class="gnwatch">You're out, but stay and watch the finale!</div>`:""}
+  const out=st.fin&&st.i>=NE&&!st.fin.includes(k)&&st.ph!=="cer";wt.innerHTML=out?`<div class="gnwatch">You're out, but stay and watch the finale!</div>`:""}
 export const _test={creditsStart,creditsStop,crTimes,get CR(){return CR},get G(){return G},get S3(){return S3},stNow,standings,EVENTS,FINALE};
