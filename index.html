@@ -765,7 +765,7 @@ label[for=pfile],#pdel{display:none!important}
   <h2 class="bh">All games</h2>
   <div class="gbl" style="position:relative"><button id="wmus" aria-label="Music">♪</button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg?v=2" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=2" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=3" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img class="gth" src="img/thumbs/run.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="brain" data-gk="brain" style="--c:#3A2A8C;--d:#221860"><span class="who">Prof. Mikel</span><span class="nm">Mind Melt</span><span class="ln">Mastoul? Prove it.</span><img class="gth" src="img/thumbs/brain.jpg" alt="" loading="lazy"></button>
@@ -3396,7 +3396,7 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=18");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./bouta.js?v=19");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
@@ -3417,7 +3417,7 @@ const V2G={run:["Apocalypse Run","Ignis the meteor","The sky is falling and only
  bouta:["Bouta Charbouta","Djeej the chicken","Build a squad of crazy characters, fuse them, bust other squads and hoard the gems.","chicken","#F2A516","#7a4c00"]};
 const V2K=Object.keys(V2G);
 const GIL=["kart","ensan","run","brain","bouta","draw","meme","rkod","feud"],
- GID={kart:["Yalla Kart","Full gas. No brakes.","#1565D8","kart",[]],ensan:["Ensan Hayawan Shay2","One letter. Shout STOP.","#8C6CF0","img/thumbs/ensan.jpg?v=2",["hfar","drmichael","rita","fares","thalj","sultan"]],
+ GID={kart:["Yalla Kart","Full gas. No brakes.","#1565D8","kart",[]],ensan:["Ensan Hayawan Shay2","One letter. Shout STOP.","#8C6CF0","img/thumbs/ensan.jpg?v=3",["hfar","drmichael","rita","fares","thalj","sultan"]],
  run:["Apocalypse Run","Outrun the fire.","#E0402A","img/3d/meteor.png",["bolt","barq","nahle","fares","thalj","kalb"]],
  brain:["Mind Melt","Three rounds of brain melt.","#3A2A8C","img/3d/brain.png",["drmichael","rita","hfar","bolt","fils","teta"]],
  bouta:["Bouta Charbouta","Bust squads. Grab gems.","#F2A516","img/3d/chicken.png",["djeej","hfar","fils","krab","sultan","barq"]],
