@@ -2314,7 +2314,7 @@ function engineSnd(on,spd){const c=AU.ctx;if(!c)return;if(on&&!AU.eng){const o=c
 
 /* ================= RENDERER / INPUT ================= */
 const R3={};
-function r3init(root){if(R3.renderer)return;const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.outputColorSpace=THREE.SRGBColorSpace;
+function r3init(root){if(R3.renderer)return;const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.outputColorSpace=THREE.SRGBColorSpace;
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
 function disposeScene(s){if(!s)return;s.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 
@@ -2488,7 +2488,7 @@ function hudUpdate(g){if(!HUD)return;const p=g.player;if(!p)return;
 
 /* ================= MAIN LOOP ================= */
 let LOOP=null,PAUSED=false;
-function startLoop(){cancelAnimationFrame(LOOP);let last=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||PAUSED)return;tick(G,dt);render(G,dt)};LOOP=requestAnimationFrame(fr)}
+function startLoop(){cancelAnimationFrame(LOOP);let last=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||PAUSED)return;try{tick(G,dt)}catch(e){console.error("tick",e)}try{render(G,dt)}catch(e){console.error("render",e)}};LOOP=requestAnimationFrame(fr)}
 function stopLoop(){cancelAnimationFrame(LOOP);LOOP=null;engineSnd(false)}
 function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,3.19+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
@@ -2524,7 +2524,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));
   if(g.ahaz)for(const o of g.ahaz){o.up(g.t);o.mesh.position.set(o.x,0,o.z);if(o.act===false)continue;for(const k of g.karts){if(Math.hypot(k.pos.x-o.x,k.pos.z-o.z)<o.r+1.2)hit(k,o.eff==="squash"?"squash":"tumble",null,g)}}
   // places
-  if(g.mode!=="battle"){const order=g.karts.slice().sort((a,b)=>a.finished&&b.finished?a.finishT-b.finishT:a.finished?-1:b.finished?1:b.prog-a.prog);order.forEach((k,j)=>{if(!k.finished||!k.place||k.lockPlace==null)k.place=j+1;if(k.finished&&k.lockPlace==null)k.lockPlace=j+1;if(k.lockPlace!=null)k.place=k.lockPlace})}
+  if(g.mode!=="battle"){const now=performance.now(),pr=k=>k.remote&&k.net&&!k.finished?k.prog+Math.min(.3,(now-k.net.at)/1000)*k.net.s/Math.max(1,g.tr.L/g.tr.N):k.prog;g.karts.forEach(k=>{if(k.finished&&k.finSeq==null)k.finSeq=(g.finC=(g.finC||0)+1)});let order=g.karts.slice().sort((a,b)=>a.finished&&b.finished?(g.net?a.finSeq-b.finSeq:a.finishT-b.finishT):a.finished?-1:b.finished?1:pr(b)-pr(a));if(g.net&&!KN.host&&KN.hostPl&&KN.hostPl.gid===KN.gid){const ids=KN.hostPl.pl,m=new Map(ids.map((id,i)=>[id,i]));if(ids.length===g.karts.length)order=g.karts.slice().sort((a,b)=>m.get(a.id)-m.get(b.id));g.karts.forEach(k=>{if(k.lockPlace==null&&KN.hostPl.fo.includes(k.id)&&k.finished)k.lockPlace=m.get(k.id)+1});g.karts.forEach(k=>{if(k.lockPlace!=null&&!KN.hostPl.fo.includes(k.id))k.lockPlace=null})}g.netOrder=order.map(k=>k.id);order.forEach((k,j)=>{if(!k.finished||!k.place||k.lockPlace==null)k.place=j+1;if(k.finished&&k.lockPlace==null&&(!g.net||KN.host))k.lockPlace=j+1;if(k.lockPlace!=null)k.place=k.lockPlace})}
   // golden nitro expiry
   for(const k of g.karts)if(k.item==="golden"&&k.goldT<=0&&k.goldUsed){k.item=null;k.cnt=0;k.goldUsed=0}
   // music mood
@@ -2694,7 +2694,7 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   if(g.mode==="tt")return ttOver(g);
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
-  const order=g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
+  const order=g.net&&g.netOrder?g.netOrder.map(id=>g.karts.find(k=>k.id===id)):g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
   const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
@@ -2879,7 +2879,7 @@ function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.see
   const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}))
     .concat(g.bots.map(b=>{const ch=CHARS.find(x=>x.id===b.ch)||CHARS[0];return{ch,veh:VEH.find(v=>v.id===b.veh)||VEH[0],name:ch.n,owner:g.host}}));
   RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:g.race||0,tracks:g.tracks||[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
-  setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J});
+  try{setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J})}catch(e){console.error("setupRace",e);racers.forEach(r=>r.look=null);setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J})}
   G.net={t0:g.t0};G.karts.forEach((kk,j)=>{kk.owner=racers[j].owner;kk.remote=kk.owner!==(me&&me.peer);kk.name=racers[j].name});
   goRace();G.player.name=racers[k].name;KN.bt=setInterval(kSend,100)}
 function kNetEv(e){e.s=++KN.seq;KN.evs=KN.evs.concat([e]).slice(-8)}
@@ -2887,9 +2887,9 @@ const KFL=["spinT","tumbleT","squashT","shrinkT","starT","megaT","boostT","autoT
 function kSend(){if(!G||!G.net||!KN.R){clearInterval(KN.bt);return}const s={};
   G.karts.forEach(k=>{if(k.remote)return;let f=0;KFL.forEach((n,i)=>{if(k[n]>0)f|=1<<i});
     s[k.id]=[Math.round(k.pos.x*10),Math.round(k.y*10),Math.round(k.pos.z*10),Math.round(k.head*100),Math.round(k.spd*10),k.lap,Math.round(k.prog),k.idx,k.finished?Math.round(k.finishT):0,f,k.item?KITEMS.indexOf(k.item):-1,k.cnt||0]});
-  KN.R.presence({s,ev:KN.evs,gi:KN.gid}).catch(()=>{})}
+  const hp=KN.host&&G.netOrder?{pl:G.netOrder,fo:G.karts.filter(k=>k.finished).sort((a,b)=>a.finSeq-b.finSeq).map(k=>k.id),gid:KN.gid}:undefined;KN.R.presence({s,ev:KN.evs,gi:KN.gid,hp}).catch(()=>{})}
 function kApply(){const g=KN.g;if(!g)return;const now=performance.now();
-  kPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;
+  kPeers().forEach(p=>{const P=p.presence;if(!p.sameTab&&P.host&&P.hp&&P.hp.gid===g.id)KN.hostPl=P.hp;if(p.sameTab||P.gi!==g.id)return;
     if(P.s)for(const id in P.s){const k=G.karts[+id];if(!k||!k.remote||k.owner!==p.peer)continue;const a=P.s[id];if(!Array.isArray(a))continue;
       k.net={x:a[0]/10,y:a[1]/10,z:a[2]/10,h:a[3]/100,s:a[4]/10,at:now};k.lap=a[5];k.prog=a[6];k.idx=a[7];if(a[8]&&!k.finished){k.finished=true;k.finishT=a[8]}
       KFL.forEach((n,i)=>{k[n]=a[9]&(1<<i)?Math.max(k[n],.3):0});k.item=a[10]>=0?KITEMS[a[10]]:null;k.cnt=a[11]}
