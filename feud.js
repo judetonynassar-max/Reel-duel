@@ -458,14 +458,18 @@ const CSS=`
 #ff .ff-cap .ttl{background:none;box-shadow:none;color:#F5C542;font-size:34px;line-height:1.05;text-shadow:0 5px 0 #6b4400,0 0 30px rgba(245,197,66,.6)}
 #ff .ff-mute{position:absolute;right:calc(8px + env(safe-area-inset-right));top:46%;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(11,8,32,.7);font-size:17px;cursor:pointer}
 @media (orientation:landscape) and (min-width:700px){#ff .ff-say{grid-column:2;grid-row:2;align-self:start}#ff .ff-cap{top:16%;right:50%}}
+#ff.typing .ff-say,#ff.typing .ff-cap{display:none}#ff.typing .ff-ui{padding-bottom:0}
+#ff.typing .ff-dock{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom));grid-column:1/-1;max-width:none;width:auto;margin:0 -12px;border-radius:14px 14px 0 0;z-index:30;padding:8px 12px;gap:6px;background:#0b0820;box-shadow:0 -6px 18px rgba(0,0,0,.6)}
+#ff.typing .ff-dock>*:not(.ff-in):not(.ff-turn){display:none}#ff.typing .ff-dock .ff-turn{margin:0;padding:3px 10px;font-size:12px}#ff.typing .ff-in input{min-height:44px}
 @media (prefers-reduced-motion:reduce){#ff .ff-say,#ff .ff-cap div{animation:none}#ff .ff-tile.flip,#ff .ff-x i{animation:none}}
 .jcc.feud .cd{background:#141033;border:4px solid #F5C542;color:#fff;box-shadow:0 6px 0 #6B4EF0}.jcc.feud .ok{background:#F5C542;color:#141414;box-shadow:0 4px 0 #a37d14}.jcc.feud .am{color:#F5C542}
 `;
+function typing(on){if(!ROOT)return;clearTimeout(typing.t);if(on){if(innerWidth>innerHeight)ROOT.classList.add("typing")}else typing.t=setTimeout(()=>{const a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName)||!ROOT.contains(a))ROOT.classList.remove("typing")},250)}
 function fit(){if(!ROOT)return;const v=window.visualViewport;ROOT.style.height=(v?v.height:innerHeight)+"px";ROOT.style.top=(v?v.offsetTop:0)+"px"}
 export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEventListener("resize",fit);if(window.visualViewport)visualViewport.removeEventListener("resize",fit);if(ROOT){ROOT.remove();ROOT=null}const c=document.getElementById("ff-css");if(c)c.remove();if(J&&J.onClose)J.onClose()}
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
-  ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
+  ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
   try{CAST=CAST||(await import("./bouta.js?v=17")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
