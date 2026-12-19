@@ -764,6 +764,7 @@ label[for=pfile],#pdel{display:none!important}
   <div id="tpick" class="tp"></div>
   <h2 class="bh">All games</h2>
   <div class="gbl" style="position:relative"><button id="wmus" aria-label="Music">♪</button>
+    <button class="gban burst th" id="go-avatar" style="--c:#6B4EF0;--d:#3b2a9c"><span class="who">Your own 3D you</span><span class="nm">Avatar Studio</span><span class="ln">Build your face, hair and style. It shows up across Judos.</span><img class="gth" src="img/thumbs/avatar.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-kart" data-gk="kart" style="--c:#1565D8;--d:#0c4396"><span class="who">Turbo Toufic</span><span class="nm">Yalla Kart</span><span class="ln">Full gas, no brakes.</span><img class="gth" src="img/thumbs/kart.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=4" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=3" alt="" loading="lazy"></button>
@@ -1804,7 +1805,7 @@ function clean(d){
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
   if(Array.isArray(d.paid))m.paid=window.JPAIDTRIM(d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).map(x=>[x[0],n(x[1]),n(x[2])]));m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
-  if(d.look&&typeof d.look==="object"){const L={};for(const k of ["hair","top","glasses","hat","face","aura"])if(typeof d.look[k]==="string"&&/^[a-z]{1,12}$/.test(d.look[k]))L[k]=d.look[k];for(const k of ["hc","tc","pc","hatc"])if(typeof d.look[k]==="string"&&/^#[0-9A-Fa-f]{6}$/.test(d.look[k]))L[k]=d.look[k];if(Number.isInteger(d.look.skin))L.skin=Math.max(0,Math.min(5,d.look.skin));if(Number.isInteger(d.look.eyes))L.eyes=Math.max(0,Math.min(2,d.look.eyes));m.look=L}
+  if(d.look&&typeof d.look==="object"){const L={};let n=0;for(const k of Object.keys(d.look)){if(++n>90)break;if(!/^[a-zA-Z]{1,8}$/.test(k))continue;const v=d.look[k];if(typeof v==="string"&&/^(#[0-9A-Fa-f]{6}|[a-z0-9]{0,12})$/.test(v))L[k]=v;else if(Number.isInteger(v)&&v>=-99&&v<=99)L[k]=v}m.look=L}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
   if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad","feud"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
   if(d.ch&&typeof d.ch==="object")for(const k of Object.keys(d.ch).slice(0,40)){const a=d.ch[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&Array.isArray(a))m.ch[k]=a.filter(x=>Array.isArray(x)&&typeof x[0]==="number"&&typeof x[1]==="string").slice(-25).map(x=>[x[0],x[1].slice(0,200)])}
@@ -3396,16 +3397,18 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=29");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./bouta.js?v=30");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
-  try{const m=await import("./rkod.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./rkod.js?v=4");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+$("go-avatar").addEventListener("click",async()=>{try{const m=await import("./avstudio.js?v=1");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}});
+window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
-  try{const m=await import("./feud.js?v=3");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./feud.js?v=4");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
   try{const m=await import("./ensan.js?v=4");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=40");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=41");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3490,7 +3493,7 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-v2open]");
 
 
 /* ===== Judos v2: coins, levels, 3D avatar, Me ===== */
-const AVURL="./avatar3d.js?v=1",THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const AVURL="./avatar3d.js?v=2",THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let AV3=null,TH3=null;async function av3(){if(!AV3)[AV3,TH3]=await Promise.all([import(AVURL),import(THREEURL)]);return AV3}
 const GKEYS=[["run","Apocalypse Run"],["draw","Picass-Oh!"],["meme","Memesis"],["brain","Mind Melt"],["kart","Yalla Kart"],["bouta","Bouta Charbouta"]];
 const GIMG={run:"meteor",draw:"brush",meme:"laugh",brain:"brain",kart:"kart",bouta:"chicken"};
@@ -3520,7 +3523,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   <h3 class="bh2">Top 3 games</h3><div class="mtop">${top.length?top.map(([k,v],i)=>`<div class="mtg" style="--c:${V2G[k][4]}"><span class="rk">${i+1}</span><img src="img/3d/${GIMG[k]}.png" alt=""><b>${esc(nm[k])}</b><span>${v.w} win${v.w==1?"":"s"} · ${Math.round(v.w/v.p*100)}%</span></div>`).join(""):`<div class="bmut">Play some games to fill this in.</div>`}</div>
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>v2Wardrobe("hair");$("mshop").onclick=()=>v2Wardrobe("shop");$("m2save").onclick=()=>{setNick($("m2nick").value);toastJ("Name saved")};
+  if(mine){$("mcust").onclick=()=>$("go-avatar").click();$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=1");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};$("m2save").onclick=()=>{setNick($("m2nick").value);toastJ("Name saved")};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}
   const vb=$("m2").querySelector("[data-v2back]");if(vb)vb.onclick=()=>goTab("social");
   av3().then(A=>{const r=$("mroad");if(r)r.innerHTML=A.LEVELS.map(([lv,t])=>`<div class="${L>=lv?"ok":""}${lv===50?" leg":""}"><b>Lv ${lv}</b><span>${esc(t)}</span><i>${L>=lv?"Unlocked":(xpFor(lv)-p.xp).toLocaleString()+" XP to go"}</i></div>`).join("");
@@ -3657,7 +3660,7 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 /* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
 window.GN_ON=false;
 let GNMOD=null;
-async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=9");return GNMOD}
+async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=10");return GNMOD}
 function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
 function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
 window.GNI={

@@ -753,7 +753,7 @@ export async function open(judos){J=judos;if(document.getElementById("rkw"))retu
   ROOT=document.createElement("div");ROOT.id="rkw";ROOT.innerHTML=`<style>${CSS}</style><canvas class="rk-cv"></canvas>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   UI=document.createElement("div");UI.className="rk-ui";ROOT.appendChild(UI);ROOT.addEventListener("click",onAct);
   view(`<div class="rk-load">Loading Rkod Wle…</div>`);
-  try{const m=await import("./bouta.js?v=16");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
+  try{const m=await import("./bouta.js?v=18");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
   CV=ROOT.querySelector(".rk-cv");RN=new THREE.WebGLRenderer({canvas:CV,antialias:true});RN.setPixelRatio(Math.min(2,devicePixelRatio));RN.setSize(innerWidth,innerHeight);RN.shadowMap.enabled=true;
   addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",resize);J.closeMe=close;P();save();
   if(J.autoHost&&J.autoHost.g==="rkod"){const c=J.autoHost.c;J.autoHost=null;return nEnter(c,true)}

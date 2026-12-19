@@ -109,7 +109,7 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 `;document.head.appendChild(s)}
 
 /* ---------------- cast ---------------- */
-async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=17");CAST=m.CAST;return CAST}
+async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=18");CAST=m.CAST;return CAST}
 async function load3D(){if(THREE)return;AV3=await I.av3();THREE=I.three()}
 const castList=()=>CAST?CAST.CH.filter(c=>c.id!==MYAV):[];
 const chName=id=>id===MYAV?"Own avatar":((CAST&&CAST.CH.find(c=>c.id===id))||{n:"?"}).n;
@@ -264,7 +264,7 @@ function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.sli
   const mine=me&&me.presence.ch,sel=G.sel||mine,ps=ord.slice(0,MAXP),readyAll=ps.length>=minP()&&ps.every(p=>p.presence.ch&&claimOk(p,all)&&(p.presence.rdy||p.presence.host));
   const tile=(id,n,img,extra)=>{const tk=id!==MYAV&&takenBy(id);const cls=["gn-ch",mine===id?"mine":"",sel===id&&mine!==id?"sel":"",tk?"taken":"",extra||""].join(" ");
     return `<button class="${cls}" data-pick="${esc(id)}" aria-label="${esc(n)}${tk?" (taken)":""}" ${tk?"disabled":""}>${tk?`<span class="tg">TAKEN</span>`:""}${img}<span class="n">${esc(n)}</span></button>`};
-  const own=lv>=60?tile(MYAV,"My avatar",`<span class="fav" style="display:grid;place-items:center;background:#6B4EF0;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span>`):`<button class="gn-ch lock" disabled aria-label="Own avatar unlocks at level 60"><span class="tg" style="color:#6d6656">LV 60</span><span class="fav" style="display:grid;place-items:center;background:#c9c2b2;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span><span class="n">My avatar</span></button>`;
+  const own=lv>=20?tile(MYAV,"My avatar",`<span class="fav" style="display:grid;place-items:center;background:#6B4EF0;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span>`):`<button class="gn-ch lock" disabled aria-label="Own avatar unlocks at level 20"><span class="tg" style="color:#6d6656">LV 20</span><span class="fav" style="display:grid;place-items:center;background:#c9c2b2;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span><span class="n">My avatar</span></button>`;
   const grid=own+(CAST?castList().map(c=>tile(c.id,c.n,face(c.id,"x"))).join(""):"");
   const prow=p=>{const P=p.presence,cOk=P.ch&&claimOk(p,all),net=netOf(p.peer);
     return `<div class="gn-p">${cOk?face(P.ch):`<span class="fc" style="display:inline-block;background:#E7E1D4"></span>`}<span class="nm"><b>${esc(P.nm)}${p.sameTab?" (you)":""}</b><i>Lv ${P.lv||1} · ${cOk?esc(chName(P.ch)):"picking…"}${P.host?" · Host":""}</i></span><span class="net ${net}">${net==="s"?"Strong":net==="w"?"Weak":"Lost"}</span><span class="rd ${P.rdy||P.host&&cOk?"y":""}">${P.rdy||P.host&&cOk?"Ready":cOk?"Not ready":"Picking"}</span></div>`};
@@ -287,7 +287,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ga
   if(a==="leave"){if(G&&stNow()&&stNow().ph!=="lobby"&&!confirm("Leave Game Night? You can't come back in."))return;leave(true);return}
   if(!G)return;
   if(a==="invite"){const url=location.href.split("#")[0]+"#gn="+G.code,txt=`Join my Judos Game Night! Code ${G.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(txt);I.toast("Invite copied")}catch(er){I.toast("Code: "+G.code.toUpperCase())}return}
-  if(a==="confirm"){if(G.sel===MYAV&&I.level()<60){G.sel=null;render();return}if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;if(G.sel===MYAV&&I.level()<60)return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
+  if(a==="confirm"){if(G.sel===MYAV&&I.level()<20){G.sel=null;render();return}if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;if(G.sel===MYAV&&I.level()<20)return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
   if(a==="ready"){const me=meP();pub({rdy:!(me&&me.presence.rdy)});setTimeout(render,60);return}
   if(a==="start"&&G.host)return startNight();
   if(a==="skipcr"){const s=stNow();if(G.host&&s&&s.ph==="credits")hset(Object.assign({ph:"reveal"},show("reveal",{roster:s.roster.map(r=>r.p)},12000)));return}

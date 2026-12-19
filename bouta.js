@@ -1,6 +1,6 @@
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=1";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=2";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
 let SATON=false;const _setHex=THREE.Color.prototype.setHex,_hsl={h:0,s:0,l:0};
@@ -1517,7 +1517,7 @@ const NEED={};WORLDS.forEach((w,i)=>{let L=CH.filter(c=>c.w===i&&!c.ev);if(i===0
   if(i===0){L.forEach((c,k)=>NEED[c.id]=k<START.length?0:Math.round(6+(k-START.length)*(hi-8)/(L.length-START.length)))}else L.forEach((c,k)=>NEED[c.id]=Math.round(lo+k*(hi-lo)/L.length))});
 const charNeed=c=>c.ev?null:NEED[c.id];
 function nextUnlock(){const e=BP().energy;return CH.filter(c=>!c.ev&&!charUnlocked(c)&&NEED[c.id]>e).sort((a,b)=>NEED[a.id]-NEED[b.id])[0]}
-function syncWorlds(){const b=BP();b.seenEl=b.seenEl||[];if(J.level&&J.level()>=30&&!b.col.you3d){grantChar("you3d");setTimeout(()=>toast("Level 30! Your avatar joined your Bouta squad!"),600)}const news=eligLocked().filter(c=>!b.seenEl.includes(c.id));news.forEach(c=>b.seenEl.push(c.id));START.forEach(id=>{if(!b.col[id])grantChar(id)});return news}
+function syncWorlds(){const b=BP();b.seenEl=b.seenEl||[];if(J.level&&J.level()>=20&&!b.col.you3d){grantChar("you3d");setTimeout(()=>toast("Level 20! Your avatar joined your Bouta squad!"),600)}const news=eligLocked().filter(c=>!b.seenEl.includes(c.id));news.forEach(c=>b.seenEl.push(c.id));START.forEach(id=>{if(!b.col[id])grantChar(id)});return news}
 const maxStage=()=>Math.max(0,...Object.values(BP().col).map(p=>{let s=0;p.n.forEach((v,i)=>{if(v>0)s=i});return s}));
 const statVal=k=>{const b=BP(),s=b.stats;if(k==="worldsUnl")return WORLDS.filter((w,i)=>worldOpen(i)).length;if(k==="worldsPlayed")return s.worlds.length;if(k==="chars")return Object.keys(b.col).length;if(k==="maxStage")return maxStage();if(k==="decos")return b.placed.length;if(k==="skins")return b.skins.length;if(k==="achs")return b.ach.length;return s[k]||0};
 function checkAch(){const b=BP(),news=[];ACH.forEach((a,i)=>{if(!b.ach.includes(i)&&statVal(a[2])>=a[3]){b.ach.push(i);news.push(a);b.coins+=50;b.stars+=5;b.hammers+=3}});return news}

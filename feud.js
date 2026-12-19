@@ -62,7 +62,7 @@ function lobby(){const s=st(),me=meP(),T=lobbyTeams(),total=T[0].length+T[1].len
       ${S.host?`<button data-mv="${esc(m.u)}" aria-label="Move ${esc(m.nm)} to the other team">⇄</button>${m.bot?`<button data-df="${esc(m.u)}" aria-label="Change difficulty">Lv</button><button data-rb="${esc(m.u)}" aria-label="Remove bot">✕</button>`:""}`:""}</div>`).join("")||`<p class="ff-dim">No one yet</p>`}
     ${myT!==t?`<button class="ff-btn sm w" data-jt="${t}">Join ${esc(s.tn[t])}</button>`:""}
     ${S.host&&s.mode==="bots"&&total<MAXP?`<button class="ff-btn sm k" data-ab="${t}">+ Add bot</button>`:""}</div>`;
-  const grid=`<button class="ff-ch ${mine==="you3d"?"mine":""} ${sel==="you3d"&&mine!=="you3d"?"sel":""}" data-pick="you3d"><span class="fav">★</span><span>My avatar</span></button>`+cast.map(c=>{const tk=takenBy(c.id);return `<button class="ff-ch ${mine===c.id?"mine":""} ${sel===c.id&&mine!==c.id?"sel":""} ${tk?"tk":""}" data-pick="${c.id}" ${tk?"disabled":""}>${CAST.faceImg(c.id,"x")}<span>${tk?"TAKEN":esc(c.n)}</span></button>`}).join("");
+  const grid=((J.level?J.level():1)>=20?`<button class="ff-ch ${mine==="you3d"?"mine":""} ${sel==="you3d"&&mine!=="you3d"?"sel":""}" data-pick="you3d"><span class="fav">★</span><span>My avatar</span></button>`:"")+cast.map(c=>{const tk=takenBy(c.id);return `<button class="ff-ch ${mine===c.id?"mine":""} ${sel===c.id&&mine!==c.id?"sel":""} ${tk?"tk":""}" data-pick="${c.id}" ${tk?"disabled":""}>${CAST.faceImg(c.id,"x")}<span>${tk?"TAKEN":esc(c.n)}</span></button>`}).join("");
   return `<div class="ff-lob"><div class="ff-top"><button class="ff-btn sm w" data-a="menu">Leave</button><b>AAYLE AA FARED MAYLE</b><span class="ff-code">${esc(S.code.toUpperCase())}</span></div>
    <div class="ff-mode">${s.mode==="bots"?"Friends + Bots":"Friends Only"}${S.host?` · <button class="ff-link" data-a="mode">switch</button>`:""} · <button class="ff-link" data-a="invite">Send invite</button></div>
    <div class="ff-teams">${col(0)}${col(1)}</div>
@@ -286,7 +286,7 @@ function onClick(e){FS.unlock();const b=e.target.closest("[data-a],[data-pick],[
   if(a==="mode"&&S.host){const m=s.mode==="bots"?"friends":"bots";hset({mode:m,bots:m==="friends"?[]:s.bots});return}
   if(a==="invite"){const url=location.href.split("#")[0]+"#feud="+S.code,t=`Join my Aayle aa Fared Mayle room! Code ${S.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(t);toast("Invite copied")}catch(er){toast("Code: "+S.code.toUpperCase())}return}
   if(a==="balance"&&S.host){const hs=humans();const order=hs.slice().sort(()=>Math.random()-.5);const mv={};order.forEach((p,i)=>mv[p.by]={t:i%2,n:Date.now()});const bots=(s.bots||[]).map((x,i)=>Object.assign({},x,{team:(order.length+i)%2}));hset({moves:mv,bots});return}
-  if(a==="confirm"){if(!S.sel||(S.sel!=="you3d"&&takenBy(S.sel)))return;R.presence({ch:S.sel,cht:Date.now(),rdy:false}).catch(()=>{});return}
+  if(a==="confirm"){if(!S.sel||(S.sel!=="you3d"&&takenBy(S.sel)))return;if(S.sel==="you3d"&&(J.level?J.level():1)<20)return;R.presence({ch:S.sel,cht:Date.now(),rdy:false}).catch(()=>{});return}
   if(a==="ready"){const me=meP();R.presence({rdy:!(me&&me.presence.rdy)}).catch(()=>{});return}
   if(a==="start"&&S.host){startShow();return}
   if(a==="skip"){act("skip");return}
@@ -310,7 +310,7 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=1");CAST=CAST||(await import("./bouta.js?v=17")).CAST}catch(e){S.loading3D=false;return}
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=2");CAST=CAST||(await import("./bouta.js?v=18")).CAST}catch(e){S.loading3D=false;return}
   S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
@@ -470,7 +470,7 @@ export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEve
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
   ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-  try{CAST=CAST||(await import("./bouta.js?v=17")).CAST}catch(e){}
+  try{CAST=CAST||(await import("./bouta.js?v=18")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
 export const _test={S,G,FC,get st(){return S.st},hset,onAct};
