@@ -1,8 +1,8 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=8";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=13";
-import {actsFor,tvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=5";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=14";
+import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=6";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=3";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
@@ -148,7 +148,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const jset=e=>{const r0=joy.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),mx=r0.width/2-12;if(d>mx){dx*=mx/d;dy*=mx/d}knob.style.transform=`translate(${dx}px,${dy}px)`;jv={x:dx/mx,y:dy/mx}};
   joy.addEventListener("pointerdown",e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId);jset(e);unlock();e.stopPropagation()});joy.addEventListener("pointermove",e=>{if(e.pointerId===jid)jset(e)});
   const jend=e=>{if(e.pointerId!==jid)return;jid=null;jv={x:0,y:0};knob.style.transform=""};joy.addEventListener("pointerup",jend);joy.addEventListener("pointercancel",jend);
-  const keys={};const kd=e=>{if(/^Arrow|^[wasd]$/i.test(e.key)){keys[e.key.toLowerCase()]=e.type==="keydown";e.preventDefault()}};addEventListener("keydown",kd);addEventListener("keyup",kd);
+  const keys={};const kd=e=>{if(box.closest("#avs")&&box.closest("#avs").querySelector(".pr-tv"))return;if(/^Arrow|^[wasd]$/i.test(e.key)){keys[e.key.toLowerCase()]=e.type==="keydown";e.preventDefault()}};addEventListener("keydown",kd);addEventListener("keyup",kd);
   /* camera: drag to turn, pinch / wheel to zoom, tap to meet someone */
   let yaw=0,dist=21,pitch=1.02,view="top";const pts=new Map();let pinch=null,downAt=null;
   r.domElement.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);downAt=[e.clientX,e.clientY,performance.now()];unlock();try{r.domElement.setPointerCapture(e.pointerId)}catch(_){}holdStart(e)});
@@ -245,10 +245,12 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function endAct(){const e=M0.act&&M0.act.end;M0.act=null;M0.av.userData.yo=0;M0.state="idle";
     if(e==="flush")say(M0,"Flush!",1800);
     if(e==="cake"){const c=cakeMesh();c.position.set(0,1.05,.6);M0.g.add(c);say(M0,"The cake is ready!",3000);setTimeout(()=>{M0.g.remove(c);if(alive&&inRoom)say(M0,"Yum!",1800)},3800)}}
+  function clampRoom(p){const s=RM._st&&RM._st();if(!s)return p;return{x:Math.max(s.x0+.45,Math.min(s.x1-.45,p.x)),z:Math.max(-s.D/2+.45,Math.min(s.D/2-.45,p.z)),f:p.f}}
   function useProp(it,cfg){const r=radOf(it.id);
-    if(cfg.k==="tv"||cfg.k==="play"){const p=localPt(it,0,r+cfg.d);walkTo(p.x,p.z,()=>{M0.face=p.f+Math.PI;tvOverlay(box.closest("#avs"),cfg.k==="tv"?"Judos TV":"Pick a game",k=>{C.playGame&&C.playGame(k)})});return}
-    if(cfg.p){const ap=localPt(it,0,r+.8);walkTo(ap.x,ap.z,()=>{const sc=scaleOf(it.id),p=localPt(it,cfg.p[0]*sc,cfg.p[1]*sc);startAct(Object.assign({},cfg,{sc}),p,p.f)});return}
-    const p=localPt(it,0,r+cfg.d);walkTo(p.x,p.z,()=>startAct(cfg,p,p.f+Math.PI))}
+    if(cfg.k==="tv"){const p=clampRoom(localPt(it,0,r+cfg.d));walkTo(p.x,p.z,()=>{M0.face=Math.atan2(it.x-M0.g.position.x,it.z-M0.g.position.z);M0.mode=0;Object.keys(keys).forEach(k=>{keys[k]=false});say(M0,"Watching TV!",2200);watchTvOverlay(box.closest("#avs"),nameOf(it.id)||"Judos TV",{muted})});return}
+    if(cfg.k==="play"){const p=clampRoom(localPt(it,0,r+cfg.d));walkTo(p.x,p.z,()=>{M0.face=Math.atan2(it.x-M0.g.position.x,it.z-M0.g.position.z);tvOverlay(box.closest("#avs"),"Pick a game",k=>{C.playGame&&C.playGame(k)})});return}
+    if(cfg.p){const ap=clampRoom(localPt(it,0,r+.8));walkTo(ap.x,ap.z,()=>{const sc=scaleOf(it.id),p=localPt(it,cfg.p[0]*sc,cfg.p[1]*sc);startAct(Object.assign({},cfg,{sc}),p,p.f)});return}
+    const p=clampRoom(localPt(it,0,r+cfg.d));walkTo(p.x,p.z,()=>startAct(cfg,p,Math.atan2(it.x-M0.g.position.x,it.z-M0.g.position.z)))}
   function hearts(a){const q=a.g.position.clone();q.y=2.3;q.project(cam);const W=box.clientWidth,H=box.clientHeight,x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H;
     for(let i=0;i<6;i++){const h=document.createElement("div");h.className="pz-heart";h.innerHTML=ICO.heart;h.style.left=(x+(Math.random()-.5)*44)+"px";h.style.top=y+"px";h.style.animationDelay=i*.15+"s";lab.appendChild(h);setTimeout(()=>h.remove(),2500+i*150)}}
   /* walk up to someone and kiss (or dance together for best friends) */

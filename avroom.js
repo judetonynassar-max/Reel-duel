@@ -3,7 +3,7 @@
    One room per house: cabin 1 part, house can be split into 2, villa into 3 with divider walls.
    Saved in me.town.p[plotId].r = {d:[divider state per slot 0 none/1 up/2 bought-but-down], w:[paint per part], f:[floor per part], it:["id:x10:z10:rot", ...]}
    Stored furniture: me.town.inv {id:count}. Bought paints/floors: me.town.ow ["w3","f1"]. Paid with Judos coins. Nothing here changes any game. */
-import {actsFor} from "./avprops.js?v=5";
+import {actsFor} from "./avprops.js?v=6";
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
 const ALLTABS=[...STYLES,...HOME_TABS];
