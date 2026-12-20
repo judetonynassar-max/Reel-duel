@@ -4,6 +4,8 @@
    Saved in me.town.p[plotId].r = {d:[divider state per slot 0 none/1 up/2 bought-but-down], w:[paint per part], f:[floor per part], it:["id:x10:z10:rot", ...]}
    Stored furniture: me.town.inv {id:count}. Bought paints/floors: me.town.ow ["w3","f1"]. Paid with Judos coins. Nothing here changes any game. */
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
+import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
+const ALLTABS=[...STYLES,...HOME_TABS];
 export const SIZE=[null,[12,10],[18,12.8],[24,14.8]];
 export const SLOTS=[null,[],[0],[-4,4]];
 export const EXTRA_MAX=6,EXW=8,exPrice=n=>1500+1000*n;
@@ -14,7 +16,7 @@ export const ITEMS=[
  ["armchair","Armchair",500,.6],["shelf","Bookshelf",600,.6],["tawleh","Backgammon table",600,.5],["dtable","Dining table",700,1],["fridge","Fridge",700,.5],
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
- ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS];
+ ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS];
 export const WALLS=[["w0","Cream","#f3e6cc",0],["w1","Mint","#a8e6cf",200],["w2","Sky","#a9d6ff",200],["w3","Pink","#ffc2d9",200],["w4","Lemon","#fff1a8",200],["w5","Lavender","#cfc2ff",200],["w6","Terracotta","#e9a07a",200],["w7","Night","#3b3470",200]];
 export const FLOORS=[["f0","Oak","wood","#c98a4b",0],["f1","Lebanese tiles","tile","#2f6fb0",300],["f2","Marble","marble","#eeeae2",300],["f3","Walnut","wood","#7a4a2a",300],["f4","Soft carpet","carpet","#6b8fe0",300],["f5","Checker","check","#222222",300]];
 const fmt=n=>Math.round(n).toLocaleString("en-US");
@@ -33,7 +35,7 @@ function floorCanvas(kind,col){const c=document.createElement("canvas");c.width=
   return c}
 
 /* ---------------- furniture models (original, built from simple shapes) ---------------- */
-function makeModels(T){const SM=styleModels(T);const MC={};const M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.75},o||{})))};
+function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)||HM(id);const MC={};const M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.75},o||{})))};
   const B=(g,w,h,d,c,x,y,z,o)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);g.add(m);return m};
   const Cy=(g,rt,rb,h,c,x,y,z,o,s)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,s||16),M(c,o));m.position.set(x,y,z);g.add(m);return m};
   const S=(g,r,c,x,y,z,o,sc)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),M(c,o));m.position.set(x,y,z);if(sc)m.scale.set(...sc);g.add(m);return m};
@@ -72,7 +74,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
   let G=null,st=null,saveT=0;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
   const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="fancy">Fancy</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button><button data-rt="rooms">Rooms</button></div><div class="rm-body"></div></div>`;
+    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button><button data-rt="rooms">Rooms</button></div><div class="rm-body"></div></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
   function slotsX(){const o=SLOTS[st.tier].slice();for(let e=0;e<(st.R.x|0);e++)o.push(SIZE[st.tier][0]/2+EXW*e);return o}
@@ -158,7 +160,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
   function fthumbs(){if(FTHUMB)return;FTHUMB={};FLOORS.forEach(f=>{const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
   function tray(){if(!st||!st.deco)return;ui.querySelectorAll(".rm-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.rt===st.tab));const body=$(".rm-body"),t=tw(),inv=t.inv||{},os=ownedSet(),sl=body.scrollLeft;
     const chips=()=>{const gs=groups();return gs.length>1?gs.map(g=>`<button class="rm-chip ${g.includes(st.part)?"on":""}" data-part="${g[0]}">${gs.length===1?"Whole room":"Room "+(gs.indexOf(g)+1)}</button>`).join(""):""};
-    if(st.tab==="furn"||st.tab==="fancy"||STYLES.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>STYLES.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}"><img alt="" src="${THUMB[id]||""}"><b>${esc(nm)}</b><span>${n?`In storage ×${n}`:fmt(pr)}</span></button>`}).join("")}
+    if(st.tab==="furn"||st.tab==="fancy"||ALLTABS.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>ALLTABS.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}"><img alt="" src="${THUMB[id]||""}"><b>${esc(nm)}</b><span>${n?`In storage ×${n}`:fmt(pr)}</span></button>`}).join("")}
     if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.w[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
     if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.f[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
     if(st.tab==="rooms"){const sl2=SLOTS[st.tier],base=sl2.length+1,mx=EXTRA_MAX-base,n=st.R.x|0;body.innerHTML=sl2.map((x,i)=>{const v=st.R.d[i]|0;return `<button class="rm-div" data-div="${i}"><b>Divider wall ${i+1}</b><span>${v===1?"Take down":v===2?"Put back up":"Build · "+fmt(DIV_PRICE)}</span></button>`}).join("")+
