@@ -1814,6 +1814,8 @@ function clean(d){
   if(Array.isArray(d.chars))m.chars=d.chars.filter(c=>c&&typeof c==="object"&&/^c[a-z0-9]{1,14}$/.test(c.id)).slice(0,60).map(c=>({id:c.id,nm:String(c.nm||"").slice(0,16),rel:/^[a-z]{1,10}$/.test(c.rel)?c.rel:"friend",t:n(c.t),look:lookSan(c.look),fav:c.fav?1:0}));
   if(Number.isInteger(d.cslots))m.cslots=Math.max(0,Math.min(50,d.cslots));
   if(typeof d.pscene==="string"&&/^[a-z]{1,10}$/.test(d.pscene))m.pscene=d.pscene;
+  m.seen=Math.max(0,Math.min(4e12,Math.floor(Number(d.seen)||0)));
+  if(d.lk&&typeof d.lk==="object"){m.lk={};for(const k of Object.keys(d.lk).slice(0,200)){const e=d.lk[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&e&&typeof e==="object")m.lk[k]={n:Math.min(9999,n(e.n)),d:n(e.d)}}}
   if(d.town&&typeof d.town==="object"&&d.town.p&&typeof d.town.p==="object"){const P=d.town.p,tp={};for(const k of Object.keys(P).slice(0,40)){const v=P[k];if(/^[a-z]{1,3}\d{1,2}$/.test(k)&&v&&typeof v==="object")tp[k]={t:Math.max(0,Math.min(3,Math.floor(Number(v.t)||0)))}}m.town={p:tp}}
   if(d.comm&&typeof d.comm==="object"){m.comm={};for(const k of Object.keys(d.comm).slice(0,300)){const c=d.comm[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&c&&typeof c==="object")m.comm[k]={n:String(c.n||"").slice(0,16),c:n(c.c),t:n(c.t),f:c.f?1:0}}}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
@@ -3398,9 +3400,10 @@ window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>
   avOf:(a,nm,sz=40)=>{const p={av:avOk(a)?a:null,nick:nm||"?"};return `<span class="fav" style="width:${sz}px;height:${sz}px;background:${p.av?"#241c33":"#8C6CF0"}">${p.av?`<span class="avs">${AVSVG(p.av)}</span>`:esc(String(nm||"?")[0].toUpperCase())}</span>`},
   spend:(amt,id)=>{const a=Math.max(0,Math.floor(amt)||0);if((me.jc||0)<a)return false;me.jc-=a;me.paid=Array.isArray(me.paid)?me.paid:[];me.paid.push(["spend:"+(id||"x")+":"+Date.now(),-a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return true},
   name:()=>nickOf(me),
-  player:id=>{const p=players[id];return p?{nick:nickOf(p),look:lookOf(p),lv:lvOf(p)}:null},myId:()=>uid,profile:id=>{try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}if(players[id]||id===myKey()){goTab('profile');renderProfile(id)}},met:()=>window.JUDOS_MET(),
+  player:id=>{const p=players[id];return p?{nick:nickOf(p),look:lookOf(p),lv:lvOf(p),seen:p.seen||0,town:p.town||null}:null},friends:()=>friendIds(),likesOf:id=>{let n=0;for(const k in players){const e=players[k].lk&&players[k].lk[id];if(e)n+=e.n}const m=me.lk&&me.lk[id];return n+(m?m.n:0)},myId:()=>uid,profile:id=>{try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}if(players[id]||id===myKey()){goTab('profile');renderProfile(id)}},met:()=>window.JUDOS_MET(),
   grant:(id,amt)=>{if(/^(feud|gamenight):/.test(String(id)))window.JUDOS_MET();me.paid=Array.isArray(me.paid)?me.paid:[];const k="grant:"+id;if(me.paid.some(x=>x[0]===k))return null;const a=Math.max(0,Math.floor(amt)||0),lv0=lvOf(me);me.jc=(me.jc||0)+a;me.paid.push([k,a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return {coins:a,levelBonus:0,total:me.jc,level:lvOf(me),levelUp:lvOf(me)>lv0}}};
 
+setInterval(()=>{if(!document.hidden&&uid&&dbState==="live"){me.seen=Date.now();save()}},120000);setTimeout(()=>{if(uid&&dbState==="live"){me.seen=Date.now();save()}},6000);
 (()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
 window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!port())return res();
   const G={rkod:["#E8457A","chicken","Rkod Wle"],kart:["#1565D8","kart","Yalla Kart"],bouta:["#F2A516","chicken","Bouta Charbouta"]}[k]||["#6B4EF0","popper","This game"];
@@ -3413,7 +3416,7 @@ $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");cons
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=9");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
+window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=10");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 $("go-avatar").addEventListener("click",()=>window.openAvStudio("plaza"));
 window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
@@ -3558,7 +3561,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=9");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};$("m2save").onclick=()=>{setNick($("m2nick").value);toastJ("Name saved")};
+  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=10");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};$("m2save").onclick=()=>{setNick($("m2nick").value);toastJ("Name saved")};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}
   const vb=$("m2").querySelector("[data-v2back]");if(vb)vb.onclick=()=>goTab("social");
   av3().then(A=>{const r=$("mroad");if(r)r.innerHTML=A.LEVELS.map(([lv,t])=>`<div class="${L>=lv?"ok":""}${lv===50?" leg":""}"><b>Lv ${lv}</b><span>${esc(t)}</span><i>${L>=lv?"Unlocked":(xpFor(lv)-p.xp).toLocaleString()+" XP to go"}</i></div>`).join("");

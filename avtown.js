@@ -14,7 +14,7 @@ const fmt=n=>Math.round(n).toLocaleString("en-US");
 export function townOf(p){const t=p&&p.town&&typeof p.town==="object"?p.town:null;return t&&t.p&&typeof t.p==="object"?t:{p:{}}}
 
 export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
-  let grp=null,plots=[],area=null;
+  let grp=null,plots=[],area=null,view=null;
   const STONE="#efe2c6",STONE2="#d9c7a3",ROOF="#d2553a",ROOF2="#a83c27",GLASS="#8fd0f0",WOOD="#6b3f1d",GREEN="#3f9e4a";
   function mats(){const m=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85,transparent:true,opacity:1},o||{}));
     return {stone:m(STONE),stone2:m(STONE2),roof:m(ROOF),roof2:m(ROOF2),glass:m(GLASS,{roughness:.2,metalness:.1}),wood:m(WOOD),green:m(GREEN),white:m("#fffaf0"),rail:m("#3a2a6e")}}
@@ -46,20 +46,20 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function nameOf(){return J.name?J.name():"Your"}
 
   function buildArea(world,id){grp=new T.Group();world.add(grp);plots=[];area=id;const list=PLOTS[id];if(!list)return;
-    const tw=townOf(me());
+    const tw=view?townOf({town:view.town}):townOf(me());
     /* longer boardwalk: planks out to the end of the road */
     const pk=[new T.MeshStandardMaterial({color:"#c9a26b",roughness:.8}),new T.MeshStandardMaterial({color:"#b88f58",roughness:.8})];
     for(let x=-ROAD.x;x<=ROAD.x;x+=1.07){if(Math.abs(x)<16.1)continue;const o=new T.Mesh(new T.BoxGeometry(1.05,.12,5.2),pk[Math.round(x/1.07)&1]);o.position.set(x,.06,-.6);grp.add(o)}
-    signPost(grp,-15.5,2.6,"‹ Plots for sale","#F5C542","#1a0f3a");signPost(grp,16,2.6,"Plots for sale ›","#F5C542","#1a0f3a");
+    if(!view){signPost(grp,-15.5,2.6,"‹ Plots for sale","#F5C542","#1a0f3a");signPost(grp,16,2.6,"Plots for sale ›","#F5C542","#1a0f3a")}
     list.forEach(([pid,x,z,south],i)=>{const g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const st=tw.p[pid];const t=st?st.t:-1;
       const base=new T.Mesh(new T.BoxGeometry(PW,.08,PD),new T.MeshStandardMaterial({color:t>=0?"#a7c98a":"#e3c48c",roughness:.95}));base.position.y=.04;g.add(base);
       /* corner stakes + rope for sale; stone path to the road when owned */
-      if(t<0){[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const s=new T.Mesh(new T.CylinderGeometry(.07,.07,.7,6),new T.MeshStandardMaterial({color:"#8a5634"}));s.position.set(a*PW/2,.35,b*PD/2);g.add(s)});
-        const pts=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>new T.Vector3(a*PW/2,.6,b*PD/2));g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff})))}
+      if(t<0){if(!view)[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const s=new T.Mesh(new T.CylinderGeometry(.07,.07,.7,6),new T.MeshStandardMaterial({color:"#8a5634"}));s.position.set(a*PW/2,.35,b*PD/2);g.add(s)});
+        if(!view){const pts=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>new T.Vector3(a*PW/2,.6,b*PD/2));g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff})))}}
       else{for(let k=0;k<3;k++){const s=new T.Mesh(new T.CylinderGeometry(.32,.32,.06,10),new T.MeshStandardMaterial({color:"#d9c7a3"}));s.position.set(0,.1,PD/2-.4-k*.8);g.add(s)}}
       const mm=mats();let h=null;if(t>0){h=house(t,mm);h.position.z=-.4;g.add(h)}
-      const label=t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
-      const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?3.6:4.2);sg.position.set(0,t>0?[0,4.4,6,7.6][t]:2.2,t>0?0:PD/2-.6);g.add(sg);
+      const label=view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
+      if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?3.6:4.2);sg.position.set(0,t>0?[0,4.4,6,7.6][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
       const hit=new T.Mesh(new T.BoxGeometry(PW,6,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;g.add(hit);
       const half=t===3?[3.7,2.4]:t===2?[3,2]:t===1?[1.9,1.6]:null;
       plots.push({id:pid,i,x,z,south,t,g,mm,hit,half})})}
@@ -84,4 +84,16 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       const [k,pr]=STEP[t+1];if(!J.spend||!J.spend(pr,"town:"+q.id+":"+k)){C.toast(`You need ${fmt(pr)} coins. Win more in the games!`);return}
       p.town=tw;tw.p[q.id]={t:t+1};J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(t<0?"The plot is yours!":`Your ${TIERS[t+1].toLowerCase()} is ready!`);rebuild();o.remove()}}
 
-  return {buildArea,collide,fade,pick,card,get plots(){return plots},get area(){return area}}}
+  function setView(v){view=v}
+  function info(q){return view?(q.t>0?`${view.name}'s ${TIERS[q.t].toLowerCase()}`:"An empty plot"):""}
+  function front(){const q=plots.find(x=>x.t>0);return q?{x:q.x,z:q.south?q.z-3.4:q.z+3.4}:null}
+  return {buildArea,collide,fade,pick,card,setView,info,front,get plots(){return plots},get area(){return area}}}
+
+/* ---- likes: one per person per day, stored in my profile (me.lk), counted from everyone's profiles ---- */
+export const dayNo=()=>Math.floor(Date.now()/864e5);
+export function likesOf(J,id){return J.likesOf?J.likesOf(id):0}
+export function likedToday(J,id){const e=(J.me.lk||{})[id];return !!(e&&e.d===dayNo())}
+export function like(J,id,toast){if(!id||id===(J.myId&&J.myId())){return false}const p=J.me;if(likedToday(J,id)){toast&&toast("You already liked today. Come back tomorrow!");return false}
+  p.lk=p.lk&&typeof p.lk==="object"?p.lk:{};const e=p.lk[id]||{n:0,d:0};e.n=Math.min(9999,e.n+1);e.d=dayNo();p.lk[id]=e;J.save&&J.save();toast&&toast("Like sent!");return true}
+export function summary(town){const c=[0,0,0,0];const P=town&&town.p||{};for(const k in P){const t=Math.max(0,Math.min(3,P[k].t|0));c[t]++}
+  const out=[];if(c[3])out.push(c[3]+" villa"+(c[3]>1?"s":""));if(c[2])out.push(c[2]+" house"+(c[2]>1?"s":""));if(c[1])out.push(c[1]+" cabin"+(c[1]>1?"s":""));return {houses:c[1]+c[2]+c[3],text:out.join(", ")}}
