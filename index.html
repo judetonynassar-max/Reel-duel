@@ -776,7 +776,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg?v=3" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="draw" data-gk="draw" style="--c:#F07A2B;--d:#b5520f"><span class="who">Brushy the brush</span><span class="nm">Picass-Oh!</span><span class="ln">Draw badly. Win anyway.</span><img class="gth" src="img/thumbs/draw.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="meme" data-gk="meme" style="--c:#E8457A;--d:#aa2652"><span class="who">Giggles</span><span class="nm">Memesis</span><span class="ln">Funniest caption wins.</span><img class="gth" src="img/thumbs/meme.jpg" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-rkod" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg?v=2" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-rkod" hidden style="display:none!important" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg?v=2" alt="" loading="lazy"></button>
   <div class="gh">Judos</div><div class="gh">Judos</div><div class="gh">Judos</div>
   </div>
   <div class="wbar"><button data-go="profile" aria-label="Me">Me</button><div class="wc"><span id="wclk">12:00 AM</span><small id="wdt"></small></div><button data-go="social" aria-label="Friends">Chat</button></div>
@@ -3429,7 +3429,7 @@ const V2G={run:["Apocalypse Run","Ignis the meteor","The sky is falling and only
  kart:["Yalla Kart","Turbo Toufic","12 racers, 32 tracks, banana chaos. Drift, boost and bump your friends off the road.","kart","#1565D8","#082c66"],
  bouta:["Bouta Charbouta","Djeej the chicken","Build a squad of crazy characters, fuse them, bust other squads and hoard the gems.","chicken","#F2A516","#7a4c00"]};
 const V2K=Object.keys(V2G);
-const GIL=["kart","ensan","run","brain","bouta","draw","meme","rkod","feud"],
+const GIL=["kart","ensan","run","brain","bouta","draw","meme","feud"],
  GID={kart:["Yalla Kart","Full gas. No brakes.","#1565D8","kart",[]],ensan:["Ensan Hayawan Shay2","One letter. Shout STOP.","#8C6CF0","img/thumbs/ensan.jpg?v=4",["hfar","drmichael","rita","fares","thalj","sultan"]],
  run:["Apocalypse Run","Outrun the fire.","#E0402A","img/3d/meteor.png",["bolt","barq","nahle","fares","thalj","kalb"]],
  brain:["Mind Melt","Three rounds of brain melt.","#3A2A8C","img/3d/brain.png",["drmichael","rita","hfar","bolt","fils","teta"]],
@@ -3525,7 +3525,7 @@ function avOwns(slot,id){if(!AV3)return false;const it=AV3.item(slot,id);if(!it)
 /* ---- Me / profile ---- */
 let STG=null,WD=null;
 /* ---- Judos honours: degrees per game + medals ---- */
-const HGAMES={bouta:["Bouta Charbouta","#7A3DF0",["Gem Scout","Gem Hunter","Gem Baron","Gem Legend"],"gems"],kart:["Yalla Kart","#FF8A1F",["Rookie Racer","Track Star","Speed Demon","Kart Legend"],""],rkod:["Rkod Wle","#19B36B",["Runner","Daredevil","Rkod Champ","Rkod Legend"],""],ensan:["Ensan Hayawan","#E0408A",["Beginner","Sharp Mind","Quick Wit","Mastermind"],""]};
+const HGAMES={bouta:["Bouta Charbouta","#7A3DF0",["Gem Scout","Gem Hunter","Gem Baron","Gem Legend"],"gems"],kart:["Yalla Kart","#FF8A1F",["Rookie Racer","Track Star","Speed Demon","Kart Legend"],""],ensan:["Ensan Hayawan","#E0408A",["Beginner","Sharp Mind","Quick Wit","Mastermind"],""]};
 const HTIER=[1,5,15,40],HCOL=["#C9844A","#B8C2CC","#FFC21F","#57D6FF"],HTN=["Bronze","Silver","Gold","Diamond"];
 function hGs(p,k){return(p&&p.gs&&p.gs[k])||{p:0,w:0,b:0,t:0}}
 function degreesOf(p){const o=[];Object.keys(HGAMES).forEach(k=>{const g=hGs(p,k);let t=-1;HTIER.forEach((n,i)=>{if(g.w>=n)t=i});if(t>=0)o.push({k,t,name:HGAMES[k][2][t],game:HGAMES[k][0]})});return o}
@@ -3534,8 +3534,7 @@ function medalList(p,pool){const bg=hGs(p,"bouta"),kt=hGs(p,"kart"),rk=hGs(p,"rk
   let rank=99;if(pool){const L=pool.map(([id,q])=>[id,hGs(q,"bouta").b||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const i=L.findIndex(x=>x[0]===myKey());if(p===me&&i>=0)rank=i+1}
   return [["g500","Bouta","500 Gem Score","Collect 500 gems in one Bouta match",bg.b||0,500],["g1000","Bouta","1000 Gem Score","Collect 1000 gems in one Bouta match",bg.b||0,1000],
   ["gpod","Bouta","Friends Podium","Be top 3 in gems among your friends",rank<=3?1:0,1,rank<99?"Your rank: "+rank:"Play Bouta to enter"],
-  ["bw10","Bouta","Gem Boss","Win 10 Bouta matches",bg.w,10],["kw5","Yalla Kart","Pole Position","Win 5 Kart races",kt.w,5],["kw25","Yalla Kart","Kart Master","Win 25 Kart races",kt.w,25],
-  ["rw5","Rkod Wle","Runner Up","Win 5 Rkod Wle races",rk.w,5],["rw25","Rkod Wle","Rkod Master","Win 25 Rkod Wle races",rk.w,25],["ew5","Ensan Hayawan","Quick Mind","Win 5 Ensan Hayawan games",en.w,5],
+  ["bw10","Bouta","Gem Boss","Win 10 Bouta matches",bg.w,10],["kw5","Yalla Kart","Pole Position","Win 5 Kart races",kt.w,5],["kw25","Yalla Kart","Kart Master","Win 25 Kart races",kt.w,25],["ew5","Ensan Hayawan","Quick Mind","Win 5 Ensan Hayawan games",en.w,5],
   ["all50","Judos","Dedicated","Play 50 Judos games",tot,50]].map(m=>({id:m[0],game:m[1],t:m[2],d:m[3],cur:Math.min(m[4],m[5]),goal:m[5],ok:m[4]>=m[5],note:m[6]||""}))}
 function honoursHTML(p,pool){const dg=degreesOf(p),ml=medalList(p,pool);
   return `<h3 class="bh2">Honours</h3><div class="hdeg">${dg.length?dg.map(d=>`<span class="hd" style="--c:${HCOL[d.t]}"><b>${esc(d.name)}</b><i>${esc(d.game)} · ${HTN[d.t]}</i></span>`).join(""):`<div class="bmut">Win games to earn a degree in each one.</div>`}</div>
