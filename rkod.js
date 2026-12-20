@@ -130,7 +130,7 @@ function hazardHit(r,L){for(const h of L.HZ){const act=h.k==="ghost"||(h.k==="ch
   if(Math.abs(r.x-h.x)<h.r+.35&&r.y<h.y+h.r*.8&&r.y+H>h.y-h.r*.8)return h}return null}
 
 /* ---------------- physics ---------------- */
-const V0=17.5,GRAV=52,JV=19.5,TV=27,HS=2.2,HL=1.0;
+const V0=35,GRAV=52,JV=19.5,TV=27,HS=2.2,HL=1.0;
 const topAt=(s,x)=>s.mv?s.mv.y:s.t0+(s.t1-s.t0)*clamp((x-s.x0)/(s.x1-s.x0),0,1);
 function solidsAt(L,x){const out=[];for(const s of L.S){if(s.off>0)continue;if(x>=s.x0&&x<=s.x1)out.push(s)}for(const m of L.MV)if(x>=m.x0&&x<=m.x1)out.push(m.s);return out}
 function groundAt(L,x,yref,below=60){let best=null,by=-1e9;for(const s of solidsAt(L,x)){const t=topAt(s,x);if(t<=yref+.75&&t>by&&t>=yref-below){by=t;best=s}}return best?{y:by,s:best}:null}
@@ -266,10 +266,15 @@ const puIcon=(id,s=40)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" ari
 const ABT={salma:{t:3,mul:1.7},abuboom:{r:6.5,jump:14},malik:{reach:8,max:2},qorsan:{range:26,pull:5,boost:1.6},sahira:{dizzy:2.2,fly:4},haramiyeh:{r:10,t:2.6},shabah:{t:4,mul:1.5},nahle:{range:45,slow:1.7,boost:3}};
 
 function rtInit(R){R.proj=[];R.traps=[];R.ev=[];R.lines=[];placeBoxes(R.L);R.L.BX.forEach(b=>b.got=new Set())}
-function placeBoxes(L){if(L.BX)return;L.BX=[];for(let x=40;x<L.FX-30;x+=58){const tops=[];for(const s of solidsAt(L,x)){if(["mouth","door"].includes(s.k))continue;const t=topAt(s,x);if(blockedAt(L,x,t,HS)||tops.some(v=>Math.abs(v-t)<3))continue;if(s.k==="g"||s.k==="slide"||s.k==="plank"||s.k==="block"||s.k==="cliff")tops.push(t)}tops.sort((a,b)=>b-a).slice(0,2).forEach(t=>L.BX.push({x,y:t+1.5}))}}
+function placeBoxes(L){if(L.BX)return;L.BX=[];for(let x=60;x<L.FX-40;x+=150){const tops=[];for(const s of solidsAt(L,x)){if(["mouth","door"].includes(s.k))continue;const t=topAt(s,x);if(blockedAt(L,x,t,HS)||tops.some(v=>Math.abs(v-t)<3))continue;if(s.k==="g"||s.k==="slide"||s.k==="plank"||s.k==="block"||s.k==="cliff")tops.push(t)}tops.sort((a,b)=>b-a).slice(0,2).forEach(t=>L.BX.push({x,y:t+1.5}))}}
 const nearSnd=(R,x)=>R.me&&Math.abs(R.me.x-x)<38;
 function rankOf(r,R){const o=R.rs.slice().sort((a,b)=>a.fin&&b.fin?a.ft-b.ft:a.fin?-1:b.fin?1:b.x-a.x);return o.indexOf(r)}
-function rollPU(r,R){const n=R.rs.length,f=n>1?rankOf(r,R)/(n-1):0;const w={off:.46-.16*f,def:.22,mov:.16+.26*f,trap:.16-.06*f};let u=Math.random()*(w.off+w.def+w.mov+w.trap);let c="off";for(const k in w){if(u<w[k]){c=k;break}u-=w[k]}const L=PU.filter(p=>p.c===c);return pick(L).id}
+const PU_UNL=[["speed","saw","slime","DEF"],["bomb","boots"],["zap","sjump","btrap"],["rocket","ghostm"],["freeze","tele"],["magnet","spring"],["anvil","fake"],["bsaw","slipper"]]; // league index -> power-ups unlocked there
+function unlockedPU(lg){const o=[];for(let i=0;i<=Math.min(lg,PU_UNL.length-1);i++)PU_UNL[i].forEach(x=>o.push(x));return o}
+function rollPU(r,R){const lg=leagueOf(P().rp),def=R.def||"shield",un=unlockedPU(lg).map(x=>x==="DEF"?def:x);r.usedPU=r.usedPU||new Set();
+  const pool=PU.filter(p=>un.includes(p.id)&&!r.usedPU.has(p.id));if(!pool.length)return null;
+  const n=R.rs.length,f=n>1?rankOf(r,R)/(n-1):0;const w={off:.46-.16*f,def:.22,mov:.16+.26*f,trap:.16-.06*f};const cats=Object.keys(w).filter(c=>pool.some(p=>p.c===c));let tot=0;cats.forEach(c=>tot+=w[c]);let u=Math.random()*tot,c=cats[0];for(const k of cats){if(u<w[k]){c=k;break}u-=w[k]}const id=pick(pool.filter(p=>p.c===c)).id;r.usedPU.add(id);return id}
+function rollPUOld(r,R){const n=R.rs.length,f=n>1?rankOf(r,R)/(n-1):0;const w={off:.46-.16*f,def:.22,mov:.16+.26*f,trap:.16-.06*f};let u=Math.random()*(w.off+w.def+w.mov+w.trap);let c="off";for(const k in w){if(u<w[k]){c=k;break}u-=w[k]}const L=PU.filter(p=>p.c===c);return pick(L).id}
 function foes(r,R){return R.rs.filter(q=>q!==r&&!q.fin&&q.dead<=0&&!q.hidden&&!(R.duo&&q.team===r.team))}
 function aheadT(r,R,range,targeted=true){return foes(r,R).filter(q=>q.x>r.x&&q.x-r.x<range&&!(targeted&&q.invis>0)).sort((a,b)=>a.x-b.x)[0]}
 function safeSpot(L,x,y,d,limit){const dir=Math.sign(d)||1;for(let k=Math.abs(d);k>=1.5;k-=.5){const nx=x+dir*k;if(dir>0&&nx>limit)continue;const g=groundAt(L,nx,y+6,16);if(g&&!blockedAt(L,nx,g.y,HS)&&!blockedAt(L,nx+.6,g.y,HS))return{x:nx,y:g.y}}return null}
@@ -294,10 +299,10 @@ function hitR(att,t,R,kind,o={}){if(R.replay||!t||t.hidden||t.dead>0||t.fin)retu
   return res}
 function netEv(R,e){if(!R.net||R.replay)return;NT.seq++;e.s=NT.seq;NT.evs=NT.evs.concat([e]).slice(-14)}
 function fireProj(r,R,k,tgt,reflected){if(!r.remote)netEv(R,{k:"proj",i:R.rs.indexOf(r),pk:k,tg:tgt?R.rs.indexOf(tgt):-1,rf:reflected?1:0,x:Math.round(r.x*10),y:Math.round(r.y*10)});const dir=1,p={k,x:r.x+(reflected?-1:1.2)*(tgt&&tgt.x<r.x?-1:1),y:r.y+1.2,vx:0,vy:0,owner:r,tgt,t:0,life:k==="bsaw"?4.5:5,reflected};
-  if(k==="saw"){p.vx=tgt&&tgt.x<r.x?-28:28;p.y=r.y+.7}
-  if(k==="bsaw"){p.vx=tgt&&tgt.x<r.x?-24:24;p.vy=8}
-  if(k==="rocket"||k==="slipper"){p.vx=tgt&&tgt.x<r.x?-20:20;p.vy=4}
-  if(k==="bomb"){p.vx=17;p.vy=11;p.life=1.4}
+  if(k==="saw"){p.vx=tgt&&tgt.x<r.x?-52:52;p.y=r.y+.7}
+  if(k==="bsaw"){p.vx=tgt&&tgt.x<r.x?-46:46;p.vy=8}
+  if(k==="rocket"||k==="slipper"){p.vx=tgt&&tgt.x<r.x?-40:40;p.vy=4}
+  if(k==="bomb"){p.vx=30;p.vy=11;p.life=1.4}
   R.proj.push(p);if(R.sc)p.m=projMesh(k,R.sc);if(nearSnd(R,r.x))sfx(k==="rocket"?"rocket":k==="slipper"?"whoosh":k==="bomb"?"throw":"saw");return p}
 function usePU(r,R){const k=r.item;if(!k||r.dead>0||r.fin||r.dis>0)return false;r.item=null;r.st&&r.st.pu++;const L=R.L,me=nearSnd(R,r.x);netEv(R,{k:"pu",i:R.rs.indexOf(r),it:k,x:Math.round(r.x*10),y:Math.round(r.y*10)});
   if(R.replay&&!["zap","magnet","freeze"].includes(k))return true;
@@ -333,7 +338,7 @@ function useAbility(r,R){if(!R.replay&&(r.abCd>0||r.dead>0||r.fin||r.dis>0))retu
 function malikBite(r,R){if(r.remote||!(r.mouth>0)||r.eaten>=ABT.malik.max)return;foes(r,R).forEach(q=>{if(r.eaten>=ABT.malik.max||q.hidden)return;const dx=q.x-r.x;if(dx>-.5&&dx<3.2&&Math.abs(q.y-r.y)<2.6){if(hitR(r,q,R,"eaten",{targeted:1,eaten:1})==="hit"){r.eaten++;if(nearSnd(R,r.x))sfx("gulp")}}})}
 function rtStep(R,dt){const L=R.L;
   // boxes: individual collection
-  R.rs.forEach((r,i)=>{if(r.remote||r.dead>0||r.fin||r.hidden)return;for(const b of L.BX){if(b.got.has(i))continue;if(Math.abs(r.x-b.x)<1.3&&r.y<b.y+.8&&r.y+HS>b.y-.8){b.got.add(i);if(!r.item){r.item=rollPU(r,R);if(r.me){sfx("pickup");R.flash&&R.flash(PUI[r.item].n+"!")}r.botUseT=rnd(.6,2.5)}}}});
+  R.rs.forEach((r,i)=>{if(r.remote||r.dead>0||r.fin||r.hidden)return;for(const b of L.BX){if(b.got.has(i))continue;if(Math.abs(r.x-b.x)<1.3&&r.y<b.y+.8&&r.y+HS>b.y-.8){b.got.add(i);if(!r.item){r.item=rollPU(r,R);if(r.item&&r.me){sfx("pickup");R.flash&&R.flash(PUI[r.item].n+"!")}if(r.item)r.botUseT=rnd(.6,2.5)}}}});
   // projectiles
   R.proj=R.proj.filter(p=>{p.t+=dt;let alive=p.t<p.life;
     if(p.k==="saw"){p.x+=p.vx*dt;const g=groundAt(L,p.x,p.y+.8,3);if(g)p.y=g.y+.7;else{p.vy-=40*dt;p.y+=p.vy*dt}if(blockedAt(L,p.x+Math.sign(p.vx)*.6,p.y-.7,1.4))alive=false}
@@ -503,7 +508,7 @@ function startRace(opts={}){stopLoop();const g=P();const NG=opts.net;const L=bui
   const n=opts.n||4;const rs=[];
   if(NG)NG.order.forEach((peer,i)=>{const me=peer===opts.myPeer,ch=CHI[NG.chs[i]]?NG.chs[i]:"nahle";rs.push(newRunner({me,remote:!me,uid:peer,ch,name:String(NG.names[i]||"Player").slice(0,16),skill:1,bot:me&&!!window.__rkAuto,team:duo?(i%2):i,lane:[0,-1.6,1.6,-.8,.8,-2.4,2.4,0,-1.2,1.2][i],ph:i*.7,wantUp:true,slamFr:false,x:-6-i*1.2,st:{hits:0,ab:0,falls:0,hitBy:0,blocks:0,pu:0}}))});
   else for(let i=0;i<n;i++){const me=i===0;const ch=me?g.sel:others[i-1].id;rs.push(newRunner({me,ch,name:me?(J.name?J.name():"You"):names[i],skill:me?1:rnd(.55,.95),bot:!me||!!window.__rkAuto,team:duo?(i%2):i,lane:[0,-1.6,1.6,-.8,.8,-2.4,2.4,0,-1.2,1.2][i],ph:i*.7,wantUp:Math.random()<.5,slamFr:Math.random()<.5,x:-6-i*1.2,st:{hits:0,ab:0,falls:0,hitBy:0,blocks:0,pu:0}}))}
-  R={flash:t=>flash(t),net:NG?{g:NG,t0:NG.t0}:null,L,sc,far,rs,me:rs.find(r=>r.me)||rs[0],t:-1,ph:"intro",dt:0,parts:[],duo,mode:duo?"duo":"solo",inp:{jp:0,jh:0,dh:0,dp:0},first:null,mid:NG?NG.id:Date.now().toString(36)};
+  R={flash:t=>flash(t),net:NG?{g:NG,t0:NG.t0}:null,L,sc,far,rs,me:rs.find(r=>r.me)||rs[0],t:-1,ph:"intro",dt:0,parts:[],duo,mode:duo?"duo":"solo",inp:{jp:0,jh:0,dh:0,dp:0},first:null,def:g.def==="refl"?"refl":"shield",mid:NG?NG.id:Date.now().toString(36)};
   rs.forEach(r=>{r.vis=makeVis(r,sc);r.y=0});rtInit(R);buildBoxes(R);
   CAM=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,1,500);
   preRace()}
@@ -622,7 +627,7 @@ function ranksView(){stopLoop();const g=P(),lg=leagueOf(g.rp);SCN=null;
    <p class="rk-sub">Win to gain rank points: 1st +30, 2nd +15, 3rd 0, 4th −10. Each new league unlocks a racer.</p></div>`,"pan")}
 function powersView(){stopLoop();SCN=null;
   view(`<div class="rk-panel"><button class="rk-back" data-a="menu">‹</button><h2>Power-ups</h2><p class="rk-sub">Every racer gets their own box on the track. Racers further back get better movement items. Tap the power-up button or press Q to use it.</p>
-   ${Object.entries(CATN).map(([c,[n,col]])=>`<h3 style="color:${col}">${n}</h3><div class="rk-pg">${PU.filter(p=>p.c===c).map(p=>`<div class="rk-pc" style="--c:${col}"><i>${puIcon(p.id,46)}</i><b>${esc(p.n)}</b><span>${esc(p.d)}</span></div>`).join("")}</div>`).join("")}</div>`,"pan")}
+   <h3>Defense item</h3><div class="rk-seg"><button class="${P().def!=="refl"?"on":""}" data-a="pdef" data-v="shield">Shield</button><button class="${P().def==="refl"?"on":""}" data-a="pdef" data-v="refl">Reflector</button></div><p class="rk-sub">Each race gives you only one of the two. Every power-up can be picked up once per race. New ones unlock as your league rises.</p>${Object.entries(CATN).map(([c,[n,col]])=>`<h3 style="color:${col}">${n}</h3><div class="rk-pg">${PU.filter(p=>p.c===c&&p.id!=="shield"&&p.id!=="refl").concat(PU.filter(p=>p.c===c&&(p.id==="shield"||p.id==="refl"))).map(p=>{const need=PU_UNL.findIndex(a=>a.includes(p.id)||(a.includes("DEF")&&(p.id==="shield"||p.id==="refl")));const lk=need>leagueOf(P().rp);return `<div class="rk-pc" style="--c:${col};${lk?"opacity:.45":""}"><i>${puIcon(p.id,46)}</i><b>${esc(p.n)}</b><span>${lk?"Unlocks in "+esc(LEAGUE[need][0]):esc(p.d)}</span></div>`}).join("")}</div>`).join("")}</div>`,"pan")}
 function settingsView(){stopLoop();SCN=null;const g=P();
   view(`<div class="rk-panel"><button class="rk-back" data-a="menu">‹</button><h2>Settings</h2>
    <h3>Controls</h3><div class="rk-seg"><button class="${!g.set.mirror?"on":""}" data-a="mir" data-v="0">Jump left, power-ups right</button><button class="${g.set.mirror?"on":""}" data-a="mir" data-v="1">Jump right, power-ups left</button></div>
@@ -734,7 +739,7 @@ function stopLoop(){LOOPID++;cancelAnimationFrame(LOOP);LOOP=0}
 function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,g=P();sfx("ui");
   if(a[0]==="n"&&["ncreate","njoin","nleave","ninv","nch","nvote","nrdy","nset","ngo","nback"].includes(a))return nAct(a,b);
   if(a==="close"){nLeave();return close()}if(a==="menu"){if(NT.R)nLeave();return menu()}if(a==="play")return startRace({mode:g.mode});
-  if(a==="mode"){g.mode=g.mode==="duo"?"solo":"duo";save();return menu()}
+  if(a==="pdef"){g.def=b.dataset.v==="refl"?"refl":"shield";save();return powersView()}if(a==="mode"){g.mode=g.mode==="duo"?"solo":"duo";save();return menu()}
   if(a==="racers")return racers();if(a==="ranks")return ranksView();if(a==="powers")return powersView();if(a==="settings")return settingsView();if(a==="friends")return friendsView();
   if(a==="prev"){RSEL=Math.max(0,RSEL-1);return MEN.draw()}if(a==="next"){RSEL=Math.min(CH.length-1,RSEL+1);return MEN.draw()}if(a==="go"){RSEL=+b.dataset.i;return MEN.draw()}
   if(a==="select"){g.sel=CH[RSEL].id;save();return MEN.draw()}

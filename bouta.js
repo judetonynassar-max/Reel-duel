@@ -1741,7 +1741,7 @@ function afterMatch(r,o,p,scene){const b=BP(),s=b.stats,top5=r.place<=5,practice
     const E=curEvent(),ev=b.ev;const add={pinatas:r.st.pinatas,bounty:r.st.bounty,icespirits:r.st.icespirits,lavaGems:r.world===5?r.gems:0,pumpkins:r.world===6?r.st.monsters:0,robotWins:r.place<=3?1:0,hatchlings:Math.round((r.gems-(p.gems||0))/5)}[E.k]||0;ev.v+=add;gained.event=add;
     if(E.k==="robotWins"&&ev.v>=E.goal[0]&&!b.evUnl){b.evUnl=1;grantChar("rita");grantChar("bolt")}
     gained.coins=Math.round(10+r.gems/4);b.coins+=gained.coins}
-  if(!practice)try{r.mid=r.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));r.jres=J.result?J.result("bouta",r.place,r.n,r.mid):null}catch(e){}
+  if(!practice)try{r.mid=r.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));r.jres=J.result?J.result("bouta",r.place,r.n,r.mid,{score:r.gems}):null}catch(e){}
   const newsW=syncWorlds();const achs=checkAch();save();
   const tier=practice?-1:r.place<=1?2:r.place<=4?1:0;const mult=PTAPS[Math.min(9,r.place-1)]+(b.streak>=10?3:b.streak>=5?2:b.streak>=2?1:0);
   if(TOUR){TOUR.res.push(r.order);r.order.forEach(x=>{TOUR.pts[x.name]=(TOUR.pts[x.name]||0)+TPTS[x.place-1];TOUR.gems[x.name]=(TOUR.gems[x.name]||0)+(x.gems||0)})}
