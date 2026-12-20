@@ -35,7 +35,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     box(g,w,h-w/2,.07,mt,x,y+(h-w/2)/2,fz+.02);const t=new T.Mesh(new T.CircleGeometry(w/2,14,0,Math.PI),mt);t.position.set(x,y+h-w/2,fz+.056);g.add(t)}
   function triple(g,x,y,fz,s,mm){[-1,0,1].forEach(i=>arch(g,.42*s,1.05*s,x+i*.56*s,y,fz,mm.glass,mm.white))}
   function cypress(g,x,z,s,mm){const c=new T.Mesh(new T.ConeGeometry(.42*s,2.4*s,10),mm.green);c.position.set(x,1.25*s,z);g.add(c);box(g,.14,.3,.14,mm.wood,x,.15,z)}
-  function house(t,mm,ex){const g=new T.Group();
+  function house(t,mm,room){const g=new T.Group();
     if(t===1){box(g,3.2,2.1,2.6,mm.stone,0,1.05,0);roof(g,3.2,2.6,1.3,2.1,mm.roof,mm.roof2);const fz=1.3;arch(g,.8,1.5,-.55,0,fz,mm.wood,mm.stone2);arch(g,.6,.9,.75,.8,fz,mm.glass,mm.white);box(g,.5,.9,.5,mm.stone2,1.05,2.9,-.4)}
     if(t===2){box(g,4.6,3,3.4,mm.stone,0,1.5,0);roof(g,4.6,3.4,1.7,3,mm.roof,mm.roof2);const fz=1.7;arch(g,.95,1.8,0,0,fz,mm.wood,mm.stone2);
       triple(g,0,1.95,fz,.85,mm);arch(g,.62,1.05,-1.6,.75,fz,mm.glass,mm.white);arch(g,.62,1.05,1.6,.75,fz,mm.glass,mm.white);
@@ -45,8 +45,30 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       arch(g,1.05,2,0,0,fz,mm.wood,mm.stone2);arch(g,.7,1.2,-2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,-1.05,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,1.05,.7,fz,mm.glass,mm.white);
       triple(g,0,2.95,1.4,.95,mm);box(g,2.4,.12,.7,mm.stone2,0,2.66,1.75);[-1.1,-.55,0,.55,1.1].forEach(x=>box(g,.07,.55,.07,mm.rail,x,2.98,2.05));box(g,2.4,.07,.07,mm.rail,0,3.25,2.05);
       [-3.4,3.4].forEach(x=>cypress(g,x,1,1.15,mm));[-1,1].forEach(s=>box(g,2.3,.5,.25,mm.stone2,s*2.45,.25,2.75))}
-    /* extra rooms show as annex blocks behind the house, 3 to a row */
-    for(let k=0;k<(ex|0);k++){const row=Math.floor(k/3),col=k%3,a=new T.Group();a.position.set((col-1)*2.5,0,-([0,1.3,1.7,1.9][t]+1.1+row*2.1));g.add(a);box(a,2.2,1.6,1.8,k%2?mm.stone:mm.stone2,0,.8,0);roof(a,2.2,1.8,.9,1.6,mm.roof,mm.roof2);arch(a,.5,.8,0,.5,.91,mm.glass,mm.white)}
+    // Show additions on the matching facade, within the plot's compact footprint.
+    const count=Math.max(0,Math.min(6-t,room?.x|0));
+    const dirs=Array.from({length:count},(_,i)=>room?.dirs?.[i]&3);
+    const hx=[0,1.6,2.3,3.1][t],hz=[0,1.3,1.7,1.9][t];
+    for(const dir of [0,1,2,3]){
+      const n=dirs.filter(d=>d===dir).length;
+      for(let k=0;k<n;k++){
+        const a=new T.Group();g.add(a);
+        const span=dir<2?2*hz:dir===2?2*hx:hx-.64;
+        const step=span/n,offset=(k-(n-1)/2)*step;
+        const depth=dir<2?[0,1.15,.88,.52][t]:.84;
+        if(dir<2){
+          const sign=dir===0?1:-1;
+          a.rotation.y=sign*Math.PI/2;a.position.set(sign*(hx+depth*.38),0,offset);
+        }else{
+          a.rotation.y=dir===2?Math.PI:0;
+          a.position.set(dir===2?offset:.64+step*(k+.5),0,(dir===2?-1:1)*(hz+depth*.38));
+        }
+        a.scale.set(Math.min(1,step/2.8),1,depth/1.8);
+        box(a,2.2,1.6,1.8,k%2?mm.stone:mm.stone2,0,.8,0);
+        roof(a,2.2,1.8,.9,1.6,mm.roof,mm.roof2);
+        arch(a,.5,.8,0,.5,.91,mm.glass,mm.white);
+      }
+    }
     return g}
   function sprite(text,bg,fg,w){const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");x.fillStyle="#1a0f3a";rr(x,4,10,504,108,40);x.fill();x.fillStyle=bg;rr(x,12,14,488,94,34);x.fill();
     x.fillStyle=fg;x.font='900 54px "Lilita One","Nunito",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(text,256,63,470);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
@@ -81,7 +103,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       /* garden strip in front of a house */
       if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW,.07,2.6),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.035,4.4);g.add(lawn);
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
-      const mm=mats();let h=null;if(t>0){h=house(t,mm,(st.r&&st.r.x)|0);h.scale.setScalar(HS);h.position.z=ZO[t];g.add(h)}
+      const mm=mats();let h=null;if(t>0){h=house(t,mm,st.r);h.userData.houseShell=true;h.scale.setScalar(HS);h.position.z=ZO[t];g.add(h)}
       const label=view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);sg.position.set(0,t>0?[0,8,10.4,13][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
       const hit=new T.Mesh(new T.BoxGeometry(PW,13,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=6.5;g.add(hit);
