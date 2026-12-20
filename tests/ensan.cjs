@@ -13,9 +13,9 @@ async function client(id) {
   };
   const sessionStorage={setItem(k,v){this[k]=v},getItem(k){return this[k]}};
   const game = vm.runInNewContext(source + `
-    J={}; UI=ui; R=transport; S.host=id==="host";
+    J={gameNight:largeRoom?{rounds:1}:null}; UI=ui; R=transport; S.host=id==="host";
     ({S,loadWords,judge,hcompute,htick,onPeers,onAct,lockNow,clock,collect,hstart,myId,restoreDraft})`, {
-      ui, transport, id, sessionStorage, fetch:async()=>({json:async()=>words}), setTimeout:()=>{}
+      ui, transport, id, largeRoom:Number(process.argv[2])>10, sessionStorage, fetch:async()=>({json:async()=>words}), setTimeout:()=>{}
     });
   await game.loadWords();
   return {...game,ui};
@@ -48,11 +48,26 @@ async function client(id) {
     h.htick();
   }
   assert.equal(h.S.st.res.cells.host[0].y,guests.length);
+  // Leave a connected player on the previous screen past the old grace period.
+  for(const guest of guests.slice(1))guest.onPeers();
+  h.S.hs.t=Date.now()-30000;h.S.hs.e=Date.now()-20000;
+  h.htick();
+  assert.equal(h.S.hs.ci,0);
+  assert.equal(h.S.hs.syncing,true);
   for(const guest of guests){guest.onPeers();assert.match(guest.ui.innerHTML,/Voted in/)}
+  h.htick();
+  assert.equal(h.S.hs.syncing,false);
+  assert.ok(h.S.hs.e>Date.now());
+  assert.equal(h.S.hs.ci,0);
   function advance(){h.S.hs.e=0;h.htick();for(const guest of guests)guest.onPeers()}
   for(let i=1;i<5;i++)advance();
   assert.match(g.ui.innerHTML,/London/);
   advance();
+  const tableAck=room.guest.ack;
+  room.guest.ack="stale";
+  h.onAct({target:{closest:()=>({dataset:{a:"next"}})}});
+  assert.equal(h.S.hs.ph,"table");
+  room.guest.ack=tableAck;
   assert.match(g.ui.innerHTML,/class="tot">20</);
   assert.match(g.ui.innerHTML,/class="tot">10</);
   advance();

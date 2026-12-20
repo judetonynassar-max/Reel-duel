@@ -131,7 +131,9 @@ function readState(st){
   return out;
 }
 function pub(){if(R&&S.host)R.presence({st:roomState(S.hs),clk:Date.now()}).catch(()=>{})}
-function hset(p){S.retryAt=Date.now()+1300;S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
+function hset(p){S.retryAt=Date.now()+1300;S.hs=Object.assign({},S.hs,p);
+  S.hs.syncing=needsAck(S.hs);
+  pub();S.st=S.hs;render();syncControls(S.hs)}
 
 function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}
     // Other players can vote without changing the host snapshot.
@@ -144,19 +146,34 @@ function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P
   render();
   if(!S.host&&h&&S.st?.order?.includes(myId())&&needsAck(S.st)){
     const ack=screenKey(S.st);
-    if(S.ack!==ack||Date.now()-S.ackAt>1100){
+    if(S.ack!==ack||(S.st.syncing&&Date.now()-S.ackAt>1100)){
       S.ack=ack;S.ackAt=Date.now();
       R.presence({ack}).catch(()=>{});
     }
   }}
 const needsAck=st=>["vote","rev","table","board","final"].includes(st.ph);
 const screenKey=st=>roundKey(st)+":"+st.ph+":"+st.ci;
+function syncControls(st){
+  if(!S.host||!needsAck(st))return;
+  const button=UI.querySelector('[data-a="next"],[data-a="again"]');
+  if(button)button.disabled=st.syncing;
+}
 function retryScreen(st,now){
-  const seen=new Set(peers().filter(p=>p.sameTab||p.presence.ack===screenKey(st)).map(p=>p.by));
-  if(st.order.every(u=>seen.has(u)))return false;
-  if(now>=S.retryAt){S.retryAt=now+1300;pub()}
-  // Give a slow device time to render, but bound delays for disconnected players.
-  return st.e>0&&now>=st.e&&now<st.e+5000;
+  if(!st.syncing)return false;
+  const current=peers(),key=screenKey(st);
+  const seen=new Set(current.filter(p=>p.sameTab||p.presence.ack===key).map(p=>p.by));
+  // Only a seat absent from room presence may time out. A connected phone
+  // must confirm this exact round, screen and category before we advance.
+  const missing=st.order.filter(u=>!seen.has(u));
+  if(missing.length&&(now-st.t<15000||missing.some(u=>current.some(p=>p.by===u)))){
+    if(now>=S.retryAt){S.retryAt=now+1300;pub()}
+    return true;
+  }
+  if(st.e>0&&st.ph!=="final")st.e+=now-st.t;
+  st.syncing=false;
+  syncControls(st);
+  pub();
+  return false;
 }
 
 /* ---------------- host referee ---------------- */
@@ -235,7 +252,11 @@ function ranks(tot){const r={};Object.keys(tot||{}).forEach(u=>{r[u]=1+Object.ke
 
 /* ---------------- client: clock + per-phase actions ---------------- */
 function clock(){const st=S.st;if(!st)return;const left=Math.max(0,Math.ceil((st.e-hnow())/1000));
-  UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{const text=st.ph==="write"?fmt(left):String(left);if(el.textContent!==text)el.textContent=text;el.classList.toggle("hot",st.ph==="write"&&left<=10)});
+  if(UI&&UI.dataset){
+    if(st.syncing&&hnow()-st.t>1500)UI.dataset.waiting="Waiting for everyone to load this screen…";
+    else if(UI.dataset.waiting)delete UI.dataset.waiting;
+  }
+  UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{const text=st.syncing?"…":st.ph==="write"?fmt(left):String(left);if(el.textContent!==text)el.textContent=text;el.classList.toggle("hot",st.ph==="write"&&left<=10)});
   if(st.ph==="write"&&left<=5&&left>0&&S.lastBeep!==left){S.lastBeep=left;snd("tick")}
   if(st.ph==="count"){const n=Math.max(1,Math.ceil((st.e-hnow())/1000));if(S.cnt!==n){S.cnt=n;const el=UI.querySelector(".eh-cnt");if(el){el.textContent=n;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}snd(n===1?"go":"beep")}}
   if(st.ph==="vote"&&S.ballot?.gid===st.gid&&S.ballot.rd===st.rd&&Date.now()-S.voteSent>=1600)sendVote();
@@ -415,8 +436,8 @@ function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
   if(a==="vote"){const st=S.st,id=b.dataset.id,v=+b.dataset.v;S.voted[st.rd+":"+id]=v;const all={};Object.keys(S.voted).forEach(k=>{const[r,...rest]=k.split(":");if(+r===st.rd)all[rest.join(":")]=S.voted[k]});
     S.ballot={gid:st.gid,rd:st.rd,v:all};sendVote();snd("vote");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
   if(a==="skipMissing"&&S.host&&S.hs.ph==="lock"&&Date.now()>=S.hs.e)return hcompute();
-  if(a==="next"&&S.host&&["rev","table","board"].includes(S.hs.ph)){S.hs.e=0;htick();return}
-  if(a==="again"&&S.host){S.hs={ph:"lobby",cfg:S.hs.cfg,gid:Date.now().toString(36)};pub();S.st=S.hs;S.view="";render();return}}
+  if(a==="next"&&S.host&&!S.hs.syncing&&["rev","table","board"].includes(S.hs.ph)){S.hs.e=0;htick();return}
+  if(a==="again"&&S.host&&!S.hs.syncing){S.hs={ph:"lobby",cfg:S.hs.cfg,gid:Date.now().toString(36)};pub();S.st=S.hs;S.view="";render();return}}
 function toast(t){const d=document.createElement("div");d.className="eh-toast";d.textContent=t;ROOT.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 /* ---------------- open / close ---------------- */
@@ -437,6 +458,7 @@ const CSS=`
 #ehs{position:fixed;left:0;right:0;top:0;height:100vh;z-index:2147480000;background:#221a4d;background-image:radial-gradient(circle at 20% 15%,#3a2c86 0,transparent 40%),radial-gradient(circle at 85% 80%,#5a2470 0,transparent 45%),radial-gradient(#ffffff14 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;color:#fff;font-family:"Lilita One",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #ehs *{box-sizing:border-box}#ehs button{font-family:inherit;cursor:pointer}
 .eh-x{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:5;background:#fff;color:#221a4d;border:0;border-radius:10px;padding:6px 12px;font-size:14px;box-shadow:0 3px 0 #0006}
+.eh-ui[data-waiting]::after{content:attr(data-waiting);position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#211744;color:white;padding:8px 14px;border-radius:16px;font:600 14px system-ui;z-index:9;pointer-events:none}
 .eh-ui{position:absolute;inset:0;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 .eh-mid{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding-top:30px}
 .eh-h{font-size:clamp(24px,5vw,38px);margin:0;font-weight:400}.eh-h2{font-size:clamp(20px,3.6vw,28px);margin:0;font-weight:400}
@@ -529,6 +551,6 @@ const CSS=`
 .eh-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
 .eh-aw{display:flex;align-items:center;gap:8px;background:#ffffff14;border-radius:14px;padding:6px 10px}.eh-aw b{display:block;color:#FFD23F;font-weight:400;font-size:16px}.eh-aw span{font-family:system-ui;font-weight:700;font-size:12px;color:#d9d2ff}
 .eh-toast{position:absolute;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#221a4d;border-radius:12px;padding:8px 16px;z-index:9;font-size:16px;box-shadow:0 4px 0 #0005}
-@media (max-width:700px) and (orientation:portrait){.eh-lob,.eh-wv,.eh-fv{grid-template-columns:1fr}.eh-rr{grid-template-columns:auto 1fr auto 48px}.eh-rrn{display:none}.eh-wbar{padding-left:84px;gap:6px}.eh-tm{font-size:24px;min-width:56px}.eh-cards{grid-template-columns:1fr 1fr;gap:10px}.eh-hrow,.eh-rvh{margin-left:0;padding-left:0;margin-top:34px}.eh-ud{display:none}}
+@media (max-width:700px) and (orientation:portrait){.eh-lob,.eh-wv,.eh-fv{grid-template-columns:1fr}.eh-rr{grid-template-columns:auto minmax(0,1fr) auto 40px;gap:2px 6px}.eh-rrn{grid-column:2;grid-row:1;font-size:13px}.eh-rrw{grid-column:2;grid-row:2;font-size:19px}.eh-rra,.eh-rr .eh-tag,.eh-rr .eh-pts{grid-row:1/3}.eh-rra{grid-column:1}.eh-rr .eh-tag{grid-column:3}.eh-rr .eh-pts{grid-column:4}.eh-wbar{padding-left:84px;gap:6px}.eh-tm{font-size:24px;min-width:56px}.eh-cards{grid-template-columns:1fr 1fr;gap:10px}.eh-hrow,.eh-rvh{margin-left:0;padding-left:0;margin-top:34px}.eh-ud{display:none}}
 @media (max-height:440px){.eh-cards{padding-top:10px;gap:10px}.eh-card{padding:6px 8px 8px;gap:4px}.eh-ch b{font-size:18px}.eh-in{padding:6px 10px;font-size:19px}.eh-lob{margin-top:30px}.eh-roomc b{font-size:36px}.eh-mid{padding-top:34px}}
 `;
