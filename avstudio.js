@@ -8,7 +8,7 @@ const REL=[["family","Family"],["friend","Friend"],["partner","Partner"],["madeu
 const charsOf=()=>{const p=me();if(!Array.isArray(p.chars))p.chars=[];return p.chars},curChar=()=>D.target?charsOf().find(c=>c.id===D.target):null;
 
 /* ---------------- categories ---------------- */
-const CATS=[["face","Face"],["hair","Hair"],["eyes","Eyes"],["brows","Brows"],["nose","Nose"],["mouth","Mouth"],["beard","Beard"],["extras","Extras"],["body","Body"],["clothes","Clothes"],["special","Specials"]];
+const CATS=[["info","Info"],["face","Face"],["hair","Hair"],["eyes","Eyes"],["brows","Brows"],["nose","Nose"],["mouth","Mouth"],["beard","Beard"],["extras","Extras"],["body","Body"],["clothes","Clothes"],["special","Specials"]];
 const SLN={eS:"Size",eW:"Width",eH:"Height",eX:"Spacing",eY:"Up / down",eR:"Rotate",bS:"Size",bT:"Thickness",bR:"Rotate",bX:"Spacing",bY:"Up / down",nS:"Size",nW:"Width",nH:"Length",nY:"Up / down",mS:"Size",mW:"Width",mY:"Up / down",fS:"Size",fY:"Up / down",bh:"Height",bwd:"Body width",kX:"Mark left / right",kY:"Mark up / down"};
 /* which look keys each category owns (for Reset) */
 const KEYS={face:["fs","skin","fr","bl","bm","wr","kX","kY"],hair:["hair","hc","hf"],eyes:["ey","ec","eS","eW","eH","eX","eY","eR"],brows:["bw","bc","bS","bT","bR","bX","bY"],nose:["ns","nS","nW","nH","nY"],mouth:["mt","lc","mS","mW","mY"],
@@ -86,7 +86,17 @@ function grid(k,n,mode,names){const out=[],bare=mode!=="hair";for(let i=0;i<n;i+
     const id="t"+k+"_"+i,src=TH.get(L,mode,u=>{const im=ROOT&&ROOT.querySelector("#"+id);if(im)im.src=u});
     out.push(`<button data-k="${k}" data-v="${v}" data-n="${names?0:1}" class="th ${D.look[k]===v?"on":""}" aria-label="${esc(names?names[i][1]:mode+" "+(i+1))}"><img id="${id}" alt="" src="${src||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="}">${names?tag(k,v):""}</button>`)}
   return `<div class="avs-grid">${out.join("")}</div>`}
+const INFO_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function infOf(){const c=curChar();if(c){if(!c.inf)c.inf={};return c.inf}const p=me();if(!p.avinf)p.avinf={};return p.avinf}
+function infoPanel(){const c=curChar(),I=infOf(),gn=I.gn||"",mg=I.mg===0?0:1,bd=(I.bd||"").split("-"),bm=+bd[0]||0,bdy=+bd[1]||0,nm=c?c.nm:(J.name?J.name():"You");
+  return `<div class="avs-inf"><div class="ib wide"><span>Nickname</span>${c?`<input id="avs-nn" maxlength="16" value="${esc(c.nm)}" placeholder="Name">`:`<b>${esc(nm)}</b>`}</div>
+  ${c?`<button class="ib tog ${c.fav?"on":""}" data-infav="1"><span>Favourite</span><b>${c.fav?"★ Yes":"☆ No"}</b></button>`:""}
+  <div class="ib"><span>Gender</span><div class="two"><button data-gn="m" class="${gn==="m"?"on":""}">Male</button><button data-gn="f" class="${gn==="f"?"on":""}">Female</button></div></div>
+  <div class="ib"><span>Birthday</span><div class="two"><select id="avs-bm"><option value="0">Month</option>${INFO_MON.map((m,i)=>`<option value="${i+1}" ${bm===i+1?"selected":""}>${m}</option>`).join("")}</select><select id="avs-bdy"><option value="0">Day</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${bdy===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div></div>
+  <div class="ib wide"><span>Favourite colour (colours the shirt)</span><div class="avs-sw">${A.PAL.map(k=>`<button data-fc="${k}" class="${I.fc===k?"on":""}" style="background:${k}" aria-label="${k}"></button>`).join("")}</div></div>
+  <button class="ib tog ${mg?"on":""}" data-mg="1"><span>Mingle</span><b>${mg?"On: walks in the Plaza":"Off: stays home"}</b></button></div>`}
 function panel(){const L=D.look,c=D.cat;let h="";
+  if(c==="info")return infoPanel();
   if(c==="face")h=`<div class="avs-h">Face shape</div>${grid("fs",A.COUNTS.face,"face")}<div class="avs-h">Skin tone</div>${sw("skin",A.SKIN,A.SKIN[L.skin])}
     <div class="avs-h">Details</div><div class="avs-chips">${[["fr","Freckles"],["bl","Blush"],["bm","Beauty mark"],["wr","Smile lines"]].map(([k,n])=>`<button data-tg="${k}" class="${L[k]?"on":""}">${n}</button>`).join("")}</div>${L.bm?sliders(["kX","kY"]):""}`;
   if(c==="hair")h=`${grid("hair",A.CAT.hair.length,"hair",A.CAT.hair)}<div class="avs-h">Hair colour</div>${sw("hc",A.HAIRC.concat(A.NEON),L.hc)}<div class="avs-chips"><button data-tg="hf" class="${L.hf?"on":""}">Flip parting</button></div>`;
@@ -137,19 +147,35 @@ function edit(id){D.target=id;const c=curChar();D.look=A.clean(c?c.look:me().loo
 function editMe(){D.target=null;D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.tab="me";ST.show(D.look);draw()}
 /* random picks only free or owned things */
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
-function randomize(what,quiet){const L=Object.assign({},D.look),ok=s=>A.CAT[s].filter(it=>owns(s,it[0])).map(it=>it[0]),pick=s=>rnd(ok(s)),r=(n)=>Math.floor(Math.random()*n),sl=()=>r(5)-2;
+function rndLook(what,base,gn){const L=Object.assign({},base),ok=s=>A.CAT[s].filter(it=>owns(s,it[0])).map(it=>it[0]),pick=s=>rnd(ok(s)),r=(n)=>Math.floor(Math.random()*n),sl=()=>r(5)-2;
   if(what==="all"||what==="face"){Object.assign(L,{fs:r(A.COUNTS.face),skin:r(A.SKIN.length),ey:r(A.COUNTS.eye),ec:rnd(A.EYEC),bw:r(A.COUNTS.brow),ns:r(A.COUNTS.nose),mt:r(A.COUNTS.mouth),lc:rnd(A.LIPC),fr:r(4)?0:1,bl:r(2),bm:r(6)?0:1,wr:0,fh:Math.random()<.3?pick("fh"):"none",bc:""});
     ["eS","eW","eH","eX","eY","bS","bT","bY","nS","nW","mS","mW"].forEach(k=>L[k]=sl())}
   if(what==="all"||what==="hair"){L.hair=pick("hair");L.hc=rnd(A.HAIRC);L.hf=r(2)}
   if(what==="all"||what==="clothes"){L.top=pick("top");L.tc=rnd(A.PAL);L.pc=rnd(A.PAL);L.pt=pick("pt");L.sc=rnd(A.PAL);L.glasses=Math.random()<.3?pick("glasses"):"none";L.hat=Math.random()<.25?pick("hat"):"none";L.hatc=rnd(A.PAL)}
-  setLook(L);if(!quiet)ST.cheer()}
+  if(gn==="f")L.fh="none";return L}
+function randomize(what,quiet){setLook(rndLook(what,D.look,infOf().gn));if(!quiet)ST.cheer()}
 function confirmBox(msg,yes){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p>${esc(msg)}</p><div class="row"><button data-m="no">Cancel</button><button data-m="yes" class="p">Yes</button></div></div>`;ROOT.appendChild(o);
   o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.m==="yes")yes()}}
 function randomMenu(){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p><b>Randomize</b></p><div class="col">${[["all","Everything"],["face","Face only"],["hair","Hair only"],["clothes","Clothes only"]].map(([k,n])=>`<button data-r="${k}">${n}</button>`).join("")}<button data-r="">Cancel</button></div></div>`;ROOT.appendChild(o);
   o.onclick=e=>{const b=e.target.closest("[data-r]");if(!b&&e.target!==o)return;o.remove();if(!b||!b.dataset.r)return;const k=b.dataset.r;if(k==="all")confirmBox("Replace your whole avatar with a random one? You can undo it.",()=>randomize("all"));else randomize(k)}}
 
+/* ---------------- Wii-style start flow and quit menu ---------------- */
+function wiiBox(title,body,onPick){const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">${title}</p>${body}</div>`;ROOT.appendChild(o);
+  o.onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const v=b.dataset.w;o.remove();onPick(v)}}
+function startFlow(){
+  wiiBox("Select a gender.",`<div class="gnd"><button data-w="m" class="gm"><i></i><b>Male</b></button><button data-w="f" class="gf"><i></i><b>Female</b></button></div><button data-w="x" class="wb">Cancel</button>`,g=>{if(g==="x")return;
+    wiiBox("How do you want to make an avatar?",`<button data-w="s" class="wb big">Start from scratch.</button><button data-w="l" class="wb big">Choose a look-alike.</button><button data-w="b" class="wb">Back</button>`,m=>{
+      if(m==="b")return startFlow();if(m==="s")return makeChar(g,A.clean({}));
+      const opts=[0,1,2,3,4,5].map(()=>rndLook("all",A.clean({}),g)),o=document.createElement("div");o.className="avs-modal wii";
+      o.innerHTML=`<div><p class="wt">Pick a look-alike.</p><div class="la">${opts.map((L,i)=>`<button data-i="${i}">${face(L,"la"+i)}</button>`).join("")}</div><button data-i="b" class="wb">Back</button></div>`;ROOT.appendChild(o);
+      o.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;o.remove();if(b.dataset.i==="b")return startFlow();makeChar(g,opts[+b.dataset.i])}})})}
+function makeChar(gn,look){const id="c"+Date.now().toString(36),L=A.clean(look);if(gn==="f")L.fh="none";charsOf().push({id,nm:"",rel:"friend",t:Date.now(),look:A.clean(L),fav:0,fresh:1,inf:{gn,mg:1}});J.save&&J.save();edit(id);D.cat="info";draw();const ci=$("#avs-nn");if(ci)setTimeout(()=>ci.focus(),300)}
+function quitMenu(){wiiBox("Leave Avatar Studio?",`<button data-w="s" class="wb big ok">Save &amp; quit</button><button data-w="q" class="wb big no">Quit without saving</button><button data-w="c" class="wb big">Cancel</button>`,v=>{
+  if(v==="s"){close();return}
+  if(v==="q"){try{const sn=JSON.parse(D.snap);me().look=sn.look;me().chars=sn.chars;if(sn.inf)me().avinf=sn.inf;else delete me().avinf;J.save&&J.save()}catch(e){}D.nosave=1;close()}})}
 function onClick(e){const row=e.target.closest(".avs-row[data-real]");if(row&&!e.target.closest("button")){realCard(row.dataset.real);return}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.a==="close"){close();return}
+  if(d.a==="quit"){quitMenu();return}
   if(d.a==="undo"){if(D.hist.length>1){D.fut.push(D.hist.pop());setLook(JSON.parse(D.hist[D.hist.length-1]),1);persist()}return}
   if(d.a==="redo"){if(D.fut.length){const s=D.fut.pop();D.hist.push(s);setLook(JSON.parse(s),1);persist()}return}
   if(d.a==="rand"){randomMenu();return}
@@ -158,7 +184,12 @@ function onClick(e){const row=e.target.closest(".avs-row[data-real]");if(row&&!e
   if(d.a==="facev"){ST.face=ST.face?0:1;ST.zoom=ST.face?2.4:0;b.textContent=ST.face?"Body":"Face";return}
   if(d.a==="save"){persist(1);ST.wave();toast(missing(D.look).length?"Saved. Buy the new items to keep them.":"Saved to your profile");return}
   if(d.tab){if(d.tab==="me"&&D.tab==="me"&&!D.target)return;closePlaza();if(d.tab==="me")editMe();else if(d.tab==="chars"){persist(1);D.target=null;D.tab="chars";draw()}else{persist(1);D.target=null;D.tab="plaza";draw();openPlaza()}return}
-  if(d.newc){const id="c"+Date.now().toString(36);charsOf().push({id,nm:"",rel:"friend",t:Date.now(),look:A.clean({}),fav:0});J.save&&J.save();edit(id);randomize("all",1);const ci=$("#avs-cn");if(ci)setTimeout(()=>ci.focus(),300);return}
+  if(d.newc){startFlow();return}
+  if(d.gn){infOf().gn=d.gn;J.save&&J.save();draw();return}
+  if(d.fc){const I=infOf();I.fc=d.fc;J.save&&J.save();change("tc",d.fc);return}
+  if(d.mg){const I=infOf();I.mg=I.mg===0?1:0;J.save&&J.save();draw();return}
+  if(d.infav){const c=curChar();if(c){c.fav=c.fav?0:1;J.save&&J.save();draw()}return}
+
   if(d.slot){if(!J.spend||!J.spend(SLOT_PRICE,"avatar:slot")){toast("Not enough coins");return}me().cslots=(me().cslots||0)+1;J.save&&J.save();toast("New slot unlocked!");draw();return}
   if(d.editc){edit(d.editc);return}
   if(d.delc){const c=charsOf().find(x=>x.id===d.delc);confirmBox(`Delete ${c&&c.nm?c.nm:"this character"}? This can't be undone.`,()=>{const a=charsOf(),i=a.findIndex(x=>x.id===d.delc);if(i>=0)a.splice(i,1);J.save&&J.save();draw()});return}
@@ -178,8 +209,9 @@ function onClick(e){const row=e.target.closest(".avs-row[data-real]");if(row&&!e
     const p=me();p.own=(p.own||[]).concat([s+":"+id]);J.save&&J.save();ST.cheer();toast("Bought! It's yours.");persist(1);draw();return}}
 function onInput(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value,1)}
   if(t.id==="avs-q"){D.q=t.value;D.qFocus=1;drawList();D.qFocus=0}
+  if(t.id==="avs-nn"){const c=curChar();if(c){c.nm=t.value.slice(0,16);const w=$("#avs-cn");if(w)w.value=c.nm;clearTimeout(D.nmT);D.nmT=setTimeout(()=>J.save&&J.save(),500)}}
   if(t.id==="avs-cn"){const c=curChar();if(c){c.nm=t.value.slice(0,16);clearTimeout(D.nmT);D.nmT=setTimeout(()=>J.save&&J.save(),500)}}}
-function onChange(e){const t=e.target;if(t.dataset.sl){change(t.dataset.sl,+t.value)}if(t.id==="avs-cr"){const c=curChar();if(c){c.rel=t.value;J.save&&J.save()}}}
+function onChange(e){const t=e.target;if(t.id==="avs-bm"||t.id==="avs-bdy"){const I=infOf(),b=$("#avs-bm").value,d=$("#avs-bdy").value;I.bd=(+b||+d)?b+"-"+d:"";J.save&&J.save();return}if(t.dataset.sl){change(t.dataset.sl,+t.value)}if(t.id==="avs-cr"){const c=curChar();if(c){c.rel=t.value;J.save&&J.save()}}}
 function toast(t){const o=document.createElement("div");o.className="avs-toast";o.textContent=t;ROOT.appendChild(o);setTimeout(()=>o.remove(),2200)}
 
 const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#2a1f6e,#141033 60%);color:#fff;font-family:Nunito,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -241,12 +273,23 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 @media (orientation:landscape) and (min-width:640px){#avs{grid-template-columns:minmax(0,1fr) minmax(330px,46%);grid-template-rows:auto minmax(0,1fr) auto}
  #avs .avs-top{grid-column:1/-1}#avs .avs-tabs{grid-column:1;grid-row:2;position:absolute;top:auto;bottom:calc(48px + env(safe-area-inset-bottom));left:0;width:54%;z-index:3}
  #avs .avs-stage{grid-column:1;grid-row:2/4}#avs .avs-bottom{grid-column:2;grid-row:2;height:auto;border-radius:22px 0 0 0}#avs .avs-bar{grid-column:2;grid-row:3}}
+#avs .avs-modal.wii{background:rgba(26,16,48,.62)}#avs .avs-modal.wii>div{background:#fff;color:#1a1030;border:4px solid #1a1030;border-radius:24px;box-shadow:0 7px 0 #1a1030;width:min(90vw,360px);font-family:"Lilita One",Nunito,sans-serif}
+#avs .wii .wt{margin:0 0 12px;font:400 20px "Lilita One",Nunito,sans-serif}
+#avs .wii .wb{display:block;width:100%;margin-top:9px;padding:13px;border-radius:16px;border:3px solid #1a1030;background:#fff;color:#1a1030;font:400 17px "Lilita One",Nunito,sans-serif;box-shadow:0 4px 0 #1a1030}
+#avs .wii .wb.big{background:#6B4EF0;color:#fff;text-shadow:0 2px 0 #1a1030}#avs .wii .wb.ok{background:#22c55e}#avs .wii .wb.no{background:#ff4d4d}#avs .wii .wb:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1030}
+#avs .wii .gnd{display:grid;grid-template-columns:1fr 1fr;gap:10px}#avs .wii .gnd button{padding:14px 6px 10px;border-radius:18px;border:3px solid #1a1030;box-shadow:0 4px 0 #1a1030;font:400 17px "Lilita One",Nunito,sans-serif;color:#fff;text-shadow:0 2px 0 #1a1030;display:flex;flex-direction:column;align-items:center;gap:6px}
+#avs .wii .gm{background:#3d8bff!important}#avs .wii .gf{background:#ff4f8b!important}#avs .wii .gnd i{width:44px;height:78px;border-radius:22px 22px 12px 12px;background:#fff;opacity:.9;display:block;border:3px solid #1a1030}
+#avs .wii .la{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#avs .wii .la button{aspect-ratio:1;padding:0;border-radius:16px;border:3px solid #1a1030;background:#d9d2ff;overflow:hidden;box-shadow:0 3px 0 #1a1030}#avs .wii .la img{width:100%;height:100%;display:block;object-fit:cover}
+#avs .avs-inf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#avs .ib{background:#fff;color:#1a1030;border:3px solid #1a1030;border-radius:14px;padding:7px 10px;text-align:left;font:800 12px Nunito,sans-serif;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 #1a1030}
+#avs .ib.wide{grid-column:span 2}#avs .ib span{font:400 12px "Lilita One",Nunito,sans-serif;color:#6b5fa8}#avs .ib b{font:400 15px "Lilita One",Nunito,sans-serif}#avs .ib input,#avs .ib select{width:100%;min-width:0;padding:7px 8px;border-radius:10px;border:2px solid #1a1030;font:800 14px Nunito,sans-serif;background:#f3f0ff;color:#1a1030;user-select:text;-webkit-user-select:text}
+#avs .ib .two{display:flex;gap:6px}#avs .ib .two button{flex:1;padding:7px 4px;border-radius:10px;background:#e9e4ff;color:#1a1030;font:400 13px "Lilita One",Nunito,sans-serif;border:2px solid transparent}#avs .ib .two button.on{background:#6B4EF0;color:#fff;border-color:#1a1030}
+#avs .ib.tog.on{background:#d8ffe6}#avs .ib .avs-sw button{width:30px;height:30px;border:3px solid #1a1030}#avs .ib .avs-sw button.on{box-shadow:0 0 0 3px #F5C542}
 @media (prefers-reduced-motion:reduce){#avs *{transition:none!important;animation:none!important}}`;
 
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
-  try{const m=await import("./avplaza.js?v=5");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+  try{const m=await import("./avplaza.js?v=7");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
@@ -254,7 +297,7 @@ export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
   try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=3"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="avs";ROOT.setAttribute("role","dialog");ROOT.setAttribute("aria-label","Avatar Studio");
-  ROOT.innerHTML=`<div class="avs-top"><button class="bk" data-a="close">‹ Judos</button><h1>AVATAR STUDIO</h1><span class="avs-coins"><b>0</b> coins</span></div>
+  ROOT.innerHTML=`<div class="avs-top"><button class="bk" data-a="quit">‹ Judos</button><h1>AVATAR STUDIO</h1><span class="avs-coins"><b>0</b> coins</span></div>
    <div class="avs-tabs"></div><div class="avs-list"></div><div class="avs-plaza"></div>
    <div class="avs-stage"><div class="avs-cv"></div><div class="avs-who"></div>
     <div class="avs-side l"><button data-a="undo" aria-label="Undo">↶</button><button data-a="redo" aria-label="Redo">↷</button><button data-a="rand" aria-label="Randomize">🎲</button></div>
@@ -262,7 +305,7 @@ export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
     ${lv()<A.AV_LV?`<div class="avs-lv">Play as your avatar in games from Level ${A.AV_LV}</div>`:""}<div class="avs-save ok">Saved ✓</div></div>
    <div class="avs-bottom"><div class="avs-cats"></div><div class="avs-panel"></div></div><div class="avs-bar"></div>`;
   document.body.appendChild(ROOT);ROOT.addEventListener("click",onClick);ROOT.addEventListener("input",onInput);ROOT.addEventListener("change",onChange);
-  D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab=startTab==="plaza"?"plaza":"me";D.target=null;D.q="";
+  D.nosave=0;D.snap=JSON.stringify({look:me().look||{},chars:me().chars||[],inf:me().avinf||null});D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab=startTab==="plaza"?"plaza":"me";D.target=null;D.q="";
   ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();if(D.tab==="plaza")openPlaza();else setTimeout(()=>ST&&ST.wave(),500)}
-export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
+export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);if(!D.nosave)try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
 export const _test={get pz(){return PZ},D,get look(){return D.look},owns,missing,savable};
