@@ -348,7 +348,7 @@ const CSS=`
 .evx{width:42px;height:42px;border-radius:12px;background:none!important;color:#fff!important;font:900 34px/1 sans-serif!important;text-shadow:0 3px 0 #000;-webkit-text-stroke:2px #141414}
 .evpl{position:absolute;left:54%;top:40%;width:min(calc(var(--vw)*56),calc(var(--vh)*100));aspect-ratio:1.85;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,#d4cce0 0 60%,#c3bad2 60% 64%,#ded8ea 64% 100%);box-shadow:0 calc(var(--vh)*.8) 0 #a89fbc,0 calc(var(--vh)*1.4) calc(var(--vh)*2) #0004}
 .evs{position:absolute;width:11%;aspect-ratio:1.5;transform:translate(-50%,-50%);border-radius:50%;border:calc(var(--vh)*.5) solid #b6abc9;background:#cfc7dc}
-.evf{position:absolute;width:11%;transform:translate(-50%,-72%);animation:bcw .7s infinite alternate;pointer-events:none}.evf img{width:100%!important;height:auto!important;display:block}
+.evf{position:absolute;width:30%;transform:translate(-50%,-78%);pointer-events:none}.evf img{width:100%!important;height:auto!important;display:block}
 .evbig{position:absolute;left:50%;top:50%;width:34%;transform:translate(-50%,-62%);animation:bcw .9s infinite alternate}.evbig img{width:100%!important;height:auto!important;display:block;filter:drop-shadow(0 calc(var(--vh)*1) 0 #0003)}
 .evg3 img{filter:drop-shadow(0 0 8px #ffd23a)!important}
 .evtr{position:absolute;width:calc(min(var(--vw),var(--vh))*7);height:calc(min(var(--vw),var(--vh))*12);clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,#e070f0,#8a2fd0);z-index:1}.evtr.a{right:calc(var(--vw)*6);top:calc(var(--vh)*26)}.evtr.b{right:calc(var(--vw)*2);top:calc(var(--vh)*38);transform:scale(.9);background:linear-gradient(180deg,#5f7bff,#6a2fd0)}.evtr.c{left:calc(var(--vw)*4);bottom:calc(var(--vh)*24);width:calc(min(var(--vw),var(--vh))*9);height:calc(min(var(--vw),var(--vh))*14)}
@@ -364,10 +364,10 @@ const CSS=`
 .evbar{position:absolute;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#000;display:flex;align-items:center;justify-content:center;gap:10px;z-index:5}
 .evar{background:none!important;color:#fff!important;font:900 52px/1 sans-serif!important;padding:0 14px;height:100%}
 .evcards{display:flex;align-items:center;gap:6px}.evch{color:#a15cff;font:900 26px sans-serif;letter-spacing:-6px}
-.evcd{position:relative;width:min(calc(var(--vw)*19),128px);height:98px;border-radius:12px;background:#7a3fd8!important;border:0!important;padding:0;color:#fff!important}
+.evcd{position:relative;width:min(calc(var(--vw)*17),112px);height:74px;border-radius:12px;background:#7a3fd8!important;border:0!important;padding:0;color:#fff!important}
 .evcd.on{background:#27c4f4!important;outline:calc(var(--vh)*.5) solid #ffd23f;outline-offset:3px}.evcd.lock{background:#555!important}
-.evcf{position:absolute;left:50%;top:-112px;transform:translateX(-50%);width:128px}.evcf img{width:100%!important;height:auto!important}.evcf img.evbody{filter:drop-shadow(0 3px 2px #0006)}.evcf.gr img{filter:grayscale(1) brightness(1.6) contrast(.5)!important}
-.evcd em{position:absolute;left:0;right:0;top:46px;font-style:normal;color:#FFC21F;font-size:13px;-webkit-text-stroke:1px #141414;letter-spacing:-1px}
+.evcf{position:absolute;left:50%;top:-60px;transform:translateX(-50%);width:76px}.evcf img{width:100%!important;height:auto!important}.evcf img.evbody{filter:drop-shadow(0 3px 2px #0006)}.evcf.gr img{filter:grayscale(1) brightness(1.6) contrast(.5)!important}
+.evcd em{position:absolute;left:0;right:0;top:30px;font-style:normal;color:#FFC21F;font-size:13px;-webkit-text-stroke:1px #141414;letter-spacing:-1px}
 .evn{position:absolute;left:6px;right:6px;bottom:5px;background:#0003;border-radius:8px;font:400 17px/1.3 "Lilita One",sans-serif;display:flex;align-items:center;justify-content:center}
 .evpop{position:absolute;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center}
 .evbox{width:min(calc(var(--vw)*80),640px);background:#fff;border:calc(var(--vh)*.6) solid #6a2fc0;border-radius:6px;overflow:hidden;color:#141414;position:relative;padding-bottom:12px}
@@ -1965,8 +1965,8 @@ function charPage(c,sel){const b=BP(),p=b.col[c.id];if(!p)return charDetails(c);
   const hi=evHi(p);if(sel==null){const ev=p.n.findIndex((v,i)=>i<3&&v>=10);sel=ev>=0?ev:hi}
   const owned=CH.filter(x=>b.col[x.id]),oi=owned.findIndex(x=>x.id===c.id),pv=owned[(oi-1+owned.length)%owned.length],nx=owned[(oi+1)%owned.length];
   const st=STAGES[sel],cur=p.n[sel],circ=sel<3,ready=circ&&cur>=10;
-  const plat=circ?EVSLOT.map(([x,y],k)=>`<i class="evs" style="left:${x*100}%;top:${y*100}%"></i>${k<Math.min(10,cur)?`<span class="evf" style="left:${x*100}%;top:${y*100}%;animation-delay:${(k%5)*.12}s">${evFace(c,b,sel,64)}</span>`:""}`).join(""):`<span class="evbig">${evFace(c,b,sel,190)}</span>`;
-  const cards=STAGES.map((s,i)=>{const n=p.n[i],lock=i>hi&&n===0;return `${i?`<b class="evch">»</b>`:""}<button class="evcd ${lock?"lock":""} ${i===sel?"on":""}" data-act="${act("evsg"+i,()=>charPage(c,i))}"><span class="evcf ${lock?"gr":""}">${evFace(c,b,i,52,1)}</span><em>${s.s}</em><span class="evn">${lock?EVLOCK:i===3?"MAX":n+"/10"}</span></button>`}).join("");
+  const plat=circ?EVSLOT.map(([x,y],k)=>`<i class="evs" style="left:${x*100}%;top:${y*100}%"></i>${k<Math.min(10,cur)?`<span class="evf" style="left:${x*100}%;top:${y*100}%">${evFace(c,b,sel,64,1)}</span>`:""}`).join(""):`<span class="evbig">${evFace(c,b,sel,190)}</span>`;
+  const cards=STAGES.map((s,i)=>{const n=p.n[i],lock=i>hi&&n===0;return `${i?`<b class="evch">»</b>`:""}<button class="evcd ${lock?"lock":""} ${i===sel?"on":""}" data-act="${act("evsg"+i,()=>charPage(c,i))}"><span class="evcf ${lock?"gr":""}">${evFace(c,b,i,52)}</span><em>${s.s}</em><span class="evn">${lock?EVLOCK:i===3?"MAX":n+"/10"}</span></button>`}).join("");
   screen(`<div class="evtop"><div class="sqcoin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFC21F" stroke="#141414" stroke-width="2"/><rect x="10" y="6" width="4" height="12" rx="2" fill="#E59400"/></svg>${b.coins}</div><button class="evx" data-act="${act("evx",()=>collection())}" aria-label="Close">✕</button></div>
   <div class="evtr a"></div><div class="evtr b"></div><div class="evtr c"></div>
   <div class="evpl">${plat}</div>
