@@ -38,7 +38,7 @@ const CH=[
 {id:"kalb",n:"Cooper",c:0,r:0,hp:95,d:11,s:1.1,rg:5,ab:"fusionBoost",w:3,av:{b:3,c:7,x:1},t:"Good boy. Fusions in his squad deal 20% more damage."},
 // Rare
 {id:"dabdoub",n:"Grizzle",c:2,r:1,hp:150,d:10,s:1,rg:5,ab:"bear",w:0,av:{b:3,c:2,x:0},t:"Calls a big bear friend that fights for the squad."},
-{id:"abuboom",n:"Enfijar",c:1,r:1,hp:80,d:20,s:.7,rg:6.5,ab:"bomb",w:1,av:{b:4,c:0,x:3},t:"Throws dynamite that damages everything nearby."},
+{id:"abuboom",n:"Enfijar",c:1,r:1,hp:80,d:20,s:.7,rg:6.5,ab:"bomb",w:1,av:{b:4,c:0,x:3},t:"Carries a sack of bombs on his back and lobs them for big blast damage to everything nearby."},
 {id:"hakim",n:"Hakim",c:5,r:1,hp:95,d:8,s:1,rg:5,ab:"medic",w:1,av:{b:2,c:7,x:1},t:"Doctor. Heals the most injured squad mate every few seconds."},
 {id:"khayyal",n:"Prickles",c:4,r:1,hp:130,d:15,s:1,rg:1.8,ab:"grass",w:1,av:{b:1,c:3,x:3},t:"Rider. Squad is faster, especially through tall grass."},
 {id:"nahleh",n:"Ze2eb",c:1,r:0,hp:85,d:12,s:1,rg:6.5,ab:"slayer",w:2,av:{b:3,c:1,x:1},t:"Monster hunter. Double damage against monsters and drops explosive traps behind the squad."},
@@ -884,6 +884,8 @@ function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&
   const t=cyl(.36,.3,.75,o,0,1.0,0,body,12);if(F.plaid){box(.74,.08,.02,"#111",0,1.1,.31,body);box(.74,.08,.02,"#111",0,.85,.29,body)}if(F.stripes){[.85,1.15].forEach(y=>cyl(.37,.35,.09,"#111",0,y,0,body,12))}
   if(F.apron)box(.5,.55,.04,F.apron,0,.95,.31,body);if(F.tie)box(.08,.4,.03,F.tie,0,1.1,.33,body);if(F.shawl)cyl(.42,.42,.18,F.shawl,0,1.3,0,body,12);
   if(F.cape){const c=box(.7,.9,.05,F.cape,0,1.0,-.32,body);c.rotation.x=.12}
+  if(id==="abuboom"){/* Enfijar: leather sack of bombs on his back */const sk2=sph(.34,"#8b5a2b",0,1.0,-.5,body,12);sk2.scale.set(1,1.15,.8);box(.5,.1,.3,"#6b4220",0,1.42,-.5,body);box(.08,.9,.04,"#4a2d12",.2,1.1,-.1,body).rotation.z=.5;box(.08,.9,.04,"#4a2d12",-.2,1.1,-.1,body).rotation.z=-.5;
+    [[-.14,1.55],[.12,1.6],[0,1.72]].forEach(([x,y],i)=>{sph(.15,"#1b1b26",x,y,-.5,body,10);cyl(.02,.02,.16,"#c9a96a",x+.03,y+.17,-.5,body,4).rotation.z=-.3;sph(.045,i===1?"#FFC21F":"#ff7a00",x+.07,y+.26,-.5,body,5)})}
   [-1,1].forEach(s=>{const a=new THREE.Group();a.position.set(s*.45,1.3,0);cyl(.09,.08,.55,o,0,-.25,0,a,8);sph(.11,skin,0,-.55,0,a,8);body.add(a);P.arms.push(a)});
   const head=new THREE.Group();head.position.y=1.85;body.add(head);P.head=head;const hs=1.32/ht;head.scale.set(1/b*1.38,hs,1/b*1.38);
   sph(.38,skin,0,0,0,head,14);eyes(head,.06,.32,1.15);sph(.07,skin,0,-.04,.38,head,8);{const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,-.14,.35);head.add(sm)}sph(.06,"#ff9aa2",-.24,-.06,.29,head,6);sph(.06,"#ff9aa2",.24,-.06,.29,head,6);
@@ -1307,6 +1309,8 @@ function botPick(sq,opts){const p=sq.pers;let best=opts[0],bs=-1;opts.forEach(o=
 function fx(k,x,z,sq){const col={fusion:0xffd700,poof:0xffffff,boom:0xff7a00,zap:0x7df9ff,rage:0xff2e2e,heal:0x2fd46b}[k]||0xffffff;const n=k==="fusion"?40:k==="boom"?30:14;const g=new THREE.BufferGeometry(),pos=new Float32Array(n*3),vel=[];
   for(let i=0;i<n;i++){pos[i*3]=x;pos[i*3+1]=1;pos[i*3+2]=z;vel.push([rnd(-1,1)*(k==="boom"?10:6),rnd(3,10),rnd(-1,1)*(k==="boom"?10:6)])}g.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:k==="fusion"?.8:.6,transparent:true}));M.scene.add(m);M.fx.push({m,pos,vel,t:0,n});if(k==="boom"&&sq!==false)shake(.4);if(k==="zap"){const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,30,6),new THREE.MeshBasicMaterial({color:0xfff6a0}));b.position.set(x,15,z);M.scene.add(b);setTimeout(()=>M&&M.scene.remove(b),180)}}
+function bombMesh(){const g=new THREE.Group();sph(.36,"#1b1b26",0,0,0,g,12);box(.16,.1,.16,"#6B7280",0,.38,0,g);cyl(.03,.03,.24,"#c9a96a",.04,.52,0,g,4).rotation.z=-.4;sph(.08,"#FFC21F",.12,.66,0,g,6);return g}
+function lobBomb(a,t){const m=bombMesh();m.position.set(a.x,2,a.z);M.scene.add(m);M.proj.push({m,ax:a.x,az:a.z,t,k:0,arc:1,boom:1})}
 function shot(a,t,col){const m=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),new THREE.MeshBasicMaterial({color:col}));m.scale.set(1,1,1.8);m.position.set(a.x,1.4,a.z);M.scene.add(m);M.proj.push({m,ax:a.x,az:a.z,t,k:0})}
 function feed(t){M.feed.unshift({t,at:M.t});M.feed=M.feed.slice(0,4)}
 
@@ -1340,7 +1344,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
     p.m.position.set(p.x,p.y+(p.vy===0?Math.sin(t*4+p.x)*.15:0),p.z);p.m.rotation.y+=dt*3;if(p.age<.4)return;
     for(const sq of M.squads){if(!sq.alive)continue;const d=Math.hypot(sq.x-p.x,sq.z-p.z);const mag=3+Math.sqrt(sq.units.length);if(d<mag){p.x=lerp(p.x,sq.x,dt*8);p.z=lerp(p.z,sq.z,dt*8)}if(d<1.6){collect(sq,p);break}}});
   // projectiles visual
-  M.proj=M.proj.filter(p=>{p.k+=.12;if(p.k>=1||!p.t){M.scene.remove(p.m);return false}p.m.position.set(lerp(p.ax,p.t.x,p.k),1.4,lerp(p.az,p.t.z,p.k));return true});
+  M.proj=M.proj.filter(p=>{p.k+=p.arc?.055:.12;if(p.t){p.tx=p.t.x;p.tz=p.t.z}if(p.k>=1||!p.t){M.scene.remove(p.m);if(p.boom&&p.tx!=null){fx("boom",p.tx,p.tz);try{sfx("boom")}catch(e){}}return false}p.m.position.set(lerp(p.ax,p.t.x,p.k),p.arc?2+Math.sin(Math.PI*p.k)*4.5:1.4,lerp(p.az,p.t.z,p.k));if(p.arc){p.m.rotation.x+=.35;p.m.rotation.z+=.2}return true});
   // zones
   M.zones=M.zones.filter(z=>{z.t+=dt;if(z.mesh){zoneAnim(z.mesh,z.t);if(z.k==="rage"){z.x=z.sq.x;z.z=z.sq.z;z.mesh.position.set(z.x,.1,z.z)}}const live=z.t<z.dur;if(!live){M.scene.remove(z.mesh);return false}
     if(z.k==="heal")z.sq.units.concat(z.sq.minions).forEach(u=>{if(Math.hypot(u.x-z.x,u.z-z.z)<z.r)u.hp=Math.min(u.max,u.hp+u.max*.12*dt)});
@@ -1440,7 +1444,7 @@ function attack(sq,u,t){u.lunge=.22;u.lx=t.x;u.lz=t.z;if((u.rg||2)<=2.2&&sq.isPl
   if(a==="elite"&&u.kills>=6){d*=1.5*P;if(!u.eliteShown){u.eliteShown=1;u.fig.scale.multiplyScalar(1.15)}}
   if(a==="rapid"&&u.charged){d*=2;u.charged=0}if(a==="ramp")d*=1+Math.min(1,sq.stillT/4)*P;if(a==="slayer"&&t.D)d*=2*P;if(sqHas(sq,"fusionBoost")&&u.fused)d*=1.2;if(sqHas(sq,"boltTurbo")&&sq.turboOn)d*=1.3;
   if(a==="jump"&&u.first){u.first=false;aoe(sq,t.x,t.z,3.5,d*1.5);fx("poof",t.x,t.z)}
-  if(u.rg>2.5)shot(u,t,a==="freeze"?0x9fdcff:a==="bomb"?0xff7a00:0xfff6a0);
+  if(a==="bomb"){lobBomb(u,t);d*=1.5}else if(u.rg>2.5)shot(u,t,a==="freeze"?0x9fdcff:0xfff6a0);
   // resource objects
   if(t.k==="tree"){t.hp-=gatherPow(sq,u,"chopper");t.shake=.3;if(sq.isPlayer)sfx("chop");if(sq.isPlayer)dmgPop(t.x,4.6,t.z,u.fused?"x"+t.max:"-"+Math.min(t.max,gatherPow(sq,u,"chopper")),"#ffe600");objBar(t);if(t.hp<=0){t.hp=t.max||5;if(t.bar)t.bar.visible=false;t.cd=40;t.mesh.visible=false;drop(t.x,t.z,1,M.mods.crystal?6:3);fx("poof",t.x,t.z);sq.st.trees++;if(sq.isPlayer)sfx("gem")}return}
   if(t.k==="ore"){t.hp-=gatherPow(sq,u,"burrow");t.shake=.3;if(sq.isPlayer)sfx("chop");objBar(t);if(t.hp<=0){t.hp=t.max||5;if(t.bar)t.bar.visible=false;t.cd=45;t.mesh.visible=false;drop(t.x,t.z,0,4);fx("zap",t.x,t.z,false);sq.st.trees++;if(sq.isPlayer)sfx("gem")}return}
@@ -1450,7 +1454,7 @@ function attack(sq,u,t){u.lunge=.22;u.lx=t.x;u.lz=t.z;if((u.rg||2)<=2.2&&sq.isPl
   if(t.k){hurtObj(t,d,u);return}
   dmgAny2(u,t,d);
   if(a==="spread"){const o=enemiesNear({x:t.x,z:t.z,team:sq.team},3).find(e=>e!==t);if(o)dmgAny2(u,o,d*.6);if(t.D){const ang=Math.atan2(t.z-u.z,t.x-u.x);t.x+=Math.cos(ang)*.8;t.z+=Math.sin(ang)*.8}}
-  if(a==="bomb"||a==="wizard"){enemiesNear({x:t.x,z:t.z,team:sq.team},a==="bomb"?3:2.5).forEach(e=>{if(e!==t)dmgAny2(u,e,d*.6)})}
+  if(a==="bomb"||a==="wizard"){enemiesNear({x:t.x,z:t.z,team:sq.team},a==="bomb"?4:2.5).forEach(e=>{if(e!==t)dmgAny2(u,e,d*(a==="bomb"?.8:.6))})}
   if(a==="freeze")t.slow=1.2*P}
 function dmgAny2(u,t,d){if(t.D)hurtMon(t,d,u);else hurtUnit(t,d,u)}
 function stepMon(m,dt){if(m.stun>0){m.stun-=dt;return}m.slow=Math.max(0,m.slow-dt);m.shrinkT=Math.max(0,m.shrinkT-dt);const D=m.D,sp=D.sp*(m.slow>0?.5:1);
