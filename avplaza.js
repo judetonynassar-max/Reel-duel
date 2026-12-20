@@ -1,8 +1,8 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=8";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,FS} from "./avroom.js?v=12";
-import {actsFor,tvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=4";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=13";
+import {actsFor,tvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=5";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=3";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
@@ -238,7 +238,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function cancelAct(){M0.walk=null;if(M0.act)M0.act=null;M0.av.userData.yo=0;M0.state="idle"}
   function walkTo(x,z,cb){if(M0.act){M0.act=null;M0.av.userData.yo=0}M0.walk={x,z,cb};M0.state="idle";M0.until=0}
   function localPt(it,lx,lz){const t=it.r*Math.PI/2,sn=Math.sin(t),cs=Math.cos(t);return{x:it.x+lx*cs+lz*sn,z:it.z-lx*sn+lz*cs,f:t}}
-  function startAct(cfg,p,face){M0.g.position.set(p.x,0,p.z);M0.face=face;M0.g.rotation.y=face;M0.state="idle";M0.act={mode:cfg.mode||0,until:cfg.ms?performance.now()+cfg.ms:0,end:cfg.end,k:cfg.k};M0.av.userData.yo=(cfg.yo||0)*FS;if(cfg.say)say(M0,cfg.say,cfg.ms?Math.min(cfg.ms,3000):2500)}
+  function startAct(cfg,p,face){M0.g.position.set(p.x,0,p.z);M0.face=face;M0.g.rotation.y=face;M0.state="idle";M0.act={mode:cfg.mode||0,until:cfg.ms?performance.now()+cfg.ms:0,end:cfg.end,k:cfg.k};M0.av.userData.yo=(cfg.yo||0)*(cfg.sc||1);if(cfg.say)say(M0,cfg.say,cfg.ms?Math.min(cfg.ms,3000):2500)}
   function cakeMesh(){const g=new T.Group(),m=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.7},o||{}));
     const b=new T.Mesh(new T.CylinderGeometry(.26,.28,.16,16),m("#ff8fc3"));g.add(b);const t=new T.Mesh(new T.CylinderGeometry(.27,.27,.05,16),m("#ffffff"));t.position.y=.1;g.add(t);
     const c=new T.Mesh(new T.CylinderGeometry(.02,.02,.14,6),m("#ffd23f"));c.position.y=.2;g.add(c);const f=new T.Mesh(new T.SphereGeometry(.035,8,6),m("#ff9a3c",{emissive:"#ff6a00",emissiveIntensity:.9}));f.position.y=.3;g.add(f);return g}
@@ -247,7 +247,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(e==="cake"){const c=cakeMesh();c.position.set(0,1.05,.6);M0.g.add(c);say(M0,"The cake is ready!",3000);setTimeout(()=>{M0.g.remove(c);if(alive&&inRoom)say(M0,"Yum!",1800)},3800)}}
   function useProp(it,cfg){const r=radOf(it.id);
     if(cfg.k==="tv"||cfg.k==="play"){const p=localPt(it,0,r+cfg.d);walkTo(p.x,p.z,()=>{M0.face=p.f+Math.PI;tvOverlay(box.closest("#avs"),cfg.k==="tv"?"Judos TV":"Pick a game",k=>{C.playGame&&C.playGame(k)})});return}
-    if(cfg.p){const ap=localPt(it,0,r+.8);walkTo(ap.x,ap.z,()=>{const p=localPt(it,cfg.p[0]*FS,cfg.p[1]*FS);startAct(cfg,p,p.f)});return}
+    if(cfg.p){const ap=localPt(it,0,r+.8);walkTo(ap.x,ap.z,()=>{const sc=scaleOf(it.id),p=localPt(it,cfg.p[0]*sc,cfg.p[1]*sc);startAct(Object.assign({},cfg,{sc}),p,p.f)});return}
     const p=localPt(it,0,r+cfg.d);walkTo(p.x,p.z,()=>startAct(cfg,p,p.f+Math.PI))}
   function hearts(a){const q=a.g.position.clone();q.y=2.3;q.project(cam);const W=box.clientWidth,H=box.clientHeight,x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H;
     for(let i=0;i<6;i++){const h=document.createElement("div");h.className="pz-heart";h.innerHTML=ICO.heart;h.style.left=(x+(Math.random()-.5)*44)+"px";h.style.top=y+"px";h.style.animationDelay=i*.15+"s";lab.appendChild(h);setTimeout(()=>h.remove(),2500+i*150)}}
