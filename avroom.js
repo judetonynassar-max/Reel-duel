@@ -207,6 +207,11 @@ export const CSS=`.rm-ui{display:none}.rm-ui.on{display:block}
 #avs .avs-plaza .rm-chip{height:92px;padding:0 12px;font:400 14px "Lilita One","Nunito",sans-serif;background:#fff}
 #avs .avs-plaza .rm-div{width:150px;height:92px}#avs .avs-plaza .rm-div.add{background:#d8ffe6}.rm-div b{font-size:14px}.rm-div span{font-size:12px}
 .rm-note{margin:0;align-self:center;font:800 12.5px Nunito,sans-serif;color:#5a4a8a;max-width:320px;white-space:normal}
+#avs .avs-plaza .rm-ui:not(.deco) .rm-b.g{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));padding:13px 34px;font-size:24px;border-radius:22px;border-width:4px;box-shadow:0 6px 0 #1a0f3a;background:linear-gradient(#7dffa0,#1fae4b);animation:rmpulse 1.8s ease-in-out infinite}
+#avs .avs-plaza .rm-ui:not(.deco) .rm-b.g:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #1a0f3a}
+#avs .avs-plaza .rm-ui.deco .rm-b.g{font-size:20px;padding:10px 24px}
+@keyframes rmpulse{50%{filter:brightness(1.12)}}
+#avs .avs-plaza .rm-b.y{padding:6px 12px;font-size:14px;opacity:.95}
 .avs-plaza.inroom .pz-rnd,.avs-plaza.inroom .pz-sc,.avs-plaza.inroom .pz-vw,.avs-plaza.inroom .pz-rt,.avs-plaza.inroom .pz-vis,.avs-plaza.inroom .pz-hint,.avs-plaza.inroom .pz-bk,.avs-plaza.inroom .pz-in{display:none!important}
 .avs-plaza.deco .pz-joy,.avs-plaza.deco .pz-act{display:none!important}
 .avs-plaza .pz-in{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;padding:9px 18px;border-radius:18px;border:3px solid #1a0f3a;box-shadow:0 5px 0 #1a0f3a;background:#5be37d;color:#1a0f3a;font:400 17px "Lilita One","Nunito",sans-serif;white-space:nowrap}.avs-plaza .pz-in.on{display:flex}
