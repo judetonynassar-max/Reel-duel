@@ -95,7 +95,7 @@ function infoPanel(){const c=curChar(),I=infOf(),gn=I.gn||"",mg=I.mg===0?0:1,bd=
   <div class="ib"><span>Gender</span><div class="two"><button data-gn="m" class="${gn==="m"?"on":""}">Male</button><button data-gn="f" class="${gn==="f"?"on":""}">Female</button></div></div>
   <div class="ib"><span>Birthday</span><div class="two"><select id="avs-bm"><option value="0">Month</option>${INFO_MON.map((m,i)=>`<option value="${i+1}" ${bm===i+1?"selected":""}>${m}</option>`).join("")}</select><select id="avs-bdy"><option value="0">Day</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${bdy===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div></div>
   <div class="ib wide"><span>Favourite colour (colours the shirt)</span><div class="avs-sw">${A.PAL.map(k=>`<button data-fc="${k}" class="${I.fc===k?"on":""}" style="background:${k}" aria-label="${k}"></button>`).join("")}</div></div>
-  <button class="ib tog ${mg?"on":""}" data-mg="1"><span>Mingle</span><b>${mg?"On: walks in the Plaza":"Off: stays home"}</b></button></div${c?`<button class="ib wide del" data-delc="${c.id}"><b>Delete this avatar</b></button>`:""}</div>`}
+  <button class="ib tog ${mg?"on":""}" data-mg="1"><span>Mingle</span><b>${mg?"On: walks in the Plaza":"Off: stays home"}</b></button>${c?`<button class="ib wide del" data-delc="${c.id}"><b>Delete this avatar</b></button>`:""}</div>`}
 function panel(){const L=D.look,c=D.cat;let h="";
   if(c==="info")return infoPanel();
   if(c==="face")h=`<div class="avs-h">Face shape</div>${grid("fs",A.COUNTS.face,"face")}<div class="avs-h">Skin tone</div>${sw("skin",A.SKIN,A.SKIN[L.skin])}
