@@ -299,6 +299,16 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 .wdsw button i{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#141414;color:#fff;border-radius:6px;font:700 9px/14px Quicksand;padding:0 4px;font-style:normal}
 .wdbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);font:700 14px Quicksand}
 .hdeg{display:flex;flex-wrap:wrap;gap:8px}.hd{background:#1d1530;border:2px solid var(--c);border-radius:14px;padding:6px 12px;display:flex;flex-direction:column}.hd b{font:400 16px "Lilita One",sans-serif;color:var(--c)}.hd i{font-style:normal;font-size:11px;color:#c9bde0;font-weight:800}
+.lbopen{width:100%;margin:0 0 12px}
+.lbtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.lbtabs button{flex:none;border-radius:999px;padding:9px 14px;background:#fff;color:#1a0b30;font:400 14px "Lilita One",sans-serif;border:2.5px solid #1a0b30;box-shadow:0 3px 0 #1a0b30;white-space:nowrap}
+.lbtabs button.on{background:var(--c);color:#141414}
+.lbr .rk.t1,.lbr .rk.t2,.lbr .rk.t3{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none}
+.lbr .rk.t1{background:#FFC21F;color:#141414}.lbr .rk.t2{background:#B8C2CC;color:#141414}.lbr .rk.t3{background:#C9844A;color:#141414}
+.ttls{display:grid;grid-template-columns:1fr;gap:8px}
+.ttl{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:#1d1530;border:2.5px solid var(--c);border-radius:14px;padding:9px 12px;color:#fff}
+.ttl .rk{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--c);color:#141414;display:grid;place-items:center;font:400 18px "Lilita One",sans-serif}
+.ttl b{font:400 16px "Lilita One",sans-serif}.ttl i{font-style:normal;font-size:12px;font-weight:800;color:#c8bde3}
 .hmed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hmed>div{position:relative;background:#1d1530;border-radius:14px;padding:10px 10px 8px 38px;border:2px solid #2d2347}.hmed>div.ok{border-color:#FFC21F;background:#2b2210}.hmed .mi{position:absolute;left:10px;top:8px;font-size:22px;color:#FFC21F}.hmed b{display:block;font:400 15px "Lilita One",sans-serif}.hmed small{display:block;font-size:11px;color:#c9bde0;font-weight:700;line-height:1.2;margin:2px 0 6px}.hmed u{display:block;height:7px;background:#0007;border-radius:5px;overflow:hidden}.hmed u s{display:block;height:100%;background:linear-gradient(90deg,#FFC21F,#ff8a1f)}.hmed em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#ffe9a8;margin-top:3px}
 .gem3{display:flex;gap:8px;justify-content:center;align-items:flex-end}.gem3 button{flex:1;background:#1d1530;border:2px solid #3a2d5c;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff}.gem3 .g0{border-color:#FFC21F;padding-bottom:16px;background:#2b2210}.gem3 .g1{border-color:#B8C2CC}.gem3 .g2{border-color:#C9844A}.gem3 .crn{font:400 14px "Lilita One",sans-serif;color:#FFC21F}.gem3 b{font:400 14px "Lilita One",sans-serif}.gem3 em{font-style:normal;font-size:12px;font-weight:900;color:#7dffb0}
 /* friends */
@@ -1841,7 +1851,7 @@ function clean(d){
   if(d.town&&typeof d.town==="object"&&d.town.p&&typeof d.town.p==="object"){const P=d.town.p,tp={};for(const k of Object.keys(P).slice(0,40)){const v=P[k];if(/^[a-z]{1,3}\d{1,2}$/.test(k)&&v&&typeof v==="object"){const e={t:Math.max(0,Math.min(3,Math.floor(Number(v.t)||0)))};const r=v.r;if(r&&typeof r==="object"){const ai=(x,L,mx)=>Array.isArray(x)?x.slice(0,L).map(y=>Math.max(0,Math.min(mx,Math.floor(Number(y)||0)))):[];e.r={d:ai(r.d,2,2),w:ai(r.w,3,30),f:ai(r.f,3,30),it:Array.isArray(r.it)?r.it.filter(y=>typeof y==="string"&&/^[a-z]{2,12}:-?\d{1,3}:-?\d{1,3}:[0-3]$/.test(y)).slice(0,60):[]}}if(Array.isArray(v.g))e.g=v.g.slice(0,4).map(y=>typeof y==="string"&&/^g[a-z]{2,10}$/.test(y)?y:"");tp[k]=e}}const tw={p:tp},I=d.town.inv;tw.u=Math.max(0,Math.min(4,Math.floor(Number(d.town.u)||0)));if(d.town.s&&typeof d.town.s==="object"){tw.s={};for(const k of Object.keys(d.town.s).slice(0,20)){const v=d.town.s[k];if(/^s[a-z]\d$/.test(k)&&v&&typeof v==="object"&&/^[a-z]{3,10}$/.test(v.k))tw.s[k]={k:v.k,l:Math.max(1,Math.min(5,Math.floor(Number(v.l)||1))),c:Math.max(0,Math.min(4e12,Math.floor(Number(v.c)||0)))}}}if(I&&typeof I==="object"){tw.inv={};for(const k of Object.keys(I).slice(0,60))if(/^[a-z]{2,12}$/.test(k))tw.inv[k]=Math.max(0,Math.min(99,Math.floor(Number(I[k])||0)))}if(Array.isArray(d.town.ow))tw.ow=[...new Set(d.town.ow.filter(y=>typeof y==="string"&&/^[wf]\d{1,2}$/.test(y)))].slice(0,40);m.town=tw}
   if(d.comm&&typeof d.comm==="object"){m.comm={};for(const k of Object.keys(d.comm).slice(0,300)){const c=d.comm[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&c&&typeof c==="object")m.comm[k]={n:String(c.n||"").slice(0,16),c:n(c.c),t:n(c.t),f:c.f?1:0}}}
   if(Array.isArray(d.own))m.own=[...new Set(d.own.filter(x=>typeof x==="string"&&/^[a-z]{1,8}:[a-z]{1,12}$/.test(x)))].slice(0,200);
-  if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad","feud"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w)}}
+  if(d.gs&&typeof d.gs==="object")for(const k of ["kart","bouta","sayyad","feud","ensan","rkod","gamenight"]){const g=d.gs[k];if(g&&typeof g==="object")m.gs[k]={p:n(g.p),w:n(g.w),b:n(g.b),t:Math.min(1e9,Math.floor(Number(g.t)||0))}}
   if(d.ch&&typeof d.ch==="object")for(const k of Object.keys(d.ch).slice(0,40)){const a=d.ch[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&Array.isArray(a))m.ch[k]=a.filter(x=>Array.isArray(x)&&typeof x[0]==="number"&&typeof x[1]==="string").slice(-25).map(x=>[x[0],x[1].slice(0,200)])}
   const ids=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==="string"&&x.length<100&&/^[\w\-:.@+~]+$/.test(x)))].slice(0,300):[];
   m.fr=ids(d.fr);m.rq=ids(d.rq);m.dc=ids(d.dc);
@@ -1874,7 +1884,7 @@ function record(r){
   if(win){me.wins++;me.streak++;me.bestStreak=Math.max(me.bestStreak,me.streak)}else me.streak=0;
   v2Earn(win?1:2,2);typeof v2PartyResult==="function"&&v2PartyResult(win?1:2,2);
   if(r.online){me.online.games++;if(win)me.online.wins++}
-  return checkAch();
+  lbCheckSoon();return checkAch();
 }
 function checkAch(){
   const fresh=[];
@@ -2011,7 +2021,7 @@ function renderProfile(id){return v2Profile(id);
   }
 }
 function renderAll(){
-  renderChip();
+  renderChip();lbCheckSoon();
   if(!$("board").classList.contains("hide"))renderBoard();
   if(!$("profile").classList.contains("hide")&&curProf)renderProfile(curProf);
   if(!$("trivia").classList.contains("hide"))renderHome();
@@ -2158,10 +2168,10 @@ function miniEnd(){
   cancelAnimationFrame(M.raf);M.over=true;
   const t=M.type,prev=t==="odd"?me.mini.odd:(me.mini[t][M.topic]||0),isBest=M.score>prev;
   if(isBest){if(t==="odd")me.mini.odd=M.score;else me.mini[t][M.topic]=M.score}
-  const fresh=checkAch();
+  const fresh=checkAch();const mc=Math.min(30,3+M.score+(isBest?5:0));me.jc=(me.jc||0)+mc;save();renderChip();lbCheckSoon();
   const out=t==="blitz"?`${M.score} right in 30 seconds`:`${M.score} out of ${M.pool.length}`;
   $("mq").textContent="";$("mwhy").textContent="";$("mtime").textContent="";$("mscore").textContent="";$("mbar").style.width="0";
-  $("mbody").innerHTML=`<div class="mres"><div class="sub">${esc(t==="odd"?"Odd one out":tn(M.topic))}</div><div class="big">${M.score}</div><div class="sub">${out}</div><div class="sub" style="margin-top:8px;color:var(--acc)">${isBest?"New best score!":"Best: "+prev}${fresh.length?" · Unlocked: "+esc(fresh.join(", ")):""}</div><div class="btns" style="margin-top:20px"><button class="btn" id="magain">Play again</button><button class="btn alt" id="mhome">Home</button></div></div>`;
+  $("mbody").innerHTML=`<div class="mres"><div class="sub">${esc(t==="odd"?"Odd one out":tn(M.topic))}</div><div class="big">${M.score}</div><div class="sub">${out}</div><div class="sub" style="margin-top:8px;color:var(--acc)">${isBest?"New best score!":"Best: "+prev} · +${mc} coins${fresh.length?" · Unlocked: "+esc(fresh.join(", ")):""}</div><div class="btns" style="margin-top:20px"><button class="btn" id="magain">Play again</button><button class="btn alt" id="mhome">Home</button></div></div>`;
   $("magain").onclick=()=>startMini(t,M.topic);$("mhome").onclick=()=>{M=null;goTab("minitab")};
 }
 $("mquit").addEventListener("click",()=>{if(M){cancelAnimationFrame(M.raf);M.over=true}M=null;goTab("minitab")});
@@ -3430,7 +3440,7 @@ window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>
   spend:(amt,id)=>{const a=Math.max(0,Math.floor(amt)||0);if((me.jc||0)<a)return false;me.jc-=a;me.paid=Array.isArray(me.paid)?me.paid:[];me.paid.push(["spend:"+(id||"x")+":"+Date.now(),-a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return true},
   name:()=>nickOf(me),
   player:id=>{const p=players[id];return p?{nick:nickOf(p),look:lookOf(p),lv:lvOf(p),seen:p.seen||0,town:p.town||null}:null},friends:()=>friendIds(),likesOf:id=>{let n=0;for(const k in players){const e=players[k].lk&&players[k].lk[id];if(e)n+=e.n}const m=me.lk&&me.lk[id];return n+(m?m.n:0)},myId:()=>uid,profile:id=>{try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}if(players[id]||id===myKey()){goTab('profile');renderProfile(id)}},met:()=>window.JUDOS_MET(),
-  grant:(id,amt)=>{if(/^(feud|gamenight):/.test(String(id)))window.JUDOS_MET();me.paid=Array.isArray(me.paid)?me.paid:[];const k="grant:"+id;if(me.paid.some(x=>x[0]===k))return null;const a=Math.max(0,Math.floor(amt)||0),lv0=lvOf(me);me.jc=(me.jc||0)+a;me.paid.push([k,a,0]);me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return {coins:a,levelBonus:0,total:me.jc,level:lvOf(me),levelUp:lvOf(me)>lv0}}};
+  grant:(id,amt)=>{if(/^(feud|gamenight):/.test(String(id)))window.JUDOS_MET();me.paid=Array.isArray(me.paid)?me.paid:[];const k="grant:"+id;if(me.paid.some(x=>x[0]===k))return null;const a=Math.max(0,Math.floor(amt)||0),lv0=lvOf(me);me.jc=(me.jc||0)+a;me.paid.push([k,a,0]);if(/^gamenight:/.test(String(id))){me.gs=me.gs||{};const g=me.gs.gamenight=me.gs.gamenight||{p:0,w:0};g.p++;if(a>=300)g.w++}me.paid=window.JPAIDTRIM(me.paid);save();renderChip();return {coins:a,levelBonus:0,total:me.jc,level:lvOf(me),levelUp:lvOf(me)>lv0}}};
 
 setInterval(()=>{if(!document.hidden&&uid&&dbState==="live"){me.seen=Date.now();save()}},120000);setTimeout(()=>{if(uid&&dbState==="live"){me.seen=Date.now();save()}},6000);
 (()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
@@ -3554,7 +3564,7 @@ window.JUDOS_MET=()=>{try{const S=window.JROOMSEEN;if(!S||!uid)return 0;const no
   const ks=Object.keys(me.comm);if(ks.length>300)ks.sort((a,b)=>me.comm[a].t-me.comm[b].t).slice(0,ks.length-300).forEach(k=>{if(!me.comm[k].f)delete me.comm[k]});save();return added}catch(e){return 0}};
 window.JUDOS_RESULT=(key,place,n,mid,xtra)=>{try{window.JUDOS_MET()}catch(e){}if(!["kart","bouta","ensan","rkod"].includes(key))return null;me.paid=Array.isArray(me.paid)?me.paid:[];const id=mid?key+":"+mid:null;
   if(id){const hit=me.paid.find(x=>x[0]===id);if(hit)return {coins:hit[1],levelBonus:hit[2]||0,total:me.jc||0,level:lvOf(me),repeat:true}}
-  const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(xtra&&typeof xtra.score==="number"&&!(id&&me.paid.some(x=>x[0]===id))){s.b=Math.max(s.b||0,Math.round(xtra.score));s.t=(s.t||0)+Math.round(xtra.score)}if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);me.paid=window.JPAIDTRIM(me.paid)}save();renderChip();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
+  const lv0=lvOf(me);me.gs=me.gs||{};const s=me.gs[key]=me.gs[key]||{p:0,w:0};s.p++;if(xtra&&typeof xtra.score==="number"&&!(id&&me.paid.some(x=>x[0]===id))){s.b=Math.max(s.b||0,Math.round(xtra.score));s.t=(s.t||0)+Math.round(xtra.score)}if(place===1&&n>1)s.w++;me.xp+=20+Math.max(0,n-place)*6+(place===1&&n>1?25:0);const E=v2Earn(place,n,!!mid);typeof v2PartyResult==="function"&&v2PartyResult(place,n);if(id){me.paid.push([id,E.c,E.lb]);me.paid=window.JPAIDTRIM(me.paid)}save();renderChip();lbCheckSoon();return {coins:E.c,levelBonus:E.lb,total:me.jc||0,level:lvOf(me),levelUp:lvOf(me)>lv0}};
 function lookOf(p){return p&&p.look&&typeof p.look==="object"?p.look:null}
 function avOwns(slot,id){if(!AV3)return false;const it=AV3.item(slot,id);if(!it)return false;if(it[2]===0&&!(it[3]>lvOf(me)))return true;return (me.own||[]).includes(slot+":"+id)}
 /* ---- Me / profile ---- */
@@ -3576,6 +3586,60 @@ function honoursHTML(p,pool){const dg=degreesOf(p),ml=medalList(p,pool);
   <h3 class="bh2">Medals · ${ml.filter(m=>m.ok).length}/${ml.length}</h3><div class="hmed">${ml.map(m=>`<div class="${m.ok?"ok":""}"><span class="mi">${m.ok?"★":"☆"}</span><b>${esc(m.t)}</b><small>${esc(m.d)}</small><u><s style="width:${Math.round(m.cur/m.goal*100)}%"></s></u><em>${m.note?esc(m.note):m.cur+" / "+m.goal}</em></div>`).join("")}</div>`}
 function gemBoardHTML(pool){const L=pool.map(([id,p])=>[id,p,hGs(p,"bouta").b||0]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,3);
   return `<h3 class="bh2">Top gem scores${f2who==="friends"?" among friends":""}</h3><div class="gem3">${L.length?L.map((x,i)=>`<button data-prof="${esc(x[0])}" class="g${i}"><span class="crn">${["1st","2nd","3rd"][i]}</span>${avH(x[0],x[1],i?40:50)}<b>${esc(nickOf(x[1]).slice(0,10))}</b><em>${x[2].toLocaleString()} gems</em></button>`).join(""):`<div class="bmut">Nobody has a Bouta gem score yet. Play a match to get on the board!</div>`}</div>`}
+
+/* ---- Leaderboards + live titles (recomputed from the data every time, so they move when someone wins) ---- */
+const mxo=o=>o&&typeof o==="object"?Math.max(0,...Object.values(o).map(Number).filter(isFinite)):0;
+const gsx=(p,k)=>{const g=(p&&p.gs&&p.gs[k])||{};return{p:g.p||0,w:g.w||0,b:g.b||0}};
+const gxs=(p,k)=>{const g=(p&&p.gx&&p.gx[k])||{};return{p:g.p||0,w:g.w||0,b:k==="brain"?(g.best||0):0}};
+const LBC=[
+ {k:"run",n:"Apocalypse Run",c:"#E0402A",hb:1,bl:"Best score",f:p=>({p:p.race?p.race.played:0,w:p.race?p.race.wins:0,b:p.race?p.race.best:0})},
+ {k:"scav",n:"Scavenge",c:"#FFD93B",hb:1,bl:"Best score",f:p=>({p:p.games||0,w:p.wins||0,b:p.top||0})},
+ {k:"lt30",n:"Last 30",c:"#FFCF3A",hb:1,nw:1,bl:"Best score",f:p=>({p:0,w:0,b:mxo(p.mini&&p.mini.blitz)})},
+ {k:"odd",n:"Mutant Out",c:"#FF6B1A",hb:1,nw:1,bl:"Best score",f:p=>({p:0,w:0,b:(p.mini&&p.mini.odd)||0})},
+ {k:"write",n:"Type It",c:"#29D3B5",hb:1,nw:1,bl:"Best score",f:p=>({p:0,w:0,b:mxo(p.mini&&p.mini.write)})},
+ {k:"bouta",n:"Bouta Charbouta",c:"#7A3DF0",hb:1,bl:"Most gems in a match",f:p=>gsx(p,"bouta")},
+ {k:"kart",n:"Yalla Kart",c:"#FF8A1F",f:p=>gsx(p,"kart")},
+ {k:"ensan",n:"Ensan Hayawan",c:"#E0408A",f:p=>gsx(p,"ensan")},
+ {k:"feud",n:"Aayle aa Fared Mayle",c:"#F5C542",f:p=>gsx(p,"feud")},
+ {k:"gamenight",n:"Game Night",c:"#6B4EF0",f:p=>gsx(p,"gamenight")},
+ {k:"draw",n:"Picass-Oh!",c:"#57D6FF",f:p=>gxs(p,"draw")},
+ {k:"meme",n:"Memesis",c:"#FF5D8F",f:p=>gxs(p,"meme")},
+ {k:"brain",n:"Mind Melt",c:"#B6FF3B",hb:1,bl:"Best score",f:p=>gxs(p,"brain")}];
+const LBN=k=>LBC.find(c=>c.k===k);
+let f2view="",LB={cat:"scav",mode:"w",scope:"friends"};
+function lbPool(scope,extra){const A=all();return Object.entries(A).filter(([id])=>scope!=="friends"||id===myKey()||isFriend(id)||id===extra)}
+function lbRows(c,mode,pool){return pool.map(([id,p])=>{const s=c.f(p);return{id,p,v:s[mode]||0,s}}).filter(r=>r.v>0).sort((a,b)=>b.v-a.v||b.s.w-a.s.w||a.s.p-b.s.p)}
+function lbModes(c){return c.nw?["b"]:c.hb?["w","b"]:["w"]}
+function titlesHTML(id,p){const pool=lbPool("friends",id);if(pool.length<2)return `<h3 class="bh2">Titles</h3><div class="bmut">Add friends to compete for No. 1 in every game.</div>`;
+  const T=[];LBC.forEach(c=>lbModes(c).forEach(m=>{const r=lbRows(c,m,pool),i=r.findIndex(x=>x.id===id);if(i>=0&&i<3)T.push({c,m,rk:i+1,v:r[i].v})}));
+  T.sort((a,b)=>a.rk-b.rk);const col=["#FFC21F","#B8C2CC","#C9844A"];
+  return `<h3 class="bh2">Titles among friends${T.length?" · "+T.length:""}</h3><div class="ttls">${T.length?T.map(t=>`<button class="ttl" data-lbk="${t.c.k}" data-lbm="${t.m}" style="--c:${col[t.rk-1]}"><span class="rk">${t.rk}</span><b>No. ${t.rk} in ${esc(t.c.n)}</b><i>${t.m==="b"?esc(t.c.bl||"Best score"):"Most wins"} · ${t.v.toLocaleString()}</i></button>`).join(""):`<div class="bmut">No podium spots yet. Win games to climb the boards.</div>`}</div>`}
+function lbPage(){const c=LBN(LB.cat)||LBC[0],ms=lbModes(c);if(!ms.includes(LB.mode))LB.mode=ms[0];
+  const pool=lbPool(LB.scope),rows=lbRows(c,LB.mode,pool),me0=rows.findIndex(r=>r.id===myKey());
+  const unit=LB.mode==="b"?(c.k==="bouta"?"gems":"pts"):(c.nw?"":"wins");
+  const row=(r,i)=>`<button class="lbr${r.id===myKey()?" me":""}" data-prof="${esc(r.id)}"><span class="rk${i<3?" t"+(i+1):""}">${i+1}</span>${avH(r.id,r.p,38)}<span class="nm"><b>${esc(nickOf(r.p))}${r.id===myKey()?" (you)":""}</b><i>Level ${lvOf(r.p)}</i></span><span class="pt">${r.v.toLocaleString()}<i>${unit}</i></span></button>`;
+  $("f2").innerHTML=`<button class="bbtn w sm" style="margin:6px 0 4px" data-lbback>‹ Friends</button><h2 class="bh">Leaderboards</h2>
+  <div class="lbtabs">${LBC.map(x=>`<button class="${x.k===c.k?"on":""}" data-lbc="${x.k}" style="--c:${x.c}">${esc(x.n)}</button>`).join("")}</div>
+  <div class="bseg"><button class="${LB.scope==="friends"?"on":""}" data-lbs="friends">Friends</button><button class="${LB.scope==="all"?"on":""}" data-lbs="all">Everyone</button></div>
+  ${ms.length>1?`<div class="bseg"><button class="${LB.mode==="w"?"on":""}" data-lbm2="w">Most wins</button><button class="${LB.mode==="b"?"on":""}" data-lbm2="b">${esc(c.bl||"Best score")}</button></div>`:`<div class="bmut" style="margin:0 2px 10px">${LB.mode==="b"?esc(c.bl||"Best score"):"Most wins"}</div>`}
+  <div class="lbl">${rows.length?rows.slice(0,20).map(row).join("")+(me0>=20?row(rows[me0],me0):""):`<div class="bmut">Nobody is on this board yet. Play ${esc(c.n)} to take No. 1!</div>`}</div>`}
+function lbClick(e){const t=e.target;let b;
+  if(t.closest("[data-lbopen]")){f2view="lb";v2Friends();return true}
+  if(t.closest("[data-lbback]")){f2view="";v2Friends();return true}
+  if(b=t.closest("[data-lbc]")){LB.cat=b.dataset.lbc;v2Friends();return true}
+  if(b=t.closest("[data-lbs]")){LB.scope=b.dataset.lbs;v2Friends();return true}
+  if(b=t.closest("[data-lbm2]")){LB.mode=b.dataset.lbm2;v2Friends();return true}
+  return false}
+$("m2").addEventListener("click",e=>{const b=e.target.closest("[data-lbk]");if(b){LB.cat=b.dataset.lbk;LB.mode=b.dataset.lbm;LB.scope="friends";f2view="lb";goTab("social")}});
+let lbT=0;function lbCheckSoon(){clearTimeout(lbT);lbT=setTimeout(()=>{try{lbCheck()}catch(e){}},700)}
+function lbCheck(){if(!uid||dbState!=="live")return;const pool=lbPool("friends");if(pool.length<2)return;
+  let prev={};try{prev=JSON.parse(localStorage.getItem("jl_rk")||"{}")}catch(e){}const nx={};let n=0;
+  LBC.forEach(c=>lbModes(c).forEach(m=>{const r=lbRows(c,m,pool),i=r.findIndex(x=>x.id===myKey()),k=c.k+m,top=r.length?r[0]:null;nx[k]=i>=0?i+1:0;
+    const was=prev[k];if(was===undefined||n>=2)return;
+    const what=m==="b"?(c.bl||"best score").toLowerCase():"wins";
+    if(i===0&&was!==1){toastJ(`You are now No. 1 in ${c.n} (${what}) among friends!`);n++}
+    else if(was===1&&i!==0&&top){toastJ(`${nickOf(top.p)} took No. 1 in ${c.n} (${what})`);n++}}));
+  try{localStorage.setItem("jl_rk",JSON.stringify(nx))}catch(e){}}
 function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTab("social");return}curProf=id;
   const L=lvOf(p),lo=xpFor(L),hi=xpFor(L+1),T=pTotals(p),top=Object.entries(T.s).filter(([,v])=>v.p>0).sort((a,b)=>b[1].w-a[1].w||b[1].p-a[1].p).slice(0,3),nm=GKEYS.reduce((o,[k,n])=>(o[k]=n,o),{});
   const fr=!mine&&isFriend(id),sent=!mine&&me.rq.includes(id);
@@ -3587,6 +3651,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
      `<div class="mrow">${fr?`<button class="bbtn p sm" data-chat="${esc(id)}">Chat</button><span class="bmut">Friends</span>`:sent?`<span class="bmut">Request sent</span>`:uid&&dbState==="live"?`<button class="bbtn p sm" data-fr="add" data-id="${esc(id)}">+ Add friend</button>`:""}</div>`}</div>
   <h3 class="bh2">Stats</h3><div class="mstats">${[["Games",T.pl],["Wins",T.w],["Win rate",T.wp+"%"],["Loss rate",T.lp+"%"],["Coins",(p.jc||0).toLocaleString()],["Best streak",p.bestStreak||0]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("")}</div>
   <h3 class="bh2">Top 3 games</h3><div class="mtop">${top.length?top.map(([k,v],i)=>`<div class="mtg" style="--c:${V2G[k][4]}"><span class="rk">${i+1}</span><img src="img/3d/${GIMG[k]}.png" alt=""><b>${esc(nm[k])}</b><span>${v.w} win${v.w==1?"":"s"} · ${Math.round(v.w/v.p*100)}%</span></div>`).join(""):`<div class="bmut">Play some games to fill this in.</div>`}</div>
+  ${titlesHTML(id,p)}
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
@@ -3635,13 +3700,13 @@ function chatMsgs(fid){const mine=(me.ch&&me.ch[fid])||[],p=players[fid],theirs=
 function lastRead(fid){try{return +(localStorage.getItem("jcr_"+fid)||0)}catch(e){return 0}}
 function unreadOf(fid){const p=players[fid];if(!p||!p.ch||!uid)return 0;return (p.ch[uid]||[]).filter(m=>m[0]>lastRead(fid)).length}
 function v2Badge(){const n=uid?friendIds().reduce((a,id)=>a+(unreadOf(id)>0?1:0),0)+incoming().length:0;const b=$("frbadge");if(b){b.textContent=n;b.classList.toggle("hide",!n)}}
-function v2Friends(){const live=uid&&dbState==="live";const ent=Object.entries(all());const fr=uid?friendIds():[];
+function v2Friends(){if(f2view==="lb")return lbPage();const live=uid&&dbState==="live";const ent=Object.entries(all());const fr=uid?friendIds():[];
   const pool=f2who==="friends"?ent.filter(([id])=>id===myKey()||isFriend(id)):ent;
   const lb=pool.filter(([,p])=>p.xp>0).sort((a,b)=>b[1].xp-a[1].xp);const myR=lb.findIndex(([id])=>id===myKey());
   const row=(id,p,i)=>`<button class="lbr${id===myKey()?" me":""}" data-prof="${esc(id)}"><span class="rk">${i+1}</span>${avH(id,p,38)}<span class="nm"><b>${esc(nickOf(p))}${id===myKey()?" (you)":""}</b><i>Level ${lvOf(p)}</i></span><span class="pt">${p.xp.toLocaleString()}<i>XP</i></span></button>`;
   const champs=GKEYS.map(([k,n])=>{const L=pool.map(([id,p])=>[id,p,gStats(p)[k]]).filter(x=>x[2].p>0).sort((a,b)=>b[2].w-a[2].w||b[2].p-a[2].p).slice(0,3);
     return `<div class="gch" style="--c:${V2G[k][4]}"><img src="img/3d/${GIMG[k]}.png" alt=""><b>${esc(n)}</b><div class="pod">${[1,0,2].map(i=>{const x=L[i];return `<div class="p${i}">${x?`<button data-prof="${esc(x[0])}" aria-label="${esc(nickOf(x[1]))}">${avH(x[0],x[1],i?34:42)}</button><span>${esc(nickOf(x[1]).slice(0,9))}</span><em>${x[2].w}W</em>`:`<span class="nob"></span><span>—</span>`}<i>${i+1}</i></div>`}).join("")}</div></div>`}).join("");
-  $("f2").innerHTML=`<h2 class="bh">Friends</h2>
+  $("f2").innerHTML=`<h2 class="bh">Friends</h2><button class="bbtn p lbopen" data-lbopen>Leaderboards</button>
   ${live?`<div class="bcard"><input id="f2q" type="search" placeholder="Search players by name" autocomplete="off" aria-label="Search players by name"><div id="f2res"></div></div>`:`<div class="bcard bmut">${esc(boardNote())}</div>`}
   ${incoming().length?`<h3 class="bh2">Friend requests</h3><div class="frl2">${incoming().map(([id,p])=>`<div class="frw">${avH(id,p)}<span class="nm" data-prof="${esc(id)}"><b>${esc(nickOf(p))}</b><i>Level ${lvOf(p)}</i></span><button class="bbtn sm p" data-fr="accept" data-id="${esc(id)}">Accept</button><button class="bbtn sm w" data-fr="decline" data-id="${esc(id)}">No</button></div>`).join("")}</div>`:""}
   <h3 class="bh2">Your friends · ${fr.length}</h3>
@@ -3657,7 +3722,7 @@ let f2q="";
 function f2Search(){const el=$("f2res");if(!el)return;const q=f2q.trim().toLowerCase();if(!q){el.innerHTML="";return}
   const hits=Object.entries(players).filter(([id,p])=>id!==uid&&p&&nickOf(p).toLowerCase().includes(q)).sort((a,b)=>lvOf(b[1])-lvOf(a[1])).slice(0,8);
   el.innerHTML=hits.length?hits.map(([id,p])=>{const f=isFriend(id),sent=me.rq.includes(id)&&!f;return `<div class="frw">${avH(id,p,36)}<span class="nm" data-prof="${esc(id)}"><b>${esc(nickOf(p))}</b><i>Level ${lvOf(p)}</i></span>${f?`<span class="bmut">Friends</span>`:sent?`<button class="bbtn sm w" data-fr="cancel" data-id="${esc(id)}">Requested</button>`:`<button class="bbtn sm p" data-fr="add" data-id="${esc(id)}">+ Add</button>`}</div>`}).join(""):`<div class="bmut" style="padding:8px 2px">No players with that name yet.</div>`}
-$("social").addEventListener("click",e=>{const w=e.target.closest("#f2who [data-w]");if(w){f2who=w.dataset.w;v2Friends();return}
+$("social").addEventListener("click",e=>{if(lbClick(e))return;const w=e.target.closest("#f2who [data-w]");if(w){f2who=w.dataset.w;v2Friends();return}
   const b=e.target.closest("[data-fr]");if(b){frAct(b.dataset.fr,b.dataset.id);v2Friends();return}
   const c=e.target.closest("[data-chat]");if(c){v2Chat(c.dataset.chat);return}
   const r=e.target.closest("[data-prof]");if(r&&(players[r.dataset.prof]||r.dataset.prof===myKey())){v2Profile(r.dataset.prof);show("profile");if(r.dataset.prof!==myKey())document.querySelectorAll("#tabnav button").forEach(b=>{if(b.dataset.tab==="social")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo(0,0)}});
