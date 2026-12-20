@@ -73,6 +73,7 @@ async function client(id) {
   h.htick();
   assert.equal(h.S.st.ph,"lock");
   const host=room.host,guest=room.guest;
+  h.S.hs.e=Date.now()-1000; // A delayed phone must not be scored as blank.
   delete room.host;delete room.guest;
   h.htick();assert.equal(h.S.st.ph,"lock");
   room.host={...host,ans:null};room.guest=guest;

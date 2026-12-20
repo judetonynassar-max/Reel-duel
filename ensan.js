@@ -32,7 +32,7 @@ async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json
   const bb={};(d.big||[]).forEach(w=>{(bb[w[0]]=bb[w[0]]||[]).push(w)});WD.fz={cities:bb};return WD}
 const nrm=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 function sing(w){const o=[w];if(w.length>4&&w.endsWith("ies"))o.push(w.slice(0,-3)+"y");if(w.length>3&&w.endsWith("es"))o.push(w.slice(0,-2));if(w.length>2&&w.endsWith("s")&&!w.endsWith("ss"))o.push(w.slice(0,-1));return o}
-function look(cat,n){const set=WD.set[cat],al=WD.alias[cat];for(const v of sing(n)){if(al[v])return al[v];if(set.has(v))return v}
+function look(cat,n){const set=WD.set[cat],al=WD.alias[cat];for(const v of sing(n)){if(Object.prototype.hasOwnProperty.call(al,v))return al[v];if(set.has(v))return v}
   if(cat==="person"){const f=n.split(" ")[0];if(f!==n)for(const v of sing(f))if(set.has(v))return v}return null}
 function lev(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;let pp=null,p=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<mn)mn=v}if(mn>lim)return lim+1;pp=p;p=c}return p[b.length]}
@@ -96,6 +96,7 @@ function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave
 function roomState(st){
   if(!st.order)return st;
   const {pl,res,stats,hist,...out}=st;
+  for(const key of ["tot","prev"])if(st[key])out[key]=st.order.map(u=>st[key][u]);
   out.names=st.order.map(u=>pl[u].nm);
   if(st.ph==="final")out.stats=stats;
   if(st.ph==="board")out.stats=Object.fromEntries(st.order.map(u=>[u,{u:stats[u].u,d:stats[u].d}]));
@@ -114,6 +115,10 @@ function readState(st){
   const out={...st,pl:{}},res={L:st.L,rp:{},q:[],cells:{}};
   st.order.forEach((u,k)=>{
     const peer=players.get(u);
+    for(const key of ["tot","prev"])if(Array.isArray(st[key])){
+      if(!k)out[key]={};
+      out[key][u]=st[key][k];
+    }
     out.pl[u]={av:peer?.presence.av,lk:peer?.presence.lk,nm:st.names[k]};
     if(st.points)res.rp[u]=st.points[k];
     if(st.rows)res.cells[u]=st.rows[k].map((row,i)=>{
@@ -126,7 +131,7 @@ function readState(st){
   return out;
 }
 function pub(){if(R&&S.host)R.presence({st:roomState(S.hs),clk:Date.now()}).catch(()=>{})}
-function hset(p){S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
+function hset(p){S.retryAt=Date.now()+1300;S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
 
 function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}
     // Other players can vote without changing the host snapshot.
@@ -136,7 +141,23 @@ function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P
     if(["write","stop","lock","vote"].includes(S.hs?.ph))collect(S.hs);
   }
   if(!h&&S.st&&S.st.ph!=="final"&&!S.host){if(["write","stop","lock"].includes(S.st.ph))return;S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">Waiting for the host</h1><p class="eh-s">Reconnecting to the room…</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
-  render()}
+  render();
+  if(!S.host&&h&&S.st?.order?.includes(myId())&&needsAck(S.st)){
+    const ack=screenKey(S.st);
+    if(S.ack!==ack||Date.now()-S.ackAt>1100){
+      S.ack=ack;S.ackAt=Date.now();
+      R.presence({ack}).catch(()=>{});
+    }
+  }}
+const needsAck=st=>["vote","rev","table","board","final"].includes(st.ph);
+const screenKey=st=>roundKey(st)+":"+st.ph+":"+st.ci;
+function retryScreen(st,now){
+  const seen=new Set(peers().filter(p=>p.sameTab||p.presence.ack===screenKey(st)).map(p=>p.by));
+  if(st.order.every(u=>seen.has(u)))return false;
+  if(now>=S.retryAt){S.retryAt=now+1300;pub()}
+  // Give a slow device time to render, but bound delays for disconnected players.
+  return st.e>0&&now>=st.e&&now<st.e+5000;
+}
 
 /* ---------------- host referee ---------------- */
 const roundKey=st=>st.gid+":"+st.rd;
@@ -170,10 +191,11 @@ function collect(st){
 function tickLock(st,now){
   collect(st);
   const received=st.order.map(u=>S.receipts.has(u)?"1":"0").join("");
-  if(!received.includes("0")||now>=st.e){hcompute();return}
-  if(st.received!==received){st.received=received;pub()}
+  if(!received.includes("0")){hcompute();return}
+  if(st.received!==received||now>=S.retryAt){st.received=received;S.retryAt=now+1300;pub()}
 }
 function htick(){if(!S.host||!R||!S.hs||S.connected===false)return;const st=S.hs,now=Date.now();
+  if(needsAck(st)&&retryScreen(st,now))return;
   switch(st.ph){
    case"spin":{const pp=byU(st.sp);if((pp&&pp.presence.spin===roundKey(st))||!pp||now>=st.e){const left=ABC.filter(l=>!st.used.includes(l));const L=left[Math.floor(Math.random()*left.length)];
      hset({ph:"wheel",L,used:st.used.concat(L),auto:!(pp&&pp.presence.spin===roundKey(st)),t:now,e:now+4800})}break}
@@ -197,14 +219,14 @@ function hcompute(){const st=S.hs,L=st.L,cells={},q=[];collect(st);
     cells[u]=CATS.map((c,ci)=>{const raw=a&&Array.isArray(a.a)?String(a.a[ci]||"").slice(0,40):"";const j=judge(c.k,raw,L);if(j.s==="q")q.push(u+"|"+ci);return{a:raw.trim(),s:j.s,c:j.c||"",o:j.o||null,p:0}});
     cells[u].t=a&&typeof a.t==="number"?a.t:null});
   const res={L,cells,q,rp:{}};
-  if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+16000})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="nol"});hscore()}}
+  if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+Math.min(90000,Math.max(20000,8000+4000*q.length))})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="nol"});hscore()}}
 function hscore(){const st=S.hs,res=st.res,now=Date.now();
   res.q.forEach(id=>{const[u,ci]=id.split("|"),cell=res.cells[u][ci];if(cell.s!=="q")return;let y=0,n=0;
     st.order.forEach(v=>{if(v===u)return;const value=S.votes.get(v)?.[id];if(value!=null){value?y++:n++}});
     const ok=y>n||(y===n&&myId()!==u&&!!S.votes.get(myId())?.[id]);
     cell.s=ok?"acc":"rej";cell.y=y;cell.n=n});
   const tot=Object.assign({},st.tot),stats=JSON.parse(JSON.stringify(st.stats)),prevRank=ranks(st.tot);
-  CATS.forEach((c,ci)=>{const g={};st.order.forEach(u=>{const x=res.cells[u][ci];if(x.s==="ok"||x.s==="acc"){const k=gkey(c.k,x.c);(g[k]=g[k]||[]).push(u)}});
+  CATS.forEach((c,ci)=>{const g=Object.create(null);st.order.forEach(u=>{const x=res.cells[u][ci];if(x.s==="ok"||x.s==="acc"){const k=gkey(c.k,x.c);(g[k]=g[k]||[]).push(u)}});
     let gi=0;Object.values(g).forEach(us=>{const dup=us.length>1;if(dup)gi++;us.forEach(u=>{const x=res.cells[u][ci];x.p=dup?5:10;if(dup)x.g=gi;stats[u][dup?"d":"u"]++;stats[u].v++})});
     st.order.forEach(u=>{const x=res.cells[u][ci];if(!["ok","acc"].includes(x.s)&&x.s!=="empty")stats[u].x++;if(x.s==="rej"||x.s==="nol")stats[u].rj++})});
   st.order.forEach(u=>{res.rp[u]=res.cells[u].reduce((a,x)=>a+x.p,0);tot[u]=(tot[u]||0)+res.rp[u];const t=res.cells[u].t;if(t!=null&&CATS.every((c,ci)=>res.cells[u][ci].a))stats[u].sp.push(t)});
@@ -216,12 +238,20 @@ function clock(){const st=S.st;if(!st)return;const left=Math.max(0,Math.ceil((st
   UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{const text=st.ph==="write"?fmt(left):String(left);if(el.textContent!==text)el.textContent=text;el.classList.toggle("hot",st.ph==="write"&&left<=10)});
   if(st.ph==="write"&&left<=5&&left>0&&S.lastBeep!==left){S.lastBeep=left;snd("tick")}
   if(st.ph==="count"){const n=Math.max(1,Math.ceil((st.e-hnow())/1000));if(S.cnt!==n){S.cnt=n;const el=UI.querySelector(".eh-cnt");if(el){el.textContent=n;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}snd(n===1?"go":"beep")}}
+  if(st.ph==="vote"&&S.ballot?.gid===st.gid&&S.ballot.rd===st.rd&&Date.now()-S.voteSent>=1600)sendVote();
   if(st.ph==="lock"&&S.packet&&S.packet.gid===st.gid&&S.packet.rd===st.rd){
     const received=st.received||"",got=received[st.order.indexOf(myId())]==="1";
     if(!got&&S.connected!==false&&Date.now()-S.lastSend>=1200)submit();
     const status=UI.querySelector(".eh-lockov span");
     if(status)status.textContent=S.connected===false?"Offline · reconnecting…":got?
       "Answers received · "+(received.split("1").length-1)+"/"+st.order.length+" submitted":"Sending your answers…";
+  }
+  if(st.ph==="lock"&&S.host){
+    const skip=UI.querySelector("[data-a=skipMissing]");
+    if(skip){
+      skip.hidden=Date.now()<st.e;
+      if(!skip.hidden)skip.textContent="Continue without "+st.order.filter(u=>!S.receipts?.has(u)).map(u=>pinfo(u).nm).join(", ");
+    }
   }
   if((st.ph==="stop"||st.ph==="write")&&hnow()>=st.e)lockNow();
   if(st.ph==="stop"){const el=UI.querySelector(".eh-stopn");if(el)el.textContent=Math.max(0,Math.ceil((st.e-hnow())/1000))}}
@@ -319,7 +349,7 @@ function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;restoreDraf
   view(`<div class="eh-wbar"><div class="eh-rd sm">${st.rd}/${RN()}</div><div class="eh-lb">${st.L}</div><div class="eh-tm" data-tm>${fmt(Math.ceil((st.e-hnow())/1000))}</div><button class="eh-stop" data-a="stop" disabled>STOP</button></div>
    <div class="eh-cards">${CATS.map((c,ci)=>`<label class="eh-card" style="--c:${c.c};--d:${c.d};--tl:${c.tl}deg"><span class="eh-ch">${icon(c.k,30)}<b>${c.n}</b></span>
      <input class="eh-in" data-ci="${ci}" value="${esc(S.ans[ci]||"")}" placeholder="${st.L}…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${ci<CATS.length-1?"next":"done"}"></label>`).join("")}</div>
-   <div class="eh-lockov"><b>Pens down!</b><span>Sending your answers…</span></div><div class="eh-stopov"></div>`,"wr");
+   <div class="eh-lockov"><b>Pens down!</b><span>Sending your answers…</span>${S.host?'<button hidden style="pointer-events:auto" class="eh-btn alt" data-a="skipMissing"></button>':""}</div><div class="eh-stopov"></div>`,"wr");
   UI.querySelectorAll(".eh-in").forEach(inp=>{inp.addEventListener("input",()=>{S.ans[inp.dataset.ci]=inp.value;const f=CATS.every((c,ci)=>(S.ans[ci]||"").trim());if(f&&S.full==null)S.full=Math.round(hnow()-S.st.t);if(!f)S.full=null;saveDraft(st);stopBtn()});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const nx=UI.querySelector(`.eh-in[data-ci="${+inp.dataset.ci+1}"]`);nx?nx.focus():inp.blur()}});
     inp.addEventListener("focus",()=>setTimeout(()=>inp.scrollIntoView({block:"nearest",behavior:"smooth"}),250))});
@@ -364,6 +394,10 @@ function finalView(){const st=S.st,rk=ranks(st.tot),so=sorted(),me=myId(),n=st.o
   snd("win");const mid=S.code+":"+st.gid;if(!S.paid[mid]){S.paid[mid]=1;try{const r=J.result&&J.result("ensan",rk[me],n,mid);if(r&&J.coinCard)setTimeout(()=>J.coinCard(r,"ensan"),1400)}catch(e){}}}
 
 /* ---------------- actions ---------------- */
+function sendVote(){
+  S.voteSent=Date.now();
+  R.presence({vote:S.ballot}).catch(()=>{});
+}
 function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
   if(a!=="spin")snd("ui");
   if(a==="create")return enter(Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.random()*31|0]).join(""),true);
@@ -379,8 +413,9 @@ function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
   if(a==="spin")return doSpin();
   if(a==="stop"){const st=S.st;if(st.ph!=="write"||!CATS.every((c,ci)=>(S.ans[ci]||"").trim()))return;R.presence({stop:roundKey(st)}).catch(()=>{});b.classList.add("hit");snd("stop");return}
   if(a==="vote"){const st=S.st,id=b.dataset.id,v=+b.dataset.v;S.voted[st.rd+":"+id]=v;const all={};Object.keys(S.voted).forEach(k=>{const[r,...rest]=k.split(":");if(+r===st.rd)all[rest.join(":")]=S.voted[k]});
-    R.presence({vote:{gid:st.gid,rd:st.rd,v:all}}).catch(()=>{});snd("vote");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
-  if(a==="next"&&S.host){S.hs.e=Date.now();htick();return}
+    S.ballot={gid:st.gid,rd:st.rd,v:all};sendVote();snd("vote");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
+  if(a==="skipMissing"&&S.host&&S.hs.ph==="lock"&&Date.now()>=S.hs.e)return hcompute();
+  if(a==="next"&&S.host&&["rev","table","board"].includes(S.hs.ph)){S.hs.e=0;htick();return}
   if(a==="again"&&S.host){S.hs={ph:"lobby",cfg:S.hs.cfg,gid:Date.now().toString(36)};pub();S.st=S.hs;S.view="";render();return}}
 function toast(t){const d=document.createElement("div");d.className="eh-toast";d.textContent=t;ROOT.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
