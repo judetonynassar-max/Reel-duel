@@ -7,7 +7,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const $=s=>ROOT&&ROOT.querySelector(s);
 const TCOL=["#E8457A","#1E88E5"],TDARK=["#8c1d44","#0d4d8c"],TNAME=["Red Team","Blue Team"];
 const MULT=[1,1,2,3],TARGET=300,FMT=200,MAXP=10;
-const COINS={complete:20,win:80,steal:15,top:10,perfect:25,fm:100};   /* easy to rebalance */
+const COINS={complete:500,win:3000,steal:15,top:10,perfect:25,fm:100};   /* easy to rebalance */
 const BOTN=["Robo Rita","Bolt 3000","Clanky","Sparky","Gizmo","Rusty","Chip","Byte","Mimo 9","Kilo"];
 const S={view:"",code:"",host:false,off:0,lastClk:0,st:null,hs:null,actN:0,sel:null,seenTk:-1,draft:"",chat:{},lastRev:0,lastStr:0,lastPh:""};
 const G={done:{},q:null,fm:null,bots:{},used:new Set(),stats:{},mid:""};   /* host-only private data: the full answer board never leaves this phone until revealed */

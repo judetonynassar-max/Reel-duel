@@ -2695,7 +2695,7 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
   const order=g.net&&g.netOrder?g.netOrder.map(id=>g.karts.find(k=>k.id===id)):g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
-  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
+  const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"||RUN.kind==="gp"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid,{cls:RUN.o.cls,vs:1}):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
   const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
@@ -2711,6 +2711,7 @@ function gpRank(){const s=RUN.stats,p=RUN.pts[0].reduce((a,b)=>a+b,0),avg=s.plac
   return sc>=99?0:sc>=91?1:sc>=83?2:sc>=72?3:sc>=60?4:sc>=45?5:sc>=30?6:7}
 function ceremony(){const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a)),place=ids.indexOf(0)+1,cls=CLASSES[RUN.o.cls].id,kp=KP(),cup=kp.cups[cls][RUN.o.cup];
   const t=place<=3?4-place:0,rk=gpRank();cup.d=1;if(t>cup.t)cup.t=t;if(cup.r<0||rk<cup.r)cup.r=rk;saveP();
+  try{if(RUN.kind==="gp"&&!RUN.paid){RUN.paid=1;const pr=J.result?J.result("kart",place,Math.max(2,RUN.roster.length),"gp"+Date.now().toString(36),{cls:RUN.o.cls}):null;if(pr&&J.coinCard)setTimeout(()=>{try{J.coinCard(pr,"kart")}catch(e){}},2200)}}catch(e){}
   // 3D podium
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
   [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const r=RUN.roster[ids[j]];const km=kartMesh({ch:r.ch,veh:r.veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
@@ -2855,7 +2856,7 @@ function kStandings(){KN.view="stand";const C2=KN.cup;if(!C2)return kNetLobby();
 function kNextRace(){if(!KN.host||!KN.cup||!RUN)return;sfx("ui");KN.next={cup:KN.cup.cup,race:RUN.race+1,sid:KN.cup.sid};kGo()}
 function kCeremony(){const C2=KN.cup;if(!C2)return kNetLobby();KN.view="cer";const ids=Object.keys(C2.pts).sort((a,b)=>kTot(C2,b)-kTot(C2,a)),me=kMe(),mine=me&&me.peer,place=Math.max(1,ids.indexOf(mine)+1),nF=ids.length,t=place<=3&&nF>1?4-place:0,kp=KP();
   kp.net=kp.net&&typeof kp.net==="object"?kp.net:{};if(t>(kp.net[C2.cup]||0))kp.net[C2.cup]=t;saveP();
-  let res=null;try{if(!C2.paid){C2.paid=1;res=J.result?J.result("kart",place,Math.max(2,nF),"cup"+C2.sid):null}}catch(e){}
+  let res=null;try{if(!C2.paid){C2.paid=1;res=J.result?J.result("kart",place,Math.max(2,nF),"cup"+C2.sid,{cls:C2.cls}):null}}catch(e){}
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
   [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const o=ids[j];if(!o)return;const ch=CHARS.find(q=>q.id===C2.ch[o])||CHARS[0],veh=VEH.find(q=>q.id===C2.veh[o])||VEH[0];const km=kartMesh({ch,veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
   const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);

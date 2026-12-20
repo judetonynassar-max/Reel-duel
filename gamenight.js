@@ -297,7 +297,7 @@ function backToStudio(){if(!G||!G.cur)return;const g=G.cur;G.cur=null;G.closing=
 function onBack(){if(!G){window.GN_ON=false;return}if(G.closing)return;
   /* the player closed the game themselves */
   if(G.cur){const key=G.curKey;G.cur=null;hudOff();const st=stNow();if(st&&st.ev&&st.ev.key===key&&(G.res[key]||[]).length<st.ev.need)pub({quit:key});I.show("gamenight");studioStart();render()}}
-function payOut(st){window.GN_ON=false;hudOff();const k=myPeer(),ix=st.top.indexOf(k),amt=ix===0?600:ix===1?400:ix===2?300:150;
+function payOut(st){window.GN_ON=false;hudOff();const k=myPeer(),ix=st.top.indexOf(k),amt=ix===0?10000:ix===1?6000:ix===2?4000:1000;
   setTimeout(()=>{const r=I.grant("gamenight:"+st.gid,amt);if(r)I.coinCard(r,()=>{});else I.toast("Coins for this Game Night were already added")},4200)}
 
 /* ---------------- in-game Game Night bar + between-games card ---------------- */
@@ -628,7 +628,7 @@ function studioUi(force){if(!G||!G.studio)return;const st=stNow();if(!st)return;
   else if(st.ph==="fres"&&st.last){const w=st.wins||{};sm="FINALE";bg=`${nm(st.fin[0])} ${w[st.fin[0]]||0} - ${w[st.fin[1]]||0} ${nm(st.fin[1])}`;ph=`<div class="side"></div><h2>${esc(gName(st.last.g))}</h2>${rowsHTML(st,st.last.rows,k,r=>r.pts?"POINT":"")}`}
   else if(st.ph==="cer"){const tp=st.top.map(p=>st.roster.find(r=>r.p===p));sm="CHAMPION";bg=tp[0]?esc(tp[0].nm)+" wins Game Night!":"";
     const col=(r,h,n)=>r?`<div>${face(r.ch,"x")}<b>${esc(r.nm)}</b><div class="gnst2" style="height:${h}px">${n}</div></div>`:"<div></div>";
-    ph=`<h2>Game Night champions</h2><div class="gnpod">${col(tp[1],70,2)}${col(tp[0],100,1)}${col(tp[2],50,3)}</div><p style="text-align:center;font-weight:800;margin:6px 0">Coins: 1st 600 · 2nd 400 · 3rd 300 · everyone else 150</p><button class="gn-btn" data-gn="leave">Finish</button>`}
+    ph=`<h2>Game Night champions</h2><div class="gnpod">${col(tp[1],70,2)}${col(tp[0],100,1)}${col(tp[2],50,3)}</div><p style="text-align:center;font-weight:800;margin:6px 0">Coins: 1st 10,000 · 2nd 6,000 · 3rd 4,000 · everyone else 1,000</p><button class="gn-btn" data-gn="leave">Finish</button>`}
   ban.innerHTML=`<small>${sm}</small><b>${bg}</b>`;
   if(st.ph==="wheel"){/* animate the highlight locally */const sp=pan.querySelectorAll("[data-wg]");if(sp.length&&st.e-now>2500){const i=Math.floor(now/(120+Math.max(0,4500-(st.e-now-2500))/12))%sp.length;sp.forEach((e,j)=>e.classList.toggle("on",j===i))}}
   if(pan.dataset.h!==ph){pan.dataset.h=ph;pan.innerHTML=ph?`<div class="gnpan${ph.startsWith('<div class="side">')?" side":""}">${ph}</div>`:""}
