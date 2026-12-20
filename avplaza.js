@@ -2,6 +2,7 @@
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=6";
 import {makeRoom,CSS as RMCSS} from "./avroom.js?v=4";
+import {makeLive,LIVE_CSS} from "./avlive.js?v=2";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
@@ -26,7 +27,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const me=()=>J.me||{},own=id=>{const s=SCENES.find(x=>x[0]===id);if(!s)return false;if(s[3]&&(J.level?J.level():1)<s[3])return false;return s[2]===0||(me().own||[]).includes("scene:"+id)};
   let scene=own(me().pscene)?me().pscene:"beach";
   box.innerHTML=`<div class="pz-cv"></div><div class="pz-lab"></div>
-   <button class="pz-sc" data-p="scenes">${IC.scene}<span>Scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
+   <button class="pz-sc" data-p="scenes">${IC.scene}<span>Scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-ct" data-p="city">${IC.list}<span>City</span><b class="pz-on">1</b></button><button class="pz-ch" data-p="chat">${IC.face}<span>Chat</span></button><button class="pz-gu" data-p="guests">${IC.photo}<span>Guest book</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
    <div class="pz-rt"><button data-p="refresh" class="r-t" aria-label="Refresh crowd">${IC.refresh}<small>Refresh</small></button><button data-p="list" class="r-y" aria-label="Avatar list">${IC.list}<small>Avatars</small></button><button data-p="photo" class="r-p" aria-label="Take a photo">${IC.photo}<small>Photo</small></button></div>
    <div class="pz-drop"><button data-d="edit" class="d-e">Edit</button><button data-d="del" class="d-d">Delete</button></div>
    <button class="pz-bk" data-a="close" aria-label="Back to Judos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M30 10L15 24l15 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 10L15 24l15 14" fill="none" stroke="#1a0f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></button><span class="pz-coin"><i></i><b>0</b></span>
@@ -80,10 +81,10 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       mesh(new T.CylinderGeometry(.05,.05,2.5,6),M("#ccc"),[-6,1.25,-5]);mesh(new T.PlaneGeometry(1.4,.9),new T.MeshBasicMaterial({color:"#6B4EF0",side:T.DoubleSide}),[-5.3,2.1,-5])}
     hemi.intensity=id==="roof"||id==="moon"?.35:.7;sun.intensity=id==="roof"?.6:id==="moon"?1.3:1.6;sun.color.set(id==="beach"?"#ffe0b8":"#ffffff");r.toneMappingExposure=id==="roof"?1.1:id==="moon"?.95:.82;
     TW.buildArea(world,id);
-    actors.forEach(a=>{a.g.position.y=0})}
+    actors.forEach(a=>{a.g.position.y=0});try{syncLive()}catch(e){}}
 
   /* ---------------- actors ---------------- */
-  const actors=[];const blob=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false});
+  const actors=[],LV=new Map();const blob=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false});
   const BND={x:13,z0:-4.2,z1:6.5};const span=()=>scene==="beach"?ROAD.x-4:BND.x*.9;const rx=()=>scene==="beach"?ROAD.x0+4+Math.random()*(Math.min(ROAD.x1,104)-ROAD.x0-8):(Math.random()-.5)*2*BND.x*.9;
   function add(kind,id,name,look,sub,extra){const L=A.clean(look),g=new T.Group(),av=A.buildAvatar(T,L);g.add(av);const sh=new T.Mesh(new T.CircleGeometry(.55,20),blob);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
     const x=kind==="me"?0:rx(),z=kind==="me"?1.5:BND.z0+Math.random()*(BND.z1-BND.z0);g.position.set(x,0,z);g.rotation.y=Math.random()*6;sc.add(g);
@@ -104,7 +105,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function say(a,t,ms){a.bub.textContent=t;a.bub.classList.add("on");a.bubT=performance.now()+(ms||2600)}
   function pick(){return new T.Vector3(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0))}
   let party=null,nextParty=performance.now()+25000+Math.random()*15000;
-  function think(a,now){if(a.kind==="me"||a.hide)return;if(party&&party.who.includes(a))return;if(now<a.next)return;const x=Math.random(),P=a.pers;
+  function think(a,now){if(a.kind==="me"||a.kind==="live"||a.hide)return;if(party&&party.who.includes(a))return;if(now<a.next)return;const x=Math.random(),P=a.pers;
     const lazy=P==="sleepy"||P==="calm"?1.8:P==="energetic"?.6:1;a.next=now+(2500+Math.random()*5000)*lazy;
     if(x<.5){a.state="walk";a.tgt=pick();a.run=P==="energetic"&&Math.random()<.5}
     else if(x<.62){a.state="dance";a.next=now+4000+Math.random()*3000}
@@ -121,21 +122,21 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     let h=actors.find(a=>a.kind==="real"&&a.id===id);if(!h)h=add("real",id,pl.nick,pl.look&&Object.keys(pl.look).length?pl.look:C.GREY,"Host",{rel:"friend"});h.hide=false;
     const f=TW.front()||{x:0,z:2};h.g.position.set(f.x+1.6,0,Math.max(-1.5,Math.min(3,f.z)));h.state="idle";h.tgt=null;h.next=Infinity;face(h,M0.g.position);
     M0.g.position.set(f.x-1.2,0,Math.max(-1.5,Math.min(3,f.z))+1.2);M0.state="idle";
-    vtx.textContent="Visiting "+pl.nick+"'s street";vbar.classList.add("on");paintLike();say(h,"Welcome to my street!")}
+    vtx.textContent="Visiting "+pl.nick+"'s street";vbar.classList.add("on");paintLike();syncLive();if(!LV.has(id))say(h,"Welcome to my street!")}
   /* ---------------- inside a house ---------------- */
   let inRoom=null,keep=null;const pin=box.querySelector(".pz-in");
   function enterHouse(q){if(inRoom||!q||q.t<1)return;const mine=!visit;let R;
     if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q};world.visible=false;sc.background=new T.Color("#241b52");sc.fog=null;actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
     const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
-    M0.g.position.set(sp.x,0,sp.z);M0.face=Math.PI;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q}
+    M0.g.position.set(sp.x,0,sp.z);M0.face=Math.PI;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q;syncLive()}
   function leaveHouse(){if(!inRoom)return;const q=keep.q;RM.exit();world.visible=true;sc.background=null;sc.fog=keep.fog;actors.forEach(a=>{a.hide=!!a.hidePrev});
     yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;
     const pq=TW.plots.find(x=>x.id===q.id),d=pq&&pq.door;if(d){M0.g.position.set(d.ox,0,d.oz);M0.face=q.south?Math.PI:0}}
   function leaveVisit(){if(!visit)return;if(inRoom)leaveHouse();const h=actors.find(a=>a.kind==="real"&&a.id===visit.id);if(h){h.next=performance.now()+1000;h.hide=false}
-    visit=null;TW.setView(null);scene=prevScene||"beach";build(scene);actors.forEach(a=>{a.hide=false});M0.g.position.set(0,0,1.5);vbar.classList.remove("on")}
+    visit=null;TW.setView(null);scene=prevScene||"beach";build(scene);actors.forEach(a=>{a.hide=false});M0.g.position.set(0,0,1.5);vbar.classList.remove("on");syncLive()}
   function face(a,p){a.face=Math.atan2(p.x-a.g.position.x,p.z-a.g.position.z)}
-  function startParty(now){const pool=actors.filter(a=>a.kind!=="me");if(pool.length<2)return;const n=Math.min(pool.length,3+Math.floor(Math.random()*4)),who=pool.sort(()=>Math.random()-.5).slice(0,n),c=pick();c.x*=.5;
+  function startParty(now){const pool=actors.filter(a=>a.kind!=="me"&&a.kind!=="live"&&!a.hide);if(pool.length<2)return;const n=Math.min(pool.length,3+Math.floor(Math.random()*4)),who=pool.sort(()=>Math.random()-.5).slice(0,n),c=pick();c.x*=.5;
     party={who,c,t0:now,end:now+14000};who.forEach((a,i)=>{const ang=i/n*Math.PI*2;a.state="walk";a.run=true;a.tgt=new T.Vector3(c.x+Math.cos(ang)*1.6,0,c.z+Math.sin(ang)*1.4)});say(who[0],"Dance party! 🎉",2400);musicHype(1)}
   function endParty(){if(!party)return;party.who.forEach(a=>{a.state="idle";a.next=performance.now()+1000+Math.random()*3000});party=null;nextParty=performance.now()+40000+Math.random()*30000;musicHype(0)}
 
@@ -157,7 +158,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   /* ---- hold a character, drag it onto Edit or Delete ---- */
   let HOLD=null;const gnd=new T.Plane(new T.Vector3(0,1,0),0),drop=box.querySelector(".pz-drop"),dE=drop.querySelector(".d-e"),dD=drop.querySelector(".d-d");
   const actorAt=e=>{const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length)return null;let o=hits[0].object;return actors.find(x=>{let q=o;while(q){if(q===x.av)return true;q=q.parent}return false})||null};
-  function holdStart(e){if(HOLD)clearTimeout(HOLD.t);HOLD={x:e.clientX,y:e.clientY,on:0,t:setTimeout(()=>{if(!HOLD)return;const a=actorAt({clientX:HOLD.x,clientY:HOLD.y});if(!a||a.kind==="real"){HOLD=null;return}HOLD.on=1;HOLD.a=a;a.held=1;a.state="idle";drop.classList.add("on");dE.classList.remove("hot");dD.classList.remove("hot");dD.style.display=a.kind==="char"?"":"none";try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}say(a,a.kind==="me"?"Whee!":"Put me down!",1600)},480)}}
+  function holdStart(e){if(HOLD)clearTimeout(HOLD.t);HOLD={x:e.clientX,y:e.clientY,on:0,t:setTimeout(()=>{if(!HOLD)return;const a=actorAt({clientX:HOLD.x,clientY:HOLD.y});if(!a||a.kind==="real"||a.kind==="live"){HOLD=null;return}HOLD.on=1;HOLD.a=a;a.held=1;a.state="idle";drop.classList.add("on");dE.classList.remove("hot");dD.classList.remove("hot");dD.style.display=a.kind==="char"?"":"none";try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}say(a,a.kind==="me"?"Whee!":"Put me down!",1600)},480)}}
   const pt=new T.Vector3();
   function overBtn(e,b){const q=b.getBoundingClientRect();return b.style.display!=="none"&&e.clientX>=q.left-10&&e.clientX<=q.right+10&&e.clientY>=q.top-10&&e.clientY<=q.bottom+10}
   function holdMove(e){const a=HOLD.a,rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);if(ray.ray.intersectPlane(gnd,pt)){a.g.position.x=Math.max(-BND.x,Math.min(BND.x,pt.x));a.g.position.z=Math.max(BND.z0,Math.min(BND.z1,pt.z))}dE.classList.toggle("hot",overBtn(e,dE));dD.classList.toggle("hot",overBtn(e,dD))}
@@ -166,9 +167,9 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(onD&&a.kind==="char"){C.delChar&&C.delChar(a.id)}}
   function removeActor(id){const i=actors.findIndex(a=>a.id===id);if(i<0)return;const a=actors[i];actors.splice(i,1);sc.remove(a.g);a.el&&a.el.remove();a.bub&&a.bub.remove()}
   function sfxLand(){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type="sine";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(60,t+.18);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.25)}
-  function refreshCrowd(){actors.forEach(a=>{if(a.kind==="me")return;a.squash=.4;a.state="idle";a.tgt=null;a.next=performance.now()+1500+Math.random()*3000;a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0));a.g.rotation.y=Math.random()*6});toast_("Crowd shuffled!")}
+  function refreshCrowd(){actors.forEach(a=>{if(a.kind==="me"||a.kind==="live")return;a.squash=.4;a.state="idle";a.tgt=null;a.next=performance.now()+1500+Math.random()*3000;a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0));a.g.rotation.y=Math.random()*6});toast_("Crowd shuffled!")}
   const toast_=t=>C.toast&&C.toast(t);
-  function listSheet(){const o=document.createElement("div");o.className="avs-modal wii";const row=a=>`<div class="pz-lr"><button class="pz-li" data-i="${actors.indexOf(a)}"><b>${esc(a.name)}</b><small>${esc(a.kind==="me"?"You":a.kind==="char"?"Made by you":"Played with you")}</small></button>${a.kind==="char"?`<button class="pz-dl" data-del="${a.id}" aria-label="Delete ${esc(a.name)}">Delete</button>`:""}</div>`;
+  function listSheet(){const o=document.createElement("div");o.className="avs-modal wii";const row=a=>`<div class="pz-lr"><button class="pz-li" data-i="${actors.indexOf(a)}"><b>${esc(a.name)}</b><small>${esc(a.kind==="me"?"You":a.kind==="char"?"Made by you":a.kind==="live"?"Online now":"Played with you")}</small></button>${a.kind==="char"?`<button class="pz-dl" data-del="${a.id}" aria-label="Delete ${esc(a.name)}">Delete</button>`:""}</div>`;
     o.innerHTML=`<div><p class="wt">Everyone in the Plaza</p><input class="pz-q" placeholder="Search by name" aria-label="Search by name"><div class="pz-ls">${actors.map(row).join("")}</div><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);
     const q=o.querySelector(".pz-q");q.oninput=()=>{const t=q.value.trim().toLowerCase();o.querySelectorAll(".pz-li").forEach(b=>{const a=actors[+b.dataset.i];b.parentNode.style.display=!t||a.name.toLowerCase().includes(t)?"":"none"})};
     o.onclick=e=>{const dl=e.target.closest("[data-del]");if(dl){o.remove();C.delChar&&C.delChar(dl.dataset.del);return}const b=e.target.closest("[data-i]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i!=="x"){const a=actors[+b.dataset.i];if(a){tgtLook=a;meet(a)}}}}
@@ -178,6 +179,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function tap(e){if(inRoom)return;const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length){TW.tap(ray,{host:box.closest("#avs"),rebuild:()=>build(scene),goIn:enterHouse});return}let o=hits[0].object;const a=actors.find(x=>{let p=o;while(p){if(p===x.av)return true;p=p.parent}return false});if(a)meet(a)}
   function meet(a){if(a.kind==="me"){M0.state="wave";M0.until=performance.now()+1800;say(M0,"That's me!");return}
+    if(a.kind==="live"){C.realCard(a.id);return}
     if(a.kind==="real"){face(a,M0.g.position);a.state="wave";a.next=performance.now()+2000;C.realCard(a.id);return}
     const c=(C.charsOf()||[]).find(x=>x.id===a.id);if(!c)return;face(a,M0.g.position);a.state="wave";a.next=performance.now()+2000;say(a,rnd(LINES[a.pers]||LINES.happy));
     const o=document.createElement("div");o.className="avs-modal";const P=(A.PERS.find(p=>p[0]===a.pers)||["","Happy"])[1];
@@ -185,11 +187,11 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     box.closest("#avs").appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.m==="edit")C.editChar(c.id)}}
   box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();
     if(k==="wave"){M0.state="wave";M0.until=performance.now()+2000;say(M0,"Hey everyone!")}
-    if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){actors.filter(a=>a.kind!=="me"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
+    if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){actors.filter(a=>a.kind!=="me"&&a.kind!=="live"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
     if(k==="sit"){M0.state=M0.state==="sit"?"idle":"sit";M0.until=0}
     if(k==="mute"){setMute(!muted)}
     if(k==="view"){view=view==="top"?"close":"top";if(view==="top"){dist=21;pitch=1.02}else{dist=11;pitch=.45}b.innerHTML=IC.cam+"<span>"+(view==="top"?"Close view":"Plaza view")+"</span>"}
-    if(k==="scenes"){if(visit)C.toast("Go back home first");else sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"){const dq=TW.nearDoor(M0.g.position);if(dq)enterHouse(dq)}if(k==="home")leaveVisit();if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
+    if(k==="scenes"){if(visit)C.toast("Go back home first");else sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"){const dq=TW.nearDoor(M0.g.position);if(dq)enterHouse(dq)}if(k==="home")leaveVisit();if(k==="city")live.city();if(k==="chat")live.chat();if(k==="guests")live.book(visit?visit.id:J.myId(),visit?visit.name:"");if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
 
   /* ---------------- sceneries: buy with coins ---------------- */
   function sheet(){const o=document.createElement("div");o.className="avs-modal";const coins=J.coins?J.coins():me().jc||0,lv=J.level?J.level():1;
@@ -213,11 +215,25 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(hype&&st%2===0){const n=AC.createOscillator(),g=AC.createGain();n.frequency.setValueAtTime(140,nx);n.frequency.exponentialRampToValueAtTime(50,nx+.1);g.gain.setValueAtTime(.25,nx);g.gain.exponentialRampToValueAtTime(.0001,nx+.15);n.connect(g);g.connect(MG);n.start(nx);n.stop(nx+.16)}
       nx+=hype?stp*.8:stp;i++}},80)}}
 
+  /* ---------------- the shared city: everybody online, live ---------------- */
+  const myStreet=()=>visit?visit.id:scene==="beach"?J.myId():"sc:"+scene;
+  const live=makeLive({J,host:box.closest("#avs"),toast:t=>C.toast(t),
+    ctx:()=>({s:myStreet(),h:inRoom?inRoom.id:"",x:M0.g.position.x,z:M0.g.position.z,f:M0.g.rotation.y,m:M0.mode}),
+    say:t=>say(M0,t,4200),sceneName:id=>(SCENES.find(x=>x[0]===id)||[0,id])[1],nameOf:id=>{const pl=J.player?J.player(id):null;return pl?pl.nick:""},
+    visit:id=>visitPlayer(id),goHome:()=>{if(visit)leaveVisit();if(inRoom)leaveHouse();if(scene!=="beach"){scene="beach";build("beach")}},goScene:id=>{if(visit)leaveVisit();if(own(id)){scene=id;build(id)}else C.toast("Buy this scenery first in Scenery")},
+    onPeers:list=>{const seen=new Set();list.forEach(p=>{seen.add(p.u);let a=LV.get(p.u);
+        if(!a){const pl=J.player?J.player(p.u):null;a=add("live",p.u,String(p.nm||(pl&&pl.nick)||"Player").slice(0,16),pl&&pl.look&&Object.keys(pl.look).length?pl.look:C.GREY,"Online",{online:1});LV.set(p.u,a);a.g.position.set(p.x||0,0,p.z||0);a.hide=true;a.sn=p.sn}
+        a.ps=p;a.lt={x:p.x||0,z:p.z||0,f:p.f||0,m:p.m|0};if(p.sn!==a.sn){a.sn=p.sn;if(p.sy&&!a.hide)say(a,String(p.sy).slice(0,60),4200)}});
+      LV.forEach((a,u)=>{if(!seen.has(u)){LV.delete(u);const i=actors.indexOf(a);if(i>=0){actors.splice(i,1);sc.remove(a.g);a.el&&a.el.remove();a.bub&&a.bub.remove()}}});syncLive();paintOn()}});
+  function paintOn(){const e=box.querySelector(".pz-on");if(e)e.textContent=live.online()}
+  function syncLive(){const s=myStreet(),h=inRoom?inRoom.id:"",ids=new Set();
+    LV.forEach((a,u)=>{const p=a.ps,same=!!p&&p.s===s&&(p.h||"")===h;a.hide=!same;if(same)ids.add(u)});
+    actors.forEach(a=>{if(a.kind!=="real")return;if(ids.has(a.id)){a.hide=true;a.lh=1}else if(a.lh){a.lh=0;a.hide=!!inRoom||!!(visit&&a.id!==visit.id)}})}
   /* ---------------- loop ---------------- */
   const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(box);
   const v=new T.Vector3(),camP=new T.Vector3(0,6,14),camL=new T.Vector3();let last=performance.now(),raf=0,tt=0;
   let lastCoin=-1;const step=()=>{if(!alive)return;raf=requestAnimationFrame(step);{const c=J.coins?J.coins():me().jc||0;if(c!==lastCoin){lastCoin=c;pcoin();C.paintCoins&&C.paintCoins()}}if(!box.isConnected||box.offsetParent===null)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
-    if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
+    live.tick(now);if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
     /* my movement, relative to the camera */
     let mx=jv.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),mz=jv.y+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);const ml=Math.hypot(mx,mz);
     if(ml>.12){const cs=Math.cos(yaw),sn=Math.sin(yaw),wx=mx*cs+mz*sn,wz=-mx*sn+mz*cs,sp=(ml>.75?5:3)*Math.min(1,ml);M0.g.position.x+=wx/ml*sp*dt;M0.g.position.z+=wz/ml*sp*dt;M0.face=Math.atan2(wx,wz);M0.mode=ml>.75?6:1;if(M0.state!=="idle")M0.state="idle"}
@@ -226,11 +242,12 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(a.held){p.y=.9;A.animAvatar(a.av,tt*3+a.ph,3,a.pers);return}
       if(a.fall){a.vy-=24*dt;p.y+=a.vy*dt;if(p.y<=0){p.y=0;a.fall=0;a.squash=.4;a.state="wave";a.next=now+2200;a.face=Math.atan2(M0.g.position.x-p.x,M0.g.position.z-p.z);say(a,"Hi everyone!");if(!muted)try{sfxLand()}catch(e){}}else{A.animAvatar(a.av,tt*4+a.ph,0,a.pers);return}}
       if(a.squash>0){a.squash-=dt;const k=Math.max(0,a.squash)/.4,w=Math.sin(k*Math.PI);a.av.scale.set(1+.35*w,1-.4*w,1+.35*w);if(a.squash<=0)a.av.scale.set(1,1,1)}
-      if(a.kind!=="me"){think(a,now);
+      if(a.kind==="live"&&a.lt){const t=a.lt,dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);if(d>14){p.x=t.x;p.z=t.z}else{const k=Math.min(1,dt*9);p.x+=dx*k;p.z+=dz*k}a.face=t.f;a.mode=t.m|0;a.state="idle"}
+      if(a.kind!=="me"&&a.kind!=="live"){think(a,now);
         if(a.state==="walk"&&a.tgt){v.subVectors(a.tgt,p);v.y=0;const d=v.length();if(d<.15){a.state=party&&party.who.includes(a)?"dance":"idle";if(party&&party.who.includes(a))face(a,party.c);a.mode=0}else{const sp=(a.run?3:1.4)*(scene==="moon"?.8:1);v.normalize();p.addScaledVector(v,Math.min(d,sp*dt));a.face=Math.atan2(v.x,v.z);a.mode=a.run?6:1}}
         else a.mode=a.state==="dance"?4:a.state==="sit"?5:a.state==="wave"?3:0;if(a.state==="wave"&&now>a.next)a.state="idle"}
-      if(inRoom&&a===M0){RM.clamp(p)}else if(TW.plots.length){p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));if(a===M0){p.z=Math.max(-11,Math.min(12.8,p.z));TW.collide(p)}else p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
-      OBS.forEach(([ox,oz,orr])=>{const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz)||.01;if(d<orr+.45){p.x=ox+dx/d*(orr+.45);p.z=oz+dz/d*(orr+.45);if(a.tgt&&a.kind!=="me")a.tgt=pick()}});
+      if(a.kind==="live"){}else if(inRoom&&a===M0){RM.clamp(p)}else if(TW.plots.length){p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));if(a===M0){p.z=Math.max(-11,Math.min(12.8,p.z));TW.collide(p)}else p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
+      if(a.kind!=="live")OBS.forEach(([ox,oz,orr])=>{const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz)||.01;if(d<orr+.45){p.x=ox+dx/d*(orr+.45);p.z=oz+dz/d*(orr+.45);if(a.tgt&&a.kind!=="me")a.tgt=pick()}});
       /* keep people from walking through each other */
       actors.forEach(b=>{if(b===a)return;const dx=p.x-b.g.position.x,dz=p.z-b.g.position.z,d=Math.hypot(dx,dz);if(d>0&&d<.9){p.x+=dx/d*(.9-d)*.5;p.z+=dz/d*(.9-d)*.5}});
       if(a.face!=null){let df=a.face-a.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.g.rotation.y+=df*Math.min(1,dt*8)}
@@ -245,8 +262,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       const ok=vis&&a.g.visible;a.el.style.display=ok?"":"none";a.bub.style.display=ok?"":"none";if(!ok)return;if(!vis)return;const sc2=Math.max(.75,Math.min(1.1,8/camP.distanceTo(a.g.position)));
       a.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) scale(${sc2})`;a.bub.style.transform=`translate(${x}px,${y-30*sc2}px) translate(-50%,-100%)`})};step();
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
-  return{removeActor,visit:visitPlayer,dispose(){alive=false;try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
-    sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
+  return{removeActor,visit:visitPlayer,dispose(){alive=false;try{live.dispose()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
+    sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pz-tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:9px;background:#6B4EF0;color:#fff;font:900 12px Nunito,sans-serif;text-align:center;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -297,4 +314,8 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-drop .d-e{background:linear-gradient(#4fb6ff,#1f7fe0)!important}.pz-drop .d-d{background:linear-gradient(#ff7a7a,#e03030)!important}.pz-drop button.hot{transform:scale(1.18)}
 #avs .pz-q{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:3px solid #1a1030;font:800 14px Nunito,sans-serif;margin-bottom:8px;user-select:text;-webkit-user-select:text}
 #avs .pz-lr{display:flex;gap:6px}#avs .pz-lr .pz-li{flex:1}#avs .pz-dl{padding:0 12px;border-radius:12px;background:#ff4d4d;color:#fff;border:2px solid #1a1030;font:400 14px "Lilita One",Nunito,sans-serif}#avs .pz-ls{max-height:36vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}#avs .pz-li{display:flex;flex-direction:column;align-items:flex-start;padding:9px 12px;border-radius:12px;background:#e9e4ff;color:#1a1030;border:2px solid #1a1030;font:400 16px "Lilita One",Nunito,sans-serif}#avs .pz-li small{font:800 11px Nunito,sans-serif;color:#6b5fa8}
-@media (max-width:420px){.pz-hint{top:58px}}`;
+.pz-ct,.pz-ch,.pz-gu{position:absolute;z-index:3;left:calc(88px + env(safe-area-inset-left));display:flex!important;align-items:center;gap:7px;padding:6px 13px;border-radius:15px;font:400 15px "Lilita One","Nunito",sans-serif!important;letter-spacing:.3px;color:#fff;border:3px solid #1a0f3a!important;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35);text-shadow:0 2px 0 #1a0f3a}
+.pz-ct{top:calc(176px + env(safe-area-inset-top));background:linear-gradient(#5be37d,#1fae4b)!important}.pz-ch{top:calc(230px + env(safe-area-inset-top));background:linear-gradient(#ff8fc3,#e8368f)!important}.pz-gu{top:calc(284px + env(safe-area-inset-top));background:linear-gradient(#ffd23f,#f5a800)!important;color:#1a0f3a;text-shadow:none}
+.pz-ct svg,.pz-ch svg,.pz-gu svg{width:22px;height:22px}.pz-ct:active,.pz-ch:active,.pz-gu:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a}.pz-ct b{padding:0 7px;border-radius:9px;background:#1a0f3a;font:400 12px "Lilita One",sans-serif}
+.avs-plaza.inroom .pz-ct,.avs-plaza.inroom .pz-gu{display:none!important}.avs-plaza.inroom .pz-ch{display:flex!important;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}
+@media (max-width:420px){.pz-hint{top:58px}}`+LIVE_CSS;
