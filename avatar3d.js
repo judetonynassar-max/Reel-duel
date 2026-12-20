@@ -300,14 +300,19 @@ export function animPet(p,t){if(!p||!p.children.length)return;p.position.y=Math.
 export function animAvatar(g,t,mode,pers){const P=g.userData.P;if(!P||!P.head)return;const by=P.bodyY||.95,lz=(v,k)=>v+(0-v)*k;
   const sp=pers==="energetic"?1.6:pers==="sleepy"||pers==="calm"?.6:1,s=Math.sin(t*(mode===1?9:mode===6?13:2.2*sp));
   if(mode!==5){P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)});if(P.sit){P.sit=0;P.body.position.z=0;P.legs.forEach(l=>l.position.z=0)}}
-  if(mode!==2&&mode!==4)g.position.y=lz(g.position.y,.2);
+  if(mode!==8&&g.rotation.x){g.rotation.x=lz(g.rotation.x,.25);if(Math.abs(g.rotation.x)<.01)g.rotation.x=0}
+  if(mode!==2&&mode!==4&&mode!==8&&mode!==5)g.position.y=lz(g.position.y,.2);
   P.head.rotation.x=0;
+  const yo=g.userData.yo||0;
   if(mode===1||mode===6){const a=mode===6?.9:.6;P.legs[0].rotation.x=s*a;P.legs[1].rotation.x=-s*a;P.arms[0].rotation.x=-s*a;P.arms[1].rotation.x=s*a;P.arms[0].rotation.z=-.18;P.arms[1].rotation.z=.18;P.body.position.y=by+Math.abs(s)*.04;P.head.rotation.z=0}
+  else if(mode===7){P.arms[0].rotation.x=P.arms[1].rotation.x=-.95;P.arms[0].rotation.z=-.45;P.arms[1].rotation.z=.45;P.head.rotation.x=.3+Math.sin(t*3)*.04;P.head.rotation.z=.12;P.body.position.y=by}
+  else if(mode===8){g.rotation.x+=(-1.5708-g.rotation.x)*.2;g.position.y+=(yo+.22-g.position.y)*.2;P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[0].rotation.z=-.15;P.arms[1].rotation.z=.15;P.head.rotation.z=0;P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)});P.body.position.y=by+s*.01}
+  else if(mode===9){const q=Math.sin(t*7);P.arms[0].rotation.x=-1.15+q*.28;P.arms[1].rotation.x=-1.15-q*.28;P.arms[0].rotation.z=-.15;P.arms[1].rotation.z=.15;P.head.rotation.x=.2;P.body.position.y=by}
   else if(mode===2){P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[0].rotation.z=-2.4+s*.3;P.arms[1].rotation.z=2.4-s*.3;g.position.y=Math.abs(Math.sin(t*5))*.25}
   else if(mode===3){P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[1].rotation.z=2.5+Math.sin(t*9)*.35;P.arms[0].rotation.z=-.18;P.head.rotation.z=.08}
   else if(mode===4){const b=t*6.5,q=Math.sin(b);P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.arms[0].rotation.z=-1.2-Math.sin(b)*.9;P.arms[1].rotation.z=1.2-Math.sin(b+Math.PI)*.9;
     P.body.rotation.z=q*.12;P.head.rotation.z=-q*.15;g.position.y=Math.abs(Math.sin(b))*.12;P.legs[0].rotation.x=Math.max(0,q)*.5;P.legs[1].rotation.x=Math.max(0,-q)*.5;P.body.position.y=by}
-  else if(mode===5){P.sit=1;P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)+(-1.45-l.rotation.x)*.2;l.position.z=.05});P.body.position.y=by-.02;g.position.y=lz(g.position.y,.2)+(-.5-g.position.y)*.2;P.arms[0].rotation.z=-.3;P.arms[1].rotation.z=.3;P.arms[0].rotation.x=P.arms[1].rotation.x=-.4;P.head.rotation.z=s*.03}
+  else if(mode===5){P.sit=1;P.legs.forEach(l=>{l.rotation.x=lz(l.rotation.x,.2)+(-1.45-l.rotation.x)*.2;l.position.z=.05});P.body.position.y=by-.02;g.position.y+=((-.5+yo)-g.position.y)*.2;P.arms[0].rotation.z=-.3;P.arms[1].rotation.z=.3;P.arms[0].rotation.x=P.arms[1].rotation.x=-.4;P.head.rotation.z=s*.03}
   else{P.arms[0].rotation.x=P.arms[1].rotation.x=0;P.body.rotation.z=lz(P.body.rotation.z,.2);P.head.rotation.z=s*.05;P.head.rotation.y=Math.sin(t*.45*sp)*.22;P.body.position.y=by+s*.012;P.arms[0].rotation.z=-.18-s*.04;P.arms[1].rotation.z=.18+s*.04;
     if(pers==="shy"){P.head.rotation.x=.18;P.head.rotation.y*=.4;P.arms[0].rotation.z=.25;P.arms[1].rotation.z=-.25;P.arms[0].rotation.x=P.arms[1].rotation.x=-.5}
     else if(pers==="confident"){P.arms[0].rotation.z=-.55;P.arms[1].rotation.z=.55;P.head.rotation.x=-.08}
@@ -317,7 +322,7 @@ export function animAvatar(g,t,mode,pers){const P=g.userData.P;if(!P||!P.head)re
     else if(pers==="serious"){P.head.rotation.y*=.3;P.arms[0].rotation.z=-.08;P.arms[1].rotation.z=.08}
     else if(pers==="silly"){P.head.rotation.z=Math.sin(t*3)*.18;P.arms[1].rotation.z=.18+Math.abs(Math.sin(t*2.2))*.7}
     else if(pers==="competitive"){P.arms[0].rotation.x=P.arms[1].rotation.x=-.3;P.body.rotation.z=Math.sin(t*2)*.04}}
-  if(P.eyes){const ph=(t+(P.bk||0))%4.2,b=ph<.13?Math.max(.08,Math.abs(ph-.065)/.065):1;P.eyes.forEach(e=>{if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=e.userData.sy*(pers==="sleepy"?.55:1)*b})}
+  if(P.eyes){const ph=(t+(P.bk||0))%4.2,b=mode===8?.08:ph<.13?Math.max(.08,Math.abs(ph-.065)/.065):1;P.eyes.forEach(e=>{if(e.userData.sy==null)e.userData.sy=e.scale.y;e.scale.y=e.userData.sy*(pers==="sleepy"?.55:1)*b})}
   if(P.ring){P.ring.rotation.z=t*.8}}
 export function makeEnv(THREE,ren){const sc=new THREE.Scene();const box=new THREE.Mesh(new THREE.BoxGeometry(10,10,10),new THREE.MeshBasicMaterial({color:0x8a8580,side:THREE.BackSide}));sc.add(box);
   const pan=(c,i,p,s)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:c}));m.material.color.multiplyScalar(i);m.position.set(...p);m.scale.set(...s);m.lookAt(0,0,0);sc.add(m)};

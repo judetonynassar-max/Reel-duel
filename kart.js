@@ -1,6 +1,6 @@
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=3";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=4";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 
 /* ---------- utils ---------- */

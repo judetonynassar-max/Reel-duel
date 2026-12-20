@@ -17,11 +17,13 @@ export const ITEMS=[
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
  ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS];
+export const FS=1.45;ITEMS.forEach(x=>{x[3]=Math.round(x[3]*FS*100)/100});
 export const WALLS=[["w0","Cream","#f3e6cc",0],["w1","Mint","#a8e6cf",200],["w2","Sky","#a9d6ff",200],["w3","Pink","#ffc2d9",200],["w4","Lemon","#fff1a8",200],["w5","Lavender","#cfc2ff",200],["w6","Terracotta","#e9a07a",200],["w7","Night","#3b3470",200]];
 export const FLOORS=[["f0","Oak","wood","#c98a4b",0],["f1","Lebanese tiles","tile","#2f6fb0",300],["f2","Marble","marble","#eeeae2",300],["f3","Walnut","wood","#7a4a2a",300],["f4","Soft carpet","carpet","#6b8fe0",300],["f5","Checker","check","#222222",300]];
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const item=id=>ITEMS.find(x=>x[0]===id);
+export const radOf=id=>(item(id)||[0,0,0,.5])[3],nameOf=id=>(item(id)||[0,"Item"])[1];
 let THUMB=null,FTHUMB=null;
 
 function shade(hex,a){const n=parseInt(hex.slice(1),16),c=v=>Math.max(0,Math.min(255,v+a));return "#"+[c(n>>16),c(n>>8&255),c(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("")}
@@ -70,7 +72,7 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
     case "carbed":B(g,1.7,.4,2.6,"#E63946",0,.3,0);B(g,1.5,.2,1.8,"#ffffff",0,.55,-.1);B(g,1.4,.08,1.1,"#3d8bff",0,.68,.2);B(g,1.6,.5,.4,"#E63946",0,.55,1.2);B(g,1.7,.08,.35,"#1a0f3a",0,.85,-1.3);[[-.85,.85],[.85,.85],[-.85,-.9],[.85,-.9]].forEach(([x,z])=>{const w=Cy(g,.32,.32,.22,"#1a1a1a",x,.32,z,null,18);w.rotation.z=Math.PI/2});[-.5,.5].forEach(x=>S(g,.1,"#fff1a8",x,.55,1.41,glow("#ffd23f")));break}
     return g}}
 
-export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=makeModels(T);
+export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=makeModels(T),model=id=>{const g=model0(id);g.scale.setScalar(FS);return g};
   let G=null,st=null,saveT=0;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
   const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
@@ -96,16 +98,21 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
       const gl=M("#8fd0f0",{roughness:.15,metalness:.1}),fr=M("#fffaf0"),cx=(a+b)/2,ww=Math.min(1,(b-a)*.3);
       [[fr,ww+.2,1.5+.1,.0],[gl,ww,1.5,.02]].forEach(([m,w,h,dz])=>{const r1=new T.Mesh(new T.BoxGeometry(w,h-w/2,.04),m);r1.position.set(cx,1.0+(h-w/2)/2,-D/2+.01+dz);st.sides.back.add(r1);const r2=new T.Mesh(new T.CircleGeometry(w/2,16,0,Math.PI),m);r2.position.set(cx,1.0+h-w/2,-D/2+.035+dz);st.sides.back.add(r2)});
       /* front wall with the door gap */
-      const dx=DOORX[st.tier],gap=[dx-.65,dx+.65];const pieces=[];if(gap[1]<=a||gap[0]>=b)pieces.push([a,b]);else{if(gap[0]>a)pieces.push([a,gap[0]]);if(gap[1]<b)pieces.push([gap[1],b]);
-        const l=new T.Mesh(new T.BoxGeometry(Math.min(b,gap[1])-Math.max(a,gap[0]),H-2.3,.2),M(wallC(k)));l.position.set((Math.max(a,gap[0])+Math.min(b,gap[1]))/2,2.3+(H-2.3)/2,D/2+.1);st.sides.front.add(l)}
+      const dx=DOORX[st.tier],gap=[dx-.95,dx+.95];const pieces=[];if(gap[1]<=a||gap[0]>=b)pieces.push([a,b]);else{if(gap[0]>a)pieces.push([a,gap[0]]);if(gap[1]<b)pieces.push([gap[1],b]);
+        const l=new T.Mesh(new T.BoxGeometry(Math.min(b,gap[1])-Math.max(a,gap[0]),H-3,.2),M(wallC(k)));l.position.set((Math.max(a,gap[0])+Math.min(b,gap[1]))/2,3+(H-3)/2,D/2+.1);st.sides.front.add(l)}
       pieces.forEach(([p,q])=>{const m=new T.Mesh(new T.BoxGeometry(q-p,H,.2),M(wallC(k)));m.position.set((p+q)/2,H/2,D/2+.1);st.sides.front.add(m)})});
-    {const dx=DOORX[st.tier],dm=M("#6b3f1d");[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.12,2.35,.3),dm);p.position.set(dx+s*.71,1.17,D/2+.1);st.sides.front.add(p)});const t=new T.Mesh(new T.BoxGeometry(1.54,.12,.3),dm);t.position.set(dx,2.33,D/2+.1);st.sides.front.add(t);
-      const mat=new T.Mesh(new T.BoxGeometry(1.2,.02,.6),M("#c8553a"));mat.position.set(dx,.01,D/2-.45);G.add(mat)}
+    {const dx=DOORX[st.tier],dm=M("#6b3f1d");[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.12,3.05,.3),dm);p.position.set(dx+s*1.01,1.52,D/2+.1);st.sides.front.add(p)});const t=new T.Mesh(new T.BoxGeometry(2.14,.12,.3),dm);t.position.set(dx,3.03,D/2+.1);st.sides.front.add(t);
+      const mat=new T.Mesh(new T.BoxGeometry(1.8,.02,.7),M("#c8553a"));mat.position.set(dx,.01,D/2-.45);G.add(mat)}
     const lw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(0)));lw.position.set(st.x0-.1,H/2,0);st.sides.left.add(lw);
     const rw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(sg.length-1)));rw.position.set(st.x1+.1,H/2,0);st.sides.right.add(rw);
     /* divider walls with a doorway in the middle */
-    st.divs=[];st.divG=[];slotsX().forEach((x,i)=>{if(R.d[i]!==1)return;const m=M(wallC(i)),dg=new T.Group();dg.userData.x=x;G.add(dg);[[-D/2,-.75],[.75,D/2]].forEach(([p,q])=>{const w=new T.Mesh(new T.BoxGeometry(.16,H,q-p),m);w.position.set(x,H/2,(p+q)/2);dg.add(w)});
-      const l=new T.Mesh(new T.BoxGeometry(.16,H-2.3,1.5),m);l.position.set(x,2.3+(H-2.3)/2,0);dg.add(l);st.divs.push(x);st.divG.push(dg)});
+    st.divs=[];st.divG=[];slotsX().forEach((x,i)=>{if(R.d[i]!==1)return;const m=M(wallC(i)),dg=new T.Group();dg.userData.x=x;G.add(dg);[[-D/2,-1],[1,D/2]].forEach(([p,q])=>{const w=new T.Mesh(new T.BoxGeometry(.16,H,q-p),m);w.position.set(x,H/2,(p+q)/2);dg.add(w)});
+      const l=new T.Mesh(new T.BoxGeometry(.16,H-3,2),m);l.position.set(x,3+(H-3)/2,0);dg.add(l);st.divs.push(x);st.divG.push(dg)});
+    {const pts=[],Dd=st.D,y=.035,xa=Math.ceil(st.x0),xb=Math.floor(st.x1);for(let x=xa;x<=xb;x++)pts.push(x,y,-Dd/2,x,y,Dd/2);for(let z=Math.ceil(-Dd/2);z<=Math.floor(Dd/2);z++)pts.push(st.x0,y,z,st.x1,y,z);
+      pts.push(st.x0,y,-Dd/2,st.x1,y,-Dd/2,st.x0,y,Dd/2,st.x1,y,Dd/2,st.x0,y,-Dd/2,st.x0,y,Dd/2,st.x1,y,-Dd/2,st.x1,y,Dd/2);
+      {const xa2=Math.ceil(st.x0),xb2=Math.floor(st.x1),za=Math.ceil(-Dd/2),zb=Math.floor(Dd/2),nx=xb2-xa2,nz=zb-za,cc=document.createElement("canvas");cc.width=cc.height=128;const cx=cc.getContext("2d");cx.fillStyle="rgba(40,20,90,.22)";cx.fillRect(0,0,64,64);cx.fillRect(64,64,64,64);
+        const ct=new T.CanvasTexture(cc);ct.wrapS=ct.wrapT=T.RepeatWrapping;ct.repeat.set(nx/2,nz/2);ct.magFilter=T.NearestFilter;const cm=new T.MeshBasicMaterial({map:ct,transparent:true,depthWrite:false});own.push(cm);const ck=new T.Mesh(new T.PlaneGeometry(nx,nz),cm);ck.rotation.x=-Math.PI/2;ck.position.set((xa2+xb2)/2,.03,(za+zb)/2);st.gridPlane=ck;G.add(ck)}
+      const ge=new T.BufferGeometry();ge.setAttribute("position",new T.Float32BufferAttribute(pts,3));const gm=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7});own.push(gm);st.grid=new T.LineSegments(ge,gm);st.grid.visible=!!st.deco;if(st.gridPlane)st.gridPlane.visible=!!st.deco;G.add(st.grid)}
     st.items.forEach(placeMesh);if(st.sel)ring()}
   function placeMesh(i){if(i.g)G.remove(i.g);i.g=model(i.id);i.g.position.set(i.x,0,i.z);i.g.rotation.y=i.r*Math.PI/2;G.add(i.g)}
   let RG=null;function ring(){if(RG){G.remove(RG);RG.geometry.dispose()}RG=null;if(!st.sel)return;const it=item(st.sel.id),r=Math.max(.45,it[3]+.15);RG=new T.Mesh(new T.RingGeometry(r,r+.12,40),M("#F5C542",{emissive:"#d09000",emissiveIntensity:.8,side:T.DoubleSide}));RG.rotation.x=-Math.PI/2;RG.position.set(st.sel.x,.04,st.sel.z);G.add(RG)}
@@ -117,27 +124,36 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
     st.items.forEach(i=>clampItem(i));build();
     $(".rm-nm").textContent=o.name;$("[data-r=deco]").style.display=st.edit?"":"none";ui.classList.add("on");setDeco(false);
     return {x:DOORX[o.tier],z:D/2-1.4}}
-  function exit(){if(!st)return;if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
+  function exit(){if(!st)return;bubClose();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
+
+  /* ---------------- tap bubbles (prop actions, kisses) ---------------- */
+  let BUB=null;function bubClose(){if(BUB){BUB.el.remove();BUB=null}}
+  function bubOpen(pos,title,btns,onPick){bubClose();const el=document.createElement("div");el.className="rm-bubs";const n=btns.length;
+    el.innerHTML=`<i class="rm-bt">${esc(title)}</i>`+btns.map((b,i)=>{const a=n===1?Math.PI/2:Math.PI*(.9-.8*(i/(n-1))),R=n===1?0:96,x=Math.cos(a)*R,y=Math.sin(a)*(n===1?0:70);return `<button class="rm-bub" data-b="${esc(b.k)}" style="--x:${x.toFixed(0)}px;--y:${(-y-(n===1?0:6)).toFixed(0)}px">${b.ic}<span>${esc(b.l)}</span></button>`}).join("");
+    ui.appendChild(el);BUB={el,pos:pos.clone?pos.clone():new T.Vector3(pos.x,pos.y,pos.z),fn:onPick};
+    el.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-b]");if(!b||!BUB)return;const k=b.dataset.b,f=BUB.fn;bubClose();f&&f(k)});bubPos()}
+  function bubPos(){if(!BUB)return;const v=BUB.pos.clone().project(C.cam()),W=C.box.clientWidth,Hh=C.box.clientHeight;BUB.el.style.display=v.z<1?"":"none";BUB.el.style.left=Math.max(70,Math.min(W-70,(v.x*.5+.5)*W))+"px";BUB.el.style.top=Math.max(120,Math.min(Hh-90,(-v.y*.5+.5)*Hh))+"px"}
+  function pickAt(e){return st&&!st.deco?pickItem(e):null}
 
   /* ---------------- walking inside ---------------- */
-  function clamp(p){if(!st)return;const {W,D}=st,dx=DOORX[st.tier],inDoor=Math.abs(p.x-dx)<.55;
+  function clamp(p,quiet){if(!st)return;const {W,D}=st,dx=DOORX[st.tier],inDoor=Math.abs(p.x-dx)<.85;
     p.x=Math.max(st.x0+.4,Math.min(st.x1-.4,p.x));p.z=Math.max(-D/2+.4,Math.min(inDoor?D/2+.25:D/2-.4,p.z));
-    st.divs.forEach(x=>{if(Math.abs(p.x-x)<.38&&Math.abs(p.z)>.6)p.x=x+Math.sign(p.x-x||1)*.38});
+    st.divs.forEach(x=>{if(Math.abs(p.x-x)<.38&&Math.abs(p.z)>.9)p.x=x+Math.sign(p.x-x||1)*.38});
     st.items.forEach(i=>{const r=item(i.id)[3];if(!r)return;const ddx=p.x-i.x,ddz=p.z-i.z,d=Math.hypot(ddx,ddz)||.01;if(d<r+.3){p.x=i.x+ddx/d*(r+.3);p.z=i.z+ddz/d*(r+.3)}});
-    if(!st.deco&&inDoor&&p.z>D/2+.1)C.onExit&&C.onExit()}
+    if(!quiet&&!st.deco&&inDoor&&p.z>D/2+.1)C.onExit&&C.onExit()}
   function camTarget(p){return st&&st.deco?new T.Vector3((st.x0+st.x1)/2,0,st.D*.42):p}
-  function cut(camP,pp){if(!st)return;(st.divG||[]).forEach(dg=>{const x=dg.userData.x,tg=!st.deco&&pp&&(camP.x-x)*(pp.x-x)<0?.08:1;dg.scale.y+=(tg-dg.scale.y)*.25});const l=Math.hypot(camP.x,camP.z)||1,vx=camP.x/l,vz=camP.z/l;
+  function cut(camP,pp){if(!st)return;bubPos();(st.divG||[]).forEach(dg=>{const x=dg.userData.x,tg=!st.deco&&pp&&(camP.x-x)*(pp.x-x)<0?.08:1;dg.scale.y+=(tg-dg.scale.y)*.25});const l=Math.hypot(camP.x,camP.z)||1,vx=camP.x/l,vz=camP.z/l;
     [["front",0,1],["back",0,-1],["left",-1,0],["right",1,0]].forEach(([k,nx,nz])=>{const s=st.sides[k],tg=(nx*vx+nz*vz)>.3?.08:1;s.scale.y+=(tg-s.scale.y)*.25;s.visible=s.scale.y>.1})}
 
   /* ---------------- decorating ---------------- */
-  function setDeco(on){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
+  function setDeco(on){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;bubClose();if(st.grid)st.grid.visible=st.deco;if(st.gridPlane)st.gridPlane.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
   function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i)s.querySelector("b").textContent=item(i.id)[1]}
   function clampItem(i){const it=item(i.id),m=Math.max(.3,Math.min(1.1,it[3]*.75+.2));i.x=Math.max(st.x0+m,Math.min(st.x1-m,i.x));i.z=Math.max(-st.D/2+m,Math.min(st.D/2-m,i.z))}
   function freeSpot(r){for(let k=0;k<60;k++){const a=k*2.4,d=k*.18,x=Math.cos(a)*d,z=Math.sin(a)*d*.7;if(x<st.x0+.6||x>st.x1-.6||Math.abs(z)>st.D/2-.6)continue;if(st.items.every(o=>Math.hypot(o.x-x,o.z-z)>r+item(o.id)[3]+.1))return [x,z]}return [0,0]}
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
     if(st.items.length>=150){C.toast("This room is full");return}
     if((inv[id]|0)>0)inv[id]--;else{if(!J.spend||!J.spend(it[2],"room:item:"+id)){C.toast(`You need ${fmt(it[2])} coins for the ${it[1].toLowerCase()}`);return}C.paintCoins&&C.paintCoins()}
-    const [x,z]=freeSpot(it[3]);const i={id,x,z,r:0};st.items.push(i);clampItem(i);placeMesh(i);select(i);write();tray()}
+    const [x0,z0]=freeSpot(it[3]);const x=Math.round(x0*2)/2,z=Math.round(z0*2)/2;const i={id,x,z,r:0};st.items.push(i);clampItem(i);placeMesh(i);select(i);write();tray()}
   function storeSel(){const i=st.sel;if(!i)return;const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{};inv[i.id]=Math.min(99,(inv[i.id]|0)+1);G.remove(i.g);st.items.splice(st.items.indexOf(i),1);select(null);write();tray();C.toast("Put away. Find it in the tray.")}
   function rotSel(){const i=st.sel;if(!i)return;i.r=(i.r+1)&3;i.g.rotation.y=i.r*Math.PI/2;write()}
   function paint(kind,idx){const list=kind==="w"?WALLS:FLOORS,e=list[idx],os=ownedSet();
@@ -180,15 +196,18 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
   function floorAt(e){ray.setFromCamera(ndc(e),C.cam());return ray.ray.intersectPlane(pl,hitP)?hitP.clone():null}
   C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};const i=pickItem(e);if(!i)return;
     e.stopPropagation();e.preventDefault();select(i);const f=floorAt(e);drag={i,id:e.pointerId,ox:f?i.x-f.x:0,oz:f?i.z-f.z:0,moved:false};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}},true);
-  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const f=floorAt(e);if(!f)return;const i=drag.i;i.x=Math.round((f.x+drag.ox)*4)/4;i.z=Math.round((f.z+drag.oz)*4)/4;clampItem(i);i.g.position.set(i.x,0,i.z);drag.moved=true;ring()},true);
+  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const f=floorAt(e);if(!f)return;const i=drag.i;i.x=Math.round((f.x+drag.ox)*2)/2;i.z=Math.round((f.z+drag.oz)*2)/2;clampItem(i);i.g.position.set(i.x,0,i.z);drag.moved=true;ring()},true);
   const up=e=>{if(drag&&e.pointerId===drag.id){e.stopPropagation();if(drag.moved)write();drag=null;down=null;return}
     if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&st.sel)select(null);down=null};
   C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){drag=null;write()}},true);
 
-  return {enter,exit,clamp,camTarget,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
+  return {enter,exit,clamp,bubOpen,bubClose,pickAt,camTarget,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
     _st:()=>st,_add:addItem,_paint:paint,_div:divider,_sel:select,_rot:rotSel,_store:storeSel}}
 
-export const CSS=`.rm-ui{display:none}.rm-ui.on{display:block}
+export const CSS=`.rm-bubs{position:absolute;z-index:7;width:0;height:0}.rm-bt{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:10px;background:#1a0f3a;color:#fff;font:400 13px "Lilita One","Nunito",sans-serif;font-style:normal;opacity:.92;pointer-events:none}
+.rm-bub{position:absolute;left:-42px;top:-46px;width:84px;height:92px;padding:6px 2px 4px;border-radius:50%;border:4px solid #1a0f3a;background:linear-gradient(#fff,#d7ccff);box-shadow:0 5px 0 #1a0f3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transform:translate(var(--x),var(--y));animation:rmpop .22s cubic-bezier(.2,1.5,.4,1) both;color:#1a0f3a!important;font:400 12px/1.05 "Lilita One","Nunito",sans-serif!important}
+.rm-bub svg{width:30px;height:30px}.rm-bub span{display:block;max-width:72px;text-align:center;color:#1a0f3a!important}.rm-bub:active{transform:translate(var(--x),calc(var(--y) + 3px));box-shadow:0 2px 0 #1a0f3a}@keyframes rmpop{from{opacity:0;transform:translate(0,0) scale(.3)}}
+.rm-ui{display:none}.rm-ui.on{display:block}
 .rm-bar{position:absolute;z-index:5;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
 .rm-nm{padding:7px 13px;border-radius:14px;background:#1a0f3a;color:#fff;font:400 15px "Lilita One","Nunito",sans-serif;white-space:nowrap}
 #avs .avs-plaza .rm-b{position:static;padding:8px 14px;border-radius:15px;border:3px solid #1a0f3a;box-shadow:0 4px 0 #1a0f3a;font:400 15px "Lilita One","Nunito",sans-serif;color:#1a0f3a;background:#fff;white-space:nowrap;cursor:pointer}
