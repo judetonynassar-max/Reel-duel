@@ -33,7 +33,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
    <button class="pz-bk" data-a="close" aria-label="Back to Judos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M30 10L15 24l15 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 10L15 24l15 14" fill="none" stroke="#1a0f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></button><span class="pz-coin"><i></i><b>0</b></span>
    <div class="pz-rnd"><button data-p="editme" class="r-b" aria-label="Edit avatar">${IC.face}<small>Edit avatar</small></button><button data-p="addchar" class="r-g" aria-label="Add characters">${IC.facePlus}<small>Add characters</small></button></div>
    <div class="pz-joy" aria-label="Move your avatar"><i></i></div>
-   <div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
+   <button class="pz-em" data-p="emote" aria-label="Emotes">${IC.wave}</button><div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
    <button class="pz-in" data-p="enter"><span>Go inside</span></button>
    <div class="pz-vis"><span></span><button data-p="home">Back home</button><button data-p="like" aria-label="Like this street"></button></div>
    <div class="pz-hint">Walk the road to find plots · tap anyone</div>`;
@@ -185,7 +185,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     const o=document.createElement("div");o.className="avs-modal";const P=(A.PERS.find(p=>p[0]===a.pers)||["","Happy"])[1];
     o.innerHTML=`<div><p><b style="font-size:18px">${esc(c.nm||"No name")}</b><br><span class="avs-note">Made by you · ${esc(P)}</span></p><div class="col"><button class="p" data-m="edit">Edit ${esc(c.nm||"character")}</button><button data-m="no">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.m==="edit")C.editChar(c.id)}}
-  box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();{const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open")}const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open");
     if(k==="wave"){M0.state="wave";M0.until=performance.now()+2000;say(M0,"Hey everyone!")}
     if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){actors.filter(a=>a.kind!=="me"&&a.kind!=="live"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
     if(k==="sit"){M0.state=M0.state==="sit"?"idle":"sit";M0.until=0}
@@ -265,6 +265,21 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   return{removeActor,visit:visitPlayer,dispose(){alive=false;try{live.dispose()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
     sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RAIL_CSS=`
+#avs .avs-plaza .pz-rnd{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:6px!important;right:auto!important;bottom:auto!important}
+#avs .avs-plaza .pz-rnd button{width:40px!important;height:40px!important;border-radius:50%!important}#avs .avs-plaza .pz-rnd button svg{width:26px!important;height:26px!important}#avs .avs-plaza .pz-rnd small,#avs .avs-plaza .pz-rt small{display:none!important}
+#avs .avs-plaza .pz-rt{right:calc(10px + env(safe-area-inset-right))!important;top:calc(66px + env(safe-area-inset-top))!important;gap:6px!important}#avs .avs-plaza .pz-rt button{width:40px!important;height:40px!important}#avs .avs-plaza .pz-rt button svg{width:24px!important;height:24px!important}
+#avs .avs-plaza .pz-sc,#avs .avs-plaza .pz-vw,#avs .avs-plaza .pz-ct,#avs .avs-plaza .pz-ch,#avs .avs-plaza .pz-gu{left:calc(56px + env(safe-area-inset-left))!important;width:40px!important;height:40px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;gap:0!important}
+#avs .avs-plaza .pz-sc span,#avs .avs-plaza .pz-vw span,#avs .avs-plaza .pz-ct span,#avs .avs-plaza .pz-ch span,#avs .avs-plaza .pz-gu span{display:none}
+#avs .avs-plaza .pz-sc svg,#avs .avs-plaza .pz-vw svg,#avs .avs-plaza .pz-ct svg,#avs .avs-plaza .pz-ch svg,#avs .avs-plaza .pz-gu svg{width:24px!important;height:24px!important}
+#avs .avs-plaza .pz-sc{top:calc(66px + env(safe-area-inset-top))!important}#avs .avs-plaza .pz-vw{top:calc(112px + env(safe-area-inset-top))!important}#avs .avs-plaza .pz-ct{top:calc(158px + env(safe-area-inset-top))!important}#avs .avs-plaza .pz-ch{top:calc(204px + env(safe-area-inset-top))!important}#avs .avs-plaza .pz-gu{top:calc(250px + env(safe-area-inset-top))!important}
+#avs .avs-plaza .pz-ct b{position:absolute;right:-4px;top:-5px;padding:0 5px;font-size:11px}
+#avs .avs-plaza.inroom .pz-ch{left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important}
+.pz-em{position:absolute;z-index:3;right:calc(10px + env(safe-area-inset-right));top:calc(204px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#ffd23f,#f5a800);border:3px solid #1a0f3a;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35);padding:0}.pz-em svg{width:28px;height:28px}.pz-em:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a}
+#avs .avs-plaza .pz-act{display:none!important;position:absolute!important;right:calc(64px + env(safe-area-inset-right))!important;top:calc(196px + env(safe-area-inset-top))!important;bottom:auto!important;flex-direction:row!important;gap:8px!important;padding:6px;border-radius:20px;background:rgba(26,15,58,.88)}
+#avs .avs-plaza .pz-act.open{display:flex!important}#avs .avs-plaza .pz-act button{width:62px!important;height:62px!important;border-radius:16px!important}#avs .avs-plaza .pz-act svg{width:26px;height:26px}
+#avs .avs-plaza .pz-vis{left:110px!important;right:100px!important}
+`;
 const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pz-tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:9px;background:#6B4EF0;color:#fff;font:900 12px Nunito,sans-serif;text-align:center;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .pz-tag small{display:block;font-size:8px;opacity:.85;font-weight:800}.pz-tag.me{background:#F5C542;color:#141414}.pz-tag.real{background:#1D9BFF}
@@ -318,4 +333,4 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-ct{top:calc(176px + env(safe-area-inset-top));background:linear-gradient(#5be37d,#1fae4b)!important}.pz-ch{top:calc(230px + env(safe-area-inset-top));background:linear-gradient(#ff8fc3,#e8368f)!important}.pz-gu{top:calc(284px + env(safe-area-inset-top));background:linear-gradient(#ffd23f,#f5a800)!important;color:#1a0f3a;text-shadow:none}
 .pz-ct svg,.pz-ch svg,.pz-gu svg{width:22px;height:22px}.pz-ct:active,.pz-ch:active,.pz-gu:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a}.pz-ct b{padding:0 7px;border-radius:9px;background:#1a0f3a;font:400 12px "Lilita One",sans-serif}
 .avs-plaza.inroom .pz-ct,.avs-plaza.inroom .pz-gu{display:none!important}.avs-plaza.inroom .pz-ch{display:flex!important;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}
-@media (max-width:420px){.pz-hint{top:58px}}`+LIVE_CSS;
+@media (max-width:420px){.pz-hint{top:58px}}`+LIVE_CSS+RAIL_CSS;
