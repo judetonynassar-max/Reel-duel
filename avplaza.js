@@ -1,7 +1,7 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=6";
-import {makeRoom,CSS as RMCSS} from "./avroom.js?v=3";
+import {makeRoom,CSS as RMCSS} from "./avroom.js?v=4";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
