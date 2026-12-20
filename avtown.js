@@ -15,7 +15,7 @@ export function layout(u){const P=PLOTS.beach.map(([id,x,z,s])=>[id,x,z,s,0]),S=
 export const unlocked=town=>Math.max(0,Math.min(AREAS.length-1,(town&&town.u)|0));
 export function shopReady(e,now){if(!e)return 0;const inc=SHOP_INC[e.l|0]||0;return Math.floor(Math.min(inc*SHOP_CAP_DAYS,inc*Math.max(0,(now||Date.now())-(e.c||0))/864e5))}
 const shopName=k=>(SHOPS.find(x=>x[0]===k)||SHOPS[0])[1];
-const PW=7,PD=5.6;
+const PW=14,PD=11.2,HS=2,ZO=[0,.4,-.4,-.8];/* houses are drawn 2x; ZO puts every front wall 3 units in front of the plot centre */
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 
@@ -35,7 +35,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     box(g,w,h-w/2,.07,mt,x,y+(h-w/2)/2,fz+.02);const t=new T.Mesh(new T.CircleGeometry(w/2,14,0,Math.PI),mt);t.position.set(x,y+h-w/2,fz+.056);g.add(t)}
   function triple(g,x,y,fz,s,mm){[-1,0,1].forEach(i=>arch(g,.42*s,1.05*s,x+i*.56*s,y,fz,mm.glass,mm.white))}
   function cypress(g,x,z,s,mm){const c=new T.Mesh(new T.ConeGeometry(.42*s,2.4*s,10),mm.green);c.position.set(x,1.25*s,z);g.add(c);box(g,.14,.3,.14,mm.wood,x,.15,z)}
-  function house(t,mm){const g=new T.Group();
+  function house(t,mm,ex){const g=new T.Group();
     if(t===1){box(g,3.2,2.1,2.6,mm.stone,0,1.05,0);roof(g,3.2,2.6,1.3,2.1,mm.roof,mm.roof2);const fz=1.3;arch(g,.8,1.5,-.55,0,fz,mm.wood,mm.stone2);arch(g,.6,.9,.75,.8,fz,mm.glass,mm.white);box(g,.5,.9,.5,mm.stone2,1.05,2.9,-.4)}
     if(t===2){box(g,4.6,3,3.4,mm.stone,0,1.5,0);roof(g,4.6,3.4,1.7,3,mm.roof,mm.roof2);const fz=1.7;arch(g,.95,1.8,0,0,fz,mm.wood,mm.stone2);
       triple(g,0,1.95,fz,.85,mm);arch(g,.62,1.05,-1.6,.75,fz,mm.glass,mm.white);arch(g,.62,1.05,1.6,.75,fz,mm.glass,mm.white);
@@ -45,6 +45,8 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       arch(g,1.05,2,0,0,fz,mm.wood,mm.stone2);arch(g,.7,1.2,-2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,-1.05,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,1.05,.7,fz,mm.glass,mm.white);
       triple(g,0,2.95,1.4,.95,mm);box(g,2.4,.12,.7,mm.stone2,0,2.66,1.75);[-1.1,-.55,0,.55,1.1].forEach(x=>box(g,.07,.55,.07,mm.rail,x,2.98,2.05));box(g,2.4,.07,.07,mm.rail,0,3.25,2.05);
       [-3.4,3.4].forEach(x=>cypress(g,x,1,1.15,mm));[-1,1].forEach(s=>box(g,2.3,.5,.25,mm.stone2,s*2.45,.25,2.75))}
+    /* extra rooms show as annex blocks behind the house, 3 to a row */
+    for(let k=0;k<(ex|0);k++){const row=Math.floor(k/3),col=k%3,a=new T.Group();a.position.set((col-1)*2.5,0,-([0,1.3,1.7,1.9][t]+1.1+row*2.1));g.add(a);box(a,2.2,1.6,1.8,k%2?mm.stone:mm.stone2,0,.8,0);roof(a,2.2,1.8,.9,1.6,mm.roof,mm.roof2);arch(a,.5,.8,0,.5,.91,mm.glass,mm.white)}
     return g}
   function sprite(text,bg,fg,w){const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");x.fillStyle="#1a0f3a";rr(x,4,10,504,108,40);x.fill();x.fillStyle=bg;rr(x,12,14,488,94,34);x.fill();
     x.fillStyle=fg;x.font='900 54px "Lilita One","Nunito",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(text,256,63,470);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
@@ -77,15 +79,15 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
         if(!view){const pts=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>new T.Vector3(a*PW/2,.6,b*PD/2));g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff})))}}
       else{for(let k=0;k<3;k++){const s=new T.Mesh(new T.CylinderGeometry(.32,.32,.06,10),new T.MeshStandardMaterial({color:"#d9c7a3"}));s.position.set(0,.1,PD/2-.4-k*.8);g.add(s)}}
       /* garden strip in front of a house */
-      if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW,.07,1.9),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.035,PD/2+.95);g.add(lawn);
-        const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx,0,gz);g.add(m)})}
-      const mm=mats();let h=null;if(t>0){h=house(t,mm);h.position.z=-.4;g.add(h)}
+      if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW,.07,2.6),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.035,4.4);g.add(lawn);
+        const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
+      const mm=mats();let h=null;if(t>0){h=house(t,mm,(st.r&&st.r.x)|0);h.scale.setScalar(HS);h.position.z=ZO[t];g.add(h)}
       const label=view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
-      if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?3.6:4.2);sg.position.set(0,t>0?[0,4.4,6,7.6][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
-      const hit=new T.Mesh(new T.BoxGeometry(PW,6,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;g.add(hit);
-      const half=t===3?[3.7,2.4]:t===2?[3,2]:t===1?[1.9,1.6]:null;
-      const dl=t===1?[-.55,1.3]:t===2?[0,1.7]:t===3?[0,1.9]:null,sg=south?-1:1,door=dl?{x:x+sg*dl[0],z:z+sg*dl[1],ox:x+sg*dl[0],oz:z+sg*(dl[1]+.9)}:null;
-      plots.push({id:pid,i,ai,x,z,south,t,g,mm,hit,half,door})});
+      if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);sg.position.set(0,t>0?[0,8,10.4,13][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
+      const hit=new T.Mesh(new T.BoxGeometry(PW,13,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=6.5;g.add(hit);
+      const half=t===3?[7.4,4.8]:t===2?[6,4]:t===1?[3.8,3.2]:null;
+      const dl=t===1?[-.55,1.3]:t===2?[0,1.7]:t===3?[0,1.9]:null,sg=south?-1:1,door=dl?{x:x+sg*dl[0]*HS,z:z+sg*(ZO[t]+dl[1]*HS),ox:x+sg*dl[0]*HS,oz:z+sg*(ZO[t]+dl[1]*HS+1.3)}:null;
+      plots.push({id:pid,i,ai,x,z,south,t,g,mm,hit,half,door,zo:ZO[t]||0})});
     const S=tw.s&&typeof tw.s==="object"?tw.s:{};
     L.S.forEach(([sid,x,south,ai])=>{const z=south?9.6:-8.6,g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const e=S[sid];
       const pad=new T.Mesh(new T.BoxGeometry(5,.08,4.6),new T.MeshStandardMaterial({color:e?"#d9c7a3":"#e3c48c",roughness:.95}));pad.position.y=.04;g.add(pad);
@@ -98,11 +100,11 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function tick(){if(view)return;shops.forEach(sh=>{if(!sh.e)return;const n=shopReady(townOf(me()).s[sh.id]);if(n!==sh.shown)coinSign(sh)})}
   /* walking into a house pushes you out (player only) */
   function collide(p){for(const sh of shops){if(!sh.e)continue;const cz=sh.z+(sh.south?.3:-.3),hx=2.5,hz=2.1,dx=p.x-sh.x,dz=p.z-cz;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=sh.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}
-    for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?.4:-.4),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
+    for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?-q.zo:q.zo),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
       if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=q.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}}
   /* houses between the camera and you turn see-through */
   function fade(camP,tgt){for(let i=labels.length-1;i>=0;i--){const s=labels[i];if(!s.parent){labels.splice(i,1);continue}s.getWorldPosition(LV);const d=LV.distanceTo(camP);s.visible=d>9;if(s.visible){const k=Math.min(1,(d-9)/4);s.material.opacity=k}}
-    for(const q of plots){if(!q.mm)continue;const block=q.t>0&&q.z>tgt.z+1&&camP.z>q.z&&Math.abs(q.x-tgt.x)<6.5;const o=block?.28:1;
+    for(const q of plots){if(!q.mm)continue;const block=q.t>0&&q.z>tgt.z+1&&camP.z>q.z&&Math.abs(q.x-tgt.x)<8;const o=block?.28:1;
       for(const k in q.mm){const m=q.mm[k];if(Math.abs(m.opacity-o)>.01){m.opacity+=(o-m.opacity)*.25;m.depthWrite=m.opacity>.95}}}}
   function pick(ray){if(!plots.length)return null;const hits=ray.intersectObjects(plots.map(q=>q.hit),false);if(!hits.length)return null;return plots.find(q=>q.hit===hits[0].object)}
   function tap(ray,X){const objs=[...plots.map(q=>q.hit),...shops.map(s=>s.hit)];if(gate)objs.push(gate.hit);if(!objs.length)return false;const hs=ray.intersectObjects(objs,false);if(!hs.length)return false;const o=hs[0].object;
@@ -150,7 +152,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function nearDoor(p){let best=null,bd=2;for(const q of plots){if(!q.door)continue;const d=Math.hypot(p.x-q.door.x,p.z-q.door.z);if(d<bd){bd=d;best=q}}return best}
   function viewTown(){return view?view.town:townOf(me())}
   function info(q){return view?(q.t>0?`${view.name}'s ${TIERS[q.t].toLowerCase()}`:"An empty plot"):""}
-  function front(){const q=plots.find(x=>x.t>0);return q?{x:q.x,z:q.south?q.z-3.4:q.z+3.4}:null}
+  function front(){const q=plots.find(x=>x.t>0);return q?{x:q.x,z:q.south?q.z-6:q.z+6}:null}
   return {buildArea,collide,fade,pick,tap,tick,card,gardenCard,get shops(){return shops},get gate(){return gate},setView,info,front,nearDoor,viewTown,get view(){return view},get plots(){return plots},get area(){return area}}}
 
 /* ---- likes: one per person per day, stored in my profile (me.lk), counted from everyone's profiles ---- */

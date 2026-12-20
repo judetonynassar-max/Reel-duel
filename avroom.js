@@ -6,6 +6,7 @@
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 export const SIZE=[null,[12,10],[18,12.8],[24,14.8]];
 export const SLOTS=[null,[],[0],[-4,4]];
+export const EXTRA_MAX=6,EXW=8,exPrice=n=>1500+1000*n;
 const DOORX=[null,0,-4.5,0],H=3.4,DIV_PRICE=500;
 /* [id, name, price, walk radius, fancy] */
 export const ITEMS=[
@@ -74,7 +75,8 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
     <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="fancy">Fancy</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button><button data-rt="rooms">Rooms</button></div><div class="rm-body"></div></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
-  function segs(){const W=st.W,xs=SLOTS[st.tier];const b=[-W/2,...xs,W/2];return b.slice(0,-1).map((a,i)=>[a,b[i+1]])}
+  function slotsX(){const o=SLOTS[st.tier].slice();for(let e=0;e<(st.R.x|0);e++)o.push(SIZE[st.tier][0]/2+EXW*e);return o}
+  function segs(){const xs=slotsX();const b=[st.x0,...xs,st.x1];return b.slice(0,-1).map((a,i)=>[a,b[i+1]])}
   function groups(){const n=segs().length,out=[];let cur=[0];for(let i=1;i<n;i++){if(st.R.d[i-1]===1){out.push(cur);cur=[i]}else cur.push(i)}out.push(cur);return out}
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
   function tw(){const p=me();if(!p.town)p.town={p:{}};return p.town}
@@ -97,19 +99,19 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
       pieces.forEach(([p,q])=>{const m=new T.Mesh(new T.BoxGeometry(q-p,H,.2),M(wallC(k)));m.position.set((p+q)/2,H/2,D/2+.1);st.sides.front.add(m)})});
     {const dx=DOORX[st.tier],dm=M("#6b3f1d");[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.12,2.35,.3),dm);p.position.set(dx+s*.71,1.17,D/2+.1);st.sides.front.add(p)});const t=new T.Mesh(new T.BoxGeometry(1.54,.12,.3),dm);t.position.set(dx,2.33,D/2+.1);st.sides.front.add(t);
       const mat=new T.Mesh(new T.BoxGeometry(1.2,.02,.6),M("#c8553a"));mat.position.set(dx,.01,D/2-.45);G.add(mat)}
-    const lw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(0)));lw.position.set(-W/2-.1,H/2,0);st.sides.left.add(lw);
-    const rw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(sg.length-1)));rw.position.set(W/2+.1,H/2,0);st.sides.right.add(rw);
+    const lw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(0)));lw.position.set(st.x0-.1,H/2,0);st.sides.left.add(lw);
+    const rw=new T.Mesh(new T.BoxGeometry(.2,H,D+.4),M(wallC(sg.length-1)));rw.position.set(st.x1+.1,H/2,0);st.sides.right.add(rw);
     /* divider walls with a doorway in the middle */
-    st.divs=[];st.divG=[];SLOTS[st.tier].forEach((x,i)=>{if(R.d[i]!==1)return;const m=M(wallC(i)),dg=new T.Group();dg.userData.x=x;G.add(dg);[[-D/2,-.75],[.75,D/2]].forEach(([p,q])=>{const w=new T.Mesh(new T.BoxGeometry(.16,H,q-p),m);w.position.set(x,H/2,(p+q)/2);dg.add(w)});
+    st.divs=[];st.divG=[];slotsX().forEach((x,i)=>{if(R.d[i]!==1)return;const m=M(wallC(i)),dg=new T.Group();dg.userData.x=x;G.add(dg);[[-D/2,-.75],[.75,D/2]].forEach(([p,q])=>{const w=new T.Mesh(new T.BoxGeometry(.16,H,q-p),m);w.position.set(x,H/2,(p+q)/2);dg.add(w)});
       const l=new T.Mesh(new T.BoxGeometry(.16,H-2.3,1.5),m);l.position.set(x,2.3+(H-2.3)/2,0);dg.add(l);st.divs.push(x);st.divG.push(dg)});
     st.items.forEach(placeMesh);if(st.sel)ring()}
   function placeMesh(i){if(i.g)G.remove(i.g);i.g=model(i.id);i.g.position.set(i.x,0,i.z);i.g.rotation.y=i.r*Math.PI/2;G.add(i.g)}
   let RG=null;function ring(){if(RG){G.remove(RG);RG.geometry.dispose()}RG=null;if(!st.sel)return;const it=item(st.sel.id),r=Math.max(.45,it[3]+.15);RG=new T.Mesh(new T.RingGeometry(r,r+.12,40),M("#F5C542",{emissive:"#d09000",emissiveIntensity:.8,side:T.DoubleSide}));RG.rotation.x=-Math.PI/2;RG.position.set(st.sel.x,.04,st.sel.z);G.add(RG)}
 
   /* ---------------- enter / leave ---------------- */
-  function enter(o){const [W,D]=SIZE[o.tier];const R=o.edit?o.R:JSON.parse(JSON.stringify(o.R||{}));["d","w","f","it"].forEach(k=>{if(!Array.isArray(R[k]))R[k]=[]});
+  function enter(o){const [W,D]=SIZE[o.tier];const R=o.edit?o.R:JSON.parse(JSON.stringify(o.R||{}));["d","w","f","it"].forEach(k=>{if(!Array.isArray(R[k]))R[k]=[]});const base=SLOTS[o.tier].length+1;R.x=Math.max(0,Math.min(EXTRA_MAX-base,R.x|0));for(let e=0;e<R.x;e++)R.d[SLOTS[o.tier].length+e]=1;
     const its=(Array.isArray(R.it)?R.it:[]).map(s=>String(s).split(":")).filter(a=>item(a[0])).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3}));
-    st={pid:o.pid,tier:o.tier,R,edit:!!o.edit,W,D,items:its,sel:null,deco:false,tab:"furn",part:0};
+    st={pid:o.pid,tier:o.tier,R,edit:!!o.edit,W:W+EXW*R.x,D,x0:-W/2,x1:W/2+EXW*R.x,items:its,sel:null,deco:false,tab:"furn",part:0};
     st.items.forEach(i=>clampItem(i));build();
     $(".rm-nm").textContent=o.name;$("[data-r=deco]").style.display=st.edit?"":"none";ui.classList.add("on");setDeco(false);
     return {x:DOORX[o.tier],z:D/2-1.4}}
@@ -117,19 +119,19 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
 
   /* ---------------- walking inside ---------------- */
   function clamp(p){if(!st)return;const {W,D}=st,dx=DOORX[st.tier],inDoor=Math.abs(p.x-dx)<.55;
-    p.x=Math.max(-W/2+.4,Math.min(W/2-.4,p.x));p.z=Math.max(-D/2+.4,Math.min(inDoor?D/2+.25:D/2-.4,p.z));
+    p.x=Math.max(st.x0+.4,Math.min(st.x1-.4,p.x));p.z=Math.max(-D/2+.4,Math.min(inDoor?D/2+.25:D/2-.4,p.z));
     st.divs.forEach(x=>{if(Math.abs(p.x-x)<.38&&Math.abs(p.z)>.6)p.x=x+Math.sign(p.x-x||1)*.38});
     st.items.forEach(i=>{const r=item(i.id)[3];if(!r)return;const ddx=p.x-i.x,ddz=p.z-i.z,d=Math.hypot(ddx,ddz)||.01;if(d<r+.3){p.x=i.x+ddx/d*(r+.3);p.z=i.z+ddz/d*(r+.3)}});
     if(!st.deco&&inDoor&&p.z>D/2+.1)C.onExit&&C.onExit()}
-  function camTarget(p){return st&&st.deco?new T.Vector3(0,0,st.D*.42):p}
+  function camTarget(p){return st&&st.deco?new T.Vector3((st.x0+st.x1)/2,0,st.D*.42):p}
   function cut(camP,pp){if(!st)return;(st.divG||[]).forEach(dg=>{const x=dg.userData.x,tg=!st.deco&&pp&&(camP.x-x)*(pp.x-x)<0?.08:1;dg.scale.y+=(tg-dg.scale.y)*.25});const l=Math.hypot(camP.x,camP.z)||1,vx=camP.x/l,vz=camP.z/l;
     [["front",0,1],["back",0,-1],["left",-1,0],["right",1,0]].forEach(([k,nx,nz])=>{const s=st.sides[k],tg=(nx*vx+nz*vz)>.3?.08:1;s.scale.y+=(tg-s.scale.y)*.25;s.visible=s.scale.y>.1})}
 
   /* ---------------- decorating ---------------- */
   function setDeco(on){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
   function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i)s.querySelector("b").textContent=item(i.id)[1]}
-  function clampItem(i){const it=item(i.id),m=Math.max(.3,Math.min(1.1,it[3]*.75+.2));i.x=Math.max(-st.W/2+m,Math.min(st.W/2-m,i.x));i.z=Math.max(-st.D/2+m,Math.min(st.D/2-m,i.z))}
-  function freeSpot(r){for(let k=0;k<60;k++){const a=k*2.4,d=k*.18,x=Math.cos(a)*d,z=Math.sin(a)*d*.7;if(Math.abs(x)>st.W/2-.6||Math.abs(z)>st.D/2-.6)continue;if(st.items.every(o=>Math.hypot(o.x-x,o.z-z)>r+item(o.id)[3]+.1))return [x,z]}return [0,0]}
+  function clampItem(i){const it=item(i.id),m=Math.max(.3,Math.min(1.1,it[3]*.75+.2));i.x=Math.max(st.x0+m,Math.min(st.x1-m,i.x));i.z=Math.max(-st.D/2+m,Math.min(st.D/2-m,i.z))}
+  function freeSpot(r){for(let k=0;k<60;k++){const a=k*2.4,d=k*.18,x=Math.cos(a)*d,z=Math.sin(a)*d*.7;if(x<st.x0+.6||x>st.x1-.6||Math.abs(z)>st.D/2-.6)continue;if(st.items.every(o=>Math.hypot(o.x-x,o.z-z)>r+item(o.id)[3]+.1))return [x,z]}return [0,0]}
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
     if(st.items.length>=150){C.toast("This room is full");return}
     if((inv[id]|0)>0)inv[id]--;else{if(!J.spend||!J.spend(it[2],"room:item:"+id)){C.toast(`You need ${fmt(it[2])} coins for the ${it[1].toLowerCase()}`);return}C.paintCoins&&C.paintCoins()}
@@ -139,6 +141,10 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
   function paint(kind,idx){const list=kind==="w"?WALLS:FLOORS,e=list[idx],os=ownedSet();
     if(e[e.length-1]>0&&!os.has(e[0])){const pr=e[e.length-1];if(!J.spend||!J.spend(pr,"room:"+(kind==="w"?"wall":"floor")+":"+e[0])){C.toast(`You need ${fmt(pr)} coins`);return}const t=tw();t.ow=(t.ow||[]).concat([e[0]]);C.paintCoins&&C.paintCoins()}
     const n=segs().length;for(let k=0;k<n;k++){if(st.R.w[k]==null)st.R.w[k]=0;if(st.R.f[k]==null)st.R.f[k]=0}const g=groups().find(x=>x.includes(st.part))||[0];g.forEach(k=>{(kind==="w"?st.R.w:st.R.f)[k]=idx});build();write();tray()}
+  function addRoom(){const base=SLOTS[st.tier].length+1,mx=EXTRA_MAX-base,n=st.R.x|0;if(n>=mx){C.toast("This house has the most rooms it can have");return}
+    const pr=exPrice(n);if(!J.spend||!J.spend(pr,"room:add:"+st.pid+":"+(n+1))){C.toast(`You need ${fmt(pr)} coins for a new room`);return}C.paintCoins&&C.paintCoins();
+    st.R.x=n+1;st.R.d[SLOTS[st.tier].length+n]=1;const sc=segs().length;for(let k=0;k<sc;k++){if(st.R.w[k]==null)st.R.w[k]=0;if(st.R.f[k]==null)st.R.f[k]=0}
+    st.x1+=EXW;st.W+=EXW;build();write();tray();C.toast("New room added!")}
   function divider(i){const d=st.R.d,v=d[i]|0;
     if(v===1){d[i]=2;const g=groups().find(x=>x.includes(i));g.forEach(k=>{st.R.w[k]=st.R.w[g[0]]|0;st.R.f[k]=st.R.f[g[0]]|0})}
     else if(v===2)d[i]=1;
@@ -155,13 +161,15 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model=make
     if(st.tab==="furn"||st.tab==="fancy"||STYLES.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>STYLES.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}"><img alt="" src="${THUMB[id]||""}"><b>${esc(nm)}</b><span>${n?`In storage ×${n}`:fmt(pr)}</span></button>`}).join("")}
     if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.w[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
     if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.f[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
-    if(st.tab==="rooms"){const sl2=SLOTS[st.tier];body.innerHTML=sl2.length?sl2.map((x,i)=>{const v=st.R.d[i]|0;return `<button class="rm-div" data-div="${i}"><b>Divider wall ${i+1}</b><span>${v===1?"Take down":v===2?"Put back up":"Build · "+fmt(DIV_PRICE)}</span></button>`}).join("")+`<p class="rm-note">${st.tier===2?"A house can be split into 2 rooms.":"A villa can be split into 3 rooms."} Each room gets its own walls and floor.</p>`:`<p class="rm-note">Upgrade to a house to split your room into 2, or a villa for 3.</p>`}
+    if(st.tab==="rooms"){const sl2=SLOTS[st.tier],base=sl2.length+1,mx=EXTRA_MAX-base,n=st.R.x|0;body.innerHTML=sl2.map((x,i)=>{const v=st.R.d[i]|0;return `<button class="rm-div" data-div="${i}"><b>Divider wall ${i+1}</b><span>${v===1?"Take down":v===2?"Put back up":"Build · "+fmt(DIV_PRICE)}</span></button>`}).join("")+
+      (n<mx?`<button class="rm-div add" data-addroom="1"><b>Add a room</b><span>${fmt(exPrice(n))}</span></button>`:`<button class="rm-div" disabled><b>Most rooms</b><span>${base+n} of ${EXTRA_MAX}</span></button>`)+
+      `<p class="rm-note">${base+n} room${base+n>1?"s":""} now. You can add up to ${EXTRA_MAX} rooms. Each new room opens to the right, with its own walls and floor.${sl2.length?" Divider walls split the rooms you already have.":""}</p>`}
     body.scrollLeft=st.tab===st.lastTab?sl:0;st.lastTab=st.tab}
 
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
     if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){storeSel();return}
     if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
-    if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}});
+    if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}if(d.addroom){addRoom();return}});
 
   /* drag furniture in decorate mode (capture on the canvas holder, before camera controls) */
   const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),hitP=new T.Vector3();let drag=null,down=null;
@@ -195,7 +203,7 @@ export const CSS=`.rm-ui{display:none}.rm-ui.on{display:block}
 .rm-tile span,.rm-sw span,.rm-div span{font:800 10.5px Nunito,sans-serif;color:#5a4a8a;white-space:nowrap}
 #avs .avs-plaza .rm-sw{width:70px;height:92px}.rm-sw i{width:40px;height:40px;border-radius:50%;border:3px solid #1a0f3a;margin-bottom:3px}#avs .avs-plaza .rm-sw.on,#avs .avs-plaza .rm-chip.on{background:#5be37d}
 #avs .avs-plaza .rm-chip{height:92px;padding:0 12px;font:400 14px "Lilita One","Nunito",sans-serif;background:#fff}
-#avs .avs-plaza .rm-div{width:150px;height:92px}.rm-div b{font-size:14px}.rm-div span{font-size:12px}
+#avs .avs-plaza .rm-div{width:150px;height:92px}#avs .avs-plaza .rm-div.add{background:#d8ffe6}.rm-div b{font-size:14px}.rm-div span{font-size:12px}
 .rm-note{margin:0;align-self:center;font:800 12.5px Nunito,sans-serif;color:#5a4a8a;max-width:320px;white-space:normal}
 .avs-plaza.inroom .pz-rnd,.avs-plaza.inroom .pz-sc,.avs-plaza.inroom .pz-vw,.avs-plaza.inroom .pz-rt,.avs-plaza.inroom .pz-vis,.avs-plaza.inroom .pz-hint,.avs-plaza.inroom .pz-bk,.avs-plaza.inroom .pz-in{display:none!important}
 .avs-plaza.deco .pz-joy,.avs-plaza.deco .pz-act{display:none!important}

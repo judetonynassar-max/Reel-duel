@@ -1,7 +1,7 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
-import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=6";
-import {makeRoom,CSS as RMCSS} from "./avroom.js?v=4";
+import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=8";
+import {makeRoom,CSS as RMCSS} from "./avroom.js?v=5";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=2";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
@@ -128,10 +128,10 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function enterHouse(q){if(inRoom||!q||q.t<1)return;const mine=!visit;let R;
     if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q};world.visible=false;sc.background=new T.Color("#241b52");sc.fog=null;actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
-    const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
+    keep.rx=(R&&R.x)|0;const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
     M0.g.position.set(sp.x,0,sp.z);M0.face=Math.PI;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q;syncLive()}
-  function leaveHouse(){if(!inRoom)return;const q=keep.q;RM.exit();world.visible=true;sc.background=null;sc.fog=keep.fog;actors.forEach(a=>{a.hide=!!a.hidePrev});
-    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;
+  function leaveHouse(){if(!inRoom)return;const q=keep.q,nx=RM._st()?RM._st().R.x|0:0;RM.exit();world.visible=true;sc.background=null;sc.fog=keep.fog;actors.forEach(a=>{a.hide=!!a.hidePrev});
+    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;if(nx!==keep.rx)build(scene);
     const pq=TW.plots.find(x=>x.id===q.id),d=pq&&pq.door;if(d){M0.g.position.set(d.ox,0,d.oz);M0.face=q.south?Math.PI:0}}
   function leaveVisit(){if(!visit)return;if(inRoom)leaveHouse();const h=actors.find(a=>a.kind==="real"&&a.id===visit.id);if(h){h.next=performance.now()+1000;h.hide=false}
     visit=null;TW.setView(null);scene=prevScene||"beach";build(scene);actors.forEach(a=>{a.hide=false});M0.g.position.set(0,0,1.5);vbar.classList.remove("on");syncLive()}
