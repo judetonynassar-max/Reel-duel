@@ -3001,20 +3001,20 @@ const DRAW={min:2,
   },
   endExtra(st){
     const meP=prMe(),rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]),top=st.scores[rk[0]],tied=rk.filter(k=>st.scores[k]===top);
-    const mine=meP&&st.scores[meP.peer]===top,coins=DRAWST.coins+10+(mine?25:0);
+    const mine=meP&&st.scores[meP.peer]===top,coins=v2Pay("draw",meP?rk.indexOf(meP.peer)+1:rk.length,rk.length);
     const byP={};Object.entries(DRAWST.gal).filter(([k])=>k.startsWith(st.id+"-")).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).forEach(([k,v])=>(byP[v.a]=byP[v.a]||[]).push([k,v]));
     setTimeout(()=>document.querySelectorAll("[data-gal]").forEach(c=>{const v=DRAWST.gal[c.dataset.gal];if(v)drShow(c,v.dr)}),60);
     return `${tied.length>1?`<p class="dr-msg">${tied.map(k=>esc(st.names[k])).join(" & ")} share first place!</p>`:""}
     <div class="dr-tab" style="text-align:left"><div class="h"><span>Player</span><span>Total</span><span>Draw</span><span>Guess</span><span>Right</span><span>Pass</span></div>${rk.map(k=>`<div><span>${esc(st.names[k])}</span><b>${st.scores[k]}</b><span>${st.dp[k]||0}</span><span>${st.gp[k]||0}</span><span>${st.cg[k]||0}</span><span>${st.pc[k]||0}</span></div>`).join("")}</div>
     ${meP?`<p class="dr-coin">🪙 +${coins} coins earned</p>`:""}
     <h3 class="gsub">Everyone's drawings</h3>${st.order.map(p=>byP[p]?`<div class="dr-gal"><b>${esc(st.names[p])}</b><div>${byP[p].map(([k,v])=>`<figure><canvas data-gal="${esc(k)}" width="240" height="240"></canvas><figcaption>${esc(v.w)}</figcaption></figure>`).join("")}</div></div>`:"").join("")}`},
-  onEnd(st,meP){const g=dshop(),rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]);g.coins+=10+(st.scores[meP.peer]===st.scores[rk[0]]?25:0);save()}
+  onEnd(st,meP){const g=dshop(),rk=Object.keys(st.scores).sort((a,b)=>st.scores[b]-st.scores[a]);save()}
 };
 function drSlots(st){const s=$("dr-slots");if(!s)return;const tl=drTiles(st.word,tkOf(st));[...s.children].forEach((c,i)=>c.textContent=DRAWST.typed[i]!=null?tl[DRAWST.typed[i]].c:"")}
 function drBombTiles(st){const tl=drTiles(st.word,tkOf(st)),need=st.word.split(""),keep=new Set();tl.forEach((t,i)=>{const j=need.indexOf(t.c);if(j>=0){need[j]="";keep.add(i)}});[...$("dr-tiles").children].forEach((b,i)=>{if(!keep.has(i)){b.disabled=true;b.style.visibility="hidden";const k=DRAWST.typed.indexOf(i);if(k>=0)DRAWST.typed.splice(k,1)}});drSlots(st)}
 function drGuess(st){
   const tk=tkOf(st),tl=drTiles(st.word,tk),g=DRAWST.typed.map(i=>tl[i].c).join(""),meP=prMe();if(!g||(meP&&meP.peer in st.res))return;
-  if(g===st.word){prAct({k:"solve",t:tk});$("dr-msg").textContent="Correct! 🎉";sfx&&sfx("ok");if(!DRAWST.won[tk]){DRAWST.won[tk]=1;DRAWST.coins+=5;dshop().coins+=5;save()}
+  if(g===st.word){prAct({k:"solve",t:tk});$("dr-msg").textContent="Correct! 🎉";sfx&&sfx("ok");if(!DRAWST.won[tk]){DRAWST.won[tk]=1;save()}
     const sl=$("dr-slots");sl.classList.add("win")}
   else{const sl=$("dr-slots");sl.classList.remove("shake");void sl.offsetWidth;sl.classList.add("shake");$("dr-msg").textContent="Not quite! Try another combination.";DRAWST.lock=Date.now()+800;DRAWST.typed=[];[...$("dr-tiles").children].forEach(b=>{if(b.style.visibility!=="hidden")b.disabled=false});drSlots(st)}
 }
