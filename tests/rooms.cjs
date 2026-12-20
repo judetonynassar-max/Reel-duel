@@ -1,0 +1,70 @@
+// Run the production Firebase room adapter with a deterministic clock and eight players.
+const assert=require("node:assert/strict");
+const vm=require("node:vm");
+const fs=require("node:fs");
+const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+const adapter=html.slice(html.indexOf("function namedRoom("),html.indexOf("async function use(nm)"));
+let now=0,serial=0,reads=0,notifications=0,receive;
+const queue=new Map(),writes=[];
+function advance(ms){
+  const end=now+ms;
+  while(queue.size){
+    const [id,task]=[...queue].sort((a,b)=>a[1].at-b[1].at)[0];
+    if(task.at>end)break;
+    now=task.at;queue.delete(id);task.fn();
+  }
+  now=end;
+}
+const ref={
+  child:()=>ref,onDisconnect:()=>({remove(){},cancel(){}}),
+  set(data){writes.push({data,now});return Promise.resolve()},
+  on(event,fn){receive=fn},off(){receive=null},remove:()=>Promise.resolve()
+};
+const room=vm.runInNewContext(adapter+';namedRoom(F,"race")',{
+  F:{uid:"me",db:{ref:()=>ref}},PEER:"local",TS:()=>now,window:{},console,
+  JSON:{stringify:JSON.stringify,parse(s){reads++;return JSON.parse(s)}},
+  performance:{now:()=>now},clearTimeout:id=>queue.delete(id),
+  setTimeout(fn,ms){queue.set(++serial,{fn,at:now+ms});return serial}
+});
+const data={};
+function update(i,t){data[i]={by:"u"+i,t,p:JSON.stringify({nm:"P"+i,gi:"race",s:{[i]:[t,0,0,0,0,1,0,0,0,0,-1,0]}})}}
+function deliver(){receive({val:()=>JSON.parse(JSON.stringify(data))})}
+room.onPeers(()=>notifications++);
+advance(0);
+for(let i=1;i<=7;i++)update(i,0);
+deliver();
+assert.equal(room.peers().length,8);
+const first=room.peers()[0];
+reads=0;
+for(let t=1;t<=100;t++)for(let i=1;i<=7;i++){update(i,t);deliver()}
+assert.equal(reads,700);
+assert.notEqual(first,room.peers()[0]);
+console.log("700 single-player changes:",reads,"remote packets decoded");
+const before=notifications;
+advance(100);
+room.presence({nm:"Me"});room.presence({action:42});
+advance(0);
+assert.equal(notifications,before+1);
+assert.equal(writes.at(-1).now,100);
+assert.equal(JSON.parse(writes.at(-1).data.p).action,42);
+data.local=writes.at(-1).data;deliver();
+assert.equal(notifications,before+1);
+room.presence({action:43});advance(79);
+assert.equal(writes.length,2);advance(1);assert.equal(writes.length,3);
+
+// Verify other drivers' updates do not reset the age of a kart's position.
+const kart=fs.readFileSync(require.resolve("../kart.js"),"utf8");
+const karts=Array.from({length:8},(_,i)=>({owner:String(i),remote:true}));
+const apply=vm.runInNewContext(kart.slice(kart.indexOf("function kApply()"),kart.indexOf("function kPuppet("))+";kApply",{
+  KN:{g:{id:"race"},applied:new WeakSet()},G:{karts},KFL:[],
+  performance:{now:()=>now},kPeers:()=>room.peers()
+});
+apply();const packet=karts[1].net;
+advance(10);update(2,200);deliver();apply();
+assert.equal(karts[1].net,packet);
+assert.equal(karts[2].net.at,now);
+delete data[1];deliver();assert.equal(room.peers().length,7);
+update(1,300);deliver();apply();assert.equal(karts[1].net.x,30);
+room.presence({action:44});room.leave();advance(100);
+assert.equal(writes.length,3);
+console.log("Eight-player sync, local batching, movement timing and rejoin passed");

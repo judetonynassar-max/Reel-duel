@@ -121,7 +121,7 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 `;document.head.appendChild(s)}
 
 /* ---------------- cast ---------------- */
-async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=19");CAST=m.CAST;return CAST}
+async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=46");CAST=m.CAST;return CAST}
 async function load3D(){if(THREE)return;AV3=await I.av3();THREE=I.three()}
 const castList=()=>CAST?CAST.CH.filter(c=>c.id!==MYAV):[];
 const chName=id=>id===MYAV?"Own avatar":((CAST&&CAST.CH.find(c=>c.id===id))||{n:"?"}).n;
@@ -452,7 +452,7 @@ function creditsStart(){const st=stNow();if(!G||!st||st.ph!=="credits")return;if
   document.body.appendChild(o);
   CR={gid:st.gid,cs:st.cs,tm,n,o,shot:-2,raf:0,r:null,cur:null,figs:{},sc:null,cam:null,dead:false,tune:crTune(st.cs,tm.total)};
   crLoop();crPrep(st).catch(e=>console.error("credits",e))}
-async function crPrep(st){await load3D();await loadCast();if(!CR||CR.dead)return;const card=CR.o.querySelector(".card"),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));card.appendChild(r.domElement);
+async function crPrep(st){await load3D();await loadCast();if(!CR||CR.dead)return;const card=CR.o.querySelector(".card"),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));card.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xd9cfa8,2.3));const dl=new THREE.DirectionalLight(0xffffff,1.7);dl.position.set(2,4,6);sc.add(dl);
   CR.r=r;CR.sc=sc;CR.cam=new THREE.PerspectiveCamera(30,1,.1,100);CR.shot=-2;
   for(const ro of st.roster){if(!CR||CR.dead)return;const f=await crFigure(ro).catch(()=>null);if(CR)CR.figs[ro.p]=f;await new Promise(z=>setTimeout(z,0))}}
@@ -489,7 +489,7 @@ async function build3D(){await load3D();await loadCast();if(!G||!G.studio)return
   const sig=st.gid+":"+st.roster.map(r=>r.p+r.ch).join(",");
   if(S3&&S3.sig===sig){if(!S3.raf)loop();return}
   if(S3){cancelAnimationFrame(S3.raf);try{S3.r.dispose()}catch(e){}S3.r.domElement.remove()}
-  const o=$("gnst"),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));o.insertBefore(r.domElement,o.firstChild);
+  const o=$("gnst"),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));o.insertBefore(r.domElement,o.firstChild);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#FFD93D");
   const cam=new THREE.PerspectiveCamera(42,1,.1,200);
   sc.add(new THREE.HemisphereLight(0xffffff,0xd9cfa8,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,9,8);sc.add(dl);

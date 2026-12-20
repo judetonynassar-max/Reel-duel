@@ -702,7 +702,7 @@ function nGo(){if(!NT.host)return;const ps=nPeers().slice(0,NMAX);const guests=p
   if(!NT.series||NT.series.done>=NT.series.n)NT.series={n:NT.cfg.races,done:0,pts:{},nm:{}};
   const g={id:Math.random().toString(36).slice(2,8),map,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),teams:!!NT.cfg.teams,t0:Date.now()+3600+3200,race:NT.series.done+1,n:NT.series.n};
   NT.R.presence({g,sr:NT.series}).catch(()=>{});nStart(g)}
-function nStart(g){NT.gid=g.id;NT.g=g;NT.view="race";NT.seen={};NT.evs=[];const me=nMe();if(!me)return;
+function nStart(g){NT.gid=g.id;NT.g=g;NT.view="race";NT.seen={};NT.applied=new WeakSet();NT.evs=[];const me=nMe();if(!me)return;
   startRace({net:g,myPeer:me.peer});NT.bt=setInterval(nSend,100);NT.R.presence({rdy:false,vote:null,fin:null}).catch(()=>{})}
 // state flags sent ~10 times a second
 const NFL=["gnd","sl","climb","dead","hidden","shield","refl","ghostT","invis","fly","slip","boot","dis","dizzy","charge","mouth","stun","inv","fin"];
@@ -710,7 +710,7 @@ const DISK=["","knock","freeze","bag","trap","zap","eaten","anvil"];
 function nSend(){if(!R||!R.net||!NT.R){clearInterval(NT.bt);return}const r=R.me;let f=0;NFL.forEach((n,i)=>{if(n==="fin"?r.fin:r[n]>0||r[n]===true)f|=1<<i});
   NT.R.presence({s:[Math.round(r.x*10),Math.round(r.y*10),Math.round(r.vx*10),Math.round(r.vy*10),f,Math.max(0,DISK.indexOf(r.disK)),r.fin?Math.round(r.ft*1000):0,r.ch],ev:NT.evs,gi:NT.gid}).catch(()=>{})}
 function nApply(){const g=NT.g;if(!g||!R||!R.net)return;const now=performance.now(),seenPeers=new Set();
-  nPeers().forEach(p=>{const Pp=p.presence;if(p.sameTab)return;seenPeers.add(p.peer);if(Pp.gi!==g.id)return;const i=g.order.indexOf(p.peer),r=R.rs[i];if(!r||!r.remote)return;
+  nPeers().forEach(p=>{const Pp=p.presence;if(p.sameTab)return;seenPeers.add(p.peer);if(Pp.gi!==g.id)return;if(NT.applied.has(p))return;NT.applied.add(p);const i=g.order.indexOf(p.peer),r=R.rs[i];if(!r||!r.remote)return;
     const a=Pp.s;if(Array.isArray(a)){r.net={x:a[0]/10,y:a[1]/10,vx:a[2]/10,vy:a[3]/10,at:now};const f=a[4];NFL.forEach((n,k)=>{const on=!!(f&(1<<k));if(n==="fin"){if(on&&!r.fin){r.fin=1;r.ft=a[6]/1000;r.x=r.net.x}}else if(["gnd","sl","climb"].includes(n))r[n]=on;else r[n]=on?Math.max(r[n]||0,.25):0});r.disK=DISK[a[5]]||""}
     if(Array.isArray(Pp.ev))Pp.ev.forEach(e=>{if(!e||typeof e.s!=="number"||e.s<=(NT.seen[p.peer]||0))return;NT.seen[p.peer]=e.s;try{nEvent(r,e)}catch(er){console.error(er)}})});
   R.rs.forEach(r=>{if(r.remote&&seenPeers.has(r.uid))r.seenAt=now})}
@@ -758,8 +758,8 @@ export async function open(judos){J=judos;if(document.getElementById("rkw"))retu
   ROOT=document.createElement("div");ROOT.id="rkw";ROOT.innerHTML=`<style>${CSS}</style><canvas class="rk-cv"></canvas>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   UI=document.createElement("div");UI.className="rk-ui";ROOT.appendChild(UI);ROOT.addEventListener("click",onAct);
   view(`<div class="rk-load">Loading Rkod Wle…</div>`);
-  try{const m=await import("./bouta.js?v=19");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
-  CV=ROOT.querySelector(".rk-cv");RN=new THREE.WebGLRenderer({canvas:CV,antialias:true});RN.setPixelRatio(Math.min(2,devicePixelRatio));RN.setSize(innerWidth,innerHeight);RN.shadowMap.enabled=true;
+  try{const m=await import("./bouta.js?v=46");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
+  CV=ROOT.querySelector(".rk-cv");RN=new THREE.WebGLRenderer({canvas:CV,antialias:true});RN.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));RN.setSize(innerWidth,innerHeight);RN.shadowMap.enabled=true;
   addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",resize);J.closeMe=close;P();save();
   if(J.autoHost&&J.autoHost.g==="rkod"){const c=J.autoHost.c;J.autoHost=null;return nEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="rkod"){const c=J.autoJoin.c;J.autoJoin=null;return nEnter(c,false)}

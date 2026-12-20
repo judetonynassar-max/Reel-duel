@@ -1535,7 +1535,7 @@ function musicStop(){if(AU.seq){clearInterval(AU.seq.timer);AU.seq=null}}
 const R3={};let ROOT=null,UI=null,HUD=null,LOOP=null,SCN=null;
 function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=new THREE.WebGLRenderer({antialias:true});R3.root=root;
   ren.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();R3.lost=1},false);ren.domElement.addEventListener("webglcontextrestored",()=>{R3.lost=0;R3.rs&&R3.rs()},false);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R3.rs)setTimeout(R3.rs,100)});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R3.rs)setTimeout(R3.rs,100)});ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
   R3.cam=new THREE.PerspectiveCamera(50,1,.5,600);const rs=()=>{const rt=R3.root||root,w=rt.clientWidth||innerWidth,h2=rt.clientHeight||innerHeight;ren.setSize(w,h2,false);R3.cam.aspect=w/h2;R3.cam.updateProjectionMatrix()};rs();addEventListener("resize",rs);R3.rs=rs}
 function loop(fn){cancelAnimationFrame(LOOP);let last=performance.now();const f=t=>{LOOP=requestAnimationFrame(f);const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt,t/1000)};LOOP=requestAnimationFrame(f)}
 let SHK=0;const shake=s=>SHK=Math.max(SHK,s);
@@ -2196,7 +2196,7 @@ function netGo(){if(!NET||!NET.host)return;const ps=netPeers().slice(0,10),c={..
   const lineup=makeLineup(c.world).map(ch=>ch.id);
   const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:Date.now()+9000,dur:c.mins*60};
   NET.R.presence({g}).catch(()=>{});netStart(g)}
-function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
+function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};NET.applied=new WeakSet();ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
   const me=netMe();const k=g.order.indexOf(me&&me.peer);const nh=g.order.length;
   auInit();disposeM();UI.classList.add("hide");UI.innerHTML="";
   const o={mode:g.mode,lucky:g.lucky,world:g.world,map:g.map,mods:g.mods,lineup:g.lineup.map(id=>CHI[id]).filter(Boolean),bots:9,dur:g.dur,net:1};
@@ -2226,7 +2226,7 @@ function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}const 
     s[i]=[Math.round(sq.x*10),Math.round(sq.z*10),sq.alive?1:0,sq.gems,sq.coins,sq.hatch,sq.turboOn?1:0,u]});
   NET.R.presence({s,ev:NET.evs,gi:NET.gid}).catch(()=>{})}
 function netApply(){const g=NET.g;if(!g)return;
-  netPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;
+  netPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;if(NET.applied.has(p))return;NET.applied.add(p);
     if(P.s)for(const k in P.s){const sq=M.squads[+k];if(!sq||!sq.remote||sq.owner!==p.peer)continue;const a=P.s[k];if(!Array.isArray(a))continue;
       sq.nx=a[0]/10;sq.nz=a[1]/10;
       if(!a[2]&&sq.alive){sq.alive=false;sq.bustT=M.t;sq.units.slice().forEach(u=>{fx("poof",u.x,u.z);removeUnit(u)});sq.minions.slice().forEach(removeUnit);drop(sq.x,sq.z,Math.min(20,sq.coins),sq.gems);M.busted.push(sq);feed(`💥 ${sq.name} got BUSTED!`);sq.tag.visible=false;sq.ring.visible=false;continue}

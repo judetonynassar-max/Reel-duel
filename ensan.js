@@ -75,7 +75,7 @@ async function enter(code,host){S.code=code;S.host=host;view(`<div class="eh-mid
   if(host){S.hs={ph:"lobby",cfg:{dur:J.gameNight?Math.max(30,60-10*(J.gameNight.lv||0)):60,classic:false},gid:Date.now().toString(36)};if(J.gameNight)S.hs.nr=J.gameNight.rounds||10;pub();HT=setInterval(htick,200);if(J.gameNight)gnWait(()=>peers().length,()=>{if(R&&S.hs&&S.hs.ph==="lobby")hstart()})}
   R.onWriteError?.(()=>toast("Room update failed. Check your connection and rejoin."));
   R.onPeers(onPeers);CT=setInterval(clock,200)}
-function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view=""}
+function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=S.lastSnapshot=null;S.view=""}
 // Keep the referee's full answer records local. Send only what this screen needs.
 function roomState(st){
   if(!st.order)return st;
@@ -94,9 +94,10 @@ function roomState(st){
 }
 function readState(st){
   if(!st||!st.names)return st;
+  const players=new Map(peers().map(p=>[p.by,p]));
   const out={...st,pl:{}},res={L:st.L,rp:{},q:[],cells:{}};
   st.order.forEach((u,k)=>{
-    const peer=byU(u);
+    const peer=players.get(u);
     out.pl[u]={av:peer?.presence.av,lk:peer?.presence.lk,nm:st.names[k]};
     if(st.points)res.rp[u]=st.points[k];
     if(st.rows)res.cells[u]=st.rows[k].map((row,i)=>{
@@ -111,7 +112,9 @@ function readState(st){
 function pub(){if(R&&S.host)R.presence({st:roomState(S.hs),clk:Date.now()}).catch(()=>{})}
 function hset(p){S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
 
-function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}S.st=readState(P.st)||null}
+function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}
+    // Other players can vote without changing the host snapshot.
+    if(P.st!==S.lastSnapshot||!S.st){S.st=readState(P.st)||null;S.lastSnapshot=P.st}}
   if(S.host)S.st=S.hs;
   if(!h&&S.st&&S.st.ph!=="final"&&!S.host){S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">The host left</h1><p class="eh-s">The room closed.</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
   render()}
@@ -160,7 +163,7 @@ function ranks(tot){const r={};Object.keys(tot||{}).forEach(u=>{r[u]=1+Object.ke
 
 /* ---------------- client: clock + per-phase actions ---------------- */
 function clock(){const st=S.st;if(!st)return;const left=Math.max(0,Math.ceil((st.e-hnow())/1000));
-  UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{el.textContent=st.ph==="write"?fmt(left):String(left);el.classList.toggle("hot",st.ph==="write"&&left<=10)});
+  UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{const text=st.ph==="write"?fmt(left):String(left);if(el.textContent!==text)el.textContent=text;el.classList.toggle("hot",st.ph==="write"&&left<=10)});
   if(st.ph==="write"&&left<=5&&left>0&&S.lastBeep!==left){S.lastBeep=left;snd("tick")}
   if(st.ph==="count"){const n=Math.max(1,Math.ceil((st.e-hnow())/1000));if(S.cnt!==n){S.cnt=n;const el=UI.querySelector(".eh-cnt");if(el){el.textContent=n;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}snd(n===1?"go":"beep")}}
   if((st.ph==="stop"||st.ph==="write")&&hnow()>=st.e)lockNow();
@@ -189,7 +192,7 @@ function render(){const st=S.st;
    case"table":return stage("table"+st.rd,tableView);
    case"board":return stage("board"+st.rd,boardView);
    case"final":return stage("final"+st.gid,finalView)}}
-function stage(key,fn){if(S.view===key&&key!=="lobby")return;S.view=key;try{fn()}catch(err){S.view="";throw err}}
+function stage(key,fn){if(S.view===key&&key!=="lobby")return;if(S.view!==key)UI.scrollTop=0;S.view=key;try{fn()}catch(err){S.view="";throw err}}
 
 function menu(){S.view="menu";leave();view(`<div class="eh-mid">
   ${logo()}<p class="eh-s">Person · Animal · Object · Food · City or country. One letter. Twelve rounds. Shout STOP.</p>

@@ -1450,33 +1450,54 @@ const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",auth
   const TS=()=>firebase.database.ServerValue.TIMESTAMP;
   function namedRoom(F,name){
     const ref=F.db.ref("rooms/"+name),meRef=ref.child(PEER);
-    let mine={},raw={},snap=[],subs=[],tmr=null,alive=true;
+    let mine={},remote=new Map(),snap=[],subs=[],tmr=null,localTimer=null,alive=true;
     meRef.onDisconnect().remove();
-    let writeError=null;
-    const push=()=>{tmr=null;if(alive)meRef.set({by:F.uid,p:JSON.stringify(mine),t:TS()}).catch(err=>{
+    let writeError=null,lastWrite=-Infinity;
+    const push=()=>{tmr=null;lastWrite=performance.now();if(alive)meRef.set({by:F.uid,p:JSON.stringify(mine),t:TS()}).catch(err=>{
       if(alive&&writeError)writeError(err);
     })};
     const build=()=>{
-      const out=Object.entries(raw).filter(([peer])=>peer!==PEER).map(([peer,x])=>{let pr={};try{pr=JSON.parse(x&&x.p||"{}")}catch(e){}
-        return{peer,by:x&&x.by||null,isMe:!!x&&x.by===F.uid,sameTab:false,kind:"viewer",guest:false,presence:pr,updatedAt:Date.now()}});
+      const out=Array.from(remote.values(),entry=>entry.player);
       out.push({peer:PEER,by:F.uid,isMe:true,sameTab:true,kind:"viewer",guest:false,presence:{...mine},updatedAt:Date.now()});
       snap=out;
       try{const W=window.JROOMSEEN=window.JROOMSEEN||{};const e=W[name]=W[name]||{p:{},t:0};out.forEach(o=>{if(o.by&&o.by!==F.uid){const q=o.presence||{};e.p[o.by]=String(q.nm||q.name||q.nick||q.n||e.p[o.by]||"Player").slice(0,16);e.t=Date.now()}})}catch(e){}
     };
-    const fire=()=>{build();const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
-    const onVal=s=>{raw=s.val()||{};fire()};
+    const fire=()=>{if(!alive)return;clearTimeout(localTimer);localTimer=null;build();const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
+    // Preserve each remote player's packet identity until that player sends a new one.
+    // Firebase echoes our own writes too. Local patches already notify subscribers.
+    const onVal=s=>{
+      if(!alive)return;
+      const next=new Map();
+      let changed=false;
+      for(const [peer,x] of Object.entries(s.val()||{})){
+        if(peer===PEER||!x)continue;
+        const old=remote.get(peer);
+        if(old&&old.by===x.by&&old.p===x.p&&old.t===x.t){next.set(peer,old);continue}
+        let presence={};
+        try{presence=JSON.parse(x.p||"{}")||{}}catch{}
+        const player={peer,by:x.by||null,isMe:x.by===F.uid,sameTab:false,kind:"viewer",guest:false,presence,updatedAt:Date.now()};
+        next.set(peer,{by:x.by,p:x.p,t:x.t,player});
+        changed=true;
+      }
+      if(!changed&&next.size===remote.size)return;
+      remote=next;
+      fire();
+    };
     ref.on("value",onVal,()=>{});
     push();
     return{
       name,
       onWriteError(fn){writeError=fn},
       presence(patch){if(!alive)return Promise.reject(new Error("left"));for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}
-        if(!tmr)tmr=setTimeout(push,80);setTimeout(fire,0);return Promise.resolve()},
+        // Cap writes at the old rate, but do not delay an update after an idle gap.
+        if(!tmr)tmr=setTimeout(push,Math.max(0,80-(performance.now()-lastWrite)));
+        if(!localTimer)localTimer=setTimeout(fire,0);
+        return Promise.resolve()},
       peers(){return snap},
-      onPeers(fn){subs.push(fn);setTimeout(()=>{build();try{fn({peers:snap,joined:snap,left:[],updated:[]})}catch(e){}},0);return()=>{subs=subs.filter(x=>x!==fn)}},
+      onPeers(fn){subs.push(fn);setTimeout(()=>{if(!alive||!subs.includes(fn))return;build();try{fn({peers:snap,joined:snap,left:[],updated:[]})}catch(e){}},0);return()=>{subs=subs.filter(x=>x!==fn)}},
       emit(){return Promise.resolve()},on(){return()=>{}},
       connected(){return true},onConnection(f){setTimeout(()=>f(true),0);return()=>{}},
-      leave(){if(!alive)return Promise.resolve();alive=false;ref.off("value",onVal);meRef.onDisconnect().cancel();subs=[];return meRef.remove().catch(()=>{})}
+      leave(){if(!alive)return Promise.resolve();alive=false;clearTimeout(tmr);clearTimeout(localTimer);ref.off("value",onVal);meRef.onDisconnect().cancel();subs=[];return meRef.remove().catch(()=>{})}
     };
   }
   async function use(nm){
@@ -2317,7 +2338,15 @@ function rOnPeers(){
     }
   }
   if(!$("rlobby").classList.contains("hide"))renderRLobby();
-  if(RC.race){RC.stand=rStand(RC.rev);rDrawLanes(false)}
+  if(RC.race&&!RC.drawPending){
+    const room=RC;
+    room.drawPending=true;
+    requestAnimationFrame(()=>{
+      room.drawPending=false;
+      if(RC!==room||!room.race)return;
+      room.stand=rStand(room.rev);rDrawLanes(false);
+    });
+  }
 }
 function renderRLobby(){
   if(!RC)return;
@@ -3470,19 +3499,19 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=45");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./bouta.js?v=46");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
-  try{const m=await import("./rkod.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./rkod.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=31");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 $("go-avatar").addEventListener("click",()=>window.openAvStudio("plaza"));
 window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
-  try{const m=await import("./feud.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./feud.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./ensan.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=44");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=45");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3821,7 +3850,7 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 /* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
 window.GN_ON=false;
 let GNMOD=null;
-async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=15");return GNMOD}
+async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=16");return GNMOD}
 function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
 function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
 window.GNI={

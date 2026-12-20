@@ -25,21 +25,30 @@ async function client(id) {
   for(const name of ["Beirut","Lebanon","U.A.E.","Trinidad & Tobago","France","St. Lucia"])
     assert.equal(h.judge("cities",name,name[0]).s,"ok",name);
   assert.equal(h.judge("cities","France","L").s,"letter");
+  const guests=[g];
+  for(let i=2;i<Number(process.argv[2]||2);i++){
+    const id="guest"+i;room[id]={nm:id};guests.push(await client(id));
+  }
   const order=Object.keys(room);
-  h.S.hs=h.S.st={ph:"lock",gid:"new",rd:1,nr:1,L:"L",order,pl:room,tot:{host:0,guest:0},
+  h.S.hs=h.S.st={ph:"lock",gid:"new",rd:1,nr:1,L:"L",order,pl:room,tot:Object.fromEntries(order.map(u=>[u,0])),
     stats:Object.fromEntries(order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}]))};
   g.S.st=h.S.st;
   h.S.ans={0:"Lemoria",4:"Lebanon"};
   g.S.ans={4:"London"};
-  h.lockNow();g.lockNow();
+  h.lockNow();for(const guest of guests){guest.S.st=h.S.st;guest.lockNow()}
   room.guest.vote={gid:"old",rd:1,v:{"host|0":0}};
   h.htick();h.htick();g.onPeers();
   assert.match(g.ui.innerHTML,/data-a="vote" data-id="host\|0"/);
   assert.doesNotMatch(h.ui.innerHTML,/data-a="vote"/);
-  g.onAct({target:{closest:()=>({dataset:{a:"vote",id:"host|0",v:"1"},parentNode:{querySelectorAll:()=>[]}})}});
-  h.htick();g.onPeers();
-  assert.match(g.ui.innerHTML,/Voted in/);
-  function advance(){h.S.hs.e=0;h.htick();g.onPeers()}
+  for(const guest of guests){
+    guest.onPeers();
+    assert.match(guest.ui.innerHTML,/data-a="vote"/);
+    guest.onAct({target:{closest:()=>({dataset:{a:"vote",id:"host|0",v:"1"},parentNode:{querySelectorAll:()=>[]}})}});
+    h.htick();
+  }
+  assert.equal(h.S.st.res.cells.host[0].y,guests.length);
+  for(const guest of guests){guest.onPeers();assert.match(guest.ui.innerHTML,/Voted in/)}
+  function advance(){h.S.hs.e=0;h.htick();for(const guest of guests)guest.onPeers()}
   for(let i=1;i<5;i++)advance();
   assert.match(g.ui.innerHTML,/London/);
   advance();
@@ -49,5 +58,6 @@ async function client(id) {
   assert.match(g.ui.innerHTML,/Leaderboard/);
   advance();
   assert.match(g.ui.innerHTML,/Host wins/);
-  console.log("Ensan guest round passed");
+  for(const guest of guests)assert.match(guest.ui.innerHTML,/Host wins/);
+  console.log("Ensan round passed for",order.length,"players");
 })().catch(err=>{console.error(err);process.exitCode=1});
