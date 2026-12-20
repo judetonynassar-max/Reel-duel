@@ -1895,7 +1895,7 @@ function checkAch(){
   save();return fresh;
 }
 /* one-time gifts from Jude, kept by player id. Each is paid once (me.gf remembers it). */
-const GIFTS={"UKPaHHo5NKYRDVTcsyO3JnNKxCD2":["g100k",100000]};
+const GIFTS={"UKPaHHo5NKYRDVTcsyO3JnNKxCD2":["g100k",100000],"5lHMDmX78PVz3ODDvmIOyZ6pfGk1":["g50k",50000]};
 function giftCheck(){const g=GIFTS[uid];if(!g)return;me.gf=me.gf&&typeof me.gf==="object"?me.gf:{};if(me.gf[g[0]])return;me.gf[g[0]]=1;me.jc=(me.jc||0)+g[1];me.paid=Array.isArray(me.paid)?me.paid:[];me.paid.push(["grant:gift:"+g[0],g[1],0]);me.paid=window.JPAIDTRIM(me.paid);save();try{renderChip()}catch(e){}try{toastJ("A gift! You got "+g[1].toLocaleString()+" coins")}catch(e){}}
 let saving=false,again=false;
 async function save(){
