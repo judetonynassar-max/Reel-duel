@@ -1056,7 +1056,7 @@ function portrait(id,skinIdx){const key=id+"|"+(skinIdx==null?"":skinIdx);if(PIM
 const BIMG={};let BODYR=null;
 function bodyImg(id,st,fi){const key=id+"|"+st+(fi==null?"":"|"+fi);if(BIMG[key])return BIMG[key];try{
   if(!BODYR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,250,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);sc.add(d);BODYR={r,s:sc,c:new THREE.PerspectiveCamera(30,.8,.1,60)}}
-  const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);if(fi!=null)try{animFig(f,fi*.5236/8,1,0)}catch(e){}
+  const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st,id)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);if(fi!=null)try{animFig(f,fi*.5236/8,1,0)}catch(e){}
   const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");const k=EVS[Math.min(3,st)];
   BODYR.c.position.set(0,(big?2.3:1.9)*k,(big?10:6.8)*(.85+.15*k));BODYR.c.lookAt(0,(big?1.9:1.5)*k,0);BODYR.r.setClearColor(0,0);BODYR.r.render(BODYR.s,BODYR.c);const url=BODYR.r.domElement.toDataURL();BODYR.s.remove(f);return BIMG[key]=url}catch(e){return null}}
 /* ---------- chest / gem / coin / flowers ---------- */
@@ -1082,16 +1082,48 @@ const BOTN=["Abu Sami","Wardeh","Zghir","Abu Toni","Em Elie","Jiddo","Habibi","S
 const PERS=["aggressive","farmer","defensive","fusion","gem","balanced","opportunist"];
 /* ---------- visual evolution: stage 0 baby (as is) -> 1 pads+belt -> 2 helmet -> 3 horns+cape ---------- */
 const EVS=[1,1.12,1.25,1.4];
-function evolveFig(fig,st){const P=fig&&fig.userData&&fig.userData.P;if(!P||!P.body||!st)return;const B=P.body,H=P.head,GD="#FFC21F",GL="#FFE66A",SV="#C9D1DB",RD="#D7263D";
-  [-1,1].forEach(s=>{const p=sph(.27,st>=3?GL:GD,s*.54,1.3,0,B,10);p.scale.set(1.15,.85,1.15);if(st>=2)cone(.08,.34,GL,s*.54,1.55,0,B,5)});
-  box(.92,.14,.82,GD,0,.88,0,B);box(.2,.16,.05,RD,0,.88,.42,B);
-  if(H){const hm=sph(.43,st>=3?GD:SV,0,.12,0,H,12);hm.scale.set(1.05,.8,1.05);const bd=cyl(.43,.43,.07,GD,0,.1,0,H,14);bd.scale.set(1.04,1,1.04);cone(.09,st>=2?.5:.32,RD,0,.56,0,H,5)}
-  if(st>=2){const cp=box(.95,1.25,.06,RD,0,.98,-.4,B);cp.rotation.x=.12;const ch=sph(.3,GD,0,1.0,.28,B,10);ch.scale.set(1.2,1,.35);sph(.07,"#7AF0FF",0,1.0,.36,B,6);
-    const rg=new THREE.Mesh(G("evring",()=>new THREE.TorusGeometry(.95,.05,6,32)),new THREE.MeshBasicMaterial({color:st>=3?0xff3bd4:0x7af0ff}));rg.rotation.x=Math.PI/2;rg.position.y=.1;fig.add(rg)}
-  if(st>=3){if(H)[-1,1].forEach(s=>{const c=cone(.09,.5,GL,s*.4,.38,0,H,5);c.rotation.z=-s*.7});
-    [-1,1].forEach(s=>[0,1,2].forEach(k=>{const w=new THREE.Mesh(G("evw",()=>new THREE.ConeGeometry(.18,1.1-k*.2,4)),new THREE.MeshBasicMaterial({color:k==1?0xff9de0:0x7af0ff,transparent:true,opacity:.85}));w.position.set(s*(.5+k*.22),1.5-k*.28,-.42);w.rotation.z=s*(1.0+k*.25);B.add(w)}));
-    const gl=new THREE.Mesh(G("evgl",()=>new THREE.SphereGeometry(1.7,16,12)),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.16}));gl.position.y=1.3;fig.add(gl);
-    for(let k=0;k<6;k++){const a=k*1.05;const o=new THREE.Mesh(G("evor",()=>new THREE.SphereGeometry(.09,8,6)),new THREE.MeshBasicMaterial({color:0xfff3a0}));o.position.set(Math.cos(a)*1.15,.6+k*.28,Math.sin(a)*1.15);fig.add(o)}}}
+const EVT={ // [primary, secondary, glow, headwear, back, shoulders]
+fares:["#B3202A","#F2C14E","#FF6A3D","horns","cape","spike"],zalameh:["#1E4FD8","#F3E6B0","#6AB8FF","crown","cape","round"],huda:["#2FA84F","#FF8FC8","#B6FF7A","crest","wings","round"],
+djeej:["#E8A400","#FFFFFF","#FFE58A","crest","wings","round"],hattab:["#7A4B22","#2E8B57","#FFC21F","band","pack","round"],fils:["#C99A00","#FFF1A8","#FFE600","crown","cape","round"],
+nahle:["#F2B600","#2A2A2A","#FFE066","crest","wings","none"],jabal:["#6B7280","#C9D1DB","#A5F3FC","helm","cape","spike"],teta:["#D6478A","#FFD1E8","#FF9DD2","hood","pack","round"],
+sarraf:["#1F7A4D","#F2D25E","#7DFFB0","hat","pack","round"],tannour:["#D94F1E","#3A1F10","#FFB347","helm","tail","spike"],rami:["#3C7A2A","#C9A15B","#B8FF6A","hood","cape","none"],
+tarab:["#8A2BE2","#FFD1FF","#E6A8FF","crown","wings","round"],kalb:["#2A2F9E","#C9D1DB","#7AA8FF","band","cape","round"],dabdoub:["#5B3A1E","#E0B070","#FFB866","horns","none","spike"],
+abuboom:["#E8431C","#2B2B2B","#FF9A3D","helm","pack","spike"],hakim:["#18A0A8","#FFFFFF","#8CFFF2","hat","cape","round"],khayyal:["#2E7D32","#E8D9A8","#9CFF6E","crest","none","spike"],
+nahleh:["#5B21B6","#E5E7EB","#C99BFF","horns","cape","spike"],salma:["#E0568F","#FFE9F3","#FF9BC8","hood","cape","round"],drmichael:["#1F3A93","#FFD76A","#7AB8FF","hat","cape","round"],
+saher:["#6A2BD9","#FFD76A","#C79BFF","hat","cape","round"],qorsan:["#0E7C86","#FF7AA8","#6FFFF0","crest","tail","round"],dababeh:["#546E2B","#BFC9A0","#C8FF8A","helm","pack","spike"],
+mhandse:["#E58A00","#2B2B2B","#FFD34D","helm","pack","round"],thalj:["#4FB8E6","#FFFFFF","#C9F4FF","crown","cape","spike"],haramiyeh:["#2A2A33","#B71C1C","#FF5A5A","hood","cape","none"],
+hfar:["#7A5230","#D9B98A","#FFD28A","helm","pack","round"],ghoul:["#4D7C2F","#C9B8E8","#B8FF4F","horns","none","spike"],malik:["#8B0000","#FFD700","#FFB020","crown","cape","spike"],
+malikeh:["#B0217A","#FFD700","#FF8AD8","crown","cape","round"],sahira:["#6B21A8","#E9D5FF","#D79BFF","hood","wings","round"],barq:["#2563EB","#FDE047","#8EC5FF","crest","wings","spike"],
+abulail:["#312E81","#C7D2FE","#9BA8FF","hood","cape","none"],sultan:["#B8860B","#7B1E1E","#FFD54A","crown","cape","round"],hakimeh:["#EC4899","#FFFFFF","#FFC0E0","hat","cape","round"],
+krab:["#C2410C","#FDBA74","#FF8A4D","horns","none","spike"],shabah:["#111827","#6B7280","#A0A8FF","hood","wings","none"],rita:["#0891B2","#E5E7EB","#7DF9FF","helm","pack","round"],
+bolt:["#F59E0B","#1F2937","#FFF06A","helm","pack","spike"],you3d:["#1D4ED8","#FDE68A","#8CBBFF","crest","cape","round"]};
+function evolveFig(fig,st,id){const P=fig&&fig.userData&&fig.userData.P;if(!P||!P.body||!st)return;const B=P.body,H=P.head;id=id||fig.userData.cid||(fig.userData.id);
+  const T=EVT[id]||["#C9A227","#FFF1A8","#FFE66A","helm","cape","round"],C1=T[0],C2=T[1],GLW=T[2],hw=T[3],bk=T[4],sh=T[5],GLN=parseInt(GLW.slice(1),16);
+  // maturity: broader, taller body, slightly smaller head each stage
+  B.scale.set(1+.05*st,1+.06*st,1+.05*st);if(H)H.scale.setScalar(1-.045*st);
+  // belt + emblem (stage 2+)
+  box(.94,.14,.84,C1,0,.88,0,B);const em=sph(.15,C2,0,.88,.43,B,8);em.scale.set(1,1,.4);
+  // shoulders
+  if(sh!=="none"&&st>=1)[-1,1].forEach(s=>{const p=sph(.25+.03*st,C1,s*.54,1.3,0,B,10);p.scale.set(1.15,.85,1.15);if(sh==="spike"||st>=2)cone(.08,.22+.08*st,C2,s*.54,1.52+.04*st,0,B,5)});
+  if(st>=2)[-1,1].forEach(s=>box(.2,.12,.2,C2,s*.55,.55,.06,B)); // bracers
+  // headwear
+  if(H&&st>=1){const h=H;
+    if(hw==="helm"){const m=sph(.43,st>=3?C2:C1,0,.12,0,h,12);m.scale.set(1.05,.8,1.05);cone(.09,st>=2?.5:.3,C2,0,.56,0,h,5)}
+    else if(hw==="crown"){cyl(.34,.4,.2,C2,0,.5,0,h,8);[-1,0,1].forEach(k=>cone(.07,.2+st*.04,C2,k*.22,.7,0,h,4));sph(.06,C1,0,.52,.38,h,6)}
+    else if(hw==="band"){const b=cyl(.43,.43,.12,C1,0,.2,0,h,14);b.scale.set(1.04,1,1.04);if(st>=2)sph(.08,C2,0,.22,.44,h,6)}
+    else if(hw==="horns")[-1,1].forEach(s=>{const c=cone(.1,.35+.1*st,C2,s*.36,.5,0,h,5);c.rotation.z=-s*.6});
+    else if(hw==="crest"){[0,1,2].forEach(k=>{const c=cone(.09,.3+.08*st-k*.04,k==1?C2:C1,0,.56,.18-k*.18,h,4);c.rotation.x=.2-k*.2})}
+    else if(hw==="hood"){const m=sph(.46,C1,0,.1,-.06,h,12);m.scale.set(1.05,.95,1.0)}
+    else if(hw==="hat"){cyl(.6,.6,.06,C1,0,.38,0,h,14);cyl(.34,.42,.4+.06*st,C1,0,.6,0,h,12);cyl(.43,.43,.07,C2,0,.45,0,h,14)}}
+  // back piece
+  if(st>=2){if(bk==="cape"){const cp=box(.95,1.25+.1*st,.06,C1,0,.98,-.4,B);cp.rotation.x=.12;box(.95,.1,.07,C2,0,.4,-.41,B)}
+    else if(bk==="pack"){box(.6,.7,.3,C1,0,1.0,-.42,B);box(.62,.1,.32,C2,0,1.3,-.42,B)}
+    else if(bk==="tail"){const t=cone(.14,.9,C1,0,.5,-.5,B,6);t.rotation.x=-1.0}
+    else if(bk==="wings")[-1,1].forEach(s=>{const w=box(.1,.9,.55,C1,s*.5,1.2,-.42,B);w.rotation.z=s*.6;const w2=box(.08,.6,.4,C2,s*.7,1.0,-.46,B);w2.rotation.z=s*.7})}
+  // ring + stage-4 aura in the character's own colour
+  if(st>=2){const rg=new THREE.Mesh(G("evring",()=>new THREE.TorusGeometry(.95,.05,6,32)),new THREE.MeshBasicMaterial({color:GLN}));rg.rotation.x=Math.PI/2;rg.position.y=.1;fig.add(rg)}
+  if(st>=3){const gl=new THREE.Mesh(G("evgl",()=>new THREE.SphereGeometry(1.7,16,12)),new THREE.MeshBasicMaterial({color:GLN,transparent:true,opacity:.16}));gl.position.y=1.3;fig.add(gl);
+    for(let k=0;k<6;k++){const a=k*1.05;const o=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:GLN}));o.position.set(Math.cos(a)*1.15,.6+k*.28,Math.sin(a)*1.15);fig.add(o)}}}
 function stageOf(ch){if(M&&M.mods.baby)return 0;if(ch.mega)return 2;const p=BP().col[ch.id];if(!p)return 0;let s=0;for(let i=3;i>=0;i--)if(p.n[i]>0){s=i;break}return s}
 function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.35)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
 function newMatch(o){const sc=new THREE.Scene();M={o,mode:o.mode,world:o.world,map:o.map,mods:o.mods,t:0,dur:o.dur||240,scene:sc,squads:[],mons:[],pick:[],proj:[],zones:[],fx:[],objs:[],phase:"roulette",phT:0,busted:[],feed:[],vR:S,lastMine:0,surgeT:30,meteorT:50};
@@ -1120,7 +1152,7 @@ function makeLineup(world){const pool=CH.filter(c=>charUnlocked(c)&&!c.ev);const
 function unitStats(ch,fused,mega){const st=stageOf(ch),k=1+.12*st;let hp=ch.hp*k*1.6,d=ch.d*k;if(fused){hp*=3;d*=2}if(mega){hp*=4;d*=2.5}return{hp,d,st}}
 function addUnit(sq,ch,o={}){const s=unitStats(ch,o.fused,o.mega);const u={sq,ch,fused:!!o.fused,mega:o.mega||null,hp:s.hp,max:s.hp,dmg:s.d,rate:ch.s,rg:ch.rg,st:s.st,cd:Math.random(),x:sq.x+rnd(-2,2),z:sq.z+rnd(-2,2),tgt:null,kills:0,abT:rnd(0,3),first:true,minion:!!o.minion,life:o.life||0,slow:0,stun:0,shrinkT:0,charged:0};
   if(sq.units.some(x=>x.ch.ab==="maxHp")&&!u.minion){u.max*=1.2;u.hp*=1.2}
-  const skin=sq.isPlayer?BP().skin[ch.id]:null,sk=skin&&SKINS.find(k=>k.id===skin);const fig=figure(o.fig||ch.id,sk?sk.c:null);const fs=(o.fscale||(u.mega?1.8:u.fused?1.55:1))*1.3*EVS[Math.min(3,u.st||0)];fig.scale.setScalar(fs);try{evolveFig(fig,Math.min(3,u.st||0))}catch(e){}const sz=2.3*fs;u.sz=sz;u.fs=fs;
+  const skin=sq.isPlayer?BP().skin[ch.id]:null,sk=skin&&SKINS.find(k=>k.id===skin);const fig=figure(o.fig||ch.id,sk?sk.c:null);const fs=(o.fscale||(u.mega?1.8:u.fused?1.55:1))*1.3*EVS[Math.min(3,u.st||0)];fig.scale.setScalar(fs);try{evolveFig(fig,Math.min(3,u.st||0),o.fig||ch.id)}catch(e){}const sz=2.3*fs;u.sz=sz;u.fs=fs;
   const g=new THREE.Group();g.add(fig);u.fig=fig;if(u.fused||u.mega){const aura=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,24),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:0xffd700,transparent:true,opacity:.7,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.1;g.add(aura);u.aura=aura}const foot=new THREE.Mesh(new THREE.CircleGeometry(u.fused||u.mega?1.3:.8,16),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:u.fused?0xffd700:sq.col,transparent:true,opacity:.75}));foot.rotation.x=-Math.PI/2;foot.position.y=.06;g.add(foot);
   const b=bar();b.position.y=sz+.35;g.add(b);u.bar=b;u.g=g;g.position.set(u.x,0,u.z);M.scene.add(g);
   if(o.minion){sq.minions.push(u)}else if(o.net){sq.units.push(u)}else{sq.units.push(u);onJoin(sq,u);checkFusion(sq,ch)}
@@ -2096,7 +2128,7 @@ export function open(judos){J=judos;if(document.getElementById("bc"))return;SATO
   ROT=()=>{if(!ROOT)return;const rt=innerHeight>innerWidth;ROOT.classList.toggle("rot",rt);ROOT.style.setProperty("--vw",(rt?innerHeight:innerWidth)/100+"px");ROOT.style.setProperty("--vh",(rt?innerWidth:innerHeight)/100+"px");R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg,animFig};
-export const _test={shop,charDetails,afterMatch,choiceUI,chestChoices,animFig,figure,bReact,spawnMon,hurtMon,stepMatch,hiveMesh,spotMesh,evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
+export const _test={bodyImg,shop,charDetails,afterMatch,choiceUI,chestChoices,animFig,figure,bReact,spawnMon,hurtMon,stepMatch,hiveMesh,spotMesh,evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};
 
 
 /* ---------- online party rooms (friends + robots) ---------- */
