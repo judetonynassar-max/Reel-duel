@@ -246,7 +246,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
-  try{const m=await import("./avplaza.js?v=4");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+  try{const m=await import("./avplaza.js?v=5");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
@@ -265,4 +265,4 @@ export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
   D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab=startTab==="plaza"?"plaza":"me";D.target=null;D.q="";
   ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();if(D.tab==="plaza")openPlaza();else setTimeout(()=>ST&&ST.wave(),500)}
 export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
-export const _test={D,get look(){return D.look},owns,missing,savable};
+export const _test={get pz(){return PZ},D,get look(){return D.look},owns,missing,savable};
