@@ -1837,7 +1837,7 @@ function clean(d){
   m.nick=String(d.nick||"").slice(0,16);
   m.av=avOk(d.av)?{b:d.av.b,c:d.av.c,x:d.av.x}:null;
   {const g=d.gx&&typeof d.gx==="object"?d.gx:{},gg=k=>({p:n((g[k]||{}).p),w:n((g[k]||{}).w)});
-   {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?50:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
+   {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?0:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
    const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
@@ -2841,7 +2841,10 @@ const PALS=[{id:"p0",n:"Primaries",c:[0,1,2,3,4,15,16],cost:0},{id:"p1",n:"Sunse
 const BRUSH=[{id:"b0",n:"Pencil",w:4,cost:0},{id:"b1",n:"Marker",w:11,cost:0},{id:"b2",n:"Spray",w:14,cost:50},{id:"b3",n:"Watercolor",w:26,cost:100},{id:"b4",n:"Pixel",w:16,cost:150}];
 const CANV=[{id:"c0",n:"Paper",bg:"#FFFDF8",cost:0},{id:"c1",n:"Kraft",bg:"#E9CFA3",cost:40},{id:"c2",n:"Mint",bg:"#DDF5E8",cost:40},{id:"c3",n:"Chalkboard",bg:"#24352d",cost:90}];
 const DSIZE=[.5,1,2],DSZN=["S","M","L"],BOMBCOST=20;
-function dshop(){const g=gx("draw");if(!Array.isArray(g.own))g.own=[];if(typeof g.coins!=="number")g.coins=50;if(typeof g.bombs!=="number")g.bombs=3;if(typeof g.cv!=="number")g.cv=0;return g}
+function dshop(){const g=gx("draw");if(!Array.isArray(g.own))g.own=[];
+  /* Picass-Oh! now spends and earns the same Judos coins (me.jc) as everywhere else; old wallet balance is moved over once */
+  {const d=Object.getOwnPropertyDescriptor(g,"coins");if(!d||"value" in d){const old=d&&typeof d.value==="number"?Math.max(0,Math.floor(d.value)):0;if(old>0){me.jc=(me.jc||0)+old;renderChip&&renderChip()}Object.defineProperty(g,"coins",{get:()=>me.jc||0,set:v=>{me.jc=Math.max(0,Math.floor(Number(v))||0);try{renderChip()}catch(e){}},enumerable:false,configurable:true});save()}}
+  if(typeof g.bombs!=="number")g.bombs=3;if(typeof g.cv!=="number")g.cv=0;return g}
 const owns=it=>!it.cost||dshop().own.includes(it.id);
 const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",INK=5400;
 function drTiles(word,seed){const L=word.split(""),n=Math.max(10,L.length+4),r=srand(seed+"t"),AB="ABCDEFGHIJKLMNOPRSTUVWY";while(L.length<n)L.push(AB[r()*AB.length|0]);return sshuf(L,seed+"s").map((c,i)=>({c,i}))}
