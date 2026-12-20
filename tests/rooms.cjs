@@ -68,3 +68,27 @@ update(1,300);deliver();apply();assert.equal(karts[1].net.x,30);
 room.presence({action:44});room.leave();advance(100);
 assert.equal(writes.length,3);
 console.log("Eight-player sync, local batching, movement timing and rejoin passed");
+
+// Firebase removes room membership on disconnect. On reconnect, the same
+// player must publish the locked answers again without any additional input.
+let notifyStatus,registrations=0;
+const network={on(_,fn){notifyStatus=fn},off(){notifyStatus=null}};
+ref.onDisconnect=()=>({remove(){registrations++;return Promise.resolve()},cancel(){}});
+const ensan=vm.runInNewContext(adapter+';namedRoom(F,"ensan-9wts")',{
+  F:{uid:"me",db:{ref:path=>path===".info/connected"?network:ref}},
+  PEER:"local",TS:()=>now,window:{},console,performance:{now:()=>now},
+  clearTimeout:id=>queue.delete(id),setTimeout(fn,ms){queue.set(++serial,{fn,at:now+ms});return serial}
+});
+const changes=[];
+ensan.onConnection(v=>changes.push(v));
+notifyStatus({val:()=>true});
+const ans={gid:"round",rd:1,a:["Lara","","","","London"]};
+ensan.presence({nm:"Test",ans});advance(100);
+const beforeDrop=writes.length;
+notifyStatus({val:()=>false});advance(2000);notifyStatus({val:()=>true});
+assert.deepEqual(changes,[false,true,false,true]);
+assert.equal(writes.length,beforeDrop+1);
+assert.deepEqual(JSON.parse(writes.at(-1).data.p).ans,ans);
+assert.equal(registrations,3);
+ensan.leave();assert.equal(notifyStatus,null);
+console.log("Ensan membership and answer recovery passed");

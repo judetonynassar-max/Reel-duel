@@ -8,13 +8,14 @@ const room = {host:{nm:"Host",host:true},guest:{nm:"Guest"}};
 async function client(id) {
   const ui = {querySelectorAll:()=>[], querySelector:()=>null};
   const transport = {
-    peers:()=>Object.entries(room).map(([by,presence])=>({by,sameTab:id===by,presence})),
+    peers:()=>Object.entries(room).map(([peer,presence])=>({peer,by:presence.uid||peer,sameTab:id===peer,presence})),
     async presence(patch){Object.assign(room[id],JSON.parse(JSON.stringify(patch)))}
   };
+  const sessionStorage={setItem(k,v){this[k]=v},getItem(k){return this[k]}};
   const game = vm.runInNewContext(source + `
     J={}; UI=ui; R=transport; S.host=id==="host";
-    ({S,loadWords,judge,hcompute,htick,onPeers,onAct,lockNow})`, {
-      ui, transport, id, fetch:async()=>({json:async()=>words}), setTimeout:()=>{}
+    ({S,loadWords,judge,hcompute,htick,onPeers,onAct,lockNow,clock,collect,hstart,myId,restoreDraft})`, {
+      ui, transport, id, sessionStorage, fetch:async()=>({json:async()=>words}), setTimeout:()=>{}
     });
   await game.loadWords();
   return {...game,ui};
@@ -59,5 +60,35 @@ async function client(id) {
   advance();
   assert.match(g.ui.innerHTML,/Host wins/);
   for(const guest of guests)assert.match(guest.ui.innerHTML,/Host wins/);
+  // A lost initial packet and a disconnect after submission must not erase answers.
+  const next={...h.S.hs,ph:"lock",gid:"retry",rd:2,e:Date.now()+10000,received:"",res:null};
+  h.S.st=h.S.hs=next;
+  for(const id of order)room[id].ans={gid:"retry",rd:2,a:["","","","",id==="host"?"Lebanon":""],t:null};
+  delete room.guest.ans;
+  g.S.st=next;g.S.ans={4:"London"};g.lockNow();
+  g.S.ans={};g.restoreDraft(next);
+  assert.equal(g.S.ans[4],"London");
+  g.restoreDraft({...next,rd:3});assert.equal(g.S.ans[4],undefined);
+  delete room.guest.ans;
+  h.htick();
+  assert.equal(h.S.st.ph,"lock");
+  const host=room.host,guest=room.guest;
+  delete room.host;delete room.guest;
+  h.htick();assert.equal(h.S.st.ph,"lock");
+  room.host={...host,ans:null};room.guest=guest;
+  g.S.lastSend=0;g.clock();h.htick();
+  assert.equal(h.S.st.ph,"rev");
+  assert.equal(h.S.st.res.cells.host[4].a,"Lebanon");
+  assert.equal(h.S.st.res.cells.guest[4].a,"London");
+  assert.equal(h.S.st.res.rp.guest,10);
+  // Multi-tab accounts must not overwrite each other.
+  h.S.hs=h.S.st={ph:"lobby",cfg:{}};
+  for(const id of order)room[id].rdy=true;
+  room.host.uid=room.guest.uid="shared";
+  h.ui.querySelector=()=>({addEventListener(){}});
+  h.hstart();
+  assert.equal(new Set(h.S.hs.order).size,order.length);
+  g.S.st=room.host.st;
+  assert.notEqual(g.myId(),h.myId());
   console.log("Ensan round passed for",order.length,"players");
 })().catch(err=>{console.error(err);process.exitCode=1});

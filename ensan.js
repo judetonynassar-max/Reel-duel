@@ -57,7 +57,12 @@ function snd(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()
     win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>N(f,.2,"square",.07,i*.12)),sub:()=>N(720,.06,"sine",.07),ui:()=>N(600,.05,"sine",.06),wob:()=>N(200,.25,"triangle",.08,0,500)})[k]()}catch(e){}}
 
 /* ---------------- room helpers ---------------- */
-const peers=()=>R?R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
+// Distinguish simultaneous tabs on one account while preserving the account
+// seat for a player who refreshes. Older rooms continue to use account IDs.
+const peers=()=>R?R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string").map(p=>{
+  const seats=(S.host?S.hs:S.st)?.seats;
+  return seats?.[p.peer]?{...p,by:seats[p.peer]}:p;
+}):[];
 const meP=()=>peers().find(p=>p.sameTab);
 const myId=()=>{const m=meP();return m&&m.by||"me"};
 const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0))[0];
@@ -67,15 +72,26 @@ const pinfo=u=>{const st=S.st,pp=byU(u);return(st&&st.pl&&st.pl[u])||(pp?{nm:pp.
 function av(u,sz=40){const i=pinfo(u);try{if(J.avOf)return J.avOf(i.av,i.nm,sz,i.lk)}catch(e){}return `<span class="eh-av" style="width:${sz}px;height:${sz}px">${esc((i.nm||"?")[0].toUpperCase())}</span>`}
 const nmOf=u=>esc(pinfo(u).nm||"?");
 
-async function enter(code,host){S.code=code;S.host=host;view(`<div class="eh-mid"><h1 class="eh-h">${host?"Opening a room":"Joining room"}</h1><p class="eh-s">Code ${code.toUpperCase()}</p></div>`);
+async function enter(code,host){code=String(code).trim().toLowerCase();S.code=code;
+  S.ansRd=S.locked=0;S.off=S.lastClk=0;S.connected=true;S.packet=null;S.receipts=null;S.votes=null;S.host=host;view(`<div class="eh-mid"><h1 class="eh-h">${host?"Opening a room":"Joining room"}</h1><p class="eh-s">Code ${code.toUpperCase()}</p></div>`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM)return view(`<div class="eh-mid"><h1 class="eh-h">Can't reach the game server</h1><p class="eh-s">Check your internet and try again.</p><button class="eh-btn" data-a="menu">Back</button></div>`);
   try{R=await Promise.race([RM.join("ensan-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="eh-mid"><h1 class="eh-h">Couldn't open that room</h1><button class="eh-btn" data-a="menu">Back</button></div>`)}
   const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,lk:me.look&&Object.keys(me.look).length?me.look:null,host,jt:Date.now(),rdy:!!host}).catch(()=>{});
   if(host){S.hs={ph:"lobby",cfg:{dur:J.gameNight?Math.max(30,60-10*(J.gameNight.lv||0)):60,classic:false},gid:Date.now().toString(36)};if(J.gameNight)S.hs.nr=J.gameNight.rounds||10;pub();HT=setInterval(htick,200);if(J.gameNight)gnWait(()=>peers().length,()=>{if(R&&S.hs&&S.hs.ph==="lobby")hstart()})}
   R.onWriteError?.(()=>toast("Room update failed. Check your connection and rejoin."));
+  R.onConnection?.(ok=>{
+    const wasOffline=S.connected===false;
+    S.connected=ok;
+    if(ok&&wasOffline&&S.host&&S.hs?.ph==="lock"){
+      S.hs.e=Math.max(S.hs.e,Date.now()+5000);
+    }
+    if(!ok)S.lastSend=0;
+    if(ok&&S.host)pub();
+    if(S.st?.ph==="lobby"||!S.st)render();
+  });
   R.onPeers(onPeers);CT=setInterval(clock,200)}
-function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=S.lastSnapshot=null;S.view=""}
+function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=S.lastSnapshot=S.packet=S.receipts=S.votes=null;S.view=""}
 // Keep the referee's full answer records local. Send only what this screen needs.
 function roomState(st){
   if(!st.order)return st;
@@ -94,7 +110,7 @@ function roomState(st){
 }
 function readState(st){
   if(!st||!st.names)return st;
-  const players=new Map(peers().map(p=>[p.by,p]));
+  const players=new Map(peers().map(p=>[st.seats?.[p.peer]||p.by,p]));
   const out={...st,pl:{}},res={L:st.L,rp:{},q:[],cells:{}};
   st.order.forEach((u,k)=>{
     const peer=players.get(u);
@@ -115,43 +131,77 @@ function hset(p){S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
 function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}
     // Other players can vote without changing the host snapshot.
     if(P.st!==S.lastSnapshot||!S.st){S.st=readState(P.st)||null;S.lastSnapshot=P.st}}
-  if(S.host)S.st=S.hs;
-  if(!h&&S.st&&S.st.ph!=="final"&&!S.host){S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">The host left</h1><p class="eh-s">The room closed.</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
+  if(S.host){
+    S.st=S.hs;
+    if(["write","stop","lock","vote"].includes(S.hs?.ph))collect(S.hs);
+  }
+  if(!h&&S.st&&S.st.ph!=="final"&&!S.host){if(["write","stop","lock"].includes(S.st.ph))return;S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">Waiting for the host</h1><p class="eh-s">Reconnecting to the room…</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
   render()}
 
 /* ---------------- host referee ---------------- */
 const roundKey=st=>st.gid+":"+st.rd;
 function inOrder(){return S.hs.order||[]}
 function nextSpin(rd){const o=inOrder(),now=Date.now();hset({ph:"spin",rd,sp:o[(rd-1)%o.length],L:null,t:now,e:now+10000,stopBy:null,res:null,ci:0})}
-function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,J.gameNight?12:10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null,lk:p.presence.lk||null});
-  const order=ps.map(p=>p.by);const z={};order.forEach(u=>z[u]=0);
+function hstart(){
+  if(!S.host||S.hs?.ph!=="lobby"||S.connected===false)return;
+  const ps=peers().sort((a,b)=>a.presence.jt-b.presence.jt);
+  if(!ps.length||!ps.some(p=>p.sameTab)||ps.length>(J.gameNight?12:10))return;
+  if(!J.gameNight&&ps.some(p=>!p.sameTab&&!p.presence.rdy))return;
+  const pl={},seats={};
+  for(const p of ps){
+    if(ps.some(q=>q!==p&&q.by===p.by))seats[p.peer]=p.peer;
+  }
+  S.hs.seats=seats;
+  for(const p of ps)pl[seats[p.peer]||p.by]={nm:p.presence.nm,av:p.presence.av||null,lk:p.presence.lk||null};
+  const order=ps.map(p=>seats[p.peer]||p.by);const z={};order.forEach(u=>z[u]=0);
   S.hs=Object.assign({},S.hs,{order,pl,used:[],tot:z,prev:null,stats:Object.fromEntries(order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}])),gid:Date.now().toString(36),hist:[]});nextSpin(1)}
-function htick(){if(!S.host||!R||!S.hs)return;const st=S.hs,now=Date.now();
+// Keep original, locked submissions even when a player disconnects before scoring.
+function collect(st){
+  if(S.collectKey!==roundKey(st)||!S.receipts){
+    S.collectKey=roundKey(st);S.receipts=new Map();S.votes=new Map();
+  }
+  for(const p of peers()){
+    if(!st.order.includes(p.by))continue;
+    const {ans,vote}=p.presence;
+    if(ans?.gid===st.gid&&ans.rd===st.rd&&Array.isArray(ans.a)&&!S.receipts.has(p.by))S.receipts.set(p.by,ans);
+    if(vote?.gid===st.gid&&vote.rd===st.rd&&vote.v)S.votes.set(p.by,vote.v);
+  }
+}
+function tickLock(st,now){
+  collect(st);
+  const received=st.order.map(u=>S.receipts.has(u)?"1":"0").join("");
+  if(!received.includes("0")||now>=st.e){hcompute();return}
+  if(st.received!==received){st.received=received;pub()}
+}
+function htick(){if(!S.host||!R||!S.hs||S.connected===false)return;const st=S.hs,now=Date.now();
   switch(st.ph){
    case"spin":{const pp=byU(st.sp);if((pp&&pp.presence.spin===roundKey(st))||!pp||now>=st.e){const left=ABC.filter(l=>!st.used.includes(l));const L=left[Math.floor(Math.random()*left.length)];
      hset({ph:"wheel",L,used:st.used.concat(L),auto:!(pp&&pp.presence.spin===roundKey(st)),t:now,e:now+4800})}break}
    case"wheel":if(now>=st.e)hset({ph:"count",t:now,e:now+3200});break;
    case"count":if(now>=st.e)hset({ph:"write",t:now,e:now+(st.cfg.dur||60)*1000});break;
    case"write":{const s=peers().find(p=>p.presence.stop===roundKey(st)&&st.order.includes(p.by));
-     if(s)hset({ph:"stop",stopBy:s.by,t:now,e:now+(st.cfg.classic?300:3000)});else if(now>=st.e)hset({ph:"lock",t:now,e:now+3500});break}
-   case"stop":if(now>=st.e)hset({ph:"lock",t:now,e:now+3500});break;
-   case"lock":{const all=st.order.every(u=>{const p=byU(u);return !p||(p.presence.ans&&p.presence.ans.gid===st.gid&&p.presence.ans.rd===st.rd)});if(all||now>=st.e)hcompute();break}
-   case"vote":{const q=st.res.q;const all=q.every(id=>{const own=id.split("|")[0];return st.order.filter(u=>u!==own&&byU(u)).every(u=>{const v=byU(u).presence.vote;return v&&v.gid===st.gid&&v.rd===st.rd&&v.v&&v.v[id]!=null})});
+     if(s)hset({ph:"stop",stopBy:s.by,t:now,e:now+(st.cfg.classic?300:3000)});else if(now>=st.e)hset({ph:"lock",t:now,e:now+10000,received:""});break}
+   case"stop":if(now>=st.e)hset({ph:"lock",t:now,e:now+10000,received:""});break;
+   case"lock":tickLock(st,now);break;
+   case"vote":{
+     collect(st);
+     const all=st.res.q.every(id=>st.order.every(u=>u===id.split("|")[0]||S.votes.get(u)?.[id]!=null));
      if(all||now>=st.e)hscore();break}
    case"rev":if(now>=st.e){if(st.ci<CATS.length-1)hset({ci:st.ci+1,t:now,e:now+revDur()});else hset({ph:"table",t:now,e:now+11000})}break;
    case"table":if(now>=st.e)hset({ph:"board",t:now,e:now+9000});break;
    case"board":if(now>=st.e){if(st.rd>=RN())hset({ph:"final",t:now});else nextSpin(st.rd+1)}break}}
 const revDur=()=>2600+600*inOrder().length;
-function hcompute(){const st=S.hs,L=st.L,cells={},q=[];
-  st.order.forEach(u=>{const p=byU(u),a=p&&p.presence.ans&&p.presence.ans.gid===st.gid&&p.presence.ans.rd===st.rd?p.presence.ans:null;
+function hcompute(){const st=S.hs,L=st.L,cells={},q=[];collect(st);
+  st.received=st.order.map(u=>S.receipts.has(u)?"1":"0").join("");
+  st.order.forEach(u=>{const a=S.receipts.get(u);
     cells[u]=CATS.map((c,ci)=>{const raw=a&&Array.isArray(a.a)?String(a.a[ci]||"").slice(0,40):"";const j=judge(c.k,raw,L);if(j.s==="q")q.push(u+"|"+ci);return{a:raw.trim(),s:j.s,c:j.c||"",o:j.o||null,p:0}});
     cells[u].t=a&&typeof a.t==="number"?a.t:null});
   const res={L,cells,q,rp:{}};
   if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+16000})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="nol"});hscore()}}
 function hscore(){const st=S.hs,res=st.res,now=Date.now();
   res.q.forEach(id=>{const[u,ci]=id.split("|"),cell=res.cells[u][ci];if(cell.s!=="q")return;let y=0,n=0;
-    st.order.forEach(v=>{if(v===u)return;const p=byU(v);const vv=p&&p.presence.vote;if(vv&&vv.gid===st.gid&&vv.rd===st.rd&&vv.v&&vv.v[id]!=null){vv.v[id]?y++:n++}});
-    let ok=y>n;if(y===n){const hv=meP()&&meP().presence.vote;ok=hv&&hv.gid===st.gid&&hv.rd===st.rd&&hv.v&&hv.v[id]!=null&&myId()!==u?!!hv.v[id]:false}
+    st.order.forEach(v=>{if(v===u)return;const value=S.votes.get(v)?.[id];if(value!=null){value?y++:n++}});
+    const ok=y>n||(y===n&&myId()!==u&&!!S.votes.get(myId())?.[id]);
     cell.s=ok?"acc":"rej";cell.y=y;cell.n=n});
   const tot=Object.assign({},st.tot),stats=JSON.parse(JSON.stringify(st.stats)),prevRank=ranks(st.tot);
   CATS.forEach((c,ci)=>{const g={};st.order.forEach(u=>{const x=res.cells[u][ci];if(x.s==="ok"||x.s==="acc"){const k=gkey(c.k,x.c);(g[k]=g[k]||[]).push(u)}});
@@ -166,17 +216,50 @@ function clock(){const st=S.st;if(!st)return;const left=Math.max(0,Math.ceil((st
   UI&&UI.querySelectorAll("[data-tm]").forEach(el=>{const text=st.ph==="write"?fmt(left):String(left);if(el.textContent!==text)el.textContent=text;el.classList.toggle("hot",st.ph==="write"&&left<=10)});
   if(st.ph==="write"&&left<=5&&left>0&&S.lastBeep!==left){S.lastBeep=left;snd("tick")}
   if(st.ph==="count"){const n=Math.max(1,Math.ceil((st.e-hnow())/1000));if(S.cnt!==n){S.cnt=n;const el=UI.querySelector(".eh-cnt");if(el){el.textContent=n;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}snd(n===1?"go":"beep")}}
+  if(st.ph==="lock"&&S.packet&&S.packet.gid===st.gid&&S.packet.rd===st.rd){
+    const received=st.received||"",got=received[st.order.indexOf(myId())]==="1";
+    if(!got&&S.connected!==false&&Date.now()-S.lastSend>=1200)submit();
+    const status=UI.querySelector(".eh-lockov span");
+    if(status)status.textContent=S.connected===false?"Offline · reconnecting…":got?
+      "Answers received · "+(received.split("1").length-1)+"/"+st.order.length+" submitted":"Sending your answers…";
+  }
   if((st.ph==="stop"||st.ph==="write")&&hnow()>=st.e)lockNow();
   if(st.ph==="stop"){const el=UI.querySelector(".eh-stopn");if(el)el.textContent=Math.max(0,Math.ceil((st.e-hnow())/1000))}}
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-function lockNow(){const st=S.st;if(!st||S.locked===st.rd)return;S.locked=st.rd;UI.querySelectorAll(".eh-in").forEach(i=>{i.disabled=true;i.blur()});
-  const a=CATS.map((c,ci)=>S.ans[ci]||"");R&&R.presence({ans:{gid:st.gid,rd:st.rd,a,t:S.full}}).catch(()=>{});S.sent=st.rd;const ov=UI.querySelector(".eh-lockov");if(ov)ov.classList.add("on")}
+// Keep only the latest draft, scoped to this browser tab, seat, room and round.
+function draftId(st){return [S.code,roundKey(st),myId()].join(":")}
+function saveDraft(st){
+  try{sessionStorage.setItem("ensan.draft",JSON.stringify({key:draftId(st),a:S.ans,t:S.full}))}catch{}
+}
+function restoreDraft(st){
+  S.ans={};S.full=null;
+  try{
+    const draft=JSON.parse(sessionStorage.getItem("ensan.draft"));
+    if(draft?.key!==draftId(st))return;
+    CATS.forEach((_,i)=>{if(typeof draft.a?.[i]==="string")S.ans[i]=draft.a[i].slice(0,40)});
+    if(Number.isFinite(draft.t))S.full=draft.t;
+  }catch{}
+}
+function submit(){
+  S.lastSend=Date.now();
+  R?.presence({ans:S.packet}).catch(()=>{});
+}
+function lockNow(){
+  const st=S.st;
+  if(!st||S.locked===st.rd||!st.order.includes(myId()))return;
+  S.locked=st.rd;
+  UI.querySelectorAll(".eh-in").forEach(i=>{S.ans[i.dataset.ci]=i.value;i.disabled=true;i.blur()});
+  saveDraft(st);
+  S.packet={gid:st.gid,rd:st.rd,a:CATS.map((c,i)=>S.ans[i]||""),t:S.full};
+  submit();
+  const ov=UI.querySelector(".eh-lockov");if(ov)ov.classList.add("on")
+}
 
 /* ---------------- rendering ---------------- */
 function view(html,cls){UI.className="eh-ui "+(cls||"");UI.innerHTML=html}
 function render(){const st=S.st;
   if(st&&S.gameId!==st.gid){
-    S.gameId=st.gid;S.voted={};S.locked=S.spun=S.landRd=S.ansRd=0;S.view="";
+    S.gameId=st.gid;S.voted={};S.packet=null;S.locked=S.spun=S.landRd=S.ansRd=0;S.view="";
   }
   if(!R)return;
   if(!st||st.ph==="lobby")return stage("lobby",lobby);
@@ -201,14 +284,14 @@ function menu(){S.view="menu";leave();view(`<div class="eh-mid">
   <p class="eh-s sm">2 to 10 players. Group Code Friends: make a room and send the link.</p></div>`,"menu")}
 function logo(){const w=[["ENSAN",0],["HAYAWAN",1],["SHAY2",3]];return `<div class="eh-logo">${w.map(([t,i],k)=>`<span style="--c:${CATS[i].c};--d:${CATS[i].d};--r:${[-4,2,-2][k]}deg">${t}</span>`).join("")}</div>`}
 function lobby(){const st=S.st||{cfg:{dur:60,classic:false}},cfg=st.cfg||{dur:60},ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)),me=meP(),host=S.host;
-  const allR=ps.every(p=>p.presence.host||p.presence.rdy);
+  const allR=S.connected!==false&&me&&ps.length<=(J.gameNight?12:10)&&ps.every(p=>p.sameTab||p.presence.rdy);
   view(`<div class="eh-lob">
    <div class="eh-lobl"><div class="eh-roomc"><span>Room code</span><b>${esc(S.code.toUpperCase())}</b><button class="eh-btn sm" data-a="invite">Invite friends</button></div>
     <div class="eh-set"><div class="eh-lbl">Round time ${host?"":"(host picks)"}</div><div class="eh-seg">${[30,60,90,120].map(d=>`<button ${host?"":"disabled"} class="${cfg.dur===d?"on":""}" data-a="dur" data-v="${d}">${d}s</button>`).join("")}</div>
      <div class="eh-lbl">STOP mode</div><div class="eh-seg"><button ${host?"":"disabled"} class="${!cfg.classic?"on":""}" data-a="classic" data-v="0">3 seconds to finish</button><button ${host?"":"disabled"} class="${cfg.classic?"on":""}" data-a="classic" data-v="1">Classic: instant lock</button></div>
      <div class="eh-lbl">Categories · 12 rounds</div><div class="eh-chips">${CATS.map(c=>`<span style="background:${c.c}">${icon(c.k,18)}${c.n}</span>`).join("")}</div></div></div>
-   <div class="eh-lobr"><div class="eh-lbl">Players ${ps.length}/10</div><div class="eh-pl">${ps.map(p=>`<div class="${p.sameTab?"me":""}">${J.avOf?J.avOf(p.presence.av,p.presence.nm,38,p.presence.lk):""}<b>${esc(p.presence.nm)}</b><i>${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}</div>
-    ${host?`<button class="eh-btn big" data-a="start" ${allR?"":"disabled"}>${ps.length<2?"Practice alone":allR?"Start game":"Waiting for players"}</button>`:`<button class="eh-btn big ${me&&me.presence.rdy?"alt":""}" data-a="ready">${me&&me.presence.rdy?"Not ready":"I'm ready"}</button>`}
+   <div class="eh-lobr"><div class="eh-lbl">${S.connected===false?"Connecting…":!host&&!hostP()?"Waiting for host · Check code":"Players "+ps.length+"/"+(J.gameNight?12:10)}</div><div class="eh-pl">${ps.map(p=>`<div class="${p.sameTab?"me":""}">${J.avOf?J.avOf(p.presence.av,p.presence.nm,38,p.presence.lk):""}<b>${esc(p.presence.nm)}</b><i>${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}</div>
+    ${host?`<button class="eh-btn big" data-a="start" ${allR?"":"disabled"}>${ps.length<2?"Practice alone":allR?"Start game":"Waiting for players"}</button>`:`<button class="eh-btn big ${me&&me.presence.rdy?"alt":""}" data-a="ready" ${S.connected===false||!hostP()?"disabled":""}>${me&&me.presence.rdy?"Not ready":"I'm ready"}</button>`}
     <button class="eh-btn alt" data-a="leave">Leave room</button></div></div>`,"lob")}
 
 function wheelSVG(st){const n=26,sg=360/n,r=150;let s="";ABC.forEach((l,i)=>{const a0=(i*sg-90)*Math.PI/180,a1=((i+1)*sg-90)*Math.PI/180;const used=st.used&&st.used.includes(l)&&!(st.ph==="wheel"&&st.L===l);
@@ -232,12 +315,12 @@ function landed(){const st=S.st;if(S.landRd===st.rd)return;S.landRd=st.rd;snd("l
 function countView(){const st=S.st;S.cnt=0;S.ans={};S.full=null;S.locked=0;S.lastBeep=0;
   view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-bigL">${st.L}</div><p class="eh-big">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
    <div class="eh-crowd">${(st.order||[]).map((u,i)=>`<span style="animation-delay:${i*.08}s">${av(u,40)}</span>`).join("")}</div></div>`,"cv")}
-function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;S.ans={};S.full=null}
+function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;restoreDraft(st)}
   view(`<div class="eh-wbar"><div class="eh-rd sm">${st.rd}/${RN()}</div><div class="eh-lb">${st.L}</div><div class="eh-tm" data-tm>${fmt(Math.ceil((st.e-hnow())/1000))}</div><button class="eh-stop" data-a="stop" disabled>STOP</button></div>
    <div class="eh-cards">${CATS.map((c,ci)=>`<label class="eh-card" style="--c:${c.c};--d:${c.d};--tl:${c.tl}deg"><span class="eh-ch">${icon(c.k,30)}<b>${c.n}</b></span>
      <input class="eh-in" data-ci="${ci}" value="${esc(S.ans[ci]||"")}" placeholder="${st.L}…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${ci<CATS.length-1?"next":"done"}"></label>`).join("")}</div>
-   <div class="eh-lockov"><b>Pens down!</b><span>Checking answers…</span></div><div class="eh-stopov"></div>`,"wr");
-  UI.querySelectorAll(".eh-in").forEach(inp=>{inp.addEventListener("input",()=>{S.ans[inp.dataset.ci]=inp.value;const f=CATS.every((c,ci)=>(S.ans[ci]||"").trim());if(f&&S.full==null)S.full=Math.round(hnow()-S.st.t);if(!f)S.full=null;stopBtn()});
+   <div class="eh-lockov"><b>Pens down!</b><span>Sending your answers…</span></div><div class="eh-stopov"></div>`,"wr");
+  UI.querySelectorAll(".eh-in").forEach(inp=>{inp.addEventListener("input",()=>{S.ans[inp.dataset.ci]=inp.value;const f=CATS.every((c,ci)=>(S.ans[ci]||"").trim());if(f&&S.full==null)S.full=Math.round(hnow()-S.st.t);if(!f)S.full=null;saveDraft(st);stopBtn()});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const nx=UI.querySelector(`.eh-in[data-ci="${+inp.dataset.ci+1}"]`);nx?nx.focus():inp.blur()}});
     inp.addEventListener("focus",()=>setTimeout(()=>inp.scrollIntoView({block:"nearest",behavior:"smooth"}),250))});
   stopBtn();if(st.ph!=="write"){if(st.ph==="lock")lockNow()}else setTimeout(()=>{const f=UI.querySelector(".eh-in");f&&f.focus()},120)}
@@ -259,7 +342,7 @@ function revView(){const st=S.st,res=st.res,ci=st.ci,c=CATS[ci],ord=st.order;con
 function tableView(){const st=S.st,res=st.res;
   view(`<div class="eh-tb"><div class="eh-hrow"><h2 class="eh-h2">Round ${st.rd} · Letter ${res.L}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
    <div class="eh-tw"><table><thead><tr><th></th>${CATS.map(c=>`<th style="color:${c.c}">${c.n}</th>`).join("")}<th>Total</th></tr></thead><tbody>
-   ${st.order.map(u=>`<tr><td class="who">${av(u,28)}<b>${nmOf(u)}</b></td>${res.cells[u].map(x=>`<td class="${["ok","acc"].includes(x.s)?(x.g?"dup":"uni"):x.s==="empty"?"emp":"bad"}">${x.a?esc(x.a):"—"}<i>${x.p}</i></td>`).join("")}<td class="tot">${res.rp[u]}</td></tr>`).join("")}
+   ${st.order.map((u,i)=>`<tr><td class="who">${av(u,28)}<b>${nmOf(u)}${st.received?.[i]==="0"?" · Not received":""}</b></td>${res.cells[u].map(x=>`<td class="${["ok","acc"].includes(x.s)?(x.g?"dup":"uni"):x.s==="empty"?"emp":"bad"}">${x.a?esc(x.a):"—"}<i>${x.p}</i></td>`).join("")}<td class="tot">${res.rp[u]}</td></tr>`).join("")}
    </tbody></table></div></div>`,"tbv");clock()}
 function sorted(){const st=S.st;return st.order.slice().sort((a,b)=>st.tot[b]-st.tot[a])}
 function boardHTML(full){const st=S.st;if(!st||!st.tot)return"";const rk=ranks(st.tot),pr=st.prev||{};

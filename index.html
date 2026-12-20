@@ -1483,7 +1483,21 @@ const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",auth
       remote=next;
       fire();
     };
-    ref.on("value",onVal,()=>{});
+    // Re-register presence after a mobile browser drops its Firebase connection.
+    const status=name.startsWith("ensan-")?F.db.ref(".info/connected"):null;
+    let online=!status,connectionListener=null,readFailed=false;
+    const onStatus=s=>{
+      const next=s.val()===true;
+      if(!alive||online===next)return;
+      online=next;
+      if(online){
+        meRef.onDisconnect().remove().catch(err=>{if(alive)writeError?.(err)});
+        clearTimeout(tmr);push();
+      }
+      connectionListener?.(online&&!readFailed);
+    };
+    status?.on("value",onStatus);
+    ref.on("value",onVal,()=>{readFailed=true;connectionListener?.(false)});
     push();
     return{
       name,
@@ -1496,8 +1510,8 @@ const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",auth
       peers(){return snap},
       onPeers(fn){subs.push(fn);setTimeout(()=>{if(!alive||!subs.includes(fn))return;build();try{fn({peers:snap,joined:snap,left:[],updated:[]})}catch(e){}},0);return()=>{subs=subs.filter(x=>x!==fn)}},
       emit(){return Promise.resolve()},on(){return()=>{}},
-      connected(){return true},onConnection(f){setTimeout(()=>f(true),0);return()=>{}},
-      leave(){if(!alive)return Promise.resolve();alive=false;clearTimeout(tmr);clearTimeout(localTimer);ref.off("value",onVal);meRef.onDisconnect().cancel();subs=[];return meRef.remove().catch(()=>{})}
+      connected(){return online&&!readFailed},onConnection(f){connectionListener=f;f(online&&!readFailed);return()=>{connectionListener=null}},
+      leave(){if(!alive)return Promise.resolve();alive=false;status?.off("value",onStatus);clearTimeout(tmr);clearTimeout(localTimer);ref.off("value",onVal);meRef.onDisconnect().cancel();subs=[];return meRef.remove().catch(()=>{})}
     };
   }
   async function use(nm){
@@ -3513,7 +3527,7 @@ window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderA
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await import("./feud.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=8");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./ensan.js?v=9");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
   try{const m=await import("./kart.js?v=46");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
