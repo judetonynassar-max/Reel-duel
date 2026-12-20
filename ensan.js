@@ -7,7 +7,7 @@ const CATS=[
  {k:"animal",n:"Animal",c:"#1FA971",d:"#04342C",tl:2},
  {k:"object",n:"Object",c:"#3C8FE6",d:"#082E57",tl:-2},
  {k:"food",n:"Food",c:"#F5A524",d:"#4a2a02",tl:3},
- {k:"cities",n:"Cities",c:"#8C6CF0",d:"#26185e",tl:-2}];
+ {k:"cities",n:"City or country",c:"#8C6CF0",d:"#26185e",tl:-2}];
 const ICON={
  person:'<circle cx="24" cy="16" r="9" fill="#fff"/><path d="M7 44c1-10 8-16 17-16s16 6 17 16z" fill="#fff"/><circle cx="21" cy="15" r="1.8" fill="#222"/><circle cx="27" cy="15" r="1.8" fill="#222"/><path d="M20.5 20q3.5 3 7 0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
  animal:'<ellipse cx="24" cy="31" rx="10" ry="8.5" fill="#fff"/><ellipse cx="11" cy="21" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="37" cy="21" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="18" cy="12" rx="4" ry="5.5" fill="#fff"/><ellipse cx="30" cy="12" rx="4" ry="5.5" fill="#fff"/>',
@@ -21,6 +21,13 @@ const S={view:"",code:"",host:false,off:0,lastClk:0,me:null,hs:null,st:null,rd:0
 /* ---------------- words + validation ---------------- */
 async function loadWords(){if(WD)return WD;const r=await fetch("ensan-words.json?v=3");const d=await r.json();WD={set:{},by:{},alias:{}};
   CATS.forEach(c=>{const L=d[c.k]||[];WD.set[c.k]=new Set(L);const b={};L.forEach(w=>{(b[w[0]]=b[w[0]]||[]).push(w)});WD.by[c.k]=b;WD.alias[c.k]=(d.alias||{})[c.k]||{}});
+  Object.assign(WD.alias.cities,{
+    "u a e":"united arab emirates","united states of america":"united states",
+    "palestinian territories":"palestine","myanmar burma":"myanmar",
+    "st lucia":"saint lucia","st kitts and nevis":"saint kitts and nevis",
+    "st vincent and the grenadines":"saint vincent and the grenadines",
+    "congo kinshasa":"democratic republic of the congo","congo brazzaville":"congo"
+  });
   WD.dict=new Set(d.dict||[]);CATS.forEach(c=>(d[c.k]||[]).forEach(w=>w.split(" ").forEach(t=>WD.dict.add(t))));
   const bb={};(d.big||[]).forEach(w=>{(bb[w[0]]=bb[w[0]]||[]).push(w)});WD.fz={cities:bb};return WD}
 const nrm=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
@@ -32,7 +39,7 @@ function lev(a,b,lim){if(Math.abs(a.length-b.length)>lim)return lim+1;let pp=nul
 function fuzzy(cat,n){if(n.length<5)return null;const lim=n.length>=10?2:1;let best=null,bd=lim+1;for(const w of(((WD.fz||{})[cat]||WD.by[cat])[n[0]]||[])){const d=lev(w,n,lim);if(d<bd){bd=d;best=w;if(d===1&&lim===1)break}}return bd<=lim?best:null}
 function gib(n){const w=n.replace(/ /g,"");if(w.length<2)return true;if(w.length>2&&!/[aeiouy]/.test(w))return true;if(/([a-z])\1\1/.test(w))return true;if(/([a-z]{2,3})\1\1/.test(w))return true;if(w.length>3&&/^([a-z]{2})\1/.test(w)&&!WD.set.person.has(w))return true;if(/[^aeiouy\s]{5,}/.test(w))return true;
   if(w.length>5&&/[qxzjkvw]{2}/.test(w))return true;return false}
-export function judge(cat,raw,L){const n=nrm(raw);if(!n)return{s:"empty"};if(n[0]!==L.toLowerCase())return{s:"letter",c:n};
+export function judge(cat,raw,L){const n=nrm(cat==="cities"?String(raw||"").replace(/&/g," and "):raw);if(!n)return{s:"empty"};if(n[0]!==L.toLowerCase())return{s:"letter",c:n};
   let c=look(cat,n);if(c)return{s:"ok",c};if(gib(n))return{s:"word",c:n};
   for(const o of CATS)if(o.k!==cat&&look(o.k,n))return{s:"cat",c:n,o:o.k};const real=n.split(" ").every(t=>sing(t).some(v=>WD.dict.has(v)));if(!real){c=fuzzy(cat,n);if(c)return{s:"ok",c,fix:1};if(cat!=="person"&&cat!=="cities")return{s:"word",c:n}}
   const sg=sing(n);return{s:"q",c:sg[sg.length-1]}}
@@ -66,17 +73,51 @@ async function enter(code,host){S.code=code;S.host=host;view(`<div class="eh-mid
   try{R=await Promise.race([RM.join("ensan-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="eh-mid"><h1 class="eh-h">Couldn't open that room</h1><button class="eh-btn" data-a="menu">Back</button></div>`)}
   const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,lk:me.look&&Object.keys(me.look).length?me.look:null,host,jt:Date.now(),rdy:!!host}).catch(()=>{});
   if(host){S.hs={ph:"lobby",cfg:{dur:J.gameNight?Math.max(30,60-10*(J.gameNight.lv||0)):60,classic:false},gid:Date.now().toString(36)};if(J.gameNight)S.hs.nr=J.gameNight.rounds||10;pub();HT=setInterval(htick,200);if(J.gameNight)gnWait(()=>peers().length,()=>{if(R&&S.hs&&S.hs.ph==="lobby")hstart()})}
+  R.onWriteError?.(()=>toast("Room update failed. Check your connection and rejoin."));
   R.onPeers(onPeers);CT=setInterval(clock,200)}
 function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view=""}
-function pub(){if(R&&S.host)R.presence({st:S.hs,clk:Date.now()}).catch(()=>{})}
+// Keep the referee's full answer records local. Send only what this screen needs.
+function roomState(st){
+  if(!st.order)return st;
+  const {pl,res,stats,hist,...out}=st;
+  out.names=st.order.map(u=>pl[u].nm);
+  if(st.ph==="final")out.stats=stats;
+  if(st.ph==="board")out.stats=Object.fromEntries(st.order.map(u=>[u,{u:stats[u].u,d:stats[u].d}]));
+  if(["vote","rev","table","board"].includes(st.ph)){
+    out.points=st.order.map(u=>res.rp[u]||0);
+    if(st.ph!=="board")out.rows=st.order.map(u=>res.cells[u].map((x,i)=>{
+      if(!x.a||(st.ph==="vote"&&x.s!=="q")||(st.ph==="rev"&&i!==st.ci))return null;
+      return [x.a,x.s,x.p,x.g||0];
+    }));
+  }
+  return out;
+}
+function readState(st){
+  if(!st||!st.names)return st;
+  const out={...st,pl:{}},res={L:st.L,rp:{},q:[],cells:{}};
+  st.order.forEach((u,k)=>{
+    const peer=byU(u);
+    out.pl[u]={av:peer?.presence.av,lk:peer?.presence.lk,nm:st.names[k]};
+    if(st.points)res.rp[u]=st.points[k];
+    if(st.rows)res.cells[u]=st.rows[k].map((row,i)=>{
+      const [a,s,p,g]=row||["","empty",0,0];
+      if(s==="q")res.q.push(u+"|"+i);
+      return {a,s,p,g};
+    });
+  });
+  if(st.points)out.res=res;
+  return out;
+}
+function pub(){if(R&&S.host)R.presence({st:roomState(S.hs),clk:Date.now()}).catch(()=>{})}
 function hset(p){S.hs=Object.assign({},S.hs,p);pub();S.st=S.hs;render()}
 
-function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}S.st=P.st||null}
+function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}S.st=readState(P.st)||null}
   if(S.host)S.st=S.hs;
   if(!h&&S.st&&S.st.ph!=="final"&&!S.host){S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">The host left</h1><p class="eh-s">The room closed.</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
   render()}
 
 /* ---------------- host referee ---------------- */
+const roundKey=st=>st.gid+":"+st.rd;
 function inOrder(){return S.hs.order||[]}
 function nextSpin(rd){const o=inOrder(),now=Date.now();hset({ph:"spin",rd,sp:o[(rd-1)%o.length],L:null,t:now,e:now+10000,stopBy:null,res:null,ci:0})}
 function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,J.gameNight?12:10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null,lk:p.presence.lk||null});
@@ -84,30 +125,30 @@ function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt
   S.hs=Object.assign({},S.hs,{order,pl,used:[],tot:z,prev:null,stats:Object.fromEntries(order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}])),gid:Date.now().toString(36),hist:[]});nextSpin(1)}
 function htick(){if(!S.host||!R||!S.hs)return;const st=S.hs,now=Date.now();
   switch(st.ph){
-   case"spin":{const pp=byU(st.sp);if((pp&&pp.presence.spin===st.rd)||!pp||now>=st.e){const left=ABC.filter(l=>!st.used.includes(l));const L=left[Math.floor(Math.random()*left.length)];
-     hset({ph:"wheel",L,used:st.used.concat(L),auto:!(pp&&pp.presence.spin===st.rd),t:now,e:now+4800})}break}
+   case"spin":{const pp=byU(st.sp);if((pp&&pp.presence.spin===roundKey(st))||!pp||now>=st.e){const left=ABC.filter(l=>!st.used.includes(l));const L=left[Math.floor(Math.random()*left.length)];
+     hset({ph:"wheel",L,used:st.used.concat(L),auto:!(pp&&pp.presence.spin===roundKey(st)),t:now,e:now+4800})}break}
    case"wheel":if(now>=st.e)hset({ph:"count",t:now,e:now+3200});break;
    case"count":if(now>=st.e)hset({ph:"write",t:now,e:now+(st.cfg.dur||60)*1000});break;
-   case"write":{const s=peers().find(p=>p.presence.stop===st.rd&&st.order.includes(p.by));
+   case"write":{const s=peers().find(p=>p.presence.stop===roundKey(st)&&st.order.includes(p.by));
      if(s)hset({ph:"stop",stopBy:s.by,t:now,e:now+(st.cfg.classic?300:3000)});else if(now>=st.e)hset({ph:"lock",t:now,e:now+3500});break}
    case"stop":if(now>=st.e)hset({ph:"lock",t:now,e:now+3500});break;
-   case"lock":{const all=st.order.every(u=>{const p=byU(u);return !p||(p.presence.ans&&p.presence.ans.rd===st.rd)});if(all||now>=st.e)hcompute();break}
-   case"vote":{const q=st.res.q;const all=q.every(id=>{const own=id.split("|")[0];return st.order.filter(u=>u!==own&&byU(u)).every(u=>{const v=byU(u).presence.vote;return v&&v.rd===st.rd&&v.v&&v.v[id]!=null})});
+   case"lock":{const all=st.order.every(u=>{const p=byU(u);return !p||(p.presence.ans&&p.presence.ans.gid===st.gid&&p.presence.ans.rd===st.rd)});if(all||now>=st.e)hcompute();break}
+   case"vote":{const q=st.res.q;const all=q.every(id=>{const own=id.split("|")[0];return st.order.filter(u=>u!==own&&byU(u)).every(u=>{const v=byU(u).presence.vote;return v&&v.gid===st.gid&&v.rd===st.rd&&v.v&&v.v[id]!=null})});
      if(all||now>=st.e)hscore();break}
    case"rev":if(now>=st.e){if(st.ci<CATS.length-1)hset({ci:st.ci+1,t:now,e:now+revDur()});else hset({ph:"table",t:now,e:now+11000})}break;
    case"table":if(now>=st.e)hset({ph:"board",t:now,e:now+9000});break;
    case"board":if(now>=st.e){if(st.rd>=RN())hset({ph:"final",t:now});else nextSpin(st.rd+1)}break}}
 const revDur=()=>2600+600*inOrder().length;
 function hcompute(){const st=S.hs,L=st.L,cells={},q=[];
-  st.order.forEach(u=>{const p=byU(u),a=p&&p.presence.ans&&p.presence.ans.rd===st.rd?p.presence.ans:null;
+  st.order.forEach(u=>{const p=byU(u),a=p&&p.presence.ans&&p.presence.ans.gid===st.gid&&p.presence.ans.rd===st.rd?p.presence.ans:null;
     cells[u]=CATS.map((c,ci)=>{const raw=a&&Array.isArray(a.a)?String(a.a[ci]||"").slice(0,40):"";const j=judge(c.k,raw,L);if(j.s==="q")q.push(u+"|"+ci);return{a:raw.trim(),s:j.s,c:j.c||"",o:j.o||null,p:0}});
     cells[u].t=a&&typeof a.t==="number"?a.t:null});
   const res={L,cells,q,rp:{}};
   if(q.length&&st.order.length>1){hset({ph:"vote",res,t:Date.now(),e:Date.now()+16000})}else{S.hs.res=res;q.forEach(id=>{const[u,ci]=id.split("|");res.cells[u][ci].s="nol"});hscore()}}
 function hscore(){const st=S.hs,res=st.res,now=Date.now();
   res.q.forEach(id=>{const[u,ci]=id.split("|"),cell=res.cells[u][ci];if(cell.s!=="q")return;let y=0,n=0;
-    st.order.forEach(v=>{if(v===u)return;const p=byU(v);const vv=p&&p.presence.vote;if(vv&&vv.rd===st.rd&&vv.v&&vv.v[id]!=null){vv.v[id]?y++:n++}});
-    let ok=y>n;if(y===n){const hv=meP()&&meP().presence.vote;ok=hv&&hv.rd===st.rd&&hv.v&&hv.v[id]!=null&&myId()!==u?!!hv.v[id]:false}
+    st.order.forEach(v=>{if(v===u)return;const p=byU(v);const vv=p&&p.presence.vote;if(vv&&vv.gid===st.gid&&vv.rd===st.rd&&vv.v&&vv.v[id]!=null){vv.v[id]?y++:n++}});
+    let ok=y>n;if(y===n){const hv=meP()&&meP().presence.vote;ok=hv&&hv.gid===st.gid&&hv.rd===st.rd&&hv.v&&hv.v[id]!=null&&myId()!==u?!!hv.v[id]:false}
     cell.s=ok?"acc":"rej";cell.y=y;cell.n=n});
   const tot=Object.assign({},st.tot),stats=JSON.parse(JSON.stringify(st.stats)),prevRank=ranks(st.tot);
   CATS.forEach((c,ci)=>{const g={};st.order.forEach(u=>{const x=res.cells[u][ci];if(x.s==="ok"||x.s==="acc"){const k=gkey(c.k,x.c);(g[k]=g[k]||[]).push(u)}});
@@ -126,11 +167,14 @@ function clock(){const st=S.st;if(!st)return;const left=Math.max(0,Math.ceil((st
   if(st.ph==="stop"){const el=UI.querySelector(".eh-stopn");if(el)el.textContent=Math.max(0,Math.ceil((st.e-hnow())/1000))}}
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function lockNow(){const st=S.st;if(!st||S.locked===st.rd)return;S.locked=st.rd;UI.querySelectorAll(".eh-in").forEach(i=>{i.disabled=true;i.blur()});
-  const a=CATS.map((c,ci)=>S.ans[ci]||"");R&&R.presence({ans:{rd:st.rd,a,t:S.full}}).catch(()=>{});S.sent=st.rd;const ov=UI.querySelector(".eh-lockov");if(ov)ov.classList.add("on")}
+  const a=CATS.map((c,ci)=>S.ans[ci]||"");R&&R.presence({ans:{gid:st.gid,rd:st.rd,a,t:S.full}}).catch(()=>{});S.sent=st.rd;const ov=UI.querySelector(".eh-lockov");if(ov)ov.classList.add("on")}
 
 /* ---------------- rendering ---------------- */
 function view(html,cls){UI.className="eh-ui "+(cls||"");UI.innerHTML=html}
 function render(){const st=S.st;
+  if(st&&S.gameId!==st.gid){
+    S.gameId=st.gid;S.voted={};S.locked=S.spun=S.landRd=S.ansRd=0;S.view="";
+  }
   if(!R)return;
   if(!st||st.ph==="lobby")return stage("lobby",lobby);
   const me=myId();
@@ -145,10 +189,10 @@ function render(){const st=S.st;
    case"table":return stage("table"+st.rd,tableView);
    case"board":return stage("board"+st.rd,boardView);
    case"final":return stage("final"+st.gid,finalView)}}
-function stage(key,fn){if(S.view===key&&key!=="lobby")return;S.view=key;fn()}
+function stage(key,fn){if(S.view===key&&key!=="lobby")return;S.view=key;try{fn()}catch(err){S.view="";throw err}}
 
 function menu(){S.view="menu";leave();view(`<div class="eh-mid">
-  ${logo()}<p class="eh-s">Person · Animal · Object · Food · Cities. One letter. Twelve rounds. Shout STOP.</p>
+  ${logo()}<p class="eh-s">Person · Animal · Object · Food · City or country. One letter. Twelve rounds. Shout STOP.</p>
   <div class="eh-row"><button class="eh-btn big" data-a="create">Create a room</button></div>
   <div class="eh-row"><input id="eh-code" class="eh-code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="eh-btn" data-a="join">Join</button></div>
   <p class="eh-s sm">2 to 10 players. Group Code Friends: make a room and send the link.</p></div>`,"menu")}
@@ -180,7 +224,7 @@ function wheelView(spinning){const st=S.st,me=myId(),mine=st.sp===me;
   if(spinning&&st.L){const i=ABC.indexOf(st.L),sg=360/26,el=hnow()-st.t,dur=4400;const fin=360*7-((i+.5)*sg);
     if(el>=dur-200){wh.style.transform=`rotate(${fin}deg)`;landed()}else{wh.style.transform="rotate(0deg)";requestAnimationFrame(()=>requestAnimationFrame(()=>{wh.style.transition=`transform ${(dur-el)/1000}s cubic-bezier(.12,.72,.15,1)`;wh.style.transform=`rotate(${fin}deg)`}));
       let k=0,tt=0;const tick=()=>{if(S.view!=="wheel"+st.rd)return;const p=Math.min(1,(tt)/(dur-el));snd("tick");k++;const gap=40+Math.pow(p,2.2)*420;tt+=gap;if(tt<dur-el-80)setTimeout(tick,gap);else setTimeout(landed,Math.max(0,dur-el-tt+80))};tick()}}}
-function doSpin(){const st=S.st;if(!st||st.ph!=="spin"||st.sp!==myId()||S.spun===st.rd)return;S.spun=st.rd;snd("wob");const w=UI.querySelector("#eh-wheel");if(w){w.style.transition="transform .5s ease-in";w.style.transform="rotate(200deg)"}R.presence({spin:st.rd}).catch(()=>{})}
+function doSpin(){const st=S.st;if(!st||st.ph!=="spin"||st.sp!==myId()||S.spun===st.rd)return;S.spun=st.rd;snd("wob");const w=UI.querySelector("#eh-wheel");if(w){w.style.transition="transform .5s ease-in";w.style.transform="rotate(200deg)"}R.presence({spin:roundKey(st)}).catch(()=>{})}
 function landed(){const st=S.st;if(S.landRd===st.rd)return;S.landRd=st.rd;snd("land");const b=UI.querySelector(".eh-wl .eh-big");if(b)b.innerHTML=`It's <span class="eh-lt">${st.L}</span>!`;UI.querySelector(".eh-spinner")&&UI.querySelector(".eh-spinner").classList.add("cheer")}
 function countView(){const st=S.st;S.cnt=0;S.ans={};S.full=null;S.locked=0;S.lastBeep=0;
   view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-bigL">${st.L}</div><p class="eh-big">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
@@ -216,7 +260,7 @@ function tableView(){const st=S.st,res=st.res;
    </tbody></table></div></div>`,"tbv");clock()}
 function sorted(){const st=S.st;return st.order.slice().sort((a,b)=>st.tot[b]-st.tot[a])}
 function boardHTML(full){const st=S.st;if(!st||!st.tot)return"";const rk=ranks(st.tot),pr=st.prev||{};
-  return `<div class="eh-bd">${sorted().map(u=>{const d=(pr[u]||rk[u])-rk[u];const sx=st.stats[u];return `<div class="eh-br" data-u="${esc(u)}"><span class="eh-rk">${rk[u]}</span>${av(u,36)}<b>${nmOf(u)}</b>
+  return `<div class="eh-bd">${sorted().map(u=>{const d=(pr[u]||rk[u])-rk[u];const sx=st.stats?.[u];return `<div class="eh-br" data-u="${esc(u)}"><span class="eh-rk">${rk[u]}</span>${av(u,36)}<b>${nmOf(u)}</b>
     ${full?`<span class="eh-mv ${d>0?"up":d<0?"dn":""}">${d>0?"▲"+d:d<0?"▼"+(-d):"–"}</span><span class="eh-rp">+${st.res?st.res.rp[u]||0:0}</span><span class="eh-ud">${sx.u} unique · ${sx.d} shared</span>`:""}<span class="eh-tt">${st.tot[u]}</span></div>`}).join("")}</div>`}
 function boardView(){const st=S.st,next=st.rd<RN()?st.order[st.rd%st.order.length]:null;const pr=st.prev||{};
   view(`<div class="eh-bv"><div class="eh-hrow"><h2 class="eh-h2">Leaderboard · after round ${st.rd}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
@@ -247,9 +291,9 @@ function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
   if(a==="classic"&&S.host){S.hs.cfg=Object.assign({},S.hs.cfg,{classic:b.dataset.v==="1"});hset({});return}
   if(a==="start"&&S.host)return hstart();
   if(a==="spin")return doSpin();
-  if(a==="stop"){const st=S.st;if(st.ph!=="write"||!CATS.every((c,ci)=>(S.ans[ci]||"").trim()))return;R.presence({stop:st.rd}).catch(()=>{});b.classList.add("hit");snd("stop");return}
+  if(a==="stop"){const st=S.st;if(st.ph!=="write"||!CATS.every((c,ci)=>(S.ans[ci]||"").trim()))return;R.presence({stop:roundKey(st)}).catch(()=>{});b.classList.add("hit");snd("stop");return}
   if(a==="vote"){const st=S.st,id=b.dataset.id,v=+b.dataset.v;S.voted[st.rd+":"+id]=v;const all={};Object.keys(S.voted).forEach(k=>{const[r,...rest]=k.split(":");if(+r===st.rd)all[rest.join(":")]=S.voted[k]});
-    R.presence({vote:{rd:st.rd,v:all}}).catch(()=>{});snd("vote");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
+    R.presence({vote:{gid:st.gid,rd:st.rd,v:all}}).catch(()=>{});snd("vote");b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
   if(a==="next"&&S.host){S.hs.e=Date.now();htick();return}
   if(a==="again"&&S.host){S.hs={ph:"lobby",cfg:S.hs.cfg,gid:Date.now().toString(36)};pub();S.st=S.hs;S.view="";render();return}}
 function toast(t){const d=document.createElement("div");d.className="eh-toast";d.textContent=t;ROOT.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -320,7 +364,7 @@ const CSS=`
 .eh-cards{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:16px 4px 40vh}
 .eh-card{background:var(--c);border-radius:20px;padding:10px 10px 12px;box-shadow:0 6px 0 var(--d);transform:rotate(var(--tl));display:flex;flex-direction:column;gap:8px;transition:transform .15s}
 .eh-card:focus-within{transform:rotate(0) scale(1.03);box-shadow:0 6px 0 var(--d),0 0 0 4px #fff}
-.eh-ch{display:flex;align-items:center;gap:6px}.eh-ch b{font-size:22px;font-weight:400;text-shadow:0 2px 0 var(--d)}
+.eh-card:last-child .eh-ch b{font-size:16px;line-height:1.1}.eh-ch{display:flex;align-items:center;gap:6px}.eh-ch b{font-size:22px;font-weight:400;text-shadow:0 2px 0 var(--d)}
 .eh-in{width:100%;border:0;border-radius:12px;padding:10px 12px;font:400 22px "Lilita One",sans-serif;color:var(--d);background:#fff;box-shadow:inset 0 3px 0 #0002}.eh-in:disabled{background:#ffffffc0}
 .eh-lockov,.eh-stopov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:4;pointer-events:none}
 .eh-lockov.on{display:flex;background:#140f30cc}.eh-lockov b{font-size:46px;color:#FFD23F;animation:ehin .4s}.eh-lockov span{font-family:system-ui;font-weight:700;color:#d9d2ff}

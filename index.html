@@ -1452,7 +1452,10 @@ const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",auth
     const ref=F.db.ref("rooms/"+name),meRef=ref.child(PEER);
     let mine={},raw={},snap=[],subs=[],tmr=null,alive=true;
     meRef.onDisconnect().remove();
-    const push=()=>{tmr=null;if(alive)meRef.set({by:F.uid,p:JSON.stringify(mine),t:TS()}).catch(()=>{})};
+    let writeError=null;
+    const push=()=>{tmr=null;if(alive)meRef.set({by:F.uid,p:JSON.stringify(mine),t:TS()}).catch(err=>{
+      if(alive&&writeError)writeError(err);
+    })};
     const build=()=>{
       const out=Object.entries(raw).filter(([peer])=>peer!==PEER).map(([peer,x])=>{let pr={};try{pr=JSON.parse(x&&x.p||"{}")}catch(e){}
         return{peer,by:x&&x.by||null,isMe:!!x&&x.by===F.uid,sameTab:false,kind:"viewer",guest:false,presence:pr,updatedAt:Date.now()}});
@@ -1466,6 +1469,7 @@ const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",auth
     push();
     return{
       name,
+      onWriteError(fn){writeError=fn},
       presence(patch){if(!alive)return Promise.reject(new Error("left"));for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}
         if(!tmr)tmr=setTimeout(push,80);setTimeout(fire,0);return Promise.resolve()},
       peers(){return snap},
@@ -3476,7 +3480,7 @@ window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderA
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await import("./feud.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./ensan.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
   try{const m=await import("./kart.js?v=44");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
