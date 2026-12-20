@@ -345,7 +345,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     st.items.push(i);
     if(id==="stairs"){st.stair=i;C.toast("Tap the stairs or Upstairs to change floors")}
     if(mounted(i)||id==="stairs")build();else placeMesh(i);
-    select(i);write();tray()
+    select(i);write();tray();C.onPlaced?.()
   }
   function storeSel(){
     const i=st.sel;if(!i)return;

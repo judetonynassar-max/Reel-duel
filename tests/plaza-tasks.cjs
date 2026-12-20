@@ -1,0 +1,21 @@
+const assert=require("node:assert/strict"), fs=require("node:fs"),vm=require("node:vm");
+const read=f=>fs.readFileSync(require.resolve("../"+f),"utf8");
+const {tracker,TASKS}=vm.runInNewContext(read("avtasks.js").replace(/^export /gm,"")+";({tracker,TASKS})");
+let date="2026-12-21",coins=0;
+const claims=new Set();
+const J={me:{},grant(id,amount){if(claims.has(id))return null;claims.add(id);coins+=amount;return {coins:amount}}};
+function create(){return tracker(J,()=>{},()=>date)}
+let t=create();
+t.add("bake");assert.equal(coins,50);
+t.add("bake");assert.equal(coins,50);
+t.add("walk",29.5);assert.equal(coins,50);
+const html=read("index.html"),save=html.slice(html.indexOf("  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(d.plazaTasks"),html.indexOf("  if(d.gf&&"));
+const m={};vm.runInNewContext(save,{d:J.me,m});
+J.me=m;t=create();t.add("walk",.5);assert.equal(coins,70);
+t.add("bake");assert.equal(coins,145);
+for(const [action] of TASKS)t.add(action,500);
+const total=TASKS.reduce((n,q)=>n+q[3],0);
+assert.equal(coins,total);assert.equal(claims.size,TASKS.length);
+J.me={};t=create();t.add("bake");assert.equal(coins,total);
+date="2026-12-22";t.add("bake");assert.equal(coins,total+50);
+console.log(TASKS.length,"tasks passed, including save, duplicate protection and daily reset");

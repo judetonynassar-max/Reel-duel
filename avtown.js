@@ -2,13 +2,14 @@
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
-import {AREAS,AW,BEACH_END,areaX0,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs,scenery} from "./avareas.js?v=2";
+import {AREAS,AW,BEACH_END,areaX0,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs,scenery} from "./avareas.js?v=3";
 export const PRICES={plot:2000,cabin:3000,house:8000,villa:24000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin],["house",PRICES.house],["villa",PRICES.villa]];
 /* road runs along x; north side faces the sea, south side faces the camera */
 export const PLOTS={beach:[["b0",-33,-8.6,0],["b1",-25,9.6,1],["b2",22,-8.6,0],["b3",30,9.6,1],["b4",38,-8.6,0]]};
-export const ROAD={x:44,x0:-44,x1:44};
+export const ROAD={x:BEACH_END,x0:-BEACH_END,x1:BEACH_END};
+export const BAKERY={x:-60,z:-6};
 const PLOT_DX=[[10,0],[19,1],[28,0],[37,1],[46,0]];
 export function layout(u){const P=PLOTS.beach.map(([id,x,z,s])=>[id,x,z,s,0]),S=[["sb0",-40,1,0],["sb1",40,1,0]];
   for(let i=1;i<=u;i++){const X0=areaX0(i),pre=AREAS[i][3];PLOT_DX.forEach(([dx,so],k)=>P.push([pre+k,X0+dx,so?9.6:-8.6,so,i]));S.push(["s"+pre+"0",X0+5,1,i],["s"+pre+"1",X0+55,0,i])}return {P,S}}
@@ -79,10 +80,36 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
 
   let shops=[],gate=null,tickers=[],labels=[];const LV=new T.Vector3();
   function buildArea(world,id){grp=new T.Group();world.add(grp);plots=[];shops=[];gate=null;tickers=[];labels=[];area=id;if(id!=="beach"){ROAD.x0=-44;ROAD.x1=44;return}
-    const tw=view?townOf({town:view.town}):townOf(me()),u=unlocked(tw),L=layout(u);ROAD.x0=-44;ROAD.x1=BEACH_END+AW*u+(u<AREAS.length-1?0:-1);ROAD.x=ROAD.x1;
+    const tw=view?townOf({town:view.town}):townOf(me()),u=unlocked(tw),L=layout(u);ROAD.x0=-BEACH_END;ROAD.x1=BEACH_END+AW*u+(u<AREAS.length-1?0:-1);ROAD.x=ROAD.x1;
     /* longer boardwalk: planks out to the end of the beach */
     const pk=[new T.MeshStandardMaterial({color:"#c9a26b",roughness:.8}),new T.MeshStandardMaterial({color:"#b88f58",roughness:.8})];
-    for(let x=-44;x<=BEACH_END;x+=1.07){if(Math.abs(x)<16.1)continue;const o=new T.Mesh(new T.BoxGeometry(1.05,.12,5.2),pk[Math.round(x/1.07)&1]);o.position.set(x,.06,-.6);grp.add(o)}
+    // The longer promenade still uses two draw calls for all its planks.
+    for(let parity=0;parity<2;parity++){
+      const xs=[];
+      for(let j=-78;j<=78;j++)if(Math.abs(j)>15&&(j&1)===parity)xs.push(j*1.07);
+      const deck=new T.InstancedMesh(new T.BoxGeometry(1.05,.12,5.2),pk[parity],xs.length);
+      xs.forEach((x,i)=>deck.setMatrixAt(i,new T.Matrix4().makeTranslation(x,.06,-.6)));
+      grp.add(deck);
+    }
+    const bakery=shopModel(T,"bakery",2);
+    bakery.position.set(BAKERY.x,0,BAKERY.z);grp.add(bakery);
+    const fountain=gardenModel(T,"gfountain");
+    fountain.scale.setScalar(2);fountain.position.set(60,0,-6);grp.add(fountain);
+    const trim=mats();
+    for(const sign of [-1,1]){
+      const x=sign*BEACH_END;
+      signPost(grp,sign*47,2.8,sign<0?"‹ West bakery":"Fountain square ›","#ffd75b","#241843");
+      signPost(grp,sign*60,-3.5,sign<0?"Bake a cake":"Fountain square","#fff","#241843");
+      for(const dx of [51,55,66,71,76,80])cypress(grp,sign*dx,6,1.3+(dx%3)*.3,trim);
+      for(const dx of [52,69,77]){
+        const m=gardenModel(T,"gbench");m.position.set(sign*dx,0,-5);grp.add(m)
+      }
+      if(sign===1&&u<AREAS.length-1)continue;
+      const edge=sign<0?x:ROAD.x1;
+      for(const z of [-6,-3,0,3,6])box(grp,.23,1.6,.23,trim.wood,edge,.8,z);
+      for(const y of [.55,1.33])box(grp,.16,.13,12,trim.wood,edge,y,0);
+      signPost(grp,edge-sign*.6,-3,"End of the road","#fff","#241843");
+    }
     for(let i=1;i<=u;i++)scenery(T,grp,AREAS[i][0],areaX0(i));
     if(!view){signPost(grp,-15.5,2.6,"‹ Plots for sale","#F5C542","#1a0f3a");signPost(grp,16,2.6,"Plots for sale ›","#F5C542","#1a0f3a")}
     /* area name signs at each area entrance */
@@ -121,7 +148,12 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     const s=sprite(`+${fmt(n)} coins`,"#F5C542","#1a0f3a",3.4);s.position.set(0,(e.k==="icecream"?5.6:4.6)+1.1,0);sh.g.add(s);sh.coin=s}
   function tick(){if(view)return;shops.forEach(sh=>{if(!sh.e)return;const n=shopReady(townOf(me()).s[sh.id]);if(n!==sh.shown)coinSign(sh)})}
   /* walking into a house pushes you out (player only) */
-  function collide(p){for(const sh of shops){if(!sh.e)continue;const cz=sh.z+(sh.south?.3:-.3),hx=2.5,hz=2.1,dx=p.x-sh.x,dz=p.z-cz;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=sh.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}
+  function collide(p){
+    for(const x of [-60,60]){
+      const dx=p.x-x,dz=p.z+6,d=Math.hypot(dx,dz);
+      if(d<2.3){p.x=x+dx*2.3/(d||1);p.z=-6+(dz||(!d?1:0))*2.3/(d||1)}
+    }
+    for(const sh of shops){if(!sh.e)continue;const cz=sh.z+(sh.south?.3:-.3),hx=2.5,hz=2.1,dx=p.x-sh.x,dz=p.z-cz;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=sh.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}
     for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?-q.zo:q.zo),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
       if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=q.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}}
   /* houses between the camera and you turn see-through */

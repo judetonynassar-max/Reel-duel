@@ -2,7 +2,7 @@
    Original designs built from simple shapes. Nothing here changes any game. */
 /* [id, name, unlock price, plot prefix]; beach is the start, the rest unlock one after another */
 export const AREAS=[["beach","Beach Boardwalk",0,"b"],["souk","Souk Street",8000,"k"],["cedar","Cedar Mountain Village",20000,"c"],["harbor","Harbor",45000,"h"],["downtown","Downtown Beirut",100000,"d"]];
-export const AW=60,BEACH_END=44;
+export const AW=60,BEACH_END=84;
 export const areaX0=i=>BEACH_END+AW*(i-1);
 /* shops: every type earns the same, the look is your choice */
 export const SHOPS=[["bakery","Manakish bakery"],["juice","Juice stand"],["barber","Barber"],["souvenir","Souvenir stall"],["kaak","Ka'ak cart"],["icecream","Ice cream kiosk"]];
