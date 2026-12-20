@@ -504,7 +504,7 @@ const CSS=`
 .pc-art{position:relative;width:48%;flex:none;background:linear-gradient(180deg,#27b6ff,#1a7de0);display:grid;place-items:center;overflow:hidden}
 .pc-spot{position:absolute;left:50%;top:-20%;width:90%;height:140%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.5),rgba(255,255,255,0) 65%)}
 .pc-ped{position:absolute;bottom:14%;left:50%;width:70%;height:12%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#0007,#0000 70%)}
-.pc-art img{position:relative;width:auto!important;height:92%!important;max-width:98%;object-fit:contain;margin-bottom:12%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+.pc-art img{position:absolute;left:50%;top:-52%;transform:translateX(-50%);width:auto!important;height:200%!important;max-width:none!important;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .pc-rar{position:absolute;right:calc(var(--vh)*1.2);top:calc(var(--vh)*.8);font:400 calc(var(--vh)*3.6) "Lilita One",sans-serif;-webkit-text-stroke:calc(var(--vh)*.6) #1a0f3a;paint-order:stroke fill}
 .pc-st{position:absolute;left:calc(var(--vh)*.8);top:calc(var(--vh)*.6);display:flex}.pcs{width:calc(var(--vh)*4.2);height:calc(var(--vh)*4.2)}
 .pc-nm{position:absolute;left:0;right:0;bottom:0;background:#000b;display:flex;align-items:center;gap:calc(var(--vh)*1.2);padding:calc(var(--vh)*.6) calc(var(--vh)*1.2)}.pc-nm u{width:calc(var(--vh)*4.6);height:calc(var(--vh)*4.6);border-radius:50%;display:grid;place-items:center;text-decoration:none;font:400 calc(var(--vh)*3) "Lilita One",sans-serif;color:#141414;border:2px solid #141414;flex:none}.pc-nm b{font:400 calc(var(--vh)*5) "Lilita One",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -626,9 +626,12 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   if(M.mods.machines)place(5,25,70,(x,z)=>addObj({k:"machine",x,z,r:2,cd:0,mesh:machineMesh()}));
   if(M.mods.whack)pk("mole",8,20,85);if(M.mods.critters)pk("critter",8,20,85);
   if(M.mods.imposters)M.objs.filter(o=>o.k==="chest").forEach(o=>{if(R()<.28)o.imp=true});
-  // vines: shrinking square
-  {const vm=new THREE.Group();[[0,1,2,.1],[0,-1,2,.1],[1,0,.1,2],[-1,0,.1,2]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:0x1e4d1a,transparent:true,opacity:.82,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x*.95,.12,z*.95);vm.add(m)});sc.add(vm);M.vineMesh=vm;
-   const wall=new THREE.Group();[[0,1,2,.02],[0,-1,2,.02],[1,0,.02,2],[-1,0,.02,2]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,3,d),new THREE.MeshLambertMaterial({color:0x2f7a28,transparent:true,opacity:.9}));m.position.set(x,1.5,z);wall.add(m)});sc.add(wall);M.vineWall=wall}
+  // vines: thorny creeping wall + overgrown ground behind it
+  {const vm=new THREE.Group();[0,1,2,3].forEach(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x14380f,transparent:true,opacity:.92,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;vm.add(m)});sc.add(vm);M.vineGround=vm;
+   M.vineMesh={scale:{set(){}}};M.vineWall={scale:{set(){}}};
+   const NB=520,bg=new THREE.IcosahedronGeometry(1.5,1),sg=new THREE.ConeGeometry(.28,1.5,5),fg=new THREE.SphereGeometry(.55,8,6);
+   const bush=new THREE.InstancedMesh(bg,new THREE.MeshLambertMaterial({color:0xffffff}),NB),spk=new THREE.InstancedMesh(sg,new THREE.MeshLambertMaterial({color:0xf4f0d0}),NB*2),flw=new THREE.InstancedMesh(fg,new THREE.MeshLambertMaterial({color:0xff8a1f,emissive:0x552200}),NB);
+   [bush,spk,flw].forEach(m=>{m.frustumCulled=false;m.count=0;sc.add(m)});M.vineInst={bush,spk,flw,last:-1,NB}}
   // pickup spots meshes
   M.objs.filter(o=>o.k==="spot").forEach(o=>{o.mesh=spotMesh(o.sub);o.mesh.position.set(o.x,0,o.z);sc.add(o.mesh)});
 }
@@ -1170,12 +1173,12 @@ function hurtObj(o,d,by){o.hp-=d;o.hitT=.15;if(o.hp<=0){o.cd=o.k==="box"?30:o.k=
 /* ---------- spells ---------- */
 function castSpell(sq,k){const idx=sq.spells.indexOf(k);if(idx<0)return;if(M.net&&!sq.remote)netEv({k:"sp",i:sq.id,sp:k});sq.spells.splice(idx,1);sq.st.spells++;const en=enemiesNear(sq,22);
   let tx=sq.x+sq.dirx*8,tz=sq.z+sq.dirz*8;if(en.length){const e=en[0];tx=e.x;tz=e.z}
-  const zone=(o)=>{o.t=o.t||0;M.zones.push(o);o.mesh=new THREE.Mesh(new THREE.CircleGeometry(o.r,32),new THREE.MeshBasicMaterial({color:o.col,transparent:true,opacity:.35}));o.mesh.rotation.x=-Math.PI/2;o.mesh.position.set(o.x,.1,o.z);M.scene.add(o.mesh)};
+  const zone=(o)=>{o.t=o.t||0;M.zones.push(o);o.mesh=zoneMk(o.r,o.col);o.mesh.position.set(o.x,.1,o.z);M.scene.add(o.mesh)};
   const frz=sqHas(sq,"freeze")?1.6:1;
   switch(k){
-  case"bomb":aoe(sq,tx,tz,6,140);fx("boom",tx,tz);break;
+  case"bomb":aoe(sq,tx,tz,6,140);fx("boom",tx,tz);zone({k:"fxb",x:tx,z:tz,r:6,dur:.9,sq,col:0xff7a00});break;
   case"heal":zone({k:"heal",x:sq.x,z:sq.z,r:9,dur:5,sq,col:0x2fd46b});break;
-  case"rage":sq.rageT=7;fx("rage",sq.x,sq.z);break;
+  case"rage":sq.rageT=7;fx("rage",sq.x,sq.z);zone({k:"rage",x:sq.x,z:sq.z,r:8,dur:7,sq,col:0xff6a1a});break;
   case"freeze":zone({k:"freeze",x:tx,z:tz,r:8,dur:4*frz,sq,col:0x9fdcff});break;
   case"lightning":{const ts=en.slice().sort((a,b)=>b.hp-a.hp).slice(0,3);ts.forEach(t=>{dmgAny(t,120,{sq});fx("zap",t.x,t.z)});break}
   case"cannon":summonTower(sq,"cannon",sq.x+sq.dirx*3,sq.z+sq.dirz*3,14);break;
@@ -1196,6 +1199,20 @@ function enemiesNear(sq,r){const L=[];M.squads.forEach(o=>{if(o.team===sq.team||
 const TIER=[{n:"Common",w:[.6,.3,.1]},{n:"Rare",w:[.03,.82,.15],c:0x3a8dff},{n:"Epic",w:[0,.2,.8],c:0xa24dff}];
 function tintChests(tier){const col=TIER[tier].c;M.objs.forEach(o=>{if(o.k!=="chest"||!o.mesh)return;o.mesh.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&!m.userData.keep){if(m.userData.c0==null)m.userData.c0=m.material.color.getHex();if(m.userData.c0===0x8b4513){m.material=m.material.clone();m.material.color.setHex(col)}}});
   if(!o.tierRing){o.tierRing=new THREE.Mesh(new THREE.RingGeometry(1.9,2.5,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide}));o.tierRing.rotation.x=-Math.PI/2;o.tierRing.position.set(o.x,.1,o.z);M.scene.add(o.tierRing)}else o.tierRing.material.color.setHex(col)})}
+const VCOL=[0x2f9a2c,0x3fb336,0x278a28,0x58c23a];
+function vineUpdate(t){const V=M.vineInst;if(!V)return;const R=M.vR,g=M.vineGround.children,E=S+14;
+  g[0].position.set(0,.13,(R+E)/2);g[0].scale.set(2*E,E-R,1);g[1].position.set(0,.13,-(R+E)/2);g[1].scale.set(2*E,E-R,1);
+  g[2].position.set((R+E)/2,.13,0);g[2].scale.set(E-R,2*R,1);g[3].position.set(-(R+E)/2,.13,0);g[3].scale.set(E-R,2*R,1);
+  g.forEach(m=>{m.rotation.set(-Math.PI/2,0,0)});g[2].rotation.set(-Math.PI/2,0,0);g[3].rotation.set(-Math.PI/2,0,0);
+  if(R>=S-.5){V.bush.count=V.spk.count=V.flw.count=0;return}
+  if(Math.abs(R-V.last)<.08&&t-(V.t||0)<.3)return;V.last=R;V.t=t;
+  const per=Math.min(V.NB/4,Math.floor(2*R/2.7)),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc3=new THREE.Vector3(),p=new THREE.Vector3(),col=new THREE.Color();let n=0,ns=0,nf=0;
+  for(let side=0;side<4;side++)for(let k=0;k<per;k++){const u=-R+(k+.5)*(2*R/per),h=Math.sin(k*12.9898+side*78.233)*43758.5453,r1=h-Math.floor(h),h2=Math.sin(k*4.1+side*9.7)*9137.7,r2=h2-Math.floor(h2),out=1.2+r1*1.4+(k%2?1.3:0);
+    let x,z;if(side===0){x=u;z=R+out}else if(side===1){x=u;z=-R-out}else if(side===2){x=R+out;z=u}else{x=-R-out;z=u}
+    const sz=1+r2*.55,y=1.2*sz;sc3.set(sz*1.1,sz*(.9+r1*.4),sz*1.1);p.set(x,y,z);q.setFromEuler(new THREE.Euler(0,r1*6,0));m4.compose(p,q,sc3);V.bush.setMatrixAt(n,m4);col.setHex(VCOL[(k+side)%4]);V.bush.setColorAt(n,col);n++;
+    for(let j=0;j<2;j++){const a=r2*6+j*3,ox=Math.cos(a)*1.5*sz,oz=Math.sin(a)*1.5*sz;p.set(x+ox,y+.5*sz,z+oz);q.setFromEuler(new THREE.Euler(Math.sin(a)*1.1,0,-Math.cos(a)*1.1));sc3.set(sz,sz,sz);m4.compose(p,q,sc3);V.spk.setMatrixAt(ns++,m4)}
+    if(k%3===0){p.set(x+(r1-.5)*1.2,y+1.2*sz,z+(r2-.5)*1.2);q.identity();sc3.set(1,1,1);m4.compose(p,q,sc3);V.flw.setMatrixAt(nf++,m4)}}
+  V.bush.count=n;V.spk.count=ns;V.flw.count=nf;[V.bush,V.spk,V.flw].forEach(m=>{m.instanceMatrix.needsUpdate=true});if(V.bush.instanceColor)V.bush.instanceColor.needsUpdate=true}
 function timeline(dt,t){const rem=M.dur-t;M.tl=M.tl||{};M.vineIn=M.vineIn||{};const once=(k,cond,f)=>{if(!M.tl[k]&&cond){M.tl[k]=1;try{f()}catch(e){console.error(e)}}};
   const lava=(WORLDS[M.world]||{}).n==="Lava World",boomAt=lava?13:15,timed=M.dur>=150;
   if(M.mineOpen==null)M.mineOpen=M.mods.superMine||!timed?1:0;
@@ -1226,7 +1243,14 @@ function openChest(sq,o){if(sq.remote)return false;const price=M.mods.oneCoin?1:
   if(sqHas(sq,"healStation"))M.zones.push(Object.assign({k:"heal",x:sq.x,z:sq.z,r:6,dur:6,sq,t:0,col:0x7cf0c0},{mesh:zoneMesh(sq.x,sq.z,6,0x7cf0c0)}));
   const lucky=Math.random()<.05;const opts=chestChoices(sq,lucky);
   if(sq.isPlayer)choiceUI(sq,opts,lucky);else botPick(sq,opts);return true}
-function zoneMesh(x,z,r,c){const m=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35}));m.rotation.x=-Math.PI/2;m.position.set(x,.1,z);M.scene.add(m);return m}
+function zoneMk(r,c){const g=new THREE.Group(),col=new THREE.Color(c);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.36,depthWrite:false}));d.rotation.x=-Math.PI/2;g.add(d);
+  const rg=new THREE.Mesh(new THREE.RingGeometry(r*.93,r,48),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.25),transparent:true,opacity:.9,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.02;g.add(rg);
+  const N=Math.max(10,Math.round(r*3.2)),sh=new THREE.Shape();for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+.5)/N*Math.PI*2,a2=(i+1)/N*Math.PI*2;if(i===0)sh.moveTo(Math.cos(a0)*r*.95,Math.sin(a0)*r*.95);sh.lineTo(Math.cos(a1)*r*1.12,Math.sin(a1)*r*1.12);sh.lineTo(Math.cos(a2)*r*.95,Math.sin(a2)*r*.95)}
+  const sp=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.4),transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));sp.rotation.x=-Math.PI/2;sp.position.y=.03;g.add(sp);
+  const inner=sp.clone();inner.scale.setScalar(.6);inner.material=sp.material.clone();inner.material.opacity=.4;inner.position.y=.04;g.add(inner);g.userData={sp,inner};return g}
+function zoneAnim(g,t){const u=g.userData;if(u.sp){u.sp.rotation.z=t*.5;u.inner.rotation.z=-t*.8;const k=1+Math.sin(t*5)*.03;g.scale.set(k,1,k)}}
+function zoneMesh(x,z,r,c){const m=zoneMk(r,c);m.position.set(x,.1,z);M.scene.add(m);return m}
 function takeChoice(sq,op){const n=M.mods.double?2:1;
   if(M.mods.doppel&&!op.mega){const cnt=sq.units.filter(u=>!u.minion).reduce((n,u)=>n+(u.fused?3:1),0);sq.units.slice().forEach(u=>{u.dead=true;removeUnit(u)});for(let i=0;i<cnt+1;i++)addUnit(sq,op.ch);return}
   if(op.fusion){addUnit(sq,op.ch,{fused:true});sq.st.fusions++;if(sq.isPlayer){toast("🍀 Lucky Find! Fusion!");sfx("fusion")}return}
@@ -1245,7 +1269,7 @@ function feed(t){M.feed.unshift({t,at:M.t});M.feed=M.feed.slice(0,4)}
 function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M.hintT=t+.5;const P=M.player;M.hintOn={c:P.alive&&sqHas(P,"chopper"),o:P.alive&&sqHas(P,"burrow"),f:P.alive&&sqHas(P,"farmer")}}if(M.pops&&M.pops.length)M.pops=M.pops.filter(p=>{p.t+=dt;if(p.sl){p.s.material.opacity=.9-p.t*5;p.s.scale.setScalar(1+p.t*3);if(p.t>.18){M.scene.remove(p.s);return false}return true}p.s.position.y+=dt*2.6;p.s.material.opacity=Math.max(0,1-p.t/.85);if(p.t>.85){M.scene.remove(p.s);return false}return true});
   // vines
   const st=M.mods.angry?25:Math.max(10,M.dur-120),en=M.mods.angry?M.dur-50:M.dur-25,minR=M.mode==="showdown"?14:24;M.vR=S-(S-minR)*clamp((t-st)/(en-st),0,1);if(M.mode==="showdown")M.vR=Math.min(M.vR,S-(S-minR)*clamp((t-20)/(M.dur-40),0,1));
-  M.vineMesh.scale.set(M.vR,1,M.vR);M.vineWall.scale.set(M.vR,1,M.vR);
+  vineUpdate(t);
   // gem mine
   timeline(dt,t);
   if(M.mods.surge){M.surgeT-=dt;if(M.surgeT<=0){M.surgeT=30;for(let i=0;i<12;i++)drop(rnd(-80,80),rnd(-80,80),2,1);feed("🌧️ Loot surge!")}}
@@ -1273,7 +1297,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
   // projectiles visual
   M.proj=M.proj.filter(p=>{p.k+=.12;if(p.k>=1||!p.t){M.scene.remove(p.m);return false}p.m.position.set(lerp(p.ax,p.t.x,p.k),1.4,lerp(p.az,p.t.z,p.k));return true});
   // zones
-  M.zones=M.zones.filter(z=>{z.t+=dt;const live=z.t<z.dur;if(!live){M.scene.remove(z.mesh);return false}
+  M.zones=M.zones.filter(z=>{z.t+=dt;if(z.mesh){zoneAnim(z.mesh,z.t);if(z.k==="rage"){z.x=z.sq.x;z.z=z.sq.z;z.mesh.position.set(z.x,.1,z.z)}}const live=z.t<z.dur;if(!live){M.scene.remove(z.mesh);return false}
     if(z.k==="heal")z.sq.units.concat(z.sq.minions).forEach(u=>{if(Math.hypot(u.x-z.x,u.z-z.z)<z.r)u.hp=Math.min(u.max,u.hp+u.max*.12*dt)});
     else M.squads.forEach(o=>{if(o.team===z.sq.team)return;o.units.forEach(u=>{if(Math.hypot(u.x-z.x,u.z-z.z)<z.r){if(z.k==="freeze")u.slow=.5;if(z.k==="shrink")u.shrinkT=.5}})});
     if(z.k!=="heal")M.mons.forEach(m=>{if(Math.hypot(m.x-z.x,m.z-z.z)<z.r){if(z.k==="freeze")m.slow=.5;if(z.k==="shrink")m.shrinkT=.5}});return true});
@@ -1365,7 +1389,7 @@ function attackSpeed(sq,u){let s=u.rate;if(u.rg<=2&&sqHas(sq,"meleeAura"))s*=1.3
 function findTarget(sq,u,R){let best=null,bd=1e9;const sR=R+2,consider=(t,bonus=0)=>{const d=Math.hypot(t.x-u.x,t.z-u.z)-bonus;if(d<bd&&Math.hypot(t.x-sq.x,t.z-sq.z)<sR+(t.D?t.D.sz:0)){bd=d;best=t}};
   M.mons.forEach(m=>{if(!m.dead)consider(m,u.ch.ab==="slayer"?3:0)});
   M.squads.forEach(o=>{if(o===sq||o.team===sq.team||!o.alive||o.invis)return;o.units.concat(o.minions).forEach(x=>consider(x,1))});
-  M.objs.forEach(o=>{if(o.cd>0)return;if(o.k==="box"||o.k==="pinata"||o.k==="pot")consider(o,-2);else if(o.k==="tree"&&(u.ch.ab==="chopper"||u.rg<=2.2||M.mods.crystal&&u.rg<=2))consider(o,u.ch.ab==="chopper"?4:-1);else if(o.k==="carrot"&&u.ch.ab==="farmer")consider(o,4);else if(o.k==="ore"&&u.ch.ab==="burrow")consider(o,4);else if(o.k==="bush")consider(o,-3);else if(o.k==="treasure"&&u.ch.ab==="treasure")consider(o,4)});
+  M.objs.forEach(o=>{if(o.cd>0)return;if(o.k==="box"||o.k==="pinata"||o.k==="pot")consider(o,-2);else if(o.k==="tree"&&u.ch.ab==="chopper")consider(o,4);else if(o.k==="carrot"&&u.ch.ab==="farmer")consider(o,4);else if(o.k==="ore"&&u.ch.ab==="burrow")consider(o,4);else if(o.k==="bush")consider(o,-3);else if(o.k==="treasure"&&u.ch.ab==="treasure")consider(o,4)});
   return best}
 function attack(sq,u,t){u.lunge=.22;u.lx=t.x;u.lz=t.z;if((u.rg||2)<=2.2&&sq.isPlayer)slash(t.x,t.z,Math.atan2(t.z-u.z,t.x-u.x));let d=u.dmg*(sq.rageT>0?1.5:1)*(u.shrinkT>0?.5:1);const a=u.ch.ab,P=abPow(u);
   if(a==="elite"&&u.kills>=6){d*=1.5*P;if(!u.eliteShown){u.eliteShown=1;u.fig.scale.multiplyScalar(1.15)}}
