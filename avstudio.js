@@ -95,7 +95,7 @@ function infoPanel(){const c=curChar(),I=infOf(),gn=I.gn||"",mg=I.mg===0?0:1,bd=
   <div class="ib"><span>Gender</span><div class="two"><button data-gn="m" class="${gn==="m"?"on":""}">Male</button><button data-gn="f" class="${gn==="f"?"on":""}">Female</button></div></div>
   <div class="ib"><span>Birthday</span><div class="two"><select id="avs-bm"><option value="0">Month</option>${INFO_MON.map((m,i)=>`<option value="${i+1}" ${bm===i+1?"selected":""}>${m}</option>`).join("")}</select><select id="avs-bdy"><option value="0">Day</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${bdy===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div></div>
   <div class="ib wide"><span>Favourite colour (colours the shirt)</span><div class="avs-sw">${A.PAL.map(k=>`<button data-fc="${k}" class="${I.fc===k?"on":""}" style="background:${k}" aria-label="${k}"></button>`).join("")}</div></div>
-  <button class="ib tog ${mg?"on":""}" data-mg="1"><span>Mingle</span><b>${mg?"On: walks in the Plaza":"Off: stays home"}</b></button></div>`}
+  <button class="ib tog ${mg?"on":""}" data-mg="1"><span>Mingle</span><b>${mg?"On: walks in the Plaza":"Off: stays home"}</b></button></div${c?`<button class="ib wide del" data-delc="${c.id}"><b>Delete this avatar</b></button>`:""}</div>`}
 function panel(){const L=D.look,c=D.cat;let h="";
   if(c==="info")return infoPanel();
   if(c==="face")h=`<div class="avs-h">Face shape</div>${grid("fs",A.COUNTS.face,"face")}<div class="avs-h">Skin tone</div>${sw("skin",A.SKIN,A.SKIN[L.skin])}
@@ -198,7 +198,7 @@ function onClick(e){const row=e.target.closest(".avs-row[data-real]");if(row&&!e
 
   if(d.slot){if(!J.spend||!J.spend(SLOT_PRICE,"avatar:slot")){toast("Not enough coins");return}me().cslots=(me().cslots||0)+1;J.save&&J.save();toast("New slot unlocked!");draw();return}
   if(d.editc){edit(d.editc);return}
-  if(d.delc){const c=charsOf().find(x=>x.id===d.delc);confirmBox(`Delete ${c&&c.nm?c.nm:"this character"}? This can't be undone.`,()=>{const a=charsOf(),i=a.findIndex(x=>x.id===d.delc);if(i>=0)a.splice(i,1);J.save&&J.save();draw()});return}
+  if(d.delc){const c=charsOf().find(x=>x.id===d.delc);confirmBox(`Delete ${c&&c.nm?c.nm:"this character"}? This can't be undone.`,()=>{const a=charsOf(),i=a.findIndex(x=>x.id===d.delc);if(i>=0)a.splice(i,1);if(D.target===d.delc){D.target=null;D.tab="chars"}J.save&&J.save();draw()});return}
   if(d.favc){const c=charsOf().find(x=>x.id===d.favc);if(c){c.fav=c.fav?0:1;J.save&&J.save();draw()}return}
   if(d.fav){const c=(me().comm||{})[d.fav];if(c){c.f=c.f?0:1;J.save&&J.save();draw()}return}
   if(d.sort){D.sort=D.sort==="az"?"recent":"az";draw();return}
@@ -294,13 +294,13 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 #avs .avs-inf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#avs .ib{background:#fff;color:#1a1030;border:3px solid #1a1030;border-radius:14px;padding:7px 10px;text-align:left;font:800 12px Nunito,sans-serif;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 #1a1030}
 #avs .ib.wide{grid-column:span 2}#avs .ib span{font:400 12px "Lilita One",Nunito,sans-serif;color:#6b5fa8}#avs .ib b{font:400 15px "Lilita One",Nunito,sans-serif}#avs .ib input,#avs .ib select{width:100%;min-width:0;padding:7px 8px;border-radius:10px;border:2px solid #1a1030;font:800 14px Nunito,sans-serif;background:#f3f0ff;color:#1a1030;user-select:text;-webkit-user-select:text}
 #avs .ib .two{display:flex;gap:6px}#avs .ib .two button{flex:1;padding:7px 4px;border-radius:10px;background:#e9e4ff;color:#1a1030;font:400 13px "Lilita One",Nunito,sans-serif;border:2px solid transparent}#avs .ib .two button.on{background:#6B4EF0;color:#fff;border-color:#1a1030}
-#avs .ib.tog.on{background:#d8ffe6}#avs .ib .avs-sw button{width:30px;height:30px;border:3px solid #1a1030}#avs .ib .avs-sw button.on{box-shadow:0 0 0 3px #F5C542}
+#avs .ib.tog.on{background:#d8ffe6}#avs .ib.del{background:#ff4d4d;color:#fff;align-items:center}#avs .ib.del b{color:#fff;text-shadow:0 2px 0 #1a1030}#avs .ib .avs-sw button{width:30px;height:30px;border:3px solid #1a1030}#avs .ib .avs-sw button.on{box-shadow:0 0 0 3px #F5C542}
 @media (prefers-reduced-motion:reduce){#avs *{transition:none!important;animation:none!important}}`;
 
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
-  try{const m=await import("./avplaza.js?v=9");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+  try{const m=await import("./avplaza.js?v=10");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
