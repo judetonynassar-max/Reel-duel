@@ -31,7 +31,7 @@ const CH=[
 {id:"nahle",n:"Nahle",c:1,r:1,hp:85,d:10,s:1.2,rg:6,ab:"bees",w:0,av:{b:0,c:4,x:1},t:"Bee queen. Two bees circle the whole squad and sting every enemy they touch, even while you run. Two Nahles bring 4 bees, a Fusion Nahle 6. They stay all round, until she falls."},
 {id:"jabal",n:"Jabal",c:2,r:0,hp:190,d:12,s:.9,rg:1.8,ab:"jump",w:0,av:{b:1,c:5,x:3},t:"Big defender. Leaps onto his first target for area damage."},
 {id:"teta",n:"Teta Jamileh",c:3,r:0,hp:85,d:8,s:1,rg:1.6,ab:"farmer",w:0,av:{b:0,c:7,x:2},t:"Picks flower beds for gems, and her flowers heal the squad."},
-{id:"sarraf",n:"Sarraf",c:3,r:0,hp:80,d:9,s:1,rg:5,ab:"trader",w:1,av:{b:4,c:4,x:1},t:"Money changer. Every 5 coins collected makes a gem."},
+{id:"sarraf",n:"Sarraf",c:3,r:0,hp:80,d:9,s:1,rg:5,ab:"trader",w:1,av:{b:4,c:4,x:1},t:"Money changer. Every 7 coins collected makes 3 gems."},
 {id:"tannour",n:"Tannour",c:2,r:0,hp:170,d:7,s:2,rg:5.5,ab:"ramp",w:1,av:{b:4,c:6,x:3},t:"Spins up while standing still: damage climbs up to double."},
 {id:"rami",n:"Rami",c:1,r:0,hp:75,d:11,s:1.1,rg:8,ab:"volley",w:2,av:{b:2,c:3,x:0},t:"Archer. Every few seconds fires a volley at three targets."},
 {id:"tarab",n:"Tarab",c:5,r:0,hp:90,d:7,s:1,rg:5,ab:"heal",w:2,av:{b:3,c:3,x:2},t:"Musician. His songs slowly heal nearby squad mates."},
@@ -1358,7 +1358,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
   const alive=M.squads.filter(s=>s.alive);const teams=new Set(alive.map(s=>s.team));
   if(t>=M.dur||teams.size<=1)endMatch()}
 function collect(sq,p){if(M.phase==="end")return;M.scene.remove(p.m);M.pick=M.pick.filter(x=>x!==p);if(sq.remote)return;
-  if(p.k==="coin"){const c=1+(sqHas(sq,"coinsJoin")?1:0);sq.coins+=c;sq.st.coins+=c;if(sqHas(sq,"trader")){sq.coinAcc+=c;while(sq.coinAcc>=5){sq.coinAcc-=5;sq.gems++;sq.st.gems++}}if(sq.isPlayer)sfx("coin")}
+  if(p.k==="coin"){const c=1+(sqHas(sq,"coinsJoin")?1:0);sq.coins+=c;sq.st.coins+=c;if(sqHas(sq,"trader")){sq.coinAcc+=c;while(sq.coinAcc>=7){sq.coinAcc-=7;sq.gems+=3;sq.st.gems+=3}}if(sq.isPlayer)sfx("coin")}
   else if(p.k==="gem"){sq.gems++;sq.st.gems++;if(sq.isPlayer)sfx("gem")}
   else pickSpot(sq,p.k)}
 function pickSpot(sq,k){
