@@ -3840,5 +3840,12 @@ renderJHome();
 
 }
 </script>
+<script>
+/* rotation fix: iOS reports the old size when "resize" first fires, so re-fire it a few times after the screen settles */
+(function(){var busy=0,tm=[];function again(){if(busy)return;tm.forEach(clearTimeout);tm=[120,350,800,1500].map(function(d){return setTimeout(function(){busy=1;try{window.dispatchEvent(new Event("resize"))}finally{busy=0}},d)})}
+window.addEventListener("orientationchange",again);window.addEventListener("resize",again);
+if(window.visualViewport)visualViewport.addEventListener("resize",again);
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",again)})();
+</script>
 </body>
 </html>
