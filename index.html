@@ -262,7 +262,7 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 .mlv b{font:400 24px/1 "Archivo Black"}.mlv span{font:700 9px Quicksand;letter-spacing:1px}
 .mbtns{position:absolute;left:16px;right:16px;bottom:4px;display:flex;gap:10px}.mbtns .bbtn{flex:1}
 .mhead{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.mnm{display:flex;gap:8px;align-items:center}.mnm input{flex:1;min-height:46px}.mnm h2{font:400 26px "Archivo Black";color:#141414}
+.mnm{display:flex;gap:8px;align-items:center}.mnm input{flex:1;min-height:46px;font-size:16px;-webkit-user-select:text;user-select:text;touch-action:manipulation}.mnm h2{font:400 26px "Archivo Black";color:#141414}
 .mxp{height:12px;border-radius:6px;background:#eee7d8;overflow:hidden}.mxp i{display:block;height:100%;background:linear-gradient(90deg,#6B4EF0,#FF4F8B);border-radius:6px}
 .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mcoins{display:inline-flex;align-items:center;gap:6px;background:#FFF4CF;color:#141414;border-radius:999px;padding:6px 12px;font:400 14px "Archivo Black"}
@@ -1874,7 +1874,7 @@ function lookSan(o){const L={};if(!o||typeof o!=="object")return L;let n=0;for(c
 function clean(d){
   const n=x=>Math.max(0,Math.min(1e7,Math.floor(Number(x)||0))),m=blank();
   if(!d||typeof d!=="object")return m;
-  m.nick=String(d.nick||"").slice(0,16);
+  m.nick=String(d.nick||"").trim().slice(0,16);
   m.av=avOk(d.av)?{b:d.av.b,c:d.av.c,x:d.av.x}:null;
   {const g=d.gx&&typeof d.gx==="object"?d.gx:{},gg=k=>({p:n((g[k]||{}).p),w:n((g[k]||{}).w)});
    {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?0:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
@@ -1928,8 +1928,10 @@ function isChamp(id){return Object.keys(T).some(k=>rankOf(id,k)===1&&sorted(k).l
 function rankOf(id,k){const i=sorted(k).findIndex(([x])=>x===id);return i<0?null:i+1}
 const COLS=["#29d3b5","#ff5d8f","#ffcf3a","#4fb0ff","#ff8a3d","#b98cff","#2fd46b"];
 const colOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return COLS[Math.abs(h)%COLS.length]};
-const nickOf=p=>p.nick||"Player";
-function setNick(v){const n=String(v).trim().slice(0,16);if(n===me.nick)return;me.nick=n;save();renderAll()}
+const nickOf=p=>(p&&String(p.nick||"").trim())||"Player";
+const friendNick=(id,p)=>{const n=p&&String(p.nick||"").trim();if(n)return n;const c=me.comm&&me.comm[id]&&String(me.comm[id].n||"").trim();return c&&c!=="Player"?c:"Player"};
+function editingText(id){const a=document.activeElement;return !!(a&&a.id===id)}
+function setNick(v){const n=String(v||"").trim().slice(0,16);if(!n)return false;if(n===me.nick){save();return true}me.nick=n;if($("nm")&&!editingText("nm"))$("nm").value=n;save();renderAll();return true}
 function record(r){
   const right=r.log.filter(l=>l.ok).length,win=r.ys>r.os;
   const st=me.stats[r.topic]||(me.stats[r.topic]={best:0,games:0,wins:0,right:0,qs:0});
@@ -1948,14 +1950,14 @@ function checkAch(){
 /* one-time gifts from Jude, kept by player id. Each is paid once (me.gf remembers it). */
 const GIFTS={"UKPaHHo5NKYRDVTcsyO3JnNKxCD2":[["g100k",100000]],"5lHMDmX78PVz3ODDvmIOyZ6pfGk1":[["g50k",50000],["g40k",40000]]};
 function giftCheck(){const list=GIFTS[uid];if(!list)return;const gs=Array.isArray(list[0])?list:[list];let total=0;me.gf=me.gf&&typeof me.gf==="object"?me.gf:{};me.paid=Array.isArray(me.paid)?me.paid:[];for(const g of gs){if(me.gf[g[0]])continue;me.gf[g[0]]=1;me.jc=(me.jc||0)+g[1];me.paid.push(["grant:gift:"+g[0],g[1],0]);total+=g[1]}if(!total)return;me.paid=window.JPAIDTRIM(me.paid);save();try{renderChip()}catch(e){}try{toastJ("A gift! You got "+total.toLocaleString()+" coins")}catch(e){}}
-let saving=false,again=false;
+let saving=false,again=false,saveRetry=0;
 async function save(){
   store.set("profile",me);
   if(!db||!uid||dbState==="readonly")return;
   if(saving){again=true;return}
   saving=true;
-  try{await db.doc("players/"+uid).set(JSON.parse(JSON.stringify(me)))}
-  catch(e){if(e&&e.code==="invalid_argument"){dbState="readonly";renderAll()}}
+  try{await db.doc("players/"+uid).set(JSON.parse(JSON.stringify(me)));if(saveRetry){clearTimeout(saveRetry);saveRetry=0}}
+  catch(e){if(e&&e.code==="invalid_argument"){dbState="readonly";renderAll()}else if(!saveRetry&&dbState==="live"){saveRetry=setTimeout(()=>{saveRetry=0;save()},3000)}}
   saving=false;if(again){again=false;save()}
 }
 (async()=>{
@@ -1971,7 +1973,7 @@ async function save(){
       if(!snap.metadata.fromCache&&first){
         first=false;clearTimeout(t);dbState="live";
         const mine=players[uid];
-        if(mine&&mine.games>=me.games){const nk=me.nick;me=mine;if(!me.nick)me.nick=nk;if(!avOk(me.av)){me.av={b:Math.random()*6|0,c:Math.random()*8|0,x:Math.random()*4|0};save()}store.set("profile",me);if(document.activeElement!==$("nm"))$("nm").value=me.nick}
+        if(mine&&mine.games>=me.games){const nk=String(me.nick||"").trim();let dirty=false;me=mine;if(!me.nick&&nk){me.nick=nk;dirty=true}if(!avOk(me.av)){me.av={b:Math.random()*6|0,c:Math.random()*8|0,x:Math.random()*4|0};dirty=true}if(dirty)save();store.set("profile",me);if(!editingText("nm"))$("nm").value=me.nick}
         else if(me.games>0||me.nick)save();
         try{giftCheck()}catch(e){console.error(e)}
       }
@@ -2081,9 +2083,9 @@ function renderProfile(id){return v2Profile(id);
 function renderAll(){
   renderChip();lbCheckSoon();
   if(!$("board").classList.contains("hide"))renderBoard();
-  if(!$("profile").classList.contains("hide")&&curProf)renderProfile(curProf);
+  if(!$("profile").classList.contains("hide")&&curProf&&!(editingText("m2nick")||editingText("pnick")))renderProfile(curProf);
   if(!$("trivia").classList.contains("hide"))renderHome();
-  if(!$("social").classList.contains("hide"))renderSocial();
+  if(!$("social").classList.contains("hide")&&!editingText("f2q"))renderSocial();
 }
 document.querySelectorAll("#tabnav button").forEach(b=>b.addEventListener("click",()=>goTab(b.dataset.tab)));
 $("mechip").addEventListener("click",()=>goTab("profile"));
@@ -2101,7 +2103,7 @@ $("profile").addEventListener("click",e=>{
   const b=e.target.closest("[data-fr]");if(b){e.stopPropagation();frAct(b.dataset.fr,b.dataset.id);return}
   const r=e.target.closest("[data-prof]");if(r&&players[r.dataset.prof]){curProf=r.dataset.prof;renderProfile(curProf);window.scrollTo(0,0)}
 });
-$("psave").addEventListener("click",()=>{setNick($("pnick").value);$("nm").value=me.nick;$("psave").textContent="Saved!";setTimeout(()=>$("psave").textContent="Save name",1500)});
+$("psave").addEventListener("click",()=>{if(!setNick($("pnick").value)){$("pnick").value=me.nick;toastJ("Please enter a name");return}$("nm").value=me.nick;$("psave").textContent="Saved!";setTimeout(()=>$("psave").textContent="Save name",1500)});
 $("nm").addEventListener("change",()=>setNick($("nm").value));
 
 /* ---------- avatars ---------- */
@@ -3529,7 +3531,7 @@ $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");cons
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=7");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=33");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
+window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=34");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 $("go-avatar").addEventListener("click",()=>window.openAvStudio("plaza"));
 window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
@@ -3723,12 +3725,12 @@ function lbCheck(){if(!uid||dbState!=="live")return;const pool=lbPool("friends")
     if(i===0&&was!==1){toastJ(`You are now No. 1 in ${c.n} (${what}) among friends!`);n++}
     else if(was===1&&i!==0&&top){toastJ(`${nickOf(top.p)} took No. 1 in ${c.n} (${what})`);n++}}));
   try{localStorage.setItem("jl_rk",JSON.stringify(nx))}catch(e){}}
-function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTab("social");return}curProf=id;
+function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTab("social");return}if(mine&&curProf===id&&editingText("m2nick"))return;curProf=id;
   const L=lvOf(p),lo=xpFor(L),hi=xpFor(L+1),T=pTotals(p),top=Object.entries(T.s).filter(([,v])=>v.p>0).sort((a,b)=>b[1].w-a[1].w||b[1].p-a[1].p).slice(0,3),nm=GKEYS.reduce((o,[k,n])=>(o[k]=n,o),{});
   const fr=!mine&&isFriend(id),sent=!mine&&me.rq.includes(id);
   $("m2").innerHTML=`${mine?"":`<button class="bbtn w sm" style="margin:6px 0 4px" data-v2back>‹ Back</button>`}
   <div class="mstage"><div class="mcv" id="mcv"></div><div class="mlv"><b>${L}</b><span>LEVEL</span></div>${mine?`<div class="mbtns"><button class="bbtn" id="mcust">Customize</button><button class="bbtn p" id="mshop">Shop</button></div>`:""}</div>
-  <div class="bcard mhead"><div class="mnm">${mine?`<input id="m2nick" maxlength="16" value="${esc(me.nick)}" placeholder="Your name" aria-label="Your name"><button class="bbtn sm" id="m2save">Save</button>`:`<h2>${esc(nickOf(p))}</h2>`}</div>
+  <div class="bcard mhead"><div class="mnm">${mine?`<input id="m2nick" maxlength="16" value="${esc(me.nick)}" placeholder="Your name" aria-label="Your name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="bbtn sm" id="m2save">Save</button>`:`<h2>${esc(friendNick(id,p))}</h2>`}</div>
    <div class="mxp"><i style="width:${Math.min(100,Math.round((p.xp-lo)/Math.max(1,hi-lo)*100))}%"></i></div><div class="bmut">${p.xp.toLocaleString()} XP · ${(hi-p.xp).toLocaleString()} to level ${L+1}</div>
    ${mine?`<div class="mrow"><span class="mcoins"><span class="bcoin"></span> ${(me.jc||0).toLocaleString()} coins</span><button class="bbtn w sm" id="m2pic">Use avatar as picture</button><button class="bbtn w sm" id="m2photo">Upload photo</button></div><div class="bmut" id="m2msg"></div>${uid?`<div class="bmut" style="font-size:12px;margin-top:8px;word-break:break-all">Your Player ID: <b>${esc(uid)}</b> <button class="bbtn sm" style="padding:2px 10px" onclick="try{navigator.clipboard.writeText('${esc(uid)}');this.textContent='Copied'}catch(e){}">Copy</button></div>`:""}`:
      `<div class="mrow">${fr?`<button class="bbtn p sm" data-chat="${esc(id)}">Chat</button><span class="bmut">Friends</span>`:sent?`<span class="bmut">Request sent</span>`:uid&&dbState==="live"?`<button class="bbtn p sm" data-fr="add" data-id="${esc(id)}">+ Add friend</button>`:""}</div><div class="bmut" style="font-size:12px;margin-top:8px;word-break:break-all">Player ID: <b>${esc(id)}</b> <button class="bbtn sm" style="padding:2px 10px" onclick="try{navigator.clipboard.writeText('${esc(id)}');this.textContent='Copied'}catch(e){}">Copy</button></div>`}</div>
@@ -3738,7 +3740,9 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=33");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};$("m2save").onclick=()=>{setNick($("m2nick").value);toastJ("Name saved")};
+  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=34");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
+    const saveNick=()=>{const inp=$("m2nick");if(!inp)return;const raw=inp.value;inp.blur();if(!setNick(raw)){inp.value=me.nick;toastJ("Please enter a name");return}inp.value=me.nick;toastJ(uid&&dbState==="live"?"Name saved":"Name saved on this device")};
+    $("m2save").onclick=saveNick;$("m2nick").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveNick()}};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}
   const vb=$("m2").querySelector("[data-v2back]");if(vb)vb.onclick=()=>goTab("social");
   av3().then(A=>{const r=$("mroad");if(r)r.innerHTML=A.LEVELS.map(([lv,t])=>`<div class="${L>=lv?"ok":""}${lv===50?" leg":""}"><b>Lv ${lv}</b><span>${esc(t)}</span><i>${L>=lv?"Unlocked":(xpFor(lv)-p.xp).toLocaleString()+" XP to go"}</i></div>`).join("");
@@ -3791,9 +3795,9 @@ function v2Friends(){if(f2view==="lb")return lbPage();const live=uid&&dbState===
     return `<div class="gch" style="--c:${V2G[k][4]}"><img src="img/3d/${GIMG[k]}.png" alt=""><b>${esc(n)}</b><div class="pod">${[1,0,2].map(i=>{const x=L[i];return `<div class="p${i}">${x?`<button data-prof="${esc(x[0])}" aria-label="${esc(nickOf(x[1]))}">${avH(x[0],x[1],i?34:42)}</button><span>${esc(nickOf(x[1]).slice(0,9))}</span><em>${x[2].w}W</em>`:`<span class="nob"></span><span>—</span>`}<i>${i+1}</i></div>`}).join("")}</div></div>`}).join("");
   $("f2").innerHTML=`<h2 class="bh">Friends</h2><button class="bbtn p lbopen" data-lbopen>Leaderboards</button>
   ${live?`<div class="bcard"><input id="f2q" type="search" placeholder="Search players by name" autocomplete="off" aria-label="Search players by name"><div id="f2res"></div></div>`:`<div class="bcard bmut">${esc(boardNote())}</div>`}
-  ${incoming().length?`<h3 class="bh2">Friend requests</h3><div class="frl2">${incoming().map(([id,p])=>`<div class="frw">${avH(id,p)}<span class="nm" data-prof="${esc(id)}"><b>${esc(nickOf(p))}</b><i>Level ${lvOf(p)}</i></span><button class="bbtn sm p" data-fr="accept" data-id="${esc(id)}">Accept</button><button class="bbtn sm w" data-fr="decline" data-id="${esc(id)}">No</button></div>`).join("")}</div>`:""}
+  ${incoming().length?`<h3 class="bh2">Friend requests</h3><div class="frl2">${incoming().map(([id,p])=>`<div class="frw">${avH(id,p)}<span class="nm" data-prof="${esc(id)}"><b>${esc(friendNick(id,p))}</b><i>Level ${lvOf(p)}</i></span><button class="bbtn sm p" data-fr="accept" data-id="${esc(id)}">Accept</button><button class="bbtn sm w" data-fr="decline" data-id="${esc(id)}">No</button></div>`).join("")}</div>`:""}
   <h3 class="bh2">Your friends · ${fr.length}</h3>
-  <div class="frl2">${fr.length?fr.map(id=>{const p=players[id],u=unreadOf(id);return `<div class="frw">${avH(id,p)}<span class="nm" data-prof="${esc(id)}"><b>${esc(nickOf(p))}</b><i>Level ${lvOf(p)} · ${pTotals(p).w} wins${(()=>{const d=topDegree(p);return d?` · <span style="color:${HCOL[d.t]}">${esc(d.name)}</span>`:""})()}</i></span><button class="bbtn sm${u?" p":""}" data-chat="${esc(id)}">${u?u+" new":"Chat"}</button></div>`}).join(""):`<div class="bmut" style="padding:6px 2px">No friends yet. Search for a name above and tap + Add.</div>`}</div>
+  <div class="frl2">${fr.length?fr.map(id=>{const p=players[id],u=unreadOf(id);return `<div class="frw">${avH(id,p)}<span class="nm" data-prof="${esc(id)}"><b>${esc(friendNick(id,p))}</b><i>Level ${lvOf(p)} · ${pTotals(p).w} wins${(()=>{const d=topDegree(p);return d?` · <span style="color:${HCOL[d.t]}">${esc(d.name)}</span>`:""})()}</i></span><button class="bbtn sm${u?" p":""}" data-chat="${esc(id)}">${u?u+" new":"Chat"}</button></div>`}).join(""):`<div class="bmut" style="padding:6px 2px">No friends yet. Search for a name above and tap + Add.</div>`}</div>
   <h3 class="bh2">Leaderboard</h3>
   <div class="bseg" id="f2who"><button class="${f2who==="all"?"on":""}" data-w="all">Everyone</button><button class="${f2who==="friends"?"on":""}" data-w="friends">Friends</button></div>
   <div class="lbl">${lb.length?lb.slice(0,15).map(([id,p],i)=>row(id,p,i)).join("")+(myR>=15?row(myKey(),me,myR):""):`<div class="bmut">Nobody on the board yet. Play to take the top spot!</div>`}</div>
