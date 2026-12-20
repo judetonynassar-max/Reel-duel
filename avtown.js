@@ -72,11 +72,11 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       for(const k in q.mm){const m=q.mm[k];if(Math.abs(m.opacity-o)>.01){m.opacity+=(o-m.opacity)*.25;m.depthWrite=m.opacity>.95}}}}
   function pick(ray){if(!plots.length)return null;const hits=ray.intersectObjects(plots.map(q=>q.hit),false);if(!hits.length)return null;return plots.find(q=>q.hit===hits[0].object)}
 
-  function card(q,host,rebuild){const o=document.createElement("div");o.className="avs-modal tw-modal";const draw=()=>{const tw=townOf(me()),st=tw.p[q.id],t=st?st.t:-1,coins=J.coins?J.coins():me().jc||0;
+  function card(q,host,rebuild){const o=document.createElement("div");o.className="avs-modal wii tw-modal";const draw=()=>{const tw=townOf(me()),st=tw.p[q.id],t=st?st.t:-1,coins=J.coins?J.coins():me().jc||0;
       const next=t<3?STEP[t+1]:null;const steps=STEP.map(([k,pr],i)=>{const done=i<=t,now=i===t+1;return `<div class="tw-st ${done?"done":now?"now":""}"><b>${i===0?"Plot":TIERS[i]}</b><span>${done?"Done":(i===0?"":"+")+fmt(pr)}</span></div>`}).join("");
       const lab=t<0?`Buy plot · ${fmt(PRICES.plot)}`:next?`${t===0?"Build":"Upgrade to"} ${TIERS[t+1].toLowerCase()} · ${fmt(next[1])}`:"";
-      o.innerHTML=`<div><p><b style="font-size:17px">Plot ${q.i+1} · Beach Boardwalk</b><br><span class="avs-note">${t<0?"For sale":t===0?"Your empty plot":"Your "+TIERS[t].toLowerCase()} · you have ${fmt(coins)} coins</span></p>
-        <div class="tw-steps">${steps}</div><div class="col">${next?`<button class="p" data-tw="buy">${lab}</button>`:`<p class="avs-note">Top level reached. Decorating inside comes next.</p>`}<button data-tw="no">Close</button></div></div>`};
+      o.innerHTML=`<div><p class="wt" style="margin:0">Plot ${q.i+1} · Beach Boardwalk</p><p class="tw-sub">${t<0?"For sale":t===0?"Your empty plot":"Your "+TIERS[t].toLowerCase()} · you have ${fmt(coins)} coins</p>
+        <div class="tw-steps">${steps}</div><div>${next?`<button class="wb big" data-tw="buy">${lab}</button>`:`<p class="tw-sub">Top level reached. Decorating inside comes next.</p>`}<button class="wb" data-tw="no">Close</button></div></div>`};
     draw();host.appendChild(o);
     o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}
       const p=me(),tw=townOf(p),st=tw.p[q.id],t=st?st.t:-1;if(t>=3)return;

@@ -1,6 +1,6 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
-import {makeTown,ROAD,likesOf,likedToday,like} from "./avtown.js?v=2";
+import {makeTown,ROAD,likesOf,likedToday,like} from "./avtown.js?v=3";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
@@ -28,6 +28,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
    <button class="pz-sc" data-p="scenes">${IC.scene}<span>Scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
    <div class="pz-rt"><button data-p="refresh" class="r-t" aria-label="Refresh crowd">${IC.refresh}<small>Refresh</small></button><button data-p="list" class="r-y" aria-label="Avatar list">${IC.list}<small>Avatars</small></button><button data-p="photo" class="r-p" aria-label="Take a photo">${IC.photo}<small>Photo</small></button></div>
    <div class="pz-drop"><button data-d="edit" class="d-e">Edit</button><button data-d="del" class="d-d">Delete</button></div>
+   <button class="pz-bk" data-a="close" aria-label="Back to Judos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M30 10L15 24l15 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 10L15 24l15 14" fill="none" stroke="#1a0f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></button><span class="pz-coin"><i></i><b>0</b></span>
    <div class="pz-rnd"><button data-p="editme" class="r-b" aria-label="Edit avatar">${IC.face}<small>Edit avatar</small></button><button data-p="addchar" class="r-g" aria-label="Add characters">${IC.facePlus}<small>Add characters</small></button></div>
    <div class="pz-joy" aria-label="Move your avatar"><i></i></div>
    <div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
@@ -36,7 +37,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   if(!document.getElementById("pz-css")){const s=document.createElement("style");s.id="pz-css";s.textContent=CSS;document.head.appendChild(s)}
   const cv=box.querySelector(".pz-cv"),lab=box.querySelector(".pz-lab");
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;cv.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
-  const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.1,400);const TW=makeTown({T,J,toast:C.toast,paintCoins:()=>C.paintCoins&&C.paintCoins()});
+  const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.1,400);const pcoin=()=>{const e=box.querySelector(".pz-coin b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()};const TW=makeTown({T,J,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   const hemi=new T.HemisphereLight(0xffffff,0xd9b77a,.7),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-6,12,8);sc.add(hemi,sun);
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(geo,m,p,rt,sc2,par)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);if(rt)x.rotation.set(...rt);if(sc2)x.scale.set(...(Array.isArray(sc2)?sc2:[sc2,sc2,sc2]));(par||world).add(x);return x};
@@ -91,7 +92,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   {const by=new Map();(C.reals()||[]).forEach(p=>by.set(p.id,{id:p.id,nm:p.nm,look:p.look,f:p.f,t:p.t}));
    frs.forEach(id=>{if(!by.has(id)){const pl=J.player&&J.player(id);if(pl)by.set(id,{id,nm:pl.nick,look:pl.look&&Object.keys(pl.look).length?pl.look:null,f:0,t:0})}});
    [...by.values()].sort((a,b)=>(frs.has(b.id)-frs.has(a.id))||b.f-a.f||b.t-a.t).slice(0,30).forEach(p=>{const fr=frs.has(p.id);add("real",p.id,p.nm,p.look||C.GREY,fr?"Friend":"Played together",{rel:fr?"friend":"played",online:isOn(p.id)})})}
-  build(scene);
+  build(scene);pcoin();
   me().seen=Date.now();J.save&&J.save();const seenIv=setInterval(()=>{me().seen=Date.now();J.save&&J.save()},120000);
 
   /* ---------------- talking, wandering, dance parties ---------------- */
@@ -181,7 +182,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     o.innerHTML=`<div><p><b>Plaza scenery</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
       return `<button data-s="${id}" class="${scene===id?"p":""}" ${lock&&!has?"disabled":""}>${esc(n)} · ${scene===id?"Here now":has?"Go":lock?"Level "+need:pr.toLocaleString()+" coins"}</button>`}).join("")}<button data-s="">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-s]");if(!b&&e.target!==o)return;o.remove();if(!b||!b.dataset.s)return;const id=b.dataset.s,S=SCENES.find(x=>x[0]===id);
-      if(!own(id)){if(!J.spend||!J.spend(S[2],"plaza:"+id)){C.toast("Not enough coins");return}const p=me();p.own=(p.own||[]).concat(["scene:"+id]);J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(S[1]+" is yours!")}
+      if(!own(id)){if(!J.spend||!J.spend(S[2],"plaza:"+id)){C.toast("Not enough coins");return}const p=me();p.own=(p.own||[]).concat(["scene:"+id]);J.save&&J.save();C.paintCoins&&C.paintCoins();pcoin();C.toast(S[1]+" is yours!")}
       scene=id;me().pscene=id;J.save&&J.save();build(id);music(id)}}
 
   /* ---------------- original light music per scenery ---------------- */
@@ -243,7 +244,9 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-sc svg,.pz-vw svg{width:26px;height:26px;margin:-2px 0}.pz-mu{display:flex!important;align-items:center;justify-content:center;background:linear-gradient(#ff8fc3,#e8368f)!important}
 .pz-act button.c-y{background:linear-gradient(#ffd23f,#f5a800)!important}.pz-act button.c-p{background:linear-gradient(#ff8fc3,#e8368f)!important}.pz-act button.c-g{background:linear-gradient(#5be37d,#1fae4b)!important}
 .pz-act button small{font:400 11px "Lilita One","Nunito",sans-serif!important;margin-top:1px;text-shadow:0 1px 0 #1a0f3a}.pz-act button svg{width:30px;height:30px;flex:none}
-.pz-rnd{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:16px;z-index:3}
+.pz-bk{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(#8a6bff,#5b3fd6)!important;border:3px solid #1a0f3a!important;box-shadow:0 4px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}.pz-bk:active{transform:translateY(3px);box-shadow:0 1px 0 #1a0f3a}
+.pz-coin{position:absolute;z-index:3;right:calc(66px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:16px;background:#1a0f3a;border:3px solid #1a0f3a;color:#F5C542;font:400 16px "Lilita One","Nunito",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.3)}.pz-coin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe27a,#f5a800);border:2px solid #b37400}
+.pz-rnd{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(68px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:16px;z-index:3}
 .pz-rnd button{position:relative!important;width:64px;height:64px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font:400 15px "Lilita One","Nunito",sans-serif!important;color:#fff;border:3px solid #1a0f3a!important;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35);transition:transform .08s,box-shadow .08s}
 .pz-rnd button.r-b{background:linear-gradient(#4fb6ff,#1f7fe0)!important}.pz-rnd button.r-g{background:linear-gradient(#5be37d,#1fae4b)!important}
 .pz-rnd button svg{width:40px;height:40px;flex:none}
@@ -251,7 +254,7 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-rnd button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
 @media (max-height:400px){.pz-rnd{gap:12px}.pz-rnd button{width:54px;height:54px}.pz-rnd button svg{width:34px;height:34px}}
 .pz-sc:active,.pz-vw:active,.pz-mu:active,.pz-act button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
-.pz-vw{left:88px;top:64px;padding:6px 13px;border-radius:15px}.pz-sc{left:88px;top:10px;padding:6px 13px;border-radius:15px}.pz-mu{right:10px;top:10px;width:46px;height:46px;border-radius:50%}
+.pz-vw{left:calc(88px + env(safe-area-inset-left));top:calc(122px + env(safe-area-inset-top));padding:6px 13px;border-radius:15px}.pz-sc{left:calc(88px + env(safe-area-inset-left));top:calc(68px + env(safe-area-inset-top));padding:6px 13px;border-radius:15px}.pz-mu{right:10px;top:10px;width:46px;height:46px;border-radius:50%}
 .pz-joy{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.35);z-index:3;touch-action:none}
 .pz-joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#F5C542;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .pz-act{position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:3}
@@ -259,14 +262,14 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-vis.on~.pz-hint{display:none}.pz-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 12px;border-radius:11px;background:rgba(20,16,51,.6);font:800 11px Nunito,sans-serif;color:#fff;pointer-events:none;white-space:nowrap;animation:pzh 1s 6s forwards}
 @keyframes pzh{to{opacity:0}}
 .pz-tag.friend{background:#5be37d;color:#1a0f3a}.pz-tag i.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1fae4b;border:2px solid #fff;margin-right:5px;vertical-align:1px}.pz-tag.friend i.dot{background:#fff;border-color:#1a0f3a}
-.pz-vis{position:absolute;left:236px;right:70px;top:10px;display:none;align-items:center;gap:8px;z-index:4}.pz-vis.on{display:flex}
+.pz-vis{position:absolute;left:236px;right:190px;top:12px;display:none;align-items:center;gap:8px;z-index:4}.pz-vis.on{display:flex}
 .pz-vis span{flex:0 1 auto;min-width:0;padding:7px 12px;border-radius:14px;background:#1a0f3a;color:#fff;font:400 14px "Lilita One","Nunito",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .avs-plaza .pz-vis button{position:static;display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:14px;font:400 14px "Lilita One","Nunito",sans-serif;color:#1a0f3a;border:3px solid #1a0f3a;box-shadow:0 4px 0 #1a0f3a;background:#F5C542;white-space:nowrap}
 .avs-plaza .pz-vis button[data-p=like]{background:#ff8fc3}.avs-plaza .pz-vis button.done{background:#d9d3f2}.pz-vis button svg{width:20px;height:20px}.pz-vis button b{font:400 14px "Lilita One","Nunito",sans-serif}
 #avs .tw-modal>div{max-height:92vh;overflow-y:auto;width:min(92vw,400px)}#avs .tw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px}
-#avs .tw-st{border-radius:11px;padding:7px 2px;background:#2b2266;font:800 11px Nunito,sans-serif;color:#a59de0;display:flex;flex-direction:column;gap:2px}#avs .tw-st b{font:400 13px "Lilita One","Nunito",sans-serif;color:#fff}
-#avs .tw-st.done{background:#1fae4b;color:#eafff0}#avs .tw-st.now{background:#F5C542;color:#3a2a00}#avs .tw-st.now b{color:#141414}
-.pz-rt{position:absolute;right:10px;top:68px;display:flex;flex-direction:column;gap:18px;z-index:3}
+#avs .tw-sub{margin:2px 0 0;font:800 13px Nunito,sans-serif;color:#5a4a8a}#avs .tw-st{border-radius:12px;padding:7px 2px;background:#f1ecff;border:3px solid #1a0f3a;box-shadow:0 3px 0 #1a0f3a;font:800 11px Nunito,sans-serif;color:#5a4a8a;display:flex;flex-direction:column;gap:2px}#avs .tw-st b{font:400 14px "Lilita One","Nunito",sans-serif;color:#1a0f3a}
+#avs .tw-st.done{background:#5be37d;color:#1a0f3a}#avs .tw-st.now{background:#F5C542;color:#3a2a00}#avs .tw-st.now b{color:#141414}
+.pz-rt{position:absolute;right:calc(92px + env(safe-area-inset-right));top:calc(74px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:18px;z-index:3}
 .pz-rt button{position:relative!important;width:50px;height:50px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font:400 15px "Lilita One","Nunito",sans-serif!important;color:#fff;border:3px solid #1a0f3a!important;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
 .pz-rt button.r-t{background:linear-gradient(#5be37d,#1fae4b)!important}.pz-rt button.r-y{background:linear-gradient(#ffd23f,#f5a800)!important}.pz-rt button.r-p{background:linear-gradient(#ff8fc3,#e8368f)!important}
 .pz-rt button svg{width:30px;height:30px}.pz-rt button small{position:absolute;right:-3px;bottom:-14px;padding:1px 7px 2px;border-radius:9px;background:#1a0f3a;color:#fff;font:400 10.5px "Lilita One","Nunito",sans-serif;white-space:nowrap}.pz-rt button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a}
