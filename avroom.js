@@ -74,7 +74,7 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
 
 export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=makeModels(T),model=id=>{const g=model0(id);g.scale.setScalar(FS);return g};
   let G=null,st=null,saveT=0;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
-  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="deco" class="rm-b g">Decorate</button></div>
+  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
     <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button><button data-rt="rooms">Rooms</button></div><div class="rm-body"></div></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
@@ -117,12 +117,22 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   function placeMesh(i){if(i.g)G.remove(i.g);i.g=model(i.id);i.g.position.set(i.x,0,i.z);i.g.rotation.y=i.r*Math.PI/2;G.add(i.g)}
   let RG=null;function ring(){if(RG){G.remove(RG);RG.geometry.dispose()}RG=null;if(!st.sel)return;const it=item(st.sel.id),r=Math.max(.45,it[3]+.15);RG=new T.Mesh(new T.RingGeometry(r,r+.12,40),M("#F5C542",{emissive:"#d09000",emissiveIntensity:.8,side:T.DoubleSide}));RG.rotation.x=-Math.PI/2;RG.position.set(st.sel.x,.04,st.sel.z);G.add(RG)}
 
+  /* one-time refund for rooms and furniture that an old save bug dropped (extra rooms, items with _ in the name) */
+  function refund(){const t=tw();if(t.rf)return;const paid=(me().paid||[]).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].indexOf("spend:room:")===0);t.rf=1;if(!paid.length){save();return}
+    const have={};const inv=t.inv||{};Object.keys(inv).forEach(k=>have[k]=(have[k]|0)+(inv[k]|0));Object.values(t.p||{}).forEach(e=>((e&&e.r&&e.r.it)||[]).forEach(q=>{const id=String(q).split(":")[0];have[id]=(have[id]|0)+1}));
+    let tot=0;const buys={},seenAdd=new Set();
+    paid.forEach(x=>{const m=/^spend:room:(add|item):(.+):(\d{10,})$/.exec(x[0]);if(!m)return;
+      if(m[1]==="add"){const [pid,n]=m[2].split(":"),e=(t.p||{})[pid];if(!e||seenAdd.has(m[2]))return;seenAdd.add(m[2]);if(((e.r&&e.r.x)|0)<(+n|0))tot+=Math.max(0,-(+x[1]||0))}
+      else if(m[2].indexOf("_")>0)buys[m[2]]=(buys[m[2]]||0)+1});
+    Object.keys(buys).forEach(id=>{const it=item(id);if(!it)return;const miss=buys[id]-(have[id]|0);if(miss>0)tot+=miss*it[2]});
+    save();if(tot>0&&J.grant){J.grant("roomfix1",tot);C.paintCoins&&C.paintCoins();C.toast("Sorry, a bug lost some of your rooms or furniture. You got "+fmt(tot)+" coins back!")}}
   /* ---------------- enter / leave ---------------- */
   function enter(o){const [W,D]=SIZE[o.tier];const R=o.edit?o.R:JSON.parse(JSON.stringify(o.R||{}));["d","w","f","it"].forEach(k=>{if(!Array.isArray(R[k]))R[k]=[]});const base=SLOTS[o.tier].length+1;R.x=Math.max(0,Math.min(EXTRA_MAX-base,R.x|0));for(let e=0;e<R.x;e++)R.d[SLOTS[o.tier].length+e]=1;
     const its=(Array.isArray(R.it)?R.it:[]).map(s=>String(s).split(":")).filter(a=>item(a[0])).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3}));
+    if(o.edit)try{refund()}catch(e){}
     st={pid:o.pid,tier:o.tier,R,edit:!!o.edit,W:W+EXW*R.x,D,x0:-W/2,x1:W/2+EXW*R.x,items:its,sel:null,deco:false,tab:"furn",part:0};
     st.items.forEach(i=>clampItem(i));build();
-    $(".rm-nm").textContent=o.name;$("[data-r=deco]").style.display=st.edit?"":"none";ui.classList.add("on");setDeco(false);
+    $(".rm-nm").textContent=o.name;$("[data-r=deco]").style.display=st.edit?"":"none";$("[data-r=invite]").style.display=st.edit?"":"none";ui.classList.add("on");setDeco(false);
     return {x:DOORX[o.tier],z:D/2-1.4}}
   function exit(){if(!st)return;bubClose();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
 
@@ -185,7 +195,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     body.scrollLeft=st.tab===st.lastTab?sl:0;st.lastTab=st.tab}
 
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
-    if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){storeSel();return}
+    if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){storeSel();return}
     if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
     if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}if(d.addroom){addRoom();return}});
 

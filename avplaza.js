@@ -1,8 +1,8 @@
 /* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
    Beach Boardwalk is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {makeTown,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=8";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,FS} from "./avroom.js?v=11";
-import {actsFor,tvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=3";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,FS} from "./avroom.js?v=12";
+import {actsFor,tvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=4";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=3";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
@@ -43,7 +43,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;cv.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
   const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.1,400);const pcoin=()=>{const e=box.querySelector(".pz-coin b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()};const TW=makeTown({T,J,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS;document.head.appendChild(s)}
-  const RM=makeRoom({T,J,sc,box,cv,cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onExit:()=>leaveHouse(),onDeco:on=>{box.classList.toggle("deco",on);if(on){dist=Math.max(12,RM.size()*1.15);pitch=1.0}else{dist=10;pitch=.8}}});
+  const RM=makeRoom({T,J,sc,box,cv,cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onExit:()=>leaveHouse(),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){dist=Math.max(12,RM.size()*1.15);pitch=1.0}else{dist=10;pitch=.8}}});
   const hemi=new T.HemisphereLight(0xffffff,0xd9b77a,.7),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-6,12,8);sc.add(hemi,sun);
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(geo,m,p,rt,sc2,par)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);if(rt)x.rotation.set(...rt);if(sc2)x.scale.set(...(Array.isArray(sc2)?sc2:[sc2,sc2,sc2]));(par||world).add(x);return x};
@@ -126,7 +126,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     vtx.textContent="Visiting "+pl.nick+"'s street";vbar.classList.add("on");paintLike();syncLive();if(!LV.has(id))say(h,"Welcome to my street!")}
   /* ---------------- inside a house ---------------- */
   let inRoom=null,keep=null;const pin=box.querySelector(".pz-in");
-  function enterHouse(q){if(inRoom||!q||q.t<1)return;const mine=!visit;let R;
+  const kicked={};
+  function enterHouse(q){if(inRoom||!q||q.t<1)return;if(visit&&(kicked[visit.id]||0)>Date.now()-600000){toast_("You were asked to leave this house");return}const mine=!visit;let R;
     if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q};world.visible=false;sc.background=new T.Color("#241b52");sc.fog=null;actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
     keep.rx=(R&&R.x)|0;const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
@@ -257,10 +258,15 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function loveDone(a,kind){const r=applyRel(J,a.id,kind);relTag(a);const m=r.changed?stageMsg(a.name,r.to):"";if(m)toast_(m);if(r.to===5&&r.changed)setTimeout(()=>{if(alive&&inRoom){hearts(M0);hearts(a)}},1200)}
   const LOVE=makeLove({J,host:box.closest("#avs"),toast:t=>toast_(t),db:()=>live.db(),
     onAccepted:(id,nm,kind)=>{const a=LV.get(id);if(a)loveDone(a,kind);else applyRel(J,id,kind);if(a&&!a.hide&&inRoom)pairAnim(a,kind)},
+    onKick:(f,nm)=>{if(inRoom&&visit&&visit.id===f){kicked[f]=Date.now();leaveHouse();toast_((nm||"The owner")+" asked you to leave")}},
+    onInvite:(f,pid)=>{if(inRoom)leaveHouse();if(!visit||visit.id!==f)visitPlayer(f);setTimeout(()=>{if(!alive)return;const q=TW.plots.find(x=>x.id===pid);if(q)enterHouse(q)},900)},
     onReply:(id,nm,kind,yes)=>{const a=LV.get(id);if(!yes){toast_((nm||"They")+" said no");return}if(a)loveDone(a,kind);else applyRel(J,id,kind);if(a&&!a.hide&&inRoom)pairAnim(a,kind)}});
   live.ready.then(()=>LOVE.start());
-  function loveMenu(a){const id=a.id,st=stageName(J,id),acts=loveActs(J,id).map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]}));
-    RM.bubOpen(a.g.position.clone().setY(2.4),a.name+(st?" · "+st:""),acts,k=>{if(a.kind==="char"){pairAnim(a,k);setTimeout(()=>{if(alive)loveDone(a,k)},900)}else LOVE.request(id,a.name,k)})}
+  function inviteSheet(){if(!inRoom||visit)return;const ps=live.peers().filter(p=>p.u);const o=document.createElement("div");o.className="avs-modal wii";
+    o.innerHTML=`<div><p class="wt">Invite to your house</p><div class="pz-ls">${ps.map(p=>`<div class="pz-lr"><button class="pz-li" data-u="${esc(p.u)}"><b>${esc(p.nm||"Player")}</b><small>Online</small></button></div>`).join("")||'<p class="avs-note" style="padding:14px;text-align:center">Nobody else is online right now.</p>'}</div><button class="wb" data-u="x">Close</button></div>`;
+    box.closest("#avs").appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-u]");if(!b){if(e.target===o)o.remove();return}o.remove();const u=b.dataset.u;if(u==="x")return;if(LOVE.send(u,"inv",{p:inRoom.id}))toast_("Invite sent!");else toast_("Couldn't send the invite")}}
+  function loveMenu(a){const id=a.id,st=stageName(J,id),acts=loveActs(J,id).map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]}));if(a.kind==="live"&&!visit&&inRoom)acts.push({k:"kick",l:"Kick out",ic:ICO.stop});
+    RM.bubOpen(a.g.position.clone().setY(2.4),a.name+(st?" · "+st:""),acts,k=>{if(k==="kick"){LOVE.send(id,"kick");toast_(a.name+" was asked to leave");return}if(a.kind==="char"){pairAnim(a,k);setTimeout(()=>{if(alive)loveDone(a,k)},900)}else LOVE.request(id,a.name,k)})}
   function rtap(e){const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);
     if(hits.length){let o=hits[0].object;const a=actors.find(x=>{let q=o;while(q){if(q===x.av)return true;q=q.parent}return false});

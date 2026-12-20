@@ -63,14 +63,16 @@ export function makeLove(X){const J=X.J,my=()=>J.myId?J.myId():null;let unsub=nu
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function send(to,kind,extra){const db=X.db();if(!db||!to)return false;const t=Date.now();try{db.doc("rel/"+to+"/"+t+"_"+Math.random().toString(36).slice(2,6)).set(Object.assign({f:my(),n:(J.name?J.name():"Player").slice(0,16),k:kind,t},extra||{}));return true}catch(e){return false}}
   function start(){const db=X.db();if(!db||unsub||!my())return;try{unsub=db.collection("rel/"+my()).onSnapshot(s=>{s.docs.forEach(d=>{let m;try{m=d.data()}catch(e){return}if(!m||!m.k||!m.t||m.t<t0||!m.f)return;const key=m.t+":"+m.f+":"+m.k;if(seen.has(key))return;seen.add(key);handle(m)})},()=>{})}catch(e){}}
-  function handle(m){if(ASKS[m.k]){ask(m);return}
+  function handle(m){if(m.k==="kick"){X.onKick(m.f,m.n);return}if(m.k==="inv"){invite(m);return}if(ASKS[m.k]){ask(m);return}
     if(m.k==="yes"||m.k==="no"){if(pend&&pend.to===m.f&&pend.k===m.a){clearTimeout(pend.tm);pend=null}X.onReply(m.f,m.n,m.a,m.k==="yes")}}
   function ask(m){const q=ASKS[m.k];const o=document.createElement("div");o.className="avs-modal wii";
     o.innerHTML=`<div><p class="wt">${esc(m.n||"Someone")} ${q[0]}</p><button class="wb big" data-a="y">${q[1]}</button><button class="wb" data-a="n">No thanks</button></div>`;X.host.appendChild(o);
     const tm=setTimeout(()=>o.remove(),45000);o.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;clearTimeout(tm);o.remove();const yes=b.dataset.a==="y";send(m.f,yes?"yes":"no",{a:m.k});if(yes)X.onAccepted(m.f,m.n,m.k)}}
+  function invite(m){const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">${esc(m.n||"A friend")} invites you to their house</p><button class="wb big" data-a="y">Go there</button><button class="wb" data-a="n">Not now</button></div>`;X.host.appendChild(o);
+    const tm=setTimeout(()=>o.remove(),60000);o.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;clearTimeout(tm);o.remove();if(b.dataset.a==="y")X.onInvite(m.f,m.p)}}
   function request(to,nm,kind){if(!send(to,kind)){X.toast("Couldn't reach "+nm+" right now");return false}
     if(pend)clearTimeout(pend.tm);pend={to,k:kind,tm:setTimeout(()=>{pend=null;X.toast(nm+" didn't answer")},40000)};X.toast("Asking "+nm+"...");return true}
-  return{start,request,dispose(){if(unsub)try{unsub()}catch(e){}unsub=null;if(pend)clearTimeout(pend.tm)}}}
+  return{start,request,send,dispose(){if(unsub)try{unsub()}catch(e){}unsub=null;if(pend)clearTimeout(pend.tm)}}}
 export const PROPS_CSS=`#avs .pr-tv>div{background:#1a1030!important;border:4px solid #3a2a6e;border-radius:26px!important;padding:10px 14px 12px!important;width:min(94vw,520px)!important;max-height:94vh;overflow:auto}
 #avs .pr-tv .wt{color:#fff!important;margin:0 0 6px!important}.pr-scr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;padding:10px;border-radius:14px;background:#0a0618;box-shadow:inset 0 0 22px #4fb6ff66;border:3px solid #000}
 #avs .pr-scr button{min-height:50px;border-radius:12px!important;border:3px solid #fff!important;background:var(--c)!important;color:#fff!important;font:400 15px/1.1 "Lilita One","Nunito",sans-serif!important;padding:6px!important;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:none!important}#avs .pr-scr button:active{transform:scale(.96)}
