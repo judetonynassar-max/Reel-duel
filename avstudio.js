@@ -1,6 +1,6 @@
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
-import {likesOf,likedToday,like,summary} from "./avtown.js?v=3";
+import {likesOf,likedToday,like,summary} from "./avtown.js?v=4";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

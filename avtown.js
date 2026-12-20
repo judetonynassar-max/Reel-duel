@@ -62,7 +62,8 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?3.6:4.2);sg.position.set(0,t>0?[0,4.4,6,7.6][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
       const hit=new T.Mesh(new T.BoxGeometry(PW,6,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=3;g.add(hit);
       const half=t===3?[3.7,2.4]:t===2?[3,2]:t===1?[1.9,1.6]:null;
-      plots.push({id:pid,i,x,z,south,t,g,mm,hit,half})})}
+      const dl=t===1?[-.55,1.3]:t===2?[0,1.7]:t===3?[0,1.9]:null,sg=south?-1:1,door=dl?{x:x+sg*dl[0],z:z+sg*dl[1],ox:x+sg*dl[0],oz:z+sg*(dl[1]+.9)}:null;
+      plots.push({id:pid,i,x,z,south,t,g,mm,hit,half,door})})}
 
   /* walking into a house pushes you out (player only) */
   function collide(p){for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?.4:-.4),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
@@ -72,22 +73,24 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       for(const k in q.mm){const m=q.mm[k];if(Math.abs(m.opacity-o)>.01){m.opacity+=(o-m.opacity)*.25;m.depthWrite=m.opacity>.95}}}}
   function pick(ray){if(!plots.length)return null;const hits=ray.intersectObjects(plots.map(q=>q.hit),false);if(!hits.length)return null;return plots.find(q=>q.hit===hits[0].object)}
 
-  function card(q,host,rebuild){const o=document.createElement("div");o.className="avs-modal wii tw-modal";const draw=()=>{const tw=townOf(me()),st=tw.p[q.id],t=st?st.t:-1,coins=J.coins?J.coins():me().jc||0;
+  function card(q,host,rebuild,goIn){const o=document.createElement("div");o.className="avs-modal wii tw-modal";const draw=()=>{const tw=townOf(me()),st=tw.p[q.id],t=st?st.t:-1,coins=J.coins?J.coins():me().jc||0;
       const next=t<3?STEP[t+1]:null;const steps=STEP.map(([k,pr],i)=>{const done=i<=t,now=i===t+1;return `<div class="tw-st ${done?"done":now?"now":""}"><b>${i===0?"Plot":TIERS[i]}</b><span>${done?"Done":(i===0?"":"+")+fmt(pr)}</span></div>`}).join("");
       const lab=t<0?`Buy plot · ${fmt(PRICES.plot)}`:next?`${t===0?"Build":"Upgrade to"} ${TIERS[t+1].toLowerCase()} · ${fmt(next[1])}`:"";
       o.innerHTML=`<div><p class="wt" style="margin:0">Plot ${q.i+1} · Beach Boardwalk</p><p class="tw-sub">${t<0?"For sale":t===0?"Your empty plot":"Your "+TIERS[t].toLowerCase()} · you have ${fmt(coins)} coins</p>
-        <div class="tw-steps">${steps}</div><div>${next?`<button class="wb big" data-tw="buy">${lab}</button>`:`<p class="tw-sub">Top level reached. Decorating inside comes next.</p>`}<button class="wb" data-tw="no">Close</button></div></div>`};
+        <div class="tw-steps">${steps}</div><div>${next?`<button class="wb big" data-tw="buy">${lab}</button>`:`<p class="tw-sub">Top level reached!</p>`}${t>0&&goIn?`<button class="wb ok" data-tw="in">Go inside</button>`:""}<button class="wb" data-tw="no">Close</button></div></div>`};
     draw();host.appendChild(o);
-    o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}
+    o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}if(b.dataset.tw==="in"){o.remove();goIn&&goIn(q);return}
       const p=me(),tw=townOf(p),st=tw.p[q.id],t=st?st.t:-1;if(t>=3)return;
       const owned=Object.keys(tw.p).length;if(t<0&&owned>=PLOTS.beach.length)return;
       const [k,pr]=STEP[t+1];if(!J.spend||!J.spend(pr,"town:"+q.id+":"+k)){C.toast(`You need ${fmt(pr)} coins. Win more in the games!`);return}
-      p.town=tw;tw.p[q.id]={t:t+1};J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(t<0?"The plot is yours!":`Your ${TIERS[t+1].toLowerCase()} is ready!`);rebuild();o.remove()}}
+      p.town=tw;tw.p[q.id]=Object.assign(tw.p[q.id]||{},{t:t+1});J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(t<0?"The plot is yours!":`Your ${TIERS[t+1].toLowerCase()} is ready!`);rebuild();o.remove()}}
 
   function setView(v){view=v}
+  function nearDoor(p){let best=null,bd=2;for(const q of plots){if(!q.door)continue;const d=Math.hypot(p.x-q.door.x,p.z-q.door.z);if(d<bd){bd=d;best=q}}return best}
+  function viewTown(){return view?view.town:townOf(me())}
   function info(q){return view?(q.t>0?`${view.name}'s ${TIERS[q.t].toLowerCase()}`:"An empty plot"):""}
   function front(){const q=plots.find(x=>x.t>0);return q?{x:q.x,z:q.south?q.z-3.4:q.z+3.4}:null}
-  return {buildArea,collide,fade,pick,card,setView,info,front,get plots(){return plots},get area(){return area}}}
+  return {buildArea,collide,fade,pick,card,setView,info,front,nearDoor,viewTown,get view(){return view},get plots(){return plots},get area(){return area}}}
 
 /* ---- likes: one per person per day, stored in my profile (me.lk), counted from everyone's profiles ---- */
 export const dayNo=()=>Math.floor(Date.now()/864e5);
