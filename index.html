@@ -2383,7 +2383,7 @@ function rStand(upto){
       });
     }
     st.forEach(s=>s.pos+=s.last);
-    if(q.mg===undefined&&alive>1&&r+1>=WAVE_FROM)w+=WAVE_STEP;
+    if(q.mg===undefined&&alive>1&&r+1>=Math.max(2,WAVE_FROM-gnLv()))w+=WAVE_STEP+3*gnLv();
     let left=alive;
     st.filter(s=>s.dead===null).sort((a,b)=>a.pos-b.pos).forEach(s=>{if(w>0&&left>1&&s.pos<=w){s.dead=r;s.newDead=true;left--}});
   }
@@ -2834,6 +2834,7 @@ const DW={
 "Famous places":[["PYRAMIDS:🔺🐪","EVEREST:🏔️🧗","SPHINX:🦁🔺","NIAGARA:🌊💦","COLOSSEUM:🏟️⚔️"],["STONEHENGE:🪨🪨","PETRA:🏜️🏛️","KREMLIN:🏰❄️","ALCATRAZ:⛓️🏝️","OLYMPUS:⚡⛰️","BAALBEK:🏛️🇱🇧"],["ATLANTIS:🌊🏛️","ACROPOLIS:🏛️⛰️","MACHUPICCHU:⛰️🦙","ANGKORWAT:🛕🌴","TAJMAHAL:🕌💍","JEITA:🦇🕳️"]]};
 const DEMO={};Object.values(DW).forEach(t=>t.forEach(L=>L.forEach(x=>{const[w,e]=x.split(":");DEMO[w]=e})));
 const DDIF=["","Easy","Medium","Hard"],DROUNDS=4;
+const gnOne=()=>!!(window.JUDOS&&window.JUDOS.gameNight&&window.JUDOS.gameNight.one),gnLv=()=>(window.JUDOS&&window.JUDOS.gameNight&&window.JUDOS.gameNight.lv)||0;
 const DCOLS=["#111014","#E63946","#1D4ED8","#FFC300","#FFFFFF","#FF7A59","#FF2E88","#B98CFF","#B6FF3B","#00E5FF","#FF00E5","#FFD6E0","#C1F0DC","#CDE7FF","#D4AF37","#2fd46b","#8a5a2b"];
 const ERASE=63;
 const PALS=[{id:"p0",n:"Primaries",c:[0,1,2,3,4,15,16],cost:0},{id:"p1",n:"Sunset",c:[5,6,7],cost:60},{id:"p2",n:"Pastel",c:[11,12,13],cost:80},{id:"p3",n:"Neon",c:[8,9,10],cost:120},{id:"p4",n:"Gold",c:[14],cost:250}];
@@ -2889,7 +2890,7 @@ const DRAW={min:2,
   next(st){
     const here=this.here();
     do{st.turn++}while(st.turn<st.order.length&&!here.has(st.order[st.turn]));
-    if(st.turn>=st.order.length){if(st.round<DROUNDS-1){st.ph="round";st.end=Date.now()+8000}else st.ph="end";return}
+    if(st.turn>=st.order.length){if(st.round<(st.nr||DROUNDS)-1){st.ph="round";st.end=Date.now()+8000}else st.ph="end";return}
     drPickOpts(st);st.rr=0;st.res={};st.word="";st.ph="choose";st.end=Date.now()+20000;
   },
   pick(st,i){const o=st.opts[i]||st.opts[0];st.word=o[0];st.diff=o[1];st.used.push(o[0]);st.ph="draw";st.t0=Date.now();st.end=st.t0+120000},
@@ -2899,7 +2900,7 @@ const DRAW={min:2,
   sum(st){const art=st.order[st.turn];this.guessers(st).forEach(k=>{if(!(k in st.res)){st.res[k]="time";st.pc[k]=(st.pc[k]||0)+1}});if(Object.values(st.res).includes("ok"))st.sd[art]=(st.sd[art]||0)+1;st.ph="sum";st.end=Date.now()+7000},
   act(st,p,x){
     const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,sshuf(prPeers(),Math.random()+""),10);["dp","gp","cg","pc","sd"].forEach(f=>{st[f]={};st.order.forEach(k=>st[f][k]=0)});st.rs={...st.scores};st.round=0;st.turn=-1;st.used=[];this.next(st);return true}
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,sshuf(prPeers(),Math.random()+""),10);["dp","gp","cg","pc","sd"].forEach(f=>{st[f]={};st.order.forEach(k=>st[f][k]=0)});st.rs={...st.scores};st.round=0;st.nr=gnOne()?1:DROUNDS;st.turn=-1;st.used=[];this.next(st);return true}
     if(x.t!==tkOf(st))return false;
     const art=st.order[st.turn];
     if(p.peer===art){
@@ -2922,7 +2923,7 @@ const DRAW={min:2,
   key:st=>st.ph+"|"+tkOf(st)+"|"+(prMe()&&st.order[st.turn]===prMe().peer?"A":"G"),
   html(st){
     const meP=prMe(),art=st.order[st.turn],amArt=meP&&meP.peer===art,an=esc(st.names[art]||"Someone"),tk=tkOf(st);
-    const head=topBar("Picass-Oh!",st.ph==="round"?`Round ${st.round+1} of ${DROUNDS} done`:`Round ${st.round+1} of ${DROUNDS} · Drawing ${st.turn+1} of ${st.order.length}`);
+    const head=topBar("Picass-Oh!",st.ph==="round"?`Round ${st.round+1} of ${st.nr||DROUNDS} done`:`Round ${st.round+1} of ${st.nr||DROUNDS} · Drawing ${st.turn+1} of ${st.order.length}`);
     const who=`<p class="sub" style="margin:0 0 8px">${avHTML(st.avs[art],an).replace('class="av"','class="av" style="width:24px;height:24px;display:inline-grid;vertical-align:middle;background:#241c33"')} `;
     if(st.ph==="round"){const rk=st.order.slice().sort((a,b)=>st.scores[b]-st.scores[a]);
       return head+`<h2 class="big" style="font-size:30px;text-align:center;margin:8px 0">Round ${st.round+1} results</h2><div class="dr-tab"><div class="h"><span>Player</span><span>Total</span><span>Round</span><span>Right</span><span>Drawn</span></div>${rk.map((k,i)=>`<div><span>${i+1}. ${esc(st.names[k])}</span><b>${st.scores[k]}</b><span>+${st.scores[k]-(st.rs[k]||0)}</span><span>${st.cg[k]||0}</span><span>${st.sd[k]||0}</span></div>`).join("")}</div><p class="dr-msg">${DROUNDS-st.round-1} round${DROUNDS-st.round-1===1?"":"s"} left. Next round starting…</p>`}
@@ -3073,7 +3074,7 @@ const MEME={min:2,
     if(st.mode==="photo"){st.ph="pick";st.end=Date.now()+40000}else{st.ph="write";st.end=Date.now()+60000}},
   act(st,p,x){
     const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.nr=window.GN_ON?4:5;st.round=0;st.usedS=[];st.hof=[];this.newRound(st);return true}
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.nr=gnOne()?1:window.GN_ON?4:5;st.round=0;st.usedS=[];st.hof=[];this.newRound(st);return true}
     if(x.k==="pic"&&isHost&&st.ph==="pick"&&x.r===st.round){st.photo=!!x.v;st.ph="write";st.end=Date.now()+60000;return true}
     return false},
   caps(st){const m={};prPeers().forEach(p=>{const c=p.presence.cap;if(c&&c.r===st.id+st.round&&typeof c.t==="string"&&c.t.trim()&&p.peer in st.scores)m[p.peer]=c.t.trim().slice(0,80)});return m},
@@ -3230,7 +3231,7 @@ const BRAIN={min:1,
   summary:()=>"4 rounds · pick, random, 2 bets",
   begin(st){const here=new Set(prPeers().map(p=>p.peer));
     while(st.turn<st.order.length&&!here.has(st.order[st.turn]))st.turn++;
-    if(st.turn>=st.order.length){if(st.round<3){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
+    if(st.turn>=st.order.length){if(st.round<(st.nr||4)-1){st.ph="recap";st.end=Date.now()+BZREC;return}st.ph="end";return}
     st.res=null;st.tg=0;st.dur=BZPLAY;
     if(st.round===0){st.ph="pick";st.end=Date.now()+20000}
     else if(st.round===1){st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.ph="shuf";st.end=Date.now()+BZSHUF}
@@ -3238,7 +3239,7 @@ const BRAIN={min:1,
     else{st.cat=BZK[Math.floor(Math.random()*BZK.length)];st.dur=BZTIMES[Math.floor(Math.random()*BZTIMES.length)];const T=bzTgts(st.dur,st.cat);st.tg=T[Math.floor(Math.random()*3)];st.ph="bshuf";st.end=Date.now()+BZBSH}},
   play(st,cat,dur,tg){st.cat=cat;st.dur=dur;st.tg=tg;st.ph="play";st.start=Date.now()+3500;st.end=st.start+dur*1000},
   act(st,p,x){const isHost=p.presence.host&&p.sameTab,act=st.order[st.turn]===p.peer;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.turn=0;st.taken={};st.log=[];st.rs={...st.scores};st.ph="intro";st.t0=Date.now();st.end=st.t0+BZI0+st.order.length*BZI1;return true}
+    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.round=0;st.nr=gnOne()?1:4;st.turn=0;st.taken={};st.log=[];st.rs={...st.scores};st.ph="intro";st.t0=Date.now();st.end=st.t0+BZI0+st.order.length*BZI1;return true}
     if(x.k==="skip"&&isHost&&(st.ph==="intro"||st.ph==="recap")){st.end=Date.now();return true}
     if(x.k==="pick"&&act&&st.ph==="pick"&&BZK.includes(x.v)&&!st.taken[x.v]){st.taken[x.v]=p.peer;this.play(st,x.v,BZPLAY,0);return true}
     if(x.k==="bet"&&act&&st.ph==="bet"&&BZK.includes(x.c)&&BZTIMES.includes(x.d)&&Number.isInteger(x.t)&&x.t>=1&&x.t<=bzCap(x.c,x.d)){this.play(st,x.c,x.d,x.t);return true}
@@ -3461,9 +3462,9 @@ window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderA
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await import("./feud.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=5");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./ensan.js?v=6");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=42");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./kart.js?v=43");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3793,7 +3794,7 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 /* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
 window.GN_ON=false;
 let GNMOD=null;
-async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=12");return GNMOD}
+async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=13");return GNMOD}
 function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
 function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
 window.GNI={

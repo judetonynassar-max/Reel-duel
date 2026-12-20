@@ -82,6 +82,9 @@ const L={
  second:[{ar:"W {n} tene… ya3ne awwal l khesrin. Mabrouk ya akhou charmouta.",en:"And {n} is second. First of the losers. Congratulations."},
          {ar:"{n}, 2arrabet… bas 2arrabet ma bteswa shi.",en:"{n}, so close. Close doesn't count."}],
  left:[{ar:"{n} hereb! Ya jaban!",en:"{n} ran away! Coward!"}],
+ nom:[{ar:"L te7t: {a} w {b}. Wa7ad ra7 yrou7 3al beit!",en:"Bottom two: {a} and {b}. One of you is going home!"},
+      {ar:"{a} dodd {b}! Sba2 wa7ad, w l khasran barra.",en:"{a} against {b}! One race. The loser is out."}],
+ wheel:[{ar:"L dewleb wa2af 3a... {g}!",en:"The wheel stops on... {g}!"},{ar:"Yalla, {g}! Mafi raj3a.",en:"It's {g}! No take-backs."}],
  wait:[{ar:"Yalla ya shabeb, khalso! Ana 3am ekbar hon.",en:"Hurry up! I'm getting older over here."},
        {ar:"Shu ya {n}, 3am tel3ab aw 3am tnem?",en:"{n}, are you playing or sleeping?"}]
 };
@@ -113,6 +116,9 @@ export function director(kind,ctx,used){used=used||new Set();const B=[],nm=p=>ct
   if(kind==="cer"){const[c,s]=ctx.top;B.push({at:0,fx:"cheer",cam:{k:"p",p:[c]}});t=400;say(L.champ,{n:nm(c)},{k:"p",p:[c]},"cheer");if(s)say(L.second,{n:nm(s)},{k:"p",p:[s]},"laugh");
     B.push({at:t,cam:{k:"p",p:[c]},fx:"cheer"});return{beats:B,dur:t}}
   if(kind==="wait"){say(L.wait,{n:nm(ctx.rand)},{k:"host"},null);B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
+  if(kind==="nom"){const[a,b]=ctx.noms;B.push({at:0,fx:"drum",cam:{k:"wide"}});t=1800;say(L.nom,{a:nm(a),b:nm(b)},{k:"two",p:[a,b]},"ooh");B.push({at:t,cam:{k:"two",p:[a,b]}});return{beats:B,dur:t}}
+  if(kind==="elim"){B.push({at:0,fx:"drum",cam:{k:"p",p:[ctx.p]}});t=1200;say(L.out,{n:nm(ctx.p)},{k:"p",p:[ctx.p]},"boo");B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
+  if(kind==="wheel"){B.push({at:0,fx:"drum",cam:{k:"host"}});t=4800;say(L.wheel,{g:GN[ctx.g]||ctx.g},{k:"host"},"ooh");B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
   if(kind==="left"){say(L.left,{n:nm(ctx.p)},{k:"host"},"boo");return{beats:B,dur:t}}
   return{beats:[],dur:0}}
 
