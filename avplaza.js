@@ -4,6 +4,8 @@ const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="rou
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
 sit:w(`<path d="M13 5h18l-2 20H15z" fill="#ffd23f" ${o}/><path d="M12 25h26v6H12z" fill="#ff9a3c" ${o}/><path d="M15 31l-3 13 M35 31l3 13 M18 31v9 M32 31v9" fill="none" ${o}/>`),
+face:w(`<path d="M10 23c0-9 6-15 14-15s14 6 14 15v4c0 8-6 14-14 14S10 35 10 27z" fill="#ffd9b0" ${o}/><path d="M10 22c3-9 11-10 17-12 4 2 8 6 11 12-5-3-12-4-28 0z" fill="#6b3f1d" ${o}/><circle cx="18" cy="27" r="2.6" fill="#1a0f3a"/><circle cx="30" cy="27" r="2.6" fill="#1a0f3a"/><path d="M18 34c3 3 9 3 12 0" fill="none" ${o}/><circle cx="14" cy="32" r="2.4" fill="#ff8fa3" opacity=".8"/><circle cx="34" cy="32" r="2.4" fill="#ff8fa3" opacity=".8"/>`),
+facePlus:w(`<path d="M5 25c0-8 5-13 12-13s12 5 12 13v3c0 7-5 12-12 12S5 35 5 28z" fill="#ffd9b0" ${o}/><path d="M5 24c3-8 9-9 14-10 3 2 7 5 10 10-4-3-10-3-24 0z" fill="#6b3f1d" ${o}/><circle cx="12" cy="29" r="2.2" fill="#1a0f3a"/><circle cx="22" cy="29" r="2.2" fill="#1a0f3a"/><path d="M12 35c2 2.5 8 2.5 10 0" fill="none" ${o}/><circle cx="36" cy="14" r="9" fill="#5be37d" ${o}/><path d="M36 9v10 M31 14h10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>`),
 scene:w(`<circle cx="35" cy="12" r="6" fill="#ffd23f" ${o}/><path d="M3 40l14-24 9 14 6-8 13 18z" fill="#4cd964" ${o}/><path d="M13 22l4-6 4 6-4-2z" fill="#fff"/>`),
 cam:w(`<rect x="4" y="13" width="28" height="22" rx="5" fill="#7cc4ff" ${o}/><path d="M32 21l12-7v20l-12-7z" fill="#ffd23f" ${o}/><circle cx="12" cy="20" r="2.5" fill="#fff"/>`),
 on:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#ffd23f" ${o}/><path d="M31 17c3 4 3 10 0 14 M37 11c6 7 6 19 0 26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`),
@@ -19,6 +21,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let scene=own(me().pscene)?me().pscene:"beach";
   box.innerHTML=`<div class="pz-cv"></div><div class="pz-lab"></div>
    <button class="pz-sc" data-p="scenes">${IC.scene}<span>Scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
+   <div class="pz-rnd"><button data-p="editme" class="r-b" aria-label="Edit avatar">${IC.face}<small>Edit avatar</small></button><button data-p="addchar" class="r-g" aria-label="Add characters">${IC.facePlus}<small>Add characters</small></button></div>
    <div class="pz-joy" aria-label="Move your avatar"><i></i></div>
    <div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
    <div class="pz-hint">Drag the stick to walk · tap anyone</div>`;
@@ -117,7 +120,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     const o=document.createElement("div");o.className="avs-modal";const P=(A.PERS.find(p=>p[0]===a.pers)||["","Happy"])[1];
     o.innerHTML=`<div><p><b style="font-size:18px">${esc(c.nm||"No name")}</b><br><span class="avs-note">Made by you · ${esc(P)}</span></p><div class="col"><button class="p" data-m="edit">Edit ${esc(c.nm||"character")}</button><button data-m="no">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.m==="edit")C.editChar(c.id)}}
-  box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;unlock();
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();
     if(k==="wave"){M0.state="wave";M0.until=performance.now()+2000;say(M0,"Hey everyone!")}
     if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){actors.filter(a=>a.kind!=="me"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
     if(k==="sit"){M0.state=M0.state==="sit"?"idle":"sit";M0.until=0}
@@ -187,8 +190,15 @@ const CSS=`.avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{positi
 .pz-sc svg,.pz-vw svg{width:26px;height:26px;margin:-2px 0}.pz-mu{display:flex!important;align-items:center;justify-content:center;background:linear-gradient(#ff8fc3,#e8368f)!important}
 .pz-act button.c-y{background:linear-gradient(#ffd23f,#f5a800)!important}.pz-act button.c-p{background:linear-gradient(#ff8fc3,#e8368f)!important}.pz-act button.c-g{background:linear-gradient(#5be37d,#1fae4b)!important}
 .pz-act button small{font:400 11px "Lilita One","Nunito",sans-serif!important;margin-top:1px;text-shadow:0 1px 0 #1a0f3a}.pz-act button svg{width:30px;height:30px;flex:none}
+.pz-rnd{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:16px;z-index:3}
+.pz-rnd button{position:relative!important;width:64px;height:64px;border-radius:50%;display:flex!important;align-items:center;justify-content:center;font:400 15px "Lilita One","Nunito",sans-serif!important;color:#fff;border:3px solid #1a0f3a!important;box-shadow:0 5px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35);transition:transform .08s,box-shadow .08s}
+.pz-rnd button.r-b{background:linear-gradient(#4fb6ff,#1f7fe0)!important}.pz-rnd button.r-g{background:linear-gradient(#5be37d,#1fae4b)!important}
+.pz-rnd button svg{width:40px;height:40px;flex:none}
+.pz-rnd button small{position:absolute;left:-4px;bottom:-13px;padding:1px 7px 2px;border-radius:9px;background:#1a0f3a;color:#fff;font:400 10.5px "Lilita One","Nunito",sans-serif!important;white-space:nowrap;letter-spacing:.2px}
+.pz-rnd button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
+@media (max-height:400px){.pz-rnd{gap:12px}.pz-rnd button{width:54px;height:54px}.pz-rnd button svg{width:34px;height:34px}}
 .pz-sc:active,.pz-vw:active,.pz-mu:active,.pz-act button:active{transform:translateY(4px);box-shadow:0 1px 0 #1a0f3a,inset 0 3px 0 rgba(255,255,255,.35)}
-.pz-vw{left:10px;top:64px;padding:6px 13px;border-radius:15px}.pz-sc{left:10px;top:10px;padding:6px 13px;border-radius:15px}.pz-mu{right:10px;top:10px;width:46px;height:46px;border-radius:50%}
+.pz-vw{left:88px;top:64px;padding:6px 13px;border-radius:15px}.pz-sc{left:88px;top:10px;padding:6px 13px;border-radius:15px}.pz-mu{right:10px;top:10px;width:46px;height:46px;border-radius:50%}
 .pz-joy{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.35);z-index:3;touch-action:none}
 .pz-joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#F5C542;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .pz-act{position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:3}

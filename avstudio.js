@@ -246,10 +246,10 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Heading to the Plaza…</div>`;
-  try{const m=await import("./avplaza.js?v=3");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
+  try{const m=await import("./avplaza.js?v=4");if(D.tab!=="plaza")return;box.innerHTML="";PZ=await m.open({J,A,THREE,box,toast,realCard,editChar:id=>{closePlaza();edit(id)},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open the Plaza.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
-export async function open(judos,cat){J=judos;if(ROOT)close();
+export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
   const ld=document.createElement("div");ld.id="yk-load";ld.textContent="Opening Avatar Studio…";document.body.appendChild(ld);
   try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=3"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
@@ -262,7 +262,7 @@ export async function open(judos,cat){J=judos;if(ROOT)close();
     ${lv()<A.AV_LV?`<div class="avs-lv">Play as your avatar in games from Level ${A.AV_LV}</div>`:""}<div class="avs-save ok">Saved ✓</div></div>
    <div class="avs-bottom"><div class="avs-cats"></div><div class="avs-panel"></div></div><div class="avs-bar"></div>`;
   document.body.appendChild(ROOT);ROOT.addEventListener("click",onClick);ROOT.addEventListener("input",onInput);ROOT.addEventListener("change",onChange);
-  D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab="me";D.target=null;D.q="";
-  ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();setTimeout(()=>ST&&ST.wave(),500)}
+  D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab=startTab==="plaza"?"plaza":"me";D.target=null;D.q="";
+  ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();if(D.tab==="plaza")openPlaza();else setTimeout(()=>ST&&ST.wave(),500)}
 export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
 export const _test={D,get look(){return D.look},owns,missing,savable};
