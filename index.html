@@ -525,6 +525,15 @@ body.yk-open{overflow:hidden}
 #friends .nban p.s{color:#E9E6DC!important}
 #friends .nban .pn{background:rgba(20,19,16,.94)!important;border-color:#4a4335!important;box-shadow:none!important}
 #friends .nban .btn.teal{background:#B6FF3B;color:#0E0E0C;box-shadow:0 5px 0 #6f9a1f}
+#friends .nban.scav{background:#17201C!important;height:440px}
+#friends .nban.scav .fire{width:22%;background:repeating-linear-gradient(90deg,rgba(255,220,90,.3) 0 3px,transparent 3px 8px),linear-gradient(90deg,#0E8F6E,rgba(41,211,181,.3))}
+#friends .nban.scav .fedge{background:#D9FFF1;box-shadow:0 0 10px #7DFFD6,0 0 24px #29D3B5}
+#friends .nban.scav h2{color:#FFD93B!important}
+#friends .nban.scav .pn{border-color:#35574a!important}
+#friends .nban.scav .btn.teal{background:#FFD93B;color:#0E0E0C;box-shadow:0 5px 0 #a98a12}
+.scav .qb{position:absolute;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:400 30px "Lilita One";color:#0E0E0C;border:3px solid #0E0E0C;box-shadow:0 4px 0 rgba(0,0,0,.4);animation:bcar 3s ease-in-out infinite}
+.scav .qb.c{font-size:22px}
+.scav .cn{font-size:13px;color:#A8E8D2;font-weight:800;margin:10px 2px 0;text-align:center}
 #friends .nban .btn.pink{background:#FF6B1A;color:#fff;box-shadow:0 5px 0 #a8420c}
 .sq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .sq button{border-radius:16px;background:#25231E;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:64px}
@@ -881,7 +890,7 @@ label[for=pfile],#pdel{display:none!important}
 </style>
 <section id="minitab" class="hide">
   <button class="back jback" data-go="friends">← Apocalypse Run</button>
-  <h2 class="pagehd">Side quests</h2>
+  <h2 class="pagehd">Mini games</h2>
   <p class="pagesub">Quick solo challenges. Pick a topic or play a random mix.</p>
   <div class="minis">
     <button class="mg" data-m="blitz" style="--c:#ffcf3a"><span class="ib"><svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="22" fill="#fff"/><rect x="26" y="4" width="12" height="7" rx="2" fill="#fff"/><path d="M32 36V22M32 36l9 6" stroke="#1a0b30" stroke-width="5" stroke-linecap="round"/></svg></span><span><b>30-second quiz</b><span>Answer as many as you can before time runs out.</span><small id="mbb"></small></span></button>
@@ -939,8 +948,21 @@ label[for=pfile],#pdel{display:none!important}
       <div class="ost" id="rst"></div>
     </div>
   </div>
-  <div class="sqh">Side quests</div><div class="sq">
-    <button data-sq="trivia"><b>SCAVENGE</b><span>Solo vs the computer · 7 questions</span></button>
+  <div class="nban scav" id="sban">
+    <div class="fin"></div><div class="fire"></div><div class="fedge"></div>
+    <h2>SCAVENGE</h2>
+    <p class="s">Hunt down the answers. Beat the computer.</p>
+    <span class="qb" style="left:9%;top:150px;background:#FFD93B">?</span>
+    <span class="qb c" style="left:34%;top:120px;background:#29D3B5;animation-delay:-.8s">+5</span>
+    <span class="qb" style="left:60%;top:160px;background:#FF6B1A;animation-delay:-1.6s">?</span>
+    <span class="qb c" style="left:80%;top:115px;background:#B6FF3B;animation-delay:-2.2s">+5</span>
+    <div class="pn">
+      <p class="lab">Solo vs the computer</p>
+      <button class="btn teal" data-sq="trivia" style="text-align:left">Play Scavenge <span style="font-size:13px;opacity:.7">&middot; 7 questions</span></button>
+      <p class="cn">Win coins here and in every mini game</p>
+    </div>
+  </div>
+  <div class="sqh">Mini games</div><div class="sq">
     <button data-sq="trivia"><b>SHOWDOWN</b><span>1-on-1 duel with a code</span></button>
     <button data-sq="blitz"><b>LAST 30</b><span>30-second sprint</span></button>
     <button data-sq="odd"><b>MUTANT OUT</b><span>Odd one out</span></button>
