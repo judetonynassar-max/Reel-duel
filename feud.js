@@ -40,7 +40,7 @@ async function enter(code,host,mode){S.code=code;S.host=host;view(`<div class="f
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM)return view(`<div class="ff-mid"><h1>Can't reach the game server</h1><p>Check your internet and try again.</p><button class="ff-btn" data-a="menu">Back</button></div>`);
   try{R=await Promise.race([RM.join("feud-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="ff-mid"><h1>Couldn't open that room</h1><button class="ff-btn" data-a="menu">Back</button></div>`)}
-  const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,look:me.look||null,lv:J.level?J.level():1,host,jt:Date.now(),rdy:false,team:null,ch:null,cht:0}).catch(()=>{});
+  const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,look:me.look||null,lv:J.level?J.level():1,host,jt:Date.now(),rdy:false,team:null,ch:(me.look&&Object.keys(me.look).length)?"you3d":null,cht:Date.now()}).catch(()=>{});
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
 function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
@@ -62,7 +62,7 @@ function lobby(){const s=st(),me=meP(),T=lobbyTeams(),total=T[0].length+T[1].len
       ${S.host?`<button data-mv="${esc(m.u)}" aria-label="Move ${esc(m.nm)} to the other team">⇄</button>${m.bot?`<button data-df="${esc(m.u)}" aria-label="Change difficulty">Lv</button><button data-rb="${esc(m.u)}" aria-label="Remove bot">✕</button>`:""}`:""}</div>`).join("")||`<p class="ff-dim">No one yet</p>`}
     ${myT!==t?`<button class="ff-btn sm w" data-jt="${t}">Join ${esc(s.tn[t])}</button>`:""}
     ${S.host&&s.mode==="bots"&&total<MAXP?`<button class="ff-btn sm k" data-ab="${t}">+ Add bot</button>`:""}</div>`;
-  const grid=((J.level?J.level():1)>=20?`<button class="ff-ch ${mine==="you3d"?"mine":""} ${sel==="you3d"&&mine!=="you3d"?"sel":""}" data-pick="you3d"><span class="fav">★</span><span>My avatar</span></button>`:"")+cast.map(c=>{const tk=takenBy(c.id);return `<button class="ff-ch ${mine===c.id?"mine":""} ${sel===c.id&&mine!==c.id?"sel":""} ${tk?"tk":""}" data-pick="${c.id}" ${tk?"disabled":""}>${CAST.faceImg(c.id,"x")}<span>${tk?"TAKEN":esc(c.n)}</span></button>`}).join("");
+  const grid=(true?`<button class="ff-ch ${mine==="you3d"?"mine":""} ${sel==="you3d"&&mine!=="you3d"?"sel":""}" data-pick="you3d"><span class="fav">★</span><span>My avatar</span></button>`:"")+cast.map(c=>{const tk=takenBy(c.id);return `<button class="ff-ch ${mine===c.id?"mine":""} ${sel===c.id&&mine!==c.id?"sel":""} ${tk?"tk":""}" data-pick="${c.id}" ${tk?"disabled":""}>${CAST.faceImg(c.id,"x")}<span>${tk?"TAKEN":esc(c.n)}</span></button>`}).join("");
   return `<div class="ff-lob"><div class="ff-top"><button class="ff-btn sm w" data-a="menu">Leave</button><b>AAYLE AA FARED MAYLE</b><span class="ff-code">${esc(S.code.toUpperCase())}</span></div>
    <div class="ff-mode">${s.mode==="bots"?"Friends + Bots":"Friends Only"}${S.host?` · <button class="ff-link" data-a="mode">switch</button>`:""} · <button class="ff-link" data-a="invite">Send invite</button></div>
    <div class="ff-teams">${col(0)}${col(1)}</div>
@@ -286,7 +286,7 @@ function onClick(e){FS.unlock();const b=e.target.closest("[data-a],[data-pick],[
   if(a==="mode"&&S.host){const m=s.mode==="bots"?"friends":"bots";hset({mode:m,bots:m==="friends"?[]:s.bots});return}
   if(a==="invite"){const url=location.href.split("#")[0]+"#feud="+S.code,t=`Join my Aayle aa Fared Mayle room! Code ${S.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(t);toast("Invite copied")}catch(er){toast("Code: "+S.code.toUpperCase())}return}
   if(a==="balance"&&S.host){const hs=humans();const order=hs.slice().sort(()=>Math.random()-.5);const mv={};order.forEach((p,i)=>mv[p.by]={t:i%2,n:Date.now()});const bots=(s.bots||[]).map((x,i)=>Object.assign({},x,{team:(order.length+i)%2}));hset({moves:mv,bots});return}
-  if(a==="confirm"){if(!S.sel||(S.sel!=="you3d"&&takenBy(S.sel)))return;if(S.sel==="you3d"&&(J.level?J.level():1)<20)return;R.presence({ch:S.sel,cht:Date.now(),rdy:false}).catch(()=>{});return}
+  if(a==="confirm"){if(!S.sel||(S.sel!=="you3d"&&takenBy(S.sel)))return;R.presence({ch:S.sel,cht:Date.now(),rdy:false}).catch(()=>{});return}
   if(a==="ready"){const me=meP();R.presence({rdy:!(me&&me.presence.rdy)}).catch(()=>{});return}
   if(a==="start"&&S.host){startShow();return}
   if(a==="skip"){act("skip");return}

@@ -56,15 +56,15 @@ const myId=()=>{const m=meP();return m&&m.by||"me"};
 const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0))[0];
 const byU=u=>peers().find(p=>p.by===u);
 const hnow=()=>Date.now()+S.off;
-const pinfo=u=>{const st=S.st,pp=byU(u);return(st&&st.pl&&st.pl[u])||(pp?{nm:pp.presence.nm,av:pp.presence.av}:{nm:"?",av:null})};
-function av(u,sz=40){const i=pinfo(u);try{if(J.avOf)return J.avOf(i.av,i.nm,sz)}catch(e){}return `<span class="eh-av" style="width:${sz}px;height:${sz}px">${esc((i.nm||"?")[0].toUpperCase())}</span>`}
+const pinfo=u=>{const st=S.st,pp=byU(u);return(st&&st.pl&&st.pl[u])||(pp?{nm:pp.presence.nm,av:pp.presence.av,lk:pp.presence.lk}:{nm:"?",av:null})};
+function av(u,sz=40){const i=pinfo(u);try{if(J.avOf)return J.avOf(i.av,i.nm,sz,i.lk)}catch(e){}return `<span class="eh-av" style="width:${sz}px;height:${sz}px">${esc((i.nm||"?")[0].toUpperCase())}</span>`}
 const nmOf=u=>esc(pinfo(u).nm||"?");
 
 async function enter(code,host){S.code=code;S.host=host;view(`<div class="eh-mid"><h1 class="eh-h">${host?"Opening a room":"Joining room"}</h1><p class="eh-s">Code ${code.toUpperCase()}</p></div>`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM)return view(`<div class="eh-mid"><h1 class="eh-h">Can't reach the game server</h1><p class="eh-s">Check your internet and try again.</p><button class="eh-btn" data-a="menu">Back</button></div>`);
   try{R=await Promise.race([RM.join("ensan-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="eh-mid"><h1 class="eh-h">Couldn't open that room</h1><button class="eh-btn" data-a="menu">Back</button></div>`)}
-  const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,host,jt:Date.now(),rdy:!!host}).catch(()=>{});
+  const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,lk:me.look&&Object.keys(me.look).length?me.look:null,host,jt:Date.now(),rdy:!!host}).catch(()=>{});
   if(host){S.hs={ph:"lobby",cfg:{dur:60,classic:false},gid:Date.now().toString(36)};if(J.gameNight)S.hs.nr=J.gameNight.rounds||10;pub();HT=setInterval(htick,200);if(J.gameNight)gnWait(()=>peers().length,()=>{if(R&&S.hs&&S.hs.ph==="lobby")hstart()})}
   R.onPeers(onPeers);CT=setInterval(clock,200)}
 function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view=""}
@@ -79,7 +79,7 @@ function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P
 /* ---------------- host referee ---------------- */
 function inOrder(){return S.hs.order||[]}
 function nextSpin(rd){const o=inOrder(),now=Date.now();hset({ph:"spin",rd,sp:o[(rd-1)%o.length],L:null,t:now,e:now+10000,stopBy:null,res:null,ci:0})}
-function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,J.gameNight?12:10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null});
+function hstart(){const ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,J.gameNight?12:10);const pl={};ps.forEach(p=>pl[p.by]={nm:p.presence.nm,av:p.presence.av||null,lk:p.presence.lk||null});
   const order=ps.map(p=>p.by);const z={};order.forEach(u=>z[u]=0);
   S.hs=Object.assign({},S.hs,{order,pl,used:[],tot:z,prev:null,stats:Object.fromEntries(order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}])),gid:Date.now().toString(36),hist:[]});nextSpin(1)}
 function htick(){if(!S.host||!R||!S.hs)return;const st=S.hs,now=Date.now();
@@ -160,7 +160,7 @@ function lobby(){const st=S.st||{cfg:{dur:60,classic:false}},cfg=st.cfg||{dur:60
     <div class="eh-set"><div class="eh-lbl">Round time ${host?"":"(host picks)"}</div><div class="eh-seg">${[30,60,90,120].map(d=>`<button ${host?"":"disabled"} class="${cfg.dur===d?"on":""}" data-a="dur" data-v="${d}">${d}s</button>`).join("")}</div>
      <div class="eh-lbl">STOP mode</div><div class="eh-seg"><button ${host?"":"disabled"} class="${!cfg.classic?"on":""}" data-a="classic" data-v="0">3 seconds to finish</button><button ${host?"":"disabled"} class="${cfg.classic?"on":""}" data-a="classic" data-v="1">Classic: instant lock</button></div>
      <div class="eh-lbl">Categories · 12 rounds</div><div class="eh-chips">${CATS.map(c=>`<span style="background:${c.c}">${icon(c.k,18)}${c.n}</span>`).join("")}</div></div></div>
-   <div class="eh-lobr"><div class="eh-lbl">Players ${ps.length}/10</div><div class="eh-pl">${ps.map(p=>`<div class="${p.sameTab?"me":""}">${J.avOf?J.avOf(p.presence.av,p.presence.nm,38):""}<b>${esc(p.presence.nm)}</b><i>${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}</div>
+   <div class="eh-lobr"><div class="eh-lbl">Players ${ps.length}/10</div><div class="eh-pl">${ps.map(p=>`<div class="${p.sameTab?"me":""}">${J.avOf?J.avOf(p.presence.av,p.presence.nm,38,p.presence.lk):""}<b>${esc(p.presence.nm)}</b><i>${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}</div>
     ${host?`<button class="eh-btn big" data-a="start" ${allR?"":"disabled"}>${ps.length<2?"Practice alone":allR?"Start game":"Waiting for players"}</button>`:`<button class="eh-btn big ${me&&me.presence.rdy?"alt":""}" data-a="ready">${me&&me.presence.rdy?"Not ready":"I'm ready"}</button>`}
     <button class="eh-btn alt" data-a="leave">Leave room</button></div></div>`,"lob")}
 
