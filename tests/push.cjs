@@ -7,18 +7,13 @@ const client={url:"https://judetonynassar-max.github.io/Reel-duel/",navigate:asy
 const self={
   location:{href:"https://judetonynassar-max.github.io/Reel-duel/firebase-messaging-sw.js",origin:"https://judetonynassar-max.github.io"},
   registration:{showNotification:async(title,options)=>{shown={title,options}}},
-  addEventListener(name,fn){if(name==="notificationclick")notificationClick=fn},
+  addEventListener(name,fn){if(name==="push")onBackgroundMessage=({data})=>new Promise(resolve=>fn({data:{json:()=>data},waitUntil:resolve}));if(name==="notificationclick")notificationClick=fn},
   clients:{
     async matchAll(){return[client]},
     async openWindow(){}
   }
 };
-vm.runInNewContext(source,{
-  importScripts(){},
-  firebase:{initializeApp(){},messaging(){return{onBackgroundMessage(fn){onBackgroundMessage=fn}}}},
-  self,URL,Promise
-});
-
+vm.runInNewContext(source,{self,URL,Promise});
 (async()=>{
   await onBackgroundMessage({data:{kind:"invite",game:"kart",code:"a2bc",sender:"Alex",title:"Judos game invite",body:"Alex invited you"}});
   assert.equal(shown.title,"Judos game invite");

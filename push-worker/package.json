@@ -1,0 +1,7 @@
+{
+  "name": "judos-notifications",
+  "private": true,
+  "type": "module",
+  "scripts": {"test":"node test.mjs"},
+  "dependencies": {"@block65/webcrypto-web-push":"2.0.0"}
+}

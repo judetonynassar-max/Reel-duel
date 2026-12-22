@@ -1,0 +1,22 @@
+{
+  "name": "judos-notifications",
+  "main": "index.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "judos-notifications",
+      "database_id": "f044c874-7af1-47dc-9af1-1904ba1c2df7"
+    }
+  ],
+  "vars": {
+    "PUBLIC_KEY": "BAnC3-00CDFqNDV7yJWnNZdvPrkJ87oXH_SME-gpsy10CHoRvlyN4AaCE_NdPc5zxvmKVbhrj_TLPdGXCnfNZ2Y"
+  }
+}

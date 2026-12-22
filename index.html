@@ -1435,12 +1435,11 @@ h3.sec{font-size:24px;margin:18px 0 10px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 /* Reel Duel live server (Firebase). Paste the firebaseConfig object below. */
 const FB_CONFIG=/*CONFIG*/{apiKey:"AIzaSyDrQ6oj2rOO1IcNRkeo7rp5ehtcXtI_6AA",authDomain:"game-1f8fc.firebaseapp.com",databaseURL:"https://game-1f8fc-default-rtdb.firebaseio.com",projectId:"game-1f8fc",storageBucket:"game-1f8fc.firebasestorage.app",messagingSenderId:"158446356799",appId:"1:158446356799:web:daa9bf2821f2bd4d8eeb8a"}/*END*/;
-const PUSH_VAPID_KEY="BGyMwQsJeUQ3OgLhzSaobsRWPADjrG0bt4cf2sfF5GSsQnkWb4WQLAziOyhRsLPLRDkxoshk-tvyA3BkkmAw6IU";
+const PUSH_VAPID_KEY="BAnC3-00CDFqNDV7yJWnNZdvPrkJ87oXH_SME-gpsy10CHoRvlyN4AaCE_NdPc5zxvmKVbhrj_TLPdGXCnfNZ2Y";
+const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
 (function(){
   let ready=null;
   function init(){
@@ -1453,53 +1452,67 @@ const PUSH_VAPID_KEY="BGyMwQsJeUQ3OgLhzSaobsRWPADjrG0bt4cf2sfF5GSsQnkWb4WQLAziOy
     })().catch(e=>{console.error("server",e);ready=null;return null});
     return ready;
   }
-  async function pushMessaging(){
-    if(!window.Notification||!navigator.serviceWorker||!window.firebase||!firebase.messaging.isSupported||!await firebase.messaging.isSupported())throw new Error("Push notifications aren't supported in this browser.");
-    const F=await init();if(!F)throw new Error("Can't connect to the Judos server.");
-    const registration=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-    return{registration,messaging:firebase.messaging(),functions:firebase.functions()};
+  async function pushRequest(path,data){
+    const F=await init(),user=window.firebase?.auth().currentUser;
+    if(!F||!user)throw new Error("Sign in again to use notifications.");
+    const token=await user.getIdToken();
+    const response=await fetch(PUSH_WORKER+path,{
+      method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify(data),redirect:"error",credentials:"omit"
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Couldn't reach notifications.");
+    return result;
   }
-  async function savePushToken(token,functions){
-    if(!token)throw new Error("Could not register this device for notifications.");
-    await functions.httpsCallable("registerPushToken")({token});
-    localStorage.setItem("judos-push-token",token);
-    localStorage.setItem("judos-push-enabled","1");
+  const enabled=()=>localStorage.getItem("judos-push-enabled")==="1";
+  const clearPush=()=>{
+    localStorage.removeItem("judos-push-enabled");
+    localStorage.removeItem("judos-push-token");
+  };
+  async function pushRegistration(){
+    await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    return navigator.serviceWorker.ready;
   }
   async function refreshPushToken(){
-    if(localStorage.getItem("judos-push-enabled")!=="1"||!window.Notification||Notification.permission!=="granted")return;
-    const {registration,messaging,functions}=await pushMessaging();
-    const token=await messaging.getToken({vapidKey:PUSH_VAPID_KEY,serviceWorkerRegistration:registration});
-    if(token&&token!==localStorage.getItem("judos-push-token"))await savePushToken(token,functions);
+    if(!enabled())return;
+    if(window.Notification?.permission!=="granted"||!navigator.serviceWorker){clearPush();return}
+    const reg=await pushRegistration();
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub){clearPush();return}
+    await pushRequest("/enable",sub.toJSON());
   }
   async function enablePush(){
-    if(!window.Notification||!window.isSecureContext||!navigator.serviceWorker||!window.firebase.messaging.isSupported)throw new Error("Push notifications aren't supported in this browser.");
-    const permission=await Notification.requestPermission();
-    if(permission!=="granted")throw new Error("Allow notifications in your browser settings to receive Judos alerts.");
-    const {registration,messaging,functions}=await pushMessaging();
-    const token=await messaging.getToken({vapidKey:PUSH_VAPID_KEY,serviceWorkerRegistration:registration});
-    await savePushToken(token,functions);
+    if(!window.Notification||!window.PushManager||!navigator.serviceWorker)
+      throw new Error("On iPhone, add Judos to your Home Screen and open it there.");
+    if(await Notification.requestPermission()!=="granted")throw new Error("Allow notifications in your browser settings.");
+    const reg=await pushRegistration();
+    const key=Uint8Array.from(atob(PUSH_VAPID_KEY.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    let sub=await reg.pushManager.getSubscription();
+    if(sub){
+      const old=new Uint8Array(sub.options.applicationServerKey);
+      if(old.length!==key.length||old.some((v,i)=>v!==key[i])){await sub.unsubscribe();sub=null}
+    }
+    sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    try{await pushRequest("/enable",sub.toJSON())}
+    catch(error){await sub.unsubscribe();clearPush();throw error}
+    localStorage.setItem("judos-push-enabled","1");
     return true;
   }
   async function disablePush(){
-    const F=await init();if(!F)throw new Error("Can't connect to the Judos server.");
-    const token=localStorage.getItem("judos-push-token");
-    const functions=firebase.functions();
-    if(token)await functions.httpsCallable("unregisterPushToken")({token});
-    if(firebase.messaging.isSupported&&await firebase.messaging.isSupported())await firebase.messaging().deleteToken();
-    localStorage.removeItem("judos-push-token");
-    localStorage.removeItem("judos-push-enabled");
+    const reg=await navigator.serviceWorker.getRegistration("./");
+    const sub=await reg?.pushManager.getSubscription();
+    if(sub){
+      try{await pushRequest("/disable",{endpoint:sub.endpoint})}
+      finally{await sub.unsubscribe();clearPush()}
+    }else clearPush();
     return false;
   }
-  async function inviteFriend(targetUid,game,code){
-    const F=await init();if(!F)throw new Error("Can't connect to the Judos server.");
-    const result=await firebase.functions().httpsCallable("sendGameInvite")({targetUid,game,code:String(code).toLowerCase()});
-    return result.data;
-  }
+  const inviteFriend=(targetUid,game,code)=>pushRequest("/invite",{targetUid,game,code:String(code).toLowerCase()});
   window.JUDOS_PUSH={
     enable:enablePush,
     disable:disablePush,
     inviteFriend,
-    isEnabled:()=>localStorage.getItem("judos-push-enabled")==="1"
+    isEnabled:enabled
   };
   init().then(refreshPushToken).catch(err=>console.error("push token refresh",err));
   const PEER="k"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
