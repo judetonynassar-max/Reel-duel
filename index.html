@@ -804,7 +804,11 @@ label[for=pfile],#pdel{display:none!important}
 </section>
 
 <section id="party" class="hide"></section>
-<section id="gamenight" class="hide"></section>
+<section id="gamenight" class="hide">
+  <div style="display:grid;place-items:center;min-height:65svh;text-align:center">
+    <h2 class="bh" style="margin:0">COMING SOON</h2>
+  </div>
+</section>
 <section id="social" class="hide">
 <div id="f2"></div><div hidden>
   <h2 class="pagehd jpage">Friends</h2>
@@ -1601,7 +1605,6 @@ function goTab(t){
   if(t==="minitab")renderMiniBests();
   if(t==="social")renderSocial();
   if(t==="profile"){curProf=myKey();renderProfile(curProf)}
-  if(t==="gamenight"&&typeof gnOpenTab==="function")gnOpenTab();
   if(t==="friends"&&RC){renderRLobby();show(RC.race?"race":"rlobby");return}
   if(LAND[t]&&!(PR&&PR.game===t)&&!(t==="brain"&&BS))LAND[t]();
   show(t);
@@ -3877,31 +3880,8 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
 
 
-/* ===== Game Night: glue between the night and the games (logic lives in gamenight.js) ===== */
+/* Game Night is reserved for the replacement game. */
 window.GN_ON=false;
-let GNMOD=null;
-async function gnLoad(){if(!GNMOD)GNMOD=await import("./gamenight.js?v=16");return GNMOD}
-function gnOpenTab(){gnLoad().then(m=>m.tab(window.GNI)).catch(e=>{console.error(e);$("gamenight").innerHTML=`<div class="pty"><p class="bmut" style="text-align:center;margin-top:30vh">Couldn't load Game Night. Check your internet and try again.</p></div>`})}
-function gnWaitN(cnt,n,go){const t0=Date.now();const iv=setInterval(()=>{let c=0;try{c=cnt()}catch(e){}if(c>=n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}if(Date.now()-t0>180000)clearInterval(iv)},700)}
-window.GNI={
-  get me(){return me},level:()=>lvOf(me),nick:()=>nickOf(me),look:()=>lookOf(me),uid:()=>myKey(),
-  room:()=>room,joinT:n=>joinT(n),newCode,show,goTab,toast:toastJ,esc,
-  av3:()=>av3(),three:()=>TH3,
-  grant:(id,a)=>window.JUDOS.grant(id,a),
-  coinCard:(r,done)=>{const on=window.GN_ON;window.GN_ON=false;try{return window.JUDOS_COINCARD(r,"kart",done)}finally{window.GN_ON=on}},
-  launch(ev){window.JUDOS.gameNight=ev;const g=ev.g,c=ev.code,host=ev.host;
-    try{window.JUDOS.closeMe&&window.JUDOS.closeMe()}catch(e){}window.JUDOS.closeMe=null;
-    if(g==="kart"||g==="ensan"){if(host)window.JUDOS.autoHost={g,c};else window.JUDOS.autoJoin={g,c};setTimeout(()=>$("go-"+g).click(),host?0:1500);return}
-    if(g==="run"){$("nm").value=me.nick||"";setTimeout(()=>{renter(c,host);if(host)gnWaitN(()=>RC?rpeers().length:0,ev.n,()=>{if(RC&&RC.host&&!RC.race)rHostStart()})},host?0:1500);return}
-    show(g);setTimeout(()=>{prEnter(g,c,host);if(host)gnWaitN(()=>PR&&PR.code===c?prPeers().length:0,ev.n,()=>{if(PR&&PR.code===c)prAct({k:"start"})})},host?0:1500)},
-  runNext(){if(RC&&RC.host&&!RC.race)rHostStart()},
-  close(g){window.JUDOS.gameNight=null;window.JUDOS.autoHost=null;window.JUDOS.autoJoin=null;
-    if(g==="kart"||g==="ensan"){const f=window.JUDOS.closeMe;window.JUDOS.closeMe=null;if(f)try{f()}catch(e){console.error(e)}document.querySelectorAll("#jrot,#yk-load").forEach(e=>e.remove())}
-    else if(g==="run"){if(RC){try{sndStop()}catch(e){}clearInterval(RC.clkT);cancelAnimationFrame(RC.raf);clearTimeout(RC.endT);if(RM)RM.leave().catch(()=>{});RM=null;RC=null;mode="bot"}}
-    else if(PR&&PR.game===g){prLeave(true);const r=$(g+"-room"),l=$(g+"-land");if(r){r.classList.add("hide");r.innerHTML=""}if(l)l.classList.remove("hide")}
-    show("gamenight")}
-};
-(()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();const go=()=>room?goTab("gamenight"):setTimeout(go,400);setTimeout(go,600)})();
 
 /* landing heroes */
 $("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
