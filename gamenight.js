@@ -1,16 +1,83 @@
-/* GAME NIGHT — Judos party show: lobby, 3D studio, 6 events in a row, finale for the top 2, ceremony.
-   The games themselves are untouched: each one is opened in its own room through the Game Night switch (J.gameNight). */
-import * as SH from "./gnshow.js?v=3";
+/* GAME NIGHT — Judos party show: original phone chapters, a 3D studio, team challenges, weighted votes, and a top-two finale. */
+import * as SH from "./gnshow.js?v=5";
+import qrcode from "./qrcode.mjs";
 let I=null;            // glue from index.html (window.GNI)
 let G=null;            // the room I'm in
 let CAST=null,THREE=null,AV3=null;
 const PTS=[12,10,8,7,6,5,4,3,2,1];
-const GAMES={run:{n:"Apocalypse Run",sub:"1 race"},draw:{n:"Picass-Oh!",sub:"1 round"},meme:{n:"Memesis",sub:"1 round"},brain:{n:"Mind Melt",sub:"1 round"},kart:{n:"Yalla Kart",sub:"1 track"},ensan:{n:"Ensan Hayawan Shay2",sub:"1 round"}};
-const DEFLIST=["run","draw","meme","brain","kart","ensan"];
+const GAMES={
+  flashpoint:{n:"Flashpoint",sub:"3 rapid questions",questions:[
+    {q:"How many sides does a hexagon have?",options:["5","6","8","10"],answer:1},
+    {q:"Which ocean lies between Africa and Australia?",options:["Atlantic","Arctic","Indian","Pacific"],answer:2},
+    {q:"What is the smallest prime number?",options:["0","1","2","3"],answer:2}
+  ]},
+  wordbridge:{n:"Word Bridge",sub:"3 clue connections",questions:[
+    {q:"Which word links “key” and “board”?",options:["door","sound","keyboard","map"],answer:2},
+    {q:"Which word completes both “snow___” and “___point”?",options:["fall","ball","flake","storm"],answer:1},
+    {q:"Which word links “tooth” and “paint”?",options:["brush","paste","white","water"],answer:0}
+  ]},
+  memoryvault:{n:"Memory Vault",sub:"remember the 5-symbol sequence",questions:[
+    {q:"Memorize the sequence, then pick it from memory.",sequence:["◆","●","▲","★","■"],options:["◆ ● ▲ ★ ■","◆ ▲ ● ★ ■","● ◆ ▲ ■ ★","◆ ● ★ ▲ ■"],answer:0}
+  ]},
+  run:{n:"Apocalypse Run",sub:"30-question championship finale"}
+};
+const DEFLIST=["flashpoint","wordbridge","memoryvault"];
+const CHAPTER_IDS=DEFLIST;
+const GAME_NIGHT_CONFIG={
+  actItOut:{title:"ACT-IT-OUT",timerSeconds:300,scenarios:[]},
+  memory:{title:"MEMORY",timerSeconds:1800,rules:"Placeholder: add the in-person Memory rules."},
+  chapter3:{title:"PHYSICAL CHALLENGE",timerSeconds:1800,rules:"Placeholder: add the Chapter 3 physical rules."},
+  presenter:{title:"TV PRESENTER",timerSeconds:1800,prompts:[]},
+  additional:{timerSeconds:1800,chapters:[]},
+  punishments:{loserWheel:[]},
+  finale:{quizQuestions:30,pointsPerCorrectAnswer:1,physicalTimerSeconds:1800,physicalRules:"Placeholder: add the final physical-challenge rules."}
+};
+const DEFAULT_CHAPTER_SEQUENCE=[
+  {id:"actItOut",title:"ACT-IT-OUT",elimination:false},
+  {id:"memory",title:"MEMORY",elimination:true},
+  {id:"chapter3",title:"PHYSICAL CHALLENGE",elimination:true},
+  {id:"presenter",title:"TV PRESENTER",elimination:true}
+];
+function balanceTeams(players){
+  const ids=(Array.isArray(players)?players.slice():[]).map(p=>typeof p==="string"?p:p.p).filter(Boolean);
+  const teams={A:[],B:[]};
+  ids.forEach((p,i)=>teams[i%2?"B":"A"].push(p));
+  return teams;
+}
+function chapterSequence(startCount){
+  const count=Math.max(0,Math.floor(Number(startCount)||0));
+  if(count<=2)return [];
+  const sequence=DEFAULT_CHAPTER_SEQUENCE.slice();
+  let eliminations=count-2;
+  while(sequence.filter(ch=>ch.elimination).length<eliminations){
+    const n=sequence.filter(ch=>ch.elimination).length+1;
+    sequence.push({id:"additional"+n,title:"PHYSICAL CHAPTER "+n,timerSeconds:1800,elimination:true,configurable:true});
+  }
+  return sequence.filter(ch=>!ch.elimination||sequence.indexOf(ch)<count);
+}
+function dangerZone(alive,totals={},recent={}) {
+  const ids=(alive||[]).slice();
+  ids.sort((a,b)=>{
+    const scoreDelta=(Number(totals[a])||0)-(Number(totals[b])||0);
+    if(scoreDelta)return scoreDelta;
+    const recentDelta=(Number(recent[b])||0)-(Number(recent[a])||0);
+    return recentDelta;
+  });
+  return ids.slice(0,2);
+}
+const isChapter=g=>Object.hasOwn(GAMES[g]||{},"questions");
+const TEAM_CHAPTERS=[
+  {id:"soft-stack",title:"The Soft Stack",prompt:"Stack three socks or soft clothing items into one stable pile. No socks nearby? Fold a T-shirt twice."},
+  {id:"towel-fold",title:"The Towel Fold",prompt:"Fold a small towel in half, then in half again. No towel nearby? Fold a T-shirt."},
+  {id:"knee-drum",title:"The Knee Drum",prompt:"While seated, tap a gentle four-beat rhythm on your knees or a soft cushion three times."},
+  {id:"paper-parade",title:"The Paper Parade",prompt:"Line up three sheets of paper edge-to-edge. No paper nearby? Line up three soft clothing items."}
+];
+const TEAM_BONUS=2,TEAM_CHAPTER_MS=60000,TEAM_RESULT_MS=6500;
+const TEAM_NAMES={A:"Team Sun",B:"Team Moon"};
 const COLS=["#FF5D8F","#29D3B5","#FFCF3A","#6B4EF0","#2FD46B","#FF7A3D","#4FB0FF","#B98CFF","#E8457A","#F2A516","#1E9E66","#8C6CF0"];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ord=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
-const MAXP=12,MINP=3,MYAV="you3d";
+const MAXP=10,MINP=2,MYAV="you3d";
 const minP=()=>G&&G.trial?1:MINP;
 const $=id=>document.getElementById(id);
 
@@ -62,6 +129,24 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 .gn-p .rd{min-width:64px;text-align:center;padding:4px 6px;border-radius:10px;font-size:12px;font-weight:900;background:#E7E1D4}
 .gn-p .rd.y{background:#2FD46B}
 .gn-msg{text-align:center;font-weight:900;color:#6d6656;font-size:14px;margin-top:10px}
+.gn-tv-lobby{position:fixed;inset:0;z-index:2147481900;display:grid;place-items:center;overflow:auto;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at 50% 0,#6B4EF0 0,#25134a 55%,#100b20 100%);color:#fff}
+.gn-tv-card{width:min(1120px,100%);padding:clamp(18px,4vw,44px);border:4px solid #FFD93D;border-radius:32px;background:#171125;box-shadow:0 12px 0 #090711,0 0 70px #6B4EF055;text-align:center}
+.gn-tv-title{font:900 clamp(34px,7vw,72px)/1 Unbounded,sans-serif;color:#FFD93D;text-shadow:0 5px 0 #6B4EF0}
+.gn-tv-code{margin:18px auto;padding:10px 24px;border:3px dashed #fff;border-radius:22px;width:max-content;max-width:100%;font:400 clamp(44px,10vw,94px)/1 "Lilita One",sans-serif;letter-spacing:.18em;color:#fff}
+.gn-tv-meta{font-weight:900;color:#d9d2f5;font-size:clamp(14px,2.1vw,20px)}
+.gn-tv-join{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,42px);margin:18px auto;max-width:760px}
+.gn-tv-invite{min-width:0}
+.gn-tv-join .gn-tv-code{margin:12px auto}
+.gn-tv-qr{width:clamp(132px,17vw,176px);aspect-ratio:1;flex:none;padding:6px;border:3px solid #fff;border-radius:18px;background:#fff;box-shadow:0 6px 0 #090711;display:grid;place-items:center}
+.gn-tv-qr svg{display:block;width:100%;height:100%}
+.gn-tv-qr-error{width:min(190px,32vw);padding:16px;border:2px solid #5b4b83;border-radius:16px;background:#241d35;font-size:14px;font-weight:900}
+.gn-tv-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:22px 0}
+.gn-tv-player{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #5b4b83;border-radius:15px;background:#241d35;text-align:left;font-weight:900}
+.gn-tv-player img,.gn-tv-player .fav{width:42px;height:42px;object-fit:contain;flex:none}
+.gn-tv-player small{display:block;color:#b9afd1;font-size:12px}
+.gn-tv-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.gn-tv-actions .gn-btn{width:auto;min-width:190px;padding:0 24px;margin:0}
+body.gn-tv-mode #topbar,body.gn-tv-mode #tabnav{display:none!important}
+@media(max-width:600px){.gn-tv-card{padding:18px}.gn-tv-code{letter-spacing:.1em}.gn-tv-join{gap:12px}.gn-tv-qr{width:clamp(112px,28vw,150px)}.gn-tv-actions .gn-btn{flex:1;min-width:145px}}
 .gn-sheet{position:fixed;inset:0;z-index:70;background:rgba(20,20,20,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .gn-sheet>div{background:#FFD93D;border-radius:22px;padding:18px;width:100%;max-width:360px;border:4px solid #141414}
 .gn-sheet input{width:100%;min-height:56px;border-radius:14px;border:3px solid #141414;background:#fff;color:#141414;font:400 28px "Archivo Black",sans-serif;letter-spacing:8px;text-align:center;text-transform:uppercase}
@@ -84,11 +169,30 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 #gnst .gnnote{text-align:center;font-weight:800;margin:8px 0 0;font-size:14px}
 #gnst .gnvs{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}#gnst .gnvs>div{display:flex;flex-direction:column;align-items:center;gap:4px;width:110px}#gnst .gnvs .x{width:84px;height:84px}#gnst .gnvs span{font:34px "Lilita One",sans-serif;color:#E0402A}
 #gnst .gnbans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}#gnst .gnbans .gn-btn{margin:0;width:auto;padding:8px 12px}
+#gnst .gn-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#gnst .gn-team-card{min-width:0;background:#fff;border:3px solid #141414;border-radius:14px;padding:8px}
+#gnst .gn-team-head{display:flex;justify-content:space-between;gap:6px;font-weight:900;color:#6B4EF0}
+#gnst .gn-team-head em{font-style:normal;color:#6d6656}
+#gnst .gn-team-member{display:flex;justify-content:space-between;gap:4px;padding-top:4px;font-size:12px;font-weight:800}
+#gnst .gn-team-member em{font-style:normal;color:#9a9384}
+#gnst .gn-team-member.done em{color:#1b7a3f}
+#gnst .gn-team-action{display:flex;justify-content:center;margin-top:10px}
 #gnst .gnwheel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#gnst .gnwheel span{padding:10px 14px;border-radius:999px;background:#fff;border:3px solid #141414;font:18px "Lilita One",sans-serif;transition:transform .1s}#gnst .gnwheel span.on{background:#6B4EF0;color:#fff;transform:scale(1.12)}
 #gnst .gnwatch .gn-btn{display:inline-block;width:auto;margin:0 0 0 8px;padding:6px 12px}
 .gn-gl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.gn-gl>div{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #141414;border-radius:14px;padding:6px 8px;font-weight:900}
 .gn-gl>div b{width:26px;height:26px;border-radius:50%;background:#6B4EF0;color:#fff;display:grid;place-items:center;font:15px "Lilita One",sans-serif}.gn-gl>div span{flex:1}
 .gn-gl>div.off{opacity:.6;border-style:dashed}.gn-gl button{border:2.5px solid #141414;background:#FFD93D;border-radius:10px;padding:4px 10px;font-weight:900;min-width:36px;min-height:34px}
+.gn-chapter-play{max-width:560px;margin:0 auto;padding:18px 16px 36px;color:#141414;font-family:Nunito,system-ui,sans-serif}
+.gn-chapter-play .gn-chapter-card{background:#F4F1EA;border:4px solid #141414;border-radius:24px;padding:20px;box-shadow:0 6px 0 #141414}
+.gn-chapter-play .gn-chapter-kicker{text-align:center;color:#6B4EF0;font:900 12px Unbounded,sans-serif;letter-spacing:1px}
+.gn-chapter-play h1{font:400 34px "Lilita One",sans-serif;text-align:center;margin:8px 0}
+.gn-chapter-play .gn-chapter-question{text-align:center;font-size:20px;font-weight:900;margin:18px 0}
+.gn-chapter-play .gn-sequence{font:900 32px/1.5 "Lilita One",sans-serif;text-align:center;letter-spacing:7px;background:#fff;border:3px dashed #6B4EF0;border-radius:18px;padding:14px}
+.gn-chapter-play .gn-answer{display:block;width:100%;min-height:54px;margin:8px 0;border:3px solid #141414;border-radius:16px;background:#fff;color:#141414;font:900 16px Nunito,sans-serif;cursor:pointer}
+.gn-chapter-play .gn-answer:active{transform:translateY(2px)}
+.gn-chapter-play .gn-chapter-feedback{text-align:center;font-weight:900;padding:12px;border-radius:12px;background:#fff3b0}
+.gn-chapter-play .gn-chapter-score{text-align:center;font-weight:900;color:#6d6656}
+.gn-chapter-play .gn-chapter-wait{text-align:center;font-weight:900;padding:18px}
 #gnhud{position:fixed;inset:0;z-index:2147483400;pointer-events:none;font-family:Nunito,system-ui,sans-serif}
 #gnhud .pill{position:absolute;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,20,20,.82);color:#fff;border-radius:999px;padding:4px 6px 4px 12px;font-size:12px;font-weight:900;white-space:nowrap;max-width:96vw;overflow:hidden}
 #gnhud .pill b{font:13px "Lilita One",sans-serif;color:#FFD93D}#gnhud .pill .me{color:#B6FF3B}
@@ -129,6 +233,11 @@ const face=(id,cls)=>{try{return id&&id!==MYAV&&CAST?CAST.faceImg(id,cls||"fc"):
 
 /* ---------------- room ---------------- */
 const peersAll=()=>G&&G.R?G.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
+const contestants=peers=>peers.filter(p=>!p.presence.tv);
+function readyToStart(peers,trial=false){
+  const players=contestants(peers);
+  return players.length>=(trial?1:MINP)&&players.length<=MAXP&&players.every(p=>p.presence.ch&&claimOk(p,players)&&(p.presence.rdy||p.presence.host));
+}
 const meP=()=>peersAll().find(p=>p.sameTab);
 const myPeer=()=>{const m=meP();return m?m.peer:null};
 const hostP=()=>peersAll().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0))[0];
@@ -142,23 +251,26 @@ export function tab(glue){I=glue;window.GNRES=onResult;window.GNBACK=onBack;css(
   if(!G)renderHome();else render()}
 
 function renderHome(){const el=$("gamenight");if(!el)return;el.dataset.h="";const cast=CAST?castList().slice(0,5):[];
-  el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>Rounds · duels · 1 champion · 3 to 12 friends</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
-  <button class="gn-btn" data-gn="create">CREATE ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button><button class="gn-btn k" data-gn="trial">SOLO TRIAL (TEST ALONE)</button>
-  <div class="gn-card"><b>How it works:</b> every round you play 1 round of each game, straight from one to the next. The 2 lowest scores of the round duel in Apocalypse Run and the loser goes home. Each round gets harder.</div>
-  <div class="gn-card"><b>The finale:</b> the last 2 each ban a game, the wheel picks the rest, first to 3 wins. 1st place in a game gets 12 points, then 10, 8, 7 and down to 1.</div></div>`}
+  el.innerHTML=`<div class="gn"><div class="gn-hero"><div class="bulbs">${"<i></i>".repeat(6)}</div><h1>GAME<br>NIGHT</h1><p>2–10 players · one champion · hosted on your TV</p><div class="row">${cast.map(c=>face(c.id,"x")).join("")}</div></div>
+  <button class="gn-btn" data-gn="createtv">CREATE TV ROOM</button><button class="gn-btn w" data-gn="create">CREATE PLAYER ROOM</button><button class="gn-btn k" data-gn="join">JOIN WITH CODE</button><button class="gn-btn k" data-gn="trial">SOLO TRIAL (TEST ALONE)</button>
+  <div class="gn-card"><b>How it works:</b> each chapter is an original phone game. Chapter placements earn points, then teams face a safe at-home challenge. The lowest scorers enter the red zone; everyone else casts a score-weighted vote. Eliminated players keep their vote.</div>
+  <div class="gn-card"><b>The finale:</b> the top 2 race 30 questions in Apocalypse Run for the championship. Each chapter placement earns up to 12 points.</div></div>`}
 
-async function enter(code,host){const el=$("gamenight");css();
+async function enter(code,host,tv=false){const el=$("gamenight");css();
   if(!I.room()){I.toast("Can't reach the game server. Check your internet.");return}
   el.innerHTML=`<div class="gn"><p class="gn-msg" style="margin-top:30vh">${host?"Opening your Game Night…":"Joining Game Night "+esc(code.toUpperCase())+"…"}</p></div>`;
   let R;try{R=await I.joinT("gnight-"+code)}catch(e){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">Couldn't open that room</h2><p class="gn-msg">Check the code and try again.</p><button class="gn-btn w" data-gn="home">Back</button></div>`;return}
   await loadCast().catch(()=>{});
-  G={trial:!!(host&&window.GN_TRIAL),sayN:0,popped:0,R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
-  window.GN_TRIAL=0;if(host)G.st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],board:{},wins:{},list:DEFLIST.slice()};
-  pub({nm:(I.nick()||"Player").slice(0,16),lv:I.level(),look:I.look(),host,jt:Date.now(),ch:(I.look()&&Object.keys(I.look()).length)?MYAV:null,cht:Date.now(),rdy:false,hb:Date.now(),res:{},st:host?G.st:null});
+  G={trial:!!(host&&window.GN_TRIAL),tv,sayN:0,popped:0,R,code,host,st:null,sel:null,launched:null,cur:null,res:{},seen:{},hb:0,closing:false,tick:null,studio:null,gone:{},lastBoard:""};
+  window.GN_TRIAL=0;  if(host)G.st={gid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],board:{},wins:{},list:DEFLIST.slice()};
+  const look=I.look();
+  pub({nm:(tv?"Game Night TV":I.nick()||"Player").slice(0,16),lv:I.level(),look:tv?null:look,host,tv,jt:Date.now(),ch:!tv&&look&&Object.keys(look).length?MYAV:null,cht:Date.now(),rdy:false,hb:Date.now(),res:{},st:host?G.st:null});
+  if(tv)document.body.classList.add("gn-tv-mode");
   R.onPeers(onPeers);G.tick=setInterval(tick,500);render()}
 
-function leave(quiet){if(!G)return;if(G.cur)try{I.close(G.cur)}catch(e){}
+function leave(quiet){if(!G)return;if(G.cur&&!G.curChapter)try{I.close(G.cur)}catch(e){}
   clearInterval(G.tick);try{G.R.leave()}catch(e){}creditsStop();studioStop(true);SH.hush();SH.bedStop();G=null;window.GN_ON=false;window.JUDOS&&(window.JUDOS.gameNight=null);
+  document.body.classList.remove("gn-tv-mode");
   if(!quiet){I.goTab("gamenight")}renderHome()}
 
 function onPeers(){if(!G)return;const now=Date.now();
@@ -182,9 +294,7 @@ function tick(){if(!G)return;const now=Date.now();
   if(G.studio)studioUi()}
 
 /* ---------------- host: runs the night ----------------
-   Rounds: everyone alive plays 1 round of every game on the list (no studio between games).
-   After each round the 2 lowest round scores duel in Apocalypse Run; the loser goes home.
-   With 2 left: each finalist bans a game, the wheel picks the rest, first to 3 wins. */
+   Each chapter has its own game, team challenge, score reveal, and red-zone vote. The finalists race 30 quiz questions. */
 const rosterName=p=>{const st=G.st||stNow();const r=st&&st.roster.find(x=>x.p===p);return r?r.nm:"someone"};
 function show(kind,ctx,minMs){const used=G.used||(G.used=new Set());const d=SH.director(kind,Object.assign({name:rosterName},ctx),used);G.showN=(G.showN||0)+1;
   return{show:{id:G.st.gid+":"+G.showN,kind,beats:d.beats},e:Date.now()+Math.max(minMs||0,d.dur+1800)}}
@@ -195,23 +305,46 @@ function nextShow(){const st=G.st,rows=standings(),rk={};rows.forEach((r,ix)=>rk
   const alive=(st.alive||[]).filter(k=>byPeer(k)),g=curGame(st),i=(st.rnd>1?1:0)+(st.gi||0);
   const o=show("next",{i,g,lead:i>0&&rows[0]&&rows[0].tot>0?rows[0].p:null,bottom:rows.length>2?rows[rows.length-1].p:null,comeback:i>0?comeback:null,rand:alive[Math.floor(Math.random()*alive.length)]||(rows[0]&&rows[0].p)},9000);
   o.prevRank=rk;return o}
-function beginRound(r){const st=G.st,board={};(st.alive||[]).forEach(k=>board[k]=0);
-  G.st=Object.assign({},st,{stage:"round",rnd:r,gi:0,board,lastPts:{},last:null,noms:null});hset(Object.assign({ph:"studio"},nextShow()))}
+function beginRound(r){const st=G.st,board={};(st.alive||[]).forEach(k=>board[k]=0);G.teamDoneSubmitted=null;
+  const agenda=st.agenda||st.list||DEFLIST,chapter=agenda[(r-1)%agenda.length]||DEFLIST[0];
+  G.st=Object.assign({},st,{stage:"round",rnd:r,gi:0,list:[chapter],agenda,board,lastPts:{},last:null,noms:null,team:null,teamResult:null});hset(Object.assign({ph:"studio"},nextShow()))}
 function evDone(ev,now){let all=true,any=false;
   ev.pl.forEach(k=>{const r=repOf(k,ev.key);const p=byPeer(k);
     if(!p){G.gone[k]=G.gone[k]||now}else delete G.gone[k];
     const done=(r&&r.length>=ev.need)||(p&&p.presence.quit===ev.key)||(G.gone[k]&&now-G.gone[k]>20000);
     if(r&&r.length>=ev.need)any=true;if(!done)all=false});return{all,any}}
-const CAP={run:6,kart:6,ensan:4,draw:10,meme:8,brain:10};
+const CAP={run:6,flashpoint:2,wordbridge:2,memoryvault:2};
 function hostTick(now){const st=G.st;if(!st)return;
   if(st.ph==="lobby"||st.ph==="cer")return;
   if(st.ph==="credits"){if(now>=st.e)hset(Object.assign({ph:"reveal"},show("reveal",{roster:st.roster.map(r=>r.p)},12000)));return}
-  if(st.ph==="reveal"){if(now>=st.e)beginRound(1);return}
-  if(st.ph==="studio"||st.ph==="nom"||st.ph==="wheel"){if(now>=st.e)startEvent();return}
+  if(st.ph==="reveal"){
+    if(now>=st.e){
+      if((st.roster||[]).length===2)return toFinal();
+      return beginRound(1);
+    }
+    return;
+  }
+  if(st.ph==="nom"){if(now>=st.e)hset(Object.assign({ph:"vote",voteTally:null,gone:null},show("vote",{noms:st.noms,rnd:st.rnd},25000)));return}
+  if(st.ph==="studio"||st.ph==="wheel"){if(now>=st.e)startEvent();return}
+  if(st.ph==="vote"){
+    const round=st.voteRound||1,eligible=(st.roster||[]).map(r=>r.p).filter(k=>!st.noms.includes(k)),votes={};
+    eligible.forEach(k=>{const p=byPeer(k),v=p&&p.presence.vote;if(v&&v.gid===st.gid&&v.rnd===st.rnd&&v.round===round&&st.noms.includes(v.to))votes[k]=v.to});
+    if(eligible.every(k=>votes[k])||now>=st.e){
+      const result=voteTally(st.noms,votes,st.tot||{});
+      if(result.tie&&round===1)return hset(Object.assign({ph:"vote",voteRound:2,voteTally:null,gone:null,e:now+25000},show("vote",{noms:st.noms,rnd:st.rnd,revote:true},5000)));
+      const[a,b]=st.noms,scoreLoser=(st.tot[a]||0)===(st.tot[b]||0)?null:(st.tot[a]||0)<(st.tot[b]||0)?a:b;
+      if(result.tie&&round===2&&!scoreLoser)return hset({ph:"tieBreak",voteTally:result, gone:null});
+      return hset({ph:"voteResult",voteTally:result,gone:result.loser||scoreLoser,e:now+6000})
+    }
+    return}
+  if(st.ph==="voteResult"){if(now>=st.e&&st.gone)return eliminate(st.gone);return}
+  if(st.ph==="tieBreak")return;
+  if(st.ph==="team"){const done=teamDoneMap(st);if(st.team.players.every(k=>done[k])||now>=st.e)finishTeamChapter(now);return}
+  if(st.ph==="teamResult"){if(now>=st.e)continueAfterTeam();return}
   if(st.ph==="event"){const ev=st.ev,{all,any}=evDone(ev,now);
     if(any&&!ev.fd){ev.fd=now;hset({ev:{...ev}})}
     ev.pl.forEach(k=>{if(G.gone[k]&&!(G.saidLeft||(G.saidLeft={}))[k]&&now-G.gone[k]>4000){G.saidLeft[k]=1;hset(show("left",{p:k}))}});
-    const lim=ev.g==="run"?240000:150000;
+    const lim=ev.g==="run"?240000:ev.chapter?90000:150000;
     if(all||G.skip===ev.key||(ev.fd&&now-ev.fd>lim)||now-ev.t0>(CAP[ev.g]||8)*60000)finishEvent();return}
   if(st.ph==="inter"){if(now>=st.e){G.st=Object.assign({},st,{gi:st.gi+1});startEvent()}return}
   if(st.ph==="results"){if(now>=st.e)afterRound();return}
@@ -219,8 +352,44 @@ function hostTick(now){const st=G.st;if(!st)return;
   if(st.ph==="ban"){const b={...(st.bans||{})};let ch=false;st.fin.forEach(k=>{if(b[k])return;const p=byPeer(k),v=p&&p.presence.ban;if(v&&v.gid===st.gid&&st.list.includes(v.g)){b[k]=v.g;ch=true}});
     if(ch)hset({bans:b});const done=st.fin.every(k=>b[k]);
     if(done&&!st.bdone)return hset({bdone:now+2500});if((st.bdone&&now>=st.bdone)||now>=st.e){st.fin.forEach(k=>{if(!b[k]){const opts=st.list.filter(g=>!Object.values(b).includes(g));b[k]=opts[Math.floor(Math.random()*opts.length)]||st.list[0]}});G.st=Object.assign({},st,{bans:b});toWheel()}return}
-  if(st.ph==="fres"){if(now>=st.e){const w=st.wins||{},mx=Math.max(...st.fin.map(k=>w[k]||0));if(mx>=3||(st.fn||0)>=7)return ceremony();toWheel()}return}}
+  if(st.ph==="fres"){if(now>=st.e){if(st.finalQuiz)return ceremony();const w=st.wins||{},mx=Math.max(...st.fin.map(k=>w[k]||0));if(mx>=3||(st.fn||0)>=7)return ceremony();toWheel()}return}}
 const repOf=(k,key)=>{const p=byPeer(k);if(p&&p.sameTab)return G.res[key];const r=p&&p.presence.res;return r&&Array.isArray(r[key])?r[key]:G.lastRes&&G.lastRes[k]&&G.lastRes[k][key]||null};
+function renderChapterPlay(el,ev){
+  if(!G.chapter||G.chapter.key!==ev.key)G.chapter={key:ev.key,index:0,score:0,correct:0,answered:false,done:false,questionAt:Date.now()};
+  const state=G.chapter,game=GAMES[ev.g],questions=game.questions,q=questions[state.index],memory=ev.g==="memoryvault",revealUntil=ev.t0+4500,revealing=memory&&Date.now()<revealUntil;
+  if(revealing&&!state.revealTimer)state.revealTimer=setTimeout(()=>{if(G&&G.chapter&&G.chapter.key===ev.key){G.chapter.revealTimer=null;render()}},Math.max(0,revealUntil-Date.now()));
+  const answers=state.answered||state.done?"":revealing?`<div class="gn-sequence">${q.sequence.join(" ")}</div><p class="gn-chapter-question">Lock the pattern in. It will disappear shortly.</p>`:
+    `<p class="gn-chapter-question">${esc(q.q)}</p><div>${q.options.map((option,i)=>`<button class="gn-answer" data-ch-answer="${i}">${esc(option)}</button>`).join("")}</div>`;
+  const feedback=state.answered?`<div class="gn-chapter-feedback">${esc(state.feedback)}</div>${state.submitting?`<p class="gn-chapter-wait">Submitting your score…</p>`:`<button class="gn-btn" data-ch-next>${state.index===questions.length-1?"SUBMIT CHAPTER SCORE":"NEXT QUESTION"}</button>`}`:"";
+  const body=state.done?`<div class="gn-chapter-wait">Score submitted: ${state.score}<br>Waiting for the other players…</div>`:`${answers}${feedback}`;
+  el.innerHTML=`<div class="gn-chapter-play"><div class="gn-chapter-card"><div class="gn-chapter-kicker">GAME NIGHT · CHAPTER ${ev.rnd||stNow().rnd} · ${state.index+1} OF ${questions.length}</div><h1>${esc(game.n)}</h1><div class="gn-chapter-score">Score ${state.score} · ${state.correct} correct</div>${body}</div></div>`;
+}
+function answerChapter(index){
+  const st=stNow(),ev=st&&st.ev,state=G&&G.chapter;
+  if(!ev||!state||state.done||state.answered||!isChapter(ev.g))return;
+  if(ev.g==="memoryvault"&&Date.now()<ev.t0+4500)return;
+  const q=GAMES[ev.g].questions[state.index],right=index===q.answer;
+  const seconds=Math.max(0,Math.floor((Date.now()-state.questionAt)/1000));
+  if(right){state.correct++;state.score+=1000+Math.max(0,200-seconds*20)}
+  state.feedback=right?"Correct!":"Not this time. The answer was "+q.options[q.answer]+".";
+  state.answered=true;render();
+}
+async function advanceChapter(){
+  const st=stNow(),ev=st&&st.ev,state=G&&G.chapter;
+  if(!ev||!state||state.done||state.submitting||!state.answered||!isChapter(ev.g))return;
+  if(state.index<GAMES[ev.g].questions.length-1){state.index++;state.answered=false;state.questionAt=Date.now();render();return}
+  state.submitting=true;render();
+  const results={...(G.res||{}),[ev.key]:[state.score]};
+  try{
+    await G.R.presence({res:results});
+    if(!G||G.chapter!==state)return;
+    G.res=results;state.done=true;state.submitting=false;render();
+  }catch(error){
+    if(!G||G.chapter!==state)return;
+    state.submitting=false;state.feedback="Couldn't submit your score. Please try again.";
+    console.error("Game Night chapter score failed",error);I.toast("Couldn't submit your chapter score. Try again.");render();
+  }
+}
 function startEvent(){const st=G.st,g=curGame(st),now=Date.now();
   const base=st.stage==="duel"?st.noms:st.stage==="final"?st.fin:st.alive;const pl=(base||[]).filter(k=>byPeer(k));
   if(st.stage==="duel"&&pl.length<2){const gone=st.noms.find(k=>!pl.includes(k))||st.noms[1];return eliminate(gone)}
@@ -228,12 +397,11 @@ function startEvent(){const st=G.st,g=curGame(st),now=Date.now();
   if(!pl.length)return afterRound();
   const gh=pl.includes(myPeer())?myPeer():pl[0],lv=Math.min(4,(st.rnd||1)-1+(st.stage==="final"?1:0));
   const key=st.gid+":"+st.rnd+":"+st.stage+":"+(st.stage==="final"?st.fn:st.gi);
-  const ev={key,g,code:I.newCode(),gh,pl,need:1,t0:now,fd:0,lv,one:1};
-  if(g==="kart")ev.tracks=[Math.floor(Math.random()*32)];if(g==="ensan")ev.rounds=1;
+  const ev={key,g,code:I.newCode(),gh,pl,need:1,t0:now,fd:0,lv,one:1,finalQuiz:!!st.finalQuiz,chapter:isChapter(g),rnd:st.rnd};
   hset({ph:"event",ev,show:null})}
 function finishEvent(){const st=G.st,ev=st.ev,now=Date.now();
   const rows=ev.pl.map(k=>{const r=repOf(k,ev.key)||[];return{p:k,sc:r.length?r[r.length-1]:null}});
-  const ok=rows.filter(r=>r.sc!=null).sort((a,b)=>a.sc-b.sc),out=rows.filter(r=>r.sc==null);
+  const ok=orderScores(rows,ev.chapter),out=rows.filter(r=>r.sc==null);
   let place=0,prev=null;ok.forEach((r,ix)=>{if(r.sc!==prev){place=ix+1;prev=r.sc}r.place=place});out.forEach(r=>{r.place=0;r.pts=0});
   const last={key:ev.key,g:ev.g,stage:st.stage,rows:ok.concat(out)},hist=(st.hist||[]).concat([{rnd:st.rnd,stage:st.stage,g:ev.g,rows:ok.concat(out).map(r=>[r.p,r.place])}]);
   if(st.stage==="round"){const board={...st.board},tot={...st.tot},lastPts={};
@@ -244,47 +412,105 @@ function finishEvent(){const st=G.st,ev=st.ev,now=Date.now();
   if(st.stage==="duel"){const[a,b]=st.noms;let lose;if(ok.length>=2)lose=ok[ok.length-1].p;else if(ok.length===1)lose=ok[0].p===a?b:a;else lose=(st.tot[a]||0)<=(st.tot[b]||0)?a:b;
     if(ok.length>=2&&ok[0].place===ok[1].place)lose=(st.board[a]||0)<(st.board[b]||0)?a:(st.board[b]||0)<(st.board[a]||0)?b:((st.tot[a]||0)<=(st.tot[b]||0)?a:b);
     ok.forEach(r=>r.pts=r.p===lose?0:1);G.st=Object.assign({},st,{hist,last,ev:null});return eliminate(lose)}
-  const w={...st.wins};let win=null;if(ok.length&&!(ok.length>1&&ok[0].place===ok[1].place))win=ok[0].p;if(win)w[win]=(w[win]||0)+1;ok.forEach(r=>r.pts=r.p===win?1:0);
+  const w={...st.wins};
+  if(st.finalQuiz){const win=quizWinner(st.fin,ok,st.tot||{});if(win)w[win]=3;st.fin.filter(p=>p!==win).forEach(p=>w[p]=0);
+    G.st=Object.assign({},st,{wins:w,hist,last,ev:null,played:[...(st.played||[]),"run"],fn:1,ph:"fres"});
+    Object.assign(G.st,show("results",{rows:ok,finale:true},9000));G.skip=null;pub({st:G.st});render();return}
+  let win=null;if(ok.length&&!(ok.length>1&&ok[0].place===ok[1].place))win=ok[0].p;if(win)w[win]=(w[win]||0)+1;ok.forEach(r=>r.pts=r.p===win?1:0);
   G.st=Object.assign({},st,{wins:w,hist,last,ev:null,played:(st.played||[]).concat([ev.g]),fn:(st.fn||0)+1,ph:"fres"});Object.assign(G.st,show("results",{rows:ok,finale:true},9000));G.skip=null;pub({st:G.st});render()}
 function afterRound(){const st=G.st;let alive=(st.alive||[]).slice(),outs=(st.outs||[]).slice();
   alive.filter(k=>!byPeer(k)).forEach(k=>{alive=alive.filter(x=>x!==k);outs.push(k)});
   G.st=Object.assign({},st,{alive,outs});
-  if(alive.length<=2)return toFinal();
+  return startTeamChapter()}
+function startTeamChapter(){
+  const st=G.st,players=(st.alive||[]).filter(k=>byPeer(k)),members=teamPlayers(st,players),initial=teamOutcome(members,{});
+  if(members.length<2||!initial.teams.A.total||!initial.teams.B.total)return continueAfterTeam();
+  const task=TEAM_CHAPTERS[(Math.max(1,st.rnd)-1)%TEAM_CHAPTERS.length],now=Date.now(),team={key:st.gid+":team:"+st.rnd,players,task};
+  const opener=show("team",{task:task.title},5500);
+  hset({ph:"team",team,teamResult:null,e:now+TEAM_CHAPTER_MS,show:opener.show})}
+function finishTeamChapter(now){
+  const st=G.st,tc=st&&st.team;if(!tc)return continueAfterTeam();
+  const members=teamPlayers(st,tc.players),score=teamOutcome(members,teamDoneMap(st));
+  const board={...(st.board||{})},tot={...(st.tot||{})},lastPts={...(st.lastPts||{})};
+  if(score.winner)members.filter(p=>p.team===score.winner).forEach(({p})=>{
+    board[p]=(board[p]||0)+TEAM_BONUS;tot[p]=(tot[p]||0)+TEAM_BONUS;lastPts[p]=(lastPts[p]||0)+TEAM_BONUS});
+  const result={teams:score.teams,winner:score.winner,bonus:TEAM_BONUS};
+  const hist=(st.hist||[]).concat([{rnd:st.rnd,stage:"team",task:tc.task.id,team:result}]);
+  const outro=show("teamResult",{winner:result.winner?TEAM_NAMES[result.winner]:null},5000);
+  hset({ph:"teamResult",teamResult:result,board,tot,lastPts,hist,e:now+TEAM_RESULT_MS,show:outro.show})}
+function continueAfterTeam(){
+  const st=G.st,alive=(st.alive||[]).slice();if(alive.length<=2)return toFinal();
   const b=st.board||{},t=st.tot||{};const noms=alive.slice().sort((x,y)=>(b[x]||0)-(b[y]||0)||(t[x]||0)-(t[y]||0)).slice(0,2);
-  G.st.stage="duel";G.st.noms=noms;hset(Object.assign({ph:"nom"},show("nom",{noms,rnd:st.rnd},10000)))}
+  G.st.stage="vote";G.st.noms=noms;hset(Object.assign({ph:"nom",voteTally:null,gone:null},show("nom",{noms,rnd:st.rnd},7000)))}
 function eliminate(k){const st=G.st,alive=st.alive.filter(x=>x!==k),outs=(st.outs||[]).concat([k]);
   G.st=Object.assign({},st,{alive,outs,ev:null});hset(Object.assign({ph:"elim",gone:k},show("elim",{p:k,left:alive.length},8000)))}
 function toFinal(){const st=G.st,t=st.tot||{};const fin=st.alive.slice().sort((a,b)=>(t[b]||0)-(t[a]||0)).slice(0,2);
   if(fin.length<2){G.st=Object.assign({},st,{fin,wins:fin.length?{[fin[0]]:3}:{}});return ceremony()}
-  G.st=Object.assign({},st,{stage:"final",fin,wins:{[fin[0]]:0,[fin[1]]:0},bans:{},played:[],fn:0,bdone:0});
-  if(st.list.length>=4)return hset(Object.assign({ph:"ban"},show("finale",{fin,out:(st.outs||[]).slice(-2).reverse()},12000),{e:Date.now()+35000}));
-  toWheel()}
+  G.st=Object.assign({},st,{stage:"final",fin,wins:{[fin[0]]:0,[fin[1]]:0},finalQuiz:true,fg:"run",played:[],fn:0});
+  hset(Object.assign({ph:"studio"},show("finale",{fin,out:(st.outs||[]).slice(-2).reverse()},12000)))}
 function toWheel(){const st=G.st,banned=Object.values(st.bans||{}),pool=st.list.filter(g=>!banned.includes(g)),P=pool.length?pool:st.list,fresh=P.filter(g=>!(st.played||[]).includes(g)),from=fresh.length?fresh:P;
   const fg=from[Math.floor(Math.random()*from.length)];G.st=Object.assign({},st,{fg,pool:P});hset(Object.assign({ph:"wheel"},show("wheel",{g:fg},7500)))}
 function ceremony(){const st=G.st,f=st.fin||[],w=st.wins||{};let champ=f[0];if(f.length>1&&(w[f[1]]||0)>(w[f[0]]||0))champ=f[1];
   if(f.length>1&&(w[f[1]]||0)===(w[f[0]]||0))champ=((st.tot||{})[f[1]]||0)>((st.tot||{})[f[0]]||0)?f[1]:f[0];
   const sec=f.find(x=>x!==champ)||null,third=(st.outs||[]).slice(-1)[0]||null,top=[champ,sec,third].filter(Boolean);
   hset(Object.assign({ph:"cer",top,last:null},show("cer",{top})))}
+function quizWinner(fin,rows,totals){
+  const placed=rows.filter(r=>r.place>0).slice().sort((a,b)=>a.place-b.place);
+  if(placed.length&&(!placed[1]||placed[0].place<placed[1].place))return placed[0].p;
+  return fin.slice().sort((a,b)=>(totals[b]||0)-(totals[a]||0))[0]||fin[0]||null}
+function orderScores(rows,chapter){return rows.filter(r=>r.sc!=null).sort((a,b)=>chapter?b.sc-a.sc:a.sc-b.sc)}
+function voteTally(noms,votes,totals){
+  const tally=Object.fromEntries(noms.map(p=>[p,0]));
+  Object.entries(votes).forEach(([voter,target])=>{if(!noms.includes(voter)&&Object.hasOwn(tally,target))tally[target]++});
+  const score=p=>{const n=Number(totals[p]);return Number.isFinite(n)&&n>0?n:0};
+  const valid=Object.values(tally).reduce((sum,n)=>sum+n,0),scoreTotal=noms.reduce((sum,p)=>sum+score(p),0);
+  const voteShare=Object.fromEntries(noms.map(p=>[p,valid?tally[p]/valid:1/noms.length]));
+  const scoreShare=Object.fromEntries(noms.map(p=>[p,scoreTotal?score(p)/scoreTotal:1/noms.length]));
+  const finalPct=Object.fromEntries(noms.map(p=>[p,(voteShare[p]+scoreShare[p])/2]));
+  const [a,b]=noms,delta=finalPct[a]-finalPct[b];
+  return{tally,voteShare,scoreShare,finalPct,loser:delta===0?null:delta<0?a:b,tie:delta===0}
+}
+function teamOutcome(players,completed={}){
+  const teams={A:{done:0,total:0},B:{done:0,total:0}};
+  players.forEach(p=>{const t=p.team==="B"?"B":"A";teams[t].total++;if(completed[p.p])teams[t].done++});
+  const a=teams.A,b=teams.B,diff=a.done*b.total-b.done*a.total;
+  return{teams,winner:!a.total||!b.total?null:diff>0?"A":diff<0?"B":null}}
+function teamFor(st,k){
+  const ix=st.roster.findIndex(r=>r.p===k),team=ix<0?null:st.roster[ix].team;
+  return team==="B"?"B":team==="A"?"A":ix%2===1?"B":"A"}
+function teamDoneMap(st){
+  const done={},tc=st&&st.team;if(!tc)return done;
+  tc.players.forEach(k=>{const p=byPeer(k),r=p&&p.presence.teamDone;if(r&&r.key===tc.key)done[k]=true});
+  return done}
+function teamPlayers(st,players){return players.map(p=>({p,team:teamFor(st,p)}))}
 function standings(){const st=stNow();if(!st)return[];const b=st.board||{},t=st.tot||{},lp=st.lastPts||{},al=st.alive||st.roster.map(r=>r.p);
   return st.roster.map((r,ix)=>({...r,pts:b[r.p]||0,tot:t[r.p]||0,out:!al.includes(r.p),ix})).sort((a,c)=>(a.out-c.out)||c.pts-a.pts||c.tot-a.tot||(lp[c.p]||0)-(lp[a.p]||0)||a.ix-c.ix)}
 
-function startNight(){const all=peersAll().filter(p=>p.presence.ch&&claimOk(p,peersAll())).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
+function startNight(){const peers=contestants(peersAll()),all=peers.filter(p=>p.presence.ch&&claimOk(p,peers)).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
   if(all.length<minP())return I.toast(`You need at least ${minP()} players with characters`);
-  const list=(G.st.list||DEFLIST).filter(g=>GAMES[g]);if(list.length<2)return I.toast("Pick at least 2 games for tonight");
-  const roster=all.map((p,ix)=>({p:p.peer,nm:String(p.presence.nm).slice(0,16),lv:p.presence.lv||1,ch:p.presence.ch,look:p.presence.ch===MYAV?p.presence.look||null:null,c:COLS[ix%COLS.length]}));
+  const list=(G.st.list||DEFLIST).filter(isChapter);if(!list.length)return I.toast("Choose at least one chapter for tonight");
+  const roster=all.map((p,ix)=>({p:p.peer,nm:String(p.presence.nm).slice(0,16),lv:p.presence.lv||1,ch:p.presence.ch,look:p.presence.ch===MYAV?p.presence.look||null:null,c:COLS[ix%COLS.length],team:ix%2?"B":"A"}));
   const board={},tot={};roster.forEach(r=>{board[r.p]=0;tot[r.p]=0});
-  window.GN_ON=true;const cn=Date.now();hset({ph:"credits",roster,list,board,tot,alive:roster.map(r=>r.p),outs:[],wins:{},rnd:0,gi:0,stage:"round",cs:cn,e:cn+crTimes(roster.length).total,hist:[],lastPts:{}})}
+  window.GN_ON=true;const cn=Date.now();hset({ph:"credits",roster,list,agenda:list,board,tot,alive:roster.map(r=>r.p),outs:[],wins:{},rnd:0,gi:0,stage:"round",cs:cn,e:cn+crTimes(roster.length).total,hist:[],lastPts:{}})}
 
 /* ---------------- everyone: follow the host ---------------- */
 function follow(now){const st=stNow(),k=myPeer();
   if(!st){if(G.R&&!hostP()&&!G.host&&Date.now()-(G.t0||(G.t0=Date.now()))>6000&&!G.hostGone){G.hostGone=1;render()}return}
-  if(st.ph!=="lobby"&&!st.roster.some(r=>r.p===k)){if(!G.notIn){G.notIn=1;render()}return}
+  if(!G.tv&&st.ph!=="lobby"&&!st.roster.some(r=>r.p===k)){if(!G.notIn){G.notIn=1;render()}return}
   if(st.ph!=="lobby"&&st.ph!=="cer")window.GN_ON=true;
   const ev=st.ph==="event"&&st.ev&&st.ev.pl.includes(k)?st.ev:null;
   if(ev){const mine=(G.res[ev.key]||[]).length;
-    if(G.launched!==ev.key&&mine<ev.need){G.launched=ev.key;const old=G.cur,go=()=>{const s2=stNow();if(!G||G.launched!==ev.key||!s2||s2.ph!=="event"||!s2.ev||s2.ev.key!==ev.key)return;G.cur=ev.g;G.curKey=ev.key;I.launch({g:ev.g,code:ev.code,host:ev.gh===k,n:ev.pl.filter(x=>byPeer(x)).length,rounds:ev.rounds,cup:ev.cup,tracks:ev.tracks,lv:ev.lv,one:ev.one})};
-      if(old){/* straight from one game to the next, no studio */hudNext(ev.g);G.cur=null;G.closing=true;setTimeout(()=>{try{I.close(old)}catch(e){console.error(e)}G.closing=false;setTimeout(go,250)},900)}
-      else{G.cur=ev.g;G.curKey=ev.key;SH.hush();SH.fx("whoosh");SH.iris(true,650);setTimeout(()=>{if(!G||G.launched!==ev.key)return;studioStop();SH.bedStop();go();setTimeout(()=>SH.iris(false,650),900)},700)}}}
+    if(G.launched!==ev.key&&mine<ev.need){
+      G.launched=ev.key;
+      if(isChapter(ev.g)){
+        G.cur=ev.g;G.curKey=ev.key;G.curChapter=true;G.chapter=null;G.closing=true;SH.hush();SH.fx("whoosh");SH.iris(true,650);
+        setTimeout(()=>{if(!G||G.launched!==ev.key)return;studioStop(true);SH.bedStop();G.closing=false;render();SH.iris(false,650)},700);
+      }else if(ev.g==="run"&&ev.finalQuiz){
+        const old=G.cur,go=()=>{const s2=stNow();if(!G||G.launched!==ev.key||!s2||s2.ph!=="event"||!s2.ev||s2.ev.key!==ev.key)return;G.cur=ev.g;G.curKey=ev.key;G.curChapter=false;I.launch({g:ev.g,code:ev.code,host:ev.gh===k,n:ev.pl.filter(x=>byPeer(x)).length,rounds:ev.rounds,cup:ev.cup,tracks:ev.tracks,lv:ev.lv,one:ev.one,finalQuiz:true})};
+        if(old){hudNext(ev.g);G.cur=null;G.closing=true;setTimeout(()=>{try{if(!G.curChapter)I.close(old)}catch(e){console.error(e)}G.curChapter=false;G.closing=false;setTimeout(go,250)},900)}
+        else{G.cur=ev.g;G.curKey=ev.key;G.curChapter=false;SH.hush();SH.fx("whoosh");SH.iris(true,650);setTimeout(()=>{if(!G||G.launched!==ev.key)return;studioStop();SH.bedStop();go();setTimeout(()=>SH.iris(false,650),900)},700)}
+      }else{G.outdatedRoom=true;I.toast("This room uses an older Game Night. Start a new room.");render();return}
+    }}
   const stay=G.cur&&((st.ph==="event"&&st.ev&&st.ev.key===G.curKey)||(st.ph==="inter"&&st.last&&st.last.key===G.curKey));
   if(G.cur&&!stay&&!(ev&&G.launched===ev.key))backToStudio();
   if(st.ph==="credits"){if(!G.cur&&!CR)creditsStart()}else{if(CR)creditsStop();if(!G.cur&&!G.closing&&st.ph!=="lobby"&&!G.studio)studioStart()}
@@ -293,11 +519,11 @@ function follow(now){const st=stNow(),k=myPeer();
   if(st.ph==="cer"&&!G.paid){G.paid=1;payOut(st)}}
 function onResult(place,n){if(!G||!G.cur)return;const key=G.curKey;
   const a=(G.res[key]||[]).concat([place]);G.res={[key]:a};pub({res:G.res})}
-function backToStudio(){if(!G||!G.cur)return;const g=G.cur;G.cur=null;G.closing=true;hudOff();SH.iris(true,350);setTimeout(()=>{try{I.close(g)}catch(e){console.error(e)}G.closing=false;I.show("gamenight");studioStart();render();SH.iris(false,700);SH.fx("cheer");if(S3)S3.mood={k:"cheer",until:performance.now()+2500}},380)}
+function backToStudio(){if(!G||!G.cur)return;const g=G.cur,custom=G.curChapter;G.cur=null;G.curChapter=false;G.chapter=null;G.closing=true;hudOff();SH.iris(true,350);setTimeout(()=>{try{if(!custom)I.close(g)}catch(e){console.error(e)}G.closing=false;I.show("gamenight");studioStart();render();SH.iris(false,700);SH.fx("cheer");if(S3)S3.mood={k:"cheer",until:performance.now()+2500}},380)}
 function onBack(){if(!G){window.GN_ON=false;return}if(G.closing)return;
   /* the player closed the game themselves */
   if(G.cur){const key=G.curKey;G.cur=null;hudOff();const st=stNow();if(st&&st.ev&&st.ev.key===key&&(G.res[key]||[]).length<st.ev.need)pub({quit:key});I.show("gamenight");studioStart();render()}}
-function payOut(st){window.GN_ON=false;hudOff();const k=myPeer(),ix=st.top.indexOf(k),amt=ix===0?10000:ix===1?6000:ix===2?4000:1000;
+function payOut(st){window.GN_ON=false;hudOff();if(G&&G.tv)return;const k=myPeer(),ix=st.top.indexOf(k),amt=ix===0?10000:ix===1?6000:ix===2?4000:1000;
   setTimeout(()=>{const r=I.grant("gamenight:"+st.gid,amt);if(r)I.coinCard(r,()=>{});else I.toast("Coins for this Game Night were already added")},4200)}
 
 /* ---------------- in-game Game Night bar + between-games card ---------------- */
@@ -307,27 +533,51 @@ function hudOff(){const h=$("gnhud");if(h)h.remove()}
 function hudNext(g){const h=hudEl(),c=h.querySelector(".card");c.hidden=false;c.innerHTML=`<small>GAME NIGHT</small><h3>Next up</h3><b class="big">${esc(gName(g))}</b><p>Loading…</p>`;c.dataset.h="";G.nextUntil=Date.now()+3200}
 function hud(st,k,now){if(!G.cur&&!G.closing){if($("gnhud"))hudOff();return}
   const h=hudEl(),pill=h.querySelector(".pill"),card=h.querySelector(".card"),rows=standings().filter(r=>!r.out),me=rows.findIndex(r=>r.p===k),r=rows[me];
-  const tag=st.stage==="final"?`FINALE · ${(st.wins||{})[st.fin[0]]||0}-${(st.wins||{})[st.fin[1]]||0}`:st.stage==="duel"?"DUEL":`R${st.rnd} · game ${Math.min(st.gi+1,st.list.length)}/${st.list.length}`;
+  const tag=st.stage==="final"?`FINALE · ${(st.wins||{})[st.fin[0]]||0}-${(st.wins||{})[st.fin[1]]||0}`:st.stage==="duel"?"DUEL":`CH ${st.rnd} · ${gName(curGame(st))}`;
   let done="";if(st.ph==="event"&&st.ev){const d=st.ev.pl.filter(p=>{const x=repOf(p,st.ev.key);return x&&x.length>=st.ev.need}).length;done=` · ${d}/${st.ev.pl.length} done`}
   const ph=`<b>GN</b><span>${tag}${done}</span>${r&&st.stage==="round"?`<span class="me">${r.pts} pts · ${ord(me+1)}</span>`:""}${G.host&&st.ph==="event"?`<button data-hud="skip">Skip</button>`:""}`;
   if(pill.dataset.h!==ph){pill.dataset.h=ph;pill.innerHTML=ph}
   if(st.ph==="inter"&&st.last){const secs=Math.max(0,Math.ceil((st.e-now)/1000)),nx=(st.list||[])[st.gi+1];
-    const ch=`<small>GAME NIGHT · ROUND ${st.rnd}</small><h3>${esc(gName(st.last.g))} results</h3><div class="rows">${st.last.rows.slice(0,6).map(x=>{const ro=st.roster.find(q=>q.p===x.p);return `<div class="${x.p===k?"me":""}"><i>${x.place?ord(x.place):"–"}</i><span>${ro?esc(ro.nm):"?"}</span><em>+${x.pts||0}</em></div>`}).join("")}</div><p>Next: <b>${esc(gName(nx))}</b> in ${secs}</p>`;
+    const ch=`<small>GAME NIGHT · CHAPTER ${st.rnd}</small><h3>${esc(gName(st.last.g))} results</h3><div class="rows">${st.last.rows.slice(0,6).map(x=>{const ro=st.roster.find(q=>q.p===x.p);return `<div class="${x.p===k?"me":""}"><i>${x.place?ord(x.place):"–"}</i><span>${ro?esc(ro.nm):"?"}</span><em>+${x.pts||0}</em></div>`}).join("")}</div><p>Chapter standings in ${secs}</p>`;
     card.hidden=false;if(card.dataset.h!==ch){card.dataset.h=ch;card.innerHTML=ch;card.dataset.k=""}}
   else if(!(G.nextUntil&&now<G.nextUntil)){card.hidden=true;card.dataset.h=""}}
 
 /* ---------------- lobby & tab ---------------- */
 function render(){if(!G)return renderHome();const el=$("gamenight");if(!el)return;const st=stNow();if(!(st&&st.ph==="lobby")&&!(!st&&!G.hostGone&&!G.notIn))el.dataset.h="";
+  if(st&&st.ph==="lobby"&&Array.isArray(st.list)&&st.list.length&&!st.list.some(isChapter))G.outdatedRoom=true;
+  if(G.outdatedRoom)return el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">This is an older Game Night room</h2><p class="gn-msg">Create a new room to play the current chapters.</p><button class="gn-btn w" data-gn="leave">Leave this room</button></div>`;
   if(G.hostGone&&!hostP())return el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">The host left</h2><p class="gn-msg">This Game Night is over.</p><button class="gn-btn w" data-gn="leave">Back</button></div>`;
   if(G.notIn)return el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">This Game Night already started</h2><p class="gn-msg">Ask the host to make a new room for the next one.</p><button class="gn-btn w" data-gn="leave">Back</button></div>`;
+  if(G.tv&&st&&st.ph==="lobby")return tvLobby(el);
+  if(G.curChapter&&st&&st.ph==="event"&&st.ev&&st.ev.key===G.curKey)return renderChapterPlay(el,st.ev);
   if(st&&st.ph!=="lobby"){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">Game Night is on!</h2><button class="gn-btn" data-gn="studio">Back to the studio</button><button class="gn-btn w" data-gn="leave">Leave Game Night</button></div>`;if(G.studio)studioUi(true);return}
   lobby(el)}
-function gameList(){const st=stNow()||G.st||{},L=st.list||DEFLIST,off=Object.keys(GAMES).filter(g=>!L.includes(g));
-  return `<div class="gn-h">Tonight's games${G.host?" · tap to edit":""}</div><div class="gn-gl">${L.map((g,i)=>`<div class="on"><b>${i+1}</b><span>${esc(gName(g))}</span>${G.host?`${i?`<button data-gl="up:${g}" aria-label="Move ${esc(gName(g))} up">↑</button>`:""}<button data-gl="off:${g}" aria-label="Remove ${esc(gName(g))}">✕</button>`:""}</div>`).join("")}${G.host?off.map(g=>`<div class="off"><span>${esc(gName(g))}</span><button data-gl="on:${g}" aria-label="Add ${esc(gName(g))}">+ Add</button></div>`).join(""):""}</div><p class="gn-msg" style="margin:4px 0 0">Each round: 1 round of every game, then the bottom 2 duel in Apocalypse Run.</p>`}
+function gameNightJoinUrl(code){
+  const c=String(code||"").toLowerCase();
+  if(!/^[a-z0-9]{4}$/.test(c))throw new Error("Invalid Game Night room code");
+  const url=new URL(location.href);
+  if(url.protocol!=="http:"&&url.protocol!=="https:")throw new Error("Game Night QR joining requires the hosted Judos URL");
+  url.hash="gn="+c;
+  return url.href}
+function tvJoinQr(){
+  if(G.qrTried)return G.qrMarkup||null;
+  G.qrTried=true;
+  try{const qr=qrcode(0,"M");qr.addData(gameNightJoinUrl(G.code),"Byte");qr.make();G.qrMarkup=qr.createSvgTag({cellSize:4,margin:4,scalable:true})}
+  catch(error){G.qrError=error;if(location.protocol!=="file:")console.error("Game Night QR generation failed",error)}
+  return G.qrMarkup||null}
+function tvLobby(el){
+  const all=peersAll(),players=contestants(all).slice(0,MAXP);
+  const ready=readyToStart(all,G.trial);
+  const rows=players.map(p=>`<div class="gn-tv-player">${face(p.presence.ch,"x")}<span>${esc(p.presence.nm)}<small>${p.presence.ch?esc(chName(p.presence.ch)):"Choosing a contestant"} · ${p.presence.rdy?"Ready":"Not ready"}</small></span></div>`).join("");
+  const qr=tvJoinQr(),qrBox=qr?`<div class="gn-tv-qr" role="img" aria-label="Scan this QR code to join Game Night">${qr}</div>`:`<div class="gn-tv-qr-error" role="status">${location.protocol==="file:"?"Open Judos from its hosted web address to use QR joining.":"QR is unavailable right now. Enter the room code instead."}</div>`;
+  el.innerHTML=`<div class="gn-tv-lobby"><section class="gn-tv-card"><div class="gn-tv-title">GAME NIGHT</div><div class="gn-tv-join"><div class="gn-tv-invite"><div class="gn-tv-meta">Scan with your phone camera to join</div><div class="gn-tv-code">${esc(G.code.toUpperCase())}</div><div class="gn-tv-meta">Or open Judos and enter the room code</div></div>${qrBox}</div><div class="gn-tv-meta">${players.length} / ${MAXP} players · ${players.length<minP()?`Waiting for ${minP()-players.length} more`:`${players.filter(p=>p.presence.rdy||p.presence.host).length} ready`}</div><div class="gn-tv-players">${rows||`<p class="gn-tv-meta">Waiting for contestants to join…</p>`}</div><div class="gn-tv-actions"><button class="gn-btn w" data-gn="invite">Share room link</button><button class="gn-btn" data-gn="start" ${ready?"":"disabled"}>START THE SHOW</button><button class="gn-btn k" data-gn="fullscreen">FULL SCREEN</button><button class="gn-btn k" data-gn="leave">CLOSE ROOM</button></div></section></div>`;
+}
+function gameList(){const st=stNow()||G.st||{},L=st.list||DEFLIST,off=CHAPTER_IDS.filter(g=>!L.includes(g));
+  return `<div class="gn-h">Tonight's chapters${G.host?" · tap to edit":""}</div><div class="gn-gl">${L.map((g,i)=>`<div class="on"><b>${i+1}</b><span>${esc(gName(g))}</span>${G.host?`${i?`<button data-gl="up:${g}" aria-label="Move ${esc(gName(g))} up">↑</button>`:""}<button data-gl="off:${g}" aria-label="Remove ${esc(gName(g))}">✕</button>`:""}</div>`).join("")}${G.host?off.map(g=>`<div class="off"><span>${esc(gName(g))}</span><button data-gl="on:${g}" aria-label="Add ${esc(gName(g))}">+ Add</button></div>`).join(""):""}</div><p class="gn-msg" style="margin:4px 0 0">Each chapter has its own results, team challenge, and red-zone vote. Winners earn +${TEAM_BONUS} team points each.</p>`}
 function lobby(el){const gs=el.querySelector(".gn-grid"),sy=gs?gs.scrollTop:0;lobby0(el);const g2=el.querySelector(".gn-grid");if(g2)g2.scrollTop=sy}
-function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0));
-  const myIx=ord.findIndex(p=>p.sameTab);if(myIx>=MAXP&&!G.host){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">This room is full</h2><p class="gn-msg">Game Night fits 12 players.</p><button class="gn-btn w" data-gn="leave">Back</button></div>`;return}
-  const mine=me&&me.presence.ch,sel=G.sel||mine,ps=ord.slice(0,MAXP),readyAll=ps.length>=minP()&&ps.every(p=>p.presence.ch&&claimOk(p,all)&&(p.presence.rdy||p.presence.host));
+function lobby0(el){const all=peersAll(),players=contestants(all),me=meP(),lv=I.level();const ord=players.slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0));
+  const myIx=ord.findIndex(p=>p.sameTab);if(myIx>=MAXP&&!G.host){el.innerHTML=`<div class="gn"><h2 style="margin-top:20vh;text-align:center">This room is full</h2><p class="gn-msg">Game Night fits 10 players.</p><button class="gn-btn w" data-gn="leave">Back</button></div>`;return}
+  const mine=me&&me.presence.ch,sel=G.sel||mine,ps=ord.slice(0,MAXP),readyAll=readyToStart(all,G.trial);
   const tile=(id,n,img,extra)=>{const tk=id!==MYAV&&takenBy(id);const cls=["gn-ch",mine===id?"mine":"",sel===id&&mine!==id?"sel":"",tk?"taken":"",extra||""].join(" ");
     return `<button class="${cls}" data-pick="${esc(id)}" aria-label="${esc(n)}${tk?" (taken)":""}" ${tk?"disabled":""}>${tk?`<span class="tg">TAKEN</span>`:""}${img}<span class="n">${esc(n)}</span></button>`};
   const own=true?tile(MYAV,"My avatar",`<span class="fav" style="display:grid;place-items:center;background:#6B4EF0;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span>`):`<button class="gn-ch lock" disabled aria-label="Own avatar unlocks at level 20"><span class="tg" style="color:#6d6656">LV 20</span><span class="fav" style="display:grid;place-items:center;background:#c9c2b2;color:#fff;border-radius:50%;width:70%;aspect-ratio:1;font-weight:900">★</span><span class="n">My avatar</span></button>`;
@@ -342,15 +592,43 @@ function lobby0(el){const all=peersAll(),me=meP(),lv=I.level();const ord=all.sli
    ${G.host?"":`<button class="gn-btn w" data-gn="ready" ${mine?"":"disabled"}>${iRdy?"Ready! (undo)":"I'm ready"}</button>`}</div>
    ${gameList()}
    <div class="gn-h">${ps.length} of ${MAXP} in · ${G.trial?"solo trial":"need "+MINP+"+"}</div><div class="gn-pl">${ps.map(prow).join("")}</div>
-   ${G.host?`<button class="gn-btn" data-gn="start" ${readyAll?"":"disabled"}>START GAME NIGHT</button><p class="gn-msg">${ps.length<minP()?`Waiting for at least ${minP()} players…`:readyAll?"Everyone's ready!":"Waiting for everyone to pick and tap Ready…"}</p>`:`<p class="gn-msg">${hostP()?"The host starts the show when everyone's ready.":"Looking for the host…"}</p>`}</div>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
+   ${G.host?`<button class="gn-btn" data-gn="start" ${readyAll?"":"disabled"}>START GAME NIGHT</button><p class="gn-msg">${ps.length<minP()?`Waiting for at least ${minP()} players…`:readyAll?"Everyone's ready!":"Waiting for everyone to pick and tap Ready…"}</p>`:`<p class="gn-msg">${hostP()?(hostP().presence.tv?"The TV host starts the show when everyone's ready.":"The host starts the show when everyone's ready."):"Looking for the host…"}</p>`}</div>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}}
 
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gamenight,.gn-sheet,#gnst,#gncr"))SH.audioUnlock();const b=e.target.closest("[data-gn],[data-pick],[data-gl],[data-ban]");if(!b||!b.closest("#gamenight,.gn-sheet,#gnst"))return;
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gamenight,.gn-sheet,#gnst,#gncr"))SH.audioUnlock();const b=e.target.closest("[data-gn],[data-pick],[data-gl],[data-ban],[data-vote],[data-team-done],[data-ch-answer],[data-ch-next]");if(!b||!b.closest("#gamenight,.gn-sheet,#gnst"))return;
+  if(b.dataset.chAnswer!==undefined){answerChapter(Number(b.dataset.chAnswer));return}
+  if(b.dataset.chNext!==undefined){advanceChapter();return}
   if(b.dataset.gl!==undefined&&b.dataset.gl){if(!G||!G.host||!G.st||G.st.ph!=="lobby")return;const[op,g]=b.dataset.gl.split(":");let L=(G.st.list||DEFLIST).slice();const i=L.indexOf(g);
-    if(op==="up"&&i>0){L.splice(i,1);L.splice(i-1,0,g)}else if(op==="off"){if(L.length<=2)return I.toast("Keep at least 2 games");L.splice(i,1)}else if(op==="on"&&i<0)L.push(g);hset({list:L});return}
+    if(op==="up"&&i>0){L.splice(i,1);L.splice(i-1,0,g)}else if(op==="off"){if(L.length<=1)return I.toast("Keep at least one chapter");L.splice(i,1)}else if(op==="on"&&i<0)L.push(g);hset({list:L});return}
   if(b.dataset.ban){const st=stNow();if(!G||!st||st.ph!=="ban"||!st.fin.includes(myPeer()))return;pub({ban:{gid:st.gid,g:b.dataset.ban}});I.toast("You banned "+gName(b.dataset.ban));return}
+  if(b.dataset.vote){const st=stNow(),k=myPeer(),me=meP(),round=st&&st.voteRound||1;if(!G||!st||st.ph!=="vote"||!me||st.noms.includes(k)||!st.roster.some(r=>r.p===k)||!st.noms.includes(b.dataset.vote))return;
+    const old=me.presence.vote;if(G.voteSubmitted&&G.voteSubmitted.gid===st.gid&&G.voteSubmitted.rnd===st.rnd&&G.voteSubmitted.round===round||old&&old.gid===st.gid&&old.rnd===st.rnd&&old.round===round)return;const vote={gid:st.gid,rnd:st.rnd,round,to:b.dataset.vote};G.voteSubmitted=vote;
+    G.R.presence({vote}).catch(err=>{if(!G||G.voteSubmitted!==vote)return;G.voteSubmitted=null;console.error("Game Night vote failed",err);I.toast("Couldn't submit your vote. Try again.");studioUi(true)});
+    studioUi(true);I.toast("Your vote is locked in");return}
+  if(b.dataset.teamDone!==undefined){const st=stNow(),k=myPeer(),me=meP();if(!G||!st||st.ph!=="team"||!me||!st.team.players.includes(k)||teamDoneMap(st)[k]||G.teamDoneSubmitted&&G.teamDoneSubmitted.key===st.team.key)return;
+    const record={key:st.team.key,at:Date.now()},submission={key:record.key,saved:false};G.teamDoneSubmitted=submission;
+    G.R.presence({teamDone:record}).then(()=>{if(!G||G.teamDoneSubmitted!==submission)return;submission.saved=true;I.toast("Your team task is marked done");studioUi(true)}).catch(error=>{if(!G||G.teamDoneSubmitted!==submission)return;G.teamDoneSubmitted=null;console.error("Game Night team task write failed",error);I.toast("Couldn't submit your team task. Try again.");studioUi(true)});
+    studioUi(true);return}
   if(b.dataset.pick){if(!G)return;const id=b.dataset.pick;if(id!==MYAV&&takenBy(id))return;G.sel=id;render();return}
   const a=b.dataset.gn;
+  if(a==="gn-control"){
+    if(!G||!G.host)return;
+    const control=b.dataset.control,st=G.st;
+    if(control==="timer-toggle"){
+      if(G.timerPaused){G.timerPaused=false;G.st=Object.assign({},st,{e:Date.now()+Math.max(1000,G.timerRemaining||30000)});G.timerRemaining=null}
+      else{G.timerPaused=true;G.timerRemaining=Math.max(0,(st.e||0)-Date.now())}
+    }else if(control==="timer-stop"){
+      G.timerPaused=false;G.timerRemaining=null;G.st=Object.assign({},st,{e:Date.now()});
+    }else if(control==="continue"){
+      G.st=Object.assign({},G.st,{e:Date.now()});
+    }else if(control==="finale"){
+      G.st=Object.assign({},G.st,{alive:(G.st.alive||[]).slice(0,2)});toFinal();
+    }else if(control==="end"){
+      if(confirm("End this Game Night episode?"))hset(Object.assign({ph:"cer",top:[...standings()].slice(0,3).map(r=>r.p)},show("cer",{top:[...standings()].slice(0,3).map(r=>r.p)})));
+    }
+    pub({st:G.st});render();studioUi(true);return;
+  }
   if(a==="create")return enter(I.newCode(),true);
+  if(a==="createtv")return enter(I.newCode(),true,true);
   if(a==="trial"){window.GN_TRIAL=1;return enter(I.newCode(),true)}
   if(a==="join")return joinSheet();
   if(a==="home"){renderHome();return}
@@ -360,6 +638,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ga
   if(a==="confirm"){if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
   if(a==="ready"){const me=meP();pub({rdy:!(me&&me.presence.rdy)});setTimeout(render,60);return}
   if(a==="start"&&G.host)return startNight();
+  if(a==="fullscreen"){document.documentElement.requestFullscreen?.().catch(e=>console.warn("fullscreen unavailable",e));return}
   if(a==="skipcr"){const s=stNow();if(G.host&&s&&s.ph==="credits")hset(Object.assign({ph:"reveal"},show("reveal",{roster:s.roster.map(r=>r.p)},12000)));return}
   if(a==="mute"){SH.setMuted(!SH.isMuted());if(SH.isMuted())SH.hush();b.textContent=SH.isMuted()?"Sound off":"Sound on";b.setAttribute("aria-pressed",SH.isMuted()?"true":"false");return}
   if(a==="studio"){studioStart();return}
@@ -447,7 +726,7 @@ function crTune(cs,total){let ctx;try{ctx=new(window.AudioContext||window.webkit
   return{ctx,mg}}
 function creditsStart(){const st=stNow();if(!G||!st||st.ph!=="credits")return;if(CR&&CR.gid===st.gid)return;creditsStop();crCss();
   const n=st.roster.length,tm=crTimes(n),o=document.createElement("div");o.id="gncr";
-  o.innerHTML=`<div class="crt on" data-t="i">${crLogo()}<h1>GAME NIGHT</h1><p>Tonight, live from the studio!</p></div><div class="crs"><div class="pan"><div class="st">STARRING</div><div class="nm"></div><div class="lv"></div><div class="ct"></div></div><div class="card"></div>${crLogo()}</div><div class="crt o" data-t="o">${crLogo()}<h1>LET'S PLAY!</h1><p>${n} players. Seven events. One champion.</p></div><div class="wipe"></div><button class="crb" data-gn="leave" type="button" style="left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))">Leave</button>${G.host?`<button class="crb sk" data-gn="skipcr" type="button" style="right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))">Skip credits</button>`:""}`;
+  o.innerHTML=`<div class="crt on" data-t="i">${crLogo()}<h1>GAME NIGHT</h1><p>Tonight, live from the studio!</p></div><div class="crs"><div class="pan"><div class="st">STARRING</div><div class="nm"></div><div class="lv"></div><div class="ct"></div></div><div class="card"></div>${crLogo()}</div><div class="crt o" data-t="o">${crLogo()}<h1>LET'S PLAY!</h1><p>${n} players. Three chapters. One champion.</p></div><div class="wipe"></div><button class="crb" data-gn="leave" type="button" style="left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))">Leave</button>${G.host?`<button class="crb sk" data-gn="skipcr" type="button" style="right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))">Skip credits</button>`:""}`;
   o.querySelectorAll(".crt:not(.on)").forEach(e=>e.classList.remove("on"));o.querySelector('[data-t="o"]').classList.remove("on");
   document.body.appendChild(o);
   CR={gid:st.gid,cs:st.cs,tm,n,o,shot:-2,raf:0,r:null,cur:null,figs:{},sc:null,cam:null,dead:false,tune:crTune(st.cs,tm.total)};
@@ -481,7 +760,7 @@ function creditsStop(){if(!CR)return;CR.dead=true;cancelAnimationFrame(CR.raf);i
 
 /* ---------------- 3D studio ---------------- */
 let S3=null;
-function studioStart(){if(!G)return;SH.audioUnlock();setTimeout(()=>{if(G&&G.studio)SH.bedStart()},300);let o=$("gnst");if(!o){o=document.createElement("div");o.id="gnst";o.innerHTML=`<div class="gnbar"><b>GAME NIGHT</b><span id="gn-code"></span><button data-gn="mute" type="button" aria-pressed="${SH.isMuted()}">${SH.isMuted()?"Sound off":"Sound on"}</button><button data-gn="leave" type="button">Leave</button></div><div id="gn-watch"></div><div id="gn-dark"></div><div id="gn-bub" class="gnbub" hidden><small>MALIK MAKTABI</small><b></b></div><div id="gn-words"></div><div id="gn-card"></div><div id="gn-pan"></div><div class="gnban" id="gn-ban"><small></small><b>Loading the studio…</b></div>`;document.body.appendChild(o)}
+function studioStart(){if(!G)return;SH.audioUnlock();setTimeout(()=>{if(G&&G.studio)SH.bedStart()},300);let o=$("gnst");if(!o){o=document.createElement("div");o.id="gnst";o.innerHTML=`<div class="gnbar"><b>GAME NIGHT</b><span id="gn-code"></span><button data-gn="mute" type="button" aria-pressed="${SH.isMuted()}">${SH.isMuted()?"Sound off":"Sound on"}</button><button data-gn="leave" type="button">Leave</button></div><div id="gn-watch"></div><div id="gn-dark"></div><div id="gn-bub" class="gnbub" hidden><small>MALEK MAKTABI</small><b></b></div><div id="gn-words"></div><div id="gn-card"></div><div id="gn-pan"></div><div class="gnban" id="gn-ban"><small></small><b>Loading the studio…</b></div>`;document.body.appendChild(o)}
   o.style.display="block";G.studio=true;$("gn-code").textContent="Code "+G.code.toUpperCase();studioUi(true);
   build3D().catch(e=>console.error("studio",e))}
 function studioStop(remove){if(G)G.studio=false;const o=$("gnst");if(S3){cancelAnimationFrame(S3.raf);S3.raf=0}if(o){if(remove){o.remove();if(S3){try{S3.r.dispose()}catch(e){}S3=null}}else o.style.display="none"}}
@@ -587,9 +866,11 @@ function drawScreen(force){if(!S3)return;const st=stNow();if(!st)return;const ro
     c.textAlign="center";c.fillStyle="#6B4EF0";c.font=F(44,900,"Unbounded, sans-serif");c.fillText("THE FINALE",W/2,80);c.fillStyle="#141414";c.font=F(72,400,"'Lilita One', sans-serif");
     c.fillText(a?a.nm:"",W*.25,210);c.fillText(b?b.nm:"",W*.75,210);c.font=F(120,400,"'Lilita One', sans-serif");c.fillStyle="#6B4EF0";c.fillText(`${w[fin[0]]||0} - ${w[fin[1]]||0}`,W/2,360);
     const bn=Object.values(st.bans||{}).map(gName);c.font=F(24,800);c.fillStyle="#6d6656";c.fillText(`First to 3 wins${bn.length?" · banned: "+bn.join(", "):""}`,W/2,450);S3.stx.needsUpdate=true;return}
-  c.textAlign="left";c.fillStyle="#6B4EF0";c.font=F(30,900,"Unbounded, sans-serif");c.fillText(`ROUND ${st.rnd||1}`,28,44);c.fillText("SCORES",600,44);
-  const L=(st.list||DEFLIST).map(g=>({n:gName(g),sub:GAMES[g].sub})).concat([{n:"Duel · lowest 2",sub:"1 goes home"}]);const cur=st.stage==="duel"?L.length-1:st.gi||0;
-  L.slice(0,8).forEach((e,ix)=>{const y=58+ix*52,done=ix<cur||(ix===cur&&(st.ph==="inter"||st.ph==="results"||st.ph==="elim"));
+  c.textAlign="left";c.fillStyle="#6B4EF0";c.font=F(30,900,"Unbounded, sans-serif");c.fillText(`CHAPTER ${st.rnd||1}`,28,44);c.fillText("SCORES",600,44);
+  const teamIndex=(st.list||DEFLIST).length,voteIndex=teamIndex+1;
+  const L=(st.list||DEFLIST).map(g=>({n:gName(g),sub:GAMES[g].sub})).concat([{n:"Team challenge",sub:`+${TEAM_BONUS} team points`},{n:"Audience vote",sub:"1 goes home"}]);
+  const cur=st.ph==="team"||st.ph==="teamResult"?teamIndex:["nom","vote","voteResult","elim"].includes(st.ph)||st.stage==="duel"?voteIndex:st.gi||0;
+  L.slice(0,8).forEach((e,ix)=>{const y=58+ix*52,done=ix<cur||(ix===cur&&(st.ph==="inter"||st.ph==="results"||st.ph==="teamResult"||st.ph==="voteResult"||st.ph==="elim"));
     if(ix===cur&&!done){c.fillStyle="#6B4EF0";rr(c,18,y,560,48,12);c.fill()}
     c.fillStyle=ix===cur&&!done?"#fff":done?"#6d6656":"#141414";c.font=F(30,900);c.fillText(e.n.length>19?e.n.slice(0,18)+"…":e.n,30,y+34);c.textAlign="right";c.font=F(22,800);c.fillText(done?"done":e.sub,566,y+33);c.textAlign="left"});
   rows.slice(0,8).forEach((r,ix)=>{const y=58+ix*52;c.fillStyle="#6d6656";c.font=F(28,900);c.fillText(r.out?"–":String(ix+1),600,y+34);c.fillStyle=r.out?"#bbb":r.c;c.beginPath();c.arc(644,y+24,11,0,7);c.fill();
@@ -610,15 +891,38 @@ function studioUi(force){if(!G||!G.studio)return;const st=stNow();if(!st)return;
   const secs=Math.max(0,Math.ceil(((st.e||0)-now)/1000)),nm=p=>{const r=st.roster.find(x=>x.p===p);return r?esc(r.nm):"?"};
   let sm="",bg="",ph="";const out=st.alive&&!st.alive.includes(k)&&st.ph!=="cer"&&st.ph!=="lobby";
   if(st.ph==="reveal"){sm="GAME NIGHT";bg=G.popped?"Your host: "+esc(SH.HOST_NAME):"Here comes your host…"}
-  else if(st.ph==="studio"){sm=`ROUND ${st.rnd} · GAME ${st.gi+1} OF ${st.list.length}`;bg=`Next up: ${esc(gName(curGame(st)))} in ${secs}`}
+  else if(st.ph==="studio"){if(st.finalQuiz){sm="THE FINALE";bg=`30-question Apocalypse Run starts in ${secs}`}else{sm=`CHAPTER ${st.rnd} · ${gName(curGame(st)).toUpperCase()}`;bg=`Next up: ${esc(gName(curGame(st)))} in ${secs}`}}
   else if(st.ph==="event"){const g=st.ev?st.ev.g:curGame(st),inIt=st.ev&&st.ev.pl.includes(k),done=st.ev&&(G.res[st.ev.key]||[]).length>=st.ev.need;
     sm=(st.stage==="duel"?"DUEL · ":st.stage==="final"?"FINALE · ":"")+gName(g).toUpperCase();
     bg=inIt?(done?"Waiting for the others to finish…":"Get ready…"):st.stage==="duel"?`${nm(st.noms[0])} vs ${nm(st.noms[1])}. Loser goes home`:`${esc(gName(g))} is on. Watching from the stage`;
     if(st.ev){const f=st.ev.pl.filter(p=>{const r=repOf(p,st.ev.key);return r&&r.length>=st.ev.need}).length;sm+=` · ${f}/${st.ev.pl.length} done`}}
-  else if(st.ph==="inter"&&st.last){sm=`ROUND ${st.rnd}`;bg=`Next: ${esc(gName(st.list[st.gi+1]))} in ${secs}`;ph=`<div class="side"></div><h2>${esc(gName(st.last.g))}</h2>${rowsHTML(st,st.last.rows,k,r=>"+"+(r.pts||0))}`}
-  else if(st.ph==="results"){sm=`ROUND ${st.rnd} OVER`;bg="Round scores";const rs=standings().filter(r=>!r.out);
-    ph=`<div class="side"></div><h2>Round ${st.rnd} scores</h2>${rs.map((r,ix)=>`<div class="gnr${ix>=rs.length-2&&rs.length>2?" lo":""}"><b style="width:44px">${ord(ix+1)}</b><i style="background:${r.c}"></i><span>${esc(r.nm)}${r.p===k?" (you)":""}</span><em>${r.pts}</em></div>`).join("")}<p class="gnnote">${rs.length>2?"The bottom 2 face off next.":"The finale is next!"}</p>`}
-  else if(st.ph==="nom"){sm="NOMINATED";bg=`${nm(st.noms[0])} vs ${nm(st.noms[1])}`;ph=`<h2>Elimination duel</h2><div class="gnvs"><div>${face((st.roster.find(r=>r.p===st.noms[0])||{}).ch,"x")}<b>${nm(st.noms[0])}</b></div><span>VS</span><div>${face((st.roster.find(r=>r.p===st.noms[1])||{}).ch,"x")}<b>${nm(st.noms[1])}</b></div></div><p class="gnnote">One Apocalypse Run race. The loser goes home.${st.noms.includes(k)?" That's you, good luck!":""}</p>`}
+  else if(st.ph==="team"||st.ph==="teamResult"){
+    const tc=st.team,task=tc.task,done=teamDoneMap(st),members=teamPlayers(st,tc.players),score=st.teamResult||teamOutcome(members,done),eligible=tc.players.includes(k);
+    sm=`TEAM CHAPTER · ROUND ${st.rnd}`;bg=st.ph==="team"?`${esc(task.title)} · ${secs}s left`:score.winner?`${TEAM_NAMES[score.winner]} wins the chapter`:"The chapter is tied";
+    const submission=G.teamDoneSubmitted&&G.teamDoneSubmitted.key===tc.key?G.teamDoneSubmitted:null;
+    const cards=["A","B"].map(t=>{const group=members.filter(m=>m.team===t),ts=score.teams[t];return `<section class="gn-team-card"><div class="gn-team-head"><b>${TEAM_NAMES[t]}</b><em>${ts.done}/${ts.total}</em></div>${group.map(m=>{const status=done[m.p]?"DONE":submission&&m.p===k?submission.saved?"SENT":"SAVING":"READY";return `<div class="gn-team-member${done[m.p]?" done":""}"><span>${nm(m.p)}</span><em>${status}</em></div>`}).join("")}</section>`}).join("");
+    const action=st.ph==="team"?(eligible?done[k]?`<p class="gnnote">You're marked done. Your team is waiting on the others.</p>`:submission?`<p class="gnnote">${submission.saved?"Your completion was submitted. Waiting for the team.":"Saving your task completion…"}</p>`:`<div class="gn-team-action"><button class="gn-btn sm" data-team-done>I finished the task</button></div>`:`<p class="gnnote">You're watching this chapter.</p>`):`<p class="gnnote">${score.winner?`${TEAM_NAMES[score.winner]} earns +${TEAM_BONUS} points for each active teammate.`:"Tie game: no bonus points this chapter."}</p>`;
+    ph=`<h2>${esc(task.title)}</h2><p class="gnnote">${esc(task.prompt)}</p><div class="gn-team-grid">${cards}</div><p class="gnnote">Stay seated if you like. Use only light items; no running, climbing, heavy, hot, or sharp objects. No camera or uploads; completion is self-reported.</p>${action}`}
+  else if(st.ph==="inter"&&st.last){sm=`CHAPTER ${st.rnd}`;bg="Chapter score";ph=`<div class="side"></div><h2>${esc(gName(st.last.g))} results</h2>${rowsHTML(st,st.last.rows,k,r=>"+"+(r.pts||0))}`}
+  else if(st.ph==="results"){sm=`CHAPTER ${st.rnd} RESULTS`;bg="Chapter standings";const rs=standings().filter(r=>!r.out);
+    ph=`<div class="side"></div><h2>Chapter ${st.rnd} results</h2>${rs.map((r,ix)=>`<div class="gnr${ix>=rs.length-2&&rs.length>2?" lo":""}"><b style="width:44px">${ord(ix+1)}</b><i style="background:${r.c}"></i><span>${esc(r.nm)}${r.p===k?" (you)":""}</span><em>${r.pts}</em></div>`).join("")}<p class="gnnote">${rs.length>2?"Next: the team challenge, then the red-zone vote.":"The team challenge comes before the finale."}</p>`}
+  else if(st.ph==="nom"){sm="DANGER ZONE";bg="The lowest two are at risk";ph=`<h2>Danger Zone</h2><div class="gnvs"><div>${face((st.roster.find(r=>r.p===st.noms[0])||{}).ch,"x")}<b>${nm(st.noms[0])}</b></div><span>VS</span><div>${face((st.roster.find(r=>r.p===st.noms[1])||{}).ch,"x")}<b>${nm(st.noms[1])}</b></div></div><p class="gnnote">One vote per eligible player; nominees cannot vote.${st.noms.includes(k)?" You're in the Danger Zone.":""}</p>`}
+  else if(st.ph==="vote"||st.ph==="voteResult"){
+    const candidates=st.noms.map(p=>st.roster.find(r=>r.p===p)).filter(Boolean),eligible=st.ph==="vote"&&st.roster.some(r=>r.p===k)&&!st.noms.includes(k);
+    const round=st.voteRound||1,mine=meP()&&meP().presence.vote,voted=G.voteSubmitted&&G.voteSubmitted.gid===st.gid&&G.voteSubmitted.rnd===st.rnd&&G.voteSubmitted.round===round||mine&&mine.gid===st.gid&&mine.rnd===st.rnd&&mine.round===round&&st.noms.includes(mine.to);
+    sm=st.ph==="vote"?(round===2?"REVOTE":"AUDIENCE VOTE"):"VOTE RESULT";
+    bg=st.ph==="vote"?`One vote each · closes in ${secs}`:st.gone?`${nm(st.gone)} has the lower final share`:"Exact tie — organizer tiebreaker required";
+    let voteControls;
+    if(st.ph==="vote"){
+      if(!eligible)voteControls=`<p class="gnnote">${st.noms.includes(k)?"Nominees cannot vote; everyone else can.":"You are watching the vote."}</p>`;
+      else if(voted)voteControls=`<p class="gnnote">Your vote is locked in. Each eligible player has one vote.</p>`;
+      else voteControls=`<div class="gnbans">${candidates.map(r=>`<button class="gn-btn sm" data-vote="${esc(r.p)}">${esc(r.nm)}</button>`).join("")}</div><p class="gnnote">Your vote counts once. Previously eliminated contestants can vote.</p>`;
+    }else voteControls=`<p class="gnnote">${st.gone?"The result combines audience votes (50%) and the nominees' cumulative-score shares (50%).":"The second vote tied too. Resolve a tiebreaker before eliminating anyone."}</p>`;
+    const vt=st.voteTally;
+    const voteRows=candidates.map(r=>`<div class="gnr"><i style="background:${r.c}"></i><span>${esc(r.nm)}${r.p===k?" (you)":""}</span><em>${st.ph==="voteResult"&&vt?`${(vt.tally[r.p]||0)} votes · ${(vt.finalPct[r.p]*100).toFixed(1)}%`:""}</em></div>`).join("");
+    ph=`<h2>${st.ph==="vote"?(round===2?"Vote again":"Who should be saved?"):"Final vote shares"}</h2><p class="gnnote">${st.ph==="vote"?"One private vote per eligible player; nominees cannot vote. Eliminated contestants remain eligible.":"Each valid ballot counts once; audience votes and cumulative scores each contribute 50%."}</p>${voteRows}${voteControls}`;
+  }
+  else if(st.ph==="tieBreak"){sm="TIEBREAKER REQUIRED";bg="No one is eliminated until the tie is resolved";ph=`<h2>Exact tie</h2><p class="gnnote">The revote and cumulative scores are tied. Run a short tiebreaker challenge before continuing.</p>`}
   else if(st.ph==="elim"){sm="ELIMINATED";bg=`${nm(st.gone)} goes home`;ph=`<h2>${nm(st.gone)} is out</h2><p class="gnnote">${st.alive.length} players left.${st.gone===k?" You can stay and cheer.":""}</p>`}
   else if(st.ph==="ban"){const b=st.bans||{},mine=st.fin.includes(k)&&!b[k],taken=Object.values(b);sm="THE FINALE";bg=`${nm(st.fin[0])} vs ${nm(st.fin[1])} · bans close in ${secs}`;
     ph=`<h2>Ban one game</h2><p class="gnnote">Best of 5. Each finalist bans one game, then the wheel picks the rest. First to 3 wins Game Night.</p>${st.fin.map(p=>`<div class="gnr"><i style="background:${(st.roster.find(r=>r.p===p)||{}).c}"></i><span>${nm(p)}${p===k?" (you)":""}</span><em>${b[p]?"banned "+esc(gName(b[p])):"choosing…"}</em></div>`).join("")}
@@ -632,6 +936,13 @@ function studioUi(force){if(!G||!G.studio)return;const st=stNow();if(!st)return;
   ban.innerHTML=`<small>${sm}</small><b>${bg}</b>`;
   if(st.ph==="wheel"){/* animate the highlight locally */const sp=pan.querySelectorAll("[data-wg]");if(sp.length&&st.e-now>2500){const i=Math.floor(now/(120+Math.max(0,4500-(st.e-now-2500))/12))%sp.length;sp.forEach((e,j)=>e.classList.toggle("on",j===i))}}
   if(pan.dataset.h!==ph){pan.dataset.h=ph;pan.innerHTML=ph?`<div class="gnpan${ph.startsWith('<div class="side">')?" side":""}">${ph}</div>`:""}
-  wt.innerHTML=out?`<div class="gnwatch">You're out, but stay and cheer! <button class="gn-btn sm" data-gn="cheer">Cheer</button></div>`:""}
+  const controls=G.host?`<div class="gnwatch"><b>HOST</b>
+    <button class="gn-btn sm" data-gn="gn-control" data-control="timer-toggle">${G.timerPaused?"Resume Timer":"Pause Timer"}</button>
+    <button class="gn-btn sm" data-gn="gn-control" data-control="timer-stop">Stop Timer</button>
+    <button class="gn-btn sm" data-gn="gn-control" data-control="continue">Continue</button>
+    <button class="gn-btn sm" data-gn="gn-control" data-control="finale">Start Finale</button>
+    <button class="gn-btn sm" data-gn="gn-control" data-control="end">End Episode</button>
+    </div>`:"";
+  wt.innerHTML=(out?`<div class="gnwatch">You're out, but stay and cheer! <button class="gn-btn sm" data-gn="cheer">Cheer</button></div>`:"")+controls}
 
-export const _test={creditsStart,creditsStop,crTimes,get CR(){return CR},get G(){return G},get S3(){return S3},stNow,standings,GAMES,DEFLIST,get st(){return G&&G.st}};
+export const _test={creditsStart,creditsStop,crTimes,get CR(){return CR},get G(){return G},get S3(){return S3},stNow,standings,GAMES,DEFLIST,GAME_NIGHT_CONFIG,DEFAULT_CHAPTER_SEQUENCE,balanceTeams,chapterSequence,dangerZone,MAXP,MINP,minP,contestants,readyToStart,quizWinner,voteTally,orderScores,renderChapterPlay,answerChapter,advanceChapter,setG(v){G=v},setI(v){I=v},get st(){return G&&G.st}};

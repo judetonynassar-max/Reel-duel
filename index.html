@@ -1999,7 +1999,7 @@ function clean(d){
   return m;
 }
 let me=clean(store.get("profile",null));
-let db=null,uid=null,players={},dbState="loading",bt="overall",curProf=null;
+let db=null,uid=null,players={},dbState="loading",bt="overall",curProf=null,lbT=0,CHATW=null;
 $("nm").value=me.nick;
 const myKey=()=>uid||"local";
 function all(){const a=Object.assign({},players);a[myKey()]=me;return a}
@@ -2318,7 +2318,7 @@ $("mquit").addEventListener("click",()=>{if(M){cancelAnimationFrame(M.raf);M.ove
 
 /* ---------- race room ---------- */
 let RC=null,RM=null;
-const RQ=6000,RREV=1800,RSLOT=RQ+RREV,FIN=210,RMAX=23,RCAP=20,WAVE_FROM=4,WAVE_STEP=10;
+const RQ=6000,RREV=1800,RSLOT=RQ+RREV,FIN=210,RMAX=30,RCAP=20,WAVE_FROM=4,WAVE_STEP=10;
 const rst=t=>$("rst").textContent=t;
 const rnow=()=>Date.now()+(RC&&!RC.host&&RC.offs.length?Math.max(...RC.offs):0);
 function rall(){return RM?RM.peers().filter(p=>p.kind==="viewer"&&p.presence&&typeof p.presence.nm==="string").sort((a,b)=>a.peer<b.peer?-1:1):[]}
@@ -2331,6 +2331,7 @@ function rcol(p){const i=rall().findIndex(x=>x.peer===p.peer);return RCOLS[(i<0?
 function rav(p,cls){if(pAv(p))return `<span class="av${cls?" "+cls:""}" style="background:#241c33"><span class="avs">${AVSVG(pAv(p))}</span></span>`;const pc=rpic(p);return `<span class="av${cls?" "+cls:""}" style="background:${rcol(p)}">${pc?`<img src="${pc}" alt="">`:esc(rname(p)[0].toUpperCase())}</span>`}
 const MODES={finish:"First to the finish line","240":"4-minute race"},MSHORT={finish:"Finish line","240":"4-minute race"};
 const SCHED=["q","q","odd","q","double","mg","q","danger","fit","q","double","mg","q","odd","trap","fit","double","mg","q","fit","q","trap","double"];
+const FINAL_QUIZ_SCHED=["q","q","odd","q","double","q","danger","fit","q","double","q","q","odd","trap","fit","q","double","q","danger","q","fit","q","trap","double","q","odd","q","fit","q","double"];
 const SPTYPES=new Set(SCHED);
 function special(i){const t=RC&&RC.race&&RC.race.sp?RC.race.sp[i]:SCHED[i];return t==="q"?null:t}
 const isDbl=i=>special(i)==="double";
@@ -2420,7 +2421,7 @@ async function renter(code,host){
 }
 function rleave(){
   sndStop();
-  if(RC){clearInterval(RC.clkT);cancelAnimationFrame(RC.raf);clearTimeout(RC.endT)}
+  if(RC){clearInterval(RC.clkT);cancelAnimationFrame(RC.raf);clearTimeout(RC.endT);clearTimeout(RC.gnStartT);clearTimeout(RC.gnFallbackT)}
   if(RM)RM.leave().catch(()=>{});
   RM=null;RC=null;mode="bot";goTab("friends");
 }
@@ -2445,6 +2446,16 @@ function rOnPeers(){
       }
     }
   }
+  if(RC.host&&gnOne()&&!RC.gnStarted){
+    const expected=window.JUDOS.gameNight.n||2;
+    if(rpeers().length>=expected&&!RC.gnStartT){
+      const room=RC;
+      room.gnStartT=setTimeout(()=>{if(RC!==room)return;room.gnStartT=null;if(room.host&&!room.gnStarted&&rpeers().length>=expected)rHostStart()},700)
+    }else if(rpeers().length>=2&&!RC.gnFallbackT){
+      const room=RC;
+      room.gnFallbackT=setTimeout(()=>{if(RC!==room)return;room.gnFallbackT=null;if(room.host&&!room.gnStarted&&rpeers().length>=2)rHostStart()},3500)
+    }
+  }
   if(!$("rlobby").classList.contains("hide"))renderRLobby();
   if(RC.race&&!RC.drawPending){
     const room=RC;
@@ -2463,15 +2474,20 @@ function renderRLobby(){
   $("rplayers").innerHTML=ps.map(p=>`<div class="rp"${p.by&&!p.sameTab&&players[p.by]?` data-prof="${esc(p.by)}" role="button" style="cursor:pointer"`:""}>${rav(p)}<b>${esc(rname(p))}</b><small>${p.presence.bot?"Computer":RC.solo?"You":(p.presence.host?"Host":"")+(p.sameTab?(p.presence.host?" · You":"You"):"")}</small></div>`).join("")+(ps.length<3?'<div class="rp empty"><span class="av" style="background:var(--line)">?</span><b>Waiting…</b><small></small></div>':"");
   $("rset").classList.toggle("hide",!RC.host);$("rinfo").classList.toggle("hide",RC.host);
   $("rinfo").textContent=`Topic: ${tn(RC.rset.topic)} · ${MODES[RC.rset.mode]||""}`;
-  $("rstart").classList.toggle("hide",!RC.host);$("rstart").disabled=ps.length<2;
+  $("rstart").classList.toggle("hide",!RC.host||gnOne());$("rstart").disabled=ps.length<2;
   $("rcopy").classList.toggle("hide",!RC.host||RC.solo);
   $("rcodel").textContent=RC.solo?"Solo race vs the computer":"Race room code";$("rcode").classList.toggle("hide",!!RC.solo);
-  $("rlstat").textContent=RC.solo?"Pick a topic and start when you're ready!":RC.host?(ps.length<2?"Waiting for players to join…":"Ready when you are!"):(RC.stale?"The host has a different version of the game. Both of you close it, open the link again and rejoin.":rhost()?"Waiting for the host to start the race…":"Looking for the room… check that the code is right.");
+  const gnExpected=window.JUDOS&&window.JUDOS.gameNight&&window.JUDOS.gameNight.n||2;
+  $("rlstat").textContent=RC.solo?"Pick a topic and start when you're ready!":gnOne()?(ps.length<gnExpected?`Waiting for Game Night players (${ps.length}/${gnExpected})…`:"Starting Game Night round…"):RC.host?(ps.length<2?"Waiting for players to join…":"Ready when you are!"):(RC.stale?"The host has a different version of the game. Both of you close it, open the link again and rejoin.":rhost()?"Waiting for the host to start the race…":"Looking for the room… check that the code is right.");
 }
 function rHostStart(){
-  if(!RC||!RC.host||rpeers().length<2)return;
+  if(!RC||!RC.host||rpeers().length<2||gnOne()&&RC.gnStarted)return;
+  if(RC.gnStartT){clearTimeout(RC.gnStartT);RC.gnStartT=null}
+  if(RC.gnFallbackT){clearTimeout(RC.gnFallbackT);RC.gnFallbackT=null}
+  if(gnOne())RC.gnStarted=true;
   sndInit();
-  const topic=$("rtopic").value,md="finish",sp=SCHED.slice();
+  const finalQuiz=!!(window.JUDOS&&window.JUDOS.gameNight&&window.JUDOS.gameNight.finalQuiz);
+  const topic=$("rtopic").value,md="finish",sp=(finalQuiz?FINAL_QUIZ_SCHED:SCHED).slice();
   const nq=sp.filter(t=>t!=="mg"&&t!=="fit"&&t!=="odd").length,norm=pickRefs(topic,nq);
   const tk=()=>topic!==MIX&&ODDT[topic]&&ODDT[topic].length?topic:shuf(Object.keys(ODDT))[0];
   const usedO={},mgOrder=shuf([0,1,2]);let mgi=0;
@@ -2483,14 +2499,15 @@ function rHostStart(){
     return norm.pop()||pickRefs(topic,1)[0];
   });
   const sp2=qs.map((x,i)=>x[0]==="mg"?"mg":x[0].startsWith("f-")?"fit":(sp[i]==="mg"||sp[i]==="fit")?"q":sp[i]);
-  const r={id:Date.now().toString(36),topic,mode:md,t0:Date.now()+4500,qs,sp:sp2};
+  const r={id:Date.now().toString(36),topic,mode:md,t0:Date.now()+4500,qs,sp:sp2,finalQuiz};
   RC.rset={topic,mode:md};RC.lastRid=r.id;
   RM.presence({race:r,rset:RC.rset}).catch(()=>{});
   rBegin(r);
 }
 function rBegin(r){
   RC.raw={t:r.topic,q:r.qs,s:r.sp};
-  RC.race={id:r.id,topic:r.topic,mode:r.mode,t0:r.t0,n:r.qs.length,qs:r.qs.map(buildRef),sp:r.sp};
+  RC.gnFinalQuiz=!!r.finalQuiz;
+  RC.race={id:r.id,topic:r.topic,mode:r.mode,t0:r.t0,n:r.qs.length,qs:r.qs.map(buildRef),sp:r.sp,finalQuiz:!!r.finalQuiz};
   RC.my={};RC.cur=-2;RC.rev=-1;RC.over=false;RC.recorded=false;RC.wasLast=false;RC.fastN=0;RC.xp=0;RC.fx={};RC.stand=rStand(-1);RC.lastCount=-1;
   RM.presence({ans:{id:r.id,a:[]}}).catch(()=>{});
   $("rtopicl").textContent=tn(r.topic)+" · "+MSHORT[r.mode];
@@ -2685,7 +2702,7 @@ function rEnd(){
   const winEl=st[0]&&$("track").querySelector(`.ncar[data-peer="${CSS.escape(st[0].p.peer)}"]`);if(winEl)winEl.classList.add("win");
   sfx("win");setTimeout(sndStop,600);
   recordRace(st,meIdx);
-  $("rendt").textContent=tn(RC.race.topic)+" · "+MODES[RC.race.mode]+(RC.solo&&!RC.replay?" · vs the computer":"");
+  $("rendt").textContent=RC.gnFinalQuiz?"Game Night finale · 30 questions":tn(RC.race.topic)+" · "+MODES[RC.race.mode]+(RC.solo&&!RC.replay?" · vs the computer":"");
   $("rendh").textContent=meIdx===0?"You win the race!":(st[0]?rname(st[0].p)+" wins!":"Race over");
   const pod=[st[1],st[0],st[2]],hts=[70,100,50],cols=["#c9d1e0","#ffcf3a","#e59a5c"],nums=[2,1,3];
   $("podium").innerHTML=pod.map((s,k)=>s?`<div>${rav(s.p)}<b>${esc(rname(s.p))}</b><i style="height:${hts[k]}px;background:${cols[k]}">${nums[k]}</i></div>`:"").join("");
@@ -3842,7 +3859,7 @@ function lbClick(e){const t=e.target;let b;
   if(b=t.closest("[data-lbm2]")){LB.mode=b.dataset.lbm2;v2Friends();return true}
   return false}
 $("m2").addEventListener("click",e=>{const b=e.target.closest("[data-lbk]");if(b){LB.cat=b.dataset.lbk;LB.mode=b.dataset.lbm;LB.scope="friends";f2view="lb";goTab("social")}});
-let lbT=0;function lbCheckSoon(){clearTimeout(lbT);lbT=setTimeout(()=>{try{lbCheck()}catch(e){}},700)}
+function lbCheckSoon(){clearTimeout(lbT);lbT=setTimeout(()=>{try{lbCheck()}catch(e){}},700)}
 function lbCheck(){if(!uid||dbState!=="live")return;const pool=lbPool("friends");if(pool.length<2)return;
   let prev={};try{prev=JSON.parse(localStorage.getItem("jl_rk")||"{}")}catch(e){}const nx={};let n=0;
   LBC.forEach(c=>lbModes(c).forEach(m=>{const r=lbRows(c,m,pool),i=r.findIndex(x=>x.id===myKey()),k=c.k+m,top=r.length?r[0]:null;nx[k]=i>=0?i+1:0;
@@ -3907,7 +3924,7 @@ async function v2Wardrobe(tab){const A=await av3();const draft=Object.assign({},
 
 
 /* ===== Judos v2: Friends, leaderboards, chat ===== */
-let f2who="all",CHATW=null;
+let f2who="all";
 const avH=(id,p,sz=40)=>`<span class="fav" style="width:${sz}px;height:${sz}px;background:${colOf(id)}">${avInner(p)}</span>`;
 function chatMsgs(fid){const mine=(me.ch&&me.ch[fid])||[],p=players[fid],theirs=p&&p.ch&&uid?(p.ch[uid]||[]):[];return mine.map(m=>({t:m[0],x:m[1],me:1})).concat(theirs.map(m=>({t:m[0],x:m[1],me:0}))).sort((a,b)=>a.t-b.t)}
 function lastRead(fid){try{return +(localStorage.getItem("jcr_"+fid)||0)}catch(e){return 0}}
@@ -4006,8 +4023,37 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
 
 
-/* Game Night is reserved for the replacement game. */
+async function openGameNight(){
+  try{
+    const m=await import("./gamenight.js?v=4");
+    return m.tab({
+      room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
+      three:()=>TH3,av3,show,goTab,
+      grant:(id,amount)=>window.JUDOS.grant(id,amount),
+      coinCard:(result,done)=>window.JUDOS.coinCard(result,"gamenight",done),
+      launch:o=>{
+        const J=window.JUDOS,g=o.g,c=o.code;
+        J.gameNight={host:!!o.host,n:o.n,lv:o.lv,rounds:o.rounds||1,one:true,tracks:o.tracks,cup:o.cup,finalQuiz:!!o.finalQuiz};
+        if(["kart","bouta","ensan"].includes(g)){if(o.host)J.autoHost={g,c};else J.autoJoin={g,c};setTimeout(()=>{const b=$("go-"+g);if(b){GIBY=1;try{b.click()}finally{GIBY=0}}},o.host?0:900);return}
+        if(g==="run"){$("nm").value=me.nick||"";setTimeout(()=>renter(c,!!o.host),o.host?0:900);return}
+        if(g==="draw"||g==="meme"){show(g);setTimeout(()=>prEnter(g,c,!!o.host),o.host?0:900);return}
+        toastJ("This Game Night round is not available yet.");
+      },
+      close:g=>{
+        try{
+          if(PR&&PR.game===g)prLeave(true);
+          else if(g==="run"&&RC)rleave();
+          else if(typeof window.JUDOS.closeMe==="function")window.JUDOS.closeMe();
+        }catch(e){console.error("Game Night game close",e)}
+        window.JUDOS.closeMe=null;window.JUDOS.gameNight=null;show("gamenight");
+      }
+    });
+  }catch(e){console.error("Game Night failed to load",e);toastJ("Couldn't open Game Night. Check your internet and try again.")}
+}
+LAND.gamenight=openGameNight;
+/* Game Night is hosted by one room owner and joined by phone or TV. */
 window.GN_ON=false;
+(()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();
 
 /* landing heroes */
 $("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});

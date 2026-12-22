@@ -1,12 +1,12 @@
-/* GAME NIGHT SHOW — Phase 3: host Malik Maktabi (original cartoon host), his lines, crowd, music bed, sound effects,
+/* GAME NIGHT SHOW — Phase 3: host Malek Maktabi (original cartoon host), his lines, crowd, music bed, sound effects,
    camera shots and transitions. gamenight.js asks for beats; every phone plays the same beats at the same time. */
-export const HOST_NAME="Malik Maktabi";
+export const HOST_NAME="Malek Maktabi";
 
 /* ---------------- lines: ar = Lebanese bubble text, en = what the voice says ---------------- */
 const L={
  intro:[
-  {ar:"Ahla w sahla ya shabeb! Ana Malik Maktabi, w lleyle ma fi rahme!",en:"Good evening, losers! I am Malik Maktabi, and tonight, there is no mercy."},
-  {ar:"Masa el kheir! Jebtelkon 6 le3ab w wa7ad bas byorbah… w ma2koul ykoun enta.",en:"Welcome! Six games, one winner. And statistically? Not you."},
+  {ar:"Ahla w sahla ya shabeb! Ana Malek Maktabi, w lleyle ma fi rahme!",en:"Good evening, losers! I am Malek Maktabi, and tonight, there is no mercy."},
+  {ar:"Masa el kheir! Tlete fousoul, wa7ad bas byorbah… w ma2koul ykoun enta.",en:"Welcome! Three original chapters, one winner. And statistically? Not you."},
   {ar:"Yalla ya 3esabe, 2a3do bel 2adab… aw la, ma b3ref, a3mlo shi.",en:"Welcome to Game Night. Sit down, behave… or don't. I get paid either way."},
   {ar:"Shu hal wjouh! Akid jeyin terbaho? Ha ha. Ok.",en:"Look at these faces. You think you came to win? Ha. Cute."}],
  meet:[
@@ -35,6 +35,12 @@ const L={
         {ar:"Kart! {n}, l frem 3al shmel, iza ken 3andak frem.",en:"Kart time! {n}, the brake is on the left. If you even know what a brake is."}],
   ensan:[{ar:"Ensan Hayawan Shay2! Dakhilkon ma tektebo 'hmar' 3al kel shi.",en:"Ensan Hayawan Shay2! You can't write donkey for everything. {n}, I'm looking at you."},
          {ar:"Akher le3be! Harf wa7ad, w {n} ra7 yeghlat fi.",en:"Last game! One letter, and {n} will still spell it wrong."}]},
+ flashpoint:[{ar:"Fousoul Flashpoint ballashit! Tlete as2ile, w ma fi wa2et tefakro kteer.",en:"Flashpoint is live! Three questions. Try not to overthink them."},
+       {ar:"Sere3a ya {n}! L jawab l saree3 byefro2.",en:"Quick answers, {n}! Speed matters in Flashpoint."}],
+ wordbridge:[{ar:"Word Bridge! Waslo l kalmeten… bala ma tet3alla2o bel ma3na.",en:"Word Bridge! Connect the clues before your brain takes a detour."},
+        {ar:"{n}, kelme wa7de btwasel l dalilein. Yalla!",en:"{n}, one word links both clues. Find it."}],
+ memoryvault:[{ar:"Memory Vault! Hafezo l tartib… w ma tghammo 3a ba3ed.",en:"Memory Vault! Study the pattern. It disappears, so pay attention."},
+         {ar:"Khodro nazra mni7a ya {n}. L zekra 3am temte7en.",en:"Take a good look, {n}. Your memory is about to be tested."}],
  nextAny:[{ar:"El le3be l jeyye: {g}! Jahzin? La, ma7adan jahez.",en:"Next up, {g}! Ready? No. Nobody's ready."},
           {ar:"{g}! Yalla, ma 3anna kel l leyl.",en:"{g}! Let's go, I have a dinner reservation."}],
  win:[
@@ -82,15 +88,20 @@ const L={
  second:[{ar:"W {n} tene… ya3ne awwal l khesrin. Mabrouk ya akhou charmouta.",en:"And {n} is second. First of the losers. Congratulations."},
          {ar:"{n}, 2arrabet… bas 2arrabet ma bteswa shi.",en:"{n}, so close. Close doesn't count."}],
  left:[{ar:"{n} hereb! Ya jaban!",en:"{n} ran away! Coward!"}],
- nom:[{ar:"L te7t: {a} w {b}. Wa7ad ra7 yrou7 3al beit!",en:"Bottom two: {a} and {b}. One of you is going home!"},
-      {ar:"{a} dodd {b}! Sba2 wa7ad, w l khasran barra.",en:"{a} against {b}! One race. The loser is out."}],
+ nom:[{ar:"Bel Red Zone: {a} w {b}. L jamhour ra7 y2arrer min byekammel!",en:"The red zone: {a} and {b}. The audience decides who stays!"},
+      {ar:"{a} dodd {b}! Kello 3al tasweet, wa7ad ra7 yrou7 3al beit.",en:"{a} versus {b}! It's up to the vote. One is going home."}],
+ vote:[{ar:"L jamhour byekhod l 2arar! {a} aw {b}… min ra7 yrou7 3al beit?",en:"The audience decides! {a} or {b}… who is going home?"},
+       {ar:"L voting ballash! {a} w {b} bel khatar.",en:"The vote is open! {a} and {b} are in danger."}],
+ team:[{ar:"Dawer l teams! {task}. Khallikon 3a mahlkon w dghato tamam bas tekhlaso.",en:"Team chapter! {task}. Keep it gentle, stay seated if you like, and tap done when finished."}],
+ teamWin:[{ar:"Team {team} rab7o l challenge! Mabrouk, ya shatir!",en:"Team {team} takes the challenge points. Enjoy the rare moment of glory."}],
+ teamTie:[{ar:"Ta3adol! L teams metel ba3ed… mesh kteer shaterin.",en:"It's a tie! Both teams did equally well. Nobody gets the bonus."}],
  wheel:[{ar:"L dewleb wa2af 3a... {g}!",en:"The wheel stops on... {g}!"},{ar:"Yalla, {g}! Mafi raj3a.",en:"It's {g}! No take-backs."}],
  wait:[{ar:"Yalla ya shabeb, khalso! Ana 3am ekbar hon.",en:"Hurry up! I'm getting older over here."},
        {ar:"Shu ya {n}, 3am tel3ab aw 3am tnem?",en:"{n}, are you playing or sleeping?"}]
 };
 const pickFrom=(a,used)=>{const fresh=a.map((x,i)=>i).filter(i=>!used.has(a[i].en));const i=fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:Math.floor(Math.random()*a.length);used.add(a[i].en);return a[i]};
 const fill=(s,v)=>s.replace(/\{(\w)\}/g,(m,k)=>v[k]!=null?v[k]:m);
-const GN={run:"Apocalypse Run",draw:"Picass-Oh!",meme:"Memesis",brain:"Mind Melt",kart:"Yalla Kart",ensan:"Ensan Hayawan Shay2"};
+const GN={run:"Apocalypse Run",flashpoint:"Flashpoint",wordbridge:"Word Bridge",memoryvault:"Memory Vault"};
 
 /* ---------------- director (runs on the room host's phone only) ----------------
    Returns a list of beats {at:ms, say:{ar,en}, cam:{k,p}, fx}. */
@@ -117,6 +128,9 @@ export function director(kind,ctx,used){used=used||new Set();const B=[],nm=p=>ct
     B.push({at:t,cam:{k:"p",p:[c]},fx:"cheer"});return{beats:B,dur:t}}
   if(kind==="wait"){say(L.wait,{n:nm(ctx.rand)},{k:"host"},null);B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
   if(kind==="nom"){const[a,b]=ctx.noms;B.push({at:0,fx:"drum",cam:{k:"wide"}});t=1800;say(L.nom,{a:nm(a),b:nm(b)},{k:"two",p:[a,b]},"ooh");B.push({at:t,cam:{k:"two",p:[a,b]}});return{beats:B,dur:t}}
+  if(kind==="vote"){const[a,b]=ctx.noms;B.push({at:0,fx:"drum",cam:{k:"wide"}});t=1500;say(L.vote,{a:nm(a),b:nm(b)},{k:"two",p:[a,b]},"ooh");B.push({at:t,cam:{k:"two",p:[a,b]}});return{beats:B,dur:t}}
+  if(kind==="team"){B.push({at:0,fx:"drum",cam:{k:"wide"}});say(L.team,{task:ctx.task},{k:"host"});B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
+  if(kind==="teamResult"){say(ctx.winner?L.teamWin:L.teamTie,{team:ctx.winner||""},{k:"wide"},ctx.winner?"cheer":"ooh");return{beats:B,dur:t}}
   if(kind==="elim"){B.push({at:0,fx:"drum",cam:{k:"p",p:[ctx.p]}});t=1200;say(L.out,{n:nm(ctx.p)},{k:"p",p:[ctx.p]},"boo");B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
   if(kind==="wheel"){B.push({at:0,fx:"drum",cam:{k:"host"}});t=4800;say(L.wheel,{g:GN[ctx.g]||ctx.g},{k:"host"},"ooh");B.push({at:t,cam:{k:"wide"}});return{beats:B,dur:t}}
   if(kind==="left"){say(L.left,{n:nm(ctx.p)},{k:"host"},"boo");return{beats:B,dur:t}}
