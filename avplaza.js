@@ -188,6 +188,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   joy.addEventListener("pointerdown",e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId);jset(e);unlock();e.stopPropagation()});joy.addEventListener("pointermove",e=>{if(e.pointerId===jid)jset(e)});
   const jend=e=>{if(e.pointerId!==jid)return;jid=null;jv={x:0,y:0};knob.style.transform=""};joy.addEventListener("pointerup",jend);joy.addEventListener("pointercancel",jend);
   const keys={},pace=box.querySelector(".pz-pace"),bake=box.querySelector(".pz-bake");
+  const WALK_SPEED=6,RUN_SPEED=3*WALK_SPEED;
   let running=false;
   const nearBakery=()=>!inRoom&&scene==="beach"&&Math.hypot(M0.g.position.x-BAKERY.x,M0.g.position.z-BAKERY.z)<4.5;
   const setPace=()=>{
@@ -379,11 +380,23 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let lastCoin=-1;const step=()=>{if(!alive)return;raf=requestAnimationFrame(step);{const c=J.coins?J.coins():me().jc||0;if(c!==lastCoin){lastCoin=c;pcoin();C.paintCoins&&C.paintCoins()}}if(!box.isConnected||box.offsetParent===null)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
     if(myStreet()!==lastStreet)syncLive();live.tick(now);if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
     /* my movement, relative to the camera */
-    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift;
+    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift,speed=fast?RUN_SPEED:WALK_SPEED;
     let mx=jv.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),mz=jv.y+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);const ml=RM.deco?0:Math.hypot(mx,mz);
-    if(ml>.12){const cs=Math.cos(yaw),sn=Math.sin(yaw),wx=mx*cs+mz*sn,wz=-mx*sn+mz*cs,sp=(fast?6:3)*Math.min(1,ml);M0.g.position.x+=wx/ml*sp*dt;M0.g.position.z+=wz/ml*sp*dt;M0.face=Math.atan2(wx,wz);M0.mode=fast?6:1;if(M0.state!=="idle")M0.state="idle";if(M0.walk||M0.act)cancelAct()}
+    if(ml>.12){
+      const cs=Math.cos(yaw),sn=Math.sin(yaw),wx=mx*cs+mz*sn,wz=-mx*sn+mz*cs;
+      const travel=speed*Math.min(1,ml)*dt;
+      if(M0.walk||M0.act)cancelAct();
+      M0.face=Math.atan2(wx,wz);M0.mode=fast?6:1;M0.state="idle";
+      // Keep each indoor step smaller than the wall clearance, even at low frame rates.
+      const steps=inRoom?Math.max(1,Math.ceil(travel/.3)):1;
+      for(let i=0;i<steps;i++){
+        M0.g.position.x+=wx/ml*travel/steps;
+        M0.g.position.z+=wz/ml*travel/steps;
+        if(i+1<steps){RM.clamp(M0.g.position);if(inRoom!==startRoom)break}
+      }
+    }
     else M0.mode=M0.state==="dance"?4:M0.state==="sit"?5:M0.state==="wave"&&now<M0.until?3:0;if(M0.state==="wave"&&now>M0.until)M0.state="idle";
-    if(M0.walk){const w=M0.walk,p0=M0.g.position;vv.set(w.x-p0.x,0,w.z-p0.z);const d=vv.length();if(d<.14){const cb=w.cb;M0.walk=null;M0.mode=0;cb&&cb()}else{vv.multiplyScalar(1/d);const sd=Math.min(d,3.4*dt);p0.x+=vv.x*sd;p0.z+=vv.z*sd;M0.face=Math.atan2(vv.x,vv.z);M0.mode=1}}
+    if(M0.walk){const w=M0.walk,p0=M0.g.position;vv.set(w.x-p0.x,0,w.z-p0.z);const d=vv.length();if(d<.14){const cb=w.cb;M0.walk=null;M0.mode=0;cb&&cb()}else{vv.multiplyScalar(1/d);const sd=Math.min(d,WALK_SPEED*dt);p0.x+=vv.x*sd;p0.z+=vv.z*sd;M0.face=Math.atan2(vv.x,vv.z);M0.mode=1}}
     else if(M0.act){M0.mode=M0.act.mode;if(M0.act.until&&now>M0.act.until)endAct()}
     actors.forEach(a=>{const p=a.g.position;
       if(a.held){p.y=.9;A.animAvatar(a.av,tt*3+a.ph,3,a.pers);return}
@@ -412,7 +425,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     }
     if(ml>.12&&startRoom===inRoom){
       const {x,z}=M0.g.position,travelled=Math.hypot(x-startX,z-startZ);
-      if(travelled>0&&travelled<=6*dt+.01){
+      if(travelled>0&&travelled<=speed*dt+.01){
         tasks.add(fast?"run":"walk",travelled);
         if(!inRoom&&scene==="beach")tasks.travel(x,z,ROAD.x);
       }
