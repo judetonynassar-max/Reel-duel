@@ -2150,8 +2150,8 @@ let NET=null;const NCH="abcdefghjkmnpqrstuvwxyz23456789";
 const netNow=()=>Date.now()+(NET&&!NET.host&&NET.offs.length?NET.offs.slice().sort((a,b)=>a-b)[NET.offs.length>>1]:0);
 function netPeers(){return NET&&NET.R?NET.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[]}
 const netMe=()=>netPeers().find(p=>p.sameTab);
-const netHost=()=>netPeers().find(p=>p.presence.host);
-function netInvite(){const url=location.href.split("#")[0]+"#bouta="+NET.code;const txt=`Join my Bouta Charbouta room on Judos! Code ${NET.code.toUpperCase()}\n${url}`;
+const netHost=()=>netPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
+function netInvite(){if(J.inviteFriend)return J.inviteFriend("bouta",NET.code);const url=location.href.split("#")[0]+"#bouta="+NET.code;const txt=`Join my Bouta Charbouta room on Judos! Code ${NET.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}
   try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+NET.code.toUpperCase())}}
 function netMenu(){screen(`<div class="nr"><div class="nr-top"><b>TEAM UP</b><button class="pk-x" aria-label="Close" data-act="${act("x",plaza)}">✕</button></div>
@@ -2159,13 +2159,13 @@ function netMenu(){screen(`<div class="nr"><div class="nr-top"><b>TEAM UP</b><bu
    <button class="nr-go" data-act="${act("nc",()=>netEnter(Array.from({length:4},()=>NCH[Math.random()*NCH.length|0]).join(""),true))}">CREATE A ROOM</button></div>
    <div class="nr-col"><div class="nr-h">Have a code?</div><div style="display:flex;gap:8px"><input id="bc-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:3px solid #141414;background:#262333;color:#FFD93D;font:400 26px 'Lilita One',sans-serif;letter-spacing:6px;text-transform:uppercase;text-align:center"><button class="nr-go" style="width:110px;height:58px" data-act="${act("nj",()=>{const c=(UI.querySelector("#bc-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");netEnter(c,false)})}">JOIN</button></div>
    <button class="nr-code" style="justify-content:center;font:400 16px 'Lilita One',sans-serif;color:#fff" data-act="${act("nt",party)}">Tournament vs robots</button></div></div></div>`,"pick")}
-async function netEnter(code,host){screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="bc-sub">Code ${code.toUpperCase()}</p>${bk(()=>{netLeave();netMenu()})}`);
+async function netEnter(code,host){if(NET)netLeave();screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="bc-sub">Code ${code.toUpperCase()}</p>${bk(()=>{netLeave();netMenu()})}`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM){screen(`<h2>Can't reach the game server</h2><p class="bc-sub">Check your internet and try again. You can still play against robots.</p>${bk(netMenu)}`);return}
   let R;try{R=await Promise.race([RM.join("bouta-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2><p class="bc-sub">Try again in a moment.</p>${bk(netMenu)}`);return}
   NET={R,code,host,offs:[],lastClk:0,gid:null,cfg:{mode:"gem",world:0,mins:4},seq:0,evs:[],seen:{},view:"lobby",bt:null};
-  const b=BP();R.presence({nm:(J.me.nick||"Player").slice(0,16),av:J.me.av||0,host,cfg:host?NET.cfg:null,g:null,clk:host?Date.now():null,fav:Object.keys(b.col)[0]||"fares"}).catch(()=>{});
-  if(host)NET.clkT=setInterval(()=>{NET&&NET.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  const b=BP();R.presence({nm:(J.me.nick||"Player").slice(0,16),av:J.me.av||0,host,jt:Date.now(),cfg:host?NET.cfg:null,g:null,clk:host?Date.now():null,fav:Object.keys(b.col)[0]||"fares"}).catch(()=>{});
+  if(host)NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:Date.now()}).catch(()=>{})},1500);
   R.onPeers(netOnPeers);netLobby()}
 function netLeave(){if(!NET)return;clearInterval(NET.clkT);clearInterval(NET.bt);try{NET.R.leave()}catch(e){}NET=null}
 function netQuitMatch(){if(HUD){HUD.remove();HUD=null}clearInterval(NET&&NET.bt);netLobby()}

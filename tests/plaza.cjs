@@ -3,7 +3,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const read=file=>fs.readFileSync(require.resolve("../"+file),"utf8");
 const source=read("avplan.js").replace(/^export /gm,"");
-const {plan,constrain,snap,DOORX}=vm.runInNewContext(source+";({plan,constrain,snap,DOORX})");
+const {plan,canPlace,constrain,snap,DOORX}=vm.runInNewContext(source+";({plan,canPlace,constrain,snap,DOORX})");
 let tested=0;
 for(let tier=1;tier<=3;tier++){
   const base=plan(tier,0);
@@ -37,10 +37,20 @@ for(const id of ["door","window"]){
 }
 assert.ok(Math.abs(s.items[0].x-s.items[1].x)>=2.4);
 assert.ok(snap(s,s.items[0],true));assert.equal(s.items[0].x,s.x0);
+const base=plan(2,0),right={x0:9,x1:13,z0:-4,z1:0},up={x0:0,x1:4,z0:-14.4,z1:-6.4};
+assert.ok(canPlace(base.rooms,right));assert.ok(canPlace(base.rooms,up));
+assert.ok(!canPlace(base.rooms,{x0:8,x1:12,z0:-2,z1:2}));
+assert.ok(!canPlace(base.rooms,{x0:20,x1:24,z0:20,z1:24}));
+const expanded=plan(2,1,[0],[right]);
+assert.equal(expanded.x1,13);assert.equal(expanded.x0,base.x0);
+assert.deepEqual(JSON.parse(JSON.stringify(expanded.rooms.at(-1))),right);
+assert.ok(expanded.walls.some(w=>w.axis==="x"&&w.at===9&&w.a===-4&&w.b===0&&w.gap===-2));
+assert.ok(canPlace(expanded.rooms,{x0:13,x1:17,z0:-4,z1:0}));
 const html=read("index.html");
 const clean=html.slice(html.indexOf("if(d.town&&"),html.indexOf("if(d.gf&&"));
 const it=["stairs:60:-34:0","door:-170:15:1","window:30:-144:0"];
-const r={d:[1],w:[2],f:[1],dirs:[1,2],x:2,it,up:{d:[2],w:[4],f:[0],it:["chair:-30:10:2"]}};
+const additions=[right,up];
+const r={d:[1],w:[2],f:[1],dirs:[1,2],additions,x:2,it,up:{d:[2],w:[4],f:[0],it:["chair:-30:10:2"]}};
 const m={};
 vm.runInNewContext(clean,{m,d:{town:{p:{b0:{t:2,r}}}}});
 assert.deepEqual(JSON.parse(JSON.stringify(m.town.p.b0.r)),r);

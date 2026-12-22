@@ -426,7 +426,7 @@ function onAct(e){const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
   if(a==="menu")return menu();
   if(a==="leave")return menu();
   if(a==="close")return close();
-  if(a==="invite"){const url=location.origin+location.pathname+"#ensan="+S.code;try{if(navigator.share)return navigator.share({title:"Ensan Hayawan Shay2",text:"Join my Ensan Hayawan Shay2 room on Judos: "+S.code.toUpperCase(),url}).catch(()=>{});navigator.clipboard.writeText(url);toast("Link copied")}catch(_){toast("Code: "+S.code.toUpperCase())}return}
+  if(a==="invite"){if(J.inviteFriend)return J.inviteFriend("ensan",S.code);const url=location.origin+location.pathname+"#ensan="+S.code;try{if(navigator.share)return navigator.share({title:"Ensan Hayawan Shay2",text:"Join my Ensan Hayawan Shay2 room on Judos: "+S.code.toUpperCase(),url}).catch(()=>{});navigator.clipboard.writeText(url);toast("Link copied")}catch(_){toast("Code: "+S.code.toUpperCase())}return}
   if(a==="ready"){const m=meP();R.presence({rdy:!(m&&m.presence.rdy)});return}
   if(a==="dur"&&S.host){S.hs.cfg=Object.assign({},S.hs.cfg,{dur:+b.dataset.v});hset({});return}
   if(a==="classic"&&S.host){S.hs.cfg=Object.assign({},S.hs.cfg,{classic:b.dataset.v==="1"});hset({});return}

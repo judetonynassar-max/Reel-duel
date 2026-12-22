@@ -121,7 +121,7 @@ function css(){if($("gn-css"))return;const s=document.createElement("style");s.i
 `;document.head.appendChild(s)}
 
 /* ---------------- cast ---------------- */
-async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=46");CAST=m.CAST;return CAST}
+async function loadCast(){if(CAST)return CAST;const m=await import("./bouta.js?v=48");CAST=m.CAST;return CAST}
 async function load3D(){if(THREE)return;AV3=await I.av3();THREE=I.three()}
 const castList=()=>CAST?CAST.CH.filter(c=>c.id!==MYAV):[];
 const chName=id=>id===MYAV?"Own avatar":((CAST&&CAST.CH.find(c=>c.id===id))||{n:"?"}).n;
@@ -356,7 +356,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ga
   if(a==="home"){renderHome();return}
   if(a==="leave"){if(G&&stNow()&&stNow().ph!=="lobby"&&!confirm("Leave Game Night? You can't come back in."))return;leave(true);return}
   if(!G)return;
-  if(a==="invite"){const url=location.href.split("#")[0]+"#gn="+G.code,txt=`Join my Judos Game Night! Code ${G.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(txt);I.toast("Invite copied")}catch(er){I.toast("Code: "+G.code.toUpperCase())}return}
+  if(a==="invite"){if(window.JUDOS&&window.JUDOS.inviteFriend)return window.JUDOS.inviteFriend("gn",G.code);const url=location.href.split("#")[0]+"#gn="+G.code,txt=`Join my Judos Game Night! Code ${G.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(txt);I.toast("Invite copied")}catch(er){I.toast("Code: "+G.code.toUpperCase())}return}
   if(a==="confirm"){if(!G.sel||(G.sel!==MYAV&&takenBy(G.sel)))return;pub({ch:G.sel,cht:Date.now(),rdy:false,look:I.look()});setTimeout(render,60);return}
   if(a==="ready"){const me=meP();pub({rdy:!(me&&me.presence.rdy)});setTimeout(render,60);return}
   if(a==="start"&&G.host)return startNight();

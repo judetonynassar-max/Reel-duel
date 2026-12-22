@@ -24,7 +24,7 @@ function snd(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()
 const peers=()=>R?R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
 const meP=()=>peers().find(p=>p.sameTab);
 const myId=()=>{const m=meP();return m&&m.by||"me"};
-const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0))[0];
+const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 const byU=u=>peers().find(p=>p.by===u);
 const hnow=()=>Date.now()+S.off;
 const st=()=>S.st;
@@ -36,17 +36,17 @@ function snap(x){return x?{ph:x.ph,rev:(x.rev||[]).slice(),strikes:x.strikes||0,
 function hset(p){S.hs=Object.assign({},S.hs,p);if(S.hs.ph!=="lobby"){let y=null;try{y=FS.direct(S.snap,S.hs,nm)}catch(e){}if(y)S.hs.say=y}S.snap=snap(S.hs);pub();S.st=S.hs;render()}
 function act(type,v){S.actN++;R&&R.presence({act:{n:S.actN,tk:st()?st().tk:0,type,v,t:hnow()}}).catch(()=>{})}
 
-async function enter(code,host,mode){S.code=code;S.host=host;view(`<div class="ff-mid"><h1>${host?"Opening the studio":"Joining"}</h1><p>Code ${esc(code.toUpperCase())}</p></div>`);
+async function enter(code,host,mode){if(R)leave();S.code=code;S.host=host;S.hostMissAt=0;view(`<div class="ff-mid"><h1>${host?"Opening the studio":"Joining"}</h1><p>Code ${esc(code.toUpperCase())}</p></div>`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM)return view(`<div class="ff-mid"><h1>Can't reach the game server</h1><p>Check your internet and try again.</p><button class="ff-btn" data-a="menu">Back</button></div>`);
   try{R=await Promise.race([RM.join("feud-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){return view(`<div class="ff-mid"><h1>Couldn't open that room</h1><button class="ff-btn" data-a="menu">Back</button></div>`)}
   const me=J.me||{};R.presence({nm:String(J.name?J.name():"Player").slice(0,16),av:me.av||null,look:me.look||null,lv:J.level?J.level():1,host,jt:Date.now(),rdy:false,team:null,ch:(me.look&&Object.keys(me.look).length)?"you3d":null,cht:Date.now()}).catch(()=>{});
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
-function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
-function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}S.st=P.st||null}
+function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;S.hostMissAt=0;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
+function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}if(P.st)S.st=P.st}
   if(S.host){S.st=S.hs;hostInbox()}render()}
-function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&!hostP()&&S.st.ph!=="lobby"){S.st={ph:"gone"};render()}}
+function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="lobby"&&S.st.ph!=="gone"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>8000){S.st={ph:"gone"};render()}}}
 
 /* ================= LOBBY ================= */
 const humans=()=>peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
@@ -230,7 +230,7 @@ function fmBoard(){const s=st(),A1=s.fmA1||[],A2=s.fmA2||[],tot=A1.reduce((a,b)=
 function endHTML(){const s=st(),r=s.res,me=myId(),c=r.coins[me];const nmOf=u=>esc(nm(u));const sts=Object.entries(r.stats);
   const best=(k,lo)=>{const L=sts.filter(([u,x])=>x[k]);if(!L.length)return null;L.sort((a,b)=>lo?a[1][k]-b[1][k]:b[1][k]-a[1][k]);return L[0]};
   const mo=best("ok"),tp=best("top"),fs=best("fast",1),sl=best("steal");
-  if(c&&S.paid!==r.mid){S.paid=r.mid;const p=J.me;try{p.gs=p.gs||{};const g=p.gs.feud=p.gs.feud||{p:0,w:0};g.p++;if(pl(me).team===r.w)g.w++;p.xp=(p.xp||0)+20+(pl(me).team===r.w?25:0);J.save&&J.save()}catch(e){}
+  if(c&&S.paid!==r.mid){S.paid=r.mid;const p=J.me,mp=pl(me);try{p.gs=p.gs||{};const g=p.gs.feud=p.gs.feud||{p:0,w:0};g.p++;if(mp&&mp.team===r.w)g.w++;p.xp=(p.xp||0)+20+(mp&&mp.team===r.w?25:0);J.save&&J.save()}catch(e){}
     setTimeout(()=>{const g=J.grant?J.grant("feud:"+r.mid,c.c):null;snd("coin");if(g&&J.coinCard)J.coinCard(g,"feud",()=>{})},1200)}
   return `<div class="ff-end"><div class="ff-big">${esc(s.tn[r.w])} WIN</div><div class="ff-vs"><b style="color:${TCOL[0]}">${esc(s.tn[0])} ${r.sc[0]}</b> · <b style="color:${TCOL[1]}">${esc(s.tn[1])} ${r.sc[1]}</b></div>
    <p class="ff-dim">Fast Money: ${r.fmTot} / ${FMT} ${r.fmWin?"· WON":""}</p>
@@ -284,7 +284,7 @@ function onClick(e){FS.unlock();const b=e.target.closest("[data-a],[data-pick],[
   if(a==="menu"){leave();render();return}
   if(a==="cfr"||a==="cbo"){const c=Array.from({length:4},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");enter(c,true,a==="cbo"?"bots":"friends");return}
   if(a==="mode"&&S.host){const m=s.mode==="bots"?"friends":"bots";hset({mode:m,bots:m==="friends"?[]:s.bots});return}
-  if(a==="invite"){const url=location.href.split("#")[0]+"#feud="+S.code,t=`Join my Aayle aa Fared Mayle room! Code ${S.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(t);toast("Invite copied")}catch(er){toast("Code: "+S.code.toUpperCase())}return}
+  if(a==="invite"){if(J.inviteFriend)return J.inviteFriend("feud",S.code);const url=location.href.split("#")[0]+"#feud="+S.code,t=`Join my Aayle aa Fared Mayle room! Code ${S.code.toUpperCase()}\n${url}`;try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(er){}try{navigator.clipboard.writeText(t);toast("Invite copied")}catch(er){toast("Code: "+S.code.toUpperCase())}return}
   if(a==="balance"&&S.host){const hs=humans();const order=hs.slice().sort(()=>Math.random()-.5);const mv={};order.forEach((p,i)=>mv[p.by]={t:i%2,n:Date.now()});const bots=(s.bots||[]).map((x,i)=>Object.assign({},x,{team:(order.length+i)%2}));hset({moves:mv,bots});return}
   if(a==="confirm"){if(!S.sel||(S.sel!=="you3d"&&takenBy(S.sel)))return;R.presence({ch:S.sel,cht:Date.now(),rdy:false}).catch(()=>{});return}
   if(a==="ready"){const me=meP();R.presence({rdy:!(me&&me.presence.rdy)}).catch(()=>{});return}
@@ -310,7 +310,7 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=4");CAST=CAST||(await import("./bouta.js?v=46")).CAST}catch(e){S.loading3D=false;return}
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=4");CAST=CAST||(await import("./bouta.js?v=48")).CAST}catch(e){S.loading3D=false;return}
   S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
@@ -470,7 +470,7 @@ export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEve
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
   ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-  try{CAST=CAST||(await import("./bouta.js?v=46")).CAST}catch(e){}
+  try{CAST=CAST||(await import("./bouta.js?v=48")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
 export const _test={S,G,FC,get st(){return S.st},hset,onAct};

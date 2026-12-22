@@ -2814,7 +2814,7 @@ const HEAVY=["jabal","malik","ghoul","dabdoub","sultan","fares","dababeh","qorsa
 function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),codes=old.filter(c=>c.u&&!c.me).map(c=>c.u),mine=old.filter(c=>c.me);CHARS.length=0;
   CAST.CH.filter(c=>c.id!=="you3d").forEach((c,i)=>CHARS.push({id:c.id,n:c.n,w:HEAVY.includes(c.id)?2:LIGHT.includes(c.id)?0:1,cast:1,u:i<16?undefined:codes[(i-16)%codes.length]}));
   mine.forEach(c=>CHARS.push(c));const k=KP();if(k.ch&&!CHARS.some(c=>c.id===k.ch))k.ch=CHARS[0].id}
-export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=46").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
+export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=48").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
   ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".yk-ui.hide~.jback2,.yk-ui:has(.yk-pre)~.jback2{display:none}.yk-scr{padding-top:44px}";ROOT.appendChild(jbs);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
@@ -2829,25 +2829,25 @@ const KN={R:null,code:null,host:false,offs:[],lastClk:0,gid:null,cfg:{cls:1,item
 const KNCH="abcdefghjkmnpqrstuvwxyz23456789",KITEMS=Object.keys(ITEMS);
 const kNow=()=>Date.now()+(!KN.host&&KN.offs.length?KN.offs.slice().sort((a,b)=>a-b)[KN.offs.length>>1]:0);
 const kPeers=()=>KN.R?KN.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
-const kMe=()=>kPeers().find(p=>p.sameTab),kHost=()=>kPeers().find(p=>p.presence.host);
+const kMe=()=>kPeers().find(p=>p.sameTab),kHost=()=>kPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 function kNetMenu(){KN.view="menu";screen(`<h2>Group Code Friends</h2>
   <div class="yk-card"><b>Race your friends</b><p class="yk-sub">Make a room and send the link or code. Race with 2 to 12 players.</p>
   <div class="yk-go"><button class="yk-cta" data-act="${act("nc",()=>kNetEnter(Array.from({length:4},()=>KNCH[Math.random()*KNCH.length|0]).join(""),true))}">Create a room</button></div>
   <div style="display:flex;gap:8px;margin-top:10px"><input id="yk-code" maxlength="4" placeholder="CODE" autocapitalize="characters" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:2px solid #fff;background:#111;color:#fff;font:900 20px system-ui;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="yk-cta" style="width:auto;margin:0" data-act="${act("nj",()=>{const c=(UI.querySelector("#yk-code").value||"").trim().toLowerCase();if(c.length!==4)return toast("Enter the 4-letter code");kNetEnter(c,false)})}">Join</button></div></div>${back(act("b",mainMenu))}`)}
-async function kNetEnter(code,host){screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="yk-sub">Code ${code.toUpperCase()}</p>`);
+async function kNetEnter(code,host){if(KN.R)kNetLeave();screen(`<h2>${host?"Opening a room…":"Joining room…"}</h2><p class="yk-sub">Code ${code.toUpperCase()}</p>`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM){screen(`<h2>Can't reach the game server</h2><p class="yk-sub">Check your internet and try again.</p>${back(act("b",kNetMenu))}`);return}
   let R;try{R=await Promise.race([RM.join("kart-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${back(act("b",kNetMenu))}`);return}
   Object.assign(KN,{R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
   if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
-  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
+  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,jt:Date.now(),look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
   if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
   if(J.gameNight){R.presence({rdy:true}).catch(()=>{});if(host)gnWait(()=>kPeers().length,()=>{if(KN.R&&KN.view!=="race")kGo()})}
   R.onPeers(kOnPeers);kNetLobby()}
 function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
 function kOnPeers(){if(!KN.R)return;const h=kHost();
   if(!KN.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==KN.lastClk){KN.lastClk=P.clk;KN.offs.push(P.clk-Date.now());if(KN.offs.length>7)KN.offs.shift()}
-    if(P.cfg)KN.cfg=P.cfg;if(P.cp&&KN.cup&&P.cp.sid===KN.cup.sid){const sg=JSON.stringify(P.cp);if(sg!==KN.cpSig){KN.cpSig=sg;const paid=KN.cup.paid;KN.cup=JSON.parse(sg);KN.cup.paid=paid;if(KN.view==="stand")kStandings()}}if(P.g&&P.g.id!==KN.gid&&["lobby","pick","res","stand"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-2000)return kStart(P.g)}}
+    if(P.cfg)KN.cfg=P.cfg;if(P.cp&&KN.cup&&P.cp.sid===KN.cup.sid){const sg=JSON.stringify(P.cp);if(sg!==KN.cpSig){KN.cpSig=sg;const paid=KN.cup.paid;KN.cup=JSON.parse(sg);KN.cup.paid=paid;if(KN.view==="stand")kStandings()}}if(P.g&&P.g.id!==KN.gid&&Array.isArray(P.g.order)&&["lobby","pick","res","stand"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-10000)return kStart(P.g)}}
   if(G&&G.net){kApply();return}
   if(KN.view==="lobby"){const sig=kSig();if(sig!==KN.sig)kNetLobby()}}
 const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy,p.presence.cv]),KN.cfg]);
@@ -2891,7 +2891,7 @@ function kCeremony(){const C2=KN.cup;if(!C2)return kNetLobby();KN.view="cer";con
    <div class="yk-go"><button class="yk-cta" data-act="${act("lb",()=>{cancelAnimationFrame(LOOP);KN.view="race";kNetLobby()})}">Back to room</button></div></div>`,"cer");
   if(res){setTimeout(()=>{try{J.coinCard&&J.coinCard(res,"kart")}catch(e){}},900)}}
 function kTrackPick(){KN.view="tracks";screen(`<h2>Pick a track</h2><div class="yk-tracks"><button data-act="${act("tr-1",()=>{KN.cfg={...KN.cfg,track:-1};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>🎲</span><b>Random</b></button>${TRACKS.map(t=>`<button data-act="${act("t"+t.i,()=>{KN.cfg={...KN.cfg,track:t.i};KN.R.presence({cfg:KN.cfg});kNetLobby()})}"><span>${CUPS[t.cup].ic}</span><b>${escH(t.n)}</b></button>`).join("")}</div>${back(act("b",kNetLobby))}`)}
-function kInvite(){const url=location.href.split("#")[0]+"#kart="+KN.code;const txt=`Race me in Yalla Kart on Judos! Code ${KN.code.toUpperCase()}\n${url}`;
+function kInvite(){if(J.inviteFriend)return J.inviteFriend("kart",KN.code);const url=location.href.split("#")[0]+"#kart="+KN.code;const txt=`Race me in Yalla Kart on Judos! Code ${KN.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+KN.code.toUpperCase())}}
 function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);

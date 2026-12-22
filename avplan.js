@@ -5,13 +5,41 @@ export const SLOTS=[null,[],[0],[-4,4]];
 export const EXTRA_MAX=6,EXW=8;
 export const DOORX=[null,0,-4.5,0];
 export const directions=["right","left","up","down"];
-export function plan(tier,count,dirs=[]){
+export function canPlace(rooms,room){
+  if(![room.x0,room.x1,room.z0,room.z1].every(Number.isFinite)||room.x1<=room.x0||room.z1<=room.z0)return false;
+  for(const r of rooms){
+    if(room.x0<r.x1&&room.x1>r.x0&&room.z0<r.z1&&room.z1>r.z0)return false;
+  }
+  return rooms.some(r=>
+    ((room.x1===r.x0||room.x0===r.x1)&&Math.min(room.z1,r.z1)>Math.max(room.z0,r.z0))||
+    ((room.z1===r.z0||room.z0===r.z1)&&Math.min(room.x1,r.x1)>Math.max(room.x0,r.x0))
+  );
+}
+export function plan(tier,count,dirs=[],additions=[]){
   const [w,d]=SIZE[tier],dx=DOORX[tier];
   let x0=-w/2,x1=w/2,z0=-d/2,z1=d/2;
   const xs=[x0,...SLOTS[tier],x1];
   const rooms=xs.slice(1).map((b,i)=>({x0:xs[i],x1:b,z0,z1}));
   const walls=SLOTS[tier].map(at=>({axis:"x",at,a:z0,b:z1,gap:0}));
   for(let i=0;i<count&&rooms.length<EXTRA_MAX;i++){
+    const addition=additions[i];
+    if(addition&&canPlace(rooms,addition)){
+      const room={x0:addition.x0,x1:addition.x1,z0:addition.z0,z1:addition.z1};
+      for(const r of rooms){
+        if(room.x1===r.x0||room.x0===r.x1){
+          const a=Math.max(room.z0,r.z0),b=Math.min(room.z1,r.z1);
+          if(b>a)walls.push({axis:"x",at:room.x1===r.x0?room.x1:room.x0,a,b,gap:(a+b)/2});
+        }
+        if(room.z1===r.z0||room.z0===r.z1){
+          const a=Math.max(room.x0,r.x0),b=Math.min(room.x1,r.x1);
+          if(b>a)walls.push({axis:"z",at:room.z1===r.z0?room.z1:room.z0,a,b,gap:(a+b)/2});
+        }
+      }
+      rooms.push(room);
+      x0=Math.min(x0,room.x0);x1=Math.max(x1,room.x1);
+      z0=Math.min(z0,room.z0);z1=Math.max(z1,room.z1);
+      continue;
+    }
     const dir=directions[dirs[i]]||"right";
     const room={x0,x1,z0,z1};
     if(dir==="left"||dir==="right"){

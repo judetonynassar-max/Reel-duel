@@ -3,6 +3,7 @@
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
 import {AREAS,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs} from "./avareas.js?v=4";
+import {SIZE,plan} from "./avplan.js?v=2";
 export const PRICES={plot:2000,cabin:3000,house:8000,villa:24000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin],["house",PRICES.house],["villa",PRICES.villa]];
@@ -44,30 +45,14 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       arch(g,1.05,2,0,0,fz,mm.wood,mm.stone2);arch(g,.7,1.2,-2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,2.1,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,-1.05,.7,fz,mm.glass,mm.white);arch(g,.7,1.2,1.05,.7,fz,mm.glass,mm.white);
       triple(g,0,2.95,1.4,.95,mm);box(g,2.4,.12,.7,mm.stone2,0,2.66,1.75);[-1.1,-.55,0,.55,1.1].forEach(x=>box(g,.07,.55,.07,mm.rail,x,2.98,2.05));box(g,2.4,.07,.07,mm.rail,0,3.25,2.05);
       [-3.4,3.4].forEach(x=>cypress(g,x,1,1.15,mm));[-1,1].forEach(s=>box(g,2.3,.5,.25,mm.stone2,s*2.45,.25,2.75))}
-    // Show additions on the matching facade, within the plot's compact footprint.
-    const count=Math.max(0,Math.min(6-t,room?.x|0));
-    const dirs=Array.from({length:count},(_,i)=>room?.dirs?.[i]&3);
-    const hx=[0,1.6,2.3,3.1][t],hz=[0,1.3,1.7,1.9][t];
-    for(const dir of [0,1,2,3]){
-      const n=dirs.filter(d=>d===dir).length;
-      for(let k=0;k<n;k++){
-        const a=new T.Group();g.add(a);
-        const span=dir<2?2*hz:dir===2?2*hx:hx-.64;
-        const step=span/n,offset=(k-(n-1)/2)*step;
-        const depth=dir<2?[0,1.15,.88,.52][t]:.84;
-        if(dir<2){
-          const sign=dir===0?1:-1;
-          a.rotation.y=sign*Math.PI/2;a.position.set(sign*(hx+depth*.38),0,offset);
-        }else{
-          a.rotation.y=dir===2?Math.PI:0;
-          a.position.set(dir===2?offset:.64+step*(k+.5),0,(dir===2?-1:1)*(hz+depth*.38));
-        }
-        a.scale.set(Math.min(1,step/2.8),1,depth/1.8);
-        box(a,2.2,1.6,1.8,k%2?mm.stone:mm.stone2,0,.8,0);
-        roof(a,2.2,1.8,.9,1.6,mm.roof,mm.roof2);
-        arch(a,.5,.8,0,.5,.91,mm.glass,mm.white);
-      }
-    }
+    const hx=[0,1.6,2.3,3.1][t],hz=[0,1.3,1.7,1.9][t],plan0=plan(t,Math.min(6-t,room?.x|0),room?.dirs||[],room?.additions||[]);
+    const sx=hx/(SIZE[t][0]/2),sz=hz/(SIZE[t][1]/2),wallH=[0,2.1,2.4,2.6][t];
+    plan0.rooms.slice(t).forEach((r,k)=>{
+      const w=(r.x1-r.x0)*sx,d=(r.z1-r.z0)*sz,x=(r.x0+r.x1)/2*sx,z=(r.z0+r.z1)/2*sz;
+      box(g,w,wallH,d,k%2?mm.stone:mm.stone2,x,wallH/2,z);
+      roof(g,w,d,.9,wallH,mm.roof,mm.roof2);
+      if(w>.8)arch(g,Math.min(.6,w*.55),.8,x,.45,z+d/2,mm.glass,mm.white);
+    });
     return g}
   function sprite(text,bg,fg,w){const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");x.fillStyle="#1a0f3a";rr(x,4,10,504,108,40);x.fill();x.fillStyle=bg;rr(x,12,14,488,94,34);x.fill();
     x.fillStyle=fg;x.font='900 54px "Lilita One","Nunito",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(text,256,63,470);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;

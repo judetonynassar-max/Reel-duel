@@ -1,8 +1,8 @@
 /* Plaza interiors. Ground and upper floors share a footprint. Each saves its
    own paint, dividers and furniture. Only the ground floor owns the stairs. */
-import {SIZE,SLOTS,EXTRA_MAX,EXW,DOORX,plan,mounted,snap,constrain} from "./avplan.js?v=1";
+import {SIZE,SLOTS,EXTRA_MAX,EXW,DOORX,plan,canPlace,mounted,snap,constrain} from "./avplan.js?v=2";
 export {SIZE,SLOTS,EXTRA_MAX,EXW};
-import {actsFor} from "./avprops.js?v=6";
+import {actsFor} from "./avprops.js?v=7";
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
 import {festive,festiveModel} from "./avholiday.js?v=1";
@@ -106,13 +106,14 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
     return g}}
 
 export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=makeModels(T),model=id=>{const g=model0(id);g.scale.setScalar(scaleOf(id));return g};
-  let G=null,st=null,saveT=0;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
+  let G=null,st=null,saveT=0,buildMap=null,buildStart=null,buildPick=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
   const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="rooms">Rooms</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-body"></div></div>`;
+    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="rooms">Rooms</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-body"></div></div>
+    <div class="rm-build" hidden><section class="rm-build-card"><header><b>Build a room</b><span>Drag beside your house · 2–8 tiles per side</span><button data-build="cancel" aria-label="Close room builder">×</button></header><svg class="rm-build-grid" role="application" aria-label="Drag on the grid to size a new room"></svg><footer><span class="rm-build-status">Drag to choose a room</span><button data-build="confirm" disabled>Build room</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
-  function layout(){Object.assign(st,plan(st.tier,st.home.x,st.home.dirs))}
+  function layout(){Object.assign(st,plan(st.tier,st.home.x,st.home.dirs,st.home.additions))}
   function segs(){return st.rooms}
   function groups(){const n=segs().length,out=[];let cur=[0];for(let i=1;i<n;i++){if(st.R.d[i-1]===1){out.push(cur);cur=[i]}else cur.push(i)}out.push(cur);return out}
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
@@ -274,6 +275,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     const home=o.edit?o.R:JSON.parse(JSON.stringify(o.R||{}));
     home.x=Math.max(0,Math.min(EXTRA_MAX-1-SLOTS[o.tier].length,home.x|0));
     home.dirs=Array.from({length:home.x},(_,i)=>home.dirs?.[i]&3);
+    home.additions=Array.from({length:home.x},(_,i)=>home.additions?.[i]||null);
     if(o.edit)try{refund()}catch(e){}
     st={pid:o.pid,tier:o.tier,home,edit:!!o.edit,name:o.name,sel:null,deco:false,tab:"furn"};
     layout();loadFloor(0);
@@ -281,7 +283,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     ui.classList.add("on");setDeco(false);
     return {x:DOORX[o.tier],z:st.z1-1.4}
   }
-  function exit(){if(!st)return;bubClose();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
+  function exit(){if(!st)return;bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
 
   /* ---------------- tap bubbles (prop actions, kisses) ---------------- */
   let BUB=null;function bubClose(){if(BUB){BUB.el.remove();BUB=null}}
@@ -371,11 +373,60 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   function paint(kind,idx){const list=kind==="w"?WALLS:FLOORS,e=list[idx],os=ownedSet();
     if(e[e.length-1]>0&&!os.has(e[0])){const pr=e[e.length-1];if(!J.spend||!J.spend(pr,"room:"+(kind==="w"?"wall":"floor")+":"+e[0])){C.toast(`You need ${fmt(pr)} coins`);return}const t=tw();t.ow=(t.ow||[]).concat([e[0]]);C.paintCoins&&C.paintCoins()}
     const n=segs().length;for(let k=0;k<n;k++){if(st.R.w[k]==null)st.R.w[k]=0;if(st.R.f[k]==null)st.R.f[k]=0}const g=groups().find(x=>x.includes(st.part))||[0];g.forEach(k=>{(kind==="w"?st.R.w:st.R.f)[k]=idx});build();write();tray()}
-  function addRoom(dir){const base=SLOTS[st.tier].length+1,mx=EXTRA_MAX-base,n=st.home.x|0;if(n>=mx){C.toast("This house has the most rooms it can have");return}
-    const pr=exPrice(n);if(!J.spend||!J.spend(pr,"room:add:"+st.pid+":"+(n+1))){C.toast(`You need ${fmt(pr)} coins for a new room`);return}C.paintCoins&&C.paintCoins();
-    st.home.x=n+1;st.home.dirs.push(dir);
+  function roomPrice(n,r){return Math.max(100,Math.ceil(exPrice(n)*(r.x1-r.x0)*(r.z1-r.z0)/(EXW*EXW)))}
+  function roomRect(a,b){return {x0:buildMap.ax+Math.min(a.x,b.x),x1:buildMap.ax+Math.max(a.x,b.x)+1,z0:buildMap.az+Math.min(a.z,b.z),z1:buildMap.az+Math.max(a.z,b.z)+1}}
+  function roomCell(e){
+    const svg=$(".rm-build-grid"),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+    const q=p.matrixTransform(svg.getScreenCTM().inverse());
+    return {x:Math.max(buildMap.ix0,Math.min(buildMap.ix1-1,Math.floor(q.x/buildMap.scale+buildMap.xMin-buildMap.ax))),
+      z:Math.max(buildMap.iz0,Math.min(buildMap.iz1-1,Math.floor(q.y/buildMap.scale+buildMap.zMin-buildMap.az)))}
+  }
+  function drawRoomGrid(){
+    if(!buildMap)return;
+    const {xMin,zMin,ix0,ix1,iz0,iz1,scale,ax,az}=buildMap,svg=$(".rm-build-grid");
+    const width=(ix1-ix0)*scale,height=(iz1-iz0)*scale;
+    const X=x=>(x-xMin)*scale,Y=z=>(z-zMin)*scale,lines=[];
+    for(let i=ix0;i<=ix1;i++){const x=(i-ix0)*scale;lines.push(`M${x} 0v${height}`)}
+    for(let i=iz0;i<=iz1;i++){const y=(i-iz0)*scale;lines.push(`M0 ${y}h${width}`)}
+    const rooms=st.rooms.map(r=>`<rect class="rm-grid-house" x="${X(r.x0)}" y="${Y(r.z0)}" width="${(r.x1-r.x0)*scale}" height="${(r.z1-r.z0)*scale}" rx="3"/>`).join("");
+    let preview="";
+    if(buildPick){
+      const r=roomRect(buildStart,buildPick),w=r.x1-r.x0,d=r.z1-r.z0;
+      const valid=w>=2&&d>=2&&w<=EXW&&d<=EXW&&canPlace(st.rooms,r);
+      preview=`<rect class="rm-grid-new ${valid?"valid":"invalid"}" x="${X(r.x0)}" y="${Y(r.z0)}" width="${w*scale}" height="${d*scale}" rx="3"/>`;
+      const n=st.home.x|0,price=roomPrice(n,r);
+      $(".rm-build-status").textContent=valid?`${w} × ${d} tiles · ${fmt(price)} coins`:"Choose a clear spot beside your house (2–8 tiles per side)";
+      $("[data-build=confirm]").disabled=!valid;
+      $("[data-build=confirm]").textContent=valid?`Build · ${fmt(price)}`:"Build room";
+    }else{
+      $(".rm-build-status").textContent="Drag to choose a room";
+      $("[data-build=confirm]").disabled=true;$("[data-build=confirm]").textContent="Build room";
+    }
+    svg.innerHTML=`<path class="rm-grid-lines" d="${lines.join("")}"/>${rooms}${preview}`;
+  }
+  function openRoomBuilder(){
+    const max=EXTRA_MAX-1-SLOTS[st.tier].length;
+    if(st.home.x>=max){C.toast("This house has the most rooms it can have");return}
+    const ax=-SIZE[st.tier][0]/2,az=-SIZE[st.tier][1]/2,scale=12;
+    const ix0=Math.floor(st.x0-EXW-ax),ix1=Math.ceil(st.x1+EXW-ax);
+    const iz0=Math.floor(st.z0-EXW-az),iz1=Math.ceil(st.z1+EXW-az);
+    buildMap={ax,az,scale,ix0,ix1,iz0,iz1,xMin:ax+ix0,zMin:az+iz0};
+    buildStart=buildPick=null;
+    const svg=$(".rm-build-grid");
+    svg.setAttribute("viewBox",`0 0 ${(ix1-ix0)*scale} ${(iz1-iz0)*scale}`);
+    drawRoomGrid();$(".rm-build").hidden=false;
+  }
+  function closeRoomBuilder(){
+    $(".rm-build").hidden=true;buildMap=buildStart=buildPick=null;
+  }
+  function addRoom(r){
+    const base=SLOTS[st.tier].length+1,max=EXTRA_MAX-base,n=st.home.x|0;
+    if(n>=max){C.toast("This house has the most rooms it can have");return}
+    if(!canPlace(st.rooms,r)||r.x1-r.x0<2||r.z1-r.z0<2||r.x1-r.x0>EXW||r.z1-r.z0>EXW){C.toast("Choose a clear room space beside your house");return}
+    const pr=roomPrice(n,r);if(!J.spend||!J.spend(pr,"room:add:"+st.pid+":"+(n+1))){C.toast(`You need ${fmt(pr)} coins for a new room`);return}C.paintCoins&&C.paintCoins();
+    st.home.x=n+1;st.home.dirs.push(0);st.home.additions[n]=r;
     st.R.d[SLOTS[st.tier].length+n]=1;layout();
-    st.items.forEach(clampItem);build();write();tray();C.onDeco?.(true);C.toast("New room added!")
+    st.items.forEach(clampItem);build();write();tray();closeRoomBuilder();C.onDeco?.(true);C.toast("New room added!")
   }
   function divider(i){const d=st.R.d,v=d[i]|0;
     if(v===1){d[i]=2;const g=groups().find(x=>x.includes(i));g.forEach(k=>{st.R.w[k]=st.R.w[g[0]]|0;st.R.f[k]=st.R.f[g[0]]|0})}
@@ -395,18 +446,26 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.f[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
     if(st.tab==="rooms"){
       const slots=SLOTS[st.tier],n=st.home.x;
-      const controls=st.rooms.length<EXTRA_MAX?`<div class="rm-expand"><b>Add room · ${fmt(exPrice(n))}</b><div>${["Right","Left","Up","Down"].map((label,i)=>`<button data-addroom="${i}">${["→","←","↑","↓"][i]} ${label}</button>`).join("")}</div></div>`:`<button class="rm-div" disabled>All ${EXTRA_MAX} rooms built</button>`;
+      const max=EXTRA_MAX-1-slots.length;
+      const controls=n<max?`<button class="rm-div add" data-buildroom><b>＋ Build a room</b><span>Drag on a grid · ${fmt(exPrice(n))} per 8 × 8 tiles</span></button>`:`<button class="rm-div" disabled>All ${EXTRA_MAX} rooms built</button>`;
       body.innerHTML=controls+(st.tier>1?`<button class="rm-div add" ${st.stair?'data-r="level"':'data-add="stairs"'}><b>${st.stair?(st.level?"Downstairs":"Upstairs"):"Add stairs"}</b><span>${st.stair?"Change floor":"Create duplex · Free"}</span></button>`:"")+slots.map((x,i)=>{
         const v=st.R.d[i]|0;
         return `<button class="rm-div" data-div="${i}"><b>Divider wall ${i+1}</b><span>${v===1?"Take down":v===2?"Put back up":"Build · "+fmt(DIV_PRICE)}</span></button>`
-      }).join("")+`<p class="rm-note">${st.rooms.length} of ${EXTRA_MAX} sections. Additions extend both floors.</p>`;
+      }).join("")+`<p class="rm-note">${st.rooms.length} of ${EXTRA_MAX} sections. Drag to draw a new room beside your house.</p>`;
     }
     body.scrollLeft=st.tab===st.lastTab?sl:0;st.lastTab=st.tab}
 
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
+    if(d.build==="cancel"){closeRoomBuilder();return}if(d.build==="confirm"){if(buildStart&&buildPick)addRoom(roomRect(buildStart,buildPick));return}
     if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){storeSel();return}
     if(d.rt){st.tab=d.rt;if(st.tab==="rooms"){select(null);C.onDeco?.(true)}tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
-    if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}if(d.addroom!=null){addRoom(+d.addroom);return}});
+    if(d.buildroom!=null){openRoomBuilder();return}if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}});
+
+  const buildSvg=$(".rm-build-grid");
+  buildSvg.addEventListener("pointerdown",e=>{if(!buildMap)return;e.preventDefault();e.stopPropagation();buildStart=roomCell(e);buildPick=buildStart;drawRoomGrid();try{buildSvg.setPointerCapture(e.pointerId)}catch(_){}});
+  buildSvg.addEventListener("pointermove",e=>{if(!buildMap||!buildStart)return;e.preventDefault();e.stopPropagation();buildPick=roomCell(e);drawRoomGrid()});
+  const finishBuildDrag=e=>{if(!buildMap||!buildStart)return;e.preventDefault();e.stopPropagation();buildPick=roomCell(e);drawRoomGrid()};
+  buildSvg.addEventListener("pointerup",finishBuildDrag);buildSvg.addEventListener("pointercancel",finishBuildDrag);
 
   /* drag furniture in decorate mode (capture on the canvas holder, before camera controls) */
   const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),hitP=new T.Vector3();let drag=null,down=null;
@@ -428,6 +487,18 @@ export const CSS=`
 .rm-expand>div{display:grid;grid-template-columns:repeat(2,90px);gap:4px}
 #avs .avs-plaza .rm-expand button{position:static;border:2px solid #1a0f3a;border-radius:10px;background:#b6f4d7;font:15px "Lilita One",sans-serif;color:#1a0f3a}
 #avs .avs-plaza .rm-expand button:active{background:#ffd54e}
+#avs .rm-ui .rm-build[hidden]{display:none!important}
+.rm-build{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(20,13,44,.78);box-sizing:border-box}
+.rm-build-card{width:min(94vw,900px);height:min(88vh,720px);display:flex;flex-direction:column;gap:10px;padding:14px;border:4px solid #1a0f3a;border-radius:22px;background:#fff;box-shadow:0 8px 0 #1a0f3a;box-sizing:border-box}
+.rm-build-card header,.rm-build-card footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#1a0f3a;font-family:"Lilita One","Nunito",sans-serif}
+.rm-build-card header b{font-size:22px}.rm-build-card header span,.rm-build-status{font:800 13px Nunito,sans-serif;color:#5a4a8a}
+#avs .rm-build-card button{position:static;border:3px solid #1a0f3a;border-radius:13px;background:#f1ecff;color:#1a0f3a;padding:8px 14px;font:400 16px "Lilita One","Nunito",sans-serif;cursor:pointer}
+#avs .rm-build-card button[data-build=confirm]{background:#5be37d;white-space:nowrap}#avs .rm-build-card button:disabled{opacity:.5;cursor:default}
+.rm-build-grid{width:100%;height:100%;min-height:0;border:2px solid #d5cdeb;border-radius:14px;background:#f7f5ff;touch-action:none;user-select:none}
+.rm-grid-lines{fill:none;stroke:#d9d3ea;stroke-width:1}
+.rm-grid-house{fill:#b6f4d7;stroke:#1a0f3a;stroke-width:2}
+.rm-grid-new{stroke:#1a0f3a;stroke-width:2}.rm-grid-new.valid{fill:#5be37d;fill-opacity:.75}.rm-grid-new.invalid{fill:#ff7272;fill-opacity:.7}
+@media(max-width:600px){.rm-build{padding:7px}.rm-build-card{width:100%;height:min(88vh,680px);padding:10px;gap:7px;border-width:3px}.rm-build-card header{flex-wrap:wrap}.rm-build-card header b{font-size:19px}.rm-build-card header span{order:3;flex:1 0 100%;font-size:11px}.rm-build-status{font-size:11px!important}.rm-build-card footer{flex-wrap:wrap}}
 #avs .rm-ui button[hidden]{display:none!important}
 @media(max-width:650px){.rm-bar .rm-nm,.avs-plaza.inroom .pz-coin{display:none}
 #avs .avs-plaza .rm-bar .rm-b{padding:5px 7px;font-size:13px}

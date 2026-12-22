@@ -638,13 +638,13 @@ const NT={R:null,code:null,host:false,view:null,offs:[],lastClk:0,gid:null,seq:0
 const NCH="abcdefghjkmnpqrstuvwxyz23456789",NMAX=10;
 const nNow=()=>Date.now()+(!NT.host&&NT.offs.length?NT.offs.slice().sort((a,b)=>a-b)[NT.offs.length>>1]:0);
 const nPeers=()=>NT.R?NT.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string").sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)):[];
-const nMe=()=>nPeers().find(p=>p.sameTab),nHost=()=>nPeers().find(p=>p.presence.host);
+const nMe=()=>nPeers().find(p=>p.sameTab),nHost=()=>nPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 const SPTS=[10,8,6,5,4,3,2,1,0,0];
 function friendsView(){stopLoop();SCN=null;NT.view="menu";
   view(`<div class="rk-panel rk-fr"><button class="rk-back" data-a="menu">‹</button><h2>Group Code Friends</h2><p class="rk-sub">Make a private room for 2 to 10 friends, then send the link or the code.</p>
    <div class="rk-frc"><button class="rk-btn" data-a="ncreate">Create a room</button>
    <div class="rk-join"><input id="rk-code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button class="rk-btn alt" data-a="njoin">Join</button></div></div></div>`,"pan")}
-async function nEnter(code,host){NT.view="joining";view(`<div class="rk-load">${host?"Opening a room…":"Joining room…"}<br><small>Code ${esc(code.toUpperCase())}</small></div>`);
+async function nEnter(code,host){if(NT.R)nLeave();NT.view="joining";view(`<div class="rk-load">${host?"Opening a room…":"Joining room…"}<br><small>Code ${esc(code.toUpperCase())}</small></div>`);
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM){nFail("Can't reach the game server. Check your internet.");return}
   let Rm;try{Rm=await Promise.race([RM.join("rkod-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){nFail("Couldn't open that room.");return}
@@ -652,14 +652,14 @@ async function nEnter(code,host){NT.view="joining";view(`<div class="rk-load">${
   const g=P();Rm.presence({nm:((J.me&&J.me.nick)||(J.name&&J.name())||"Player").slice(0,16),host,ch:g.sel,rdy:false,vote:null,jt:Date.now(),cfg:host?NT.cfg:null,g:null,clk:host?Date.now():null,sr:null}).catch(()=>{});
   if(host)NT.clkT=setInterval(()=>{NT.R&&NT.R.presence({clk:Date.now()}).catch(()=>{})},1500);
   Rm.onPeers(nOnPeers,()=>{if(NT.view==="lobby")toast("Connection lost. Leave and rejoin.")});
-  setTimeout(()=>{if(NT.R&&!host&&nPeers().length>NMAX&&nPeers().findIndex(p=>p.sameTab)>=NMAX){nLeave();nFail("That room is full (10 players).")}},2500);
+  setTimeout(()=>{if(NT.R===Rm&&!host&&nPeers().length>NMAX&&nPeers().findIndex(p=>p.sameTab)>=NMAX){nLeave();nFail("That room is full (10 players).")}},2500);
   nLobby()}
 function nFail(t){NT.view="menu";view(`<div class="rk-panel"><button class="rk-back" data-a="friends">‹</button><h2>Group Code Friends</h2><p class="rk-sub">${esc(t)}</p></div>`,"pan")}
 function nLeave(){clearInterval(NT.clkT);clearInterval(NT.bt);if(NT.R)try{NT.R.leave()}catch(e){}NT.R=null;NT.view=null;NT.series=null}
 function nOnPeers(){if(!NT.R)return;const h=nHost();
   if(!NT.host&&h){const Pp=h.presence;if(typeof Pp.clk==="number"&&Pp.clk!==NT.lastClk){NT.lastClk=Pp.clk;NT.offs.push(Pp.clk-Date.now());if(NT.offs.length>7)NT.offs.shift()}
     if(Pp.cfg)NT.cfg=Pp.cfg;if(Pp.sr!==undefined&&!NT.host)NT.series=Pp.sr;
-    if(Pp.g&&Pp.g.id!==NT.gid&&NT.view==="lobby"){const me=nMe();if(me&&Pp.g.order.includes(me.peer)&&Pp.g.t0>nNow()-3000)return nStart(Pp.g)}}
+    if(Pp.g&&Pp.g.id!==NT.gid&&Array.isArray(Pp.g.order)&&NT.view==="lobby"){const me=nMe();if(me&&Pp.g.order.includes(me.peer)&&Pp.g.t0>nNow()-10000)return nStart(Pp.g)}}
   if(R&&R.net){nApply();return}
   if(NT.view==="lobby"){const sig=nSig();if(sig!==NT.sig)nLobby()}}
 const nSig=()=>JSON.stringify([nPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy,p.presence.vote]),NT.cfg,NT.series&&NT.series.done]);
@@ -683,7 +683,7 @@ function nLobby(){if(!NT.R)return friendsView();stopLoop();R=null;SCN=null;NT.vi
       <button class="rk-btn rk-go ${allRdy?"":"off"}" data-a="ngo">${allRdy?(S&&S.done&&S.done<S.n?"Start next race":"Start race"):"Waiting for friends…"}</button>`
      :`<p class="rk-sub">${c.races>1?c.races+" races":"1 race"} · Teams ${c.teams?"Duo":"off"}</p><button class="rk-btn rk-go ${iRdy?"on":""}" data-a="nrdy">${iRdy?"Ready! Tap to cancel":"I'm ready"}</button><p class="rk-sub">${nHost()?(iRdy?"Waiting for the host to start…":"Tap Ready so the host can start"):"The host left the room."}</p>`}
     </div></div></div>`,"pan lob")}
-function nInvite(){const url=location.href.split("#")[0]+"#rkod="+NT.code;const txt=`Race me in Rkod Wle on Judos! Code ${NT.code.toUpperCase()}\n${url}`;
+function nInvite(){if(J.inviteFriend)return J.inviteFriend("rkod",NT.code);const url=location.href.split("#")[0]+"#rkod="+NT.code;const txt=`Race me in Rkod Wle on Judos! Code ${NT.code.toUpperCase()}\n${url}`;
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}try{navigator.clipboard.writeText(txt);toast("Invite copied!")}catch(e){toast("Code: "+NT.code.toUpperCase())}}
 function nAct(a,b){const g=P();
   if(a==="ncreate")return nEnter(Array.from({length:4},()=>NCH[Math.random()*NCH.length|0]).join(""),true);
@@ -758,7 +758,7 @@ export async function open(judos){J=judos;if(document.getElementById("rkw"))retu
   ROOT=document.createElement("div");ROOT.id="rkw";ROOT.innerHTML=`<style>${CSS}</style><canvas class="rk-cv"></canvas>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   UI=document.createElement("div");UI.className="rk-ui";ROOT.appendChild(UI);ROOT.addEventListener("click",onAct);
   view(`<div class="rk-load">Loading Rkod Wle…</div>`);
-  try{const m=await import("./bouta.js?v=46");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
+  try{const m=await import("./bouta.js?v=48");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
   CV=ROOT.querySelector(".rk-cv");RN=new THREE.WebGLRenderer({canvas:CV,antialias:true});RN.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));RN.setSize(innerWidth,innerHeight);RN.shadowMap.enabled=true;
   addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",resize);J.closeMe=close;P();save();
   if(J.autoHost&&J.autoHost.g==="rkod"){const c=J.autoHost.c;J.autoHost=null;return nEnter(c,true)}
