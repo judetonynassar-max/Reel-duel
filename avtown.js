@@ -1,18 +1,16 @@
-/* Judos · Plaza Town: plots along the road, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
+/* Judos · Plaza Town: village blocks, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
-import {AREAS,AW,BEACH_END,areaX0,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs,scenery} from "./avareas.js?v=3";
+import {AREAS,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs} from "./avareas.js?v=4";
 export const PRICES={plot:2000,cabin:3000,house:8000,villa:24000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin],["house",PRICES.house],["villa",PRICES.villa]];
-/* road runs along x; north side faces the sea, south side faces the camera */
-export const PLOTS={beach:[["b0",-33,-8.6,0],["b1",-25,9.6,1],["b2",22,-8.6,0],["b3",30,9.6,1],["b4",38,-8.6,0]]};
-export const ROAD={x:BEACH_END,x0:-BEACH_END,x1:BEACH_END};
-export const BAKERY={x:-60,z:-6};
-const PLOT_DX=[[10,0],[19,1],[28,0],[37,1],[46,0]];
-export function layout(u){const P=PLOTS.beach.map(([id,x,z,s])=>[id,x,z,s,0]),S=[["sb0",-40,1,0],["sb1",40,1,0]];
-  for(let i=1;i<=u;i++){const X0=areaX0(i),pre=AREAS[i][3];PLOT_DX.forEach(([dx,so],k)=>P.push([pre+k,X0+dx,so?9.6:-8.6,so,i]));S.push(["s"+pre+"0",X0+5,1,i],["s"+pre+"1",X0+55,0,i])}return {P,S}}
+import {village,streets} from "./avvillage.js?v=1";
+export const ROAD={x:44,x0:-44,x1:44};
+export const BAKERY={x:-7,z:-5};
+export const layout=(u,friends)=>village(AREAS,u,friends);
+export const PLOTS={beach:layout(0).P.map(row=>row.slice(0,4))};
 export const unlocked=town=>Math.max(0,Math.min(AREAS.length-1,(town&&town.u)|0));
 export function shopReady(e,now){if(!e)return 0;const inc=SHOP_INC[e.l|0]||0;return Math.floor(Math.min(inc*SHOP_CAP_DAYS,inc*Math.max(0,(now||Date.now())-(e.c||0))/864e5))}
 const shopName=k=>(SHOPS.find(x=>x[0]===k)||SHOPS[0])[1];
@@ -80,40 +78,38 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
 
   let shops=[],gate=null,tickers=[],labels=[];const LV=new T.Vector3();
   function buildArea(world,id){grp=new T.Group();world.add(grp);plots=[];shops=[];gate=null;tickers=[];labels=[];area=id;if(id!=="beach"){ROAD.x0=-44;ROAD.x1=44;return}
-    const tw=view?townOf({town:view.town}):townOf(me()),u=unlocked(tw),L=layout(u);ROAD.x0=-BEACH_END;ROAD.x1=BEACH_END+AW*u+(u<AREAS.length-1?0:-1);ROAD.x=ROAD.x1;
-    /* longer boardwalk: planks out to the end of the beach */
-    const pk=[new T.MeshStandardMaterial({color:"#c9a26b",roughness:.8}),new T.MeshStandardMaterial({color:"#b88f58",roughness:.8})];
-    // The longer promenade still uses two draw calls for all its planks.
-    for(let parity=0;parity<2;parity++){
-      const xs=[];
-      for(let j=-78;j<=78;j++)if(Math.abs(j)>15&&(j&1)===parity)xs.push(j*1.07);
-      const deck=new T.InstancedMesh(new T.BoxGeometry(1.05,.12,5.2),pk[parity],xs.length);
-      xs.forEach((x,i)=>deck.setMatrixAt(i,new T.Matrix4().makeTranslation(x,.06,-.6)));
-      grp.add(deck);
+    const tw=view?townOf({town:view.town}):townOf(me()),u=unlocked(tw);
+    const friends=[];
+    if(!view)for(const id of J.friends?.()||[]){
+      const pl=J.player?.(id),home=Object.values(pl?.town?.p||{}).find(e=>e?.t>0);
+      if(home)friends.push({id,name:pl.nick,home});
+    }
+    const L=layout(u,friends);
+    ROAD.x0=-L.extent;ROAD.x=ROAD.x1=L.extent;
+    streets(T,grp,L);
+    const tree=gardenModel(T,"gtree");
+    tree.scale.setScalar(1.9);tree.position.set(5.5,0,-5);grp.add(tree);
+    for(const side of [-1,1]){
+      const planter=gardenModel(T,"gflower");planter.position.set(side*3.5,0,-5);grp.add(planter);
+      const lamp=gardenModel(T,"glantern");lamp.position.set(side*6.8,0,6);grp.add(lamp);
     }
     const bakery=shopModel(T,"bakery",2);
     bakery.position.set(BAKERY.x,0,BAKERY.z);grp.add(bakery);
     const fountain=gardenModel(T,"gfountain");
-    fountain.scale.setScalar(2);fountain.position.set(60,0,-6);grp.add(fountain);
-    const trim=mats();
-    for(const sign of [-1,1]){
-      const x=sign*BEACH_END;
-      signPost(grp,sign*47,2.8,sign<0?"‹ West bakery":"Fountain square ›","#ffd75b","#241843");
-      signPost(grp,sign*60,-3.5,sign<0?"Bake a cake":"Fountain square","#fff","#241843");
-      for(const dx of [51,55,66,71,76,80])cypress(grp,sign*dx,6,1.3+(dx%3)*.3,trim);
-      for(const dx of [52,69,77]){
-        const m=gardenModel(T,"gbench");m.position.set(sign*dx,0,-5);grp.add(m)
-      }
-      if(sign===1&&u<AREAS.length-1)continue;
-      const edge=sign<0?x:ROAD.x1;
-      for(const z of [-6,-3,0,3,6])box(grp,.23,1.6,.23,trim.wood,edge,.8,z);
-      for(const y of [.55,1.33])box(grp,.16,.13,12,trim.wood,edge,y,0);
-      signPost(grp,edge-sign*.6,-3,"End of the road","#fff","#241843");
+    fountain.scale.setScalar(1.8);fountain.position.set(0,0,-5);grp.add(fountain);
+    signPost(grp,-7,-2.6,"Bake a cake","#fff","#241843");
+    signPost(grp,7,-5,"Village square","#ffd75b","#241843");
+    for(let i=1;i<=u;i++){
+      const [,x,z,south]=L.P[i*5];
+      signPost(grp,x-6,z+(south?-7:7),AREAS[i][1],"#fff","#241843");
     }
-    for(let i=1;i<=u;i++)scenery(T,grp,AREAS[i][0],areaX0(i));
-    if(!view){signPost(grp,-15.5,2.6,"‹ Plots for sale","#F5C542","#1a0f3a");signPost(grp,16,2.6,"Plots for sale ›","#F5C542","#1a0f3a")}
-    /* area name signs at each area entrance */
-    for(let i=1;i<=u;i++){const s=sprite(AREAS[i][1],"#ffffff","#1a0f3a",5.2);s.position.set(areaX0(i)+1.5,4.6,-4.2);grp.add(s)}
+    for(const sign of [-1,1]){
+      const edge=(L.extent-.2)*sign;
+      for(const y of [.45,1]){
+        box(grp,.18,.16,2*L.extent,mats().wood,edge,y,0);
+        box(grp,2*L.extent,.16,.18,mats().wood,0,y,edge);
+      }
+    }
     /* the gate to the next area */
     if(u<AREAS.length-1){const gx=ROAD.x1,gm=new T.MeshStandardMaterial({color:"#d9c7a3"}),gr=new T.Group();gr.position.x=gx;grp.add(gr);
       [-3.9,2.7].forEach(z=>{const p=new T.Mesh(new T.BoxGeometry(.8,4.4,.8),gm);p.position.set(0,2.2,z);gr.add(p)});const bm=new T.Mesh(new T.BoxGeometry(.9,.7,7.4),gm);bm.position.set(0,4.6,-.6);gr.add(bm);
@@ -121,7 +117,8 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       const nx=AREAS[u+1];const sg=sprite(view?nx[1]:`${nx[1]} · ${fmt(nx[2])}`,"#F5C542","#1a0f3a",5.6);sg.position.set(-.4,5.7,-.6);gr.add(sg);
       if(!view){const s2=sprite("Tap to unlock","#5be37d","#1a0f3a",3);s2.position.set(-.4,3.2,-.6);gr.add(s2)}
       const hit=new T.Mesh(new T.BoxGeometry(2,6,7.4),new T.MeshBasicMaterial({visible:false}));hit.position.set(-.5,3,-.6);gr.add(hit);gate={area:u+1,hit,x:gx}}
-    L.P.forEach(([pid,x,z,south,ai],ii)=>{const g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const st=tw.p[pid];const t=st?st.t:-1,i=ai?ii-5-(ai-1)*5:ii;
+    const lots=L.P.concat(L.neighbors.map(f=>[null,...f.cell,0,f]));
+    lots.forEach(([pid,x,z,south,ai,friend],ii)=>{const g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const st=friend?friend.home:tw.p[pid];const t=st?st.t:-1,i=ai?ii-5-(ai-1)*5:ii;
       const base=new T.Mesh(new T.BoxGeometry(PW,.08,PD),new T.MeshStandardMaterial({color:t>=0?"#a7c98a":"#e3c48c",roughness:.95}));base.position.y=.04;g.add(base);
       /* corner stakes + rope for sale; stone path to the road when owned */
       if(t<0){if(!view)[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const s=new T.Mesh(new T.CylinderGeometry(.07,.07,.7,6),new T.MeshStandardMaterial({color:"#8a5634"}));s.position.set(a*PW/2,.35,b*PD/2);g.add(s)});
@@ -131,14 +128,14 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW,.07,2.6),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.035,4.4);g.add(lawn);
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
       const mm=mats();let h=null;if(t>0){h=house(t,mm,st.r);h.userData.houseShell=true;h.scale.setScalar(HS);h.position.z=ZO[t];g.add(h)}
-      const label=view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
+      const label=friend?"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);sg.position.set(0,t>0?[0,8,10.4,13][t]:2.2,t>0?0:PD/2-.6);g.add(sg)}
       const hit=new T.Mesh(new T.BoxGeometry(PW,13,PD),new T.MeshBasicMaterial({visible:false}));hit.position.y=6.5;g.add(hit);
       const half=t===3?[7.4,4.8]:t===2?[6,4]:t===1?[3.8,3.2]:null;
       const dl=t===1?[-.55,1.3]:t===2?[0,1.7]:t===3?[0,1.9]:null,sg=south?-1:1,door=dl?{x:x+sg*dl[0]*HS,z:z+sg*(ZO[t]+dl[1]*HS),ox:x+sg*dl[0]*HS,oz:z+sg*(ZO[t]+dl[1]*HS+1.3)}:null;
-      plots.push({id:pid,i,ai,x,z,south,t,g,mm,hit,half,door,zo:ZO[t]||0})});
+      plots.push({id:pid,friend,i,ai,x,z,south,t,g,mm,hit,half,door,zo:ZO[t]||0})});
     const S=tw.s&&typeof tw.s==="object"?tw.s:{};
-    L.S.forEach(([sid,x,south,ai])=>{const z=south?9.6:-8.6,g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const e=S[sid];
+    L.S.forEach(([sid,x,z,south,ai])=>{const g=new T.Group();g.position.set(x,0,z);if(south)g.rotation.y=Math.PI;grp.add(g);const e=S[sid];
       const pad=new T.Mesh(new T.BoxGeometry(5,.08,4.6),new T.MeshStandardMaterial({color:e?"#d9c7a3":"#e3c48c",roughness:.95}));pad.position.y=.04;g.add(pad);
       if(e){const m=shopModel(T,e.k,e.l|0);m.position.z=-.3;g.add(m);const sg=sprite(`${view?view.name+"'s ":""}${shopName(e.k)} · Lv ${e.l|0}`,"#ffffff","#1a0f3a",4.6);sg.position.set(0,e.k==="icecream"?5.6:4.6,0);g.add(sg)}
       else if(!view){const sg=sprite(`Shop spot · ${fmt(SHOP_PRICE)}`,"#ff8fc3","#1a0f3a",3.8);sg.position.set(0,1.8,1.2);g.add(sg);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const s=new T.Mesh(new T.CylinderGeometry(.07,.07,.7,6),new T.MeshStandardMaterial({color:"#ff8fc3"}));s.position.set(a*2.5,.35,b*2.3);g.add(s)})}
@@ -149,25 +146,30 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function tick(){if(view)return;shops.forEach(sh=>{if(!sh.e)return;const n=shopReady(townOf(me()).s[sh.id]);if(n!==sh.shown)coinSign(sh)})}
   /* walking into a house pushes you out (player only) */
   function collide(p){
-    for(const x of [-60,60]){
-      const dx=p.x-x,dz=p.z+6,d=Math.hypot(dx,dz);
-      if(d<2.3){p.x=x+dx*2.3/(d||1);p.z=-6+(dz||(!d?1:0))*2.3/(d||1)}
+    for(const x of [BAKERY.x,0,5.5]){
+      const dx=p.x-x,dz=p.z+5,d=Math.hypot(dx,dz);
+      const limit=x===5.5?1.55:2.3;
+      if(d<limit){p.x=x+dx*limit/(d||1);p.z=-5+(d?dz/d:1)*limit}
     }
     for(const sh of shops){if(!sh.e)continue;const cz=sh.z+(sh.south?.3:-.3),hx=2.5,hz=2.1,dx=p.x-sh.x,dz=p.z-cz;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=sh.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}
     for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?-q.zo:q.zo),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
       if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=q.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}}
   /* houses between the camera and you turn see-through */
   function fade(camP,tgt){for(let i=labels.length-1;i>=0;i--){const s=labels[i];if(!s.parent){labels.splice(i,1);continue}s.getWorldPosition(LV);const d=LV.distanceTo(camP);s.visible=d>9;if(s.visible){const k=Math.min(1,(d-9)/4);s.material.opacity=k}}
-    for(const q of plots){if(!q.mm)continue;const block=q.t>0&&q.z>tgt.z+1&&camP.z>q.z&&Math.abs(q.x-tgt.x)<8;const o=block?.28:1;
+    for(const q of plots){
+      q.g.visible=Math.abs(q.x-tgt.x)<80&&Math.abs(q.z-tgt.z)<80;
+      if(!q.g.visible||!q.mm)continue;const dx=camP.x-tgt.x,dz=camP.z-tgt.z;
+      const f=Math.max(0,Math.min(1,((q.x-tgt.x)*dx+(q.z-tgt.z)*dz)/(dx*dx+dz*dz||1)));
+      const block=q.t>0&&f>0&&Math.abs(q.x-tgt.x-f*dx)<8&&Math.abs(q.z-tgt.z-f*dz)<5;const o=block?.28:1;
       for(const k in q.mm){const m=q.mm[k];if(Math.abs(m.opacity-o)>.01){m.opacity+=(o-m.opacity)*.25;m.depthWrite=m.opacity>.95}}}}
   function pick(ray){if(!plots.length)return null;const hits=ray.intersectObjects(plots.map(q=>q.hit),false);if(!hits.length)return null;return plots.find(q=>q.hit===hits[0].object)}
   function tap(ray,X){const objs=[...plots.map(q=>q.hit),...shops.map(s=>s.hit)];if(gate)objs.push(gate.hit);if(!objs.length)return false;const hs=ray.intersectObjects(objs,false);if(!hs.length)return false;const o=hs[0].object;
     if(gate&&o===gate.hit){if(view)C.toast(`${view.name} hasn't unlocked ${AREAS[gate.area][1]} yet`);else gateCard(gate.area,X.host,X.rebuild);return true}
     const sh=shops.find(s=>s.hit===o);if(sh){if(view)C.toast(sh.e?`${view.name}'s ${shopName(sh.e.k).toLowerCase()} · Level ${sh.e.l|0}`:"An empty shop spot");else shopCard(sh,X.host,X.rebuild);return true}
-    const q=plots.find(p=>p.hit===o);if(!q)return false;if(view){if(q.t>0)X.goIn(q);else C.toast(info(q))}else card(q,X.host,X.rebuild,X.goIn);return true}
+    const q=plots.find(p=>p.hit===o);if(!q)return false;if(q.friend){C.visit(q.friend.id);return true}if(view){if(q.t>0)X.goIn(q);else C.toast(info(q))}else card(q,X.host,X.rebuild,X.goIn);return true}
   const coins=()=>J.coins?J.coins():me().jc||0;
   function modal(host,html,on){const o=document.createElement("div");o.className="avs-modal wii tw-modal tw-wide";o.innerHTML=html;host.appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}on(b,o)};return o}
-  function gateCard(ai,host,rebuild){const A=AREAS[ai];modal(host,`<div><p class="wt" style="margin:0">${esc(A[1])}</p><p class="tw-sub">Unlock the next part of the road: 5 plots for houses and 2 shop spots. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="buy">Unlock · ${fmt(A[2])}</button><button class="wb" data-tw="no">Close</button></div>`,(b,o)=>{
+  function gateCard(ai,host,rebuild){const A=AREAS[ai];modal(host,`<div><p class="wt" style="margin:0">${esc(A[1])}</p><p class="tw-sub">Unlock this neighborhood: 5 plots for houses and 2 shop spots. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="buy">Unlock · ${fmt(A[2])}</button><button class="wb" data-tw="no">Close</button></div>`,(b,o)=>{
       const p=me(),tw=townOf(p);if(unlocked(tw)>=ai){o.remove();return}if(!J.spend||!J.spend(A[2],"town:area:"+A[0])){C.toast(`You need ${fmt(A[2])} coins. Win more in the games!`);return}
       p.town=tw;tw.u=ai;J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(A[1]+" is open!");o.remove();rebuild()})}
   function shopCard(sh,host,rebuild){const o=modal(host,"",(b,o)=>{const p=me(),tw=townOf(p);p.town=tw;tw.s=tw.s&&typeof tw.s==="object"?tw.s:{};const e=tw.s[sh.id],a=b.dataset.tw;

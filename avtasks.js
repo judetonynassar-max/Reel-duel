@@ -1,16 +1,16 @@
 // Each activity has a stable reward ID. Distances count actual movement after collisions.
 export const TASKS=[
  ["bake","Bake a cake",1,50,"Use a kitchen counter, stove or island. You can also bake at the west bakery."],
- ["walk","Boardwalk stroll",30,20,"Walk 30 metres using the joystick or arrow keys."],
+ ["walk","Village stroll",30,20,"Walk 30 metres using the joystick or arrow keys."],
  ["run","Pick up the pace",60,30,"Switch to Run or hold Shift for 60 metres."],
  ["wave","Say hello",1,10,"Open the hand menu and wave."],
  ["dance","Dance break",1,15,"Choose Dance from the hand menu."],
  ["sit","Take a seat",1,10,"Use Sit or sit on a chair."],
- ["west","West bakery",1,25,"Head left along the beach road to the bakery."],
- ["east","Fountain square",1,25,"Head right along the beach road to the blue fountain."],
- ["sunset","Western lookout",1,30,"Reach the railing at the west end of the beach."],
- ["sunrise","Eastern promenade",1,30,"Follow the beach road to the east gate."],
- ["return","Back to the beach",1,25,"Come back to the middle of the beach after visiting either end."],
+ ["west","West bakery",1,25,"Find the bakery on the west side of the square."],
+ ["east","Fountain square",1,25,"Visit the fountain in the village square."],
+ ["sunset","Western lookout",1,30,"Reach the railing at the west edge of the village."],
+ ["sunrise","Eastern lookout",1,30,"Follow the village road to the east gate."],
+ ["return","Back to the square",1,25,"Come back to the village square after visiting either end."],
  ["home","Open house",1,20,"Enter a cabin, house or villa."],
  ["visit","Friendly visit",1,30,"Visit another player's street."],
  ["guest","House guest",1,30,"Go inside a friend's home."],
@@ -90,13 +90,12 @@ export function mountTasks(box,J,reward){
   const outside=e=>{if(!panel.hidden&&!root.contains(e.target))show(false)};
   box.addEventListener("pointerdown",outside);window.addEventListener("pagehide",save);
   draw();const paint=setInterval(draw,300),persist=setInterval(save,5000);
-  return {add:t.add,travel(x,z){
-    if(Math.abs(z)>6)return;
-    if(Math.abs(x+60)<5)t.add("west");
-    if(Math.abs(x-60)<5)t.add("east");
-    if(x<=-80)t.add("sunset");
-    if(x>=80)t.add("sunrise");
-    if(Math.abs(x)<4&&(t.p.sunset||t.p.sunrise))t.add("return");
+  return {add:t.add,travel(x,z,edge){
+    if(Math.hypot(x+7,z+5)<4)t.add("west");
+    if(Math.hypot(x,z+5)<4)t.add("east");
+    if(x<=-edge+4)t.add("sunset");
+    if(x>=edge-4)t.add("sunrise");
+    if(Math.hypot(x,z)<5&&(t.p.sunset||t.p.sunrise))t.add("return");
   },dispose(){save();clearInterval(paint);clearInterval(persist);window.removeEventListener("pagehide",save);box.removeEventListener("pointerdown",outside);root.remove()}};
 }
 export const TASK_CSS=`

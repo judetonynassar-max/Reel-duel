@@ -1,13 +1,14 @@
 /* Judos · Plaza Town step 4: new areas along the road, shops that earn coins, and gardens.
    Original designs built from simple shapes. Nothing here changes any game. */
 /* [id, name, unlock price, plot prefix]; beach is the start, the rest unlock one after another */
-export const AREAS=[["beach","Beach Boardwalk",0,"b"],["souk","Souk Street",8000,"k"],["cedar","Cedar Mountain Village",20000,"c"],["harbor","Harbor",45000,"h"],["downtown","Downtown Beirut",100000,"d"]];
+export const AREAS=[["beach","Village Square",0,"b"],["souk","Souk Street",8000,"k"],["cedar","Cedar Mountain Village",20000,"c"],["harbor","Harbor",45000,"h"],["downtown","Downtown Beirut",100000,"d"]];
 export const AW=60,BEACH_END=84;
 export const areaX0=i=>BEACH_END+AW*(i-1);
 /* shops: every type earns the same, the look is your choice */
 export const SHOPS=[["bakery","Manakish bakery"],["juice","Juice stand"],["barber","Barber"],["souvenir","Souvenir stall"],["kaak","Ka'ak cart"],["icecream","Ice cream kiosk"]];
 export const SHOP_PRICE=3000,SHOP_INC=[0,300,600,900,1200,1500],SHOP_UP=[0,0,4000,8000,14000,22000],SHOP_CAP_DAYS=2;
-export const GARDEN=[["gflower","Flower bed",150],["glantern","Lantern",250],["gbench","Garden bench",300],["glemon","Lemon tree",400],["golive","Olive tree",500],["ggrill","Barbecue grill",600],["gcedar","Young cedar",700],["gjasmine","Jasmine arch",800],["gswing","Swing",900],["gfountain","Fountain",1500]];
+import {festive,festiveModel} from "./avholiday.js?v=1";
+export const GARDEN=[...festive,["gflower","Flower bed",150],["glantern","Lantern",250],["gbench","Garden bench",300],["glemon","Lemon tree",400],["golive","Olive tree",500],["ggrill","Barbecue grill",600],["gcedar","Young cedar",700],["gjasmine","Jasmine arch",800],["gswing","Swing",900],["gfountain","Fountain",1500]];
 export const GSLOTS=[[-2.7,3.75],[-1.5,3.75],[1.5,3.75],[2.7,3.75]];
 
 const cache={};
@@ -39,7 +40,7 @@ export function shopModel(T,kind,level){const {M,B,Cy,S,Co,glow}=kit(T);const g=
   return g}
 
 /* ---------------- garden ---------------- */
-export function gardenModel(T,id){const {M,B,Cy,S,Co,glow}=kit(T);const g=new T.Group();switch(id){
+export function gardenModel(T,id){if(festive.some(row=>row[0]===id))return festiveModel(T,id);const {M,B,Cy,S,Co,glow}=kit(T);const g=new T.Group();switch(id){
   case "gflower":B(g,1,.25,.6,"#8a5634",0,.12,0);for(let i=0;i<7;i++)S(g,.1,["#E63946","#F5C542","#ff8fc3","#ffffff"][i%4],-.4+i*.13,.32,(i%2?.12:-.12));break;
   case "glantern":Cy(g,.05,.05,1.5,"#3a2a6e",0,.75,0);B(g,.3,.4,.3,"#ffd23f",0,1.6,0,glow("#ffb300"));Co(g,.26,.2,"#3a2a6e",0,1.9,0,null,4);break;
   case "gbench":B(g,1.2,.08,.4,"#a8713a",0,.42,0);B(g,1.2,.35,.06,"#a8713a",0,.65,-.18);[-.5,.5].forEach(x=>B(g,.06,.4,.38,"#3a2a6e",x,.2,0));break;
