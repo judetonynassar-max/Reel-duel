@@ -1,10 +1,12 @@
 /* GAME NIGHT, live. The TV (host) runs the show and is the only one that decides anything. It publishes one small state; every phone works out
    the same episode from it and sends back only its own score, vote or answer. Rules: gnflow.js. Screens: gnscreens.js. Studio: gnstage.js. */
 import * as SH from "./gnshow.js?v=6";
-import {createStage,portraits,LOOKS} from "./gnstage.js?v=1";
+import {createStage,portraits,LOOKS} from "./gnstage.js?v=2";
 import {episode} from "./gnflow.js?v=1";
-import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=2";
+import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
+import {cupPicture} from "./gncup.js?v=1";
+import {tabStage} from "./gntab.js?v=1";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
 let I=null,G=null,THREE=null,AV3=null,pic=null;
@@ -21,14 +23,17 @@ const hostPeer=()=>peers().filter(p=>p.presence.host&&p.presence.st).sort((a,b)=
 const pub=p=>{if(G)G.R.presence(p).catch(()=>{})};
 const seatPeers=()=>{const m=new Map();peers().filter(p=>!p.presence.host&&p.presence.seat).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).forEach(p=>{const s=p.presence.seat,o=m.get(s);if(!o||(p.presence.hb||0)>=(o.presence.hb||0))m.set(s,p)});return m};
 async function loadArt(){if(!THREE){AV3=await I.av3();THREE=I.three();pic=portraits({THREE,AV3})}}
-function css(){if($("gn-css"))return;const l=document.createElement("link");l.id="gn-css";l.rel="stylesheet";l.href=new URL("./gnscreens.css?v=2",import.meta.url).href;document.head.appendChild(l)}
+function css(){if($("gn-css"))return;const l=document.createElement("link");l.id="gn-css";l.rel="stylesheet";l.href=new URL("./gnscreens.css?v=3",import.meta.url).href;document.head.appendChild(l)}
 let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
 /* ---------- landing ---------- */
 export function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
 function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show";
-  el.innerHTML=`<div class="gnhome"><div class="gph dk"><main class="gtp"><h1>Game Night</h1><p>2 to 10 players, one TV. The champion wins 1,000,000 Judos coins.</p>${ok?`<button class="pb k" data-h="resume">Resume your show (${esc(h.code.toUpperCase())})</button>`:""}<button class="pb" data-h="host">Host on this TV or computer</button><p class="fine">Open this on the big screen. It runs the show and isn't a player.</p><div class="or">or join from your phone</div><input id="gncode" class="cd" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code"><button class="pb w" data-h="join">Join</button><p class="err" aria-live="polite">${esc(msg)}</p></main></div></div>`;
+  const cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
+  el.innerHTML=`<div class="gnhome"><div class="gph dk gntab"><div class="gnst" id="gnst"></div><main class="gtp"><div class="gnhd"><h1>Game Night</h1><p class="pz">${cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}`:"Win the Judos Cup <br>and 1,000,000 coins"}</p></div>${ok?`<button class="pb k" data-h="resume">Resume your show (${esc(h.code.toUpperCase())})</button>`:""}<div class="gnjn"><label class="cds" for="gncode"><span></span><span></span><span></span><span></span><input id="gncode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="4-letter code from the TV"></label><button class="pb" data-h="join">Join the show</button><p class="err" aria-live="polite">${esc(msg)}</p></div><div class="gnho"><button class="pb w" data-h="host">Host on this screen</button><p class="fine">2 to 10 players. Host on a TV or computer, it runs the show and doesn't play.</p></div></main></div></div>`;
   el.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=b.dataset.h;if(a==="host")host();else if(a==="resume")host(store.get("gn-host"));else{const c=$("gncode").value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){el.querySelector(".err").textContent="Type the 4-letter code from the TV";return}join(c)}};
-  $("gncode").onkeydown=e=>{if(e.key==="Enter")el.querySelector("[data-h=join]").click()}}
+  const inp=$("gncode"),boxes=()=>{inp.value=inp.value.replace(/[^a-z0-9]/gi,"");el.querySelectorAll(".cds span").forEach((b,i)=>{b.textContent=(inp.value[i]||"").toUpperCase();b.className=i===inp.value.length?"cur":""})};inp.value=old;inp.oninput=()=>{boxes();el.querySelector(".err").textContent=""};inp.onkeydown=e=>{if(e.key==="Enter")el.querySelector("[data-h=join]").click()};boxes();
+  /* the stage arrives a moment later; without 3D the tab still works */
+  loadArt().then(()=>{const st=$("gnst");if(st&&!st.firstChild){const t=tabStage({THREE,AV3,SH,el:st,look:I.look()});if(window.GN_STILL)window.GNTAB=t}}).catch(e=>console.error("Game Night tab stage",e))}
 const busy=t=>{const el=$("gamenight");if(el)el.innerHTML=`<div class="gnhome"><div class="gph dk"><main><div class="big"><div class="spin"></div><h2>${esc(t)}</h2></div></main></div></div>`};
 async function open(code){if(!I.room())throw new Error("Can't reach the game server. Check your internet.");return I.joinT("gnight-"+code)}
 function shell(cls){let o=$("gnlive");if(o)o.remove();o=document.createElement("div");o.id="gnlive";o.innerHTML=cls==="tv"?`<div class="gtv dk" id="gntv"><div id="gnbg" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"></div><div class="ui" id="gnui"></div><div id="hc"></div></div>`:`<div class="gph dk" id="gnph"></div>`;document.body.appendChild(o);return o}
@@ -130,6 +135,7 @@ function onHost(){if(!G||G.tv)return;const h=hostPeer();
   if(h){G.seen=now();G.S=h.presence.st;const t=G.S.tm,sig=JSON.stringify(t);if(sig!==G.tmSig){G.tmSig=sig;G.tmAt=now()}window.GN_ON=G.S.ph==="show"}pay();draw()}
 const mePres=()=>{const m=G.R.peers().find(p=>p.sameTab);return m?m.presence:{}};
 function drawPhone(force){const S=G.S,h=hostPeer(),el=$("gnph");if(!el)return;let o,remote=false;const R=facts(fresh(),S||{roster:[],inp:{}});R.ready=new Set(peers().filter(p=>p.presence.rdy).map(p=>p.presence.seat));
+  if(S&&S.ph==="show"&&["champ","closing"].includes(step(S).tpl)&&THREE)try{R.cup=cupPicture(THREE,AV3)}catch(e){console.error("Game Night cup",e)}
   const wrap=(t,x)=>({tone:"",html:`<header>${LOGO}</header><main><div class="big"><h2>${t}</h2><p>${x}</p></div><button class="pb w" data-a="go">Back to Judos</button></main>`});
   const lost=!h&&(!G.seen||now()-G.seen>6000);
   if(!S)o=now()-G.t0<6000?{tone:"",html:`<header>${LOGO}</header><main><div class="big"><div class="spin"></div><h2>Joining</h2></div></main>`}:wrap("No show here","No TV is open with the code "+esc(G.code.toUpperCase())+". Check it and try again.");
@@ -142,7 +148,7 @@ function drawPhone(force){const S=G.S,h=hostPeer(),el=$("gnph");if(!el)return;le
   const bar=`<div class="bar2">${remote?`<button class="on" data-m="1">${G.mode?"Back to my phone":"Open the host remote"}</button>`:"<span></span>"}<button data-m="leave">Leave</button></div>`,html=o.html.replace("</header>","</header>"+bar),sig=o.tone+html;
   if(sig!==G.ph||force){const a=document.activeElement,typing=a&&el.contains(a)&&a.tagName==="INPUT",keep=typing?{id:a.id,v:a.value}:null,ps=$("pscore")&&$("pscore").value;if(keep&&keep.id==="gname"&&html.includes('id="gname"')&&!force)return;G.ph=sig;el.className="gph dk "+o.tone;el.innerHTML=html;if($("pscore")&&ps&&G.skey===G.mkey)$("pscore").value=ps;G.skey=G.mkey;if($("gname"))$("gname").value=R.gname;if(keep&&$(keep.id))$(keep.id).focus()}}
 /* coins: once per phone, only when a champion was really crowned */
-function pay(){const S=G.S;if(!S||S.ph!=="show"||G.paid===S.gid||!S.roster.some(r=>r.id===G.seat))return;const s=step(S);if(!["champ","closing"].includes(s.tpl))return;G.paid=S.gid;try{I.grant("gamenight:"+S.gid,prizeFor(s,G.seat))}catch(e){console.error("Game Night coins",e)}}
+function pay(){const S=G.S;if(!S||S.ph!=="show"||G.paid===S.gid||!S.roster.some(r=>r.id===G.seat))return;const s=step(S);if(!["champ","closing"].includes(s.tpl))return;G.paid=S.gid;if(s.win===G.seat&&store.get("gn-cup-last")!==S.gid){store.set("gn-cup-last",S.gid);store.set("gn-cups",(store.get("gn-cups")||0)+1)}try{I.grant("gamenight:"+S.gid,prizeFor(s,G.seat))}catch(e){console.error("Game Night coins",e)}}
 const err=t=>{const e=$("gnph")&&$("gnph").querySelector(".err");if(e)e.textContent=t};
 const PH={go(){leave()},ready(){pub({rdy:!mePres().rdy});setTimeout(()=>draw(),30)},minus(){bump(-1)},plus(){bump(1)},spin(){pub({act:{key:akey(G.S,step(G.S)),v:"spin"}})},
   submit(){const S=G.S,s=step(S);let v=G.mine;if(s.tpl==="scores"){const x=$("pscore").value.trim();if(!/^\d{1,4}$/.test(x))return err("Enter a whole number from 0 to 9999");v=Number(x)}if(v==null)return err("Pick one first");if(!valid(s,v))return err("Pick one first");G.sent=v;pub({act:{key:akey(S,s),v}});draw()}};

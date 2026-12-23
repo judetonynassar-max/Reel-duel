@@ -1,6 +1,7 @@
 /* GAME NIGHT STAGE: one 3D studio for every chapter. It draws whatever view it is given and holds no rules or scores.
    createStage({THREE,AV3,SH,el,people}) -> {apply(view), step(dt), play(), stop(), portrait(id)}
    view = {active,out,scores,gain,light,mood,shot,led,stand,mode,hidden,wheel,race,count} */
+import {buildCup} from "./gncup.js?v=1";
 export const CAMERAS=["wide","host","contestant","team","wheel","leaderboard","danger","race"];
 /* black room: the light comes from the spotlights, never from the walls */
 const MOOD={
@@ -67,6 +68,8 @@ export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS
   const P=new Map();
   people.forEach((p,i)=>{const fig=AV3.buildAvatar(THREE,p.look),h=new THREE.Group();fig.userData.av3=1;shadowOn(fig);h.add(fig);sc.add(h);const pod=mkPod();set.add(pod.g);const spot=mkSpot();spot.g.visible=false;h.visible=pod.g.visible=false;
     P.set(p.id,{p,i,h,fig,pod,spot,tp:V(0,0,0),ts:1,ps:1,pp:V(0,0,0),new:true,shown:0})});
+  /* the Judos Cup, carried by whoever view.cup names */
+  const cup=buildCup(THREE);cup.visible=false;cup.scale.setScalar(.66);sc.add(cup);
   /* wheel: numbered placeholder segments, drawn from the labels it is given */
   const wheel=new THREE.Group();wheel.position.set(-2.2,2.66,3.2);wheel.scale.setScalar(1.2);wheel.visible=false;sc.add(wheel);
   const wc=document.createElement("canvas");wc.width=wc.height=2048;const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;wt.anisotropy=8;
@@ -160,6 +163,8 @@ export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS
       o.pod.g.position.lerp(o.pp,k);o.pod.g.scale.setScalar(o.pod.g.scale.x+(o.ps-o.pod.g.scale.x)*k);o.pod.body.color.lerp(col(o.cl[0]),k);o.pod.cap.color.lerp(col(o.cl[1]),k);
       if(Math.abs(o.val-o.goal)>.01){o.val+=(o.goal-o.val)*Math.min(1,dt*2.4);if(Math.abs(o.val-o.goal)<.5)o.val=o.goal;label(o,Math.round(o.val),o.gain,o.lk)}
       if(!calm||!o.posed){AV3.animAvatar(o.fig,tt+o.i*.9,mv?6:o.sit!=null?5:o.mode,o.p.look&&o.p.look.pers);o.posed=1}});
+    {const o=view.cup&&P.get(view.cup);cup.visible=!!(o&&o.h.visible);if(cup.visible){const walk=o.h.position.distanceTo(o.tp)>.12,q=o.fig.userData.P;if(cup.parent!==o.fig){o.fig.add(cup)}
+      q.arms.forEach((a,i)=>{a.rotation.x=-.98;a.rotation.z=i?-.3:.3});cup.position.set(0,.36,.74);cup.rotation.set(walk?0:.05,Math.sin(tt*1.4)*.16,Math.sin(tt*2.2)*.05)}}
     cars.forEach(c=>{if(c.x==null)return;const p=c.x;c.x+=(c.to-c.x)*Math.min(1,dt*1.6);c.g.position.x=c.x;c.wh.forEach(w=>w.rotation.z-=(c.x-p)/.46);c.g.position.y=calm?0:Math.abs(Math.sin(tt*9+c.g.position.z))*.03});
     if(spin&&spin.t<spin.d){spin.t+=dt;const q=Math.min(1,spin.t/spin.d);disc.rotation.z=calm?spin.b:spin.a+(spin.b-spin.a)*(1-Math.pow(1-q,3.2))}
     if(!calm){bulbs.forEach((b,i)=>b.material.color.set((i+Math.floor(tt*.8))%2?"#8a6a2a":"#FFD98A"));SH.animHost(host,tt,!!view.talk,view.cheer?"cheer":null);SH.animCrowd(crowd,tt,view.cheer?"cheer":null);
