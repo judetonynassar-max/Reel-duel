@@ -65,8 +65,8 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function signPost(g,x,z,text,bg,fg){const p=new T.Mesh(new T.CylinderGeometry(.07,.07,1.6,8),new T.MeshStandardMaterial({color:"#8a5634"}));p.position.set(x,.8,z);g.add(p);const s=sprite(text,bg,fg,3.2);s.position.set(x,2.1,z);g.add(s);return s}
   function nameOf(){return J.name?J.name():"Your"}
 
-  let shops=[],gate=null,tickers=[],labels=[],places=null,map=null,cars=[],driving=null;const carAt=new Map();const LV=new T.Vector3();
-  function buildArea(world,id){grp=new T.Group();world.add(grp);plots=[];shops=[];gate=null;tickers=[];cars=[];driving=null;labels=[];area=id;if(id!=="beach"){ROAD.x0=-44;ROAD.x1=44;places=null;map=null;return}
+  let shops=[],gate=null,tickers=[],labels=[],places=null,map=null,cars=[],driving=null,garages=[];const carAt=new Map();const LV=new T.Vector3();
+  function buildArea(world,id){grp=new T.Group();world.add(grp);plots=[];shops=[];gate=null;tickers=[];cars=[];driving=null;garages=[];labels=[];area=id;if(id!=="beach"){ROAD.x0=-44;ROAD.x1=44;places=null;map=null;return}
     const tw=view?townOf({town:view.town}):townOf(me()),u=unlocked(tw);
     const friends=[];
     if(!view)for(const id of J.friends?.()||[]){
@@ -117,7 +117,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW+4,.07,3.4),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.09,4.6);g.add(lawn);
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
       const mm=mats();let h=null;if(t>0){C.day&&C.day.glow(mm.glass,0,1.1);h=house(t,mm,st.r);h.userData.houseShell=true;h.scale.setScalar(HS);h.position.z=ZO[t];g.add(h)}
-      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
+      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
       const label=friend?"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);sg.position.set(0,t>0?[0,8,10.4,13][t]:2.6,t>0?0:8.4);g.add(sg)}
       const hit=new T.Mesh(t>0?new T.BoxGeometry(14,13,11):new T.BoxGeometry(18,2.4,14),new T.MeshBasicMaterial({visible:false}));hit.position.y=t>0?6.5:1.2;g.add(hit);
@@ -147,7 +147,9 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     for(const q of plots){if(!q.half)continue;const cz=q.z+(q.south?-q.zo:q.zo),hx=q.half[0]+.4,hz=q.half[1]+.4,dx=p.x-q.x,dz=p.z-cz;
       if(Math.abs(dx)<hx&&Math.abs(dz)<hz){const ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox<oz)p.x=q.x+Math.sign(dx||1)*hx;else p.z=cz+Math.sign(dz||1)*hz}}}
   /* houses between the camera and you turn see-through */
-  function fade(camP,tgt){if(places)places.fade(camP,tgt);for(let i=labels.length-1;i>=0;i--){const s=labels[i];if(!s.parent){labels.splice(i,1);continue}s.getWorldPosition(LV);const d=LV.distanceTo(camP);s.visible=d>9;if(s.visible){const k=Math.min(1,(d-9)/4);s.material.opacity=k}}
+  function fade(camP,tgt){if(places)places.fade(camP,tgt);
+    /* a garage between you and the camera steps aside */
+    for(const g of garages){let hide=false;for(let k=.05;k<1&&!hide;k+=.06){const x=tgt.x+(camP.x-tgt.x)*k,z=tgt.z+(camP.z-tgt.z)*k,y=1.6+(camP.y-1.6)*k;hide=y<5.2&&Math.abs(x-g.x)<GARAGE.w/2+.5&&Math.abs(z-g.z)<GARAGE.d/2+.6}g.m.visible=!hide}for(let i=labels.length-1;i>=0;i--){const s=labels[i];if(!s.parent){labels.splice(i,1);continue}s.getWorldPosition(LV);const d=LV.distanceTo(camP);s.visible=d>9;if(s.visible){const k=Math.min(1,(d-9)/4);s.material.opacity=k}}
     for(const q of plots){
       q.g.visible=Math.abs(q.x-tgt.x)<135&&Math.abs(q.z-tgt.z)<135;
       if(!q.g.visible||!q.mm)continue;const dx=camP.x-tgt.x,dz=camP.z-tgt.z;
@@ -206,7 +208,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(a==="home"){carAt.delete("me"+q.id);done()}});
     const draw=()=>{const tw=townOf(me()),e=tw.p[q.id]||{},own=tw.cars||{},g=e.gr;
       if(!g){o.innerHTML=`<div><p class="wt" style="margin:0">Garage · ${esc(TIERS[q.t])}</p><p class="tw-sub">Build a garage next to this house, with its own drive to the street. Then you can buy a car and drive around Judesville. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="build">Build garage · ${fmt(GARAGE_PRICE)}</button><button class="wb" data-tw="no">Close</button></div>`;return}
-      const th=thumbs(T,"cars",CARS.map(c=>c[0]),id=>carModel(T,id,firstColor(id))),away=g.c&&carAt.has("me"+q.id);
+      const th=thumbs(T,"cars",CARS.map(c=>c[0]),id=>{const m=carModel(T,id,firstColor(id));m.children.filter(o=>o.userData.fx).forEach(o=>m.remove(o));return m}),away=g.c&&carAt.has("me"+q.id);
       o.innerHTML=`<div><p class="wt" style="margin:0">Garage · ${esc(TIERS[q.t])}</p><p class="tw-sub">${g.c?`${esc(carOf(g.c)[1])} lives here. Walk up to it and press Drive.`:"This garage is empty. Pick a car."} You have ${fmt(coins())} coins.</p>
       <div class="tw-grid">${CARS.map(([id,n,pr,sp])=>`<button class="tw-pk ${g.c===id?"on":""}" data-tw="c:${id}"><img alt="" src="${th[id]||""}" style="width:86px;height:64px"><b>${esc(n)}</b><span>${g.c===id?"Parked here":own[id]!=null?"Move it here":fmt(pr)}</span><span>Speed ${Math.round(sp/37*10)}/10</span></button>`).join("")}</div>
       ${g.c&&g.c!=="gold"?`<div class="tw-cols">${COLORS.map((c,i)=>`<button data-tw="k:${i}" class="${(g.k|0)===i?"on":""}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join("")}</div>`:""}${away?`<button class="wb ok" data-tw="home">Bring it back to the garage</button>`:""}<button class="wb" data-tw="no">Done</button></div>`};
