@@ -1,5 +1,6 @@
 /* JUDOSVILLE HUD: the round GPS in the top left corner, the way to a place, and one menu for everything that used to be a button. */
-import {PLACES,LOT,LANE,RIVER,GAP,COLS,riverX,laneZ,laneX} from "./avvillage.js?v=6";
+import {SHOPS} from "./avjobs.js?v=1";
+import {PLACES,LOT,LANE,RIVER,GAP,COLS,riverX,laneZ,laneX} from "./avvillage.js?v=7";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ROWS=[-3,-2,-1,0,1,2,3],ROWN={"-3":"Far north road","-2":"North road","-1":"Town Hall lane",0:"Main street",1:"Garden lane",2:"South road",3:"Far south road"},COLN=["Sunset road","Olive road","West lane","Market lane","River road","Farm road","Sunrise road"];
 /* where two lanes meet */
@@ -16,7 +17,7 @@ export function route(a,b){const N=[],id=(r,c)=>ROWS.indexOf(r)*COLS.length+c;fo
   const s=join(a),t=join(b),A=N[s],B=N[t];if(A.row!=null&&A.row===B.row)link(s,t,rowP(A.row,A.x,B.x));if(A.col!=null&&A.col===B.col)link(s,t,colP(A.col,A.z,B.z));
   const D=N.map(()=>1e9),from=[],open=new Set(N.keys());D[s]=0;while(open.size){let u=-1;for(const i of open)if(u<0||D[i]<D[u])u=i;open.delete(u);if(u===t||D[u]>=1e9)break;for(const [v,d,p] of N[u].e)if(D[u]+d<D[v]){D[v]=D[u]+d;from[v]=[u,p]}}
   const parts=[];for(let v=t;v!==s&&from[v];v=from[v][0])parts.unshift(from[v][1]);return [[a.x,a.z],...parts.flat(),[b.x,b.z]]}
-export function whereAmI(p,plots=[]){for(const [k,m] of [["hall",8],["museum",8],["garden",2],["police",3],["market",3],["farm",2]]){const q=PLACES[k];if(Math.abs(p.x-q.x)<q.hx+m&&Math.abs(p.z-q.z)<q.hz+m)return q.name}
+export function whereAmI(p,plots=[]){if(p.x>-108&&p.x<-41&&Math.abs(p.z)>11&&Math.abs(p.z)<32)return"Shopping street";for(const [k,m] of [["hall",8],["museum",8],["garden",2],["police",3],["market",3],["farm",2]]){const q=PLACES[k];if(Math.abs(p.x-q.x)<q.hx+m&&Math.abs(p.z-q.z)<q.hz+m)return q.name}
   if(Math.hypot(p.x,p.z)<22)return"The square";if(Math.abs(p.x-riverX(p.z))<RIVER+3)return"The river";for(const q of plots){const cz=q.z+(q.south?8:-8);if(Math.abs(p.x-q.x)<LOT/2&&Math.abs(p.z-cz)<LOT/2)return q.friend?q.friend.name+"'s place":q.owner||(q.t>=0?"Your place":"For sale")}
   let b=[1e9,""];for(const r of ROWS){const d=Math.abs(p.z-laneZ(r,p.x));if(d<b[0])b=[d,ROWN[r]]}COLN.forEach((n,c)=>{const d=Math.abs(p.x-laneX(c,p.z));if(d<b[0])b=[d,n]});return b[0]<9?b[1]:"The meadows"}
 export function makeHud({box,ic,TW,me,peers,viewName,toast,openMap,world=()=>null}){
@@ -28,6 +29,7 @@ export function makeHud({box,ic,TW,me,peers,viewName,toast,openMap,world=()=>nul
     x.fillStyle="#7fb75b";x.fillRect(0,0,n,n);L.lots.forEach(([a,b])=>rect(a,b,19.5,19.5,"#98cb77"));line(t=>[riverX(t),t],RIVER*2+2,"#3f9fd8");
     for(const [w,col] of [[LANE*2+4,"#b79a68"],[LANE*2+1.6,"#fff3d6"]]){ROWS.forEach(r=>line(t=>[t,laneZ(r,t)],w,col));COLS.forEach((_,i)=>line(t=>[laneX(i,t),t],w,col))}
     x.fillStyle="#fff3d6";x.beginPath();x.arc(X(0),X(0),20*S,0,7);x.fill();const P=PLACES;rect(P.garden.x,P.garden.z,15,10,"#58a54b");rect(P.hall.x,P.hall.z,17,9,"#d2553a");rect(P.museum.x,P.museum.z,11,16,"#17131f");rect(P.police.x,P.police.z,11,7,"#1f3f8f");rect(P.farm.x,P.farm.z,41,34,"#8a5a34");for(let i=0;i<4;i++)rect(P.farm.x-30+i*13,P.farm.z-2,5,22,"#6aa84a");for(let i=0;i<5;i++)for(const s of [-1,1])rect(-42-i*10,s*8,2.6,2.4,"#d4537e");
+    SHOPS.forEach(s=>{rect(s.x,s.z,6.5,4.5,"#cf5238")});
     TW.plots.forEach(q=>{if(q.t>0)rect(q.x,q.z,q.t===3?7:q.t===2?6:4,4.6,q.friend?"#e8569a":"#2f6fe0")})}
   /* small round signs; the ones out of sight wait on the edge of the GPS */
   const icon=(x,y,col,draw,r=13)=>{c.fillStyle="#1a0f3a";c.beginPath();c.arc(x,y,r+3,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle="#fff";c.strokeStyle="#fff";c.lineWidth=3;draw(x,y)};

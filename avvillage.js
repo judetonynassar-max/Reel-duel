@@ -85,6 +85,7 @@ export function streets(T,root,L){
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,trees=[],tall=[],bush=[],rocks=[],reeds=[];
   const clear=(x,z,m)=>!onLane(x,z,m)&&Math.abs(x-riverX(z))>RIVER+3+m&&!L.lots.some(([a,b])=>Math.abs(x-a)<HALF+m&&Math.abs(z-b)<HALF+m)&&!(Math.hypot(x,z)<24+m)&&!Object.values(PLACES).some(p=>p.hx&&Math.abs(x-p.x)<p.hx+5+m&&Math.abs(z-p.z)<p.hz+5+m)&&!(Math.abs(x)<20&&z>-60&&z<0)&&!(x>14&&x<40&&z>4&&z<44)&&!Object.values(PLACES).some(p=>p.door&&Math.hypot(x-p.door[0],z-p.door[1])<12)&&!BOARDS.some(b=>Math.hypot(x-b[0],z-b[1])<8)&&!GIANTS.some(b=>Math.hypot(x-b[0],z-b[1])<9)&&!(x<-12&&x>-27&&Math.abs(z+72)<8);
   for(let i=0;i<2600&&trees.length+tall.length<620;i++){const x=(rnd()-.5)*2*(E+70),z=(rnd()-.5)*2*(E+70),s=.8+rnd()*.7;if(clear(x,z,1.6))(rnd()<.42?tall:trees).push([x,0,z,rnd()*6,s])}
+  /* no trees on the shopping street */for(const l of[trees,tall])for(let i=l.length;i--;)if(l[i][0]>-114&&l[i][0]<-34&&Math.abs(l[i][2])<36)l.splice(i,1);
   for(let i=0;i<900&&bush.length<260;i++){const x=(rnd()-.5)*2*E,z=(rnd()-.5)*2*E;if(clear(x,z,.4))bush.push([x,.25,z,rnd()*6,.5+rnd()*.6])}
   for(let z=-out;z<out;z+=5){if(onBridge(riverX(z),z)||onBridge(riverX(z),z+3)||onBridge(riverX(z),z-3))continue;for(const s of [-1,1]){const x=riverX(z)+s*(RIVER+.7+rnd());(rnd()<.45?rocks:reeds).push([x,.2,z+rnd()*3,rnd()*6,.5+rnd()*.7])}}
   const up=(l,h)=>l.map(([x,,z,r,s])=>[x,h*s,z,r,s]);

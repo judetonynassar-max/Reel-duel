@@ -1,6 +1,7 @@
 /* JUDOSVILLE PLACES: Town Hall, Judos Hall, the market gate, the public garden, the farms and the Game Night boards.
    buildPlaces({T,root,L,day,buildCup,img}) -> {solids,taps,near(p),tick(t,p)}. Text on the boards comes from judesville.json, so it can change without touching the town. */
-import {PLACES,BOARDS,GIANTS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=6";
+import {PLACES,BOARDS,GIANTS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=7";
+import {shopFronts} from "./avshops.js?v=1";
 export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const cache={},M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{})))},flat=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(g,geo,m,x,y,z,rx,ry,rz)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);g.add(q);return q},B=(g,w,h,d,c,x,y,z,ry)=>mesh(g,new T.BoxGeometry(w,h,d),typeof c==="string"?M(c):c,x,y,z,0,ry||0),C=(g,a,b,h,c,x,y,z,s)=>mesh(g,new T.CylinderGeometry(a,b,h,s||16),typeof c==="string"?M(c):c,x,y,z);
@@ -66,6 +67,8 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
     const cols=["#e0503c","#ff9a3c","#2fa56a","#3d8bff"];[-88.5].forEach(x=>[-7.2,7.2].forEach((z,i)=>{const s=group(x,z,i?Math.PI:0);B(s,3.4,1,1.6,"#a8713a",0,.5,0);[-1.5,1.5].forEach(k=>C(s,.07,.07,3,WHITE,k,1.5,-.6,8));for(let k=0;k<6;k++)B(s,.6,.1,2.4,k%2?WHITE:cols[i],-1.5+k*.6,3,.1).rotation.x=.18;for(let k=0;k<10;k++)mesh(s,new T.SphereGeometry(.2,10,8),M(["#e63946","#ff9a3c","#8bc34a","#ffd23f"][k%4]),-1.35+k%5*.66,1.14,-.3+Math.floor(k/5)*.6);disc(x,z,2)}));
     /* lights across the street */
     const pts=[];for(let i=0;i<5;i++)for(let k=0;k<=8;k++)pts.push([-42-i*10+5,5.2-Math.sin(k/8*Math.PI)*1,-7+k*1.75]);const b=new T.InstancedMesh(new T.SphereGeometry(.13,8,6),bulb,pts.length),m4=new T.Matrix4();pts.forEach((p,i)=>b.setMatrixAt(i,m4.makeTranslation(...p)));root.add(b)}
+  /* ---------- the shopping street on both sides of the market ---------- */
+  const fronts=shopFronts({T,root,group,B,C,M,sign,arch,hip,mesh,glass,bulb,box,disc,spot,anim,day});
   /* ---------- public garden ---------- */
   {const P=PLACES.garden,cols=["#E63946","#FFD23F","#ff8fc3","#ffffff","#8C6CF0"],fl=[];let k=0;for(const [cx,cz] of [[-8,29.5],[-8,43],[11.5,29.5],[11.5,43]]){const g=group(cx,cz);C(g,3.4,3.6,.5,"#c98f5c",0,.25,0,28);C(g,3.1,3.1,.1,"#5b3a22",0,.5,0,28);for(let r=0;r<3;r++)for(let i=0;i<[1,8,15][r];i++){const a=i/[1,8,15][r]*Math.PI*2+r;fl.push([cx+Math.cos(a)*r*1.25,.75,cz+Math.sin(a)*r*1.25,cols[(k+r)%5]])}k++;disc(cx,cz,3.6)}
     const m=new T.InstancedMesh(new T.IcosahedronGeometry(.34,0),new T.MeshStandardMaterial({roughness:.8}),fl.length),q=new T.Matrix4(),c=new T.Color();fl.forEach((f,i)=>{m.setMatrixAt(i,q.makeTranslation(f[0],f[1],f[2]));m.setColorAt(i,c.set(f[3]))});root.add(m);
@@ -96,7 +99,7 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
   let turn=-1;anim.push(t=>{const k=Math.floor(t/6);if(k===turn)return;turn=k;if(date){const c=TX[2].userData.c;art[2](c.getContext("2d"),1024,512);TX[2].needsUpdate=true}slides.forEach(s=>{s.m.map=TX[(k+s.i)%TX.length];s.m.needsUpdate=true})});
   /* ---------- lamps along the lanes, nearest places first ---------- */
   const lamps=[];const lamp=(x,z)=>{if(lamps.length<150&&!L.lots.some(([a,b])=>Math.abs(x-a)<20.4&&Math.abs(z-b)<20.4)&&Math.abs(x-riverX(z))>RIVER+4&&!solids.some(s=>s.r?Math.hypot(x-s.x,z-s.z)<s.r+.6:Math.abs(x-s.x)<s.hx+.5&&Math.abs(z-s.z)<s.hz+.5))lamps.push([x,z])};
-  for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;lamp(Math.cos(a)*18.8,Math.sin(a)*18.8)}[[-6,-33],[6,-33],[34.4,14],[34.4,32],[-4,33],[8,33]].forEach(q=>lamp(...q));
+  for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;lamp(Math.cos(a)*18.8,Math.sin(a)*18.8)}[[-6,-33],[6,-33],[34.4,14],[34.4,32],[-4,33],[8,33],[-57.5,-18.6],[-74.5,-18.6],[-91.5,-18.6],[-57.5,18.6],[-74.5,18.6],[-91.5,18.6]].forEach(q=>lamp(...q));
   const E=Math.min(L.extent,240);for(let r=-Math.floor(E/GAP);r<=Math.floor(E/GAP);r++)for(let x=-E+10;x<E;x+=26){if(!r&&Math.abs(x)<24)continue;lamp(x,laneZ(r,x)+(Math.round(x/26)%2?1:-1)*(LANE+1.9))}
   for(let c=0;c<7;c++)for(let z=-E+18;z<E;z+=28){const x=laneX(c,z);if(Math.abs(x)<E&&!onLane(x+LANE+1.9+.1,z,-4)&&Math.abs(z-laneZ(Math.round(z/GAP),x))>8)lamp(x+LANE+1.9,z)}
   {const m4=new T.Matrix4(),I=(geo,m,y)=>{const q=new T.InstancedMesh(geo,m,lamps.length);lamps.forEach(([x,z],i)=>q.setMatrixAt(i,m4.makeTranslation(x,y,z)));q.frustumCulled=false;root.add(q);return q};I(new T.CylinderGeometry(.09,.15,3.6,8),M("#2f2a3d"),1.8);I(new T.ConeGeometry(.52,.42,8),M("#2f2a3d"),4.15);I(new T.SphereGeometry(.34,12,10),bulb,3.75);
@@ -115,6 +118,6 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const near=p=>{let b=null,bd=1;for(const q of taps){const d=Math.hypot(p.x-q.x,p.z-q.z)/q.r;if(d<bd){bd=d;b=q}}return b};
   /* big buildings between you and the camera turn see-through */
   const big=[taps.find(q=>q.act==="museum").hit,taps.find(q=>q.act==="hall").hit];
-  function fade(cam,p){groups.forEach(g=>g.visible=Math.hypot(g.position.x-cam.x,g.position.z-cam.z)<215);big.forEach((g,i)=>{const P=i?PLACES.hall:PLACES.museum;let hide=false;for(let k=.08;k<=1&&!hide;k+=.08){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k,y=1.5+(cam.y-1.5)*k;hide=Math.abs(x-P.x)<P.hx+1&&Math.abs(z-P.z)<P.hz+1&&y<(i?16:17)}if(hide)g.visible=false});for(const o of giants){let hide=false;for(let k=.06;k<=1&&!hide;k+=.06){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k;hide=Math.hypot(x-o.x,z-o.z)<4.2&&1.5+(cam.y-1.5)*k<16}if(hide)o.g.visible=false}}
+  function fade(cam,p){groups.forEach(g=>g.visible=Math.hypot(g.position.x-cam.x,g.position.z-cam.z)<215);big.forEach((g,i)=>{const P=i?PLACES.hall:PLACES.museum;let hide=false;for(let k=.08;k<=1&&!hide;k+=.08){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k,y=1.5+(cam.y-1.5)*k;hide=Math.abs(x-P.x)<P.hx+1&&Math.abs(z-P.z)<P.hz+1&&y<(i?16:17)}if(hide)g.visible=false});for(const o of fronts){let hide=false;for(let k=.08;k<=1&&!hide;k+=.08){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k;hide=Math.abs(x-o.x)<7.6&&Math.abs(z-o.z)<5.6&&1.5+(cam.y-1.5)*k<9.5}if(hide)o.g.visible=false}for(const o of giants){let hide=false;for(let k=.06;k<=1&&!hide;k+=.06){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k;hide=Math.hypot(x-o.x,z-o.z)<4.2&&1.5+(cam.y-1.5)*k<16}if(hide)o.g.visible=false}}
   return {giants,solids,taps,collide,seal,near,fade,news,tick:(t,p)=>anim.forEach(f=>f(t,p))};
 }

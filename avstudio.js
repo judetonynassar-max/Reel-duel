@@ -1,7 +1,7 @@
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
 import {paint} from "./judoslook.js?v=6";
-import {likesOf,likedToday,like,summary} from "./avtown.js?v=22";
+import {likesOf,likedToday,like,summary} from "./avtown.js?v=23";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -335,7 +335,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Walking to Judosville…</div>`;
-  try{const m=await import("./avplaza.js?v=45");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judosville.</div>`}}
+  try{const m=await import("./avplaza.js?v=46");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judosville.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
