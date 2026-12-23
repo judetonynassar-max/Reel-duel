@@ -1,14 +1,12 @@
-/* Plaza interiors. Ground and upper floors share a footprint. Each saves its
-   own paint, dividers and furniture. Only the ground floor owns the stairs. */
-import {SIZE,SLOTS,EXTRA_MAX,EXW,DOORX,plan,canPlace,mounted,snap,constrain} from "./avplan.js?v=2";
-export {SIZE,SLOTS,EXTRA_MAX,EXW};
+/* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
+   Build mode changes the plan, Decorate moves furniture and paints. */
+import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=1";
 import {actsFor} from "./avprops.js?v=7";
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
 import {festive,festiveModel} from "./avholiday.js?v=1";
 const ALLTABS=[["xm","Christmas"],...STYLES,...HOME_TABS];
-export const exPrice=n=>1500+1000*n;
-const H=3.4,DIV_PRICE=500;
+const H=3.4;
 /* [id, name, price, walk radius, fancy] */
 export const ITEMS=[
  ["door","Oak doorway",0,0],["window","Bay window",0,0],["stairs","Duplex stairs",0,1.25],
@@ -106,63 +104,48 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
     return g}}
 
 export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=makeModels(T),model=id=>{const g=model0(id);g.scale.setScalar(scaleOf(id));return g};
-  let G=null,st=null,saveT=0,buildMap=null,buildStart=null,buildPick=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
-  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="deco" class="rm-b g">Decorate</button></div>
+  let G=null,st=null,saveT=0,plan=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
+  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="build" class="rm-b b">Build</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="rooms">Rooms</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-body"></div></div>
-    <div class="rm-build" hidden><section class="rm-build-card"><header><b>Build a room</b><span>Drag beside your house · 2–8 tiles per side</span><button data-build="cancel" aria-label="Close room builder">×</button></header><svg class="rm-build-grid" role="application" aria-label="Drag on the grid to size a new room"></svg><footer><span class="rm-build-status">Drag to choose a room</span><button data-build="confirm" disabled>Build room</button></footer></section></div>`;
+    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-body"></div></div>
+    <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
-  function layout(){Object.assign(st,plan(st.tier,st.home.x,st.home.dirs,st.home.additions))}
-  function segs(){return st.rooms}
-  function groups(){const n=segs().length,out=[];let cur=[0];for(let i=1;i<n;i++){if(st.R.d[i-1]===1){out.push(cur);cur=[i]}else cur.push(i)}out.push(cur);return out}
+  function layout(){Object.assign(st,boxOf(st.rooms));st.walls=wallsOf(st.rooms)}
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
   function tw(){const p=me();if(!p.town)p.town={p:{}};return p.town}
   function save(){clearTimeout(saveT);saveT=setTimeout(()=>{J.save&&J.save()},350)}
-  function write(){if(!st||!st.edit)return;st.R.it=st.items.filter(i=>!st.level||i.id!=="stairs").map(i=>`${i.id}:${Math.round(i.x*10)}:${Math.round(i.z*10)}:${i.r}`);save()}
+  function write(){if(!st||!st.edit)return;st.R.it=st.items.filter(i=>!st.level||i.id!=="stairs").map(i=>`${i.id}:${Math.round(i.x*10)}:${Math.round(i.z*10)}:${i.r}`);
+    saveHouse(st.h,st.home);const e=(tw().p||{})[st.pid];if(e&&e.t>0)e.t=Math.max(e.t,tierOf(st.h));save()}
 
   /* ---------------- build the room ---------------- */
   function build(){if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
     G=new T.Group();C.sc.add(G);
-    const R=st.R;
-    st.sides={front:new T.Group(),back:new T.Group(),left:new T.Group(),right:new T.Group()};
-    Object.values(st.sides).forEach(s=>G.add(s));
-    const wallC=k=>(WALLS[R.w[k]||0]||WALLS[0])[2];
-    function block(parent,axis,at,a,b,low,high,mat){
+    const wallC=k=>k<0?"#ffffff":(WALLS[st.rooms[k].w]||WALLS[0])[2];
+    function block(parent,axis,at,a,b,low,high,mat,th=.18){
       if(b-a<.001||high<=low)return;
       const vertical=axis==="x",mid=(a+b)/2;
-      const mesh=new T.Mesh(new T.BoxGeometry(vertical ? .18 : b-a,high-low,vertical?b-a:.18),mat);
+      const mesh=new T.Mesh(new T.BoxGeometry(vertical?th:b-a,high-low,vertical?b-a:th),mat);
       mesh.position.set(vertical?at:mid,(high+low)/2,vertical?mid:at);parent.add(mesh)
     }
-    function panel(r,k,rot){
-      const side=["z0","x0","z1","x1"][rot];
-      if(r[side]!==st[side])return;
-      const axis=side[0],line=axis==="x"?"z":"x",a=r[line+"0"],b=r[line+"1"];
-      const at=r[side]+(rot<2?-.09:.09),group=st.sides[["back","left","front","right"][rot]];
-      const mat=M(wallC(k)),piece=(p,q,l=0,h=H)=>block(group,axis,at,p,q,l,h,mat);
-      const cuts=st.items.filter(i=>mounted(i)&&i.r===rot&&i[line]>a&&i[line]<b);
-      const fixed=(id,v)=>{
-        const obj=model(id);obj.rotation.y=rot*Math.PI/2;
-        obj.position.set(axis==="x"?at:v,0,axis==="z"?at:v);group.add(obj);
-        cuts.push({id,[line]:v});
-      };
-      const dx=DOORX[st.tier];
-      if(rot===2&&!st.level&&dx>a&&dx<b)fixed("door",dx);
-      if(rot===0&&cuts.every(i=>Math.abs(i[line]-(a+b)/2)>=2.4))fixed("window",(a+b)/2);
-      let end=a;
-      for(const i of cuts.sort((u,v)=>u[line]-v[line])){
-        const l=i[line]-.98,h=i[line]+.98;
-        piece(end,l);
-        if(i.id==="window")piece(l,h,0,.78);
-        piece(l,h,i.id==="door"?3:2.8,H);end=h;
+    const frame=M("#8a5634"),trim=M("#faf3df");
+    /* each wall is its own piece, so only the ones in front of you drop down */
+    st.wallG=st.walls.map(w=>{
+      const g=new T.Group(),out=isOut(w),sides=out?[[w.at+outward(w)*.09,.18,M(wallC(Math.max(w.lo,w.hi)))]]:[[w.at-.045,.09,M(wallC(w.lo))],[w.at+.045,.09,M(wallC(w.hi))]];
+      const piece=(a,b,l=0,h=H)=>sides.forEach(([at,th,m])=>block(g,w.axis,at,a,b,l,h,m,th));
+      let end=w.a;
+      for(const o of opsOn(w,st.fl.ops)){
+        const hw=Math.min(HW[o.k],(w.b-w.a)/2),l=o.pos-hw,h=o.pos+hw,top=o.k==="w"?2.8:o.k==="a"?3.05:3;
+        piece(end,l);if(o.k==="w")piece(l,h,0,.78);piece(l,h,top,H);end=h;
+        if(out){const ob=model(o.k==="w"?"window":"door"),rot=w.axis==="z"?(outward(w)<0?0:2):(outward(w)<0?1:3);ob.rotation.y=rot*Math.PI/2;const at=w.at+outward(w)*.09;ob.position.set(w.axis==="x"?at:o.pos,0,w.axis==="z"?at:o.pos);g.add(ob)}
+        else{const m=o.k==="a"?trim:frame;block(g,w.axis,w.at,l-.07,l+.05,0,top,m,.3);block(g,w.axis,w.at,h-.05,h+.07,0,top,m,.3);block(g,w.axis,w.at,l-.12,h+.12,top-.05,top+.1,m,.34)}
       }
-      piece(end,b);
-    }
+      piece(end,w.b);g.userData.wall=w;G.add(g);return g});
     st.grid=new T.Group();G.add(st.grid);
     const lines=[],y=.035;
-    st.rooms.forEach((r,k)=>{
+    st.rooms.forEach(r=>{
       const w=r.x1-r.x0,d=r.z1-r.z0;
-      const F=FLOORS[R.f[k]||0]||FLOORS[0],t=new T.CanvasTexture(floorCanvas(F[2],F[3]));
+      const F=FLOORS[r.f]||FLOORS[0],t=new T.CanvasTexture(floorCanvas(F[2],F[3]));
       t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/2,d/2);
       const floor=M("#ffffff",{map:t});
       function slab(left,right,back,front){
@@ -180,58 +163,21 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
         slab(r.x0,l,r.z0,r.z1);slab(h,r.x1,r.z0,r.z1);
         slab(l,h,r.z0,u);slab(l,h,v,r.z1);
       }else slab(r.x0,r.x1,r.z0,r.z1);
-      for(let i=0;i<4;i++)panel(r,k,i);
       for(let x=Math.ceil(r.x0);x<=r.x1;x++)lines.push(x,y,r.z0,x,y,r.z1);
       for(let z=Math.ceil(r.z0);z<=r.z1;z++)lines.push(r.x0,y,z,r.x1,y,z);
     });
     const ge=new T.BufferGeometry();ge.setAttribute("position",new T.Float32BufferAttribute(lines,3));
     const gm=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});own.push(gm);
     st.grid.add(new T.LineSegments(ge,gm));st.grid.visible=st.deco;
-    st.divs=[];st.divG=[];
-    st.walls.forEach((w,i)=>{
-      if(R.d[i]!==1)return;
-      const dg=new T.Group(),m=M(wallC(i+1));G.add(dg);
-      const {axis,at,a,b,gap}=w;
-      block(dg,axis,at,a,gap-1,0,H,m);block(dg,axis,at,gap+1,b,0,H,m);
-      block(dg,axis,at,gap-1,gap+1,3,H,m);
-      dg.userData.wall=w;st.divs.push(w);st.divG.push(dg);
-    });
-    garden();st.items.forEach(placeMesh);if(st.sel)ring();
+    below(block);st.items.forEach(placeMesh);if(st.sel)ring();
     const toggle=$("[data-r=level]");
     toggle.hidden=!st.stair;toggle.textContent=st.level?"↓ Downstairs":"↑ Upstairs";
     C.onLayout?.(st);
   }
-  // Batch the lawn, pavers and planting into two draw calls around the real street.
-  function garden(){
-    const {x0,x1,z0,z1,W,D}=st,cx=(x0+x1)/2,cz=(z0+z1)/2;
-    const blocks=[],leaves=[],y=-.11-st.level*H;
-    blocks.push([cx,y-.09,cz,W+6,.16,D+6,"#85b958"]);
-    if(st.level){
-      for(const x of [x0,x1])blocks.push([x,-H/2-.13,cz,.14,H,D,"#cdaf89"]);
-      for(const z of [z0,z1])blocks.push([cx,-H/2-.13,z,W,H,.14,"#cdaf89"]);
-    }
-    const dx=DOORX[st.tier];
-    for(let n=0;n<5;n++)blocks.push([dx,y,z1+.36+n*.68,1.94,.05,.58,n%2?"#e3c49c":"#f3d5a6"]);
-    for(let n=0;n<=W+4;n++){
-      const x=x0-2+n;
-      leaves.push([x,y+.5,z0-1.65,.82,.7+.1*(n%3),.78,n%2?"#418650":"#549840"]);
-      for(let j=0;j<3;j++)leaves.push([x-.3+j*.29,y+1.12+(j%2)*.12,z0-1.45,.14,.16,.15,["#f9698b","#fff2ab","#ff9876"][(n+j)%3]]);
-    }
-    for(const x of [x0-1.55,x1+1.55]){
-      for(let z=z0;z<=z1;z+=1.15)leaves.push([x,y+.37,z,.62,.5,.8,"#49954b"]);
-      for(const z of [z0-1,z1-1]){
-        blocks.push([x,y+1.4,z,.32,2.8,.32,"#92512c"]);
-        leaves.push([x,y+3,z,1.35,2,1.35,"#2d814b"],[x+.35,y+3.75,z,1,1.35,1,"#60aa52"]);
-      }
-    }
-    for(const [parts,geo] of [[blocks,new T.BoxGeometry()],[leaves,new T.IcosahedronGeometry(1,0)]]){
-      const batch=new T.InstancedMesh(geo,M("#ffffff"),parts.length),matrix=new T.Matrix4();
-      parts.forEach(([x,y,z,w,h,d,col],i)=>{
-        batch.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));batch.setColorAt(i,new T.Color(col));
-      });
-      G.add(batch);
-    }
-  }
+  /* upstairs you look down on the ground floor's walls and flat roofs; the garden around is the real one */
+  function below(block){if(!st.level)return;const g=st.h.fl[0],m=M(st.h.sty?"#eef0f4":"#e6d6b4"),t=M(st.h.sty?"#d5d9e2":"#cf6a4c");
+    wallsOf(g.rooms).filter(isOut).forEach(w=>block(G,w.axis,w.at+outward(w)*.09,w.a,w.b,-H-.2,-.16,m));
+    g.rooms.forEach(q=>{if(st.stair&&roomAt([q],st.stair.x,st.stair.z)>=0)return;const a=new T.Mesh(new T.BoxGeometry(q.x1-q.x0,.08,q.z1-q.z0),t);a.position.set((q.x0+q.x1)/2,-.2,(q.z0+q.z1)/2);G.add(a)})}
   function placeMesh(i){
     if(i.g)G.remove(i.g);
     i.g=model(i.id);
@@ -252,38 +198,39 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   /* ---------------- enter / leave ---------------- */
   function loadFloor(level){
     const home=st.home;
+    if(level&&!st.h.fl[1])upper();
     const R=level?(home.up ||= {}):home;
-    st.level=level;st.R=R;st.part=0;drag=down=null;
-    for(const k of ["d","f","w","it"])if(!Array.isArray(R[k]))R[k]=[];
-    for(let i=0;i<home.x;i++)R.d[SLOTS[st.tier].length+i]=1;
-    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&
-      (a[0]!=="stairs"||(!level&&st.tier>1))).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3}));
+    st.level=level;st.R=R;st.fl=st.h.fl[level];st.rooms=st.fl.rooms;st.part=0;drag=down=null;
+    if(!Array.isArray(R.it))R.it=[];
+    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&!["door","window"].includes(a[0])&&(a[0]!=="stairs"||!level)).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3}));
     if(!level)st.stair=st.items.find(i=>i.id==="stairs");
     else st.items.push(st.stair);
-    st.items.forEach(i=>clampItem(i));build();
+    layout();st.items.forEach(i=>{if(roomAt(st.rooms,i.x,i.z)<0)clampItem(i)});build();
     $(".rm-nm").textContent=st.name+(level?" · Upper":"");
   }
+  /* the first room upstairs is the one above the stairs, for free */
+  function upper(){const g=st.h.fl[0].rooms,s=st.stair,i=Math.max(0,roomAt(g,s.x,s.z)),q=g[i],fl=st.h.fl[1]={rooms:[{...q,p:0}],ops:[]};
+    for(const [x,z] of [[(q.x0+q.x1)/2,q.z0],[(q.x0+q.x1)/2,q.z1]]){const o=freeWall(fl,"w",x,z,1,null);if(o)fl.ops.push(o)}}
   function changeFloor(){
     if(!st?.stair)return;
     bubClose();select(null);write();
     loadFloor(1-st.level);
-    if(st.deco)tray();
+    if(st.deco){tray();C.onDeco?.(true)}
     const i=st.stair,angle=i.r*Math.PI/2+(st.level?Math.PI:0);
     C.onFloor?.(st.level,i.x+2.4*Math.sin(angle),i.z+2.4*Math.cos(angle));
   }
   function enter(o){
     const home=o.edit?o.R:JSON.parse(JSON.stringify(o.R||{}));
-    home.x=Math.max(0,Math.min(EXTRA_MAX-1-SLOTS[o.tier].length,home.x|0));
-    home.dirs=Array.from({length:home.x},(_,i)=>home.dirs?.[i]&3);
-    home.additions=Array.from({length:home.x},(_,i)=>home.additions?.[i]||null);
     if(o.edit)try{refund()}catch(e){}
-    st={pid:o.pid,tier:o.tier,home,edit:!!o.edit,name:o.name,sel:null,deco:false,tab:"furn"};
-    layout();loadFloor(0);
-    $("[data-r=deco]").style.display=st.edit?"":"none";$("[data-r=invite]").style.display=st.edit?"":"none";
+    st={pid:o.pid,home,h:readHouse(o.tier,home),edit:!!o.edit,name:o.name,sel:null,op:null,deco:false,mode:"",tab:"furn"};
+    st.sig=JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);loadFloor(0);
+    for(const k of ["deco","invite","build"])$(`[data-r=${k}]`).style.display=st.edit?"":"none";
     ui.classList.add("on");setDeco(false);
-    return {x:DOORX[o.tier],z:st.z1-1.4}
+    const doors=st.fl.ops.map(op=>({op,w:wallOf(st.walls,op)})).filter(d=>d.op.k==="d"&&d.w&&isOut(d.w)),d=doors.find(d=>o.via&&d.op.axis===o.via.axis&&Math.abs(d.op.at-o.via.at)<.1&&Math.abs(d.op.pos-o.via.pos)<.1)||doors.find(d=>d.op.axis==="z"&&outward(d.w)>0)||doors[0];
+    if(!d)return {x:(st.rooms[0].x0+st.rooms[0].x1)/2,z:(st.rooms[0].z0+st.rooms[0].z1)/2,f:Math.PI};
+    const n=outward(d.w),v=d.op.at-n*1.4;return d.op.axis==="z"?{x:d.op.pos,z:v,f:n>0?Math.PI:0}:{x:v,z:d.op.pos,f:n>0?-Math.PI/2:Math.PI/2}
   }
-  function exit(){if(!st)return;bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});G=null;RG=null;st=null;ui.classList.remove("on")}
+  function exit(){if(!st)return false;bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});const ch=st.sig!==JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);G=null;RG=null;OG=null;st=null;ui.classList.remove("on");return ch}
 
   /* ---------------- tap bubbles (prop actions, kisses) ---------------- */
   let BUB=null;function bubClose(){if(BUB){BUB.el.remove();BUB=null}}
@@ -295,59 +242,48 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   function pickAt(e){return st&&!st.deco?pickItem(e):null}
 
   /* ---------------- walking inside ---------------- */
+  const LAST=new WeakMap();
   function clamp(p,quiet){if(!st)return;
-    const exit=constrain(st,p);
-    st.items.forEach(i=>{const r=item(i.id)[3];if(!r)return;const ddx=p.x-i.x,ddz=p.z-i.z,d=Math.hypot(ddx,ddz)||.01;if(d<r+.3){p.x=i.x+ddx/d*(r+.3);p.z=i.z+ddz/d*(r+.3)}});
-    constrain(st,p);
-    if(!quiet&&!st.deco&&exit)C.onExit?.()}
-  function camTarget(p){return st&&st.deco?new T.Vector3((st.x0+st.x1)/2,0,(st.z0+st.z1)/2+st.D*.32):p}
+    const exit=walk(st.fl,st.walls,st.level,p,LAST.get(p));
+    if(!quiet||st.items.length)st.items.forEach(i=>{const r=item(i.id)[3];if(!r)return;const ddx=p.x-i.x,ddz=p.z-i.z,d=Math.hypot(ddx,ddz)||.01;if(d<r+.3){p.x=i.x+ddx/d*(r+.3);p.z=i.z+ddz/d*(r+.3)}});
+    walk(st.fl,st.walls,st.level,p,LAST.get(p));LAST.set(p,{x:p.x,z:p.z});
+    if(!quiet&&!st.deco&&exit)C.onExit?.(exit)}
+  function camTarget(p){return st&&st.deco?new T.Vector3((st.x0+st.x1)/2,0,(st.z0+st.z1)/2+st.D*(st.mode==="build"&&C.cam().aspect>1.2?.4:.32)):p}
   function cut(camP,pp){if(!st)return;bubPos();
-    st.divG.forEach(dg=>{
-      const {axis,at}=dg.userData.wall;
-      const tg=st.deco ? .19 : pp&&(camP[axis]-at)*(pp[axis]-at)<0 ? .08 : 1;
-      dg.scale.y+=(tg-dg.scale.y)*.25;
-    });
-    const x=camP.x-(st.deco?(st.x0+st.x1)/2:pp.x),z=camP.z-(st.deco?(st.z0+st.z1)/2:pp.z);
-    const l=Math.hypot(x,z)||1,vx=x/l,vz=z/l;
-    for(const i of st.items)if(mounted(i))i.g.visible=st.deco||[vz,vx,-vz,-vx][i.r]>=-.3;
-    [["front",0,1],["back",0,-1],["left",-1,0],["right",1,0]].forEach(([k,nx,nz])=>{const s=st.sides[k],tg=(nx*vx+nz*vz)>.3?.08:1;s.scale.y+=(tg-s.scale.y)*.25;s.visible=s.scale.y>.1})}
+    const cx=st.deco?(st.x0+st.x1)/2:pp.x,cz=st.deco?(st.z0+st.z1)/2:pp.z,vx=camP.x-cx,vz=camP.z-cz,l=Math.hypot(vx,vz)||1;
+    for(const g of st.wallG){const w=g.userData.wall;let tg=1;
+      if(st.deco){tg=!isOut(w)?(st.mode==="build"?.4:.19):(w.axis==="x"?vx:vz)/l*outward(w)>.3?(st.mode==="build"?.22:.08):1}
+      else{const a=w.axis==="x"?camP.x-w.at:camP.z-w.at,b=w.axis==="x"?pp.x-w.at:pp.z-w.at;if(a*b<0){const f=b/(b-a),m=w.axis==="x"?pp.z+(camP.z-pp.z)*f:pp.x+(camP.x-pp.x)*f;/* only walls near the line between you and the camera */if(m>w.a-9&&m<w.b+9)tg=.08}}
+      g.scale.y+=(tg-g.scale.y)*.25}}
 
   /* ---------------- decorating ---------------- */
-  function setDeco(on){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
-  function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i)s.querySelector("b").textContent=item(i.id)[1]}
+  function setDeco(on,mode){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;st.mode=on?mode||"deco":"";ui.classList.toggle("bld",st.mode==="build");opSel(null);bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";$("[data-r=build]").hidden=st.deco||!st.edit;if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
+  function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i){s.querySelector("b").textContent=item(i.id)[1];$("[data-r=rot]").hidden=false;$("[data-r=store]").textContent="Put away"}}
+  /* furniture stays inside the room it is in (or the closest one) */
   function clampItem(i){
-    if(mounted(i))return snap(st,i);
-    const stairs=i.id==="stairs",m=stairs?2.9:Math.max(.3,Math.min(1.1,item(i.id)[3]*.75+.2));
-    i.x=Math.max(st.x0+m,Math.min(st.x1-m,i.x));i.z=Math.max(st.z0+m,Math.min(st.z1-m,i.z));
-    if(stairs)for(const w of st.walls){
-      const k=w.axis;
-      if(Math.abs(i[k]-w.at)<2.9)i[k]=w.at+(i[k]>=w.at?2.9:-2.9);
-    }
-  }
+    const stairs=i.id==="stairs",m=stairs?0:Math.max(.3,Math.min(1.1,item(i.id)[3]*.75+.2)),mx=stairs?(i.r%2?2.1:1.05):m,mz=stairs?(i.r%2?1.05:2.1):m;let b=null;
+    for(const r of st.rooms){const fit=(v,a,c,m)=>c-a<2*m?(a+c)/2:Math.max(a+m,Math.min(c-m,v)),x=fit(i.x,r.x0,r.x1,mx),z=fit(i.z,r.z0,r.z1,mz),small=stairs&&(r.x1-r.x0<2*mx||r.z1-r.z0<2*mz),d=Math.hypot(x-i.x,z-i.z)+(small?500:0);if(!b||d<b.d)b={d,x,z,small}}
+    if(b){i.x=b.x;i.z=b.z}return b&&!b.small}
   function freeSpot(r){
     const cx=(st.x0+st.x1)/2,cz=(st.z0+st.z1)/2;
     for(let k=0;k<120;k++){
       const a=k*2.4,d=k*.18,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*.7;
-      if(x<st.x0+.6||x>st.x1-.6||z<st.z0+.6||z>st.z1-.6)continue;
+      const q=st.rooms[roomAt(st.rooms,x,z)];if(!q||x<q.x0+.6||x>q.x1-.6||z<q.z0+.6||z>q.z1-.6)continue;
       if(st.items.every(o=>Math.hypot(o.x-x,o.z-z)>r+item(o.id)[3]+.1))return [x,z]
     }
-    return [cx,cz]
+    const q=st.rooms[0];return [(q.x0+q.x1)/2,(q.z0+q.z1)/2]
   }
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
     if(!st.edit||!it)return;
-    if(id==="stairs"&&(st.stair||st.tier<2))return C.toast("One staircase per house or villa");
-    if(id==="door"&&st.level)return C.toast("Exterior doors go downstairs");
+    if(id==="door"||id==="window")return;if(id==="stairs"&&(st.stair||st.level))return C.toast("One staircase per house");
     if(st.items.length>=150){C.toast("This room is full");return}
     if((inv[id]|0)>0)inv[id]--;else if(it[2]){if(!J.spend||!J.spend(it[2],"room:item:"+id)){C.toast(`You need ${fmt(it[2])} coins for the ${it[1].toLowerCase()}`);return}C.paintCoins&&C.paintCoins()}
     const [x,z]=freeSpot(it[3]),i={id,x:Math.round(x*2)/2,z:Math.round(z*2)/2,r:0};
-    if(id==="stairs"){i.x=SIZE[st.tier][0]/2-3;i.z=-SIZE[st.tier][1]/2+3}
-    if(mounted(i)){
-      i.z=st.z0;i.x=st.x0+1.6;
-      if(!snap(st,i))return C.toast("No free wall space");
-    }else clampItem(i);
+    if(id==="stairs"){const q=st.rooms.slice().sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];i.x=q.x1-1.1;i.z=q.z0+2.2}
+    if(!clampItem(i)&&id==="stairs")return C.toast("The stairs need a room of at least 3 × 5");
     st.items.push(i);
-    if(id==="stairs"){st.stair=i;C.toast("Tap the stairs or Upstairs to change floors")}
-    if(mounted(i)||id==="stairs")build();else placeMesh(i);
+    if(id==="stairs"){st.stair=i;C.toast("Stairs are in. Tap Upstairs to go up")}
+    if(id==="stairs")build();else placeMesh(i);
     select(i);write();tray();C.onPlaced?.()
   }
   function storeSel(){
@@ -355,84 +291,82 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(i.id==="stairs"){
       if(st.level)return C.toast("Move the stairs from downstairs");
       if(st.home.up?.it?.length)return C.toast("Put away upstairs furniture first");
-      st.stair=null;
+      if(st.h.fl[1]?.rooms.some(q=>q.p))return C.toast("Remove the rooms you built upstairs first");
+      st.stair=null;st.h.fl[1]=null;delete st.home.up;
     }
     if(item(i.id)[2]){
       const t=tw(),inv=t.inv=t.inv||{};inv[i.id]=Math.min(99,(inv[i.id]|0)+1);
     }
     G.remove(i.g);st.items.splice(st.items.indexOf(i),1);select(null);
-    if(mounted(i)||i.id==="stairs")build();
+    if(i.id==="stairs")build();
     write();tray();C.toast("Put away. Find it in the tray.")
   }
   function rotSel(){
     const i=st.sel;if(!i)return;
-    if(mounted(i)){snap(st,i,true);build()}
-    else{i.r=(i.r+1)&3;i.g.rotation.y=i.r*Math.PI/2}
+    const o={x:i.x,z:i.z,r:i.r};i.r=(i.r+1)&3;if(i.id==="stairs"&&(!clampItem(i)||!stairFits(i))){Object.assign(i,o);return C.toast("No space to turn the stairs here")}i.g.position.x=i.x;i.g.position.z=i.z;i.g.rotation.y=i.r*Math.PI/2;ring();
     write()
   }
   function paint(kind,idx){const list=kind==="w"?WALLS:FLOORS,e=list[idx],os=ownedSet();
     if(e[e.length-1]>0&&!os.has(e[0])){const pr=e[e.length-1];if(!J.spend||!J.spend(pr,"room:"+(kind==="w"?"wall":"floor")+":"+e[0])){C.toast(`You need ${fmt(pr)} coins`);return}const t=tw();t.ow=(t.ow||[]).concat([e[0]]);C.paintCoins&&C.paintCoins()}
-    const n=segs().length;for(let k=0;k<n;k++){if(st.R.w[k]==null)st.R.w[k]=0;if(st.R.f[k]==null)st.R.f[k]=0}const g=groups().find(x=>x.includes(st.part))||[0];g.forEach(k=>{(kind==="w"?st.R.w:st.R.f)[k]=idx});build();write();tray()}
-  function roomPrice(n,r){return Math.max(100,Math.ceil(exPrice(n)*(r.x1-r.x0)*(r.z1-r.z0)/(EXW*EXW)))}
-  function roomRect(a,b){return {x0:buildMap.ax+Math.min(a.x,b.x),x1:buildMap.ax+Math.max(a.x,b.x)+1,z0:buildMap.az+Math.min(a.z,b.z),z1:buildMap.az+Math.max(a.z,b.z)+1}}
-  function roomCell(e){
-    const svg=$(".rm-build-grid"),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
-    const q=p.matrixTransform(svg.getScreenCTM().inverse());
-    return {x:Math.max(buildMap.ix0,Math.min(buildMap.ix1-1,Math.floor(q.x/buildMap.scale+buildMap.xMin-buildMap.ax))),
-      z:Math.max(buildMap.iz0,Math.min(buildMap.iz1-1,Math.floor(q.y/buildMap.scale+buildMap.zMin-buildMap.az)))}
-  }
-  function drawRoomGrid(){
-    if(!buildMap)return;
-    const {xMin,zMin,ix0,ix1,iz0,iz1,scale,ax,az}=buildMap,svg=$(".rm-build-grid");
-    const width=(ix1-ix0)*scale,height=(iz1-iz0)*scale;
-    const X=x=>(x-xMin)*scale,Y=z=>(z-zMin)*scale,lines=[];
-    for(let i=ix0;i<=ix1;i++){const x=(i-ix0)*scale;lines.push(`M${x} 0v${height}`)}
-    for(let i=iz0;i<=iz1;i++){const y=(i-iz0)*scale;lines.push(`M0 ${y}h${width}`)}
-    const rooms=st.rooms.map(r=>`<rect class="rm-grid-house" x="${X(r.x0)}" y="${Y(r.z0)}" width="${(r.x1-r.x0)*scale}" height="${(r.z1-r.z0)*scale}" rx="3"/>`).join("");
-    let preview="";
-    if(buildPick){
-      const r=roomRect(buildStart,buildPick),w=r.x1-r.x0,d=r.z1-r.z0;
-      const valid=w>=2&&d>=2&&w<=EXW&&d<=EXW&&canPlace(st.rooms,r);
-      preview=`<rect class="rm-grid-new ${valid?"valid":"invalid"}" x="${X(r.x0)}" y="${Y(r.z0)}" width="${w*scale}" height="${d*scale}" rx="3"/>`;
-      const n=st.home.x|0,price=roomPrice(n,r);
-      $(".rm-build-status").textContent=valid?`${w} × ${d} tiles · ${fmt(price)} coins`:"Choose a clear spot beside your house (2–8 tiles per side)";
-      $("[data-build=confirm]").disabled=!valid;
-      $("[data-build=confirm]").textContent=valid?`Build · ${fmt(price)}`:"Build room";
-    }else{
-      $(".rm-build-status").textContent="Drag to choose a room";
-      $("[data-build=confirm]").disabled=true;$("[data-build=confirm]").textContent="Build room";
-    }
-    svg.innerHTML=`<path class="rm-grid-lines" d="${lines.join("")}"/>${rooms}${preview}`;
-  }
-  function openRoomBuilder(){
-    const max=EXTRA_MAX-1-SLOTS[st.tier].length;
-    if(st.home.x>=max){C.toast("This house has the most rooms it can have");return}
-    const ax=-SIZE[st.tier][0]/2,az=-SIZE[st.tier][1]/2,scale=12;
-    const ix0=Math.floor(st.x0-EXW-ax),ix1=Math.ceil(st.x1+EXW-ax);
-    const iz0=Math.floor(st.z0-EXW-az),iz1=Math.ceil(st.z1+EXW-az);
-    buildMap={ax,az,scale,ix0,ix1,iz0,iz1,xMin:ax+ix0,zMin:az+iz0};
-    buildStart=buildPick=null;
-    const svg=$(".rm-build-grid");
-    svg.setAttribute("viewBox",`0 0 ${(ix1-ix0)*scale} ${(iz1-iz0)*scale}`);
-    drawRoomGrid();$(".rm-build").hidden=false;
-  }
-  function closeRoomBuilder(){
-    $(".rm-build").hidden=true;buildMap=buildStart=buildPick=null;
-  }
-  function addRoom(r){
-    const base=SLOTS[st.tier].length+1,max=EXTRA_MAX-base,n=st.home.x|0;
-    if(n>=max){C.toast("This house has the most rooms it can have");return}
-    if(!canPlace(st.rooms,r)||r.x1-r.x0<2||r.z1-r.z0<2||r.x1-r.x0>EXW||r.z1-r.z0>EXW){C.toast("Choose a clear room space beside your house");return}
-    const pr=roomPrice(n,r);if(!J.spend||!J.spend(pr,"room:add:"+st.pid+":"+(n+1))){C.toast(`You need ${fmt(pr)} coins for a new room`);return}C.paintCoins&&C.paintCoins();
-    st.home.x=n+1;st.home.dirs.push(0);st.home.additions[n]=r;
-    st.R.d[SLOTS[st.tier].length+n]=1;layout();
-    st.items.forEach(clampItem);build();write();tray();closeRoomBuilder();C.onDeco?.(true);C.toast("New room added!")
-  }
-  function divider(i){const d=st.R.d,v=d[i]|0;
-    if(v===1){d[i]=2;const g=groups().find(x=>x.includes(i));g.forEach(k=>{st.R.w[k]=st.R.w[g[0]]|0;st.R.f[k]=st.R.f[g[0]]|0})}
-    else if(v===2)d[i]=1;
-    else{if(!J.spend||!J.spend(DIV_PRICE,"room:div:"+st.pid+":"+i)){C.toast(`You need ${fmt(DIV_PRICE)} coins`);return}C.paintCoins&&C.paintCoins();d[i]=1}
-    for(let k=0;k<SLOTS[st.tier].length;k++)if(d[k]==null)d[k]=0;st.part=Math.min(st.part,segs().length-1);st.items.forEach(clampItem);build();write();tray()}
+    const q=st.rooms[st.part]||st.rooms[0];q[kind]=idx;build();write();tray()}
+  /* stairs have to come out inside a room upstairs */
+  const stairFits=i=>{const u=st.h.fl[1];if(!u)return true;const rx=i.r%2?2:1,rz=i.r%2?1:2;return u.rooms.some(q=>i.x-rx>=q.x0-.05&&i.x+rx<=q.x1+.05&&i.z-rz>=q.z0-.05&&i.z+rz<=q.z1+.05)};
+  /* ---------------- drawing rooms on the plan ---------------- */
+  const GS=20;
+  function openPlan(){select(null);opSel(null);write();const h=st.h,pl=h.pl,m=1.2,b=st;
+    /* show the part of the plot around the house, never a tiny whole plot */
+    const v=st.level?{x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1}:{x0:pl.x0,x1:pl.x1,z0:pl.z0,z1:pl.z1};
+    if(st.level)h.fl[0].rooms.forEach(q=>{v.x0=Math.min(v.x0,q.x0);v.x1=Math.max(v.x1,q.x1);v.z0=Math.min(v.z0,q.z0);v.z1=Math.max(v.z1,q.z1)});
+    else{v.x0=Math.max(v.x0,b.x0-10);v.x1=Math.min(v.x1,b.x1+10);v.z0=Math.max(v.z0,b.z0-10);v.z1=Math.min(v.z1,b.z1+10)}
+    plan={x0:v.x0-m,x1:v.x1+m,z0:v.z0-m,z1:v.z1+m,ax:st.rooms[0].x0,az:st.rooms[0].z0,pick:null,sel:-1,drag:null};
+    $(".rm-build-card header b").textContent=st.level?"Draw a room upstairs":"Draw a room";
+    $(".rm-build-grid").setAttribute("viewBox",`0 0 ${(plan.x1-plan.x0)*GS} ${(plan.z1-plan.z0)*GS}`);$(".rm-build").hidden=false;drawPlan()}
+  function closeRoomBuilder(){$(".rm-build").hidden=true;plan=null}
+  function planPt(e){const svg=$(".rm-build-grid"),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:Math.max(plan.x0,Math.min(plan.x1,q.x/GS+plan.x0)),z:Math.max(plan.z0,Math.min(plan.z1,q.y/GS+plan.z0))}}
+  /* edges stick to whole squares, or to a wall that is already there */
+  function stick(v,k){const o=k==="x"?plan.ax:plan.az;let b=o+Math.round(v-o),d=.62;const rs=st.rooms.concat(st.level?st.h.fl[0].rooms:[]);for(const q of rs)for(const e of [q[k+"0"],q[k+"1"]])if(Math.abs(e-v)<d){d=Math.abs(e-v);b=e}return b}
+  function rectOf(a,b){const x0=stick(Math.min(a.x,b.x),"x"),x1=stick(Math.max(a.x,b.x),"x"),z0=stick(Math.min(a.z,b.z),"z"),z1=stick(Math.max(a.z,b.z),"z");return{x0,x1,z0,z1,w:0,f:0,p:0}}
+  function planDown(e){const p=planPt(e),q=plan.pick;plan.sel=-1;
+    if(q){const g=1.3,nx=p.x>q.x0-g&&p.x<q.x1+g,nz=p.z>q.z0-g&&p.z<q.z1+g;if(nx&&nz){const near=(v,a,b)=>Math.min(Math.abs(v-a),Math.abs(v-b))>Math.min(g,(b-a)/3)?0:Math.abs(v-a)<Math.abs(v-b)?-1:1;plan.drag={p,q:{...q},sx:near(p.x,q.x0,q.x1),sz:near(p.z,q.z0,q.z1)};return}}
+    plan.drag={p,draw:1,tap:roomAt(st.rooms,p.x,p.z)};plan.pick=null}
+  function planMove(e){const d=plan.drag;if(!d)return;const p=planPt(e);if(d.draw){if(Math.hypot(p.x-d.p.x,p.z-d.p.z)>.8)d.tap=-1;if(d.tap<0){const r=rectOf(d.p,p);plan.pick=r.x1>r.x0&&r.z1>r.z0?r:null}}
+    else{const dx=p.x-d.p.x,dz=p.z-d.p.z,q={...d.q};if(!d.sx&&!d.sz){const w=q.x1-q.x0,t=q.z1-q.z0;q.x0=stick(d.q.x0+dx,"x");q.x1=q.x0+w;q.z0=stick(d.q.z0+dz,"z");q.z1=q.z0+t}
+      else{if(d.sx<0)q.x0=Math.min(q.x1-1,stick(d.q.x0+dx,"x"));if(d.sx>0)q.x1=Math.max(q.x0+1,stick(d.q.x1+dx,"x"));if(d.sz<0)q.z0=Math.min(q.z1-1,stick(d.q.z0+dz,"z"));if(d.sz>0)q.z1=Math.max(q.z0+1,stick(d.q.z1+dz,"z"))}plan.pick=q}
+    drawPlan()}
+  function planUp(){const d=plan.drag;plan.drag=null;if(d&&d.draw&&d.tap>=0){plan.sel=d.tap;plan.pick=null}drawPlan()}
+  const num=v=>String(Math.round(v*10)/10);
+  function drawPlan(){if(!plan)return;$(".rm-build-card header span").textContent=`${fmt(SQUARE)} coins a square · you have ${fmt(J.coins?J.coins():me().jc||0)}`;const X=x=>((x-plan.x0)*GS).toFixed(1),Y=z=>((z-plan.z0)*GS).toFixed(1),L=v=>(v*GS).toFixed(1),rect=(q,c,x="")=>`<rect class="${c}" ${x} x="${X(q.x0)}" y="${Y(q.z0)}" width="${L(q.x1-q.x0)}" height="${L(q.z1-q.z0)}"/>`,pl=st.h.pl,ground=st.h.fl[0].rooms;
+    const area=st.level?boxOf(ground):{x0:pl.x0,x1:pl.x1,z0:pl.z0,z1:pl.z1};let s=st.level?ground.map(q=>rect(q,"pn-under")).join(""):rect(area,"pn-lot"),g="";
+    for(let x=plan.ax+Math.ceil(area.x0-plan.ax);x<=area.x1;x++)g+=`M${X(x)} ${Y(area.z0)}V${Y(area.z1)}`;for(let z=plan.az+Math.ceil(area.z0-plan.az);z<=area.z1;z++)g+=`M${X(area.x0)} ${Y(z)}H${X(area.x1)}`;s+=`<path class="pn-line" d="${g}"/>`;
+    st.rooms.forEach((q,i)=>{const F=FLOORS[q.f]||FLOORS[0],W=q.x1-q.x0,D=q.z1-q.z0;s+=rect(q,"pn-room"+(i===plan.sel?" on":""),`style="fill:${F[0]==="f5"?"#c9c9cf":F[3]}"`)+(W>2.5&&D>1.6?`<text class="pn-t" x="${X((q.x0+q.x1)/2)}" y="${Y((q.z0+q.z1)/2)}">${num(W)} × ${num(D)}</text>`:"")});
+    for(const o of st.fl.ops){const h=HW[o.k]*.95,c=o.k==="w"?"w":"d";s+=o.axis==="x"?`<path class="pn-${c}" d="M${X(o.at)} ${Y(o.pos-h)}V${Y(o.pos+h)}"/>`:`<path class="pn-${c}" d="M${X(o.pos-h)} ${Y(o.at)}H${X(o.pos+h)}"/>`}
+    const stt=$(".rm-build-status"),ok=$("[data-build=confirm]"),rm=$("[data-build=remove]");rm.hidden=true;ok.hidden=false;ok.disabled=true;ok.textContent="Build";
+    if(plan.pick){const q=plan.pick,why=whyNot(st.h,st.level,q),pr=priceOf(q),W=q.x1-q.x0,D=q.z1-q.z0;s+=rect(q,"pn-new "+(why?"bad":"ok"));for(const [x,z] of [[q.x0,q.z0],[q.x1,q.z0],[q.x1,q.z1],[q.x0,q.z1]])s+=`<circle class="pn-h" cx="${X(x)}" cy="${Y(z)}" r="7"/>`;if(W>=2&&D>=1.6)s+=`<text class="pn-t new" x="${X((q.x0+q.x1)/2)}" y="${Y((q.z0+q.z1)/2)}">${num(W)} × ${num(D)}</text>`;
+      stt.textContent=why||`${num(W)} × ${num(D)} squares. Drag it to move, pull a corner to resize`;ok.disabled=!!why;ok.textContent=why?"Build":`Build · ${fmt(pr)}`}
+    else if(plan.sel>=0){const q=st.rooms[plan.sel];stt.textContent=`${num(q.x1-q.x0)} × ${num(q.z1-q.z0)} squares`;ok.hidden=true;rm.hidden=false;rm.textContent=q.p?`Remove · get ${fmt(q.p)} back`:"Remove room"}
+    else stt.textContent=st.level?"Drag on the light part to draw a room. Tap a room to remove it":"Drag next to your house to draw a room. Tap a room to remove it";
+    $(".rm-build-grid").innerHTML=s}
+  function buildRoom(){const r=plan&&plan.pick;if(!r)return;const why=whyNot(st.h,st.level,r);if(why)return C.toast(why);const pr=priceOf(r);
+    if(!J.spend||!J.spend(pr,"room:new:"+st.pid+":"+Date.now()))return C.toast(`You need ${fmt(pr)} coins for this room. Win more in the games!`);C.paintCoins&&C.paintCoins();
+    const near=st.rooms.map((q,i)=>({q,d:Math.hypot((q.x0+q.x1-r.x0-r.x1)/2,(q.z0+q.z1-r.z0-r.z1)/2)})).sort((a,b)=>a.d-b.d)[0].q;r.w=near.w;r.f=near.f;r.p=pr;
+    putRoom(st.h,st.level,r);closeRoomBuilder();redo();C.toast("Your new room is ready!")}
+  function dropRoom(){const i=plan?plan.sel:-1,q=st.rooms[i];if(!q)return;if(st.rooms.length<2)return C.toast("A home needs at least one room");
+    if(!st.level&&st.h.fl[1]&&st.h.fl[1].rooms.some(u=>overlap(u,q)))return C.toast("There's a room on top. Remove that one first");
+    if(st.stair&&roomAt([q],st.stair.x,st.stair.z)>=0)return C.toast("The stairs are in this room. Move them first");
+    const fl={rooms:st.rooms.filter(r=>r!==q),ops:st.fl.ops.map(o=>({...o}))};tidy(fl,st.level,st.h.pl);if(cutOff(fl,st.level,st.stair).length)return C.toast("Another room would lose its only way in. Add a door there first");
+    const t=tw(),inv=t.inv=t.inv||{};st.items=st.items.filter(o=>{if(o.id==="stairs"||roomAt([q],o.x,o.z)<0)return true;if(item(o.id)[2])inv[o.id]=Math.min(99,(inv[o.id]|0)+1);if(o.g)G.remove(o.g);return false});
+    st.fl.ops=fl.ops;st.rooms.splice(i,1);if(q.p&&J.grant){J.grant("roomback:"+Date.now(),q.p);C.paintCoins&&C.paintCoins()}plan.sel=-1;redo();drawPlan();C.toast(q.p?`Room removed. ${fmt(q.p)} coins back`:"Room removed. Its furniture is in your storage")}
+  function redo(){st.part=0;layout();opSel(null);build();write();tray();C.onDeco?.(true)}
+  /* ---------------- doors, windows and arches: slide them along the walls ---------------- */
+  let OG=null;const OPN={d:"Door",w:"Window",a:"Wide arch"};
+  function opGhost(o,ok){if(OG&&OG.parent!==G)OG=null;if(!o){if(OG)OG.visible=false;return}if(!OG){OG=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({transparent:true,opacity:.6,depthTest:false}));OG.renderOrder=8;G.add(OG)}
+    OG.visible=true;const w=HW[o.k]*2,lo=o.k==="w"?.78:0,hi=o.k==="w"?2.8:3;OG.scale.set(o.axis==="x"?.42:w,hi-lo,o.axis==="x"?w:.42);OG.position.set(o.axis==="x"?o.at:o.pos,(hi+lo)/2,o.axis==="x"?o.pos:o.at);OG.material.color.set(ok===undefined?"#F5C542":ok?"#2fdc6a":"#ff4a4a")}
+  function opSel(o){if(!st)return;st.op=o;opGhost(o);const s=$(".rm-sel");if(o){if(st.sel)select(null);s.classList.add("on");s.querySelector("b").textContent=OPN[o.k];$("[data-r=rot]").hidden=true;$("[data-r=store]").textContent="Remove"}else if(!st.sel)s.classList.remove("on")}
+  function addOp(k){const cx=(st.x0+st.x1)/2,cz=(st.z0+st.z1)/2,base=k==="a"?{rooms:st.rooms,ops:st.fl.ops.filter(o=>o.k!=="d"||isOut(wallOf(st.walls,o)))}:st.fl,o=freeWall(base,k,cx,k==="a"?cz:cz-st.D/2,st.level,st.h.pl);if(!o)return C.toast(k==="a"?"First build a room next to this one":k==="d"&&st.level?"Upstairs, doors go between two rooms":"No free wall for it");if(k==="a")/* the arch takes the place of the door on that wall */st.fl.ops=st.fl.ops.filter(q=>base.ops.includes(q)||!(q.axis===o.axis&&Math.abs(q.at-o.at)<.06&&Math.abs(q.pos-o.pos)<HW.a+HW.d+.12));st.fl.ops.push(o);build();write();opSel(o);C.toast("Slide it along the walls")}
+  function dropOp(){const o=st.op;if(!o)return;const fl={rooms:st.rooms,ops:st.fl.ops.filter(x=>x!==o)};if(o.k!=="w"&&cutOff(fl,st.level,st.stair).length)return C.toast("This is the only way in. Add another door first");st.fl.ops=fl.ops;opSel(null);build();write()}
+  function opAt(e){const rc=C.cv.getBoundingClientRect(),v=new T.Vector3();let b=null;for(const o of st.fl.ops)for(const y of [.5,1.6]){v.set(o.axis==="x"?o.at:o.pos,y,o.axis==="x"?o.pos:o.at).project(C.cam());const d=Math.hypot((v.x*.5+.5)*rc.width+rc.left-e.clientX,(-v.y*.5+.5)*rc.height+rc.top-e.clientY);if(d<34&&(!b||d<b.d))b={d,o}}return b&&b.o}
+  /* the wall under the finger, or the closest one to the spot on the floor */
+  function wallPoint(e){ray.setFromCamera(ndc(e),C.cam());const R=ray.ray;let b=null;st.wallG.forEach(g=>{const w=g.userData.wall,x=w.axis==="x",dv=x?R.direction.x:R.direction.z;if(Math.abs(dv)<1e-5)return;const t=(w.at-(x?R.origin.x:R.origin.z))/dv;if(t<=0||b&&t>b.t)return;const y=R.origin.y+R.direction.y*t,l=x?R.origin.z+R.direction.z*t:R.origin.x+R.direction.x*t;if(y<0||y>H*g.scale.y+.1||l<w.a||l>w.b)return;b={t,x:x?w.at:l,z:x?l:w.at}});return b||floorAt(e)}
 
   function thumbs(){if(THUMB)return;THUMB={};try{const rr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
       const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x9988aa,1.1));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(3,5,4);s.add(dl);const cm=new T.PerspectiveCamera(30,1,.05,100);
@@ -440,47 +374,48 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
       rr.dispose();rr.forceContextLoss&&rr.forceContextLoss()}catch(e){}}
   function fthumbs(){if(FTHUMB)return;FTHUMB={};FLOORS.forEach(f=>{const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
   function tray(){if(!st||!st.deco)return;ui.querySelectorAll(".rm-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.rt===st.tab));const body=$(".rm-body"),t=tw(),inv=t.inv||{},os=ownedSet(),sl=body.scrollLeft;
-    const chips=()=>{const gs=groups();return gs.length>1?gs.map(g=>`<button class="rm-chip ${g.includes(st.part)?"on":""}" data-part="${g[0]}">${gs.length===1?"Whole room":"Room "+(gs.indexOf(g)+1)}</button>`).join(""):""};
-    if(st.tab==="furn"||st.tab==="fancy"||ALLTABS.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>!(x[0]==="stairs"&&(st.tier<2||st.stair))&&!(x[0]==="door"&&st.level)).filter(x=>ALLTABS.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}"><img alt="" src="${THUMB[id]||""}"><b>${esc(nm)}</b><span>${n?`In storage ×${n}`:pr?fmt(pr):"Free"}</span></button>`}).join("")}
-    if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.w[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
-    if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=groups().find(g=>g.includes(st.part)).every(k=>(st.R.f[k]|0)===i);return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
-    if(st.tab==="rooms"){
-      const slots=SLOTS[st.tier],n=st.home.x;
-      const max=EXTRA_MAX-1-slots.length;
-      const controls=n<max?`<button class="rm-div add" data-buildroom><b>＋ Build a room</b><span>Drag on a grid · ${fmt(exPrice(n))} per 8 × 8 tiles</span></button>`:`<button class="rm-div" disabled>All ${EXTRA_MAX} rooms built</button>`;
-      body.innerHTML=controls+(st.tier>1?`<button class="rm-div add" ${st.stair?'data-r="level"':'data-add="stairs"'}><b>${st.stair?(st.level?"Downstairs":"Upstairs"):"Add stairs"}</b><span>${st.stair?"Change floor":"Create duplex · Free"}</span></button>`:"")+slots.map((x,i)=>{
-        const v=st.R.d[i]|0;
-        return `<button class="rm-div" data-div="${i}"><b>Divider wall ${i+1}</b><span>${v===1?"Take down":v===2?"Put back up":"Build · "+fmt(DIV_PRICE)}</span></button>`
-      }).join("")+`<p class="rm-note">${st.rooms.length} of ${EXTRA_MAX} sections. Drag to draw a new room beside your house.</p>`;
-    }
+    const cur0=st.rooms[st.part]||st.rooms[0];const chips=()=>st.rooms.length>1?st.rooms.map((q,i)=>`<button class="rm-chip ${i===st.part?"on":""}" data-part="${i}">Room ${i+1}</button>`).join(""):"";
+    if(st.mode==="build"){thumbs();const ic=d=>`<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round">${d}</g></svg>`,T1=(d,i,n,t,c="")=>`<button class="rm-tile bt ${c}" ${d}>${i}<b>${n}</b><span>${t}</span></button>`,im=id=>`<img alt="" src="${THUMB[id]||""}">`;
+      body.innerHTML=T1("data-bd=\"plan\"",ic('<path fill="#ffe9b8" d="M6 8h20v32H6z"/><path fill="#5be37d" stroke-dasharray="4 3" d="M26 14h17v18H26z"/>'),"Draw a room",fmt(SQUARE)+" a square","big")+T1('data-bd="d"',im("door"),"Door","Free")+T1('data-bd="w"',im("window"),"Window","Free")+T1('data-bd="a"',ic('<path fill="#f3e6cc" d="M4 8h40v32h-7V22a13 13 0 00-26 0v18H4z"/>'),"Wide arch","Free")
+        +(st.stair?T1('data-r="level"',im("stairs"),st.level?"Downstairs":"Upstairs","Change floor"):T1('data-add="stairs"',im("stairs"),"Stairs","Free"))
+        +T1('data-bd="s0"',ic('<path fill="#ecd9ae" d="M9 22h30v19H9z"/><path fill="#d9593d" d="M4 23L15 9h18l11 14z"/><path fill="#7a4a2a" d="M20 41V31a4 4 0 018 0v10z"/>'),"Stone house",st.h.sty?"Free":"Now",st.h.sty?"":"on")+T1('data-bd="s1"',ic('<path fill="#fff" d="M7 14h34v27H7z"/><path fill="#cfd4de" d="M4 10h40v6H4z"/><path fill="#8fd0f0" d="M12 21h14v10H12z"/><path fill="#2b2f3a" d="M31 24h6v17h-6z"/>'),"Modern house",st.h.sty?"Now":"Free",st.h.sty?"on":"");
+      body.scrollLeft=st.lastTab==="build"?sl:0;st.lastTab="build";return}
+    if(st.tab==="furn"||st.tab==="fancy"||ALLTABS.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>!["stairs","door","window"].includes(x[0])).filter(x=>ALLTABS.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}"><img alt="" src="${THUMB[id]||""}"><b>${esc(nm)}</b><span>${n?`In storage ×${n}`:pr?fmt(pr):"Free"}</span></button>`}).join("")}
+    if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=cur0.w===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
+    if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=cur0.f===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
     body.scrollLeft=st.tab===st.lastTab?sl:0;st.lastTab=st.tab}
 
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
-    if(d.build==="cancel"){closeRoomBuilder();return}if(d.build==="confirm"){if(buildStart&&buildPick)addRoom(roomRect(buildStart,buildPick));return}
-    if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){storeSel();return}
-    if(d.rt){st.tab=d.rt;if(st.tab==="rooms"){select(null);C.onDeco?.(true)}tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
-    if(d.buildroom!=null){openRoomBuilder();return}if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}if(d.div!=null){divider(+d.div);return}});
+    if(d.build==="cancel"){closeRoomBuilder();return}if(d.build==="confirm"){buildRoom();return}if(d.build==="remove"){dropRoom();return}
+    if(d.bd){if(d.bd==="plan")openPlan();else if(d.bd[0]==="s"){st.h.sty=+d.bd[1];write();tray();if(st.level)build();C.toast(st.h.sty?"Modern look. See it from the street":"Stone and red roof. See it from the street")}else addOp(d.bd);return}
+    if(d.r==="build"){setDeco(true,"build");return}
+    if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){st.op?dropOp():storeSel();return}
+    if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
+    if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}});
 
   const buildSvg=$(".rm-build-grid");
-  buildSvg.addEventListener("pointerdown",e=>{if(!buildMap)return;e.preventDefault();e.stopPropagation();buildStart=roomCell(e);buildPick=buildStart;drawRoomGrid();try{buildSvg.setPointerCapture(e.pointerId)}catch(_){}});
-  buildSvg.addEventListener("pointermove",e=>{if(!buildMap||!buildStart)return;e.preventDefault();e.stopPropagation();buildPick=roomCell(e);drawRoomGrid()});
-  const finishBuildDrag=e=>{if(!buildMap||!buildStart)return;e.preventDefault();e.stopPropagation();buildPick=roomCell(e);drawRoomGrid()};
-  buildSvg.addEventListener("pointerup",finishBuildDrag);buildSvg.addEventListener("pointercancel",finishBuildDrag);
+  buildSvg.addEventListener("pointerdown",e=>{if(!plan)return;e.preventDefault();e.stopPropagation();planDown(e);drawPlan();try{buildSvg.setPointerCapture(e.pointerId)}catch(_){}});
+  buildSvg.addEventListener("pointermove",e=>{if(!plan||!plan.drag)return;e.preventDefault();e.stopPropagation();planMove(e)});
+  const planEnd=e=>{if(!plan||!plan.drag)return;e.preventDefault();e.stopPropagation();planUp()};
+  buildSvg.addEventListener("pointerup",planEnd);buildSvg.addEventListener("pointercancel",planEnd);
 
   /* drag furniture in decorate mode (capture on the canvas holder, before camera controls) */
   const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),hitP=new T.Vector3();let drag=null,down=null;
   const ndc=e=>{const rc=C.cv.getBoundingClientRect();return new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1)};
   function pickItem(e){ray.setFromCamera(ndc(e),C.cam());const hs=ray.intersectObjects(st.items.filter(i=>i.g.visible).map(i=>i.g),true);if(!hs.length)return null;let o=hs[0].object;return st.items.find(i=>{let p=o;while(p){if(p===i.g)return true;p=p.parent}return false})||null}
   function floorAt(e){ray.setFromCamera(ndc(e),C.cam());return ray.ray.intersectPlane(pl,hitP)?hitP.clone():null}
-  C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};const i=pickItem(e);if(!i)return;
-    e.stopPropagation();e.preventDefault();if(st.level&&i.id==="stairs"){C.toast("Move the stairs from downstairs");return}select(i);const f=floorAt(e);drag={i,id:e.pointerId,ox:f?i.x-f.x:0,oz:f?i.z-f.z:0,moved:false};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}},true);
-  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();const f=floorAt(e);if(!f)return;const i=drag.i;i.x=Math.round((f.x+drag.ox)*2)/2;i.z=Math.round((f.z+drag.oz)*2)/2;clampItem(i);i.g.rotation.y=i.r*Math.PI/2;i.g.position.set(i.x,0,i.z);drag.moved=true;ring()},true);
-  const up=e=>{if(drag&&e.pointerId===drag.id){e.stopPropagation();if(drag.moved){if(mounted(drag.i))build();write()}drag=null;down=null;return}
-    if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&st.sel)select(null);down=null};
-  C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){if(mounted(drag.i))build();drag=null;write()}},true);
+  C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if(st.mode==="build"){const o=opAt(e);if(o){e.stopPropagation();e.preventDefault();opSel(o);drag={o,id:e.pointerId,to:null,x:e.clientX,y:e.clientY};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}return}}
+    const i=pickItem(e);if(!i||st.mode==="build"&&i.id!=="stairs")return;
+    e.stopPropagation();e.preventDefault();if(st.level&&i.id==="stairs"){C.toast("Move the stairs from downstairs");return}select(i);const f=floorAt(e);drag={i,sx:i.x,sz:i.z,id:e.pointerId,ox:f?i.x-f.x:0,oz:f?i.z-f.z:0,moved:false};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}},true);
+  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();if(drag.o){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.to)return;const f=wallPoint(e);if(!f)return;const s=spotNear(st.fl,drag.o.k,f.x,f.z,st.level,st.h.pl,drag.o);if(s){drag.to=s;opGhost(s,s.ok)}return}const f=floorAt(e);if(!f)return;const i=drag.i;i.x=Math.round((f.x+drag.ox)*2)/2;i.z=Math.round((f.z+drag.oz)*2)/2;clampItem(i);i.g.rotation.y=i.r*Math.PI/2;i.g.position.set(i.x,0,i.z);drag.moved=true;ring()},true);
+  const up=e=>{if(drag&&e.pointerId===drag.id){e.stopPropagation();const g=drag;drag=null;down=null;if(g.o){if(g.to&&g.to.ok){const was={...g.o};Object.assign(g.o,{axis:g.to.axis,at:g.to.at,pos:g.to.pos});if(cutOff(st.fl,st.level,st.stair).length){Object.assign(g.o,was);C.toast("A room would lose its only way in")}build();write()}else if(g.to)C.toast("Something is already there");opSel(g.o);return}
+      if(g.moved){if(g.i.id==="stairs"){if(!stairFits(g.i)){g.i.x=g.sx;g.i.z=g.sz;C.toast("Upstairs needs a room above the stairs")}build();ring()}write()}return}
+    if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&(st.sel||st.op)){select(null);opSel(null)}down=null};
+  C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){drag=null;if(st&&st.op)opSel(st.op);write()}},true);
 
   return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,camTarget,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
-    _st:()=>st,_add:addItem,_paint:paint,_div:divider,_sel:select,_rot:rotSel,_store:storeSel}}
+    _st:()=>st,_add:addItem,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
 
 export const CSS=`
 .rm-expand{flex:none;display:grid;gap:3px;text-align:center;font:14px "Lilita One",sans-serif;color:#1a0f3a}
@@ -495,6 +430,9 @@ export const CSS=`
 #avs .rm-build-card button{position:static;border:3px solid #1a0f3a;border-radius:13px;background:#f1ecff;color:#1a0f3a;padding:8px 14px;font:400 16px "Lilita One","Nunito",sans-serif;cursor:pointer}
 #avs .rm-build-card button[data-build=confirm]{background:#5be37d;white-space:nowrap}#avs .rm-build-card button:disabled{opacity:.5;cursor:default}
 .rm-build-grid{width:100%;height:100%;min-height:0;border:2px solid #d5cdeb;border-radius:14px;background:#f7f5ff;touch-action:none;user-select:none}
+.rm-build-grid text{font:400 25px "Lilita One","Nunito",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.pn-t{fill:#fff;stroke:#1a0f3a;stroke-width:6;paint-order:stroke}.pn-lot,.pn-under{fill:#a9d68a;stroke:#5c8a3f;stroke-width:3}.pn-under{fill:#efe2c6;stroke:#b9a272}.pn-line{fill:none;stroke:rgba(26,15,58,.13);stroke-width:1}.pn-room{stroke:#1a0f3a;stroke-width:5}.pn-room.on{stroke:#F5C542;stroke-width:8}.pn-d,.pn-w{fill:none;stroke-width:9}.pn-d{stroke:#fff}.pn-w{stroke:#7fd3ff}.pn-new{stroke:#1a0f3a;stroke-width:3;stroke-dasharray:9 6}.pn-new.ok{fill:#2fdc6a;fill-opacity:.75}.pn-new.bad{fill:#ff4a4a;fill-opacity:.65}.pn-h{fill:#fff;stroke:#1a0f3a;stroke-width:3}
+#avs .rm-build-card button[data-build=remove]{background:#ff8a8a}#avs .rm-build-card button[hidden],#avs .avs-plaza .rm-sel button[hidden]{display:none!important}.rm-ui.bld .rm-tabs{display:none}#avs .avs-plaza .rm-tile.bt{width:98px}.rm-tile.bt img,.rm-tile.bt svg{width:48px;height:48px;flex:none}#avs .avs-plaza .rm-tile.big,#avs .avs-plaza .rm-tile.bt.on{background:#5be37d}.rm-ui.bld .rm-sel{bottom:calc(128px + env(safe-area-inset-bottom))}
+@media(max-height:480px){.rm-build{padding:4px}.rm-build-card{height:96dvh;padding:7px 10px;gap:5px;border-width:3px}.rm-build-card header b{font-size:18px}#avs .rm-build-card button{padding:4px 14px}}
 .rm-grid-lines{fill:none;stroke:#d9d3ea;stroke-width:1}
 .rm-grid-house{fill:#b6f4d7;stroke:#1a0f3a;stroke-width:2}
 .rm-grid-new{stroke:#1a0f3a;stroke-width:2}.rm-grid-new.valid{fill:#5be37d;fill-opacity:.75}.rm-grid-new.invalid{fill:#ff7272;fill-opacity:.7}
@@ -520,7 +458,7 @@ export const CSS=`
 #avs .avs-plaza .rm-tabs button[data-rt=fancy]{background:#ffe9a8}#avs .avs-plaza .rm-tabs button[data-rt=fancy].on{background:#F5C542}
 .rm-body{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;align-items:stretch;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rm-body::-webkit-scrollbar{display:none}
 #avs .avs-plaza .rm-tile,#avs .avs-plaza .rm-sw,#avs .avs-plaza .rm-div,#avs .avs-plaza .rm-chip{position:static;flex:none;border:3px solid #1a0f3a;border-radius:14px;background:#f1ecff;color:#1a0f3a;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 4px}
-#avs .avs-plaza .rm-tile{width:86px;height:92px}.rm-tile img{width:54px;height:54px;object-fit:contain}#avs .avs-plaza .rm-tile.fancy{background:linear-gradient(#fff6d6,#ffe39a)}
+#avs .avs-plaza .rm-tile{width:86px;height:92px}.rm-tile img{width:49px;height:49px;flex:none;object-fit:contain}#avs .avs-plaza .rm-tile.fancy{background:linear-gradient(#fff6d6,#ffe39a)}
 .rm-tile b,.rm-sw b,.rm-div b{font:400 11.5px "Lilita One","Nunito",sans-serif;line-height:1.05;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-tile span,.rm-sw span,.rm-div span{font:800 10.5px Nunito,sans-serif;color:#5a4a8a;white-space:nowrap}
 #avs .avs-plaza .rm-sw{width:70px;height:92px}.rm-sw i{width:40px;height:40px;border-radius:50%;border:3px solid #1a0f3a;margin-bottom:3px}#avs .avs-plaza .rm-sw.on,#avs .avs-plaza .rm-chip.on{background:#5be37d}

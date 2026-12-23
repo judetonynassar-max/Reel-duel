@@ -7,8 +7,8 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=3";
 /* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=5";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=16";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=20";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=17";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=21";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=7";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=5";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
@@ -56,7 +56,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const TW=makeTown({T,J,day,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
-  const RM=makeRoom({T,J,sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:()=>leaveHouse(),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
+  const RM=makeRoom({T,J,sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(geo,m,p,rt,sc2,par)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);if(rt)x.rotation.set(...rt);if(sc2)x.scale.set(...(Array.isArray(sc2)?sc2:[sc2,sc2,sc2]));(par||world).add(x);return x};
   const skyTex=(top,bot,stars)=>{const c=document.createElement("canvas");c.width=16;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,top);g.addColorStop(.55,bot);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,16,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -146,15 +146,16 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function editorDistance(){
     const s=RM._st(),aspect=Math.max(.3,cam.aspect);
     const fitWidth=(s.W+2)/(2*Math.tan(cam.fov*Math.PI/360)*aspect)+.4*s.D;
-    return Math.max(12,fitWidth,2.05*s.D)/(aspect<.9?1.2:1)
+    return Math.max(12,fitWidth,(aspect>1.2?2.35:2.05)*s.D)/(aspect<.9?1.2:1)
   }
   function frameStreet(s){
     if(!keep)return;
     const q=keep.q,sign=q.south?-1:1;
-    const sx=Math.max(1,s.W/13),sz=Math.max(1,s.D/8);
+    /* inside and outside are the same house, so the street, garden and garage line up with the rooms */
+    const S=q.S,k=1/S.s;
     world.rotation.y=q.south?Math.PI:0;
-    world.scale.set(sx,1,sz);
-    world.position.set((s.x0+s.x1)/2-sign*q.x*sx,-.24-s.level*3.4,(s.z0+s.z1)/2-sign*q.z*sz);
+    world.scale.set(k,1.2,k);
+    world.position.set(-k*(S.ox+sign*q.x),-.26-s.level*3.4,-k*(S.oz+sign*q.z));
     // Keep the owner's garden visible. Only remove the building and its street label.
     for(const child of keep.shell)child.visible=false;
   }
@@ -169,15 +170,15 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q,shell:q.g.children.filter(o=>o.isSprite||o.userData.houseShell)};if(world.userData.sky)sc.add(world.userData.sky);
     {const d=day.inside();sc.background=new T.Color(d.bot);sc.fog=new T.Fog(d.fog,45,150)}actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
-    keep.rx=(R&&R.x)|0;const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
-    if(mine)actors.filter(a=>a.kind==="char").slice(0,3).forEach((a,i)=>{a.hide=false;a.inHome=1;a.state="idle";a.tgt=null;a.g.position.set((i-1)*2.2,0,-1.2+(i%2)*.8);a.face=0});actors.forEach(relTag);
-    M0.g.position.set(sp.x,0,sp.z);M0.face=Math.PI;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q;syncLive();tasks.add("home");if(visit)tasks.add("guest")}
-  function leaveHouse(){if(!inRoom)return;cancelAct();const q=keep.q,nx=RM._st()?RM._st().home.x|0:0;RM.exit();world.visible=true;
+    const sp=RM.enter({pid:q.id,via:q.via,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
+    if(mine)actors.filter(a=>a.kind==="char").slice(0,3).forEach((a,i)=>{a.hide=false;a.inHome=1;a.state="idle";a.tgt=null;a.g.position.set(sp.x+(i-1)*1.8,0,sp.z-Math.cos(sp.f+Math.PI)*3-(i%2)*.8);a.face=0});actors.forEach(relTag);
+    M0.g.position.set(sp.x,0,sp.z);M0.face=sp.f;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q;syncLive();tasks.add("home");if(visit)tasks.add("guest")}
+  function leaveHouse(by){if(!inRoom)return;cancelAct();const q=keep.q,changed=RM.exit();world.visible=true;
     world.position.set(0,0,0);world.rotation.y=0;world.scale.setScalar(1);
     for(const child of keep.shell)child.visible=true;if(world.userData.sky)world.add(world.userData.sky);
     sc.background=null;sc.fog=keep.fog;actors.forEach(a=>{a.hide=!!a.hidePrev;if(a.inHome){a.inHome=0;a.state="idle";a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0))}});
-    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;if(nx!==keep.rx)build(scene);day.tick(-9,M0.g.position,weather.mode,scene==="beach");
-    const pq=TW.plots.find(x=>x.id===q.id),d=pq&&pq.door;if(d){M0.g.position.set(d.ox,0,d.oz);M0.face=q.south?Math.PI:0}}
+    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;if(changed)build(scene);day.tick(-9,M0.g.position,weather.mode,scene==="beach");
+    const pq=TW.plots.find(x=>x.id===q.id),near=(a,b)=>a&&b&&a.axis===b.axis&&Math.abs(a.at-b.at)<.1&&Math.abs(a.pos-b.pos)<.1,d=pq&&((pq.doors||[]).find(x=>near(x.op,by))||(by?null:(pq.doors||[]).find(x=>near(x.op,q.via)))||pq.door);if(d){M0.g.position.set(d.ox,0,d.oz);M0.face=d.f}}
   function leaveVisit(){if(!visit)return;if(inRoom)leaveHouse();const h=actors.find(a=>a.kind==="real"&&a.id===visit.id);if(h){h.next=performance.now()+1000;h.hide=false}
     visit=null;TW.setView(null);scene=prevScene||"beach";build(scene);actors.forEach(a=>{a.hide=false});M0.g.position.set(0,0,1.5);vbar.classList.remove("on");syncLive()}
   function face(a,p){a.face=Math.atan2(p.x-a.g.position.x,p.z-a.g.position.z)}

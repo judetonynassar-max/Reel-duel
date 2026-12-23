@@ -1,6 +1,6 @@
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
-import {likesOf,likedToday,like,summary} from "./avtown.js?v=16";
+import {likesOf,likedToday,like,summary} from "./avtown.js?v=17";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -263,7 +263,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 #avs .avs-modal>div{background:#221a52;border-radius:18px;padding:18px;width:min(86vw,320px);text-align:center}
 #avs .avs-modal .row{display:flex;gap:8px;justify-content:center}#avs .avs-modal .col{display:flex;flex-direction:column;gap:8px}
 #avs .avs-modal button{padding:11px 14px;border-radius:12px;background:#2b2266;font-weight:900}#avs .avs-modal button.p{background:#F5C542;color:#141414}
-#avs .avs-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:#141414;color:#fff;padding:10px 16px;border-radius:14px;font-weight:900;font-size:13px;pointer-events:none;white-space:nowrap}
+#avs .avs-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:#141414;color:#fff;padding:10px 16px;border-radius:14px;font-weight:900;font-size:13px;pointer-events:none;width:max-content;max-width:min(86vw,440px);box-sizing:border-box;text-align:center}
 #avs .avs-list,#avs .avs-plaza{display:none;grid-column:1/-1;grid-row:3/5;min-height:0;position:relative}
 #avs[data-tab=chars] .avs-list{display:block;overflow-y:auto;padding:6px 14px calc(20px + env(safe-area-inset-bottom))}#avs[data-tab=plaza] .avs-plaza{display:block}
 #avs[data-tab=chars] .avs-stage,#avs[data-tab=chars] .avs-bottom,#avs[data-tab=chars] .avs-bar,#avs[data-tab=plaza] .avs-stage,#avs[data-tab=plaza] .avs-bottom,#avs[data-tab=plaza] .avs-bar{display:none!important}
@@ -301,7 +301,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Walking to Judesville…</div>`;
-  try{const m=await import("./avplaza.js?v=38");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judesville.</div>`}}
+  try{const m=await import("./avplaza.js?v=39");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judesville.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
