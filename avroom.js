@@ -40,7 +40,7 @@ export const radOf=id=>(item(id)||[0,0,0,.5])[3],nameOf=id=>(item(id)||[0,"Item"
 let THUMB=null,FTHUMB=null;
 
 function shade(hex,a){const n=parseInt(hex.slice(1),16),c=v=>Math.max(0,Math.min(255,v+a));return "#"+[c(n>>16),c(n>>8&255),c(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("")}
-function floorCanvas(kind,col){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+export function floorCanvas(kind,col){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
   if(kind==="wood"){for(let i=0;i<8;i++){x.fillStyle=shade(col,i%2?-14:8);x.fillRect(0,i*32,256,32);x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,i*32+31,256,1);x.fillRect((i*97+40)%256,i*32,2,32)}}
   if(kind==="tile"){for(let i=0;i<4;i++)for(let j=0;j<4;j++){const X=i*64,Y=j*64;x.fillStyle="#f4ead2";x.fillRect(X,Y,64,64);x.fillStyle="#e0a54a";[[0,0],[64,0],[0,64],[64,64]].forEach(([a,b])=>{x.beginPath();x.arc(X+a,Y+b,14,0,7);x.fill()});
       x.fillStyle=col;x.beginPath();x.moveTo(X+32,Y+8);x.lineTo(X+56,Y+32);x.lineTo(X+32,Y+56);x.lineTo(X+8,Y+32);x.closePath();x.fill();x.fillStyle="#c8553a";x.beginPath();x.arc(X+32,Y+32,9,0,7);x.fill();x.strokeStyle="rgba(0,0,0,.25)";x.strokeRect(X+.5,Y+.5,63,63)}}
