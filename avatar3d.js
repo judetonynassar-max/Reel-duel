@@ -1,5 +1,6 @@
 /* Judos 3D avatar: catalog + builder. Pass THREE in; this file imports nothing.
    Look B "Big-Head Buddy": every face part is a separate choice with its own sliders (Avatar Studio). Old saved looks still load. */
+import {hairGeo,STYLES} from "./avhair.js?v=1";
 export const SKIN=["#FFDDC2","#F3C39B","#D9A06F","#B97A4E","#8A5634","#5E3A22","#FFE9DA","#F7D1B5","#EDB98A","#C68E62","#A0673F","#73472A","#4A2C1A","#3A2216"];
 export const PAL=["#141414","#FFFFFF","#E63946","#FF8A3D","#FFD23F","#2FD46B","#1D9BFF","#6B4EF0","#FF4F8B","#8A5634","#7CF0C0","#C0C6CF"];
 export const NEON=["#39FF14","#FF00E6","#00F0FF","#FFE600"];
@@ -14,7 +15,7 @@ export const COUNTS={eye:N_EYE,brow:N_BROW,nose:N_NOSE,mouth:N_MOUTH,face:FACES.
 /* 46 new hair styles built from parts, plus the original 14 = 60 */
 const HB=[["buzz","Buzz cut","bz"],["crew","Crew cut","bz qs"],["reced","Receding","rc"],["sides","Bald top","sd"],["sidepart","Side part","cf sw"],["swoopl","Long swoop","cf swb"],["bangbob","Bob with bangs","cf bg bob"],["bob","Bob","cf bob"],["lob","Long bob","cf bob sl"],["shoulder","Shoulder length","cf sh"],["straight","Long straight","cf lg"],["bangslong","Long with bangs","cf bg lg"],["curtl","Curtains long","cf ct lg"],["curts","Curtains","cf ct"],["pony","Ponytail","cf pt"],["hpony","High ponytail","cf hp"],["spony","Side ponytail","cf sp"],["messybun","Messy bun","cf mb"],["spacebuns","Space buns","cf b2"],["manbun","Man bun","sl kn"],["braids","Two braids","cf br2"],["braid","Single braid","cf br1"],["crownbr","Braided crown","cf cb"],["wavyl","Wavy long","cf wv lg"],["wavys","Wavy shoulder","cf wv"],["curlys","Short curls","cu"],["curlyl","Long curls","cu cl"],["ringlets","Ringlets","cf rg"],["dreads","Dreadlocks","cf dr"],["dreadss","Short dreads","cf ds"],["quiff","Quiff","bz qf"],["pomp","Pompadour","bz pp"],["undercut","Undercut","bz uc"],["flattop","Flat top","bz ft"],["slick","Slicked back","sl"],["messy","Messy","cf ms"],["emo","Side fringe","cf swb bob"],["pixie","Pixie","cf sw sl"],["shag","Shag","cf sg"],["bowl","Bowl cut","cf bw"],["midlong","Middle part long","cf ct lg sl"],["halfup","Half up","cf lg kn"],["lowbuns","Low buns","cf lb"],["sideshave","Side shave","bz swb"],["cornrows","Cornrows","cr"],["hime","Blunt long","cf bg sl lg"]];
 export const CAT={
-  hair:[["none","Bald",0],["short","Short",0],["curly","Curly",0],["long","Long",0],["bun","Bun",0],["mohawk","Mohawk",0],["spikes","Spikes",0],["pigtails","Pigtails",0],["afro","Big afro",0],["mullet","Mullet",0]].concat(HB.map(h=>[h[0],h[1],0])).concat([["rainbow","Rainbow wig",600,5],["flame","Flame hair",900,12],["cloud","Cotton candy",1200,18],["galaxy","Galaxy wig",2500,35]]),
+  hair:[["none","Bald",0],["short","Short",0],["curly","Curly",0],["long","Long",0],["bun","Bun",0],["mohawk","Mohawk",0],["spikes","Spikes",0],["pigtails","Pigtails",0],["afro","Big afro",0],["mullet","Mullet",0]].concat(HB.map(h=>[h[0],h[1],0])).concat([["rainbow","Rainbow wig",600,5],["flame","Flame hair",900,12],["cloud","Cotton candy",1200,18],["galaxy","Galaxy wig",2500,35]]).concat(STYLES.map(s=>[s.id,s.nm,0])),
   top:[["tee","T-shirt",0],["hoodie","Hoodie",0],["track","Tracksuit",0],["jersey","Football jersey",0],["chef","Chef whites",0],["hawaii","Hawaiian shirt",300],["suit","Suit and tie",500],["hero","Superhero suit",900,10],["astro","Astronaut",1400,20],["dabke","Dabke vest",650,8],["disco","Disco suit",1600,22],["gold","Golden suit",0,50]],
   pt:[["pants","Trousers",0],["shorts","Shorts",0],["skirt","Skirt",0]],
   glasses:[["none","None",0],["round","Round",0],["rect","Rectangle",0],["cat","Cat-eye",0],["shades","Shades",0],["heart","Heart",250],["star","Star",300],["three","3D glasses",350],["mono","Monocle",400],["visor","Cyber visor",1000,15],["diamond","Diamond shades",0,50]],
@@ -196,6 +197,7 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   /* hair and hats live in one group stretched to the head shape */
   let mw=0;for(let y=0;y<HP.H*.75;y+=.02)mw=Math.max(mw,HP.rAt(y));const hg=new THREE.Group();hg.position.y=.03;hg.scale.set(mw*1.05/.46,(HP.H+.03)/.48,mw*HP.D*1.08/.44);if(L.hf)hg.scale.x*=-1;head.add(hg);
   const H=L.hair,hm=hairM||M("#fff");
+  const NH=hairGeo(THREE,HP,H,{hair:L.hc,two:opt&&opt.hc2,skin:SKIN[L.skin],pat:opt&&opt.pat});if(NH)add(NH,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.52,clearcoat:.22,clearcoatRoughness:.5,side:THREE.DoubleSide}),null,null,null,hg);
   hairParts(THREE,H,hm,add,S,C,T,K,cap,hg);
   /* hats */
   const HT=L.hat,hc=M(L.hatc);
