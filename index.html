@@ -798,7 +798,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="gban burst th" id="go-bouta" data-gk="bouta" style="--c:#F2A516;--d:#b67700"><span class="who">Djeej the chicken</span><span class="nm">Bouta Charbouta</span><span class="ln">Bust squads, grab gems.</span><img class="gth" src="img/thumbs/bouta.jpg?v=3" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="draw" data-gk="draw" style="--c:#F07A2B;--d:#b5520f"><span class="who">Brushy the brush</span><span class="nm">Picass-Oh!</span><span class="ln">Draw badly. Win anyway.</span><img class="gth" src="img/thumbs/draw.jpg" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="meme" data-gk="meme" style="--c:#E8457A;--d:#aa2652"><span class="who">Giggles</span><span class="nm">Memesis</span><span class="ln">Funniest caption wins.</span><img class="gth" src="img/thumbs/meme.jpg" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-yaard" data-gk="yaard" style="--c:#8E85CB;--d:#17253A"><span class="who">Practice arena</span><span class="nm">Ya Ard Nsha2e</span><span class="ln">Run, jump, dive. Don't fall.</span><img class="gth" src="img/thumbs/yaard.jpg?v=1" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-yaard" data-gk="yaard" style="--c:#8E85CB;--d:#17253A"><span class="who">The great race</span><span class="nm">Ya Ard Nsha2e</span><span class="ln">Run, jump, dive. Don't fall.</span><img class="gth" src="img/thumbs/yaard.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-rkod" hidden style="display:none!important" data-gk="rkod" style="--c:#E8457A;--d:#a3204f"><span class="who">Nahle the bee</span><span class="nm">Rkod Wle</span><span class="ln">Run. Jump. Slam. Win.</span><img class="gth" src="img/thumbs/rkod.jpg?v=2" alt="" loading="lazy"></button>
   <div class="gh">Judos</div><div class="gh">Judos</div>
   </div>
@@ -3684,7 +3684,7 @@ window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderA
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await import("./feud.js?v=15");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-yaard").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ya Ard Nsha2e…";document.body.appendChild(l);
-  try{const m=await import("./yaard.js?v=2");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await import("./yaard.js?v=3");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
   try{const m=await import("./ensan.js?v=12");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
@@ -3707,7 +3707,7 @@ const GIL=["kart","ensan","run","brain","bouta","draw","meme","feud","yaard"],
  draw:["Picass-Oh!","Draw badly. Win anyway.","#F07A2B","img/3d/brush.png",["hfar","rita","teta","dababeh","fares","nahle"]],
  meme:["Memesis","Funniest caption wins.","#E8457A","img/3d/laugh.png",["ghoul","teta","krab","djeej","sultan","dababeh"]],
  rkod:["Rkod Wle","Run. Jump. Slam. Win.","#E8457A","img/thumbs/rkod.jpg?v=2",["nahle","bolt","fares","kalb","djeej","krab"]],
- yaard:["Ya Ard Nsha2e","The practice arena is open.","#8E85CB","img/thumbs/yaard.jpg?v=1",["rita","fares","bolt"]],
+ yaard:["Ya Ard Nsha2e","40 at the start. 28 go through.","#8E85CB","img/thumbs/yaard.jpg?v=1",["rita","fares","bolt"]],
  feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=3",["djeej","rita","bolt","krab","teta","sultan"]]};
 let GIBY=0;
 function openGame(k){if(["kart","bouta","rkod","ensan","feud","yaard"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}

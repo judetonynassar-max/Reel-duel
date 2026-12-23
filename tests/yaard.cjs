@@ -1,7 +1,7 @@
 /* Ya Ard Nsha2e: movement rules, checked with numbers. Run: node tests/yaard.cjs */
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const src=f=>fs.readFileSync(require.resolve("../"+f),"utf8").replace(/^export /gm,"");
-const {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}=vm.runInNewContext("(()=>{"+src("yaphys.js")+src("yamaps.js").replace("const top=","const topp=").replace(/\btop\(/g,"topp(")+";return {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}})()",{Math,Object});
+const {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}=vm.runInNewContext("(()=>{"+src("yaphys.js")+src("yamaps.js").replace("const top=","const topp=").replace(/\btop\(/g,"topp(").replace(";export const course",";const course")+";return {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}})()",{Math,Object});
 const dt=1/120,floor={x:0,y:-1,z:0,hx:60,hy:1,hz:60};
 const run=(W,b,sec,f,each)=>{for(let i=0,n=Math.round(sec/dt);i<n;i++){W.move(W.t+dt,dt);step(b,f(i*dt,b,i)||{},W,dt);each&&each(b,i*dt)}};
 const go=(x,z,o)=>()=>({x,z,...o});
