@@ -1,5 +1,5 @@
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=3";
-import {makeDay} from "./avday.js?v=1";
+import {makeDay} from "./avday.js?v=2";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=1";
 import {makeHud,HUD_CSS} from "./avhud.js?v=1";
 import {cupPicture} from "./gncup.js?v=1";
@@ -7,9 +7,9 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=3";
 /* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=5";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=17";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=21";
-import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=7";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=18";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=22";
+import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=5";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
@@ -56,7 +56,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const TW=makeTown({T,J,day,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
-  const RM=makeRoom({T,J,sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
+  const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(geo,m,p,rt,sc2,par)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);if(rt)x.rotation.set(...rt);if(sc2)x.scale.set(...(Array.isArray(sc2)?sc2:[sc2,sc2,sc2]));(par||world).add(x);return x};
   const skyTex=(top,bot,stars)=>{const c=document.createElement("canvas");c.width=16;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,top);g.addColorStop(.55,bot);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,16,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -419,7 +419,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(hits.length){let o=hits[0].object;const a=actors.find(x=>{let q=o;while(q){if(q===x.av)return true;q=q.parent}return false});
       if(a===M0){if(M0.act||M0.walk)RM.bubOpen(M0.g.position.clone().setY(2.4),"You",[{k:"up",l:"Get up",ic:ICO.stop}],()=>cancelAct());return}
       if(a&&(a.kind==="live"||a.inHome)){loveMenu(a);return}}
-    const it=RM.pickAt(e);if(it){if(it.id==="stairs")return RM.changeFloor();if(it.id==="door")return leaveHouse();const acts=actsFor(it.id);if(acts){RM.bubOpen(new T.Vector3(it.x,1.9,it.z),nameOf(it.id),acts.map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]})),k=>{const c=acts.find(x=>x.k===k);if(c)useProp(it,c)})}else toast_(nameOf(it.id));return}
+    const it=RM.pickAt(e);if(it){if(RM.isLamp(it.id))return RM.toggleLamp(it);if(it.id==="stairs")return RM.changeFloor();if(it.id==="door")return leaveHouse();const acts=actsFor(it.id);if(acts){RM.bubOpen(new T.Vector3(it.x,1.9,it.z),nameOf(it.id),acts.map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]})),k=>{const c=acts.find(x=>x.k===k);if(c)useProp(it,c)})}else toast_(nameOf(it.id));return}
     RM.bubClose()}
   /* ---------------- loop ---------------- */
   const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance()});ro.observe(box);

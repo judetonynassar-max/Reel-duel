@@ -39,6 +39,9 @@ const MAP={tv:TV,el_tv:TV,el_cinema:TV,arcade:PLAY,el_console:PLAY,el_gpc:PLAY,e
   fridge:FRIDGE,kt_fridge2:FRIDGE,
   sofa:SIT(.4),lv_lsofa:SIT(.4),armchair:SIT(.4),chair:SIT(.42),lv_bench:SIT(.4),bd_desk:SIT(.42)};
 export const actsFor=id=>MAP[id]||null;
+/* new furniture: seats with their own height, and tables you can play on */
+export const addSeats=l=>l.forEach(([id,y])=>{MAP[id]=SIT(y-.03)});
+["fu_foos","fu_pool","fu_pong","fu_chess","fu_cards"].forEach(id=>{MAP[id]=PLAY});
 export const GAMES=[["kart","Yalla Kart","#1565D8"],["brain","Mind Melt","#4a3aa8"],["bouta","Bouta Charbouta","#2e9e5b"],["ensan","Ensan Hayawan Shay2","#F5A83B"],["feud","Aayle aa Fared Mayle","#9b3bd0"],["run","Apocalypse Run","#E0402A"],["draw","Picass-Oh!","#F07A2B"],["meme","Memesis","#E8457A"]];
 export function tvOverlay(host,title,onPick){const o=document.createElement("div");o.className="avs-modal wii pr-tv";
   o.innerHTML=`<div class="pr-tvb"><p class="wt">${title}</p><div class="pr-scr">${GAMES.map(g=>`<button data-g="${g[0]}" style="--c:${g[2]}"><b>${g[1]}</b></button>`).join("")}</div><button class="wb" data-g="x">Turn off</button></div>`;

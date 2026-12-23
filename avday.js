@@ -21,9 +21,9 @@ export function makeDay(T,sc,sun,hemi){let clock=()=>new Date(),last=-1,sky=null
     /* reflections from the studio light box fade with the daylight, for the town and for the people */
     const town=sky.parent,e=.3-.22*d.night,pe=.75-.42*d.night,done=new Set();sc.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||m.envMapIntensity==null||done.has(m))return;done.add(m);let q=o;while(q&&q!==town)q=q.parent;m.envMapIntensity=q?e:pe});
     D.night=d.night;D.light=light;glows.forEach(q=>q.f?q.f(d.night):q.m.emissiveIntensity=q.day+(q.night-q.day)*d.night)}
-  return {attach,glow,onNight,setLamps,get night(){return D.night},get lampLights(){return lampLights},set(h){clock=h==null?()=>new Date():()=>h;last=-1},now:()=>daylight(clock()),
+  return {hold:false,attach,glow,onNight,setLamps,get night(){return D.night},get lampLights(){return lampLights},set(h){clock=h==null?()=>new Date():()=>h;last=-1},now:()=>daylight(clock()),
     /* repaint about once a second of real time; lamps near you are real lights */
-    tick(t,p,mode,on){if(!on){lampLights.forEach(l=>l.intensity=0);return}const k=Math.floor(t*1.2)+mode.length*1e6;if(k!==last){last=k;paint(daylight(clock()),mode)}
+    tick(t,p,mode,on){if(!on){if(!this.hold)lampLights.forEach(l=>l.intensity=0);return}const k=Math.floor(t*1.2)+mode.length*1e6;if(k!==last){last=k;paint(daylight(clock()),mode)}
       if(D.night>.04&&lamps.length){const near=lamps.map(q=>[(q[0]-p.x)**2+(q[1]-p.z)**2,q]).sort((a,b)=>a[0]-b[0]);lampLights.forEach((l,i)=>{const q=near[i];if(!q)return;l.position.set(q[1][0],3.6,q[1][1]);l.intensity=20*D.night*Math.max(0,1-Math.sqrt(q[0])/46)})}else lampLights.forEach(l=>l.intensity=0)},
     /* inside a house: soft light all day, darker and warmer at night */
-    inside(){const d=daylight(clock());sc.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.envMapIntensity!=null)m.envMapIntensity=1-.35*d.night});sun.color.set(d.night>.5?"#ffd9a8":"#fff2dc");sun.position.set(-6,12,8);sun.intensity=1.5-d.night*.6;hemi.color.set("#ffffff");hemi.intensity=.72-d.night*.2;last=-1;return d}}}
+    inside(){const d=daylight(clock());sc.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.envMapIntensity!=null)m.envMapIntensity=1-.74*d.night});sun.color.set(d.night>.5?"#ffd9a8":"#fff2dc");sun.position.set(-6,12,8);sun.intensity=1.5-d.night*1.15;hemi.color.set(d.night>.5?"#c3c8ff":"#ffffff");hemi.intensity=.72-d.night*.34;last=-1;return d}}}

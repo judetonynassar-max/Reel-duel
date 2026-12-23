@@ -20,7 +20,7 @@ for(let t=1;t<=3;t++)for(let x=0;x<=6-t;x++)for(let mask=0;mask<Math.min(4**x,30
 const h=H.readHouse(1,{}),fl=h.fl[0];assert.equal(fl.rooms.length,1);
 const R=(x0,x1,z0,z1)=>({x0,x1,z0,z1,w:0,f:0,p:0});
 assert.equal(H.whyNot(h,0,R(6,11,-5,1)),"");assert.match(H.whyNot(h,0,R(5,11,-5,1)),/sits on/);assert.match(H.whyNot(h,0,R(7,11,-5,1)),/touch/);assert.match(H.whyNot(h,0,R(6,7,-5,1)),/small/);assert.match(H.whyNot(h,0,R(6,30,-5,1)),/outside/);
-assert.equal(H.priceOf(R(6,11,-5,1)),3000);
+assert.equal(H.priceOf(R(6,11,-5,1)),1500);
 H.addRoom(h,0,R(6,11,-5,1));assert.equal(H.cutOff(fl,0).length,0);
 const walls=H.wallsOf(fl.rooms),dv=fl.ops.find(o=>o.k==="d"&&!H.isOut(H.wallOf(walls,o)));assert.ok(dv&&dv.at===6);
 /* walk through the door, not through the wall, whatever the speed */

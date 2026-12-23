@@ -3,7 +3,7 @@
    room {x0,x1,z0,z1,w wall colour,f floor,p coins paid}, op {k:"d" door|"w" window|"a" wide arch, axis, at, pos}: an opening on the wall that lies on axis=at.
    Houses from before this file are read into the same plan, so nobody loses a room. Nothing here draws. */
 import {plan,SLOTS,DOORX} from "./avplan.js?v=2";
-export const SQUARE=100,HW={d:.98,w:.98,a:1.75},MAXROOMS=24;
+export const SQUARE=50,HW={d:.98,w:.98,a:1.75},MAXROOMS=24;
 const E=.011,PLOT=[-12.5,25.5,8,40];/* left, right, front, depth */
 export const area=r=>(r.x1-r.x0)*(r.z1-r.z0);
 export const priceOf=r=>Math.max(1,Math.round(area(r)))*SQUARE;

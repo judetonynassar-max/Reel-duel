@@ -3,7 +3,7 @@
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
 import {AREAS,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs} from "./avareas.js?v=4";
-import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=1";
+import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=2";
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
