@@ -21,6 +21,8 @@ assert.equal(GOAL,10);assert.equal(gn.raceWinner(["a","b","c"],[9,10,10],["c","a
 const easy=JSON.parse(fs.readFileSync(path.join(root,"questions.json"))).topics.lebanon.q;HARD.forEach(q=>assert(q.length===5&&new Set(q.slice(1)).size===4,q[0]));
 const a=lebanonQuiz(easy,30),b=lebanonQuiz(easy,30,a.map(q=>q.q));assert.equal(new Set([...a,...b].map(q=>q.q)).size,60);const all=new Map([...easy,...HARD].map(q=>[q[0],q[1]]));[...a,...b].forEach(q=>assert.equal(q.o[q.a],all.get(q.q)));
 SCENARIOS.forEach(s=>assert(/^https:\/\/assets\.mixkit\.co\/.*\.jpg$/.test(clip(s.v)),s.k));
+/* clock over the photo: middle for 5 seconds, corner, middle for the last 10 */
+const spot=(left,run=true)=>screens.clockSpot({left,run,done:left===0},300);assert.deepEqual([300,296,295,294,11,10,9,0].map(l=>spot(l)),["","","co mv","co","co","bk","",""]);assert.equal(spot(150,false),"");
 /* phones, prizes, QR */
 assert(gn.valid({tpl:"judge"},10)&&!gn.valid({tpl:"judge"},11)&&!gn.valid({tpl:"scores"},-1)&&!gn.valid({tpl:"vote",two:["a"]},"b"));
 assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"a"),1000000);assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"d"),1000);

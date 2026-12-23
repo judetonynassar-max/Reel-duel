@@ -4025,7 +4025,7 @@ window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}tr
 
 async function openGameNight(){
   try{
-    const m=await import("./gamenight.js?v=6");
+    const m=await import("./gamenight.js?v=7");
     return m.tab({
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
       three:()=>TH3,av3,show,goTab,

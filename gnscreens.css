@@ -107,3 +107,10 @@
 .gtv .many{position:absolute;left:2cqw;right:2cqw;bottom:1.2cqw;display:flex;gap:.8cqw}.gtv .many>div{flex:1;min-width:0;display:flex;align-items:center;gap:.4cqw;background:#1B1924;border:.35cqw solid;border-radius:1.2cqw;padding:.2cqw .8cqw .2cqw .3cqw}.gtv .many img{width:3.4cqw;height:3.4cqw;flex:none}.gtv .many b{font:400 1.7cqw "Lilita One",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.gtv .many span{font:400 2.6cqw "Lilita One",sans-serif;color:#FFD23F}
 .gtv .many.xs{gap:.5cqw}.gtv .many.xs img{width:2.6cqw;height:2.6cqw}.gtv .many.xs b{font-size:1.35cqw}.gtv .many.xs>div{padding-right:.5cqw}.gtv .many.xs span{font-size:2.1cqw}
 .gtv #hc.lob,.gtv.awake #hc.lob{display:block;padding:0;inset:auto;left:22.5cqw;bottom:8.8cqw;width:17cqw;transform:none}.gtv #hc.lob>div{display:flex;flex-direction:column;align-items:stretch;gap:.6cqw}.gtv #hc.lob button{min-height:3.4cqw;font-size:1.35cqw;padding:.2cqw .6cqw}
+.gtv.dk .full.act{background:none;justify-content:flex-start;padding-top:7.5cqw}.gtv .act::before{content:"";position:absolute;inset:0;background:linear-gradient(#08070bb8,#08070b8f 45%,#08070bd9)}.gtv .act>*{position:relative}
+.gtv .act small{height:3.6cqw;line-height:3.6cqw}.gtv .act div{position:absolute;left:50%;top:12.9cqw;transform:translate(-50%,0);transform-origin:0 0;white-space:nowrap}.gtv .act h2{margin-top:18.3cqw}
+.gtv .act.co::before,.gtv .act.co :is(small,h2,p){opacity:0}.gtv .act.co div{left:3cqw;top:3cqw;transform:scale(.44)}
+.gtv .act.mv::before,.gtv .act.mv :is(small,h2,p){animation:gnout .9s ease both}.gtv .act.mv div{animation:gnto .9s cubic-bezier(.6,0,.2,1) both}.gtv .act.bk::before,.gtv .act.bk :is(small,h2,p){animation:gnout .8s ease reverse both}.gtv .act.bk div{animation:gnto .8s cubic-bezier(.6,0,.2,1) reverse both}
+@keyframes gnout{from{opacity:1}to{opacity:0}}@keyframes gnto{from{left:50%;top:12.9cqw;transform:translate(-50%,0) scale(1)}to{left:3cqw;top:3cqw;transform:translate(0,0) scale(.44)}}
+@media(prefers-reduced-motion:reduce){.gtv .act::before,.gtv .act *{animation-duration:.01s!important}}
+.gtv .act.co div{text-shadow:0 0 .5cqw #000,0 .3cqw 1.6cqw #000}
