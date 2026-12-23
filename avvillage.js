@@ -9,7 +9,7 @@ export const riverX=z=>88+17*Math.sin(z/45)+5*Math.sin(z/19);
 const calm=x=>Math.min(1,Math.max(0,(Math.abs(x)-88)/40));
 export const laneZ=(row,x)=>row*GAP+4*Math.sin(x/37)*(row?1:calm(x));
 /* north-south lanes */
-const COLS=[-352,-245,-138,-30,130,233,336];
+export const COLS=[-352,-245,-138,-30,130,233,336];
 export const laneX=(i,z)=>COLS[i]+3.6*Math.sin(z/41+i);
 /* public places, in the same spot for everybody: centre x,z and half sizes */
 export const PLACES={

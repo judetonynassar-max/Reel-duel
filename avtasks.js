@@ -1,8 +1,8 @@
 // Each activity has a stable reward ID. Distances count actual movement after collisions.
 export const TASKS=[
  ["bake","Bake a cake",1,50,"Use a kitchen counter, stove or island. You can also bake at the bakery on the square."],
- ["walk","Judesville stroll",30,20,"Walk 30 metres using the joystick or arrow keys."],
- ["run","Pick up the pace",60,30,"Switch to Run or hold Shift for 60 metres."],
+ ["walk","Judesville stroll",30,20,"Push the stick gently, or use the arrow keys, for 30 metres."],
+ ["run","Pick up the pace",60,30,"Push the stick all the way, or hold Shift, for 60 metres."],
  ["wave","Say hello",1,10,"Open the hand menu and wave."],
  ["dance","Dance break",1,15,"Choose Dance from the hand menu."],
  ["sit","Take a seat",1,10,"Use Sit or sit on a chair."],

@@ -1,6 +1,6 @@
 /* JUDESVILLE PLACES: Town Hall, Judos Hall, the market gate, the public garden, the farms and the Game Night boards.
    buildPlaces({T,root,L,day,buildCup,img}) -> {solids,taps,near(p),tick(t,p)}. Text on the boards comes from judesville.json, so it can change without touching the town. */
-import {PLACES,BOARDS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=2";
+import {PLACES,BOARDS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=3";
 export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const cache={},M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{})))},flat=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(g,geo,m,x,y,z,rx,ry,rz)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);g.add(q);return q},B=(g,w,h,d,c,x,y,z,ry)=>mesh(g,new T.BoxGeometry(w,h,d),typeof c==="string"?M(c):c,x,y,z,0,ry||0),C=(g,a,b,h,c,x,y,z,s)=>mesh(g,new T.CylinderGeometry(a,b,h,s||16),typeof c==="string"?M(c):c,x,y,z);
