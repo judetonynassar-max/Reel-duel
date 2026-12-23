@@ -1,5 +1,6 @@
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
+import {paint} from "./judoslook.js?v=2";
 import {likesOf,likedToday,like,summary} from "./avtown.js?v=19";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
@@ -57,7 +58,7 @@ class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=new T.WebGLR
  frame(dt){if(!this.el.isConnected||this.el.offsetParent===null||D.tab!=="me")return;this.t+=dt;if(!this.drag){this.vel*=.93;this.rot+=this.vel}
   const T=THREE,por=this.cam.aspect<.9,fz=this.face?1:0,dist=(por?7.6:6.6)-this.zoom*(por?1.6:1.3)-fz*1.2,ty=fz?1.86:1.35;
   const k=1-Math.pow(.0015,dt);this.cp.lerp(new T.Vector3(0,ty+.15,Math.max(2.2,dist)),k);this.cl.lerp(new T.Vector3(0,ty,0),k);this.cam.position.copy(this.cp);this.cam.lookAt(this.cl);
-  if(this.av){this.av.rotation.y=this.rot;A.animAvatar(this.av,this.t,this.mode)}if(this.pet&&this.pet.children.length){A.animPet(this.pet,this.t)}this.r.render(this.sc,this.cam)}
+  if(this.av){this.av.rotation.y=this.rot;A.animAvatar(this.av,this.t,this.mode)}if(this.pet&&this.pet.children.length){A.animPet(this.pet,this.t)}paint(THREE,this.r,this.sc,this.cam,{name:"studio",own:1,post:false,kind:1})}
  dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.av)disp(this.av);this.r.dispose();this.r.domElement.remove()}}
 function disp(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
 

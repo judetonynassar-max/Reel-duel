@@ -1,5 +1,6 @@
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {paint} from "./judoslook.js?v=2";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=4";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
@@ -1127,7 +1128,7 @@ function evolveFig(fig,st,id){const P=fig&&fig.userData&&fig.userData.P;if(!P||!
   if(st>=3){const gl=new THREE.Mesh(G("evgl",()=>new THREE.SphereGeometry(1.7,16,12)),new THREE.MeshBasicMaterial({color:GLN,transparent:true,opacity:.16}));gl.position.y=1.3;fig.add(gl);
     for(let k=0;k<6;k++){const a=k*1.05;const o=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:GLN}));o.position.set(Math.cos(a)*1.15,.6+k*.28,Math.sin(a)*1.15);fig.add(o)}}}
 function stageOf(ch){if(M&&M.mods.baby)return 0;if(ch.mega)return 2;const p=BP().col[ch.id];if(!p)return 0;let s=0;for(let i=3;i>=0;i--)if(p.n[i]>0){s=i;break}return s}
-function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.35)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
+function dashRing(){const cv=document.createElement("canvas");cv.width=cv.height=512;const c=cv.getContext("2d");const gr=c.createRadialGradient(256,256,120,256,256,250);gr.addColorStop(0,"rgba(90,184,255,0)");gr.addColorStop(1,"rgba(90,184,255,.17)");c.fillStyle=gr;c.beginPath();c.arc(256,256,250,0,7);c.fill();c.strokeStyle="#5ab8ff";c.lineWidth=12;c.setLineDash([34,22]);c.beginPath();c.arc(256,256,242,0,7);c.stroke();const t=new THREE.CanvasTexture(cv);return new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}))}
 function newMatch(o){const sc=new THREE.Scene();M={o,mode:o.mode,world:o.world,map:o.map,mods:o.mods,t:0,dur:o.dur||240,scene:sc,squads:[],mons:[],pick:[],proj:[],zones:[],fx:[],objs:[],phase:"roulette",phT:0,busted:[],feed:[],vR:S,lastMine:0,surgeT:30,meteorT:50};
   buildArena(M);
   // lineup: 15 characters (5 per rarity) from the unlocked pool
@@ -1533,6 +1534,9 @@ function musicStop(){if(AU.seq){clearInterval(AU.seq.timer);AU.seq=null}}
 
 /* ================= RENDERER ================= */
 const R3={};let ROOT=null,UI=null,HUD=null,LOOP=null,SCN=null;
+/* picture settings of the match: see judoslook.js */
+let BFOC=null;
+const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
 function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=new THREE.WebGLRenderer({antialias:true});R3.root=root;
   ren.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();R3.lost=1},false);ren.domElement.addEventListener("webglcontextrestored",()=>{R3.lost=0;R3.rs&&R3.rs()},false);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R3.rs)setTimeout(R3.rs,100)});ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
@@ -1585,7 +1589,7 @@ function startMatch(o){auInit();disposeM();UI.classList.add("hide");UI.innerHTML
   hudBuild();music("w"+o.world,"play");M.phase="roulette";M.phT=0;lineupUI();chestArrow();
   loop((dt)=>{if(!M)return;if(M.phase==="play"&&!M.paused){const i=readInput(),p=M.player;if(p.alive){p.moving=i.mag>.15;if(p.moving){p.dirx=i.x;p.dirz=i.z}p.turboOn=i.turbo&&p.turbo>0}stepMatch(dt);if(AU.seq&&M.dur-M.t<60&&!AU.seq.hot){AU.seq.hot=1;AU.seq.fast=1.15;toast("⏰ Final minute!")}}
     else if(M.phase!=="play"&&M.phase!=="end"){M.squads.forEach(sq=>{sq.tag.position.set(sq.x,5,sq.z);sq.ring.position.set(sq.x,.08,sq.z)})}
-    camFollow(dt);stepArrow();hudUpdate();R3.ren.render(M.scene,R3.cam)})}
+    camFollow(dt);stepArrow();hudUpdate();paint(THREE,R3.ren,M.scene,R3.cam,BLOOK())})}
 function camFollow(dt){const p=M.player.alive?M.player:(M.spec||M.squads.find(s=>s.alive)||M.player);if(!M.player.alive&&(!M.spec||!M.spec.alive))M.spec=M.squads.find(s=>s.alive);
   const n=p.units.length+p.minions.length,z=BP().set.zoom||1,hgt=(14+Math.min(14,n*.7))*z,back=hgt*.7;const want=new THREE.Vector3(p.x,hgt,p.z+back);if(!M.camI){R3.cam.position.copy(want);M.camI=1}R3.cam.position.lerp(want,1-Math.exp(-dt*5));
   const look=new THREE.Vector3(p.x,0,p.z-3);if(SHK>0){SHK-=dt;look.x+=rnd(-1,1)*SHK*3;look.z+=rnd(-1,1)*SHK*3}R3.cam.lookAt(look)}
@@ -1674,7 +1678,7 @@ function plaza(){ACT={};disposeM();if(HUD){HUD.remove();HUD=null}const news=sync
   const emos=["❤️","😂","👋","🎉","😎","💪","🥳","⭐"];
   SCN=sc;loop((dt,t)=>{portal.rotation.z+=dt;isl.position.y=7.4+Math.sin(t*1.4)*.35;isl.rotation.y+=dt*.3;pglow.material.opacity=.45+Math.sin(t*3)*.2;pad.material.opacity=.75+Math.sin(t*2)*.1;walkers.forEach(w=>{w.t-=dt;if(w.t<=0){w.t=rnd(2,5);const p=wpt();w.tx=p[0];w.tz=p[1];if(Math.random()<.35){if(w.emo)sc.remove(w.emo);w.emo=textSprite(pick(emos),"#fff","rgba(255,255,255,.95)",96);w.emo.scale.set(1.8,1.8,1);sc.add(w.emo);setTimeout(()=>{if(w.emo){sc.remove(w.emo);w.emo=null}},1800)}}
     const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);const mv=d>.3;if(mv){w.x+=dx/d*dt*3;w.z+=dz/d*dt*3;w.f.rotation.y=Math.atan2(dx,dz)}else w.f.rotation.y+=Math.sin(t+w.ph)*dt;w.f.position.set(w.x,0,w.z);animFig(w.f,t,mv?1:(Math.sin(t*.7+w.ph)>.8?2:0),w.ph);if(w.emo)w.emo.position.set(w.x,4.6,w.z)});
-    squadF.forEach((f,k)=>animFig(f,t,Math.sin(t*.6+k*1.3)>.85?2:0,k));R3.cam.position.set(Math.sin(t*.05)*2,19,31);R3.cam.lookAt(0,0,-5);R3.ren.render(sc,R3.cam)});
+    squadF.forEach((f,k)=>animFig(f,t,Math.sin(t*.6+k*1.3)>.85?2:0,k));R3.cam.position.set(Math.sin(t*.05)*2,19,31);R3.cam.lookAt(0,0,-5);paint(THREE,R3.ren,sc,R3.cam,BLOOK(sc))});
   music("plaza","plaza");const E=curEvent(),tier=leagueTier(TT(b)),pg=Math.floor(b.pass.g/250);
   const MN={gem:"💎 Gem Hunt",showdown:"💥 Showdown",duo:"👯 Duo",league:"🏆 League",classic:"🦸 Classic",hatch:"🐣 Hatchlings",practice:"🎯 Practice"};let lm=b.lastMode||"gem";if(lm==="league"&&!worldOpen(WORLDS.length-1))lm="gem";
   const wi=WORLDS.map((w,i)=>i).filter(worldOpen).pop(),nw=WORLDS[wi+1],jp=nw?Math.round((b.energy-WORLDS[wi].need)/(nw.need-WORLDS[wi].need)*100):100;
@@ -1782,7 +1786,7 @@ function ceremony(r,p,next,ui){ceremony._n=-1;// squad celebrates in the arena
   const conf=new THREE.Group();for(let j=0;j<200;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:pick([0xff2e88,0xffe600,0x00e5ff,0x2fd46b]),side:THREE.DoubleSide}));m.position.set(rnd(-14,14),rnd(0,16),rnd(-8,8));m.userData.v=rnd(1,3);conf.add(m)}if(r.place<=3)sc.add(conf);
   if(r.place<=3){const tr=new THREE.Group();const cup=new THREE.Mesh(new THREE.CylinderGeometry(1.4,.6,2,12),lam(0xffd700,{emissive:0x553300}));cup.position.y=8;tr.add(cup);sc.add(tr);units.trophy=cup}
   loop((dt,t)=>{units.forEach(s=>{const win=r.place<=3;s.position.set(s.userData.x,win?Math.abs(Math.sin(t*6+s.userData.p))*1.2:0,s.userData.z);animFig(s,t,win?3:4,s.userData.p)});if(t>.4&&AU.ctx&&Math.floor(t/2.6)!==(ceremony._n||-1)){ceremony._n=Math.floor(t/2.6);const w=units[Math.floor(Math.random()*units.length)];try{say(w.userData.id,r.place<=3?"woohoo":"cry",{vol:1})}catch(e){}}conf.children.forEach(m=>{m.position.y-=m.userData.v*dt;m.rotation.x+=dt*4;if(m.position.y<0)m.position.y=16});if(units.trophy)units.trophy.rotation.y+=dt*2;
-    R3.cam.position.set(Math.sin(t*.3)*4,10,16);R3.cam.lookAt(0,2,0);R3.ren.render(sc,R3.cam)});
+    R3.cam.position.set(Math.sin(t*.3)*4,10,16);R3.cam.lookAt(0,2,0);paint(THREE,R3.ren,sc,R3.cam,BLOOK(sc))});
   if(r.place<=5){music("win","win");sfx("win")}
   if(ui)return ui();screen(`<div class="bc-cer"><h1>${r.place===1?"Squad Champion!":ord(r.place)+" place"}</h1><p>💎 ${r.gems} · 🔥 ${BP().streak} streak</p><button class="bc-cta" data-act="${act("n",next)}">${r.mode==="practice"?"Done":"Open your reward chest"}</button></div>`,"cer")}
 const CHEST_SVG=(sz,lv)=>`<svg viewBox="0 0 120 110" class="bc-chsvg l${Math.min(lv,6)}"><ellipse cx="60" cy="102" rx="46" ry="7" fill="rgba(0,0,0,.35)"/><rect x="14" y="48" width="92" height="50" rx="6" fill="${["#9b5a2a","#3a7bd5","#8e3bd8","#e0a800"][sz]}" stroke="#2a1405" stroke-width="4"/><path d="M14 50 Q60 6 106 50Z" fill="${["#b8733a","#5a9bf0","#b05cf0","#ffd23f"][sz]}" stroke="#2a1405" stroke-width="4"/><rect x="30" y="20" width="8" height="78" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><rect x="82" y="20" width="8" height="78" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><rect x="50" y="44" width="20" height="22" rx="4" fill="#ffd23f" stroke="#2a1405" stroke-width="3"/><circle cx="60" cy="54" r="4" fill="#2a1405"/><path d="M54 30l6-8 6 8-6 8z" fill="#ff5fb0" stroke="#2a1405" stroke-width="2"/></svg>`;
@@ -2219,7 +2223,7 @@ function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.se
     else if(M.phase==="play"){const i=readInput(),p=M.player;if(p.alive&&!M.spectator){p.moving=i.mag>.15;if(p.moving){p.dirx=i.x;p.dirz=i.z}p.turboOn=i.turbo&&p.turbo>0}
       const tt=(now-g.t0)/1000;stepMatch(Math.max(0,Math.min(.1,tt-M.t)));if(!M||M.phase==="end")return;
       if(AU.seq&&M.dur-M.t<60&&!AU.seq.hot){AU.seq.hot=1;AU.seq.fast=1.15;toast("⏰ Final minute!")}}
-    if(!M||M.phase==="end")return;camFollow(dt);hudUpdate();R3.ren.render(M.scene,R3.cam)})}
+    if(!M||M.phase==="end")return;camFollow(dt);hudUpdate();paint(THREE,R3.ren,M.scene,R3.cam,BLOOK())})}
 function netEv(e){if(!NET)return;e.s=++NET.seq;NET.evs=NET.evs.concat([e]).slice(-8)}
 function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}const s={};
   M.squads.forEach((sq,i)=>{if(sq.remote)return;const u=[];sq.units.forEach(x=>{if(x.minion)return;u.push(CH.indexOf(x.ch),x.mega?2+MEGA.indexOf(x.mega):x.fused?1:0,Math.max(1,Math.round(x.hp/x.max*99)))});

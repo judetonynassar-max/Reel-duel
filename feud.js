@@ -1,5 +1,6 @@
 /* Judos · Aayle aa Fared Mayle — team survey game show (inspired by the classic family survey show format).
    The room creator's phone referees everything (scores, timers, turns, buzzers), like the other Judos games. */
+import {paint} from "./judoslook.js?v=2";
 import * as FC from "./feudcore.js?v=1";
 import * as FS from "./feudshow.js?v=1";
 let J=null,ROOT=null,R=null,HT=null,CT=null,AC=null,THREE=null,CAST=null,AV3=null,S3=null;
@@ -310,7 +311,7 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=4");CAST=CAST||(await import("./bouta.js?v=48")).CAST}catch(e){S.loading3D=false;return}
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=4");CAST=CAST||(await import("./bouta.js?v=49")).CAST}catch(e){S.loading3D=false;return}
   S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
@@ -399,7 +400,7 @@ function loop3D(){if(!S3)return;let lastT=performance.now();const V=(x,y,z)=>new
   if(s.ph==="steal"&&S.lastCamPh!=="steal")S.stealAt=now;if((s.ph==="fm2rev"||s.ph==="fm1rev")&&S.lastCamPh!==s.ph)S.revAt=now;S.lastCamPh=s.ph;
   if(s.ph==="steal"&&S.camShake!==s.tk){S.camShake=s.tk;S.shakeUntil=now+500}
   if(S.shakeUntil>now)pos.add(V((Math.random()-.5)*.15,(Math.random()-.5)*.1,0));
-  S3.camP.lerp(pos,E(k));S3.camL.lerp(look,E(k+.01));S3.cam.position.copy(S3.camP);S3.cam.lookAt(S3.camL);S3.r.render(S3.sc,S3.cam)};f()}
+  S3.camP.lerp(pos,E(k));S3.camL.lerp(look,E(k+.01));S3.cam.position.copy(S3.camP);S3.cam.lookAt(S3.camL);paint(THREE,S3.r,S3.sc,S3.cam,{name:"feud",reach:13,scale:1,ao:.6,kind:2,cartoon:1.05,vivid:1.08,bloom:.5,glowFrom:.95,air:.85,sunUp:1.35,mist:0,night:.6,sky:"#a99bff"})};f()}
 
 /* ================= open / close ================= */
 const CSS=`
@@ -470,7 +471,7 @@ export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEve
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
   ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-  try{CAST=CAST||(await import("./bouta.js?v=48")).CAST}catch(e){}
+  try{CAST=CAST||(await import("./bouta.js?v=49")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
 export const _test={S,G,FC,get st(){return S.st},hset,onAct};

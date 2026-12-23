@@ -1,5 +1,5 @@
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=4";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=1";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=2";
 import {makeDay} from "./avday.js?v=2";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=1";
 import {makeHud,HUD_CSS} from "./avhud.js?v=2";

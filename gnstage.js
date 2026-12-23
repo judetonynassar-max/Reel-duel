@@ -1,6 +1,7 @@
 /* GAME NIGHT STAGE: one 3D studio for every chapter. It draws whatever view it is given and holds no rules or scores.
    createStage({THREE,AV3,SH,el,people}) -> {apply(view), step(dt), play(), stop(), portrait(id)}
    view = {active,out,scores,gain,light,mood,shot,led,stand,mode,hidden,wheel,race,count} */
+import {paint} from "./judoslook.js?v=2";
 import {buildCup} from "./gncup.js?v=1";
 export const CAMERAS=["wide","host","contestant","team","wheel","leaderboard","danger","race"];
 /* black room: the light comes from the spotlights, never from the walls */
@@ -170,7 +171,7 @@ export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS
     if(!calm){bulbs.forEach((b,i)=>b.material.color.set((i+Math.floor(tt*.8))%2?"#8a6a2a":"#FFD98A"));SH.animHost(host,tt,!!view.talk,view.cheer?"cheer":null);SH.animCrowd(crowd,tt,view.cheer?"cheer":null);
       if(conf.visible)conf.children.forEach(m=>{m.position.y-=m.userData.v*dt;m.rotation.x+=dt*5;m.rotation.y+=dt*3;if(m.position.y<-.2)m.position.y=8})}
     const T=pose(view.shot),wide=!view.shot||view.shot.k==="wide"||view.shot.k==="race";if(shotT<=dt*1.5){cur.pos.copy(T.pos);cur.look.copy(T.look)}else{cur.pos.lerp(T.pos,k*.5);cur.look.lerp(T.look,k*.5)}
-    const push=calm||wide?0:Math.min(.05,shotT*.008);cam.position.copy(cur.pos).lerp(cur.look,push);cam.lookAt(cur.look);ren.render(sc,cam)}
+    const push=calm||wide?0:Math.min(.05,shotT*.008);cam.position.copy(cur.pos).lerp(cur.look,push);cam.lookAt(cur.look);paint(THREE,ren,sc,cam,{name:"gnstage",own:1,scale:1,ao:.6,kind:1,vivid:1.05,lift:.92,vignette:.15,bloom:.4,glowFrom:1,air:1,mist:0,night:.7,sky:"#8f98c8"})}
   /* --- size + loop --- */
   function size(){const w=el.clientWidth||960,h=el.clientHeight||540;ren.setPixelRatio(Math.min(devicePixelRatio||1,w>1300?1.25:2));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!raf)step(0)}
   let raf=0,last=0;const loop=t=>{raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!document.hidden&&el.offsetParent!==null)step(dt)};

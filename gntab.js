@@ -1,3 +1,4 @@
+import {paint} from "./judoslook.js?v=2";
 import {buildCup} from "./gncup.js?v=1";
 /* GAME NIGHT TAB: the little live stage behind the Game Night title. Real Judos avatars, Malek in the middle, the player's own avatar in front.
    tabStage({THREE,AV3,SH,el,look}) starts by itself and cleans up when the tab is left. Tap anybody to make them dance. */
@@ -25,7 +26,7 @@ export function tabStage({THREE,AV3,SH,el,look}){
   function step(dt){t+=dt;if(!calm){if(t>until+1.1&&t>3.6){const l=people.filter(p=>!p.host&&p!==star);pick(l[Math.floor(Math.random()*l.length)],3)}}const lit=t<until?star:null;
     people.forEach(p=>{const want=t<p.on?0:lit&&lit!==p?p.me?.62:.32:1;p.k=t-p.on<.4&&t>p.on?1:p.k+(want-p.k)*Math.min(1,dt*6);p.light(p.k);p.h.visible=t>=p.on;
       if(p.host)SH.animHost(p.h,t,t>1&&t<4,lit?"cheer":null);else if(!calm||!p.posed){AV3.animAvatar(p.fig,t+p.i*.9,p===lit?p.move:p.me&&t<4.5&&t>1.2?3:0,p.pers);p.posed=1}});
-    if(!calm)cup.rotation.y=Math.sin(t*.9)*.55;const a=calm?0:Math.sin(t*.35)*.5;cam.position.set(cp.x+a,cp.y,cp.z);cam.lookAt(0,cy,0);ren.render(sc,cam)}
+    if(!calm)cup.rotation.y=Math.sin(t*.9)*.55;const a=calm?0:Math.sin(t*.35)*.5;cam.position.set(cp.x+a,cp.y,cp.z);cam.lookAt(0,cy,0);paint(THREE,ren,sc,cam,{name:"gntab",own:1,scale:1,ao:.6,kind:1,vivid:1.05,lift:.92,vignette:.15,bloom:.4,glowFrom:1,air:1,mist:0,night:.7,sky:"#8f98c8"})}
   const cp=V(0,3,16);let cy=1.9;
   function size(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(w,h,false);cam.aspect=w/h;const f=Math.tan(13*Math.PI/180),need=Math.max(7.1/2/f/cam.aspect,6/2/f);cy=need*f-1.05;cp.set(0,cy+1.1,need+1.2);cam.updateProjectionMatrix();if(calm)step(0)}
   const ro=new ResizeObserver(size);ro.observe(el);size();

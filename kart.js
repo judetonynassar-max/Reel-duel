@@ -1,5 +1,6 @@
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {paint} from "./judoslook.js?v=2";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=4";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 
@@ -2314,6 +2315,9 @@ function engineSnd(on,spd){const c=AU.ctx;if(!c)return;if(on&&!AU.eng){const o=c
 
 /* ================= RENDERER / INPUT ================= */
 const R3={};
+/* picture settings of the race: see judoslook.js */
+const KFOC={v:null};
+const KLOOK=g=>{const p=g&&(g.player||g.karts[0]);if(!KFOC.v)KFOC.v=new THREE.Vector3();p&&p.mesh?KFOC.v.copy(p.mesh.position):KFOC.v.set(0,0,0);return{name:"kart",careful:1,focus:KFOC.v,reach:g?62:34,scale:.42,ao:1.5,ground:false,pattern:[0,.55,.8,1],soft:()=>g?g.karts.map(k=>k.mesh):[],cartoon:1.04,vignette:.2,vivid:1.24,bloom:.28,glowFrom:1.1,air:.76,sunUp:1.7,mist:.06}};
 function r3init(root){if(R3.renderer)return;const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
 function disposeScene(s){if(!s)return;s.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
@@ -2571,7 +2575,7 @@ function render(g,dt){const p=g.player||g.karts[0],cam=R3.cam;
     if(g.tr){const q=trQuery(g.tr,cam.position,p.idx);if(cam.position.y<q.y+1.2)cam.position.y=q.y+1.2}
     const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l)}
     const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
-  R3.renderer.render(g.scene,cam);hudUpdate(g)}
+  paint(THREE,R3.renderer,g.scene,cam,KLOOK(g));hudUpdate(g)}
 
 
 /* ================= PROGRESS ================= */
@@ -2655,7 +2659,7 @@ function menuScene(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x
   const fl=new THREE.Mesh(new THREE.CircleGeometry(60,40),lam(0x2a1a4a));fl.rotation.x=-Math.PI/2;sc.add(fl);const ring=new THREE.Mesh(new THREE.RingGeometry(14,20,60),lam(0x50555e));ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring);
   const ks=[];CHARS.filter(charOpen).slice(0,6).forEach((ch,j)=>{const k={ch,veh:VEH[(j*7)%VEH.length]};const m=kartMesh(k,J);sc.add(m);ks.push(m)});
   MENUSCENE={sc,ks};G=null;cancelAnimationFrame(LOOP);let t0=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);if(G)return;const a=(t-t0)/1000;ks.forEach((m,j)=>{const an=a*.5+j/ks.length*TAU;m.position.set(Math.cos(an)*17,0,Math.sin(an)*17);m.rotation.y=-an})
-    ;R3.cam.position.set(Math.cos(a*.1)*34,14,Math.sin(a*.1)*34);R3.cam.lookAt(0,0,0);R3.renderer.render(sc,R3.cam)};LOOP=requestAnimationFrame(fr);musicStart("menu","menu")}
+    ;R3.cam.position.set(Math.cos(a*.1)*34,14,Math.sin(a*.1)*34);R3.cam.lookAt(0,0,0);paint(THREE,R3.renderer,sc,R3.cam,KLOOK(null))};LOOP=requestAnimationFrame(fr);musicStart("menu","menu")}
 function toast(t){const e=h("div",{class:"yk-toast"},escH(t));ROOT.appendChild(e);setTimeout(()=>e.remove(),2600)}
 
 // pick class -> character -> vehicle -> drift -> (cup | track)
@@ -2741,7 +2745,7 @@ function ceremony(){const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
   [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const r=RUN.roster[ids[j]];const km=kartMesh({ch:r.ch,veh:r.veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
   const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);
-  G=null;cancelAnimationFrame(LOOP);let t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);R3.renderer.render(sc,R3.cam)};LOOP=requestAnimationFrame(fr);
+  G=null;cancelAnimationFrame(LOOP);let t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);paint(THREE,R3.renderer,sc,R3.cam,KLOOK(null))};LOOP=requestAnimationFrame(fr);
   jingle(place<=4);
   const news=checkUnlocks();
   screen(`<div class="yk-cer"><span>${escH(CUPS[RUN.o.cup].n)} · ${CLASSES[RUN.o.cls].n}</span><h2>${place<=3?["Gold","Silver","Bronze"][place-1]+" trophy! "+trophyIc(t):ord(place)+" place"}</h2>
@@ -2814,7 +2818,7 @@ const HEAVY=["jabal","malik","ghoul","dabdoub","sultan","fares","dababeh","qorsa
 function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),codes=old.filter(c=>c.u&&!c.me).map(c=>c.u),mine=old.filter(c=>c.me);CHARS.length=0;
   CAST.CH.filter(c=>c.id!=="you3d").forEach((c,i)=>CHARS.push({id:c.id,n:c.n,w:HEAVY.includes(c.id)?2:LIGHT.includes(c.id)?0:1,cast:1,u:i<16?undefined:codes[(i-16)%codes.length]}));
   mine.forEach(c=>CHARS.push(c));const k=KP();if(k.ch&&!CHARS.some(c=>c.id===k.ch))k.ch=CHARS[0].id}
-export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=48").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
+export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=49").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
   ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".yk-ui.hide~.jback2,.yk-ui:has(.yk-pre)~.jback2{display:none}.yk-scr{padding-top:44px}";ROOT.appendChild(jbs);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
@@ -2884,7 +2888,7 @@ function kCeremony(){const C2=KN.cup;if(!C2)return kNetLobby();KN.view="cer";con
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
   [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const o=ids[j];if(!o)return;const ch=CHARS.find(q=>q.id===C2.ch[o])||CHARS[0],veh=VEH.find(q=>q.id===C2.veh[o])||VEH[0];const km=kartMesh({ch,veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
   const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);
-  G=null;cancelAnimationFrame(LOOP);const t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);R3.renderer.render(sc,R3.cam)};LOOP=requestAnimationFrame(fr);
+  G=null;cancelAnimationFrame(LOOP);const t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);paint(THREE,R3.renderer,sc,R3.cam,KLOOK(null))};LOOP=requestAnimationFrame(fr);
   jingle(place<=3);
   screen(`<div class="yk-cer"><span>${escH(CUPS[C2.cup].n)} · ${CLASSES[C2.cls||0].n} · with friends</span><h2>${t?["Gold","Silver","Bronze"][place-1]+" trophy! "+kTrophy(t):ord(place)+" place"}</h2>
    <p>${kTot(C2,mine)} points</p><div class="yk-pod">${ids.slice(0,3).map((o,ix)=>`<div>${kTrophy(3-ix)} ${escH(C2.nm[o]||"Player")} · ${kTot(C2,o)}</div>`).join("")}</div>
