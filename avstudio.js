@@ -1,6 +1,6 @@
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
-import {paint} from "./judoslook.js?v=2";
+import {paint} from "./judoslook.js?v=3";
 import {likesOf,likedToday,like,summary} from "./avtown.js?v=20";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
@@ -340,7 +340,7 @@ function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
   const ld=document.createElement("div");ld.id="yk-load";ld.textContent="Opening Avatar Studio…";document.body.appendChild(ld);
-  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=5"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
+  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=6"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="avs";ROOT.setAttribute("role","dialog");ROOT.setAttribute("aria-label","Avatar Studio");
   ROOT.innerHTML=`<div class="avs-top"><button class="bk" data-a="quit">‹ Judos</button><h1>AVATAR STUDIO</h1><span class="avs-coins"><b>0</b> coins</span></div>

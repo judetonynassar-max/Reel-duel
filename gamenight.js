@@ -1,12 +1,12 @@
 /* GAME NIGHT, live. The TV (host) runs the show and is the only one that decides anything. It publishes one small state; every phone works out
    the same episode from it and sends back only its own score, vote or answer. Rules: gnflow.js. Screens: gnscreens.js. Studio: gnstage.js. */
 import * as SH from "./gnshow.js?v=6";
-import {createStage,portraits,LOOKS} from "./gnstage.js?v=3";
+import {createStage,portraits,LOOKS} from "./gnstage.js?v=4";
 import {episode} from "./gnflow.js?v=1";
 import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {cupPicture} from "./gncup.js?v=1";
-import {tabStage} from "./gntab.js?v=2";
+import {tabStage} from "./gntab.js?v=3";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
 let I=null,G=null,THREE=null,AV3=null,pic=null;

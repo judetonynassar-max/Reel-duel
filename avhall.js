@@ -61,7 +61,7 @@ export function buildHall(T,key,floorCanvas){const S=LOOKS[key],make=workshop(T)
   return{root,walls,roofs,curtain,style:S}}
 
 /* ---------------- where you can walk ---------------- */
-const FREE=[[-8.4,8.4,8.4,17.5],[-3,3,6.9,9.1],[-12.4,12.4,-13,7.4],[-12.4,-9.75,-19.4,-12],[9.75,12.4,-19.4,-12],[-1.75,1.75,-14.4,-12.8],[-8.3,8.3,-19.3,-14],
+const FREE=[[-8.4,8.4,8.4,17.5],[-3,3,6.9,9.1],[-12.4,12.4,-12.5,7.4],[-12.4,-9.75,-19.4,-12],[9.75,12.4,-19.4,-12],[-1.75,1.75,-14.4,-12.4],[-8.3,8.3,-19.3,-14],
  [-14.2,-11.8,-14.2,-11.8],[-14.2,-11.8,-.2,2.2],[11.8,14.2,-14.2,-11.8],[11.8,14.2,-.2,2.2],[-21.4,-13.6,-19.4,-6.6],[13.6,21.4,-19.4,-6.6],[-21.4,-13.6,-5.4,7.4],[13.6,21.4,-5.4,7.4],[-1.5,1.5,17,19.4]];
 export const free=(x,z)=>FREE.some(r=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]);
 export const onStage=(x,z)=>Math.abs(x)<9&&z<-13.6;
@@ -130,12 +130,12 @@ export function makeHall(C){const {T,A,sc,box}=C;let H=null,on=false,solids=[],s
     q.fillStyle="rgba(255,255,255,.1)";for(let i=0;i<18;i++){q.beginPath();q.arc((i*97+k*31)%w,(i*53+k*17)%h,6+(i%4)*5,0,7);q.fill()}q.textAlign="center";q.textBaseline="middle";q.fillStyle="#fff";
     if(P){fit(q,"PARTY TIME!",w/2,h*.42,w*.86,h*.42);q.fillStyle="#fff";fit(q,SONGS[SH.s][0],w/2,h*.77,w*.8,h*.14)}else{fit(q,"WELCOME TO",w/2,h*.22,w*.6,h*.16);q.fillStyle="#ffd23f";fit(q,"JUDESVILLE",w/2,h*.52,w*.86,h*.38);q.fillStyle="#fff";fit(q,"The stage is yours",w/2,h*.83,w*.7,h*.12)}}
   /* golden statues of the real Game Night champions */
-  function honour(one,S){const L=(C.champions?C.champions():[]).slice(0,5),places=[[17.5,-.6,1.3],[15.1,.6,1],[19.9,.6,1],[14.6,3.2,.8],[20.4,3.2,.8]],gold=new T.MeshStandardMaterial({color:"#ffc93c",metalness:.55,roughness:.3,emissive:"#6a3f00",emissiveIntensity:.35});
+  function honour(one,S){const L=(C.champions?C.champions():[]).slice(0,5),places=[[17.5,-2.8,1.3],[15.5,-2.2,1],[19.5,-2.2,1],[20.6,.4,.8],[20.6,3,.8]],gold=new T.MeshStandardMaterial({color:"#ffc93c",metalness:.55,roughness:.3,emissive:"#6a3f00",emissiveIntensity:.35});
     places.forEach(([x,z,h],i)=>{const c=L[i];one("ped"+i,f=>{f.b(1.7,.18,1.7,S.trim,0,0,0);f.b(1.4,h-.3,1.4,"#fffaf0",0,.18,0);f.b(1.6,.14,1.6,S.trim,0,h-.14,0)},x,0,z);solids.push({x,z,r:1.05});
       if(c){const a=A.buildAvatar(T,A.clean(c.look||{}),{q:.45});a.traverse(o=>{if(o.isMesh)o.material=gold});a.scale.setScalar(.78);a.position.set(x,h,z);for(let k=0;k<20;k++)A.animAvatar(a,.35,i%2?3:2);a.position.y=h;a.rotation.y=x<17?.25:x>18?-.25:0;H.root.add(a);statues.push(a)}
       else if(!i||L.length){}
       board(1.3,.5,x,h*.55,z+.72,0,(q,w,hh)=>{q.fillStyle="#17131f";q.fillRect(0,0,w,hh);q.textAlign="center";q.textBaseline="middle";q.fillStyle="#ffd23f";fit(q,c?c.nick:"Could be you",w/2,hh*(c?.36:.5),w*.9,c?42:32);if(c){q.fillStyle="#fff";fit(q,c.n>1?c.n+" Judos Cups":"1 Judos Cup",w/2,hh*.76,w*.8,24)}},200)});
-    if(!L.length)try{const cup=buildCup(T);const b=new T.Box3().setFromObject(cup),k=1.5/(b.max.y-b.min.y);cup.scale.multiplyScalar(k);cup.position.set(17.5,1.3-b.min.y*k,-.6);H.root.add(cup)}catch(e){}
+    if(!L.length)try{const cup=buildCup(T);const b=new T.Box3().setFromObject(cup),k=1.5/(b.max.y-b.min.y);cup.scale.multiplyScalar(k);cup.position.set(17.5,1.3-b.min.y*k,-2.8);H.root.add(cup)}catch(e){}
     board(5,.95,17.5,3.9,-5.78,0,(q,w,h)=>{q.fillStyle="#17131f";q.fillRect(0,0,w,h);q.fillStyle="#ffd23f";q.textAlign="center";q.textBaseline="middle";fit(q,"GAME NIGHT CHAMPIONS",w/2,h*.53,w*.9,h*.6)})}
   /* the front desk helper: a Judos person, always there */
   function people(){const a=A.buildAvatar(T,A.clean({skin:2,fs:1,ey:33,mt:0,bl:1,hair:"g11",hc:"#2A1C16",top:"puffslv",tc:"#6B4EF0",tcb:"#FFD23F",pt:"midi",pc:"#22304F",sh:"maryjane",sc:"#141414",nk:"bowtie",nkc:"#FFD23F"}),{q:.6});a.position.set(-5.9,0,12.9);a.rotation.y=PI/2;a.userData.noLook=1;H.root.add(a);H.clerk=a;solids.push({x:-5.9,z:12.9,r:.5})}
@@ -156,7 +156,7 @@ export function makeHall(C){const {T,A,sc,box}=C;let H=null,on=false,solids=[],s
   function cut(cp,pp){bubPos();for(const g of H.walls){const w=g.userData.wall,a=w.axis==="x"?cp.x-w.at:cp.z-w.at,b=w.axis==="x"?pp.x-w.at:pp.z-w.at;let tg=1;if(a*b<0){const f=b/(b-a),m=w.axis==="x"?pp.z+(cp.z-pp.z)*f:pp.x+(cp.x-pp.x)*f;if(m>w.a-2&&m<w.b+2)tg=.08}g.scale.y+=(tg-g.scale.y)*.25}
     const inn=(x0,x1,z0,z1,h)=>cp.x>x0&&cp.x<x1&&cp.z>z0&&cp.z<z1&&cp.y<h;const v=[inn(-13,13,-20,8,8.4),inn(-9,9,8,18,6.5),inn(-22,-13,-20,8,4.8),inn(13,22,-20,8,4.8)];H.roofs.forEach((g,i)=>g.visible=v[i]||(i===0&&cp.y<6.5&&Math.abs(cp.x)<9&&cp.z<18))}
   /* ---------- light ---------- */
-  function light(){const {sun,hemi}=C.lights(),P=party();sun.color.set("#ffe9d0");sun.intensity=P?.5:1.02;sun.position.set(-5,14,9);hemi.color.set("#e6dcff");hemi.groundColor.set("#6a5acd");hemi.intensity=P?.42:.66;
+  function light(){const {sun,hemi}=C.lights(),P=party();sun.color.set("#ffe9d0");sun.intensity=P?.8:1.55;sun.position.set(-5,14,9);hemi.color.set("#e6dcff");hemi.groundColor.set("#6a5acd");hemi.intensity=P?.5:.8;
     H.root.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial)m.envMapIntensity=P?.12:.22})}
   let wasP=null;
   function tick(dt,now,cp){if(!on)return;const t=(now-t0)/1000,P=party(),L=C.day.lampLights,me=C.M0.g.position;if(P!==wasP){wasP=P;light();C.hype(P?1:0);H.screenK=""}

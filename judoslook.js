@@ -2,7 +2,9 @@
    1 procedural noise  2 normal mapping  3 roughness  4 ambient occlusion  5 soft shadows  6 subsurface scattering
    7 planar reflection  8 water caustics  9 fresnel rim light  10 volumetric fog  11 emissive bloom  12 ACES tone mapping
    dress(scene) teaches the materials steps 1-3, 6, 9, 10. makeLook(...).render(scene, camera) does the rest.
-   Phones differ a lot, so it measures itself and drops the heavy steps by itself: level 2 all, 1 no mirror and smaller shadows, 0 materials only. */
+   Smooth comes first. Level 2 ("best") does everything. Level 1 (where games start) draws straight to the screen with patterns and soft shadows,
+   no glow, no corner shading, no mirror. Level 0 has no shadows. If frames still take too long the picture gets a little less sharp, then a level drops. */
+export const START=()=>typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches||typeof navigator!=="undefined"&&(navigator.hardwareConcurrency||8)<=4?1:2;
 const NOISE=`
 float jH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float jN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(jH(i),jH(i+vec2(1,0)),f.x),mix(jH(i+vec2(0,1)),jH(i+vec2(1,1)),f.x),f.y);}
@@ -96,7 +98,7 @@ export function waterMaterial(T){return new T.ShaderMaterial({transparent:true,u
 const FULL="varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
 /* o: {T, renderer, sun, focus:()=>Vector3 where the player is, reach: size of the shadow area, bloom, level} */
 export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||new T.Vector4(1,1,1,1);U.uJSky.value=U.uJSky.value||new T.Color("#cfe6ff");U.uJFog.value=U.uJFog.value||new T.Vector2(.55,.16);
-  let level=o.level??2,W=0,H=0,rt=null,ao=null,b1=null,b2=null,c1=null,c2=null,mir=null,frame=0,slow=0,fast=0,last=0;const cam2=new T.OrthographicCamera(-1,1,1,-1,0,1),sc2=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;sc2.add(quad);
+  let base=0,sharp=1,avg=16,wait=0,level=o.level??2,W=0,H=0,rt=null,ao=null,b1=null,b2=null,c1=null,c2=null,mir=null,frame=0,slow=0,fast=0,last=0;const cam2=new T.OrthographicCamera(-1,1,1,-1,0,1),sc2=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;sc2.add(quad);
   const sh=(f,u,x={})=>new T.ShaderMaterial(Object.assign({vertexShader:FULL,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false},x)),tx=()=>({value:null}),v2=()=>({value:new T.Vector2()});
   const MA=sh(`varying vec2 v;uniform sampler2D tD;uniform mat4 uI,uP;uniform vec2 uS;uniform float uR;
     uniform vec2 uFS;vec3 at(vec2 u){u=(floor(u*uFS)+.5)/uFS;vec4 p=uI*vec4(vec3(u,texture2D(tD,u).x)*2.-1.,1.);return p.xyz/p.w;}
@@ -140,14 +142,14 @@ export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||
     render(sc,cam){U.uJS.value=o.scale||1;U.uJG.value=o.ground===false?0:1;const q=o.pattern;q?U.uJPat.value.set(...q):U.uJPat.value.set(1,1,1,1);if(L.off){R.shadowMap.enabled&&sun&&(sun.castShadow=false);R.setRenderTarget(null);R.render(sc,cam);return}
       const now=performance.now(),dt=now-last;last=now;frame++;U.uJT.value=now/1000%3600;U.uJNight.value=L.night;
       /* too slow for about two seconds: drop one level. It never climbs back by itself, so the picture doesn't flicker */
-      if(L.auto&&dt<1500&&frame>12){slow=dt>30?slow+Math.min(6,dt/33):Math.max(0,slow-.5);if(slow>70&&level>0){L.level=level-1;L.onLevel&&L.onLevel(level)}}
-      shadows();const si=sun?sun.intensity:0,hi=o.hemi?o.hemi.intensity:0,full=level>0;U.uJAir.value=full?(o.air??.6):.9;if(sun){aim();if(full)sun.intensity=si*(o.sunUp??1.75)}if(o.hemi&&full)o.hemi.intensity=hi*(o.air??.6);const na=(o.air??.6)+(1-(o.air??.6))*L.night*1.15;if(full){U.uJAir.value=na;if(o.hemi)o.hemi.intensity=hi*na}const back=()=>{if(sun){unaim();sun.intensity=si}if(o.hemi)o.hemi.intensity=hi};R.shadowMap.autoUpdate=true;
+      if(dt<250&&frame>40){avg+=(dt-avg)*.04;if(L.auto&&++wait>70&&avg>21.5){wait=0;avg=17;if(!base)base=R.getPixelRatio();if(level>1&&sharp<1||sharp<=.72){if(level>0){L.level=level-1;L.onLevel&&L.onLevel(level)}else if(sharp>.6){sharp=.6;R.setPixelRatio(base*sharp)}}else{sharp-=.14;R.setPixelRatio(base*sharp)}}}
+      shadows();const si=sun?sun.intensity:0,hi=o.hemi?o.hemi.intensity:0,post=level>1,room=L.indoor;/* indoors the light stays as it is: no extra sun, no glow */let up=room?1:o.sunUp??1.75,air=room?.95:(o.air??.6);if(!post){up=1+(up-1)*.5;air=1-(1-air)*.7}if(sun){aim();sun.intensity=si*up}const na=Math.min(1,air+(1-air)*L.night*1.15);U.uJAir.value=na;if(o.hemi)o.hemi.intensity=hi*na;const back=()=>{if(sun){unaim();sun.intensity=si}if(o.hemi)o.hemi.intensity=hi};R.shadowMap.autoUpdate=post;if(!post&&(frame&1||frame<4))R.shadowMap.needsUpdate=true;
       if(L.water&&L.water.parent){const u=L.water.material.uniforms;u.uT.value=U.uJT.value;u.uSun.value.copy(dir);if(sun)u.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.4,sun.intensity));mirror(sc,cam,L.water)}
-      if(level===0){R.setRenderTarget(null);R.render(sc,cam);back();return}
+      if(!post){R.setRenderTarget(null);R.render(sc,cam);back();return}
       size();R.setRenderTarget(rt);R.render(sc,cam);back();
-      const u=MA.uniforms;u.tD.value=rt.depthTexture;u.uI.value.copy(cam.projectionMatrixInverse);u.uP.value.copy(cam.projectionMatrix);u.uS.value.set(ao.width,ao.height);u.uFS.value.set(W,H);const av=level>1;if(av)pass(MA,ao);
-      MB.uniforms.t.value=rt.texture;MB.uniforms.k.value=o.glowFrom??1.05;pass(MB,b1);const blur=(a,b,x,y)=>{MG.uniforms.t.value=a.texture;MG.uniforms.d.value.set(x/a.width,y/a.height);pass(MG,b)};blur(b1,b2,1,0);blur(b2,b1,0,1);blur(b1,c1,1.5,0);blur(c1,c2,0,1.2);blur(c2,c1,1.2,0);blur(c1,c2,0,1.2);
-      const e=ME.uniforms;e.t.value=rt.texture;e.a.value=ao.texture;e.b.value=b1.texture;e.c.value=c2.texture;e.uA.value=av?1:0;e.px.value.set(1/ao.width,1/ao.height);pass(ME,null)},
+      const u=MA.uniforms;u.tD.value=rt.depthTexture;u.uI.value.copy(cam.projectionMatrixInverse);u.uP.value.copy(cam.projectionMatrix);u.uS.value.set(ao.width,ao.height);u.uFS.value.set(W,H);const av=o.ao!==0;if(av)pass(MA,ao);const glow=room?0:o.bloom??.5;if(glow>0){
+      MB.uniforms.t.value=rt.texture;MB.uniforms.k.value=o.glowFrom??1.05;pass(MB,b1);const blur=(a,b,x,y)=>{MG.uniforms.t.value=a.texture;MG.uniforms.d.value.set(x/a.width,y/a.height);pass(MG,b)};blur(b1,b2,1,0);blur(b2,b1,0,1);blur(b1,c1,1.5,0);blur(c1,c2,0,1.2);blur(c2,c1,1.2,0);blur(c1,c2,0,1.2)}
+      const e=ME.uniforms;e.uB.value=glow;e.uX.value=room?.1:o.vignette??.32;e.uV.value=room?1.03:o.vivid??1.12;e.t.value=rt.texture;e.a.value=ao.texture;e.b.value=b1.texture;e.c.value=c2.texture;e.uA.value=av?1:0;e.px.value.set(1/ao.width,1/ao.height);pass(ME,null)},
     dispose(){free();mir&&mir.dispose();[MA,MB,MG,ME].forEach(m=>m.dispose());quad.geometry.dispose()}};return L}
 
 /* One call for any game: paint(THREE, renderer, scene, camera, settings) instead of renderer.render(scene, camera).
@@ -157,8 +159,8 @@ export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||
 const BY=new WeakMap(),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 export function paint(T,ren,sc,cam,o){if(globalThis.JUDOS_LOOK_OFF)return ren.render(sc,cam);
   try{const now=performance.now(),d=sc.userData.jk||(sc.userData.jk={at:-1e9,n:0});
-    let q=BY.get(ren);if(!q||q.name!==o.name){if(q)q.L.dispose();const gfx=get("judos-gfx")||"auto",weak=o.careful&&typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches,mem=+(get("judos-lv-"+o.name)??NaN);
-      const set={...o,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:Number.isFinite(mem)?mem:weak?1:2;q.L.onLevel=l=>put("judos-lv-"+o.name,l);if(o.expo){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
+    let q=BY.get(ren);if(!q||q.name!==o.name){if(q)q.L.dispose();const gfx=get("judos-gfx")||"auto",mem=+(get("judos-lw-"+o.name)??NaN);
+      const set={...o,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:Number.isFinite(mem)?mem:o.own?START():1;q.L.onLevel=l=>put("judos-lw-"+o.name,l);if(o.expo){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
     const L=q.L;q.focus=o.focus;
     if(now-d.at>900){d.at=now;if(!d.n&&!o.own){sc.traverse(x=>{if(x.isDirectionalLight&&!d.sun)d.sun=x;if(x.isHemisphereLight&&!d.hemi)d.hemi=x})}
       const plain=o.kind;(o.soft?o.soft():[]).forEach(g=>g&&dress(g,1));/* things that arrive later move, so they get the calm version */dress(sc,plain!=null?plain:d.n?1:0);if(d.sun)L.cast(sc);d.n++}

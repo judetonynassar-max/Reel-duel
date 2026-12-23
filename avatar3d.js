@@ -66,11 +66,21 @@ function headProfile(fs){const [ct,ck,jw,cn,ht]=FS[fs]||FS[1],R=.5,H=R*ht*1.06;
   pts.sort((a,b)=>a[1]-b[1]);const rAt=y=>{if(y<=pts[0][1])return 0;for(let i=1;i<pts.length;i++)if(pts[i][1]>=y){const a=pts[i-1],b=pts[i],f=(y-a[1])/Math.max(1e-6,b[1]-a[1]);return a[0]+(b[0]-a[0])*f}return 0};
   return{pts,rAt,H,R,ct,ck,jw,ht,D:.92,z:(x,y)=>Math.sqrt(Math.max(0,rAt(y)**2-x*x))*.92}}
 
-export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THREE.Group();g.userData.P={};
+/* in the games a person is melted into 8 pieces (head, 2 eyes, body, arms, legs) with one plain material, so a crowd stays fast */
+function melt(THREE,g,P,mat){const M4=THREE.Matrix4,stay=new Set([...P.eyes||[],...P.arms,...P.legs,P.body,P.head]);
+  const one=root=>{const list=[];const walk=(o,m)=>{for(const c of o.children){if(c!==root&&stay.has(c))continue;c.updateMatrix();const w=new M4().multiplyMatrices(m,c.matrix);if(c.isMesh){const q=c.material;if(q&&!Array.isArray(q)&&q.isMeshStandardMaterial&&!q.transparent&&!q.map&&q.emissive.r+q.emissive.g+q.emissive.b<.02)list.push([c,w])}else walk(c,w)}};walk(root,new M4());if(!list.length)return;
+    let nv=0,ni=0;for(const [c] of list){const a=c.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
+    const p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*3),ix=new(nv>65535?Uint32Array:Uint16Array)(ni),v=new THREE.Vector3(),N3=new THREE.Matrix3();let o=0,j=0;
+    for(const [c,w] of list){const a=c.geometry.attributes,q=c.material.color,cl=c.material.vertexColors&&a.color,num=a.position.count,I=c.geometry.index,flip=w.determinant()<0;N3.getNormalMatrix(w);
+      for(let i=0;i<num;i++){const t=(o+i)*3;v.fromBufferAttribute(a.position,i).applyMatrix4(w);p[t]=v.x;p[t+1]=v.y;p[t+2]=v.z;v.fromBufferAttribute(a.normal,i).applyMatrix3(N3).normalize();n[t]=v.x;n[t+1]=v.y;n[t+2]=v.z;k[t]=q.r*(cl?cl.getX(i):1);k[t+1]=q.g*(cl?cl.getY(i):1);k[t+2]=q.b*(cl?cl.getZ(i):1)}
+      const m=I?I.count:num;for(let i=0;i<m;i+=3){const A=I?I.getX(i):i,B=I?I.getX(i+1):i+1,D=I?I.getX(i+2):i+2;ix[j++]=o+A;ix[j++]=o+(flip?D:B);ix[j++]=o+(flip?B:D)}o+=num;c.parent.remove(c);c.geometry.dispose()}
+    const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("normal",new THREE.BufferAttribute(n,3));G.setAttribute("color",new THREE.BufferAttribute(k,3));G.setIndex(new THREE.BufferAttribute(ix,1));const x=new THREE.Mesh(G,mat);x.castShadow=true;root.add(x)};
+  [...stay].forEach(r=>one(r));one(g)}
+export function buildAvatar(THREE,look,opt){const L=clean(look),Q=opt&&opt.q||1,sg=(n,m)=>Q<1?Math.max(m,Math.round(n*Math.min(1,Q*1.15))):n;const g=new THREE.Group();g.userData.P={};
   const MAT={};const M=(c,o)=>{const k=c+JSON.stringify(o||{});if(MAT[k])return MAT[k];return MAT[k]=new THREE.MeshPhysicalMaterial(Object.assign({color:new THREE.Color(c),roughness:.45,clearcoat:.5,clearcoatRoughness:.35},o||{}))};
   const add=(geo,m,p,r,s,parent)=>{const x=new THREE.Mesh(geo,m);if(p)x.position.set(...p);if(r)x.rotation.set(...r);if(s)x.scale.set(...(Array.isArray(s)?s:[s,s,s]));x.castShadow=true;(parent||g).add(x);return x};
-  const S=(r,w=24,h=18,...a)=>new THREE.SphereGeometry(r,w,h,...a),C=(a,b,h,n=20)=>new THREE.CylinderGeometry(a,b,h,n),T=(R,t,arc=Math.PI*2)=>new THREE.TorusGeometry(R,t,12,32,arc),K=(r,h,n=20)=>new THREE.ConeGeometry(r,h,n);
-  const cap=(r,h)=>new THREE.CapsuleGeometry(r,h,6,16);
+  const S=(r,w=24,h=18,...a)=>new THREE.SphereGeometry(r,sg(w,6),sg(h,5),...a),C=(a,b,h,n=20)=>new THREE.CylinderGeometry(a,b,h,sg(n,6)),T=(R,t,arc=Math.PI*2)=>new THREE.TorusGeometry(R,t,sg(12,5),sg(32,12),arc),K=(r,h,n=20)=>new THREE.ConeGeometry(r,h,n);
+  const cap=(r,h)=>new THREE.CapsuleGeometry(r,h,sg(6,3),sg(16,7));
   const skin=M(SKIN[L.skin],{clearcoat:.2});
   const dark=M("#141414",{roughness:.2}),hk=1+L.bh*.05,wk=1+L.bwd*.06,legUp=(hk-1)*.6;
   const HP=headProfile(L.fs),D=dress(THREE,HP,L,SKIN[L.skin],opt&&opt.q||1),cloth=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.62,clearcoat:.12,clearcoatRoughness:.6,side:THREE.DoubleSide});
@@ -80,7 +90,7 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   const arms=[];[-1,1].forEach((sd,i)=>{const a=new THREE.Group();a.position.set(.4*sd,.36,0);body.add(a);add(cap(.098,.3),skin,[0,-.2,0],null,null,a);add(S(.11),skin,[0,-.43,0],null,null,a);if(D.arms[i])add(D.arms[i],cloth,null,null,null,a);a.rotation.z=.18*sd;arms.push(a)});
   /* ---------------- head ---------------- */
   const head=new THREE.Group(),neckY=1.72+legUp+(hk-1)*.55;head.position.y=neckY+.07;head.scale.setScalar(1.12);g.add(head);
-  const lathe=new THREE.LatheGeometry(HP.pts.map(p=>new THREE.Vector2(p[0],p[1])),40);add(lathe,skin,null,null,[1,1,HP.D],head);
+  const lathe=new THREE.LatheGeometry((Q<1?HP.pts.filter((p,i)=>i%2===0||i===HP.pts.length-1):HP.pts).map(p=>new THREE.Vector2(p[0],p[1])),sg(40,20));add(lathe,skin,null,null,[1,1,HP.D],head);
   const earX=HP.rAt(0)*.97;[-1,1].forEach(sd=>add(S(.085,14,10),skin,[earX*sd,0,-.02],null,[.55,1,.9],head));
   const zF=(x,y)=>HP.z(x,y);const sl=(k,m)=>L[k]*m;const sideRot=(x,y)=>Math.asin(Math.min(.95,Math.abs(x)/Math.max(.05,HP.rAt(y))));
   const eX=.17+sl("eX",.014),eY=-.01+sl("eY",.016),eS=1+sl("eS",.07),eW=1+sl("eW",.07),eH=1+sl("eH",.07),eR=sl("eR",.07);
@@ -217,7 +227,7 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
     const ring=add(T(.75,.03),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8}),[0,.05,0],[Math.PI/2,0,0]);g.userData.P.ring=ring;
     if(AU!=="neon")for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(new THREE.OctahedronGeometry(.05),new THREE.MeshBasicMaterial({color:AU==="legend"?["#FFD23F","#FF4FE0","#7CF0FF"][i%3]:col}),[Math.cos(a)*.85,.5+((i*5)%7)*.2,Math.sin(a)*.85])}
 }
-  Object.assign(g.userData.P,{head,body,arms,legs,bodyY:body.position.y,bk:Math.random()*4});return g}
+  Object.assign(g.userData.P,{head,body,arms,legs,bodyY:body.position.y,bk:Math.random()*4});if(Q<1)melt(THREE,g,g.userData.P,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,side:THREE.DoubleSide}));return g}
 
 /* pets: only shown in Avatar Studio and on your profile (never in games) */
 export function buildPet(THREE,id,col){const g=new THREE.Group();if(!id||id==="none")return g;const M=c=>new THREE.MeshPhysicalMaterial({color:new THREE.Color(c),roughness:.5,clearcoat:.4});
