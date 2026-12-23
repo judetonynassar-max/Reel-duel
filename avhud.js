@@ -1,5 +1,5 @@
-/* JUDESVILLE HUD: the round GPS in the top left corner, the way to a place, and one menu for everything that used to be a button. */
-import {PLACES,LOT,LANE,RIVER,GAP,COLS,riverX,laneZ,laneX} from "./avvillage.js?v=5";
+/* JUDOSVILLE HUD: the round GPS in the top left corner, the way to a place, and one menu for everything that used to be a button. */
+import {PLACES,LOT,LANE,RIVER,GAP,COLS,riverX,laneZ,laneX} from "./avvillage.js?v=6";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ROWS=[-3,-2,-1,0,1,2,3],ROWN={"-3":"Far north road","-2":"North road","-1":"Town Hall lane",0:"Main street",1:"Garden lane",2:"South road",3:"Far south road"},COLN=["Sunset road","Olive road","West lane","Market lane","River road","Farm road","Sunrise road"];
 /* where two lanes meet */

@@ -1,4 +1,4 @@
-/* JUDESVILLE SKY. Follows the real clock of the player: sunrise, morning, afternoon, sunset, evening, night, always sliding, never jumping.
+/* JUDOSVILLE SKY. Follows the real clock of the player: sunrise, morning, afternoon, sunset, evening, night, always sliding, never jumping.
    daylight(date) -> colours and strengths. makeDay() drives the scene and everything that shines at night. */
 /* hour, sky top, sky bottom, sun colour, sun strength, ambient strength, fog, night 0..1 */
 const K=[[0,"#070a24","#1b2350","#9db4ff",.2,.2,"#1a2148",1],[4.6,"#0b1033","#2b2f63","#9db4ff",.2,.22,"#242a55",1],[5.8,"#36407f","#e08a72","#ffb38a",.55,.32,"#a77d86",.72],[6.8,"#5f8fd6","#ffd1a0","#ffc890",1.15,.6,"#f0cfb4",.12],[8.5,"#4f97e2","#cfeaff","#fff0d2",1.6,.72,"#cbe6fb",0],[13,"#3f8ce0","#d5efff","#fff8e8",1.75,.78,"#cde9ff",0],[16.4,"#5094dc","#e2ecf0","#ffe9c0",1.6,.72,"#d8e4ea",0],[18,"#5676c4","#ffb27a","#ffab6a",1.15,.58,"#eab691",.16],[19,"#383f86","#ec7d6a","#ff8f6a",.6,.34,"#9d6e85",.7],[20.2,"#121741","#3d3a74","#a9b4ff",.24,.24,"#2f3264",.98],[24,"#070a24","#1b2350","#9db4ff",.2,.2,"#1a2148",1]];

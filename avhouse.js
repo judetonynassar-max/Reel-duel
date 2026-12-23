@@ -1,4 +1,4 @@
-/* Judesville houses: one plan for the inside and the outside.
+/* Judosville houses: one plan for the inside and the outside.
    A house is {pl:{x0,x1,z0,z1} the plot in inside units, sty:0 stone|1 modern, fl:[{rooms,ops},{rooms,ops}|null]}.
    room {x0,x1,z0,z1,w wall colour,f floor,p coins paid}, op {k:"d" door|"w" window|"a" wide arch, axis, at, pos}: an opening on the wall that lies on axis=at.
    Houses from before this file are read into the same plan, so nobody loses a room. Nothing here draws. */

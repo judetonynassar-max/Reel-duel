@@ -1,4 +1,4 @@
-/* node tests/village.cjs : the Judesville map, without a browser */
+/* node tests/village.cjs : the Judosville map, without a browser */
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),{pathToFileURL}=require("node:url");
 const read=file=>fs.readFileSync(require.resolve("../"+file),"utf8"),load=f=>import(pathToFileURL(path.join(__dirname,"..",f)).href);
 (async()=>{
@@ -26,4 +26,4 @@ assert.deepEqual([...m.town.p.b0.g],ids);assert.deepEqual([...m.town.p.b0.r.it],
 {const c={};vm.runInNewContext(saved,{m:c,d:{town:{p:{b0:{t:2,r:{},gr:{c:"sport",k:3}},b1:{t:1,r:{},gr:{c:"",k:0}},b2:{t:0,gr:{c:"taxi",k:1}}},cars:{sport:3,taxi:99,"<x>":1}}}});
   assert.equal(JSON.stringify([c.town.p.b0.gr,c.town.p.b1.gr,c.town.p.b2.gr,c.town.cars]),'[{"c":"sport","k":3},{"c":"","k":0},null,{"sport":3,"taxi":7}]')}
 const {CARS,COLORS}=await load("avcars.js");assert.equal(CARS.length,6);assert.equal(COLORS.length,8);CARS.forEach(c=>assert(c[2]>0&&c[3]>18,"a car is faster than running"));
-console.log("Judesville: 35 addresses stable, no overlaps through 120 friends, bridges, sky and saved items OK")})().catch(e=>{console.error(e);process.exit(1)});
+console.log("Judosville: 35 addresses stable, no overlaps through 120 friends, bridges, sky and saved items OK")})().catch(e=>{console.error(e);process.exit(1)});

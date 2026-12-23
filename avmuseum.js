@@ -11,7 +11,7 @@ export const GAMES=[
  {k:"ensan",n:"Ensan Hayawan Shay2",c:"#2F80ED",t:"One letter. Five answers. No mercy."},
  {k:"run",n:"Apocalypse Run",c:"#FF7A2F",t:"Whatever is behind you, keep running."},
  {k:"feud",n:"Aayle aa Fared Mayle",c:"#E0357F",t:"We asked 100 people. They were wrong."},
- {k:"brain",n:"Mind Melt",c:"#8C6CF0",t:"The biggest brain in Judesville."},
+ {k:"brain",n:"Mind Melt",c:"#8C6CF0",t:"The biggest brain in Judosville."},
  {k:"draw",n:"Picass-Oh!",c:"#14A7A0",t:"Terrible drawings, beautiful friends."},
  {k:"meme",n:"Memesis",c:"#F2A900",t:"Hang it on the wall. It is art now."}];
 export const roomAt=i=>({s:i<4?-1:1,x:(i<4?-1:1)*(G.x+G.w)/2,z:G.z1-G.d*(i%4)-G.d/2,ry:i<4?R:-R});

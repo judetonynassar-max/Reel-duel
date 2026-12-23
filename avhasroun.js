@@ -1,6 +1,6 @@
 /* LIFE IN HASROUN: villagers who walk the real streets, a few cars, the bells of the churches and the birds of the valley.
    They appear when you arrive and rest when you leave. Only on your own screen, like the townspeople of Judosville. */
-import {carModel} from "./avcars.js?v=2";
+import {carModel} from "./avcars.js?v=3";
 const PI=Math.PI,rnd=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
 const FOLK=[
  {n:"Teta Najat",job:"Makes the best kebbe",pers:"confident",look:{skin:2,hair:"messybun",hc:"#C9CFD8",top:"knit",tc:"#7A1F2B",pt:"maxi",pc:"#22304F",sh:"slides",glasses:"round"}},

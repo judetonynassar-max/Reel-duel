@@ -1,13 +1,13 @@
 // Each activity has a stable reward ID. Distances count actual movement after collisions.
 export const TASKS=[
  ["bake","Bake a cake",1,50,"Use a kitchen counter, stove or island. You can also bake at the bakery on the square."],
- ["walk","Judesville stroll",30,20,"Push the stick gently, or use the arrow keys, for 30 metres."],
+ ["walk","Judosville stroll",30,20,"Push the stick gently, or use the arrow keys, for 30 metres."],
  ["run","Pick up the pace",60,30,"Push the stick all the way, or hold Shift, for 60 metres."],
  ["wave","Say hello",1,10,"Open the hand menu and wave."],
  ["dance","Dance break",1,15,"Choose Dance from the hand menu."],
  ["sit","Take a seat",1,10,"Use Sit or sit on a chair."],
- ["west","West bakery",1,25,"Find the bakery on Judesville square."],
- ["east","Fountain square",1,25,"Visit the fountain on Judesville square."],
+ ["west","West bakery",1,25,"Find the bakery on Judosville square."],
+ ["east","Fountain square",1,25,"Visit the fountain on Judosville square."],
  ["sunset","Western lookout",1,30,"Follow the main street past the market to the west edge of town."],
  ["sunrise","Eastern lookout",1,30,"Cross the river and follow the main street to the east edge of town."],
  ["return","Back to the square",1,25,"Come back to the square after visiting either end."],

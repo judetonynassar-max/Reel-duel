@@ -1,17 +1,17 @@
-import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=5";
+import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=6";
 import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
-import {makeDay} from "./avday.js?v=3";
-import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=2";
+import {makeDay} from "./avday.js?v=4";
+import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,HUD_CSS} from "./avhud.js?v=5";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
-/* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
-   Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
+/* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
+   Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=8";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=22";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=25";
-import {makeHall,HALL_CSS} from "./avhall.js?v=1";
-import {makeMuseum} from "./avmuseum.js?v=1";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=26";
+import {makeHall,HALL_CSS} from "./avhall.js?v=2";
+import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeWorld,SHORE} from "./avworld.js?v=1";
 import {makeVillage} from "./avhasroun.js?v=1";
 import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=3";
@@ -32,7 +32,7 @@ cam:w(`<rect x="4" y="13" width="28" height="22" rx="5" fill="#7cc4ff" ${o}/><pa
 on:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#ffd23f" ${o}/><path d="M31 17c3 4 3 10 0 14 M37 11c6 7 6 19 0 26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`),
 off:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#c9c3dc" ${o}/><path d="M32 18l12 12 M44 18L32 30" fill="none" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/>`)}})();
 const HIC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"',w=q=>`<svg viewBox="0 0 48 48" aria-hidden="true">${q}</svg>`;return{wave:IC.wave,dance:IC.dance,note:w(`<path d="M18 36V10l20-4v26" fill="none" ${o} stroke-width="5"/><ellipse cx="13" cy="37" rx="6.500" ry="5" fill="#ff8fc3" ${o}/><ellipse cx="33" cy="33" rx="6.500" ry="5" fill="#ff8fc3" ${o}/>`),curtain:w(`<path d="M5 7h38v6H5z" fill="#ffd23f" ${o}/><path d="M7 13h13c0 12-3 20-13 27zM41 13H28c0 12 3 20 13 27z" fill="#ff4f8b" ${o}/>`),bulb:w(`<path d="M24 5a13 13 0 00-7 24v6h14v-6a13 13 0 00-7-24z" fill="#ffd23f" ${o}/><path d="M19 41h10" fill="none" ${o}/>`),party:w(`<path d="M8 41l9-24 15 15z" fill="#ffd23f" ${o}/><path d="M27 6v6M40 9l-5 5M42 22h-6" fill="none" ${o}/><circle cx="34" cy="20" r="3" fill="#ff4f8b" ${o}/>`)}})();
-export const SCENES=[["beach","Judesville",0,0],["park","Park Square",6000,0],["roof","Beirut Rooftop",9000,0],["moon","Moon Base",20000,30]];
+export const SCENES=[["beach","Judosville",0,0],["park","Park Square",6000,0],["roof","Beirut Rooftop",9000,0],["moon","Moon Base",20000,30]];
 const LINES={happy:["What a day!","Love this place","Hiii!","Best town ever"],shy:["…hi","Oh, um, hello","Nice shoes…","*waves quietly*"],confident:["Looking good today","I'd win that game","Watch and learn","Yeah, it's me"],
  dramatic:["This sunset!! I can't","Nobody understands me","The DRAMA","Life is a stage"],energetic:["Let's GOOO","Race you!","Dance party?","Can't stop moving!"],calm:["Breathe in…","Nice breeze","No rush","All good"],
  serious:["Hm.","Interesting.","Noted.","Let's focus"],sleepy:["*yawn*","Five more minutes…","Is it nap time?","Zzz"],competitive:["Rematch?","I'm number one","Bet I beat you","Scoreboard says me"],silly:["Banana phone!","I'm a potato","Boop!","Hehehe"]};
@@ -42,7 +42,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const me=()=>J.me||{},own=id=>{const s=SCENES.find(x=>x[0]===id);if(!s)return false;if(s[3]&&(J.level?J.level():1)<s[3])return false;return s[2]===0||(me().own||[]).includes("scene:"+id)};
   let scene=own(me().pscene)?me().pscene:"beach";
   box.innerHTML=`<div class="pz-cv"></div><div class="pz-lab"></div>
-   <button class="pz-sc" data-p="scenes" aria-label="Judesville map, weather and scenery" title="Judesville map, weather and scenery">${IC.scene}<span>Weather & scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-ct" data-p="city">${IC.list}<span>City</span><b class="pz-on">1</b></button><button class="pz-ch" data-p="chat">${IC.face}<span>Chat</span></button><button class="pz-gu" data-p="guests">${IC.photo}<span>Guest book</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
+   <button class="pz-sc" data-p="scenes" aria-label="Judosville map, weather and scenery" title="Judosville map, weather and scenery">${IC.scene}<span>Weather & scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-ct" data-p="city">${IC.list}<span>City</span><b class="pz-on">1</b></button><button class="pz-ch" data-p="chat">${IC.face}<span>Chat</span></button><button class="pz-gu" data-p="guests">${IC.photo}<span>Guest book</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
    <div class="pz-rt"><button data-p="refresh" class="r-t" aria-label="Refresh crowd">${IC.refresh}<small>Refresh</small></button><button data-p="list" class="r-y" aria-label="Avatar list">${IC.list}<small>Avatars</small></button><button data-p="photo" class="r-p" aria-label="Take a photo">${IC.photo}<small>Photo</small></button></div>
    <div class="pz-drop"><button data-d="edit" class="d-e">Edit</button><button data-d="del" class="d-d">Delete</button></div>
    <button class="pz-bk" data-a="close" aria-label="Back to Judos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M30 10L15 24l15 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 10L15 24l15 14" fill="none" stroke="#1a0f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></button><span class="pz-coin"><i></i><b>0</b></span>
@@ -53,7 +53,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
    <button class="hd-mn" data-p="menu" aria-label="Menu"><i></i><i></i><i></i><b></b></button><button class="pz-em" data-p="emote" aria-label="Wave, dance, sit or chat">${IC.wave}</button><div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button><button data-p="chat" class="c-b">${IC.list}<small>Chat</small></button></div>
    <button class="pz-in" data-p="enter"><span>Go inside</span></button>
    <div class="pz-vis"><span></span><button data-p="home">Back home</button><button data-p="like" aria-label="Like this street"></button></div>
-   <div class="pz-hint">Welcome to Judesville · tap anyone</div>`;
+   <div class="pz-hint">Welcome to Judosville · tap anyone</div>`;
   if(!document.getElementById("pz-css")){const s=document.createElement("style");s.id="pz-css";s.textContent=CSS;document.head.appendChild(s)}
   const cv=box.querySelector(".pz-cv"),lab=box.querySelector(".pz-lab");
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(matchMedia("(pointer: coarse)").matches?1.25:1.5,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;cv.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
@@ -298,7 +298,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function refreshCrowd(){actors.forEach(a=>{if(a.kind==="me"||a.kind==="live"||a.npc)return;a.squash=.4;a.state="idle";a.tgt=null;a.next=performance.now()+1500+Math.random()*3000;a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0));a.g.rotation.y=Math.random()*6});toast_("Crowd shuffled!")}
   const toast_=t=>C.toast&&C.toast(t);
   function listSheet(){const o=document.createElement("div");o.className="avs-modal wii";const row=a=>`<div class="pz-lr"><button class="pz-li" data-i="${actors.indexOf(a)}"><b>${esc(a.name)}</b><small>${esc(a.kind==="me"?"You":a.kind==="char"?"Made by you":a.kind==="live"?"Online now":"Played with you")}</small></button>${a.kind==="char"?`<button class="pz-dl" data-del="${a.id}" aria-label="Delete ${esc(a.name)}">Delete</button>`:""}</div>`;
-    o.innerHTML=`<div><p class="wt">Everyone in Judesville</p><input class="pz-q" placeholder="Search by name" aria-label="Search by name"><div class="pz-ls">${actors.filter(a=>!a.npc).map(row).join("")}</div><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);
+    o.innerHTML=`<div><p class="wt">Everyone in Judosville</p><input class="pz-q" placeholder="Search by name" aria-label="Search by name"><div class="pz-ls">${actors.filter(a=>!a.npc).map(row).join("")}</div><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);
     const q=o.querySelector(".pz-q");q.oninput=()=>{const t=q.value.trim().toLowerCase();o.querySelectorAll(".pz-li").forEach(b=>{const a=actors[+b.dataset.i];b.parentNode.style.display=!t||a.name.toLowerCase().includes(t)?"":"none"})};
     o.onclick=e=>{const dl=e.target.closest("[data-del]");if(dl){o.remove();C.delChar&&C.delChar(dl.dataset.del);return}const b=e.target.closest("[data-i]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i!=="x"){const a=actors[+b.dataset.i];if(a){tgtLook=a;meet(a)}}}}
   let tgtLook=null;
@@ -309,7 +309,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(k&&tt-lampT>1.5){lampT=tt;wLamps=WLD.lamps}if(k&&day.night>.04&&wLamps.length){const p=M0.g.position,n=wLamps.map(q=>[(q[0]-p.x)**2+(q[1]-p.z)**2,q]).sort((a,b)=>a[0]-b[0]);day.lampLights.forEach((l,i)=>{const q=n[i];if(!q||q[0]>2300)return;l.position.set(q[1][0],q[1][2],q[1][1]);l.intensity=26*day.night*Math.max(0,1-Math.sqrt(q[0])/46)})}else if(!k)day.lampLights.forEach(l=>l.position.y=3.6)}if(out&&TW.places)TW.places.tick(tt,M0.g.position)}
   let lampT=-9,wLamps=[];
   function photo(){skyTick();draw();let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
-    const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Judesville photo</p><img src="${u}" alt="Judesville photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="judesville.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
+    const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Judosville photo</p><img src="${u}" alt="Judosville photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="judesville.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
   function tap(e){if(inRoom){if(!RM.deco)rtap(e);return}const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length){TW.tap(ray,{host:box.closest("#avs"),rebuild:()=>build(scene),goIn:enterHouse});return}let o=hits[0].object;const a=actors.find(x=>{let p=o;while(p){if(p===x.av)return true;p=p.parent}return false});if(a)meet(a)}
   function meet(a){if(a.kind==="me"){M0.state="wave";M0.until=performance.now()+1800;say(M0,"That's me!");return}
@@ -348,7 +348,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       ...["hall","museum","market","garden","farm","police"].map(k=>({x:PLACES[k].x+(k==="museum"?14:0),z:PLACES[k].z+(k==="garden"?9:0),tx:PLACES[k].door[0]+(k==="museum"||k==="police"?-3:k==="market"?-13:0),tz:PLACES[k].door[1]+(k==="hall"?4:0),name:PLACES[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c",police:"#9db8ff"}[k],big:1})),
       ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff"}))];
     const R=Math.min(L.extent,Math.max(150,...points.map(q=>Math.max(Math.abs(q.x),Math.abs(q.z))+24))),pct=x=>(50+x/R*50)+"%",pos=M0.g.position;
-    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judesville</p>${WLD?'<button class="wb" data-world>See the whole world · Hasroun</button>':""}<p class="avs-note">Tap a place. Blue is yours, pink belongs to friends.</p>
+    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judosville</p>${WLD?'<button class="wb" data-world>See the whole world · Hasroun</button>':""}<p class="avs-note">Tap a place. Blue is yours, pink belongs to friends.</p>
       <div style="overflow:auto;max-height:58dvh;border-radius:16px"><div class="pz-map" style="min-width:${Math.round(R*2.5)}px"><canvas width="900" height="900"></canvas>${points.map((q,i)=>`<button data-block="${i}" class="${q.big?"big":""}" style="background:${q.color};left:${pct(q.x)};top:${pct(q.z)}">${esc(q.name)}</button>`).join("")}<i style="left:${pct(pos.x)};top:${pct(pos.z)}"></i></div></div><div class="pz-mapgo" hidden><button class="wb big" data-way>Show me the way</button><button class="wb" data-now>Go there now</button></div><button class="wb" data-close>Close</button></div>`;
     box.closest("#avs").appendChild(o);resetInput();let sel=null;
     const c=o.querySelector("canvas").getContext("2d"),X=v=>450+v/R*450,line=(f,w,col)=>{c.strokeStyle=col;c.lineWidth=w/R*450;c.beginPath();for(let t=-R;t<=R;t+=5){const [a,b]=f(t);t===-R?c.moveTo(X(a),X(b)):c.lineTo(X(a),X(b))}c.stroke()};
@@ -379,18 +379,18 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     const night='<button class="wb big" data-gnopen="1">Open Game Night</button>',W={
       gamenight:["Game Night",pic+`<p class="avs-note">One TV, 2 to 10 players on their phones. The champion takes the Judos Cup and 1,000,000 coins.</p><p class="avs-note"><b>${date?"Next show: "+esc(date):"No date announced yet"}</b></p>${news.winner?`<p class="avs-note">Last champion: <b>${esc(news.winner)}</b></p>`:""}`+night],
       cup:["The Judos Cup",pic+`<p class="avs-note">${cups?`You have won it ${cups===1?"once":cups+" times"}.`:"Only a Game Night champion takes it home."}</p>`+night],
-      news:["Town news",`<p class="avs-note">${esc(news.news||"Welcome to Judesville. The Town Hall is open, come on stage!")}</p>`],
+      news:["Town news",`<p class="avs-note">${esc(news.news||"Welcome to Judosville. The Town Hall is open, come on stage!")}</p>`],
       police:["Police station",'<p class="avs-note">Steal a car and they come for you. Get far away until the stars are gone. If they catch you, you spend 20 seconds in the cell next door.</p>'],
-      farm:["Judesville Farms",'<p class="avs-note">The soil is ready. Planting and selling crops comes in its own update.</p>']}[q.act];
+      farm:["Judosville Farms",'<p class="avs-note">The soil is ready. Planting and selling crops comes in its own update.</p>']}[q.act];
     o.innerHTML=`<div><p class="wt">${W[0]}</p>${W[1]}<button class="wb" data-close>Close</button></div>`;box.closest("#avs").appendChild(o);resetInput();
     o.onclick=e=>{if(e.target.closest("[data-gnopen]")){o.remove();C.openNight&&C.openNight();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
   function sheet(){const o=document.createElement("div");o.className="avs-modal";const coins=J.coins?J.coins():me().jc||0,lv=J.level?J.level():1;
-    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judesville map · Fast travel</button>':""}<p><b>Judesville weather</b><br><span class="avs-note">Pick one, it stays until you change it. Auto switches between sun, wind and snow.</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
+    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judosville map · Fast travel</button>':""}<p><b>Judosville weather</b><br><span class="avs-note">Pick one, it stays until you change it. Auto switches between sun, wind and snow.</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
       return `<button data-s="${id}" class="${scene===id?"p":""}" ${lock&&!has?"disabled":""}>${esc(n)} · ${scene===id?"Here now":has?"Go":lock?"Level "+need:pr.toLocaleString()+" coins"}</button>`}).join("")}<button data-s="">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{
       if(e.target.closest("[data-map]")){o.remove();villageMap();return}
       const w=e.target.closest("[data-weather]");
-      if(w){weather.choose(w.dataset.weather);o.remove();C.toast("Judesville weather · "+weather.selected);return}
+      if(w){weather.choose(w.dataset.weather);o.remove();C.toast("Judosville weather · "+weather.selected);return}
       if(visit&&e.target.closest("[data-s]")?.dataset.s){C.toast("Go back home first");return}
       const b=e.target.closest("[data-s]");if(!b&&e.target!==o)return;o.remove();if(!b||!b.dataset.s)return;const id=b.dataset.s,S=SCENES.find(x=>x[0]===id);
       if(!own(id)){if(!J.spend||!J.spend(S[2],"plaza:"+id)){C.toast("Not enough coins");return}const p=me();p.own=(p.own||[]).concat(["scene:"+id]);J.save&&J.save();C.paintCoins&&C.paintCoins();pcoin();C.toast(S[1]+" is yours!")}

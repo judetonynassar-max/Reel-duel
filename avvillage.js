@@ -1,4 +1,4 @@
-/* JUDESVILLE MAP. One plan for everything: lanes, river, bridges, house lots, the market and the public places.
+/* JUDOSVILLE MAP. One plan for everything: lanes, river, bridges, house lots, the market and the public places.
    village(areas,u,friends) decides where everything stands (no 3D). streets(T,root,L) draws the ground.
    x grows to the east, z grows to the south. A lot is 40 by 40. Saved plot IDs keep the same address forever. */
 export const LOT=40,GAP=102,LANE=3.4,RIVER=7.5;

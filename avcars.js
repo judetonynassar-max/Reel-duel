@@ -1,4 +1,4 @@
-/* JUDESVILLE CARS AND GARAGES. Original little cars made of simple shapes, about 5 long, so an avatar really fits inside.
+/* JUDOSVILLE CARS AND GARAGES. Original little cars made of simple shapes, about 5 long, so an avatar really fits inside.
    Saved as town.cars = {carId: colour number} and town.p[plot].gr = {c: carId or ""} (that house has a garage, and this car lives in it). */
 export const GARAGE_PRICE=2500;
 /* id, name, price, top speed (walking is 6, running is 18), how fast it turns */

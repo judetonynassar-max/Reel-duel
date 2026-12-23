@@ -1,9 +1,9 @@
-/* JUDESVILLE CITY LIFE. Townspeople with names, tempers and homes: they walk the lanes, talk, fight in a dust cloud and drive.
+/* JUDOSVILLE CITY LIFE. Townspeople with names, tempers and homes: they walk the lanes, talk, fight in a dust cloud and drive.
    You can throw a driver out and take the car; the police chase you, and if they catch you, you sit in the cell for a while.
    Everything here lives on your own screen only (it is not sent to other players). Lanes come from the same plan as the map. */
-import {GAP,COLS,laneZ,laneX,PLACES} from "./avvillage.js?v=5";
+import {GAP,COLS,laneZ,laneX,PLACES} from "./avvillage.js?v=6";
 import {HOMES} from "./avhomes.js?v=1";
-import {carModel,carOf} from "./avcars.js?v=2";
+import {carModel,carOf} from "./avcars.js?v=3";
 const PI=Math.PI,rnd=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
 /* ---------------- who lives here ---------------- */
 export const PEOPLE=[
@@ -30,7 +30,7 @@ const ROW=[["You parked in my spot!","Your spot? Is your name on it?","It will b
 const POWS=["POW!","BAM!","Ayyy!","My hair!","WAPAM!","Not the face!"];
 const THROWN=["MY CAR!!","Ya haram, my car!","I just washed it!","Police! POLICE!","My shopping is in there!","I'll find you!"];
 const BEEP=["Yalla, move!","Beep beep!","Are you sleeping?","Walk, habibi, walk!","My coffee is getting cold!"];
-const TALK=["Judesville is getting expensive","Keep an eye on your car. Abu Kees is around","The Town Hall has a new stage, go sing!","The museum is open. Free entry!","If the police stop you, you don't know me","My house is that way. Come drink coffee"];
+const TALK=["Judosville is getting expensive","Keep an eye on your car. Abu Kees is around","The Town Hall has a new stage, go sing!","The museum is open. Free entry!","If the police stop you, you don't know me","My house is that way. Come drink coffee"];
 /* ---------------- one shape per moving part ---------------- */
 export function fuse(T,root,parts=[]){const stay=new Set(parts),M4=T.Matrix4,mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide});root.updateMatrixWorld(true);
   const one=r=>{const list=[],walk=(o,m)=>{for(const c of o.children.slice()){if(c!==r&&stay.has(c))continue;c.updateMatrix();const w=new M4().multiplyMatrices(m,c.matrix);if(c.isMesh&&c.material&&c.material.color&&!c.material.map&&!(c.material.transparent&&c.material.opacity<.9))list.push([c,w]);walk(c,w)}};walk(r,new M4());if(!list.length)return;

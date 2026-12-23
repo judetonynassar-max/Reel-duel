@@ -1,16 +1,16 @@
-/* Judos · Judesville: house lots along the lanes, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
+/* Judos · Judosville: house lots along the lanes, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
 import {AREAS,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs} from "./avareas.js?v=4";
-import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=2";
+import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=3";
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
-import {village,streets,LOT,laneZ} from "./avvillage.js?v=5";
-import {buildPlaces} from "./avplaces.js?v=5";
+import {village,streets,LOT,laneZ} from "./avvillage.js?v=6";
+import {buildPlaces} from "./avplaces.js?v=6";
 import {buildCup} from "./gncup.js?v=1";
-import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=2";
+import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=3";
 export const ROAD={x:232,x0:-232,x1:232};
 export const BAKERY={x:-7,z:-5};
 export const layout=(u,friends)=>village(AREAS,u,friends);
@@ -89,7 +89,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     const fountain=gardenModel(T,"gfountain");
     fountain.scale.setScalar(1.8);fountain.position.set(0,0,-5);grp.add(fountain);
     signPost(grp,-7,-2.6,"Bake a cake","#fff","#241843");
-    signPost(grp,9.5,-7.5,"Judesville square","#ffd75b","#241843");
+    signPost(grp,9.5,-7.5,"Judosville square","#ffd75b","#241843");
     for(let i=1;i<=u;i++){
       const [,x,z,south]=L.P[i*5];
       signPost(grp,x-6,z+(south?-13.4:13.4),AREAS[i][1],"#fff","#241843");
@@ -207,7 +207,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(a.startsWith("k:")){const k=+a.slice(2);if(!e.gr.c||!COLORS[k])return;own[e.gr.c]=e.gr.k=k;done();return}
       if(a==="home"){carAt.delete("me"+q.id);done()}});
     const draw=()=>{const tw=townOf(me()),e=tw.p[q.id]||{},own=tw.cars||{},g=e.gr;
-      if(!g){o.innerHTML=`<div><p class="wt" style="margin:0">Garage · ${esc(TIERS[q.t])}</p><p class="tw-sub">Build a garage next to this house, with its own drive to the street. Then you can buy a car and drive around Judesville. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="build">Build garage · ${fmt(GARAGE_PRICE)}</button><button class="wb" data-tw="no">Close</button></div>`;return}
+      if(!g){o.innerHTML=`<div><p class="wt" style="margin:0">Garage · ${esc(TIERS[q.t])}</p><p class="tw-sub">Build a garage next to this house, with its own drive to the street. Then you can buy a car and drive around Judosville. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="build">Build garage · ${fmt(GARAGE_PRICE)}</button><button class="wb" data-tw="no">Close</button></div>`;return}
       const th=thumbs(T,"cars",CARS.map(c=>c[0]),id=>{const m=carModel(T,id,firstColor(id));m.children.filter(o=>o.userData.fx).forEach(o=>m.remove(o));return m}),away=g.c&&carAt.has("me"+q.id);
       o.innerHTML=`<div><p class="wt" style="margin:0">Garage · ${esc(TIERS[q.t])}</p><p class="tw-sub">${g.c?`${esc(carOf(g.c)[1])} lives here. Walk up to it and press Drive.`:"This garage is empty. Pick a car."} You have ${fmt(coins())} coins.</p>
       <div class="tw-grid">${CARS.map(([id,n,pr,sp])=>`<button class="tw-pk ${g.c===id?"on":""}" data-tw="c:${id}"><img alt="" src="${th[id]||""}" style="width:86px;height:64px"><b>${esc(n)}</b><span>${g.c===id?"Parked here":own[id]!=null?"Move it here":fmt(pr)}</span><span>Speed ${Math.round(sp/37*10)}/10</span></button>`).join("")}</div>

@@ -1,6 +1,6 @@
-/* JUDESVILLE PLACES: Town Hall, Judos Hall, the market gate, the public garden, the farms and the Game Night boards.
+/* JUDOSVILLE PLACES: Town Hall, Judos Hall, the market gate, the public garden, the farms and the Game Night boards.
    buildPlaces({T,root,L,day,buildCup,img}) -> {solids,taps,near(p),tick(t,p)}. Text on the boards comes from judesville.json, so it can change without touching the town. */
-import {PLACES,BOARDS,GIANTS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=5";
+import {PLACES,BOARDS,GIANTS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=6";
 export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const cache={},M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{})))},flat=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(g,geo,m,x,y,z,rx,ry,rz)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);g.add(q);return q},B=(g,w,h,d,c,x,y,z,ry)=>mesh(g,new T.BoxGeometry(w,h,d),typeof c==="string"?M(c):c,x,y,z,0,ry||0),C=(g,a,b,h,c,x,y,z,s)=>mesh(g,new T.CylinderGeometry(a,b,h,s||16),typeof c==="string"?M(c):c,x,y,z);
@@ -22,7 +22,7 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
     B(g,34,9,16,STONE,0,5.5,0);B(g,35,.7,17,DARK,0,10.2,0);[-13,13].forEach(x=>{B(g,9,3.6,17.4,STONE,x,11.8,0);hip(g,10.6,19,4,13.6,x,0,ROOF)});hip(g,20,17,4.4,10.5,0,0,ROOF);
     /* portico */
     [-5.4,-1.9,1.9,5.4].forEach(x=>{C(g,.55,.62,7.2,WHITE,x,4.6,10);B(g,1.6,.5,1.6,WHITE,x,1.2,10);B(g,1.6,.5,1.6,WHITE,x,8.3,10)});B(g,13.6,1.1,4,WHITE,0,9,9.4);{const s=new T.Shape();s.moveTo(-7.2,0);s.lineTo(0,3);s.lineTo(7.2,0);mesh(g,new T.ExtrudeGeometry(s,{depth:4,bevelEnabled:false}),M(WHITE),0,9.5,7.4)}
-    sign(g,12.4,.95,"JUDESVILLE TOWN HALL","#fffaf0","#3a2a6e",0,9,11.42,{size:.7});
+    sign(g,12.4,.95,"JUDOSVILLE TOWN HALL","#fffaf0","#3a2a6e",0,9,11.42,{size:.7});
     arch(g,3,5.6,0,1,8.06,M(WOOD),M(DARK));[-.7,.7].forEach(x=>C(g,.1,.1,.2,"#ffd23f",x*.4,3.4,8.2));
     [-15,-11.6,-8.2,8.2,11.6,15].forEach(x=>{arch(g,1.5,3.2,x,2.2,8.06,glass,M(WHITE));arch(g,1.5,2.4,x,6.7,8.06,glass,M(WHITE))});[-13,13].forEach(x=>[-2.4,0,2.4].forEach(k=>arch(g,1.3,2,x+k,10.9,8.76,glass,M(WHITE))));
     [-4,0,4].forEach(z=>[-1,1].forEach(s=>{B(g,.1,3,1.5,glass,s*17.03,3.8,z);B(g,.1,2.2,1.5,glass,s*17.03,7.9,z)}));
@@ -62,7 +62,7 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
   /* ---------- giants on the road: the stone now, the character when the cast file is here ---------- */
   const giants=GIANTS.map(([x,z,ry,id,name])=>{const g=group(x,z,ry);C(g,4,4.3,.5,DARK,0,.25,0,36);C(g,3.5,3.7,1.7,STONE,0,1.3,0,36);C(g,3.75,3.75,.3,"#ffd23f",0,2.25,0,36);sign(g,5.2,.95,name,"#17131f","#ffd23f",0,1.3,3.72,{size:.72});disc(x,z,4.3);return{g,x,z,id}});
   /* ---------- market: a gate on the main street, stalls and crates ---------- */
-  {const g=group(-35.5,0,Math.PI/2);[-5.6,5.6].forEach(x=>{B(g,1.1,6.4,1.1,STONE,x,3.2,0);B(g,1.5,.4,1.5,DARK,x,6.5,0)});B(g,12.6,1.7,.8,"#d4537e",0,7.4,0);sign(g,12,1.45,"JUDESVILLE MARKET","#d4537e","#fff",0,7.4,.43,{size:.62});sign(g,12,1.45,"JUDESVILLE MARKET","#d4537e","#fff",0,7.4,-.43,{size:.62,ry:Math.PI});box(-35.5,-5.6,.8,.8);box(-35.5,5.6,.8,.8);
+  {const g=group(-35.5,0,Math.PI/2);[-5.6,5.6].forEach(x=>{B(g,1.1,6.4,1.1,STONE,x,3.2,0);B(g,1.5,.4,1.5,DARK,x,6.5,0)});B(g,12.6,1.7,.8,"#d4537e",0,7.4,0);sign(g,12,1.45,"JUDOSVILLE MARKET","#d4537e","#fff",0,7.4,.43,{size:.62});sign(g,12,1.45,"JUDOSVILLE MARKET","#d4537e","#fff",0,7.4,-.43,{size:.62,ry:Math.PI});box(-35.5,-5.6,.8,.8);box(-35.5,5.6,.8,.8);
     const cols=["#e0503c","#ff9a3c","#2fa56a","#3d8bff"];[-88.5].forEach(x=>[-7.2,7.2].forEach((z,i)=>{const s=group(x,z,i?Math.PI:0);B(s,3.4,1,1.6,"#a8713a",0,.5,0);[-1.5,1.5].forEach(k=>C(s,.07,.07,3,WHITE,k,1.5,-.6,8));for(let k=0;k<6;k++)B(s,.6,.1,2.4,k%2?WHITE:cols[i],-1.5+k*.6,3,.1).rotation.x=.18;for(let k=0;k<10;k++)mesh(s,new T.SphereGeometry(.2,10,8),M(["#e63946","#ff9a3c","#8bc34a","#ffd23f"][k%4]),-1.35+k%5*.66,1.14,-.3+Math.floor(k/5)*.6);disc(x,z,2)}));
     /* lights across the street */
     const pts=[];for(let i=0;i<5;i++)for(let k=0;k<=8;k++)pts.push([-42-i*10+5,5.2-Math.sin(k/8*Math.PI)*1,-7+k*1.75]);const b=new T.InstancedMesh(new T.SphereGeometry(.13,8,6),bulb,pts.length),m4=new T.Matrix4();pts.forEach((p,i)=>b.setMatrixAt(i,m4.makeTranslation(...p)));root.add(b)}
@@ -76,7 +76,7 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
     B(g,11,7,9,"#b23b2c",32,3.5,-20);hip(g,13,11,4.4,7,32,-20,"#7a2a20");B(g,4,5,.2,WHITE,32,2.5,-15.45);B(g,3.4,4.6,.22,"#8f2f23",32,2.3,-15.4);[-.8,.8].forEach(s=>{const b=B(g,.3,5.4,.1,WHITE,32,2.3,-15.25);b.rotation.z=s*.62});C(g,2,2,8,"#c9ced6",39,4,-10,20);mesh(g,new T.SphereGeometry(2,20,10,0,Math.PI*2,0,Math.PI/2),M("#9aa3b0"),39,8,-10);box(P.x+32,P.z-20,5.9,4.9);disc(P.x+39,P.z-10,2.3);
     for(let i=0;i<8;i++){const x=27+i%2*8,z=0+Math.floor(i/2)*9;C(g,.25,.34,2,"#7d5334",x,1,z,8);mesh(g,new T.IcosahedronGeometry(1.8,1),M("#4f9a4e",{flatShading:true}),x,3.1,z);for(let k=0;k<6;k++)mesh(g,new T.SphereGeometry(.2,8,6),M(i%2?"#ff9a3c":"#e63946"),x+Math.cos(k*1.05)*1.6,2.7+k%3*.5,z+Math.sin(k*1.05)*1.6);disc(P.x+x,P.z+z,.6)}
     const fence=(x0,x1,z0,z1)=>{const n=Math.round(Math.hypot(x1-x0,z1-z0)/3),h=x1!==x0;for(let i=0;i<=n;i++)B(g,.25,1.5,.25,"#8a5a34",x0+(x1-x0)*i/n,.75,z0+(z1-z0)*i/n);[.6,1.15].forEach(y=>B(g,h?Math.abs(x1-x0):.12,.14,h?.12:Math.abs(z1-z0),"#a8713a",(x0+x1)/2,y,(z0+z1)/2));box(P.x+(x0+x1)/2,P.z+(z0+z1)/2,h?Math.abs(x1-x0)/2:.3,h?.3:Math.abs(z1-z0)/2)};fence(-41,-4,-35,-35);fence(4,41,-35,-35);fence(-41,41,34,34);fence(-41,-41,-35,34);fence(41,41,-35,34);
-    const s=group(P.x+6,P.z-38);[-1.8,1.8].forEach(x=>B(s,.2,3.2,.2,WOOD,x,1.6,0));sign(s,4.4,1.5,"JUDESVILLE FARMS","#8a5634","#fff4dc",0,2.7,.12,{size:.38});sign(s,4.4,1.5,"JUDESVILLE FARMS","#8a5634","#fff4dc",0,2.7,-.12,{size:.38,ry:Math.PI});disc(P.x+6,P.z-38,.8);spot(P.x,P.z-36,6,"Farms","farm",s)}
+    const s=group(P.x+6,P.z-38);[-1.8,1.8].forEach(x=>B(s,.2,3.2,.2,WOOD,x,1.6,0));sign(s,4.4,1.5,"JUDOSVILLE FARMS","#8a5634","#fff4dc",0,2.7,.12,{size:.38});sign(s,4.4,1.5,"JUDOSVILLE FARMS","#8a5634","#fff4dc",0,2.7,-.12,{size:.38,ry:Math.PI});disc(P.x+6,P.z-38,.8);spot(P.x,P.z-36,6,"Farms","farm",s)}
   /* ---------- Game Night boards ---------- */
   const slides=[];const eye=(c,x,y,r)=>{c.fillStyle="#141414";c.beginPath();c.arc(x,y,r*1.17,0,7);c.fill();c.fillStyle="#FFE600";c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle="#141414";c.beginPath();c.arc(x+r*.28,y-r*.18,r*.42,0,7);c.fill()};
   const beams=(c,W,H)=>{c.fillStyle="#08070B";c.fillRect(0,0,W,H);["#FF5D8F","#29D3B5","#FFD23F","#8C6CF0","#FF8A3D","#4FB0FF"].forEach((q,i)=>{const x=W*(i+.5)/6,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,q+"aa");g.addColorStop(1,q+"08");c.fillStyle=g;c.beginPath();c.moveTo(x-W*.012,0);c.lineTo(x+W*.012,0);c.lineTo(x+W*.1,H);c.lineTo(x-W*.1,H);c.fill()})};
