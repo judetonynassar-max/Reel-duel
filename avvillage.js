@@ -53,7 +53,7 @@ export function streets(T,root,L){
   const add=(geo,m,y)=>{const q=new T.Mesh(geo,m);q.position.y=y||0;root.add(q);return q};
   /* one mesh per kind of ribbon, however many lanes there are */
   function ribbons(list,width,y){const v=[],ix=[];for(const pts of list){const base=v.length/3;pts.forEach(([x,z],i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1,nx=-dz/d*width/2,nz=dx/d*width/2;v.push(x+nx,y,z+nz,x-nx,y,z-nz);if(i){const k=base+i*2;ix.push(k-2,k,k-1,k-1,k,k+1)}})}
-    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g}
+    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("uv",new T.Float32BufferAttribute(v.map((_,i)=>i).filter(i=>i%3===0).flatMap((_,i)=>[i%2,(i>>1)*.1]),2));g.setIndex(ix);g.computeVertexNormals();return g}
   const line=(f,a,b,s)=>{const p=[];for(let t=a;t<=b+.01;t+=s)p.push(f(t));return p};
   const rows=[],cols=[];for(let r=-Math.floor(E/GAP);r<=Math.floor(E/GAP);r++)rows.push(line(x=>[x,laneZ(r,x)],-out,out,4));
   COLS.forEach((c,i)=>{if(Math.abs(c)<E+4)cols.push(line(z=>[laneX(i,z),z],-out,out,4))});
@@ -62,7 +62,7 @@ export function streets(T,root,L){
   add(ribbons(all,LANE*2+2.6,0),mat(0xd8c39a,{side:two}),0);add(ribbons(all,LANE*2,0),mat(0xc9ab7c,{side:two}),.03);
   const river=line(z=>[riverX(z),z],-out,out,4);
   add(ribbons([river],RIVER*2+3.4,0),mat(0xdcc894,{side:two}),.05);
-  const water=add(ribbons([river],RIVER*2,0),mat(0x3f9fd0,{side:two,roughness:.18,metalness:.1}),.08);
+  const water=add(ribbons([river],RIVER*2,0),mat(0x3f9fd0,{side:two,roughness:.18,metalness:.1}),.08);water.userData.water=1;water.userData.level=.08;
   const inst=(geo,m,list)=>{if(!list.length)return null;const q=new T.InstancedMesh(geo,m,list.length),M=new T.Matrix4(),Q=new T.Quaternion(),up=new T.Vector3(0,1,0);list.forEach(([x,y,z,r,s,sy],i)=>q.setMatrixAt(i,M.compose(new T.Vector3(x,y,z),Q.setFromAxisAngle(up,r||0),new T.Vector3(s||1,sy||s||1,s||1))));q.frustumCulled=false;root.add(q);return q};
   /* wooden bridges with rails */
   const deck=[],rail=[],post=[];for(let r=-Math.floor(E/GAP);r<=Math.floor(E/GAP);r++){let x=riverX(r*GAP);for(let k=0;k<3;k++)x=riverX(laneZ(r,x));const z=laneZ(r,x),n=Math.round((RIVER*2+7)/1.1);for(let k=0;k<n;k++)deck.push([x-(n-1)*.55+k*1.1,.12,z]);for(const s of [-1,1]){rail.push([x,1.05,z+s*(LANE+1.15)]);for(let k=-3;k<=3;k++)post.push([x+k*3.4,.55,z+s*(LANE+1.15)])}}

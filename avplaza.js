@@ -1,14 +1,15 @@
-import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=3";
+import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=4";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=1";
 import {makeDay} from "./avday.js?v=2";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=1";
-import {makeHud,HUD_CSS} from "./avhud.js?v=1";
+import {makeHud,HUD_CSS} from "./avhud.js?v=2";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=3";
 /* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=5";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=18";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=22";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=19";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=23";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=5";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
@@ -51,6 +52,12 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const cv=box.querySelector(".pz-cv"),lab=box.querySelector(".pz-lab");
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;cv.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
   const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.3,460);const pcoin=()=>{const e=box.querySelector(".pz-coin b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()};const hemi=new T.HemisphereLight(0xffffff,0xd9b77a,.7),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-6,12,8);sc.add(hemi,sun);const day=makeDay(T,sc,sun,hemi);
+  /* the Judos look: textures, shadows, glow and mist for the whole town */
+  sc.add(sun.target);const GFX=()=>{try{return localStorage.getItem("judos-gfx")||"auto"}catch(e){return"auto"}},LOOK=makeLook({T,renderer:r,sun,scene:sc,hemi,reach:32,focus:()=>M0.g.position,bloom:.42,vivid:1.14});
+  function setGfx(g){try{localStorage.setItem("judos-gfx",g)}catch(e){}LOOK.auto=g==="auto";LOOK.level=g==="fast"?0:2}setGfx(GFX());let dressAt=0;
+  function draw(){const now=performance.now();if(now-dressAt>900){dressAt=now;actors.forEach(a=>{dress(a.g,1)});TW.cars.forEach(q=>q.mesh&&dress(q.mesh,1));if(world&&LOOK.water!==world.userData.water){world.traverse(o=>{if(o.userData.water){if(!o.material.isShaderMaterial){o.material=waterMaterial(T)}world.userData.water=o}});LOOK.water=world.userData.water||null}const G=RM._group&&RM._group();if(G)dress(G,2);dress(sc);LOOK.cast(sc)}
+    const n=inRoom?day.now().night:day.night;LOOK.night=n;LOOK.mist.set(inRoom?0:.26+.3*n,.2);LOOK.sky.set("#d6e8ff").lerp(new T.Color("#6f7fd0"),n);if(LOOK.water){const u=LOOK.water.material.uniforms;u.uLight.value=1-.74*n;if(sc.fog)u.uSky.value.copy(sc.fog.color).convertLinearToSRGB().convertSRGBToLinear()}
+    LOOK.render(sc,cam)}
   /* what the Game Night boards and the noticeboard say. The town opens even if this file is slow or missing. */
   const news=await Promise.race([fetch(new URL("./judesville.json",import.meta.url),{cache:"no-cache"}).then(x=>x.json()).catch(()=>({})),new Promise(x=>setTimeout(()=>x({}),1500))]);
   const TW=makeTown({T,J,day,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
@@ -266,7 +273,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     o.onclick=e=>{const dl=e.target.closest("[data-del]");if(dl){o.remove();C.delChar&&C.delChar(dl.dataset.del);return}const b=e.target.closest("[data-i]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i!=="x"){const a=actors[+b.dataset.i];if(a){tgtLook=a;meet(a)}}}}
   let tgtLook=null;
   function skyTick(){const out=!inRoom&&scene==="beach";weather.tick(tt,M0.g.position,out);day.tick(tt,M0.g.position,weather.mode,out);if(out&&TW.places)TW.places.tick(tt,M0.g.position)}
-  function photo(){skyTick();r.render(sc,cam);let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
+  function photo(){skyTick();draw();let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
     const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Judesville photo</p><img src="${u}" alt="Judesville photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="judesville.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
   function tap(e){if(inRoom){if(!RM.deco)rtap(e);return}const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length){TW.tap(ray,{host:box.closest("#avs"),rebuild:()=>build(scene),goIn:enterHouse});return}let o=hits[0].object;const a=actors.find(x=>{let p=o;while(p){if(p===x.av)return true;p=p.parent}return false});if(a)meet(a)}
@@ -297,7 +304,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(town)L.push({l:"Weather",ic:WIC,f:sheet},{l:view==="top"?"Close view":"Far view",ic:IC.cam,f:press("view")},{l:"Who's online",ic:IC.face,n:n>1?n:0,f:()=>live.city()},{l:"Guest book",ic:IC.heart,f:press("guests")});
     L.push({l:"Chat",ic:IC.wave,f:()=>live.chat()},{l:"Photo",ic:IC.photo,f:press("photo")});
     if(town)L.push({l:"My avatar",ic:IC.face,f:press("editme")},{l:"Add characters",ic:IC.facePlus,f:press("addchar")},{l:"Everyone here",ic:IC.list,f:press("list")},{l:"Mix the crowd",ic:IC.refresh,f:press("refresh")});
-    L.push({l:muted?"Sound is off":"Sound is on",ic:muted?IC.off:IC.on,f:()=>setMute(!muted)});hud.menu(L,box.closest("#avs"))}
+    L.push({l:{auto:"Graphics: auto",best:"Graphics: best",fast:"Graphics: fast"}[GFX()],ic:IC.scene,f:()=>{const g={auto:"best",best:"fast",fast:"auto"}[GFX()];setGfx(g);C.toast({auto:"Graphics pick themselves for your phone",best:"Best graphics",fast:"Fast graphics, saves battery"}[g])}},{l:muted?"Sound is off":"Sound is on",ic:muted?IC.off:IC.on,f:()=>setMute(!muted)});hud.menu(L,box.closest("#avs"))}
   const WIC='<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="4" stroke-linecap="round"><path d="M18 5v4M6 17h4M9.500 8.500l3 3M26.500 8.500l-3 3"/></g><circle cx="18" cy="18" r="7.500" fill="#ffd23f" stroke="#1a0f3a" stroke-width="3"/><path d="M15 40a8 8 0 010-16 11 11 0 0121 2 7 7 0 010 14z" fill="#fff" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round"/></svg>';
   /* ---------------- sceneries: buy with coins ---------------- */
   function villageMap(){
@@ -480,7 +487,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(waterM)waterM.color.setHSL(.53,.62,.42+Math.sin(tt*.8)*.03);
     /* camera follows you */
     const tg=inRoom?RM.camTarget(M0.g.position):M0.g.position;const off=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(cam.aspect<.9?dist*1.2:dist);
-    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);camL.lerp(new T.Vector3(tg.x,1.4,tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,0,camP.z);if(inRoom)RM.cut(camP,M0.g.position);else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);const nc=DRIVE||TW.nearCar(M0.g.position),ng=!nc&&!dq&&TW.nearGarage(M0.g.position),pl=!nc&&!ng&&!dq&&TW.places?TW.places.near(M0.g.position):null;pin.classList.toggle("on",!!dq||!!pl||!!nc||!!ng);const pt0=DRIVE?"Get out":nc?"Drive":ng?"Garage":pl?pl.label:"";if(pt0){if(pin.firstChild.textContent!==pt0)pin.firstChild.textContent=pt0}else if(dq)pin.firstChild.textContent=dq.friend?"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&!(dc<dm-1.2&&dc<7)});skyTick();r.render(sc,cam);
+    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);camL.lerp(new T.Vector3(tg.x,1.4,tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,0,camP.z);if(inRoom)RM.cut(camP,M0.g.position);else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);const nc=DRIVE||TW.nearCar(M0.g.position),ng=!nc&&!dq&&TW.nearGarage(M0.g.position),pl=!nc&&!ng&&!dq&&TW.places?TW.places.near(M0.g.position):null;pin.classList.toggle("on",!!dq||!!pl||!!nc||!!ng);const pt0=DRIVE?"Get out":nc?"Drive":ng?"Garage":pl?pl.label:"";if(pt0){if(pin.firstChild.textContent!==pt0)pin.firstChild.textContent=pt0}else if(dq)pin.firstChild.textContent=dq.friend?"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&!(dc<dm-1.2&&dc<7)});skyTick();draw();
     hud.tick(now,M0.g.position,M0.g.rotation.y,yaw,!!DRIVE,!inRoom&&scene==="beach");
     /* name tags and bubbles: only for people near you, so a crowd far away stays quiet */
     const W=box.clientWidth,H=box.clientHeight;actors.forEach(a=>{v.copy(a.g.position);v.y+=a.mode===5?2.4:2.95;v.project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1,x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H;
@@ -489,7 +496,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
   document.documentElement.classList.add("avs-on");
   return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
-    sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{day,weather,hud,openMenu,villageMap,jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
+    LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{LOOK,setGfx,day,weather,hud,openMenu,villageMap,jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAIL_CSS=`
 #avs .avs-plaza .pz-rnd{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:6px!important;right:auto!important;bottom:auto!important}

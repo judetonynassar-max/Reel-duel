@@ -7,8 +7,8 @@ import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
-import {village,streets,LOT} from "./avvillage.js?v=3";
-import {buildPlaces} from "./avplaces.js?v=2";
+import {village,streets,LOT} from "./avvillage.js?v=4";
+import {buildPlaces} from "./avplaces.js?v=3";
 import {buildCup} from "./gncup.js?v=1";
 import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=1";
 export const ROAD={x:232,x0:-232,x1:232};
