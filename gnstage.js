@@ -1,7 +1,7 @@
 /* GAME NIGHT STAGE: one 3D studio for every chapter. It draws whatever view it is given and holds no rules or scores.
    createStage({THREE,AV3,SH,el,people}) -> {apply(view), step(dt), play(), stop(), portrait(id)}
    view = {active,out,scores,gain,light,mood,shot,led,stand,mode,hidden,wheel,race,count} */
-import {paint} from "./judoslook.js?v=5";
+import {paint} from "./judoslook.js?v=6";
 import {buildCup} from "./gncup.js?v=1";
 export const CAMERAS=["wide","host","contestant","team","wheel","leaderboard","danger","race"];
 /* black room: the light comes from the spotlights, never from the walls */

@@ -28,6 +28,7 @@ export const TASKS=[
  ["bake","Triple bake",3,75,"Finish three cakes in one day."],
  ["hall","Town Hall visit",1,25,"Walk into the Town Hall, north of the square."],
  ["museum","Museum day",4,50,"Visit 4 game rooms in Judos Hall, the museum on the square."],
+ ["hasroun","Road trip",1,100,"Take the main street east, cross the long bridge and reach Hasroun."],
  ["escape","Fast and curious",1,60,"Lose the police in a car chase."],
  ["perform","Star of the show",1,40,"Perform on the stage of the Town Hall."]
 ];

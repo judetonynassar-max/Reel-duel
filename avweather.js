@@ -41,7 +41,7 @@ export function skyWeather(T,scene,sun){
         else attr.setXYZ(i,x,y,z);
       }
       (rain?lines:attr).needsUpdate=true;
-      (rain?streaks:flakes).position.set(p.x,0,p.z);
+      (rain?streaks:flakes).position.set(p.x,p.y||0,p.z);
     }
   };
 }

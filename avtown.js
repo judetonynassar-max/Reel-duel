@@ -7,7 +7,7 @@ import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
-import {village,streets,LOT} from "./avvillage.js?v=5";
+import {village,streets,LOT,laneZ} from "./avvillage.js?v=5";
 import {buildPlaces} from "./avplaces.js?v=5";
 import {buildCup} from "./gncup.js?v=1";
 import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=2";
@@ -97,7 +97,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
     for(const sign of [-1,1]){
       const edge=(L.extent-.2)*sign;
       for(const y of [.45,1]){
-        box(grp,.18,.16,2*L.extent,mats().wood,edge,y,0);
+        if(sign>0&&!view){/* the gate to the long bridge */const g=laneZ(0,edge),h=(L.extent-g-6)/1,k=L.extent+g-6;box(grp,.18,.16,h,mats().wood,edge,y,g+6+h/2);box(grp,.18,.16,k,mats().wood,edge,y,g-6-k/2)}else box(grp,.18,.16,2*L.extent,mats().wood,edge,y,0);
         box(grp,2*L.extent,.16,.18,mats().wood,0,y,edge);
       }
     }
@@ -120,7 +120,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW+4,.07,3.4),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.09,4.6);g.add(lawn);
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
       if(hs){C.day&&C.day.glow(mm.glass,0,1.1);hs.g.userData.houseShell=true;g.add(hs.g)}
-      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
+      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,C.ground?C.ground(at.x,at.z):0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
       const label=friend?friend.npc?friend.name+"'s house":"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);hs?sg.position.set((hs.x0+hs.x1)/2,hs.top+1.7,(hs.z0+hs.z1)/2):sg.position.set(0,2.6,8.4);g.add(sg)}
       const hit=new T.Mesh(hs?new T.BoxGeometry(hs.x1-hs.x0+.6,hs.top,hs.z1-hs.z0+.6):new T.BoxGeometry(18,2.4,14),new T.MeshBasicMaterial({visible:false}));hs?hit.position.set((hs.x0+hs.x1)/2,hs.top/2,(hs.z0+hs.z1)/2):hit.position.y=1.2;g.add(hit);

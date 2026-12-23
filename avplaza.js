@@ -1,18 +1,20 @@
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=5";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=5";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=3";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=2";
-import {makeHud,HUD_CSS} from "./avhud.js?v=4";
+import {makeHud,HUD_CSS} from "./avhud.js?v=5";
 import {cupPicture} from "./gncup.js?v=1";
-import {skyWeather,weatherOptions} from "./avweather.js?v=3";
+import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
-import {mountTasks,TASK_CSS} from "./avtasks.js?v=7";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=21";
+import {mountTasks,TASK_CSS} from "./avtasks.js?v=8";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=22";
 import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=25";
 import {makeHall,HALL_CSS} from "./avhall.js?v=1";
 import {makeMuseum} from "./avmuseum.js?v=1";
-import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=2";
+import {makeWorld,SHORE} from "./avworld.js?v=1";
+import {makeVillage} from "./avhasroun.js?v=1";
+import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=3";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=6";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
@@ -60,11 +62,11 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   sc.add(sun.target);const GFX=()=>{try{return localStorage.getItem("judos-gfx")||"auto"}catch(e){return"auto"}},LOOK=makeLook({T,renderer:r,sun,scene:sc,hemi,reach:32,focus:()=>M0.g.position,bloom:.42,vivid:1.14});
   function setGfx(g){try{localStorage.setItem("judos-gfx",g)}catch(e){}LOOK.auto=g==="auto";let m=null;try{m=localStorage.getItem("judos-lw-town")}catch(e){}LOOK.level=g==="fast"?0:g==="best"?2:m!=null&&m!==""?+m:1}LOOK.onLevel=l=>{try{localStorage.setItem("judos-lw-town",l)}catch(e){}};setGfx(GFX());let dressAt=-1e9,dressN=0;
   const NIGHTC=new T.Color("#6f7fd0");function draw(){const now=performance.now();LOOK.indoor=!!inRoom;/* new things get their surface when something changed, not all the time */const dn=actors.length+TW.cars.length*100+(inRoom?1e4:0)+(RM._group&&RM._group()?RM._group().children.length*1e5:0)+(world?world.id*1e7:0);if(dn!==dressN||now-dressAt>6000){dressN=dn;dressAt=now;actors.forEach(a=>{dress(a.g,1)});TW.cars.forEach(q=>q.mesh&&dress(q.mesh,1));if(world&&LOOK.water!==world.userData.water){world.traverse(o=>{if(o.userData.water){if(!o.material.isShaderMaterial){o.material=waterMaterial(T)}world.userData.water=o}});LOOK.water=world.userData.water||null}const G=ROOM()._group&&ROOM()._group();if(G)dress(G,2);dress(sc);LOOK.cast(sc)}
-    const n=inRoom?inRoom.hall?.12:day.now().night:day.night;LOOK.night=n;LOOK.mist.set(inRoom?0:.26+.3*n,.2);LOOK.sky.set(inRoom?"#59607a":"#d6e8ff").lerp(NIGHTC,n);if(LOOK.water){const u=LOOK.water.material.uniforms;u.uLight.value=1-.74*n;if(sc.fog)u.uSky.value.copy(sc.fog.color).convertLinearToSRGB().convertSRGBToLinear()}
+    const n=inRoom?inRoom.hall?.12:day.now().night:day.night;LOOK.night=n;LOOK.mist.set(inRoom?0:(.26+.3*n)*(LOOK.mistK??1),.2);LOOK.sky.set(inRoom?"#59607a":"#d6e8ff").lerp(NIGHTC,n);if(LOOK.water){const u=LOOK.water.material.uniforms;u.uLight.value=1-.74*n;if(sc.fog)u.uSky.value.copy(sc.fog.color).convertLinearToSRGB().convertSRGBToLinear()}
     LOOK.render(sc,cam)}
   /* what the Game Night boards and the noticeboard say. The town opens even if this file is slow or missing. */
   const news=await Promise.race([fetch(new URL("./judesville.json",import.meta.url),{cache:"no-cache"}).then(x=>x.json()).catch(()=>({})),new Promise(x=>setTimeout(()=>x({}),1500))]);
-  const TW=makeTown({T,J,day,residents:RESIDENTS,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
+  const TW=makeTown({T,J,day,ground:(x,z)=>GY(x,z),residents:RESIDENTS,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS+HALL_CSS+CITY_CSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
   const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
@@ -82,6 +84,14 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const lights=(z,y,col)=>{const pts=[];for(let i=0;i<=24;i++){const x=-16+i*(32/24);pts.push(new T.Vector3(x,y-Math.sin(i/24*Math.PI*4)**2*.6,z))}
     world.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x222222})));pts.forEach((p,i)=>{if(i%2)mesh(new T.SphereGeometry(.12,8,6),B(col||["#FFD23F","#FF4F8B","#7CF0FF"][i%3]),[p.x,p.y-.15,p.z])});[-16,16].forEach(x=>mesh(new T.CylinderGeometry(.08,.08,y,8),M("#333"),[x,y/2,z]))};
   let waterM=null,OBS=[],DRIVE=null;
+  /* ---------------- the big world: shore, bridge, mountains and Hasroun (avworld.js). It loads quietly after the town stands ---------------- */
+  let WLD=null,VIL=null,wLoad=0,seaM=null;const wOn=()=>!!WLD&&scene==="beach"&&!visit&&!inRoom,out=p=>wOn()&&p.x>ROAD.x1+1.5,GY=(x,z)=>WLD&&scene==="beach"&&!visit&&x>ROAD.x1+30?WLD.ground(x,z):0;
+  async function loadWorld(){if(wLoad||scene!=="beach"||visit)return;wLoad=1;try{const w=await makeWorld({T,day,laneZ,edge:ROAD.x1});if(!alive)return;if(WLD){sc.remove(WLD.root);WLD.dispose()}WLD=w;seaM=waterMaterial(T);w.sea.material=seaM;sc.add(w.root);dressAt=0;if(VIL)VIL.leave();VIL=makeVillage({T,sc,W:w,TW,actors,add,M0,say,stand:(m,x,z,f)=>stand(m,x,z,f),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,night:()=>day.night,drive:()=>DRIVE})}catch(e){console.warn(e)}wLoad=0}
+  /* a car on a slope: height, nose up or down, and leaning to the side */
+  function stand(m,x,z,f,lean=0){const s=Math.sin(f),k=Math.cos(f);if(!GY(x,z)&&!GY(x+s*2,z+k*2)){m.position.set(x,0,z);m.rotation.set(0,f,lean);return 0}const a=GY(x+s*1.7,z+k*1.7),b=GY(x-s*1.7,z-k*1.7),l=GY(x+k*1.2,z-s*1.2),r=GY(x-k*1.2,z+s*1.2);m.rotation.order="YXZ";const pitch=-Math.atan2(a-b,3.4),y=Math.max((a+b)/2,(l+r)/2-.15);m.position.set(x,y,z);m.rotation.set(pitch,f,Math.max(-.3,Math.min(.3,Math.atan2(l-r,2.4)*.8))+lean);return pitch}
+  /* the fence of Judosville has one gate, where the main street leaves for the bridge */
+  function bound(p,m=1.2){const E=ROAD.x1;p.x=Math.max(ROAD.x0+1,p.x);if(wOn()&&p.x>E-m){const gate=Math.abs(p.z-laneZ(0,E))<5.6;if(p.x>E+1.5){if(p.x<E+3&&!gate)p.x=E+3;return}if(gate)return;p.x=E-m;}else if(p.x>E-m)p.x=E-m;p.z=Math.max(ROAD.x0+1,Math.min(E-1,p.z))}
+  const solid=(p,b,c)=>{TW.collide(p,b,c);if(out(p))WLD.collide(p,b)};
   let CAST=null,HOST=null,GIANT={};function giants(){if(CAST&&TW.places&&TW.places.giants)TW.places.giants.forEach(q=>{const m=GIANT[q.id]||(GIANT[q.id]=figure(T,CAST,q.id,12.5,1));m.position.y=2.4;q.g.add(m)})}
   const weather=skyWeather(T,sc,sun);
   function build(id){if(DRIVE)stopDrive(1);if(world){sc.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}world=new T.Group();sc.add(world);waterM=null;OBS=id==="park"?[]:id==="roof"?[]:id==="moon"?[[10,-6,1.5],[-6,-5,.5]]:[];
@@ -104,7 +114,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       const rk=new T.Group();rk.position.set(10,0,-6);world.add(rk);mesh(new T.CylinderGeometry(.8,.9,5,16),M("#eeeeee"),[0,2.8,0],null,null,rk);mesh(new T.ConeGeometry(.8,1.6,16),M("#E63946"),[0,6.1,0],null,null,rk);[0,1,2].forEach(i=>mesh(new T.BoxGeometry(.1,1.4,1.2),M("#E63946"),[Math.cos(i*2.1)*.85,.9,Math.sin(i*2.1)*.85],[0,-i*2.1,0],null,rk));mesh(new T.CircleGeometry(.35,16),B("#7CF0FF"),[0,3.6,.82],null,null,rk);
       mesh(new T.CylinderGeometry(.05,.05,2.5,6),M("#ccc"),[-6,1.25,-5]);mesh(new T.PlaneGeometry(1.4,.9),new T.MeshBasicMaterial({color:"#6B4EF0",side:T.DoubleSide}),[-5.3,2.1,-5])}
     hemi.color.set("#ffffff");sun.position.set(-6,12,8);hemi.intensity=id==="roof"||id==="moon"?.35:.7;sun.intensity=id==="roof"?.6:id==="moon"?1.3:1.6;sun.color.set(id==="beach"?"#ffe0b8":"#ffffff");r.toneMappingExposure=id==="roof"?1.1:id==="moon"?.95:.82;
-    TW.buildArea(world,id);giants();
+    TW.buildArea(world,id);giants();if(WLD&&id==="beach"&&!visit&&WLD.edge!==ROAD.x1)loadWorld();
     actors.forEach(a=>{a.g.position.y=0});try{syncLive()}catch(e){}}
 
   /* ---------------- actors ---------------- */
@@ -243,20 +253,20 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function engineOn(){if(!AC||muted||engine)return;try{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type="sawtooth";o.frequency.value=48;f.type="lowpass";f.frequency.value=260;g.gain.value=.05;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();engine={o,g,f}}catch(e){engine=null}}
   function engineOff(){if(!engine)return;try{engine.g.gain.setTargetAtTime(0,AC.currentTime,.08);engine.o.stop(AC.currentTime+.4)}catch(e){}engine=null}
   function honk(){say(M0,"Beep beep!",1200);if(!AC||muted)return;[0,.22].forEach(d=>[392,494].forEach(q=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type="square";o.frequency.value=q;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.05,t+.14);g.gain.linearRampToValueAtTime(0,t+.17);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.2)}))}
-  function seatMe(){const {c}=DRIVE,q=c.mesh.userData.seat,sn=Math.sin(c.f),cs=Math.cos(c.f);M0.g.position.set(c.x+q.x*cs+q.z*sn,0,c.z-q.x*sn+q.z*cs);M0.face=c.f;M0.g.rotation.y=c.f;M0.av.userData.yo=q.y-.42;M0.mode=5}
+  function seatMe(){const {c}=DRIVE,q=c.mesh.userData.seat,sn=Math.sin(c.f),cs=Math.cos(c.f);M0.g.position.set(c.x+q.x*cs+q.z*sn,c.mesh.position.y,c.z-q.x*sn+q.z*cs);M0.g.rotation.order="YXZ";M0.g.rotation.x=DRIVE.pitch||0;M0.face=c.f;M0.g.rotation.y=c.f;M0.av.userData.yo=q.y-.42;M0.mode=5}
   function startDrive(c){cancelAct();M0.state="idle";unlock();DRIVE={c,v:0,keep:{dist,pitch,yaw}};TW.setDriving(c);dist=17;pitch=.36;yaw=c.f+Math.PI;box.classList.add("driving");box.querySelector(".pz-act").classList.remove("open");c.mesh.userData.night(day.night,true);seatMe();engineOn();syncLive()}
-  function stopDrive(quiet){const {c,keep}=DRIVE,sn=Math.sin(c.f),cs=Math.cos(c.f);DRIVE=null;engineOff();c.mesh.userData.night(day.night,false);TW.parked(c);if(CITY)setTimeout(()=>alive&&CITY.left(c),0);M0.av.userData.yo=0;M0.mode=0;M0.state="idle";
+  function stopDrive(quiet){const {c,keep}=DRIVE,sn=Math.sin(c.f),cs=Math.cos(c.f);DRIVE=null;M0.g.rotation.x=0;engineOff();c.mesh.userData.night(day.night,false);TW.parked(c);if(CITY)setTimeout(()=>alive&&CITY.left(c),0);M0.av.userData.yo=0;M0.mode=0;M0.state="idle";
     /* step out on the driver's side, or the other one if a wall is there */
-    let best=null;for(const s of [-1,1]){const p={x:c.x+s*2.7*cs,z:c.z-s*2.7*sn},w={...p};if(!quiet)TW.collide(p);const d=Math.hypot(p.x-w.x,p.z-w.z);if(!best||d<best.d-.01)best={d,p}}M0.g.position.set(best.p.x,0,best.p.z);dist=keep.dist;pitch=keep.pitch;box.classList.remove("driving")}
+    let best=null;for(const s of [-1,1]){const p={x:c.x+s*2.7*cs,z:c.z-s*2.7*sn},w={...p};if(!quiet)solid(p);const d=Math.hypot(p.x-w.x,p.z-w.z);if(!best||d<best.d-.01)best={d,p}}M0.g.position.set(best.p.x,GY(best.p.x,best.p.z),best.p.z);dist=keep.dist;pitch=keep.pitch;box.classList.remove("driving")}
   function driveStep(dt,mx,mz){const {c}=DRIVE,[,,,top,turn]=carOf(c.id),gas=Math.min(1,Math.hypot(mx,mz)),back=mz>.55&&Math.abs(mx)<.75,go=gas>.12;
-    const want=!go?0:back?-7:top*gas;const rate=!go?9:(back&&DRIVE.v>0)?34:want>DRIVE.v?15:20;DRIVE.v+=Math.max(-rate*dt,Math.min(rate*dt,want-DRIVE.v));const v=DRIVE.v;
+    /* the open road is faster than the lanes of the town */const road=out(c)?WLD.near(c.x,c.z,2):null,fast=road&&road.d<1||out(c)&&WLD.onDeck(c.x,c.z)?Math.min(44,top*1.5):top,want=!go?0:back?-7:fast*gas;const rate=!go?9:(back&&DRIVE.v>0)?34:want>DRIVE.v?15:20;DRIVE.v+=Math.max(-rate*dt,Math.min(rate*dt,want-DRIVE.v));const v=DRIVE.v;
     c.f-=mx*turn*dt*Math.max(-1,Math.min(1,v/7))/(1+Math.max(0,v-18)*.03);const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.4)),ox=c.x,oz=c.z;let hit=0;
-    for(let i=0;i<n;i++){c.x+=Math.sin(c.f)*v*dt/n;c.z+=Math.cos(c.f)*v*dt/n;for(const k of [1.35,-1.35]){const p={x:c.x+Math.sin(c.f)*k,z:c.z+Math.cos(c.f)*k},q={...p};TW.collide(p,1.25,c);const e=ROAD.x1-3;p.x=Math.max(-e,Math.min(e,p.x));p.z=Math.max(-e,Math.min(e,p.z));const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>.001){c.x+=dx;c.z+=dz;hit=Math.max(hit,Math.abs(dx*Math.sin(c.f)+dz*Math.cos(c.f))/d)}}}
+    for(let i=0;i<n;i++){c.x+=Math.sin(c.f)*v*dt/n;c.z+=Math.cos(c.f)*v*dt/n;for(const k of [1.35,-1.35]){const p={x:c.x+Math.sin(c.f)*k,z:c.z+Math.cos(c.f)*k},q={...p};solid(p,1.25,c);bound(p,3);const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>.001){c.x+=dx;c.z+=dz;hit=Math.max(hit,Math.abs(dx*Math.sin(c.f)+dz*Math.cos(c.f))/d)}}}
     if(hit>.5)DRIVE.v*=Math.pow(.02,dt*4);
-    c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.f,0);c.mesh.rotation.z=mx*Math.min(1,Math.abs(v)/20)*.035;c.mesh.userData.spin(v*dt/.48);c.mesh.userData.steer.rotation.z=-mx*1.2;c.mesh.userData.night(day.night,true);seatMe();
+    DRIVE.pitch=stand(c.mesh,c.x,c.z,c.f,mx*Math.min(1,Math.abs(v)/20)*.035);c.mesh.userData.spin(v*dt/.48);c.mesh.userData.steer.rotation.z=-mx*1.2;c.mesh.userData.night(day.night,true);seatMe();
     if(engine){engine.o.frequency.setTargetAtTime(46+Math.abs(v)*3.4,AC.currentTime,.08);engine.g.gain.setTargetAtTime(muted?0:.035+Math.min(.03,Math.abs(v)*.001),AC.currentTime,.1)}else if(!muted)engineOn();
     if(!pts.size){let d=c.f+Math.PI-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*(v<-1?.6:2.6))}
-    const gone=Math.hypot(c.x-ox,c.z-oz);if(gone>0&&gone<=top*dt+.6){tasks.add("drive",gone);tasks.travel(c.x,c.z,ROAD.x)}
+    const gone=Math.hypot(c.x-ox,c.z-oz);if(gone>0&&gone<=fast*dt+.6){tasks.add("drive",gone);tasks.travel(c.x,c.z,ROAD.x)}
     actors.forEach(a=>{if(a===M0||a.kind==="live"||a.hide||a.npc)return;const dx=a.g.position.x-c.x,dz=a.g.position.z-c.z,d=Math.hypot(dx,dz);if(d<2.9){a.g.position.x=c.x+dx/(d||1)*2.9;a.g.position.z=c.z+dz/(d||1)*2.9;if(!a.dodge||performance.now()>a.dodge){a.dodge=performance.now()+4000;a.squash=.4;say(a,rnd(["Hey! Watch it!","Nice car!","Slow down!","Take me with you!"]),1700)}}})}
   /* somebody else's car, seen from here */
   function liveCar(a,cr){if(a.cr===cr)return;a.cr=cr;if(a.car){a.g.remove(a.car);a.car.traverse(o=>o.geometry&&o.geometry.dispose());a.car=null}const [id,k]=String(cr||"").split(":");if(id!=="police"&&!CARS.some(c=>c[0]===id))return;const m=carModel(T,id,Math.max(0,Math.min(COLORS.length-1,k|0))),q=m.userData.seat;m.position.set(-q.x,0,-q.z);m.userData.night(day.night,true);a.g.add(m);a.car=m}
@@ -292,13 +302,18 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     const q=o.querySelector(".pz-q");q.oninput=()=>{const t=q.value.trim().toLowerCase();o.querySelectorAll(".pz-li").forEach(b=>{const a=actors[+b.dataset.i];b.parentNode.style.display=!t||a.name.toLowerCase().includes(t)?"":"none"})};
     o.onclick=e=>{const dl=e.target.closest("[data-del]");if(dl){o.remove();C.delChar&&C.delChar(dl.dataset.del);return}const b=e.target.closest("[data-i]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i!=="x"){const a=actors[+b.dataset.i];if(a){tgtLook=a;meet(a)}}}}
   let tgtLook=null;
-  function skyTick(){const out=!inRoom&&scene==="beach";weather.tick(tt,M0.g.position,out);day.tick(tt,M0.g.position,weather.mode,out);if(out&&TW.places)TW.places.tick(tt,M0.g.position)}
+  function skyTick(){const out=!inRoom&&scene==="beach";weather.tick(tt,M0.g.position,out);day.tick(tt,M0.g.position,weather.mode,out);
+    /* out in the open you can see for kilometres; in the lanes the soft mist stays */
+    {const k=wOn()?Math.max(0,Math.min(1,(M0.g.position.x-ROAD.x1+40)/170)):0,wet=weather.mode==="Rain"?.12:weather.mode==="Snow"?.3:1,far=k?7600:460;if(cam.far!==far){cam.far=far;cam.near=k?.7:.3;cam.updateProjectionMatrix()}if(out&&sc.fog){const f=sc.fog;if(k){f.near=44+(420*wet-44)*k*k;f.far=175+(6400*wet-175)*k*k;f.w=1}else if(f.w){f.w=0;f.near=weather.mode==="Rain"?26:44;f.far=weather.mode==="Rain"?95:weather.mode==="Snow"?115:175}}
+      LOOK.mistK=1-k;if(seaM&&k){const u=seaM.uniforms;u.uT.value=tt;u.uLight.value=1-.74*day.night;u.uSun.value.copy(sun.position).normalize();u.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.2,sun.intensity));if(sc.fog)u.uSky.value.copy(sc.fog.color).convertLinearToSRGB().convertSRGBToLinear()}
+      if(k&&tt-lampT>1.5){lampT=tt;wLamps=WLD.lamps}if(k&&day.night>.04&&wLamps.length){const p=M0.g.position,n=wLamps.map(q=>[(q[0]-p.x)**2+(q[1]-p.z)**2,q]).sort((a,b)=>a[0]-b[0]);day.lampLights.forEach((l,i)=>{const q=n[i];if(!q||q[0]>2300)return;l.position.set(q[1][0],q[1][2],q[1][1]);l.intensity=26*day.night*Math.max(0,1-Math.sqrt(q[0])/46)})}else if(!k)day.lampLights.forEach(l=>l.position.y=3.6)}if(out&&TW.places)TW.places.tick(tt,M0.g.position)}
+  let lampT=-9,wLamps=[];
   function photo(){skyTick();draw();let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
     const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Judesville photo</p><img src="${u}" alt="Judesville photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="judesville.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
   function tap(e){if(inRoom){if(!RM.deco)rtap(e);return}const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length){TW.tap(ray,{host:box.closest("#avs"),rebuild:()=>build(scene),goIn:enterHouse});return}let o=hits[0].object;const a=actors.find(x=>{let p=o;while(p){if(p===x.av)return true;p=p.parent}return false});if(a)meet(a)}
   function meet(a){if(a.kind==="me"){M0.state="wave";M0.until=performance.now()+1800;say(M0,"That's me!");return}
-    if(a.npc){CITY.meet(a);return}if(a.kind==="live"){C.realCard(a.id);return}
+    if(a.vil){VIL&&VIL.meet(a);return}if(a.npc){CITY.meet(a);return}if(a.kind==="live"){C.realCard(a.id);return}
     if(a.kind==="real"){face(a,M0.g.position);a.state="wave";a.next=performance.now()+2000;C.realCard(a.id);return}
     const c=(C.charsOf()||[]).find(x=>x.id===a.id);if(!c)return;face(a,M0.g.position);a.state="wave";a.next=performance.now()+2000;say(a,rnd(LINES[a.pers]||LINES.happy));
     const o=document.createElement("div");o.className="avs-modal";const P=(A.PERS.find(p=>p[0]===a.pers)||["","Happy"])[1];
@@ -317,7 +332,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(k==="scenes"){sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"&&DRIVE){stopDrive();return}if(k==="enter"&&inRoom&&inRoom.hall){const s=HL.near(M0.g.position);if(s){resetInput();HL.run(s)}return}if(k==="enter"){const nc=TW.nearCar(M0.g.position);if(nc){startDrive(nc);return}const sc0=!CITY.jailed&&CITY.nearCar(M0.g.position);if(sc0){resetInput();sc0.stolen&&!sc0.npc?(sc0.taken=1,startDrive(sc0)):CITY.steal(sc0);return}const ng=!TW.nearDoor(M0.g.position)&&TW.nearGarage(M0.g.position);if(ng){resetInput();TW.garageCard(ng,box.closest("#avs"),()=>build(scene));return}const dq=TW.nearDoor(M0.g.position),pl=!dq&&TW.places&&TW.places.near(M0.g.position);if(dq)enterHouse(dq);else if(pl&&pl.act==="hall")enterHall();else if(pl&&pl.act==="museum")enterHall("museum");else if(pl)placeSheet(pl)}if(k==="home")leaveVisit();if(k==="city")live.city();if(k==="chat")live.chat();if(k==="guests")live.book(visit?visit.id:J.myId(),visit?visit.name:"");if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
 
   /* ---------------- GPS and the one menu ---------------- */
-  const hud=makeHud({box,ic:IC,TW,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push(a.g.position)});return l},viewName:()=>visit?visit.name:"",toast:t=>C.toast(t),openMap:()=>villageMap()});
+  const hud=makeHud({box,ic:IC,TW,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),world:()=>wOn()?WLD:null,peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push(a.g.position)});return l},viewName:()=>visit?visit.name:"",toast:t=>C.toast(t),openMap:()=>out(M0.g.position)?worldMap():villageMap()});
   function openMenu(){resetInput();const press=k=>()=>{const b=box.querySelector(`[data-p="${k}"]:not(.pz-act *)`);b&&b.click()},town=!inRoom,n=live.online(),L=[];
     if(town&&scene==="beach")L.push({l:"Map",ic:IC.scene,f:villageMap});
     L.push({l:"Tasks",ic:IC.list,f:()=>setTimeout(()=>box.querySelector(".pt-summary").click(),0)});
@@ -333,13 +348,15 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       ...["hall","museum","market","garden","farm","police"].map(k=>({x:PLACES[k].x+(k==="museum"?14:0),z:PLACES[k].z+(k==="garden"?9:0),tx:PLACES[k].door[0]+(k==="museum"||k==="police"?-3:k==="market"?-13:0),tz:PLACES[k].door[1]+(k==="hall"?4:0),name:PLACES[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c",police:"#9db8ff"}[k],big:1})),
       ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff"}))];
     const R=Math.min(L.extent,Math.max(150,...points.map(q=>Math.max(Math.abs(q.x),Math.abs(q.z))+24))),pct=x=>(50+x/R*50)+"%",pos=M0.g.position;
-    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judesville</p><p class="avs-note">Tap a place. Blue is yours, pink belongs to friends.</p>
+    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judesville</p>${WLD?'<button class="wb" data-world>See the whole world · Hasroun</button>':""}<p class="avs-note">Tap a place. Blue is yours, pink belongs to friends.</p>
       <div style="overflow:auto;max-height:58dvh;border-radius:16px"><div class="pz-map" style="min-width:${Math.round(R*2.5)}px"><canvas width="900" height="900"></canvas>${points.map((q,i)=>`<button data-block="${i}" class="${q.big?"big":""}" style="background:${q.color};left:${pct(q.x)};top:${pct(q.z)}">${esc(q.name)}</button>`).join("")}<i style="left:${pct(pos.x)};top:${pct(pos.z)}"></i></div></div><div class="pz-mapgo" hidden><button class="wb big" data-way>Show me the way</button><button class="wb" data-now>Go there now</button></div><button class="wb" data-close>Close</button></div>`;
     box.closest("#avs").appendChild(o);resetInput();let sel=null;
     const c=o.querySelector("canvas").getContext("2d"),X=v=>450+v/R*450,line=(f,w,col)=>{c.strokeStyle=col;c.lineWidth=w/R*450;c.beginPath();for(let t=-R;t<=R;t+=5){const [a,b]=f(t);t===-R?c.moveTo(X(a),X(b)):c.lineTo(X(a),X(b))}c.stroke()};
     c.fillStyle="#8fc46a";c.fillRect(0,0,900,900);c.fillStyle="#a9d488";L.lots.forEach(([x,z])=>c.fillRect(X(x-19),X(z-19),X(38)-450,X(38)-450));line(t=>[riverX(t),t],16,"#4aa3d8");for(let k=-7;k<=7;k++)if(Math.abs(k*GAP)<R+10)line(t=>[t,laneZ(k,t)],7,"#ecdcb6");for(let k=0;k<7;k++)line(t=>[laneX(k,t),t],7,"#ecdcb6");c.fillStyle="#ecd3a2";c.beginPath();c.arc(450,450,20/R*450,0,7);c.fill();
     const sc=o.querySelector(".pz-map").parentNode;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)*(.5+pos.x/R/2);sc.scrollTop=(sc.scrollHeight-sc.clientHeight)*(.5+pos.z/R/2);
+    if(out(M0.g.position))o.querySelector("[data-now]").remove();
     o.onclick=e=>{
+      if(e.target.closest("[data-world]")){o.remove();worldMap();return}
       const b=e.target.closest("[data-block]"),bar=o.querySelector(".pz-mapgo");
       if(b){sel=points[+b.dataset.block];o.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");bar.hidden=false;bar.scrollIntoView({block:"nearest"});return}
       if(e.target.closest("[data-way]")&&sel){o.remove();hud.go({x:sel.tx,z:sel.tz,name:sel.name});return}
@@ -349,6 +366,12 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       camP.set(q.tx,16,q.tz+(q.south?-18:18));syncLive();
     };
   }
+  /* Judosville, the bridge, the mountain road and Hasroun on one map. The way there is by road only */
+  function worldMap(){const o=document.createElement("div");o.className="avs-modal wii";const[im,x0,z0,K]=WLD.picture(),W=im.width,H=im.height,X=v=>(v-x0)*K/W*100+"%",Z=v=>(v-z0)*K/H*100+"%",p=M0.g.position,B=WLD.atB(WLD.bridgeLength/2,0),km=(a,b)=>((a**2+b**2)**.5);
+    const pts=[{x:0,z:0,tx:0,tz:9,n:"Judosville",c:"#cfc4ff",big:1},{x:B[0],z:B[1],n:"Long bridge",c:"#ffb0a4",big:1},...WLD.spots.filter(s=>["Hasroun","Bazaoun","St Hanne Cathedral","Al Sayde Church","Municipality of Hasroun","St Jude Church","Old watermill"].includes(s.n)).map(s=>({x:s.x,z:s.z,n:s.n==="Municipality of Hasroun"?"Municipality":s.n,c:s.n==="Hasroun"?"#ffe14a":s.k===1?"#e2ccff":"#fff3d6",big:s.n==="Hasroun"})),{x:4960,z:1165,n:"Old souk",c:"#ffd0a0"}],on=[];LV.forEach(a=>{if(!a.hide)on.push(a)});
+    o.innerHTML=`<div style="max-height:92dvh;overflow:auto"><p class="wt">The world of Judos</p><button class="wb" data-town>Judosville map</button><div class="pz-ws" style="overflow:auto;max-height:52dvh;border-radius:16px;border:3px solid #1a1030"><div class="pz-map pz-world" style="width:${Math.max(900,Math.round(W*.9))}px;aspect-ratio:${W}/${H};position:relative"><img alt="Map from Judosville over the bridge to Hasroun" src="${im.toDataURL("image/jpeg",.88)}" style="width:100%;height:100%;display:block">${pts.map((q,i)=>`<button data-w="${i}" class="${q.big?"big":""}" style="background:${q.c};left:${X(q.x)};top:${Z(q.z)}">${esc(q.n)}</button>`).join("")}${on.map(a=>`<em style="left:${X(a.g.position.x)};top:${Z(a.g.position.z)}">${esc(a.name)}</em>`).join("")}<i style="left:${X(p.x)};top:${Z(p.z)}"></i></div></div><div class="pz-mapgo" hidden><button class="wb big" data-way>Show me the way</button></div><p class="avs-note" style="font-size:11px">Hasroun is built from real streets, houses and heights. Map data © OpenStreetMap contributors (ODbL). Heights: Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. How each house looks, the sea, the bridge and the road between are made for the game.</p><button class="wb" data-close>Close</button></div>`;
+    box.closest("#avs").appendChild(o);resetInput();const sc=o.querySelector(".pz-ws"),m=o.querySelector(".pz-map");sc.scrollLeft=(p.x-x0)*K/W*m.clientWidth-sc.clientWidth/2;sc.scrollTop=(p.z-z0)*K/H*m.clientHeight-sc.clientHeight/2;let sel=null;
+    o.onclick=e=>{const b=e.target.closest("[data-w]");if(b){sel=pts[+b.dataset.w];o.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");o.querySelector(".pz-mapgo").hidden=false;return}if(e.target.closest("[data-way]")&&sel){o.remove();hud.go({x:sel.tx??sel.x,z:sel.tz??sel.z,name:sel.n});return}if(e.target.closest("[data-town]")){o.remove();villageMap();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
   /* what you get when you walk up to a public place */
   function placeSheet(q){const o=document.createElement("div");o.className="avs-modal wii";let cups=0;try{cups=Number(localStorage.getItem("gn-cups"))||0}catch(e){}
     const date=news.date&&!isNaN(Date.parse(news.date))?new Date(news.date).toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
@@ -388,7 +411,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       nx+=hype?stp*.8:stp;i++}},80)}}
 
   /* ---------------- the shared city: everybody online, live ---------------- */
-  const atSquare=()=>scene==="beach"&&!inRoom&&Math.abs(M0.g.position.x)<36&&Math.abs(M0.g.position.z)<42;/* the public middle of town is shared by everybody online */
+  const atSquare=()=>scene==="beach"&&!inRoom&&(Math.abs(M0.g.position.x)<36&&Math.abs(M0.g.position.z)<42||wOn()&&(M0.g.position.x>ROAD.x1-4||M0.g.position.x>0&&Math.abs(M0.g.position.z)<7));/* the public middle of town is shared by everybody online */
   const myStreet=()=>inRoom&&inRoom.hall?"sc:"+inRoom.id:atSquare()?"sc:beach":visit?visit.id:scene==="beach"?J.myId():"sc:"+scene;
   const live=makeLive({J,host:box.closest("#avs"),toast:t=>C.toast(t),
     ctx:()=>({s:myStreet(),h:liveHouse(),x:M0.g.position.x,z:M0.g.position.z,f:M0.g.rotation.y,m:M0.mode,y:M0.av.userData.yo||0,cr:DRIVE?DRIVE.c.id+":"+DRIVE.c.k:"",e:inRoom&&inRoom.hall?HL.sig():""}),
@@ -451,11 +474,13 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   /* ---------------- townspeople, traffic and police ---------------- */
   function npcMenu(a,sub,opts,done){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p><b style="font-size:18px">${esc(a.name)}</b><br><span class="avs-note">${esc(sub||"")}</span></p><div class="col">${opts.map((q,i)=>`<button class="${i?"":"p"}" data-o="${i}">${esc(q.l)}</button>`).join("")}<button data-o="x">Bye</button></div></div>`;box.closest("#avs").appendChild(o);resetInput();o.onclick=e=>{const b=e.target.closest("[data-o]");if(!b&&e.target!==o)return;o.remove();const q=b&&opts[b.dataset.o];if(q)q.f();else done()}}
   function keepCar(c){if(visit||inRoom)return false;const g=TW.nearGarage({x:c.x,z:c.z});if(!g)return false;const tw=me().town,e=tw.p[g.id],own=tw.cars=tw.cars&&typeof tw.cars==="object"?tw.cars:{};if(own[c.id]!=null){C.toast("You already own one of these");return false}own[c.id]=c.k;if(!e.gr.c){e.gr.c=c.id;e.gr.k=c.k}J.save&&J.save();C.toast(carOf(c.id)[1]+" is yours now!");setTimeout(()=>alive&&!inRoom&&!DRIVE&&build(scene),50);return true}
-  const CITY=makeCity({T,A,sc,TW,actors,add,remove:removeActor,M0,say,box,toast:t=>C.toast(t),task:k=>tasks.add(k),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,drive:()=>DRIVE,startDrive:c=>startDrive(c),stopDrive:()=>stopDrive(1),active:()=>scene==="beach"&&!visit&&!inRoom,hidden:()=>!!inRoom,world:()=>world,night:()=>day.night,garage:keepCar,menu:npcMenu,jailed(v){resetInput();cancelAct();if(v){yaw=-Math.PI/2;dist=9;pitch=.34;camP.set(M0.g.position.x-9,5,M0.g.position.z)}box.classList.toggle("jailed",v)}});
+  const CITY=makeCity({T,A,sc,TW,actors,add,remove:removeActor,M0,say,box,toast:t=>C.toast(t),task:k=>tasks.add(k),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,drive:()=>DRIVE,startDrive:c=>startDrive(c),stopDrive:()=>stopDrive(1),active:()=>scene==="beach"&&!visit&&!inRoom,away:()=>out(M0.g.position),hidden:()=>!!inRoom,world:()=>world,night:()=>day.night,garage:keepCar,menu:npcMenu,jailed(v){resetInput();cancelAct();if(v){yaw=-Math.PI/2;dist=9;pitch=.34;camP.set(M0.g.position.x-9,5,M0.g.position.z)}box.classList.toggle("jailed",v)}});
+  setTimeout(loadWorld,5000);
   /* the cast of all games is a big file: it comes after the town is standing */
-  setTimeout(async()=>{try{const m=await import("./bouta.js?v=52");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
+  setTimeout(async()=>{try{const m=await import("./bouta.js?v=53");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
   /* ---------------- loop ---------------- */
   const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance()});ro.observe(box);
+  const PROBE=new T.Object3D();let RTRIP=0,camK=1,camE=0;
   const v=new T.Vector3(),camP=new T.Vector3(0,6,14),camL=new T.Vector3();let last=performance.now(),raf=0,tt=0;
   let lastCoin=-1;const step=()=>{if(!alive)return;raf=requestAnimationFrame(step);{const c=J.coins?J.coins():me().jc||0;if(c!==lastCoin){lastCoin=c;pcoin();C.paintCoins&&C.paintCoins()}}if(!box.isConnected||box.offsetParent===null)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
     if(myStreet()!==lastStreet)syncLive();live.tick(now);if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
@@ -472,13 +497,13 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       for(let i=0;i<steps;i++){
         M0.g.position.x+=wx/ml*travel/steps;
         M0.g.position.z+=wz/ml*travel/steps;
-        if(i+1<steps){if(inRoom)ROOM().clamp(M0.g.position);else if(TW.plots.length&&!CITY.jailed)TW.collide(M0.g.position);if(inRoom!==startRoom)break}
+        if(i+1<steps){if(inRoom)ROOM().clamp(M0.g.position);else if(TW.plots.length&&!CITY.jailed)solid(M0.g.position);if(inRoom!==startRoom)break}
       }
     }
     else if(!DRIVE)M0.mode=M0.state==="dance"?4:M0.state==="sit"?5:M0.state==="wave"&&now<M0.until?3:0;if(M0.state==="wave"&&now>M0.until)M0.state="idle";
     if(M0.walk){const w=M0.walk,p0=M0.g.position;vv.set(w.x-p0.x,0,w.z-p0.z);const d=vv.length();if(d<.14){const cb=w.cb;M0.walk=null;M0.mode=0;cb&&cb()}else{vv.multiplyScalar(1/d);const sd=Math.min(d,(inRoom?IN_WALK+.8:WALK_SPEED)*dt);p0.x+=vv.x*sd;p0.z+=vv.z*sd;M0.face=Math.atan2(vv.x,vv.z);M0.mode=1}}
     else if(M0.act){M0.mode=M0.act.mode;if(M0.act.until&&now>M0.act.until)endAct()}
-    CITY.tick(dt,now);
+    CITY.tick(dt,now);if(VIL)VIL.tick(dt,now,wOn());if(WLD){const w=wOn()&&M0.g.position.x>ROAD.x1-150;WLD.root.visible=w;if(w)WLD.update(M0.g.position,M0.g.position.x>ROAD.x1-60?5:2);if(!RTRIP&&w&&M0.g.position.x>WLD.data.box[0]+60){RTRIP=1;tasks.add("hasroun");C.toast("Welcome to Hasroun, the Rose of the Mountain")}if(M0.g.position.x<ROAD.x1)RTRIP=0}
     actors.forEach(a=>{const p=a.g.position;
       if(a.held){p.y=.9;A.animAvatar(a.av,tt*3+a.ph,3,a.pers);return}
       if(a.fall){a.vy-=24*dt;p.y+=a.vy*dt;if(p.y<=0){p.y=0;a.fall=0;a.squash=.4;a.state="wave";a.next=now+2200;a.face=Math.atan2(M0.g.position.x-p.x,M0.g.position.z-p.z);say(a,"Hi everyone!");if(!muted)try{sfxLand()}catch(e){}}else{A.animAvatar(a.av,tt*4+a.ph,0,a.pers);return}}
@@ -487,10 +512,11 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(a.kind!=="me"&&a.kind!=="live"){think(a,now);
         if(a.state==="walk"&&a.tgt){v.subVectors(a.tgt,p);v.y=0;const d=v.length();if(d<.15){a.state=party&&party.who.includes(a)?"dance":"idle";if(party&&party.who.includes(a))face(a,party.c);a.mode=0}else{const sp=(a.run?3:1.4)*(scene==="moon"?.8:1);v.normalize();p.addScaledVector(v,Math.min(d,sp*dt));a.face=Math.atan2(v.x,v.z);a.mode=a.run?6:1}}
         else a.mode=a.state==="dance"?4:a.state==="sit"?5:a.state==="kiss"?7:a.state==="wave"?3:a.state==="cheer"?2:0;if((a.state==="wave"||a.state==="kiss")&&now>a.next)a.state="idle"}
-      if(a.kind==="live"||a.fix){}else if(inRoom&&a===M0){if(!M0.act&&!M0.walk)ROOM().clamp(p)}else if(inRoom&&a.inHome){RM.clamp(p,1)}else if(a===M0&&DRIVE){}else if(a===M0&&CITY.jailed){}else if(TW.plots.length){p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z));TW.collide(p)}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
+      if(a.kind==="live"||a.fix){}else if(inRoom&&a===M0){if(!M0.act&&!M0.walk)ROOM().clamp(p)}else if(inRoom&&a.inHome){RM.clamp(p,1)}else if(a===M0&&DRIVE){}else if(a===M0&&CITY.jailed){}else if(TW.plots.length){if(a===M0)bound(p);else{p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z))}a===M0?solid(p):TW.collide(p)}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
       if(!inRoom&&a.kind!=="live"&&!a.fix&&!(a===M0&&DRIVE))OBS.forEach(([ox,oz,orr])=>{const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz)||.01;if(d<orr+.45){p.x=ox+dx/d*(orr+.45);p.z=oz+dz/d*(orr+.45);if(a.tgt&&a.kind!=="me")a.tgt=pick()}});
       /* keep people from walking through each other */
       if(!a.fix&&!(a===M0&&(M0.act||M0.walk||DRIVE)))actors.forEach(b=>{if(b===a||b.hide||a.hide)return;const dx=p.x-b.g.position.x,dz=p.z-b.g.position.z,d=Math.hypot(dx,dz);if(d>0&&d<.9){p.x+=dx/d*(.9-d)*.5;p.z+=dz/d*(.9-d)*.5}});
+      if(!inRoom&&!a.fly&&!(a===M0&&DRIVE)){const y=GY(p.x,p.z);p.y=y&&Math.abs(y-p.y)<3?p.y+(y-p.y)*Math.min(1,dt*16):y;if(a.car&&a.kind==="live"){a.g.rotation.order="YXZ";a.g.rotation.x=stand(PROBE,p.x,p.z,a.g.rotation.y)}else if(a!==M0||!DRIVE)a.g.rotation.x=0}
       if(a.face!=null){let df=a.face-a.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.g.rotation.y+=df*Math.min(1,dt*8)}
       // Keep the same stride phase when switching between walk and run.
       const rate=a===M0&&inRoom?a.mode===6?10.5:a.mode===1?7:0:a.mode===6?13:a.mode===1?9:0;
@@ -501,8 +527,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(bake.hidden!==hideBake)bake.hidden=hideBake;
     if(!inRoom&&scene==="beach"&&!DRIVE){
       const p=M0.g.position;
-      p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));
-      p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z));
+      bound(p);
     }
     if(ml>.12&&startRoom===inRoom){
       const {x,z}=M0.g.position,travelled=Math.hypot(x-startX,z-startZ);
@@ -513,8 +538,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     }
     if(waterM)waterM.color.setHSL(.53,.62,.42+Math.sin(tt*.8)*.03);
     /* camera follows you */
-    if(inRoom&&inRoom.hall)HL.tick(dt,now);const tg=inRoom?ROOM().camTarget(M0.g.position):M0.g.position;const off=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(cam.aspect<.9?dist*1.2:dist);
-    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);camL.lerp(new T.Vector3(tg.x,1.4+(inRoom&&inRoom.hall?tg.y:0),tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,0,camP.z);if(inRoom){ROOM().cut(camP,M0.g.position);if(inRoom.hall){const s=HL.near(M0.g.position);pin.classList.toggle("on",!!s);if(s&&pin.firstChild.textContent!==s.l)pin.firstChild.textContent=s.l}}else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);const nc=DRIVE||TW.nearCar(M0.g.position)||(CITY.jailed?null:CITY.nearCar(M0.g.position)),ng=!nc&&!dq&&TW.nearGarage(M0.g.position),pl=!nc&&!ng&&!dq&&TW.places?TW.places.near(M0.g.position):null;pin.classList.toggle("on",!!dq||!!pl||!!nc||!!ng);const pt0=DRIVE?"Get out":nc?nc.city&&(nc.npc||!nc.stolen)?nc.cop?"Take the police car":"Take the car":"Drive":ng?"Garage":pl?pl.act==="hall"?"Enter the Town Hall":pl.act==="museum"?"Enter the museum":pl.label:"";if(pt0){if(pin.firstChild.textContent!==pt0)pin.firstChild.textContent=pt0}else if(dq)pin.firstChild.textContent=dq.friend?dq.friend.npc?"Go into "+dq.friend.name+"'s house":"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&dc<(LOOK.level>1?78:52)&&!(dc<dm-1.2&&dc<7)});skyTick();draw();
+    if(inRoom&&inRoom.hall)HL.tick(dt,now);const tg=inRoom?ROOM().camTarget(M0.g.position):M0.g.position;const off=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(cam.aspect<.9?dist*1.2:dist);if(out(M0.g.position)){/* a house in the way: look from higher up first, and only then come closer */const R=off.length(),at=q=>new T.Vector3(Math.sin(yaw)*Math.cos(q),Math.sin(q),Math.cos(yaw)*Math.cos(q)).multiplyScalar(R);let b=0,bk=-1;for(const e of[0,.25,.5,.75,.95]){const q=Math.min(1.35,pitch+e),k=WLD.view(tg,at(q));if(k>bk+.12){bk=k;b=q-pitch}if(k>.92)break}camE+=(b-camE)*Math.min(1,dt*(b>camE?5:1.6));const o=at(pitch+camE),k=WLD.view(tg,o);camK+=(k-camK)*Math.min(1,dt*(k<camK?9:2));off.copy(o).multiplyScalar(Math.max(.34,camK))}else{camK=1;camE=0}
+    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);if(out(M0.g.position))camP.y=Math.max(camP.y,GY(camP.x,camP.z)+1.3);camL.lerp(new T.Vector3(tg.x,1.4+(inRoom&&!inRoom.hall?0:tg.y),tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,Math.max(0,camP.y-8),camP.z);if(inRoom){ROOM().cut(camP,M0.g.position);if(inRoom.hall){const s=HL.near(M0.g.position);pin.classList.toggle("on",!!s);if(s&&pin.firstChild.textContent!==s.l)pin.firstChild.textContent=s.l}}else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);const nc=DRIVE||TW.nearCar(M0.g.position)||(CITY.jailed?null:CITY.nearCar(M0.g.position)),ng=!nc&&!dq&&TW.nearGarage(M0.g.position),pl=!nc&&!ng&&!dq&&TW.places?TW.places.near(M0.g.position):null;pin.classList.toggle("on",!!dq||!!pl||!!nc||!!ng);const pt0=DRIVE?"Get out":nc?nc.city&&(nc.npc||!nc.stolen)?nc.cop?"Take the police car":"Take the car":"Drive":ng?"Garage":pl?pl.act==="hall"?"Enter the Town Hall":pl.act==="museum"?"Enter the museum":pl.label:"";if(pt0){if(pin.firstChild.textContent!==pt0)pin.firstChild.textContent=pt0}else if(dq)pin.firstChild.textContent=dq.friend?dq.friend.npc?"Go into "+dq.friend.name+"'s house":"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&dc<(LOOK.level>1?78:52)&&!(dc<dm-1.2&&dc<7)});skyTick();draw();
     hud.tick(now,M0.g.position,M0.g.rotation.y,yaw,!!DRIVE,!inRoom&&scene==="beach");
     /* name tags and bubbles: only for people near you, so a crowd far away stays quiet */
     const W=box.clientWidth,H=box.clientHeight;actors.forEach(a=>{v.copy(a.g.position);v.y+=a.mode===5?2.4:2.95;v.project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1,x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H;
@@ -522,8 +547,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       a.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) scale(${sc2})`;a.bub.style.transform=`translate(${x}px,${y-30*sc2}px) translate(-50%,-100%)`})};step();
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
   document.documentElement.classList.add("avs-on");
-  return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{HTOWN&&HTOWN.drop();HMUS&&HMUS.drop();CITY.stop()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
-    LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{get CITY(){return CITY},get CAST(){return CAST},enterHouse,leaveHouse,enterHall,leaveHall,get HL(){return HL},get inRoom(){return inRoom},LOOK,setGfx,day,weather,hud,openMenu,villageMap,jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
+  return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{WLD&&WLD.dispose()}catch(e){}try{HTOWN&&HTOWN.drop();HMUS&&HMUS.drop();CITY.stop()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
+    LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{get WLD(){return WLD},get VIL(){return VIL},GY,loadWorld,driveStep:(a,b,c)=>driveStep(a,b,c),get CITY(){return CITY},get CAST(){return CAST},enterHouse,leaveHouse,enterHall,leaveHall,get HL(){return HL},get inRoom(){return inRoom},LOOK,setGfx,day,weather,hud,openMenu,villageMap,jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAIL_CSS=`
 #avs .avs-plaza .pz-rnd{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:6px!important;right:auto!important;bottom:auto!important}
@@ -544,7 +569,7 @@ const CSS=`
 #avs .avs-modal.wii .avs-note{color:#4b3b7c;font:800 14px/1.4 Nunito,sans-serif;margin:6px 0}
 #avs .pz-map{position:relative;aspect-ratio:1}#avs .pz-map canvas{width:100%;height:100%;display:block}
 #avs .pz-map button{position:absolute;transform:translate(-50%,-50%);margin:0;padding:4px 7px;min-height:32px;width:auto;max-width:92px;border:2px solid #28194b;border-radius:10px;box-shadow:0 2px 0 #28194b;font:800 12px/1.1 Nunito,system-ui;color:#28194b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avs .pz-map button.big{font:400 14px/1.1 "Lilita One",system-ui;padding:6px 9px;max-width:none;z-index:1}
-#avs .pz-map i{position:absolute;transform:translate(-50%,-50%);background:#3659ed;border:3px solid white;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:2;box-shadow:0 0 0 2px #28194b}
+#avs .pz-map em{position:absolute;transform:translate(-50%,-50%);background:#5be37d;border:2px solid #28194b;border-radius:9px;padding:1px 6px;font:800 11px Nunito,system-ui;color:#1a0f3a;pointer-events:none;z-index:2}#avs .pz-map i{position:absolute;transform:translate(-50%,-50%);background:#3659ed;border:3px solid white;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:2;box-shadow:0 0 0 2px #28194b}
 .avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pz-tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:9px;background:#6B4EF0;color:#fff;font:900 12px Nunito,sans-serif;text-align:center;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .pz-tag small{display:block;font-size:8px;opacity:.85;font-weight:800}.pz-tag.me{background:#F5C542;color:#141414}.pz-tag.real{background:#1D9BFF}

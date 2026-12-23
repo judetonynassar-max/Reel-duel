@@ -130,7 +130,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
   function start(){PEOPLE.forEach(p=>{const a=person(p);if(p.car){const c=car(...p.car,a);lane(c,16,130);seat(c)}else put(a,8,110)});build();paint()}
   function setOn(v){on=v;ppl.forEach(a=>{if(!a.inHome)a.hide=!v});cars.forEach(c=>{c.mesh.visible=v;const i=TW.cars.indexOf(c);if(v&&i<0)TW.cars.push(c);if(!v&&i>=0)TW.cars.splice(i,1)});if(cloud)cloud.visible=cloud.stars.visible=v&&!!fight;ui.style.display=v?"":"none";if(!v)siren(0);else if(wanted)siren(1)}
   let first=0;
-  function tick(dt,now){const act=X.active();if(!ppl.length){if(!act)return;first=first||now;if(now-first<700)return;start();on=false}if(act!==on)setOn(act);if(!on)return;const p=me(),D=X.drive();
+  function tick(dt,now){const act=X.active();if(!ppl.length){if(!act)return;first=first||now;if(now-first<700)return;start();on=false}if(act!==on)setOn(act);if(!on)return;const p=me(),D=X.drive();/* over the bridge the town waits, and the police lose you */if(X.away&&X.away()&&!M0.fly&&!fight){if(wanted>0){far+=dt;if(sir)sir.g.gain.setTargetAtTime(0,sir.ac.currentTime,.4);if(far>4){calm();X.toast("You left Judosville. The police turned back");X.task("escape")}}return}
     if(built&&X.world()!==built.w){build();built.w=X.world()}
     for(const c of cars.slice()){if(D&&D.c===c)continue;if(c.cop){chase(c,dt,now);continue}if(!c.npc){c.v=0;/* an empty stolen car goes back to its owner */if(!c.taken&&c.who&&!c.who.fly&&!c.who.car&&hyp(p.x-c.x,p.z-c.z)>70&&now>(c.who.lost||0))giveBack(c);continue}if(hyp(p.x-c.x,p.z-c.z)>165)lane(c,85,140);follow(c,dt,9.5);seat(c)}
     for(const a of ppl){if(a.fly){flight(a,dt,now);continue}if(a.car||a.busy)continue;const q=a.g.position,L=a.L;if(!L)continue;
