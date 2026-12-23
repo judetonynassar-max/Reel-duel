@@ -1,12 +1,15 @@
-import {BLOCK} from "./avvillage.js?v=1";
-import {skyWeather,weatherOptions} from "./avweather.js?v=1";
-/* Judos · Avatar Plaza. Your avatar, the characters you made and real players you've played with hang out together.
-   Village Square is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
-import {mountTasks,TASK_CSS} from "./avtasks.js?v=2";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=13";
+import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=2";
+import {makeDay} from "./avday.js?v=1";
+import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=1";
+import {cupPicture} from "./gncup.js?v=1";
+import {skyWeather,weatherOptions} from "./avweather.js?v=2";
+/* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
+   Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
+import {mountTasks,TASK_CSS} from "./avtasks.js?v=4";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=15";
 import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf} from "./avroom.js?v=20";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=7";
-import {makeLive,LIVE_CSS} from "./avlive.js?v=4";
+import {makeLive,LIVE_CSS} from "./avlive.js?v=5";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
 wave:w(`<path d="M16 26V14a3 3 0 016 0v8 M22 22V10a3 3 0 016 0v12 M28 22V12a3 3 0 016 0v14 M34 26v-6a3 3 0 016 0v10c0 8-6 13-14 13-6 0-10-3-13-8l-5-8a3 3 0 015-3l4 5" fill="#ffd23f" ${o}/><path d="M6 12c2-3 4-5 7-6 M4 20c1-2 2-3 3-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 dance:w(`<circle cx="24" cy="9" r="5.5" fill="#ffd23f" ${o}/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" ${o} stroke-width="6"/><path d="M24 15v13 M24 18l-12-8 M24 18l12 6 M24 28l-8 14 M24 28l10 9" fill="none" stroke="#ff9ad0" stroke-width="2.4" stroke-linecap="round"/>`),
@@ -21,8 +24,8 @@ photo:w(`<rect x="4" y="12" width="40" height="28" rx="6" fill="#ffd23f" ${o}/><
 cam:w(`<rect x="4" y="13" width="28" height="22" rx="5" fill="#7cc4ff" ${o}/><path d="M32 21l12-7v20l-12-7z" fill="#ffd23f" ${o}/><circle cx="12" cy="20" r="2.5" fill="#fff"/>`),
 on:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#ffd23f" ${o}/><path d="M31 17c3 4 3 10 0 14 M37 11c6 7 6 19 0 26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`),
 off:w(`<path d="M6 18h8l10-9v30l-10-9H6z" fill="#c9c3dc" ${o}/><path d="M32 18l12 12 M44 18L32 30" fill="none" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/>`)}})();
-export const SCENES=[["beach","Village Square",0,0],["park","Park Square",6000,0],["roof","Beirut Rooftop",9000,0],["moon","Moon Base",20000,30]];
-const LINES={happy:["What a day!","Love this place","Hiii!","Best plaza ever"],shy:["…hi","Oh, um, hello","Nice shoes…","*waves quietly*"],confident:["Looking good today","I'd win that game","Watch and learn","Yeah, it's me"],
+export const SCENES=[["beach","Judesville",0,0],["park","Park Square",6000,0],["roof","Beirut Rooftop",9000,0],["moon","Moon Base",20000,30]];
+const LINES={happy:["What a day!","Love this place","Hiii!","Best town ever"],shy:["…hi","Oh, um, hello","Nice shoes…","*waves quietly*"],confident:["Looking good today","I'd win that game","Watch and learn","Yeah, it's me"],
  dramatic:["This sunset!! I can't","Nobody understands me","The DRAMA","Life is a stage"],energetic:["Let's GOOO","Race you!","Dance party?","Can't stop moving!"],calm:["Breathe in…","Nice breeze","No rush","All good"],
  serious:["Hm.","Interesting.","Noted.","Let's focus"],sleepy:["*yawn*","Five more minutes…","Is it nap time?","Zzz"],competitive:["Rematch?","I'm number one","Bet I beat you","Scoreboard says me"],silly:["Banana phone!","I'm a potato","Boop!","Hehehe"]};
 const REPLY=["Haha same","No way!","Totally","You think?","Yesss","Ok ok","Wait what"];
@@ -31,7 +34,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const me=()=>J.me||{},own=id=>{const s=SCENES.find(x=>x[0]===id);if(!s)return false;if(s[3]&&(J.level?J.level():1)<s[3])return false;return s[2]===0||(me().own||[]).includes("scene:"+id)};
   let scene=own(me().pscene)?me().pscene:"beach";
   box.innerHTML=`<div class="pz-cv"></div><div class="pz-lab"></div>
-   <button class="pz-sc" data-p="scenes" aria-label="Village map, weather and scenery" title="Village map, weather and scenery">${IC.scene}<span>Weather & scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-ct" data-p="city">${IC.list}<span>City</span><b class="pz-on">1</b></button><button class="pz-ch" data-p="chat">${IC.face}<span>Chat</span></button><button class="pz-gu" data-p="guests">${IC.photo}<span>Guest book</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
+   <button class="pz-sc" data-p="scenes" aria-label="Judesville map, weather and scenery" title="Judesville map, weather and scenery">${IC.scene}<span>Weather & scenery</span></button><button class="pz-vw" data-p="view">${IC.cam}<span>Close view</span></button><button class="pz-ct" data-p="city">${IC.list}<span>City</span><b class="pz-on">1</b></button><button class="pz-ch" data-p="chat">${IC.face}<span>Chat</span></button><button class="pz-gu" data-p="guests">${IC.photo}<span>Guest book</span></button><button class="pz-mu" data-p="mute" aria-label="Sound on or off"></button>
    <div class="pz-rt"><button data-p="refresh" class="r-t" aria-label="Refresh crowd">${IC.refresh}<small>Refresh</small></button><button data-p="list" class="r-y" aria-label="Avatar list">${IC.list}<small>Avatars</small></button><button data-p="photo" class="r-p" aria-label="Take a photo">${IC.photo}<small>Photo</small></button></div>
    <div class="pz-drop"><button data-d="edit" class="d-e">Edit</button><button data-d="del" class="d-d">Delete</button></div>
    <button class="pz-bk" data-a="close" aria-label="Back to Judos"><svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M30 10L15 24l15 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 10L15 24l15 14" fill="none" stroke="#1a0f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></button><span class="pz-coin"><i></i><b>0</b></span>
@@ -42,15 +45,17 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
    <button class="pz-em" data-p="emote" aria-label="Emotes">${IC.wave}</button><div class="pz-act"><button data-p="wave" class="c-y">${IC.wave}<small>Wave</small></button><button data-p="dance" class="c-p">${IC.dance}<small>Dance</small></button><button data-p="sit" class="c-g">${IC.sit}<small>Sit</small></button></div>
    <button class="pz-in" data-p="enter"><span>Go inside</span></button>
    <div class="pz-vis"><span></span><button data-p="home">Back home</button><button data-p="like" aria-label="Like this street"></button></div>
-   <div class="pz-hint">Walk the road to find plots · tap anyone</div>`;
+   <div class="pz-hint">Welcome to Judesville · tap anyone</div>`;
   if(!document.getElementById("pz-css")){const s=document.createElement("style");s.id="pz-css";s.textContent=CSS;document.head.appendChild(s)}
   const cv=box.querySelector(".pz-cv"),lab=box.querySelector(".pz-lab");
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;cv.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
-  const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.1,400);const pcoin=()=>{const e=box.querySelector(".pz-coin b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()};const TW=makeTown({T,J,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
+  const sc=new T.Scene();sc.environment=A.makeEnv(T,r);const cam=new T.PerspectiveCamera(42,1,.3,460);const pcoin=()=>{const e=box.querySelector(".pz-coin b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()};const hemi=new T.HemisphereLight(0xffffff,0xd9b77a,.7),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-6,12,8);sc.add(hemi,sun);const day=makeDay(T,sc,sun,hemi);
+  /* what the Game Night boards and the noticeboard say. The town opens even if this file is slow or missing. */
+  const news=await Promise.race([fetch(new URL("./judesville.json",import.meta.url),{cache:"no-cache"}).then(x=>x.json()).catch(()=>({})),new Promise(x=>setTimeout(()=>x({}),1500))]);
+  const TW=makeTown({T,J,day,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
   const RM=makeRoom({T,J,sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:()=>leaveHouse(),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
-  const hemi=new T.HemisphereLight(0xffffff,0xd9b77a,.7),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-6,12,8);sc.add(hemi,sun);
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(geo,m,p,rt,sc2,par)=>{const x=new T.Mesh(geo,m);if(p)x.position.set(...p);if(rt)x.rotation.set(...rt);if(sc2)x.scale.set(...(Array.isArray(sc2)?sc2:[sc2,sc2,sc2]));(par||world).add(x);return x};
   const skyTex=(top,bot,stars)=>{const c=document.createElement("canvas");c.width=16;c.height=512;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,top);g.addColorStop(.55,bot);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,16,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -62,14 +67,11 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const bench=(x,z,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;world.add(g);mesh(new T.BoxGeometry(2.4,.12,.6),M("#B5651D"),[0,.55,0],null,null,g);mesh(new T.BoxGeometry(2.4,.6,.1),M("#B5651D"),[0,.95,-.28],null,null,g);[-1,1].forEach(s=>mesh(new T.BoxGeometry(.1,.55,.5),M("#333"),[1.05*s,.27,0],null,null,g))};
   const lights=(z,y,col)=>{const pts=[];for(let i=0;i<=24;i++){const x=-16+i*(32/24);pts.push(new T.Vector3(x,y-Math.sin(i/24*Math.PI*4)**2*.6,z))}
     world.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x222222})));pts.forEach((p,i)=>{if(i%2)mesh(new T.SphereGeometry(.12,8,6),B(col||["#FFD23F","#FF4F8B","#7CF0FF"][i%3]),[p.x,p.y-.15,p.z])});[-16,16].forEach(x=>mesh(new T.CylinderGeometry(.08,.08,y,8),M("#333"),[x,y/2,z]))};
-  let waterM=null,OBS=[];
+  let waterM=null,OBS=[],DRIVE=null;
   const weather=skyWeather(T,sc,sun);
-  function build(id){if(world){sc.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}world=new T.Group();sc.add(world);waterM=null;OBS=id==="park"?[]:id==="roof"?[]:id==="moon"?[[10,-6,1.5],[-6,-5,.5]]:[];
+  function build(id){if(DRIVE)stopDrive(1);if(world){sc.remove(world);world.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}world=new T.Group();sc.add(world);waterM=null;OBS=id==="park"?[]:id==="roof"?[]:id==="moon"?[[10,-6,1.5],[-6,-5,.5]]:[];
     if(id==="beach"){
-      sky("#5293da","#d9f4ff");sc.fog=new T.Fog("#c9e8ff",42,160);
-      mesh(new T.CircleGeometry(11,32),B("#ffda82"),[0,32,-140]);
-      bench(-5,6,Math.PI);bench(5,6,Math.PI);
-      lights(-8,4);
+      sc.fog=new T.Fog("#c9e8ff",44,175);day.attach(world);
     }
     if(id==="park"){sky("#7cc4ff","#dff3ff");sc.fog=new T.Fog("#dff3ff",50,170);mesh(new T.PlaneGeometry(400,400),M("#5fb653"),[0,0,0],[-Math.PI/2,0,0]);mesh(new T.CircleGeometry(15,48),M("#d9c79c"),[0,.01,-2],[-Math.PI/2,0,0]);
       waterM=M("#7fd0ff",{roughness:.1});mesh(new T.CylinderGeometry(3,3.2,.7,32),M("#cfd4dc"),[0,.35,-9]);mesh(new T.CylinderGeometry(2.7,2.7,.1,32),waterM,[0,.68,-9]);mesh(new T.CylinderGeometry(.3,.4,2,12),M("#cfd4dc"),[0,1.4,-9]);mesh(new T.SphereGeometry(.6,16,10,0,Math.PI*2,0,Math.PI/2),waterM,[0,2.4,-9]);
@@ -86,7 +88,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       mesh(new T.PlaneGeometry(400,400),M("#9a9aa3"),[0,0,0],[-Math.PI/2,0,0]);for(let i=0;i<26;i++){const x=(Math.random()-.5)*60,z=(Math.random()-.5)*50;if(Math.abs(x)<13&&Math.abs(z)<7)continue;mesh(new T.TorusGeometry(1+Math.random()*2,.25,6,20),M("#85858e"),[x,.05,z],[Math.PI/2,0,0])}
       const rk=new T.Group();rk.position.set(10,0,-6);world.add(rk);mesh(new T.CylinderGeometry(.8,.9,5,16),M("#eeeeee"),[0,2.8,0],null,null,rk);mesh(new T.ConeGeometry(.8,1.6,16),M("#E63946"),[0,6.1,0],null,null,rk);[0,1,2].forEach(i=>mesh(new T.BoxGeometry(.1,1.4,1.2),M("#E63946"),[Math.cos(i*2.1)*.85,.9,Math.sin(i*2.1)*.85],[0,-i*2.1,0],null,rk));mesh(new T.CircleGeometry(.35,16),B("#7CF0FF"),[0,3.6,.82],null,null,rk);
       mesh(new T.CylinderGeometry(.05,.05,2.5,6),M("#ccc"),[-6,1.25,-5]);mesh(new T.PlaneGeometry(1.4,.9),new T.MeshBasicMaterial({color:"#6B4EF0",side:T.DoubleSide}),[-5.3,2.1,-5])}
-    hemi.intensity=id==="roof"||id==="moon"?.35:.7;sun.intensity=id==="roof"?.6:id==="moon"?1.3:1.6;sun.color.set(id==="beach"?"#ffe0b8":"#ffffff");r.toneMappingExposure=id==="roof"?1.1:id==="moon"?.95:.82;
+    hemi.color.set("#ffffff");sun.position.set(-6,12,8);hemi.intensity=id==="roof"||id==="moon"?.35:.7;sun.intensity=id==="roof"?.6:id==="moon"?1.3:1.6;sun.color.set(id==="beach"?"#ffe0b8":"#ffffff");r.toneMappingExposure=id==="roof"?1.1:id==="moon"?.95:.82;
     TW.buildArea(world,id);
     actors.forEach(a=>{a.g.position.y=0});try{syncLive()}catch(e){}}
 
@@ -112,8 +114,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function say(a,t,ms){a.bub.textContent=t;a.bub.classList.add("on");a.bubT=performance.now()+(ms||2600)}
   function pick(){
     if(scene==="beach"&&Math.random()<.55){
-      const lane=(Math.random()<.5?-13:13),along=(Math.random()-.5)*50;
-      return Math.random()<.5?new T.Vector3(lane,0,along):new T.Vector3(along,0,lane);
+      const a=Math.random()*Math.PI*2,d=8+Math.random()*9;
+      return new T.Vector3(Math.cos(a)*d,0,Math.sin(a)*d);
     }
     return new T.Vector3(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0))}
   let party=null,nextParty=performance.now()+25000+Math.random()*15000;
@@ -127,7 +129,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   /* ---------------- visiting a friend's street ---------------- */
   let visit=null,prevScene=null;const vbar=box.querySelector(".pz-vis"),vtx=vbar.querySelector("span"),vlk=vbar.querySelector("[data-p=like]");
   const paintLike=()=>{if(!visit)return;vlk.innerHTML=IC.heart+"<b>"+likesOf(J,visit.id)+"</b>";vlk.classList.toggle("done",likedToday(J,visit.id))};
-  function visitPlayer(id){if(inRoom)leaveHouse();const pl=J.player?J.player(id):null;if(!pl)return C.toast("Can't find this player");const t=pl.town&&pl.town.p?pl.town:{p:{}};
+  function visitPlayer(id){if(DRIVE)stopDrive();if(inRoom)leaveHouse();const pl=J.player?J.player(id):null;if(!pl)return C.toast("Can't find this player");const t=pl.town&&pl.town.p?pl.town:{p:{}};
     if(!Object.values(t.p).some(x=>x&&x.t>0))return C.toast(pl.nick+" hasn't built a house yet");
     if(!visit)prevScene=scene;visit={id,name:pl.nick,town:t};scene="beach";TW.setView(visit);build("beach");
     actors.forEach(a=>{a.hide=a!==M0&&!(a.kind==="real"&&a.id===id)});
@@ -162,10 +164,10 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     syncLive();
   }
   function liveHouse(){return inRoom?inRoom.id+(RM._st()?.level?"-upper":""):""}
-  function enterHouse(q){if(inRoom||!q||q.t<1)return;if(q.friend)return visitPlayer(q.friend.id);if(visit&&(kicked[visit.id]||0)>Date.now()-600000){toast_("You were asked to leave this house");return}const mine=!visit;let R;
+  function enterHouse(q){if(DRIVE)stopDrive();if(inRoom||!q||q.t<1)return;if(q.friend)return visitPlayer(q.friend.id);if(visit&&(kicked[visit.id]||0)>Date.now()-600000){toast_("You were asked to leave this house");return}const mine=!visit;let R;
     if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q,shell:q.g.children.filter(o=>o.isSprite||o.userData.houseShell)};if(world.userData.sky)sc.add(world.userData.sky);
-    sc.background=new T.Color("#95c8ef");sc.fog=new T.Fog("#ffd8b2",45,150);actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
+    {const d=day.inside();sc.background=new T.Color(d.bot);sc.fog=new T.Fog(d.fog,45,150)}actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
     keep.rx=(R&&R.x)|0;const sp=RM.enter({pid:q.id,tier:q.t,R,edit:mine,name:mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
     if(mine)actors.filter(a=>a.kind==="char").slice(0,3).forEach((a,i)=>{a.hide=false;a.inHome=1;a.state="idle";a.tgt=null;a.g.position.set((i-1)*2.2,0,-1.2+(i%2)*.8);a.face=0});actors.forEach(relTag);
     M0.g.position.set(sp.x,0,sp.z);M0.face=Math.PI;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");pin.classList.remove("on");inRoom=q;syncLive();tasks.add("home");if(visit)tasks.add("guest")}
@@ -173,7 +175,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     world.position.set(0,0,0);world.rotation.y=0;world.scale.setScalar(1);
     for(const child of keep.shell)child.visible=true;if(world.userData.sky)world.add(world.userData.sky);
     sc.background=null;sc.fog=keep.fog;actors.forEach(a=>{a.hide=!!a.hidePrev;if(a.inHome){a.inHome=0;a.state="idle";a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0))}});
-    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;if(nx!==keep.rx)build(scene);
+    yaw=keep.yaw;dist=keep.dist;pitch=keep.pitch;view=keep.view;box.classList.remove("inroom","deco");inRoom=null;if(nx!==keep.rx)build(scene);day.tick(-9,M0.g.position,weather.mode,scene==="beach");
     const pq=TW.plots.find(x=>x.id===q.id),d=pq&&pq.door;if(d){M0.g.position.set(d.ox,0,d.oz);M0.face=q.south?Math.PI:0}}
   function leaveVisit(){if(!visit)return;if(inRoom)leaveHouse();const h=actors.find(a=>a.kind==="real"&&a.id===visit.id);if(h){h.next=performance.now()+1000;h.hide=false}
     visit=null;TW.setView(null);scene=prevScene||"beach";build(scene);actors.forEach(a=>{a.hide=false});M0.g.position.set(0,0,1.5);vbar.classList.remove("on");syncLive()}
@@ -187,6 +189,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const jset=e=>{const r0=joy.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),mx=r0.width/2-12;if(d>mx){dx*=mx/d;dy*=mx/d}knob.style.transform=`translate(${dx}px,${dy}px)`;jv={x:dx/mx,y:dy/mx}};
   joy.addEventListener("pointerdown",e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId);jset(e);unlock();e.stopPropagation()});joy.addEventListener("pointermove",e=>{if(e.pointerId===jid)jset(e)});
   const jend=e=>{if(e.pointerId!==jid)return;jid=null;jv={x:0,y:0};knob.style.transform=""};joy.addEventListener("pointerup",jend);joy.addEventListener("pointercancel",jend);
+  addEventListener("keydown",hornKey);function hornKey(e){if(DRIVE&&e.key.toLowerCase()==="h"&&!e.repeat&&!(e.target?.closest?.("input,textarea")))honk()}
   const keys={},pace=box.querySelector(".pz-pace"),bake=box.querySelector(".pz-bake");
   const WALK_SPEED=6,RUN_SPEED=3*WALK_SPEED;
   let running=false;
@@ -206,8 +209,30 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   };
   addEventListener("keydown",kd);addEventListener("keyup",kd);addEventListener("blur",resetInput);
   joy.addEventListener("lostpointercapture",jend);
+  /* ---------------- driving: up is gas, left and right steer, down brakes and backs up ---------------- */
+  let engine=null;
+  function engineOn(){if(!AC||muted||engine)return;try{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type="sawtooth";o.frequency.value=48;f.type="lowpass";f.frequency.value=260;g.gain.value=.05;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();engine={o,g,f}}catch(e){engine=null}}
+  function engineOff(){if(!engine)return;try{engine.g.gain.setTargetAtTime(0,AC.currentTime,.08);engine.o.stop(AC.currentTime+.4)}catch(e){}engine=null}
+  function honk(){say(M0,"Beep beep!",1200);if(!AC||muted)return;[0,.22].forEach(d=>[392,494].forEach(q=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type="square";o.frequency.value=q;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.05,t+.14);g.gain.linearRampToValueAtTime(0,t+.17);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.2)}))}
+  function seatMe(){const {c}=DRIVE,q=c.mesh.userData.seat,sn=Math.sin(c.f),cs=Math.cos(c.f);M0.g.position.set(c.x+q.x*cs+q.z*sn,0,c.z-q.x*sn+q.z*cs);M0.face=c.f;M0.g.rotation.y=c.f;M0.av.userData.yo=q.y-.42;M0.mode=5}
+  function startDrive(c){cancelAct();M0.state="idle";unlock();DRIVE={c,v:0,keep:{dist,pitch,yaw}};TW.setDriving(c);dist=17;pitch=.36;yaw=c.f+Math.PI;box.classList.add("driving");box.querySelector(".pz-act").classList.remove("open");c.mesh.userData.night(day.night,true);seatMe();engineOn();syncLive()}
+  function stopDrive(quiet){const {c,keep}=DRIVE,sn=Math.sin(c.f),cs=Math.cos(c.f);DRIVE=null;engineOff();c.mesh.userData.night(day.night,false);TW.parked(c);M0.av.userData.yo=0;M0.mode=0;M0.state="idle";
+    /* step out on the driver's side, or the other one if a wall is there */
+    let best=null;for(const s of [-1,1]){const p={x:c.x+s*2.7*cs,z:c.z-s*2.7*sn},w={...p};if(!quiet)TW.collide(p);const d=Math.hypot(p.x-w.x,p.z-w.z);if(!best||d<best.d-.01)best={d,p}}M0.g.position.set(best.p.x,0,best.p.z);dist=keep.dist;pitch=keep.pitch;box.classList.remove("driving")}
+  function driveStep(dt,mx,mz){const {c}=DRIVE,[,,,top,turn]=carOf(c.id),gas=Math.min(1,Math.hypot(mx,mz)),back=mz>.55&&Math.abs(mx)<.75,go=gas>.12;
+    const want=!go?0:back?-7:top*gas;const rate=!go?9:(back&&DRIVE.v>0)?34:want>DRIVE.v?15:20;DRIVE.v+=Math.max(-rate*dt,Math.min(rate*dt,want-DRIVE.v));const v=DRIVE.v;
+    c.f-=mx*turn*dt*Math.max(-1,Math.min(1,v/7))/(1+Math.max(0,v-18)*.03);const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.4)),ox=c.x,oz=c.z;let hit=0;
+    for(let i=0;i<n;i++){c.x+=Math.sin(c.f)*v*dt/n;c.z+=Math.cos(c.f)*v*dt/n;for(const k of [1.35,-1.35]){const p={x:c.x+Math.sin(c.f)*k,z:c.z+Math.cos(c.f)*k},q={...p};TW.collide(p,1.25,c);const e=ROAD.x1-3;p.x=Math.max(-e,Math.min(e,p.x));p.z=Math.max(-e,Math.min(e,p.z));const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>.001){c.x+=dx;c.z+=dz;hit=Math.max(hit,Math.abs(dx*Math.sin(c.f)+dz*Math.cos(c.f))/d)}}}
+    if(hit>.5)DRIVE.v*=Math.pow(.02,dt*4);
+    c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.set(0,c.f,0);c.mesh.rotation.z=mx*Math.min(1,Math.abs(v)/20)*.035;c.mesh.userData.spin(v*dt/.48);c.mesh.userData.steer.rotation.z=-mx*1.2;c.mesh.userData.night(day.night,true);seatMe();
+    if(engine){engine.o.frequency.setTargetAtTime(46+Math.abs(v)*3.4,AC.currentTime,.08);engine.g.gain.setTargetAtTime(muted?0:.035+Math.min(.03,Math.abs(v)*.001),AC.currentTime,.1)}else if(!muted)engineOn();
+    if(!pts.size){let d=c.f+Math.PI-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*(v<-1?.6:2.6))}
+    const gone=Math.hypot(c.x-ox,c.z-oz);if(gone>0&&gone<=top*dt+.6){tasks.add("drive",gone);tasks.travel(c.x,c.z,ROAD.x)}
+    actors.forEach(a=>{if(a===M0||a.kind==="live"||a.hide)return;const dx=a.g.position.x-c.x,dz=a.g.position.z-c.z,d=Math.hypot(dx,dz);if(d<2.9){a.g.position.x=c.x+dx/(d||1)*2.9;a.g.position.z=c.z+dz/(d||1)*2.9;if(!a.dodge||performance.now()>a.dodge){a.dodge=performance.now()+4000;a.squash=.4;say(a,rnd(["Hey! Watch it!","Nice car!","Slow down!","Take me with you!"]),1700)}}})}
+  /* somebody else's car, seen from here */
+  function liveCar(a,cr){if(a.cr===cr)return;a.cr=cr;if(a.car){a.g.remove(a.car);a.car.traverse(o=>o.geometry&&o.geometry.dispose());a.car=null}const [id,k]=String(cr||"").split(":");if(!CARS.some(c=>c[0]===id))return;const m=carModel(T,id,Math.max(0,Math.min(COLORS.length-1,k|0))),q=m.userData.seat;m.position.set(-q.x,0,-q.z);m.userData.night(day.night,true);a.g.add(m);a.car=m}
   /* camera: drag to turn, pinch / wheel to zoom, tap to meet someone */
-  let yaw=0,dist=21,pitch=1.02,view="top";const pts=new Map();let pinch=null,downAt=null;
+  let yaw=0,dist=24,pitch=.5,view="top";const pts=new Map();let pinch=null,downAt=null;
   r.domElement.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);downAt=[e.clientX,e.clientY,performance.now()];unlock();try{r.domElement.setPointerCapture(e.pointerId)}catch(_){}holdStart(e)});
   r.domElement.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;if(HOLD&&HOLD.on){holdMove(e);return}if(HOLD&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10){clearTimeout(HOLD.t);HOLD=null}if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch!=null)dist=Math.max(5,Math.min(RM.deco?editorDistance()*1.4:30,dist-(d-pinch)*.03));pinch=d;return}
     yaw-=(e.clientX-p[0])*.008;pitch=Math.max(.12,Math.min(1.25,pitch+(e.clientY-p[1])*.004));pts.set(e.pointerId,[e.clientX,e.clientY])});
@@ -234,12 +259,13 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function refreshCrowd(){actors.forEach(a=>{if(a.kind==="me"||a.kind==="live")return;a.squash=.4;a.state="idle";a.tgt=null;a.next=performance.now()+1500+Math.random()*3000;a.g.position.set(rx(),0,BND.z0+Math.random()*(BND.z1-BND.z0));a.g.rotation.y=Math.random()*6});toast_("Crowd shuffled!")}
   const toast_=t=>C.toast&&C.toast(t);
   function listSheet(){const o=document.createElement("div");o.className="avs-modal wii";const row=a=>`<div class="pz-lr"><button class="pz-li" data-i="${actors.indexOf(a)}"><b>${esc(a.name)}</b><small>${esc(a.kind==="me"?"You":a.kind==="char"?"Made by you":a.kind==="live"?"Online now":"Played with you")}</small></button>${a.kind==="char"?`<button class="pz-dl" data-del="${a.id}" aria-label="Delete ${esc(a.name)}">Delete</button>`:""}</div>`;
-    o.innerHTML=`<div><p class="wt">Everyone in the Plaza</p><input class="pz-q" placeholder="Search by name" aria-label="Search by name"><div class="pz-ls">${actors.map(row).join("")}</div><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);
+    o.innerHTML=`<div><p class="wt">Everyone in Judesville</p><input class="pz-q" placeholder="Search by name" aria-label="Search by name"><div class="pz-ls">${actors.map(row).join("")}</div><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);
     const q=o.querySelector(".pz-q");q.oninput=()=>{const t=q.value.trim().toLowerCase();o.querySelectorAll(".pz-li").forEach(b=>{const a=actors[+b.dataset.i];b.parentNode.style.display=!t||a.name.toLowerCase().includes(t)?"":"none"})};
     o.onclick=e=>{const dl=e.target.closest("[data-del]");if(dl){o.remove();C.delChar&&C.delChar(dl.dataset.del);return}const b=e.target.closest("[data-i]");if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i!=="x"){const a=actors[+b.dataset.i];if(a){tgtLook=a;meet(a)}}}}
   let tgtLook=null;
-  function photo(){weather.tick(tt,M0.g.position,!inRoom&&scene==="beach",world.userData.sky);r.render(sc,cam);let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
-    const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Plaza photo</p><img src="${u}" alt="Plaza photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="plaza.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
+  function skyTick(){const out=!inRoom&&scene==="beach";weather.tick(tt,M0.g.position,out);day.tick(tt,M0.g.position,weather.mode,out);if(out&&TW.places)TW.places.tick(tt,M0.g.position)}
+  function photo(){skyTick();r.render(sc,cam);let u="";try{u=r.domElement.toDataURL("image/jpeg",.9)}catch(e){toast_("Couldn't take the photo");return}
+    const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Judesville photo</p><img src="${u}" alt="Judesville photo" style="width:100%;border-radius:14px;border:3px solid #1a1030;display:block"><a class="wb big" download="judesville.jpg" href="${u}" style="text-decoration:none;text-align:center">Save photo</a><button data-i="x" class="wb">Close</button></div>`;box.closest("#avs").appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest("[data-i]"))o.remove()}}
   function tap(e){if(inRoom){if(!RM.deco)rtap(e);return}const rc=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
     const hits=ray.intersectObjects(actors.filter(a=>!a.hide&&a.g.visible).map(a=>a.av),true);if(!hits.length){TW.tap(ray,{host:box.closest("#avs"),rebuild:()=>build(scene),goIn:enterHouse});return}let o=hits[0].object;const a=actors.find(x=>{let p=o;while(p){if(p===x.av)return true;p=p.parent}return false});if(a)meet(a)}
   function meet(a){if(a.kind==="me"){M0.state="wave";M0.until=performance.now()+1800;say(M0,"That's me!");return}
@@ -252,49 +278,56 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;
     if(k==="pace"){running=!running;setPace();return}
     if(k==="bake"&&nearBakery()&&!M0.act){cancelAct();startAct(actsFor("kitchen")[0],M0.g.position,Math.PI);return}
-    if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();if(k==="wave"||k==="dance"||k==="sit")cancelAct();{const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open")}const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open");
+    if(k==="editme"||k==="addchar"){C.goTab(k==="editme"?"me":"chars");return}unlock();if(DRIVE&&k==="emote"){honk();return}if(k==="wave"||k==="dance"||k==="sit"){if(DRIVE)return;cancelAct()}{const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open")}const acx=box.querySelector(".pz-act");if(k==="emote"){acx.classList.toggle("open");return}if(k==="wave"||k==="dance"||k==="sit")acx.classList.remove("open");
     if(k==="wave"){tasks.add("wave");M0.state="wave";M0.until=performance.now()+2000;say(M0,"Hey everyone!")}
     if(k==="dance"){M0.state=M0.state==="dance"?"idle":"dance";M0.until=0;if(M0.state==="dance"){tasks.add("dance");actors.filter(a=>a.kind!=="me"&&a.kind!=="live"&&a.g.position.distanceTo(M0.g.position)<7).forEach(a=>{a.state="dance";a.next=performance.now()+6000;face(a,M0.g.position)})}}
     if(k==="sit"){M0.state=M0.state==="sit"?"idle":"sit";if(M0.state==="sit")tasks.add("sit");M0.until=0}
     if(k==="mute"){setMute(!muted)}
-    if(k==="view"){view=view==="top"?"close":"top";if(view==="top"){dist=21;pitch=1.02}else{dist=11;pitch=.45}b.innerHTML=IC.cam+"<span>"+(view==="top"?"Close view":"Plaza view")+"</span>"}
-    if(k==="scenes"){sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"){const dq=TW.nearDoor(M0.g.position);if(dq)enterHouse(dq)}if(k==="home")leaveVisit();if(k==="city")live.city();if(k==="chat")live.chat();if(k==="guests")live.book(visit?visit.id:J.myId(),visit?visit.name:"");if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
+    if(k==="view"){view=view==="top"?"close":"top";if(view==="top"){dist=24;pitch=.5}else{dist=11;pitch=.45}b.innerHTML=IC.cam+"<span>"+(view==="top"?"Close view":"Town view")+"</span>"}
+    if(k==="scenes"){sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"&&DRIVE){stopDrive();return}if(k==="enter"){const nc=TW.nearCar(M0.g.position);if(nc){startDrive(nc);return}const ng=!TW.nearDoor(M0.g.position)&&TW.nearGarage(M0.g.position);if(ng){resetInput();TW.garageCard(ng,box.closest("#avs"),()=>build(scene));return}const dq=TW.nearDoor(M0.g.position),pl=!dq&&TW.places&&TW.places.near(M0.g.position);if(dq)enterHouse(dq);else if(pl)placeSheet(pl)}if(k==="home")leaveVisit();if(k==="city")live.city();if(k==="chat")live.chat();if(k==="guests")live.book(visit?visit.id:J.myId(),visit?visit.name:"");if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
 
   /* ---------------- sceneries: buy with coins ---------------- */
   function villageMap(){
-    const o=document.createElement("div");
-    o.className="avs-modal wii";
-    const points=[{x:0,z:0,name:"Square",color:"#ffdc75"},
-      ...TW.plots.map(q=>({...q,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#e7f4d4":"#bbdbff"})),
-      ...TW.shops.map(q=>({...q,name:q.e?.k||"Shop lot",color:"#dfc8ff"}))];
-    const width=Math.max(...points.map(q=>Math.max(Math.abs(q.x),Math.abs(q.z))))*2+BLOCK;
-    const pct=x=>(.5+x/width)*100+"%";
-    const pos=M0.g.position;
-    o.innerHTML=`<div style="max-height:88dvh;overflow:auto"><p class="wt">Village map</p>
-      <p class="avs-note">Tap a block to travel there. Pink homes belong to friends.</p>
-      <div style="overflow:auto;max-height:50dvh"><div class="pz-grid" style="--size:${100*BLOCK/width}%;min-width:${width/BLOCK*68}px">
-      ${points.map((q,i)=>`<button data-block="${i}" style="background:${q.color};left:${pct(q.x)};top:${pct(q.z)}">${esc(q.name)}</button>`).join("")}
-      <i style="left:${pct(pos.x)};top:${pct(pos.z)}"></i></div></div>
-      <button class="wb" data-close>Close</button></div>`;
+    const L=TW.map;if(!L)return;const o=document.createElement("div");o.className="avs-modal wii";
+    const points=[{x:0,z:0,tx:0,tz:9,name:"Square",color:"#ffdc75",big:1},
+      ...["hall","museum","market","garden","farm"].map(k=>({x:PLACES[k].x+(k==="museum"?14:0),z:PLACES[k].z+(k==="garden"?9:0),tx:PLACES[k].door[0]+(k==="museum"?-3:k==="market"?-13:0),tz:PLACES[k].door[1]+(k==="hall"?4:0),name:PLACES[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c"}[k],big:1})),
+      ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff"}))];
+    const R=Math.min(L.extent,Math.max(150,...points.map(q=>Math.max(Math.abs(q.x),Math.abs(q.z))+24))),pct=x=>(50+x/R*50)+"%",pos=M0.g.position;
+    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judesville</p><p class="avs-note">Tap a place to go there. Blue is yours, pink belongs to friends.</p>
+      <div style="overflow:auto;max-height:58dvh;border-radius:16px"><div class="pz-map" style="min-width:${Math.round(R*2.5)}px"><canvas width="900" height="900"></canvas>${points.map((q,i)=>`<button data-block="${i}" class="${q.big?"big":""}" style="background:${q.color};left:${pct(q.x)};top:${pct(q.z)}">${esc(q.name)}</button>`).join("")}<i style="left:${pct(pos.x)};top:${pct(pos.z)}"></i></div></div><button class="wb" data-close>Close</button></div>`;
     box.closest("#avs").appendChild(o);
+    const c=o.querySelector("canvas").getContext("2d"),X=v=>450+v/R*450,line=(f,w,col)=>{c.strokeStyle=col;c.lineWidth=w/R*450;c.beginPath();for(let t=-R;t<=R;t+=5){const [a,b]=f(t);t===-R?c.moveTo(X(a),X(b)):c.lineTo(X(a),X(b))}c.stroke()};
+    c.fillStyle="#8fc46a";c.fillRect(0,0,900,900);c.fillStyle="#a9d488";L.lots.forEach(([x,z])=>c.fillRect(X(x-19),X(z-19),X(38)-450,X(38)-450));line(t=>[riverX(t),t],16,"#4aa3d8");for(let k=-7;k<=7;k++)if(Math.abs(k*GAP)<R+10)line(t=>[t,laneZ(k,t)],7,"#ecdcb6");for(let k=0;k<7;k++)line(t=>[laneX(k,t),t],7,"#ecdcb6");c.fillStyle="#ecd3a2";c.beginPath();c.arc(450,450,20/R*450,0,7);c.fill();
+    const sc=o.querySelector(".pz-map").parentNode;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)*(.5+pos.x/R/2);sc.scrollTop=(sc.scrollHeight-sc.clientHeight)*(.5+pos.z/R/2);
     o.onclick=e=>{
       const b=e.target.closest("[data-block]");
       if(!b&&e.target!==o&&!e.target.closest("[data-close]"))return;
       o.remove();if(!b)return;
-      const q=points[+b.dataset.block];
-      resetInput();cancelAct();M0.state="idle";
-      M0.g.position.set(q.x,0,q===points[0]?1.5:q.z+(q.south?-7:7));
-      yaw=q.south?Math.PI:0;
-      syncLive();
+      const q=points[+b.dataset.block];if(DRIVE)stopDrive();
+      resetInput();cancelAct();M0.state="idle";M0.g.position.set(q.tx,0,q.tz);yaw=q.south?Math.PI:0;
+      camP.set(q.tx,16,q.tz+(q.south?-18:18));syncLive();
     };
   }
+  /* what you get when you walk up to a public place */
+  function placeSheet(q){const o=document.createElement("div");o.className="avs-modal wii";let cups=0;try{cups=Number(localStorage.getItem("gn-cups"))||0}catch(e){}
+    const date=news.date&&!isNaN(Date.parse(news.date))?new Date(news.date).toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
+    let pic="";if(q.act==="cup"||q.act==="gamenight")try{pic=`<img alt="The Judos Cup" src="${cupPicture(T,A)}" style="width:130px;display:block;margin:0 auto">`}catch(e){}
+    const night='<button class="wb big" data-gnopen="1">Open Game Night</button>',W={
+      gamenight:["Game Night",pic+`<p class="avs-note">One TV, 2 to 10 players on their phones. The champion takes the Judos Cup and 1,000,000 coins.</p><p class="avs-note"><b>${date?"Next show: "+esc(date):"No date announced yet"}</b></p>${news.winner?`<p class="avs-note">Last champion: <b>${esc(news.winner)}</b></p>`:""}`+night],
+      cup:["The Judos Cup",pic+`<p class="avs-note">${cups?`You have won it ${cups===1?"once":cups+" times"}.`:"Only a Game Night champion takes it home."}</p>`+night],
+      news:["Town news",`<p class="avs-note">${esc(news.news||"Welcome to Judesville. The Town Hall doors open soon.")}</p>`],
+      hall:["Town Hall",'<p class="avs-note">The doors are still closed. The big hall inside opens in a coming update.</p>'],
+      museum:["Judos Hall",'<p class="avs-note">The Judos museum. Every game gets its own room, and the doors open in a coming update.</p>'],
+      farm:["Judesville Farms",'<p class="avs-note">The soil is ready. Planting and selling crops comes in its own update.</p>']}[q.act];
+    o.innerHTML=`<div><p class="wt">${W[0]}</p>${W[1]}<button class="wb" data-close>Close</button></div>`;box.closest("#avs").appendChild(o);resetInput();
+    o.onclick=e=>{if(e.target.closest("[data-gnopen]")){o.remove();C.openNight&&C.openNight();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
   function sheet(){const o=document.createElement("div");o.className="avs-modal";const coins=J.coins?J.coins():me().jc||0,lv=J.level?J.level():1;
-    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Village map · Fast travel</button>':""}<p><b>Village weather</b><br><span class="avs-note">Auto changes every 3 minutes</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Plaza scenery</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
+    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judesville map · Fast travel</button>':""}<p><b>Judesville weather</b><br><span class="avs-note">Auto changes every 3 minutes</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
       return `<button data-s="${id}" class="${scene===id?"p":""}" ${lock&&!has?"disabled":""}>${esc(n)} · ${scene===id?"Here now":has?"Go":lock?"Level "+need:pr.toLocaleString()+" coins"}</button>`}).join("")}<button data-s="">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{
       if(e.target.closest("[data-map]")){o.remove();villageMap();return}
       const w=e.target.closest("[data-weather]");
-      if(w){weather.choose(w.dataset.weather);o.remove();C.toast("Village weather · "+weather.selected);return}
+      if(w){weather.choose(w.dataset.weather);o.remove();C.toast("Judesville weather · "+weather.selected);return}
       if(visit&&e.target.closest("[data-s]")?.dataset.s){C.toast("Go back home first");return}
       const b=e.target.closest("[data-s]");if(!b&&e.target!==o)return;o.remove();if(!b||!b.dataset.s)return;const id=b.dataset.s,S=SCENES.find(x=>x[0]===id);
       if(!own(id)){if(!J.spend||!J.spend(S[2],"plaza:"+id)){C.toast("Not enough coins");return}const p=me();p.own=(p.own||[]).concat(["scene:"+id]);J.save&&J.save();C.paintCoins&&C.paintCoins();pcoin();C.toast(S[1]+" is yours!")}
@@ -315,15 +348,15 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       nx+=hype?stp*.8:stp;i++}},80)}}
 
   /* ---------------- the shared city: everybody online, live ---------------- */
-  const atSquare=()=>scene==="beach"&&!inRoom&&Math.max(Math.abs(M0.g.position.x),Math.abs(M0.g.position.z))<11;
+  const atSquare=()=>scene==="beach"&&!inRoom&&Math.abs(M0.g.position.x)<36&&Math.abs(M0.g.position.z)<42;/* the public middle of town is shared by everybody online */
   const myStreet=()=>atSquare()?"sc:beach":visit?visit.id:scene==="beach"?J.myId():"sc:"+scene;
   const live=makeLive({J,host:box.closest("#avs"),toast:t=>C.toast(t),
-    ctx:()=>({s:myStreet(),h:liveHouse(),x:M0.g.position.x,z:M0.g.position.z,f:M0.g.rotation.y,m:M0.mode,y:M0.av.userData.yo||0}),
+    ctx:()=>({s:myStreet(),h:liveHouse(),x:M0.g.position.x,z:M0.g.position.z,f:M0.g.rotation.y,m:M0.mode,y:M0.av.userData.yo||0,cr:DRIVE?DRIVE.c.id+":"+DRIVE.c.k:""}),
     say:t=>say(M0,t,4200),sceneName:id=>(SCENES.find(x=>x[0]===id)||[0,id])[1],nameOf:id=>{const pl=J.player?J.player(id):null;return pl?pl.nick:""},
     visit:id=>visitPlayer(id),goHome:()=>{if(visit)leaveVisit();if(inRoom)leaveHouse();if(scene!=="beach"){scene="beach";build("beach")}},goScene:id=>{if(visit)leaveVisit();if(own(id)){if(inRoom)leaveHouse();scene=id;build(id);if(id==="beach")M0.g.position.set(0,0,1.5)}else C.toast("Buy this scenery first in Scenery")},
     onPeers:list=>{const seen=new Set();list.forEach(p=>{seen.add(p.u);let a=LV.get(p.u);
         if(!a){const pl=J.player?J.player(p.u):null;a=add("live",p.u,String(p.nm||(pl&&pl.nick)||"Player").slice(0,16),pl&&pl.look&&Object.keys(pl.look).length?pl.look:C.GREY,"Online",{online:1});LV.set(p.u,a);a.g.position.set(p.x||0,0,p.z||0);a.hide=true;a.sn=p.sn;relTag(a)}
-        a.ps=p;a.lt={x:p.x||0,z:p.z||0,f:p.f||0,m:p.m|0,y:p.y||0};if(p.sn!==a.sn){a.sn=p.sn;if(p.sy&&!a.hide)say(a,String(p.sy).slice(0,60),4200)}});
+        a.ps=p;a.lt={x:p.x||0,z:p.z||0,f:p.f||0,m:p.m|0,y:p.y||0};liveCar(a,p.cr||"");if(p.sn!==a.sn){a.sn=p.sn;if(p.sy&&!a.hide)say(a,String(p.sy).slice(0,60),4200)}});
       LV.forEach((a,u)=>{if(!seen.has(u)){LV.delete(u);const i=actors.indexOf(a);if(i>=0){actors.splice(i,1);sc.remove(a.g);a.el&&a.el.remove();a.bub&&a.bub.remove()}}});syncLive();paintOn()}});
   function paintOn(){const e=box.querySelector(".pz-on");if(e)e.textContent=live.online()}
   let lastStreet;
@@ -380,36 +413,36 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let lastCoin=-1;const step=()=>{if(!alive)return;raf=requestAnimationFrame(step);{const c=J.coins?J.coins():me().jc||0;if(c!==lastCoin){lastCoin=c;pcoin();C.paintCoins&&C.paintCoins()}}if(!box.isConnected||box.offsetParent===null)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
     if(myStreet()!==lastStreet)syncLive();live.tick(now);if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
     /* my movement, relative to the camera */
-    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift,speed=fast?RUN_SPEED:WALK_SPEED;
-    let mx=jv.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),mz=jv.y+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);const ml=RM.deco?0:Math.hypot(mx,mz);
+    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift,wasDriving=!!DRIVE,speed=fast?RUN_SPEED:WALK_SPEED;
+    let mx=jv.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),mz=jv.y+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);if(DRIVE)driveStep(dt,Math.max(-1,Math.min(1,mx)),Math.max(-1,Math.min(1,mz)));const ml=RM.deco||DRIVE?0:Math.hypot(mx,mz);
     if(ml>.12){
       const cs=Math.cos(yaw),sn=Math.sin(yaw),wx=mx*cs+mz*sn,wz=-mx*sn+mz*cs;
       const travel=speed*Math.min(1,ml)*dt;
       if(M0.walk||M0.act)cancelAct();
       M0.face=Math.atan2(wx,wz);M0.mode=fast?6:1;M0.state="idle";
       // Keep each indoor step smaller than the wall clearance, even at low frame rates.
-      const steps=inRoom?Math.max(1,Math.ceil(travel/.3)):1;
+      const steps=Math.max(1,Math.ceil(travel/(inRoom?.3:.45)));
       for(let i=0;i<steps;i++){
         M0.g.position.x+=wx/ml*travel/steps;
         M0.g.position.z+=wz/ml*travel/steps;
-        if(i+1<steps){RM.clamp(M0.g.position);if(inRoom!==startRoom)break}
+        if(i+1<steps){if(inRoom)RM.clamp(M0.g.position);else if(TW.plots.length)TW.collide(M0.g.position);if(inRoom!==startRoom)break}
       }
     }
-    else M0.mode=M0.state==="dance"?4:M0.state==="sit"?5:M0.state==="wave"&&now<M0.until?3:0;if(M0.state==="wave"&&now>M0.until)M0.state="idle";
+    else if(!DRIVE)M0.mode=M0.state==="dance"?4:M0.state==="sit"?5:M0.state==="wave"&&now<M0.until?3:0;if(M0.state==="wave"&&now>M0.until)M0.state="idle";
     if(M0.walk){const w=M0.walk,p0=M0.g.position;vv.set(w.x-p0.x,0,w.z-p0.z);const d=vv.length();if(d<.14){const cb=w.cb;M0.walk=null;M0.mode=0;cb&&cb()}else{vv.multiplyScalar(1/d);const sd=Math.min(d,WALK_SPEED*dt);p0.x+=vv.x*sd;p0.z+=vv.z*sd;M0.face=Math.atan2(vv.x,vv.z);M0.mode=1}}
     else if(M0.act){M0.mode=M0.act.mode;if(M0.act.until&&now>M0.act.until)endAct()}
     actors.forEach(a=>{const p=a.g.position;
       if(a.held){p.y=.9;A.animAvatar(a.av,tt*3+a.ph,3,a.pers);return}
       if(a.fall){a.vy-=24*dt;p.y+=a.vy*dt;if(p.y<=0){p.y=0;a.fall=0;a.squash=.4;a.state="wave";a.next=now+2200;a.face=Math.atan2(M0.g.position.x-p.x,M0.g.position.z-p.z);say(a,"Hi everyone!");if(!muted)try{sfxLand()}catch(e){}}else{A.animAvatar(a.av,tt*4+a.ph,0,a.pers);return}}
       if(a.squash>0){a.squash-=dt;const k=Math.max(0,a.squash)/.4,w=Math.sin(k*Math.PI);a.av.scale.set(1+.35*w,1-.4*w,1+.35*w);if(a.squash<=0)a.av.scale.set(1,1,1)}
-      if(a.kind==="live"&&a.lt){const t=a.lt,dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);if(d>14){p.x=t.x;p.z=t.z}else{const k=Math.min(1,dt*9);p.x+=dx*k;p.z+=dz*k}a.face=t.f;a.mode=t.m|0;a.state="idle";a.av.userData.yo=t.y||0}
+      if(a.kind==="live"&&a.lt){const t=a.lt,dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);if(d>14){p.x=t.x;p.z=t.z}else{const k=Math.min(1,dt*9);p.x+=dx*k;p.z+=dz*k}a.face=t.f;a.mode=t.m|0;a.state="idle";a.av.userData.yo=t.y||0;if(a.car)a.car.userData.spin(d*.9)}
       if(a.kind!=="me"&&a.kind!=="live"){think(a,now);
         if(a.state==="walk"&&a.tgt){v.subVectors(a.tgt,p);v.y=0;const d=v.length();if(d<.15){a.state=party&&party.who.includes(a)?"dance":"idle";if(party&&party.who.includes(a))face(a,party.c);a.mode=0}else{const sp=(a.run?3:1.4)*(scene==="moon"?.8:1);v.normalize();p.addScaledVector(v,Math.min(d,sp*dt));a.face=Math.atan2(v.x,v.z);a.mode=a.run?6:1}}
         else a.mode=a.state==="dance"?4:a.state==="sit"?5:a.state==="kiss"?7:a.state==="wave"?3:0;if((a.state==="wave"||a.state==="kiss")&&now>a.next)a.state="idle"}
-      if(a.kind==="live"){}else if(inRoom&&a===M0){if(!M0.act&&!M0.walk)RM.clamp(p)}else if(inRoom&&a.inHome){RM.clamp(p,1)}else if(TW.plots.length){p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z));TW.collide(p)}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
-      if(!inRoom&&a.kind!=="live")OBS.forEach(([ox,oz,orr])=>{const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz)||.01;if(d<orr+.45){p.x=ox+dx/d*(orr+.45);p.z=oz+dz/d*(orr+.45);if(a.tgt&&a.kind!=="me")a.tgt=pick()}});
+      if(a.kind==="live"){}else if(inRoom&&a===M0){if(!M0.act&&!M0.walk)RM.clamp(p)}else if(inRoom&&a.inHome){RM.clamp(p,1)}else if(a===M0&&DRIVE){}else if(TW.plots.length){p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z));TW.collide(p)}else{p.x=Math.max(-BND.x*1.05,Math.min(BND.x*1.05,p.x));p.z=Math.max(BND.z0,Math.min(BND.z1,p.z))}
+      if(!inRoom&&a.kind!=="live"&&!(a===M0&&DRIVE))OBS.forEach(([ox,oz,orr])=>{const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz)||.01;if(d<orr+.45){p.x=ox+dx/d*(orr+.45);p.z=oz+dz/d*(orr+.45);if(a.tgt&&a.kind!=="me")a.tgt=pick()}});
       /* keep people from walking through each other */
-      if(!(a===M0&&(M0.act||M0.walk)))actors.forEach(b=>{if(b===a||b.hide||a.hide)return;const dx=p.x-b.g.position.x,dz=p.z-b.g.position.z,d=Math.hypot(dx,dz);if(d>0&&d<.9){p.x+=dx/d*(.9-d)*.5;p.z+=dz/d*(.9-d)*.5}});
+      if(!(a===M0&&(M0.act||M0.walk||DRIVE)))actors.forEach(b=>{if(b===a||b.hide||a.hide)return;const dx=p.x-b.g.position.x,dz=p.z-b.g.position.z,d=Math.hypot(dx,dz);if(d>0&&d<.9){p.x+=dx/d*(.9-d)*.5;p.z+=dz/d*(.9-d)*.5}});
       if(a.face!=null){let df=a.face-a.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));a.g.rotation.y+=df*Math.min(1,dt*8)}
       // Keep the same stride phase when switching between walk and run.
       const rate=a.mode===6?13:a.mode===1?9:0;
@@ -418,7 +451,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(a.bubT&&now>a.bubT){a.bub.classList.remove("on");a.bubT=0}});
     const hideBake=!nearBakery()||!!M0.act;
     if(bake.hidden!==hideBake)bake.hidden=hideBake;
-    if(!inRoom&&scene==="beach"){
+    if(!inRoom&&scene==="beach"&&!DRIVE){
       const p=M0.g.position;
       p.x=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1.2,p.x));
       p.z=Math.max(ROAD.x0+1,Math.min(ROAD.x1-1,p.z));
@@ -432,15 +465,15 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     }
     if(waterM)waterM.color.setHSL(.53,.62,.42+Math.sin(tt*.8)*.03);
     /* camera follows you */
-    const tg=inRoom?RM.camTarget(M0.g.position):view==="top"?new T.Vector3((x=>Math.abs(x)<10?x*.6:Math.sign(x)*(Math.abs(x)-4))(M0.g.position.x),0,M0.g.position.z+.8):M0.g.position;const off=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(cam.aspect<.9?dist*1.2:dist);
-    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);camL.lerp(new T.Vector3(tg.x,1.4,tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,0,camP.z);if(inRoom)RM.cut(camP,M0.g.position);else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);pin.classList.toggle("on",!!dq);if(dq)pin.firstChild.textContent=dq.friend?"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&!(dc<dm-1.2&&dc<7)});weather.tick(tt,M0.g.position,!inRoom&&scene==="beach",world.userData.sky);r.render(sc,cam);
+    const tg=inRoom?RM.camTarget(M0.g.position):M0.g.position;const off=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(cam.aspect<.9?dist*1.2:dist);
+    const k=RM.deco?1:1-Math.pow(.002,dt);camP.lerp(v.copy(tg).add(off).setY(Math.max(1.2,tg.y+off.y)),k);camL.lerp(new T.Vector3(tg.x,1.4,tg.z),k);cam.position.copy(camP);cam.lookAt(camL);if(world&&world.userData.sky)world.userData.sky.position.set(camP.x,0,camP.z);if(inRoom)RM.cut(camP,M0.g.position);else{TW.fade(camP,M0.g.position);const dq=TW.nearDoor(M0.g.position);const nc=DRIVE||TW.nearCar(M0.g.position),ng=!nc&&!dq&&TW.nearGarage(M0.g.position),pl=!nc&&!ng&&!dq&&TW.places?TW.places.near(M0.g.position):null;pin.classList.toggle("on",!!dq||!!pl||!!nc||!!ng);const pt0=DRIVE?"Get out":nc?"Drive":ng?"Garage":pl?pl.label:"";if(pt0){if(pin.firstChild.textContent!==pt0)pin.firstChild.textContent=pt0}else if(dq)pin.firstChild.textContent=dq.friend?"Visit "+dq.friend.name:visit?"Go inside "+visit.name+"'s "+TIERS[dq.t].toLowerCase():"Go inside"}actors.forEach(a=>{if(a===M0)return;const dc=a.g.position.distanceTo(camP),dm=camP.distanceTo(M0.g.position);a.g.visible=!a.hide&&!(dc<dm-1.2&&dc<7)});skyTick();r.render(sc,cam);
     /* name tags and bubbles */
     const W=box.clientWidth,H=box.clientHeight;actors.forEach(a=>{v.copy(a.g.position);v.y+=a.mode===5?2.4:2.95;v.project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1,x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H;
       const ok=vis&&a.g.visible;a.el.style.display=ok?"":"none";a.bub.style.display=ok?"":"none";if(!ok)return;if(!vis)return;const sc2=Math.max(.75,Math.min(1.1,8/camP.distanceTo(a.g.position)));
       a.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) scale(${sc2})`;a.bub.style.transform=`translate(${x}px,${y-30*sc2}px) translate(-50%,-100%)`})};step();
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
-  return{removeActor,visit:visitPlayer,dispose(){alive=false;tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
-    sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
+  return{removeActor,visit:visitPlayer,dispose(){alive=false;tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
+    sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{day,weather,startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAIL_CSS=`
 #avs .avs-plaza .pz-rnd{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:6px!important;right:auto!important;bottom:auto!important}
@@ -458,9 +491,10 @@ const RAIL_CSS=`
 #avs .avs-plaza .pz-vis{left:110px!important;right:100px!important}
 `;
 const CSS=`
-#avs .pz-grid{position:relative;aspect-ratio:1;background:#778498;overflow:hidden;border-radius:16px;margin:8px auto}
-#avs .pz-grid button{position:absolute;transform:translate(-50%,-50%);width:calc(var(--size) - 8px);height:calc(var(--size) - 8px);margin:0;padding:2px;border:2px solid #fff;border-radius:10px;box-shadow:none;overflow-wrap:anywhere;font:800 13px system-ui;color:#28194b;overflow:hidden}
-#avs .pz-grid i{position:absolute;transform:translate(-50%,-50%);background:#3659ed;border:2px solid white;width:13px;height:13px;border-radius:50%;pointer-events:none}
+#avs .avs-modal.wii .avs-note{color:#4b3b7c;font:800 14px/1.4 Nunito,sans-serif;margin:6px 0}
+#avs .pz-map{position:relative;aspect-ratio:1}#avs .pz-map canvas{width:100%;height:100%;display:block}
+#avs .pz-map button{position:absolute;transform:translate(-50%,-50%);margin:0;padding:4px 7px;min-height:32px;width:auto;max-width:92px;border:2px solid #28194b;border-radius:10px;box-shadow:0 2px 0 #28194b;font:800 12px/1.1 Nunito,system-ui;color:#28194b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avs .pz-map button.big{font:400 14px/1.1 "Lilita One",system-ui;padding:6px 9px;max-width:none;z-index:1}
+#avs .pz-map i{position:absolute;transform:translate(-50%,-50%);background:#3659ed;border:3px solid white;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:2;box-shadow:0 0 0 2px #28194b}
 .avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pz-tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:9px;background:#6B4EF0;color:#fff;font:900 12px Nunito,sans-serif;text-align:center;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .pz-tag small{display:block;font-size:8px;opacity:.85;font-weight:800}.pz-tag.me{background:#F5C542;color:#141414}.pz-tag.real{background:#1D9BFF}
@@ -498,6 +532,7 @@ const CSS=`
 #avs .avs-modal .tw-pk,#avs .avs-modal .tw-slot{border:3px solid #1a0f3a;border-radius:14px;background:#f1ecff;box-shadow:0 3px 0 #1a0f3a;color:#1a0f3a;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px}#avs .tw-pk img{width:58px;height:58px;object-fit:contain}#avs .tw-pk.sm img{width:34px;height:34px}#avs .avs-modal .tw-pk.sm{padding:3px 2px}
 #avs .tw-pk b,#avs .tw-slot span{font:400 13px "Lilita One","Nunito",sans-serif;line-height:1.05;text-align:center}#avs .tw-pk.sm b{font-size:11.5px}#avs .tw-pk span{font:800 11px Nunito,sans-serif;color:#5a4a8a}
 #avs .tw-slots{display:flex;gap:7px;margin-top:6px}#avs .avs-modal .tw-slot{width:62px;height:58px;justify-content:center;background:#fff}#avs .avs-modal .tw-slot.on{background:#F5C542}#avs .tw-slot img{width:30px;height:30px}#avs .tw-slot i{font:400 26px "Lilita One",sans-serif;font-style:normal;color:#5a4a8a}#avs .tw-slot span{font-size:11px}#avs .avs-modal .tw-slot.rm{background:#ffd6d6}
+#avs .avs-plaza.driving .pz-pace,#avs .avs-plaza.driving .pz-bake{display:none!important}#avs .avs-modal .tw-pk.on{background:#F5C542}#avs .tw-cols{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}#avs .avs-modal .tw-cols button{width:36px;height:36px;min-height:0;padding:0;margin:0;border-radius:50%;border:3px solid #1a0f3a;box-shadow:none}#avs .avs-modal .tw-cols button.on{outline:3px solid #6B4EF0;outline-offset:2px}
 #avs .tw-row{display:flex;gap:8px}#avs .tw-row .wb{flex:1}#avs .wii .wb.gd{background:#8cc66e}#avs .tw-ready{margin:8px 0 0;font:400 24px "Lilita One","Nunito",sans-serif;color:#1fae4b}
 #avs .tw-sub{margin:2px 0 0;font:800 13px Nunito,sans-serif;color:#5a4a8a}#avs .tw-st{border-radius:12px;padding:7px 2px;background:#f1ecff;border:3px solid #1a0f3a;box-shadow:0 3px 0 #1a0f3a;font:800 11px Nunito,sans-serif;color:#5a4a8a;display:flex;flex-direction:column;gap:2px}#avs .tw-st b{font:400 14px "Lilita One","Nunito",sans-serif;color:#1a0f3a}
 #avs .tw-st.done{background:#5be37d;color:#1a0f3a}#avs .tw-st.now{background:#F5C542;color:#3a2a00}#avs .tw-st.now b{color:#141414}

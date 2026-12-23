@@ -10,22 +10,19 @@ export function skyWeather(T,scene,sun){
   const lines=new T.BufferAttribute(new Float32Array(count*6),3);
   streaks.geometry.setAttribute("position",lines);
   for(const o of [flakes,streaks]){scene.add(o);o.frustumCulled=false;o.visible=false}
-  let selection="Auto",last="";
+  let selection="Auto",last="",now="Sunny";
   return {
     get selected(){return selection},
+    get mode(){return now},
     choose(name){if(weatherOptions.includes(name))selection=name},
-    tick(t,p,active,sky){
-      const mode=selection==="Auto"?weatherOptions[1+Math.floor(Date.now()/180000)%4]:selection;
+    tick(t,p,active){
+      const mode=selection==="Auto"?weatherOptions[1+Math.floor(Date.now()/180000)%4]:selection;now=mode;
       flakes.visible=active&&(mode==="Snow"||mode==="Wind");
       streaks.visible=active&&mode==="Rain";
       if(!active){last="";return}
       const rain=mode==="Rain",wind=mode==="Wind",snow=mode==="Snow";
-      if(mode!==last||sky.userData.weather!==mode){
-        last=sky.userData.weather=mode;
-        sky.material.color.set(rain?0x78889e:snow?0xe2ecff:0xffffff);
-        sun.intensity=rain?.54:snow?1:1.6;
-        scene.fog.color.set(rain?0x91a5b5:snow?0xe1effa:0xc9e8ff);
-        scene.fog.far=rain?76:snow?90:160;
+      if(mode!==last){
+        last=mode;
         flakes.material.color.set(wind?0xe5a142:0xffffff);
         geometry.setDrawRange(0,wind?84:count);
       }
