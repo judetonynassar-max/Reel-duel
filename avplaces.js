@@ -1,6 +1,6 @@
 /* JUDESVILLE PLACES: Town Hall, Judos Hall, the market gate, the public garden, the farms and the Game Night boards.
    buildPlaces({T,root,L,day,buildCup,img}) -> {solids,taps,near(p),tick(t,p)}. Text on the boards comes from judesville.json, so it can change without touching the town. */
-import {PLACES,BOARDS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=4";
+import {PLACES,BOARDS,GIANTS,RIVER,riverX,laneZ,laneX,onBridge,onLane,LANE,GAP} from "./avvillage.js?v=5";
 export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const cache={},M=(c,o)=>{const k=c+(o?JSON.stringify(o):"");return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{})))},flat=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
   const mesh=(g,geo,m,x,y,z,rx,ry,rz)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);g.add(q);return q},B=(g,w,h,d,c,x,y,z,ry)=>mesh(g,new T.BoxGeometry(w,h,d),typeof c==="string"?M(c):c,x,y,z,0,ry||0),C=(g,a,b,h,c,x,y,z,s)=>mesh(g,new T.CylinderGeometry(a,b,h,s||16),typeof c==="string"?M(c):c,x,y,z);
@@ -50,6 +50,17 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
     box(P.x,P.z,12.2,17.2);box(37.9,24,1.6,5.2);spot(35,24,4.6,"Judos Hall","museum",g);
     /* the Judos Cup, giant, in front of the museum */
     const c=group(29,33);C(c,2.1,2.4,.5,"#3a3247",0,.25,0,32);C(c,1.6,1.8,1.3,INK,0,1.1,0,32);C(c,1.64,1.64,.12,"#ffd23f",0,1.72,0,32);const cup=buildCup(T);cup.scale.setScalar(2.1);cup.position.y=1.78;cup.traverse(o=>{if(o.material&&o.material.emissive&&o.material.metalness>.3)day.glow(o.material,.42,1.1)});c.add(cup);anim.push(t=>cup.rotation.y=-Math.PI/2.6+Math.sin(t*.5)*.7);sign(c,2.4,.5,"The Judos Cup",INK,"#ffd23f",0,1.1,1.74);disc(29,33,2.5);spot(29,33,4.6,"The Judos Cup","cup",c)}
+  /* ---------- police station, behind the Town Hall; the door and the cell look west ---------- */
+  {const P=PLACES.police,g=group(P.x,P.z),BL="#1f3f8f";B(g,22,.3,14,"#b9b3a6",0,.15,0);B(g,16,6.4,12.6,"#f2ede2",2.6,3.4,0);B(g,16.6,.6,13.2,BL,2.6,6.9,0);B(g,16.2,.5,12.8,BL,2.6,1.3,0);B(g,.3,3.6,2.4,"#2a3350",-5.45,2.1,3);[-1.2,1.2].forEach(z=>B(g,.5,4,.25,WHITE,-5.5,2.1,3+z*1.1));B(g,1.6,.3,3.6,BL,-6,4.3,3);
+    const s=sign(g,7.6,1.3,"POLICE",BL,"#fff",-5.62,5.6,1.2,{ry:-Math.PI/2,size:.78});s.position.y=5.5;[-3,1.6].forEach(z=>B(g,.12,1.5,1.4,glass,10.62,3.6,z));[-2.6,2,6.6].forEach(x=>[-1,1].forEach(q=>B(g,1.8,1.7,.12,glass,x,3.6,q*6.32)));
+    /* roof lights */
+    const red=new T.MeshStandardMaterial({color:"#ff4050",emissive:"#ff2030",emissiveIntensity:.4}),blu=new T.MeshStandardMaterial({color:"#4a86ff",emissive:"#2a6bff",emissiveIntensity:.4});C(g,.45,.45,.7,red,-4.4,7.5,-1.2);C(g,.45,.45,.7,blu,-4.4,7.5,1.2);day.onNight(n=>{red.emissiveIntensity=blu.emissiveIntensity=.4+n*1.6});
+    /* the cell: bars all around, a bench and a bucket */
+    const cx=P.cell[0]-P.x,cz=P.cell[1]-P.z,bar="#59616f";B(g,4.9,.12,4.7,"#8b8f99",cx,.36,cz);B(g,4.9,.2,4.7,bar,cx,4.2,cz);for(let i=0;i<=8;i++){const u=-2.35+i*.5875;[-1,1].forEach(q=>{C(g,.07,.07,3.9,bar,cx+u,2.3,cz+q*2.25,8);if(q<0)C(g,.07,.07,3.9,bar,cx-2.35,2.3,cz-2.25+i*.5625,8)})}B(g,1,.14,3,"#a8693a",cx+1.75,.95,cz);[-1.2,1.2].forEach(z=>B(g,.8,.55,.16,bar,cx+1.75,.65,cz+z));C(g,.3,.24,.5,"#c9a24a",cx+1.6,.65,cz-1.9);sign(g,2.6,.6,"THE CELL","#17131f","#ffd23f",cx-2.5,3.6,cz,{ry:-Math.PI/2,size:.7});
+    /* a path to the lane */
+    B(g,13,.06,3.4,"#e3d3ae",-17,.06,3);box(P.x+2.6,P.z,8.2,6.5);box(P.cell[0],P.cell[1],2.5,2.4);spot(P.door[0],P.door[1],3.6,"Police station","police",g)}
+  /* ---------- giants on the road: the stone now, the character when the cast file is here ---------- */
+  const giants=GIANTS.map(([x,z,ry,id,name])=>{const g=group(x,z,ry);C(g,4,4.3,.5,DARK,0,.25,0,36);C(g,3.5,3.7,1.7,STONE,0,1.3,0,36);C(g,3.75,3.75,.3,"#ffd23f",0,2.25,0,36);sign(g,5.2,.95,name,"#17131f","#ffd23f",0,1.3,3.72,{size:.72});disc(x,z,4.3);return{g,x,z,id}});
   /* ---------- market: a gate on the main street, stalls and crates ---------- */
   {const g=group(-35.5,0,Math.PI/2);[-5.6,5.6].forEach(x=>{B(g,1.1,6.4,1.1,STONE,x,3.2,0);B(g,1.5,.4,1.5,DARK,x,6.5,0)});B(g,12.6,1.7,.8,"#d4537e",0,7.4,0);sign(g,12,1.45,"JUDESVILLE MARKET","#d4537e","#fff",0,7.4,.43,{size:.62});sign(g,12,1.45,"JUDESVILLE MARKET","#d4537e","#fff",0,7.4,-.43,{size:.62,ry:Math.PI});box(-35.5,-5.6,.8,.8);box(-35.5,5.6,.8,.8);
     const cols=["#e0503c","#ff9a3c","#2fa56a","#3d8bff"];[-88.5].forEach(x=>[-7.2,7.2].forEach((z,i)=>{const s=group(x,z,i?Math.PI:0);B(s,3.4,1,1.6,"#a8713a",0,.5,0);[-1.5,1.5].forEach(k=>C(s,.07,.07,3,WHITE,k,1.5,-.6,8));for(let k=0;k<6;k++)B(s,.6,.1,2.4,k%2?WHITE:cols[i],-1.5+k*.6,3,.1).rotation.x=.18;for(let k=0;k<10;k++)mesh(s,new T.SphereGeometry(.2,10,8),M(["#e63946","#ff9a3c","#8bc34a","#ffd23f"][k%4]),-1.35+k%5*.66,1.14,-.3+Math.floor(k/5)*.6);disc(x,z,2)}));
@@ -104,6 +115,6 @@ export function buildPlaces({T,root,L,day,buildCup,news={}}){
   const near=p=>{let b=null,bd=1;for(const q of taps){const d=Math.hypot(p.x-q.x,p.z-q.z)/q.r;if(d<bd){bd=d;b=q}}return b};
   /* big buildings between you and the camera turn see-through */
   const big=[taps.find(q=>q.act==="museum").hit,taps.find(q=>q.act==="hall").hit];
-  function fade(cam,p){groups.forEach(g=>g.visible=Math.hypot(g.position.x-cam.x,g.position.z-cam.z)<215);big.forEach((g,i)=>{const P=i?PLACES.hall:PLACES.museum;let hide=false;for(let k=.08;k<=1&&!hide;k+=.08){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k,y=1.5+(cam.y-1.5)*k;hide=Math.abs(x-P.x)<P.hx+1&&Math.abs(z-P.z)<P.hz+1&&y<(i?16:17)}if(hide)g.visible=false})}
-  return {solids,taps,collide,seal,near,fade,news,tick:(t,p)=>anim.forEach(f=>f(t,p))};
+  function fade(cam,p){groups.forEach(g=>g.visible=Math.hypot(g.position.x-cam.x,g.position.z-cam.z)<215);big.forEach((g,i)=>{const P=i?PLACES.hall:PLACES.museum;let hide=false;for(let k=.08;k<=1&&!hide;k+=.08){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k,y=1.5+(cam.y-1.5)*k;hide=Math.abs(x-P.x)<P.hx+1&&Math.abs(z-P.z)<P.hz+1&&y<(i?16:17)}if(hide)g.visible=false});for(const o of giants){let hide=false;for(let k=.06;k<=1&&!hide;k+=.06){const x=p.x+(cam.x-p.x)*k,z=p.z+(cam.z-p.z)*k;hide=Math.hypot(x-o.x,z-o.z)<4.2&&1.5+(cam.y-1.5)*k<16}if(hide)o.g.visible=false}}
+  return {giants,solids,taps,collide,seal,near,fade,news,tick:(t,p)=>anim.forEach(f=>f(t,p))};
 }

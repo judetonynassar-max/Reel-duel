@@ -37,7 +37,16 @@ void jSurface(inout vec3 col){
  jHgt+=mid*.006*jNear(q*3.);jRough+=(mid-.5)*.22;}
 vec3 jBump(vec3 vp,vec3 n){vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(jHgt),dFdy(jHgt));dh=clamp(dh,-.09,.09);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`;
 const U={uJT:{value:0},uJSky:{value:null},uJNight:{value:0},uJFog:{value:null},uJAir:{value:.62},uJS:{value:1},uJPat:{value:null},uJG:{value:1}};
-function patch(kind){const K={value:kind};return function(s){
+/* LITE: the smooth version. Normal materials with one soft grain, nothing worked out per pixel. It is what every game starts with. */
+let LITE=true,GR=null;
+/* smooth mode draws every matt surface with three's simplest light, which costs a phone a fraction of the full one */
+const SIMPLE={};function simple(s){const off="#undef USE_ENVMAP\n#undef STANDARD\n";s.vertexShader=off+GRT.ShaderLib.lambert.vertexShader;s.fragmentShader=off+GRT.ShaderLib.lambert.fragmentShader.replace("#include <envmap_fragment>","").replace("#include <common>","#include <common>\nuniform float uJE;").replace("#include <aomap_fragment>","#include <aomap_fragment>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*uJE;");s.uniforms.uJE=UE}
+const UE={value:.3};
+function lite(s,kind,m){if(m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.userData.shiny)simple(s);if(kind)return;if(!GR){const n=64,d=new Uint8Array(n*n*4);let a=Float32Array.from({length:n*n},()=>Math.random());for(let k=0;k<3;k++){const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let q=0;for(const [i,j,w] of[[0,0,.3],[1,0,.175],[-1,0,.175],[0,1,.175],[0,-1,.175]])q+=a[(y+j+n)%n*n+(x+i+n)%n]*w;b[y*n+x]=q}a=b}const lo=Math.min(...a),hi=Math.max(...a);for(let i=0;i<n*n;i++){d[i*4]=d[i*4+1]=d[i*4+2]=(a[i]-lo)/(hi-lo)*255;d[i*4+3]=255}GR=new GRT.DataTexture(d,n,n);GR.wrapS=GR.wrapT=GRT.RepeatWrapping;GR.magFilter=GRT.LinearFilter;GR.minFilter=GRT.LinearMipmapLinearFilter;GR.generateMipmaps=true;GR.needsUpdate=true}
+  s.uniforms.uJN={value:GR};s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vJW;").replace("#include <project_vertex>","#include <project_vertex>\n{vec4 jw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\njw=instanceMatrix*jw;\n#endif\njw=modelMatrix*jw;vJW=jw.xz*.085+jw.y*vec2(.11,.17);}");
+  s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vJW;uniform sampler2D uJN;").replace("#include <color_fragment>","#include <color_fragment>\ndiffuseColor.rgb*=.86+.28*texture2D(uJN,vJW).r;")}
+let GRT=null;
+function patch(kind){const K={value:kind};return function(s){if(LITE)return lite(s,kind,this);
   Object.assign(s.uniforms,U,{uJK:K});
   s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vJW;varying vec3 vJL;").replace("#include <project_vertex>","#include <project_vertex>\n{vec4 jw=vec4(transformed,1.);vJL=transformed;\n#ifdef USE_INSTANCING\njw=instanceMatrix*jw;\n#endif\nvJW=(modelMatrix*jw).xyz;}");
   s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\n"+SURF)
@@ -68,9 +77,9 @@ function patch(kind){const K={value:kind};return function(s){
     float jq=jd*uJS;float jn=jF(vJW.xz*uJS*.035+vec2(uJT*.02,uJT*.011));float jm=exp(-max(0.,vJW.y*uJS)*uJFog.y)*smoothstep(14.,95.,jq)*uJFog.x*(.35+1.1*jn);
     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,saturate(jf+jm*(1.-jf)));}
     #endif`)}}
-const WORLD=patch(0),SOFT=patch(1),PLAIN=patch(2);PLAIN.toString=()=>"judos-plain-5";WORLD.toString=()=>"judos-world-5";SOFT.toString=()=>"judos-soft-5";
+const WORLD=patch(0),SOFT=patch(1),PLAIN=patch(2);PLAIN.toString=()=>LITE?"judos-l1":"judos-plain-5";WORLD.toString=()=>LITE?"judos-l0":"judos-world-5";SOFT.toString=()=>LITE?"judos-l1":"judos-soft-5";
 /* soft 1: people, cars and other things that move. Their pattern stays on them and is very light. soft 2: rooms and furniture, fine grain only */
-export function dress(root,soft){root.traverse(o=>{if(!o.isMesh)return;const l=Array.isArray(o.material)?o.material:[o.material];for(const m of l){if(!m||m.userData.jl||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))continue;m.userData.jl=1;m.onBeforeCompile=soft===2?PLAIN:soft||m.map?SOFT:WORLD;m.needsUpdate=true}})}
+export function dress(root,soft){root.traverse(o=>{if(!o.isMesh)return;const l=Array.isArray(o.material)?o.material:[o.material];for(const m of l){if(!m||m.userData.jl||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))continue;m.userData.jl=1;m.userData.shiny=m.metalness>.25||m.roughness<.18&&!m.vertexColors;if(m.userData.shiny){const k=m;k.customProgramCacheKey=()=>k.onBeforeCompile.toString()+"-shiny"}m.onBeforeCompile=soft===2?PLAIN:soft||m.map?SOFT:WORLD;m.needsUpdate=true}})}
 
 /* water: mirrors the town, light webs, soft edges at the banks */
 export function waterMaterial(T){return new T.ShaderMaterial({transparent:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{uT:{value:0},uMir:{value:null},uHas:{value:0},uMat:{value:new T.Matrix4()},uDeep:{value:new T.Color("#12688f")},uShal:{value:new T.Color("#43b9c6")},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color(1,1,1)},uLight:{value:1},uSky:{value:new T.Color("#bfe2ff")}}]),fog:true,
@@ -97,7 +106,7 @@ export function waterMaterial(T){return new T.ShaderMaterial({transparent:true,u
 
 const FULL="varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
 /* o: {T, renderer, sun, focus:()=>Vector3 where the player is, reach: size of the shadow area, bloom, level} */
-export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||new T.Vector4(1,1,1,1);U.uJSky.value=U.uJSky.value||new T.Color("#cfe6ff");U.uJFog.value=U.uJFog.value||new T.Vector2(.55,.16);
+export function makeLook(o){const {T,renderer:R}=o;GRT=T;let was=null;U.uJPat.value=U.uJPat.value||new T.Vector4(1,1,1,1);U.uJSky.value=U.uJSky.value||new T.Color("#cfe6ff");U.uJFog.value=U.uJFog.value||new T.Vector2(.55,.16);
   let base=0,sharp=1,avg=16,wait=0,level=o.level??2,W=0,H=0,rt=null,ao=null,b1=null,b2=null,c1=null,c2=null,mir=null,frame=0,slow=0,fast=0,last=0;const cam2=new T.OrthographicCamera(-1,1,1,-1,0,1),sc2=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;sc2.add(quad);
   const sh=(f,u,x={})=>new T.ShaderMaterial(Object.assign({vertexShader:FULL,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false},x)),tx=()=>({value:null}),v2=()=>({value:new T.Vector2()});
   const MA=sh(`varying vec2 v;uniform sampler2D tD;uniform mat4 uI,uP;uniform vec2 uS;uniform float uR;
@@ -124,7 +133,7 @@ export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||
     const q=(k,x=o)=>new T.WebGLRenderTarget(Math.max(2,W/k|0),Math.max(2,H/k|0),{...x,depthBuffer:false});ao=q(2,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});b1=q(4);b2=q(4);c1=q(12);c2=q(12)}
   /* sun shadows follow the player, in whole steps so edges don't crawl */
   let sun=o.sun;const dir=new T.Vector3(),keep=new T.Vector3();
-  function shadows(){if(!sun)return;const on=level>0;if(sun.castShadow!==on){sun.castShadow=on;R.shadowMap.enabled=on;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.needsUpdate=true;o.scene&&o.scene.traverse(x=>{const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>y.needsUpdate=true)})}
+  function shadows(){if(!sun)return;const on=level>0;if(sun.castShadow!==on){sun.castShadow=on;R.shadowMap.enabled=on;R.shadowMap.type=level>1?T.PCFSoftShadowMap:T.PCFShadowMap;R.shadowMap.needsUpdate=true;o.scene&&o.scene.traverse(x=>{const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>y.needsUpdate=true)})}
     if(!on)return;const n=level>1?2048:1024;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map&&(sun.shadow.map.dispose(),sun.shadow.map=null)}const c=sun.shadow.camera,r=o.reach||34;if(c.right!==r){c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=Math.max(170,r*6);c.updateProjectionMatrix()}sun.shadow.bias=-.0006;sun.shadow.normalBias=.06*Math.max(1,r/34);sun.shadow.radius=3.5}
   function aim(){keep.copy(sun.position);tg.copy(sun.target.position);dir.copy(sun.position).sub(sun.target.position).normalize();if(dir.y<.3){dir.y=.3;dir.normalize()}const p=o.focus?o.focus():new T.Vector3(),g=(o.reach||34)/256;const x=Math.round(p.x/g)*g,z=Math.round(p.z/g)*g;sun.target.position.set(x,0,z);sun.position.set(x,0,z).addScaledVector(dir,Math.max(80,(o.reach||34)*2.6));sun.target.updateMatrixWorld()}
   const tg=new T.Vector3();const unaim=()=>{sun.position.copy(keep);sun.target.position.copy(tg);sun.target.updateMatrixWorld()};
@@ -143,6 +152,7 @@ export function makeLook(o){const {T,renderer:R}=o;U.uJPat.value=U.uJPat.value||
       const now=performance.now(),dt=now-last;last=now;frame++;U.uJT.value=now/1000%3600;U.uJNight.value=L.night;
       /* too slow for about two seconds: drop one level. It never climbs back by itself, so the picture doesn't flicker */
       if(dt<250&&frame>40){avg+=(dt-avg)*.04;if(L.auto&&++wait>70&&avg>21.5){wait=0;avg=17;if(!base)base=R.getPixelRatio();if(level>1&&sharp<1||sharp<=.72){if(level>0){L.level=level-1;L.onLevel&&L.onLevel(level)}else if(sharp>.6){sharp=.6;R.setPixelRatio(base*sharp)}}else{sharp-=.14;R.setPixelRatio(base*sharp)}}}
+      LITE=level<2;UE.value=L.indoor?.8:.3;if(was!==LITE){if(was!==null)sc.traverse(x=>{const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>{if(y.userData.jl)y.needsUpdate=true})});was=LITE}
       shadows();const si=sun?sun.intensity:0,hi=o.hemi?o.hemi.intensity:0,post=level>1,room=L.indoor;/* indoors the light stays as it is: no extra sun, no glow */let up=room?1:o.sunUp??1.75,air=room?.95:(o.air??.6);if(!post){up=1+(up-1)*.5;air=1-(1-air)*.7}if(sun){aim();sun.intensity=si*up}const na=Math.min(1,air+(1-air)*L.night*1.15);U.uJAir.value=na;if(o.hemi)o.hemi.intensity=hi*na;const back=()=>{if(sun){unaim();sun.intensity=si}if(o.hemi)o.hemi.intensity=hi};R.shadowMap.autoUpdate=post;if(!post&&(frame&1||frame<4))R.shadowMap.needsUpdate=true;
       if(L.water&&L.water.parent){const u=L.water.material.uniforms;u.uT.value=U.uJT.value;u.uSun.value.copy(dir);if(sun)u.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.4,sun.intensity));mirror(sc,cam,L.water)}
       if(!post){R.setRenderTarget(null);R.render(sc,cam);back();return}

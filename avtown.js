@@ -7,10 +7,10 @@ import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
-import {village,streets,LOT} from "./avvillage.js?v=4";
-import {buildPlaces} from "./avplaces.js?v=4";
+import {village,streets,LOT} from "./avvillage.js?v=5";
+import {buildPlaces} from "./avplaces.js?v=5";
 import {buildCup} from "./gncup.js?v=1";
-import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=1";
+import {CARS,COLORS,GARAGE,GARAGE_PRICE,carOf,carModel,garageModel,firstColor} from "./avcars.js?v=2";
 export const ROAD={x:232,x0:-232,x1:232};
 export const BAKERY={x:-7,z:-5};
 export const layout=(u,friends)=>village(AREAS,u,friends);
@@ -71,6 +71,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       const pl=J.player?.(id),home=Object.values(pl?.town?.p||{}).find(e=>e?.t>0);
       if(home)friends.push({id,name:pl.nick,home});
     }
+    if(!view&&C.residents)friends.push(...C.residents);
     const L=layout(u,friends);
     ROAD.x0=-L.extent;ROAD.x=ROAD.x1=L.extent;
     const homes=[...L.P.map(r=>tw.p[r[0]]),...L.neighbors.map(f=>f.home)];L.drive=new Set(homes.map((e,i)=>e&&e.t>0&&e.gr?i:-1).filter(i=>i>=0));
@@ -120,7 +121,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
       if(hs){C.day&&C.day.glow(mm.glass,0,1.1);hs.g.userData.houseShell=true;g.add(hs.g)}
       if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
-      const label=friend?"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
+      const label=friend?friend.npc?friend.name+"'s house":"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);hs?sg.position.set((hs.x0+hs.x1)/2,hs.top+1.7,(hs.z0+hs.z1)/2):sg.position.set(0,2.6,8.4);g.add(sg)}
       const hit=new T.Mesh(hs?new T.BoxGeometry(hs.x1-hs.x0+.6,hs.top,hs.z1-hs.z0+.6):new T.BoxGeometry(18,2.4,14),new T.MeshBasicMaterial({visible:false}));hs?hit.position.set((hs.x0+hs.x1)/2,hs.top/2,(hs.z0+hs.z1)/2):hit.position.y=1.2;g.add(hit);
       const sg=south?-1:1,W=q=>({x0:Math.min(x+sg*q.x0,x+sg*q.x1),x1:Math.max(x+sg*q.x0,x+sg*q.x1),z0:Math.min(z+sg*q.z0,z+sg*q.z1),z1:Math.max(z+sg*q.z0,z+sg*q.z1)}),D=d=>({x:x+sg*d.x,z:z+sg*d.z,ox:x+sg*(d.x+d.nx*1.35),oz:z+sg*(d.z+d.nz*1.35),f:Math.atan2(sg*d.nx,sg*d.nz),op:d.op});
@@ -159,7 +160,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function tap(ray,X){const objs=[...plots.map(q=>q.hit),...shops.map(s=>s.hit)];if(gate)objs.push(gate.hit);if(!objs.length)return false;const hs=ray.intersectObjects(objs,false);if(!hs.length)return false;const o=hs[0].object;
     if(gate&&o===gate.hit){if(view)C.toast(`${view.name} hasn't unlocked ${AREAS[gate.area][1]} yet`);else gateCard(gate.area,X.host,X.rebuild);return true}
     const sh=shops.find(s=>s.hit===o);if(sh){if(view)C.toast(sh.e?`${view.name}'s ${shopName(sh.e.k).toLowerCase()} · Level ${sh.e.l|0}`:"An empty shop spot");else shopCard(sh,X.host,X.rebuild);return true}
-    const q=plots.find(p=>p.hit===o);if(!q)return false;if(q.friend){C.visit(q.friend.id);return true}if(view){if(q.t>0)X.goIn(q);else C.toast(info(q))}else card(q,X.host,X.rebuild,X.goIn);return true}
+    const q=plots.find(p=>p.hit===o);if(!q)return false;if(q.friend&&!q.friend.npc){C.visit(q.friend.id);return true}if(q.friend){X.goIn(q);return true}if(view){if(q.t>0)X.goIn(q);else C.toast(info(q))}else card(q,X.host,X.rebuild,X.goIn);return true}
   const coins=()=>J.coins?J.coins():me().jc||0;
   function modal(host,html,on){const o=document.createElement("div");o.className="avs-modal wii tw-modal tw-wide";o.innerHTML=html;host.appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}on(b,o)};return o}
   function gateCard(ai,host,rebuild){const A=AREAS[ai];modal(host,`<div><p class="wt" style="margin:0">${esc(A[1])}</p><p class="tw-sub">Unlock this neighborhood: 5 plots for houses and 2 shop spots. You have ${fmt(coins())} coins.</p><button class="wb big" data-tw="buy">Unlock · ${fmt(A[2])}</button><button class="wb" data-tw="no">Close</button></div>`,(b,o)=>{

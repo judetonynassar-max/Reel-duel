@@ -67,13 +67,20 @@ function headProfile(fs){const [ct,ck,jw,cn,ht]=FS[fs]||FS[1],R=.5,H=R*ht*1.06;
   return{pts,rAt,H,R,ct,ck,jw,ht,D:.92,z:(x,y)=>Math.sqrt(Math.max(0,rAt(y)**2-x*x))*.92}}
 
 /* in the games a person is melted into 8 pieces (head, 2 eyes, body, arms, legs) with one plain material, so a crowd stays fast */
-function melt(THREE,g,P,mat){const M4=THREE.Matrix4,stay=new Set([...P.eyes||[],...P.arms,...P.legs,P.body,P.head]);
-  const one=root=>{const list=[];const walk=(o,m)=>{for(const c of o.children){if(c!==root&&stay.has(c))continue;c.updateMatrix();const w=new M4().multiplyMatrices(m,c.matrix);if(c.isMesh){const q=c.material;if(q&&!Array.isArray(q)&&q.isMeshStandardMaterial&&!q.transparent&&!q.map&&q.emissive.r+q.emissive.g+q.emissive.b<.02)list.push([c,w])}else walk(c,w)}};walk(root,new M4());if(!list.length)return;
+/* a person seen from a few steps away needs far fewer points: points in the same tiny cell (and colour) become one */
+function thin(p,n,k,ix,nv,ni,cell){const id=new Map(),to=new Uint32Array(nv),P=[],N=[],K=[],W=[];
+  for(let i=0;i<nv;i++){const t=i*3,key=Math.round(p[t]/cell)+","+Math.round(p[t+1]/cell)+","+Math.round(p[t+2]/cell)+","+(k[t]*24|0)+","+(k[t+1]*24|0)+","+(k[t+2]*24|0)+","+(n[t]>.35?1:n[t]<-.35?2:0)+(n[t+2]>.35?1:n[t+2]<-.35?2:0);let q=id.get(key);if(q===undefined){q=W.length;id.set(key,q);W.push(0);for(let a=0;a<3;a++){P.push(0);N.push(0);K.push(0)}}to[i]=q;W[q]++;for(let a=0;a<3;a++){P[q*3+a]+=p[t+a];N[q*3+a]+=n[t+a];K[q*3+a]+=k[t+a]}}
+  for(let q=0;q<W.length;q++){for(let a=0;a<3;a++){P[q*3+a]/=W[q];K[q*3+a]/=W[q]}const l=Math.hypot(N[q*3],N[q*3+1],N[q*3+2])||1;for(let a=0;a<3;a++)N[q*3+a]/=l}
+  const I=[],seen=new Set();for(let i=0;i<ni;i+=3){const a=to[ix[i]],b=to[ix[i+1]],c=to[ix[i+2]];if(a===b||b===c||a===c)continue;const s=a<b?(a<c?[a,b,c]:[c,a,b]):(b<c?[b,c,a]:[c,a,b]),h=s.join();if(seen.has(h))continue;seen.add(h);I.push(a,b,c)}
+  return[new Float32Array(P),new Float32Array(N),new Float32Array(K),new(W.length>65535?Uint32Array:Uint16Array)(I)]}
+function melt(THREE,g,P,mat,cell){const M4=THREE.Matrix4,stay=new Set([...P.eyes||[],...P.arms,...P.legs,P.body,P.head]);
+  const eyes=new Set(P.eyes||[]);const one=root=>{const list=[];const walk=(o,m)=>{for(const c of o.children){if(c!==root&&stay.has(c))continue;c.updateMatrix();const w=new M4().multiplyMatrices(m,c.matrix);if(c.isMesh){const q=c.material;if(q&&!Array.isArray(q)&&q.isMeshStandardMaterial&&!q.transparent&&!q.map&&q.emissive.r+q.emissive.g+q.emissive.b<.02)list.push([c,w])}else walk(c,w)}};walk(root,new M4());if(!list.length)return;
     let nv=0,ni=0;for(const [c] of list){const a=c.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
-    const p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*3),ix=new(nv>65535?Uint32Array:Uint16Array)(ni),v=new THREE.Vector3(),N3=new THREE.Matrix3();let o=0,j=0;
+    let p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*3),ix=new(nv>65535?Uint32Array:Uint16Array)(ni),v=new THREE.Vector3(),N3=new THREE.Matrix3();let o=0,j=0;
     for(const [c,w] of list){const a=c.geometry.attributes,q=c.material.color,cl=c.material.vertexColors&&a.color,num=a.position.count,I=c.geometry.index,flip=w.determinant()<0;N3.getNormalMatrix(w);
       for(let i=0;i<num;i++){const t=(o+i)*3;v.fromBufferAttribute(a.position,i).applyMatrix4(w);p[t]=v.x;p[t+1]=v.y;p[t+2]=v.z;v.fromBufferAttribute(a.normal,i).applyMatrix3(N3).normalize();n[t]=v.x;n[t+1]=v.y;n[t+2]=v.z;k[t]=q.r*(cl?cl.getX(i):1);k[t+1]=q.g*(cl?cl.getY(i):1);k[t+2]=q.b*(cl?cl.getZ(i):1)}
       const m=I?I.count:num;for(let i=0;i<m;i+=3){const A=I?I.getX(i):i,B=I?I.getX(i+1):i+1,D=I?I.getX(i+2):i+2;ix[j++]=o+A;ix[j++]=o+(flip?D:B);ix[j++]=o+(flip?B:D)}o+=num;c.parent.remove(c);c.geometry.dispose()}
+    if(cell&&!eyes.has(root))[p,n,k,ix]=thin(p,n,k,ix,nv,ni,cell);
     const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("normal",new THREE.BufferAttribute(n,3));G.setAttribute("color",new THREE.BufferAttribute(k,3));G.setIndex(new THREE.BufferAttribute(ix,1));const x=new THREE.Mesh(G,mat);x.castShadow=true;root.add(x)};
   [...stay].forEach(r=>one(r));one(g)}
 export function buildAvatar(THREE,look,opt){const L=clean(look),Q=opt&&opt.q||1,sg=(n,m)=>Q<1?Math.max(m,Math.round(n*Math.min(1,Q*1.15))):n;const g=new THREE.Group();g.userData.P={};
@@ -227,7 +234,7 @@ export function buildAvatar(THREE,look,opt){const L=clean(look),Q=opt&&opt.q||1,
     const ring=add(T(.75,.03),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8}),[0,.05,0],[Math.PI/2,0,0]);g.userData.P.ring=ring;
     if(AU!=="neon")for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(new THREE.OctahedronGeometry(.05),new THREE.MeshBasicMaterial({color:AU==="legend"?["#FFD23F","#FF4FE0","#7CF0FF"][i%3]:col}),[Math.cos(a)*.85,.5+((i*5)%7)*.2,Math.sin(a)*.85])}
 }
-  Object.assign(g.userData.P,{head,body,arms,legs,bodyY:body.position.y,bk:Math.random()*4});if(Q<1)melt(THREE,g,g.userData.P,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,side:THREE.DoubleSide}));return g}
+  Object.assign(g.userData.P,{head,body,arms,legs,bodyY:body.position.y,bk:Math.random()*4});if(Q<1)melt(THREE,g,g.userData.P,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,side:THREE.DoubleSide}),Q<.35?.062:Q<.5?.045:Q<.8?.03:0);return g}
 
 /* pets: only shown in Avatar Studio and on your profile (never in games) */
 export function buildPet(THREE,id,col){const g=new THREE.Group();if(!id||id==="none")return g;const M=c=>new THREE.MeshPhysicalMaterial({color:new THREE.Color(c),roughness:.5,clearcoat:.4});
