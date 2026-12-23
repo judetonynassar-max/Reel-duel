@@ -1,5 +1,5 @@
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=5";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=4";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=5";
 import {makeDay} from "./avday.js?v=3";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=2";
 import {makeHud,HUD_CSS} from "./avhud.js?v=4";
@@ -9,10 +9,10 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=3";
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=7";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=21";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=24";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=25";
 import {makeHall,HALL_CSS} from "./avhall.js?v=1";
 import {makeMuseum} from "./avmuseum.js?v=1";
-import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=1";
+import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=2";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=6";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
@@ -453,7 +453,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function keepCar(c){if(visit||inRoom)return false;const g=TW.nearGarage({x:c.x,z:c.z});if(!g)return false;const tw=me().town,e=tw.p[g.id],own=tw.cars=tw.cars&&typeof tw.cars==="object"?tw.cars:{};if(own[c.id]!=null){C.toast("You already own one of these");return false}own[c.id]=c.k;if(!e.gr.c){e.gr.c=c.id;e.gr.k=c.k}J.save&&J.save();C.toast(carOf(c.id)[1]+" is yours now!");setTimeout(()=>alive&&!inRoom&&!DRIVE&&build(scene),50);return true}
   const CITY=makeCity({T,A,sc,TW,actors,add,remove:removeActor,M0,say,box,toast:t=>C.toast(t),task:k=>tasks.add(k),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,drive:()=>DRIVE,startDrive:c=>startDrive(c),stopDrive:()=>stopDrive(1),active:()=>scene==="beach"&&!visit&&!inRoom,hidden:()=>!!inRoom,world:()=>world,night:()=>day.night,garage:keepCar,menu:npcMenu,jailed(v){resetInput();cancelAct();if(v){yaw=-Math.PI/2;dist=9;pitch=.34;camP.set(M0.g.position.x-9,5,M0.g.position.z)}box.classList.toggle("jailed",v)}});
   /* the cast of all games is a big file: it comes after the town is standing */
-  setTimeout(async()=>{try{const m=await import("./bouta.js?v=51");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
+  setTimeout(async()=>{try{const m=await import("./bouta.js?v=52");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
   /* ---------------- loop ---------------- */
   const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance()});ro.observe(box);
   const v=new T.Vector3(),camP=new T.Vector3(0,6,14),camL=new T.Vector3();let last=performance.now(),raf=0,tt=0;

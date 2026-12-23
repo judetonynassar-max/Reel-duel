@@ -2,6 +2,7 @@
    You can throw a driver out and take the car; the police chase you, and if they catch you, you sit in the cell for a while.
    Everything here lives on your own screen only (it is not sent to other players). Lanes come from the same plan as the map. */
 import {GAP,COLS,laneZ,laneX,PLACES} from "./avvillage.js?v=5";
+import {HOMES} from "./avhomes.js?v=1";
 import {carModel,carOf} from "./avcars.js?v=2";
 const PI=Math.PI,rnd=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
 /* ---------------- who lives here ---------------- */
@@ -20,7 +21,7 @@ export const PEOPLE=[
 export const STARS=[
  {id:"hattab",n:"Hattab",job:"Woodcutter",pers:"happy"},{id:"teta",n:"Teta Jamileh",job:"Everybody's Teta",pers:"confident"},{id:"haramiyeh",n:"Abu Kees",job:"\"Shopping\"",pers:"silly"},
  {id:"fils",n:"Cha-Ching",job:"Money talks",pers:"energetic"},{id:"drmichael",n:"Dr. Michael",job:"Doctor",pers:"serious"},{id:"ghoul",n:"Ghoul",job:"Night shift",pers:"sleepy"}];
-export const RESIDENTS=PEOPLE.filter(p=>p.home).map(p=>({id:"npc:"+p.id,npc:1,name:p.n,home:Object.assign({t:1,r:{},g:["gflower","","gbench",""]},p.home)}));
+export const RESIDENTS=PEOPLE.filter(p=>p.home).map(p=>({id:"npc:"+p.id,npc:1,name:p.n,home:Object.assign({t:1,g:["gflower","","gbench",""]},p.home,{r:{...(HOMES[p.id]||{}),sty:p.home.sty?1:0}})}));
 /* ---------------- what they say ---------------- */
 const CHAT=[["Did you see the traffic today?","Since when is there no traffic?"],["Teta, one more plate and I explode","Explode after dessert, habibi"],["How much for the car?","For you? Double"],["I started a diet","I saw you at the bakery"],["The electricity came back!","Don't look at it, it gets shy"],["You still owe me 20","I sent it! Check again tomorrow"],
  ["Smile, it's for my story","I'm not wearing makeup!"],["Backgammon tonight?","So you can cry again?"],["I'm five minutes away","You said that yesterday"],["Where did you park?","On the sidewalk, like everybody"],["Your cousin is getting married","Which one? I have ninety"],["I run every morning","From who?"],
