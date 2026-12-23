@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Game Night interface preview</title>
+<meta name="claude:search" content="A clickable preview of Game Night, a TV party show inside the Judos party game. The TV stage and a player's phone sit side by side, with a separate organizer remote. Step through the lobby, entrances, chapters, Danger Zone vote, wheel, quiz race and champion with 8 sample players. Black stage with a coloured spotlight for each player.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gnscreens.css">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#1A1820;color:#F6EEDC;font:800 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+.pg{max-width:1500px;margin:0 auto;padding:14px 18px 24px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}.bar .jw{font-size:24px}.bar h1{font:400 23px/1 "Lilita One",sans-serif;margin:0;margin-right:auto}
+.bar button,.nav button,.seg button,select{font:900 15px Nunito,sans-serif;min-height:44px;border:2px solid #4A455A;border-radius:13px;background:#292636;color:#F6EEDC;padding:0 14px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #FFD23F;outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-2px}.seg button:first-child{border-radius:13px 0 0 13px;margin:0}.seg button:last-child{border-radius:0 13px 13px 0}[aria-pressed=true]{background:#FFD23F!important;color:#141414!important;border-color:#FFD23F!important}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:22px;align-items:start}
+.tvf{background:#000;box-shadow:0 0 0 2px #4A455A;border-radius:20px;padding:10px}.tvf .gtv{border-radius:11px}
+.tvf:fullscreen{border-radius:0;padding:0;display:grid;place-items:center;background:#000}.tvf:fullscreen .gtv{width:min(100vw,177.78vh);border-radius:0}
+.ph .top2{display:flex;gap:8px;margin-bottom:9px}.ph .top2 .seg{flex:1}.ph .top2 .seg button{flex:1;padding:0 8px}.ph select{width:100%;margin-bottom:9px}
+.dev{height:592px;background:#000;box-shadow:0 0 0 2px #4A455A;border-radius:38px;padding:9px}.dev .gph{border-radius:30px}
+.nav{margin-top:14px}.nav .mv{display:flex;align-items:center;gap:10px}.nav .mv p{margin:0;flex:1;text-align:center;font-size:17px;font-weight:900}.nav .mv button.n{background:#6B4EF0;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.nav .chips button{min-height:44px;font-size:14px;padding:0 12px}.nav .steps button{border-color:transparent;background:#211F2B}.note{margin:11px 0 0;font-size:15px;max-width:76ch}
+body.v-tv .grid{grid-template-columns:minmax(0,1fr)}body.v-tv .ph,body.v-ph .tvc{display:none}body.v-ph .grid{grid-template-columns:minmax(0,430px);justify-content:center}body.v-ph .dev{height:min(760px,calc(100vh - 150px));min-height:560px}
+@media(max-width:860px){.pg{padding:12px 12px 24px}.grid{grid-template-columns:minmax(0,1fr)}.ph{max-width:400px;width:100%;margin:0 auto}.tvf{padding:6px;border-radius:14px}.nav .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.nav .chips button{flex:none}}
+#boot{position:absolute;inset:0;display:grid;place-items:center;background:#08070B;font:400 4cqw "Lilita One",sans-serif;z-index:20;text-align:center;padding:5%}
+</style></head><body><div class="pg">
+<div class="bar"><span class="jw dkj" role="img" aria-label="Judos">JUD<i></i>S</span><h1>Game Night preview, 8 players, sample data</h1>
+ <div class="seg" role="group" aria-label="Show"><button data-v="both">Both</button><button data-v="tv">TV</button><button data-v="ph">Phone</button></div>
+ <button id="snd" aria-pressed="false">Sound off</button><button id="fs">Full screen TV</button></div>
+<div class="grid"><div class="tvc"><div class="tvf" id="tvf"><div class="gtv dk" id="tv"><div class="ui" id="ui"></div><div id="hc"></div><div class="pv">Preview · sample data</div><div id="boot">Building the studio</div></div></div>
+ <div class="nav"><div class="mv"><button id="prev">Back</button><p id="where" aria-live="polite"></p><button id="next" class="n">Next</button></div><div class="chips" id="groups"></div><div class="chips steps" id="steps"></div><p class="note" id="note"></p></div></div>
+ <div class="ph"><div class="top2"><div class="seg" role="group" aria-label="Phone"><button data-p="0">Player phone</button><button data-p="1">Organizer</button></div></div><select id="who" aria-label="Whose phone"></select><div class="dev"><div class="gph dk" id="ph"></div></div></div></div></div>
+<script type="module" src="gnpreview.js"></script></body></html>

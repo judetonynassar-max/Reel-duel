@@ -154,6 +154,10 @@ export function fx(k){if(!AC||muted)return;const t=AC.currentTime+.02;try{
   else if(k==="ooh"){[196,247,294].forEach(f=>osc(t,1.6,f*.9,"sine",.07,f*1.1))}
   else if(k==="drum"){for(let i=0;i<22;i++)nz(t+i*.075,.06,.25+i*.012,"bandpass",320,1.2);nz(t+1.7,.5,.5,"lowpass",200,.7);osc(t+1.7,.35,120,"sine",.4,45)}
   else if(k==="pop"){osc(t,.25,300,"square",.15,900);nz(t,.8,.35,"lowpass",900,.7);fx("cheer")}
+  else if(k==="heart"){[0,.24].forEach((d,i)=>{osc(t+d,.2,i?58:70,"sine",.9,38);nz(t+d,.08,.12,"lowpass",160,.7)})}
+  else if(k==="tick"){osc(t,.05,1250,"square",.06);nz(t,.03,.12,"highpass",3000,.7)}
+  else if(k==="lamp"){nz(t,.07,.8,"lowpass",900,1);osc(t,.18,95,"square",.25,40)}
+  else if(k==="ding"){[784,1175].forEach((f,i)=>osc(t+i*.1,.5,f,"triangle",.16))}
   else if(k==="whoosh"){nz(t,.7,.3,"bandpass",600,.5,[.3,.5])}}catch(e){}}
 /* music bed: a light funky loop under the studio, ducked while the host talks */
 export function bedStart(){if(!AC||BED)return;const g=AC.createGain();g.gain.value=0;g.connect(MG);const bpm=108,st=60/bpm/4,E=82.41,G=98,A=110,B=123.47,D=146.83;
