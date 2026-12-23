@@ -54,7 +54,7 @@ function advance(L,ds,pick){const a=L.s,b=a+L.d*ds,list=L.k==="r"?COLS.map((_,i)
 function someLane(p,near,far){for(let t=0;t<60;t++){const r=Math.random()<.5,L=r?{k:"r",i:Math.floor(Math.random()*3)-1,s:COLS[C0]+4+Math.random()*(COLS[C1]-COLS[C0]-8),d:Math.random()<.5?1:-1}:{k:"c",i:C0+Math.floor(Math.random()*3),s:-GAP+4+Math.random()*(2*GAP-8),d:Math.random()<.5?1:-1};const [x,z]=pt(L,0),d=hyp(x-p.x,z-p.z);if(d>near&&d<far)return L}return{k:"r",i:0,s:-60,d:1}}
 
 /* X: T,A,sc,TW,actors,add,M0,say,toast,box,sound(),drive():{c,v}|null, startDrive(c), stopDrive(), busy():inside or away, level(), town(), garage(c) */
-export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,ppl=[],cars=[],cops=[],on=false,wanted=0,far=0,catching=0,jail=0,cloud=null,fight=null,built=null,police=null,hits=0,hitAt=0,sir=null,seenAt=0;
+export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,ppl=[],cars=[],cops=[],on=false,wanted=0,far=0,catching=0,jail=0,cloud=null,fight=null,built=null,police=null,hits=0,hitAt=0,sir=null,seenAt=0,crimeAt=0;
   const me=()=>M0.g.position,ui=document.createElement("div");ui.className="ct-ui";ui.innerHTML='<div class="ct-w"><span></span><b>Police!</b><i><u></u></i></div><div class="ct-j"><b>In the cell</b><span></span></div>';box.appendChild(ui);const W=ui.querySelector(".ct-w"),J=ui.querySelector(".ct-j");
   const star=f=>`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700L12 17.400l-6 3.400 1.400-6.700-5-4.600 6.700-.8z" fill="${f?"#ffd23f":"#4a4264"}" stroke="#17131f" stroke-width="2" stroke-linejoin="round"/></svg>`;
   function paint(){W.classList.toggle("on",wanted>0);W.querySelector("span").innerHTML=[0,1,2].map(i=>star(i<Math.ceil(wanted))).join("");W.setAttribute("aria-label","Wanted level "+wanted)}
@@ -66,7 +66,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
   const idle=a=>a.npc&&!a.car&&!a.fly&&!a.busy&&!a.inHome;
   /* ---------- cars ---------- */
   function car(id,k,a){const m=carModel(T,id,k),c={key:"npc"+cars.length+id,id,k,mesh:m,x:0,z:0,f:0,v:0,npc:a||null,city:1};cars.push(c);c.who=a||null;if(a){a.car=c;a.side=0}return c}
-  function lane(c,near,far){const L=c.L=someLane(me(),near,far);L.off=carOff(L);const [x,z]=pt(L);c.x=x;c.z=z;c.f=L.k==="r"?L.d*PI/2:L.d>0?0:PI;c.v=0;show(c)}
+  function lane(c,near,far){const L=c.L=someLane(me(),near,far);if(c.cop){const m=me(),q=e=>{const [x,z]=pt({...L,s:L.s+e*12},0);return hyp(x-m.x,z-m.z)};L.d=q(1)<q(-1)?1:-1;c.best=1e9;c.slow=0;c.stuck=0}L.off=carOff(L);const [x,z]=pt(L);c.x=x;c.z=z;c.f=L.k==="r"?L.d*PI/2:L.d>0?0:PI;c.v=0;show(c)}
   const show=c=>{c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.y=c.f};
   function seat(c){const a=c.npc,q=c.mesh.userData.seat,s=Math.sin(c.f),k=Math.cos(c.f);a.g.position.set(c.x+q.x*k+q.z*s,0,c.z-q.x*s+q.z*k);a.face=c.f;a.g.rotation.y=c.f;a.av.userData.yo=q.y-.42;a.state="sit"}
   /* the way a car follows its lane: it steers to a point some metres ahead, and brakes for whatever stands there */
@@ -74,7 +74,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
     const [tx,tz]=pt(L);let d=Math.atan2(tx-c.x,tz-c.z)-c.f;d=Math.atan2(Math.sin(d),Math.cos(d));c.f+=Math.max(-2.6*dt,Math.min(2.6*dt,d));let want=top*(1-Math.min(.62,Math.abs(d)));if(hyp(c.x,c.z)<21)want=Math.min(want,6);
     const s=Math.sin(c.f),k=Math.cos(c.f),ahead=(x,z,w,r)=>{const dx=x-c.x,dz=z-c.z,f=dx*s+dz*k,l=Math.abs(dx*k-dz*s);return f>0&&f<r&&l<w};let stop=null;
     for(const a of actors){if(a.hide||a===c.npc||a.car||a.fly)continue;if(a===M0&&X.drive())continue;const p=a.g.position;if(ahead(p.x,p.z,1.7,6.4)){stop=a;break}}
-    if(!stop)for(const o of TW.cars){if(o!==c&&ahead(o.x,o.z,2,8.6)){stop=o;break}}
+    if(c.cop&&!c.leave)stop=null;else if(!stop)for(const o of TW.cars){if(o!==c&&ahead(o.x,o.z,2,8.6)){stop=o;break}}
     if(stop&&performance.now()<(c.turn||0)){stop=null;want=4}if(stop){want=0;c.wait=(c.wait||0)+dt;if(c.wait>1.6&&c.npc&&performance.now()>(c.beep||0)&&hyp(me().x-c.x,me().z-c.z)<18){c.beep=performance.now()+5000+Math.random()*4000;say(c.npc,rnd(BEEP),1900);honk()}if(c.wait>5+c.L.i){c.wait=0;if(hyp(me().x-c.x,me().z-c.z)>60)lane(c,60,120);else{/* nobody moves: turn around */L.d*=-1;L.off=carOff(L);c.turn=performance.now()+2600}}}else c.wait=0;
     c.v+=Math.max(-26*dt,Math.min(7*dt,want-c.v));go(c,dt)}
   function go(c,dt){c.x+=Math.sin(c.f)*c.v*dt;c.z+=Math.cos(c.f)*c.v*dt;c.mesh.userData.spin(c.v*dt/.48);show(c)}
@@ -99,9 +99,9 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
       say(win,rnd(["And stay down!","Who's next?","Easy.","Don't touch my hair"]),2400);if(lose===M0){fling(M0,Math.cos(a),Math.sin(a),5,"Ouch!");M0.back=()=>{M0.fix=0}}else{fling(lose,Math.cos(a),Math.sin(a),5,rnd(["Ayyy…","My back!","I slipped!"]));lose.back=()=>walkOn(lose)}
       if(mine)crime(1,"Fighting in the street!")}}
   /* ---------- police ---------- */
-  function crime(n,why){const was=wanted;wanted=Math.min(3,Math.max(wanted,Math.min(3,Math.ceil(wanted)+(was?n*.5:n))));far=0;paint();if(!was){X.toast(why+" The police are coming");siren(1)}while(cops.length<Math.ceil(wanted))cop()}
+  function crime(n,why){const was=wanted;wanted=Math.min(3,Math.max(wanted,Math.min(3,Math.ceil(wanted)+(was?n*.5:n))));far=0;if(!was)crimeAt=performance.now();paint();if(!was){X.toast(why+" The police are coming");siren(1)}while(cops.length<Math.ceil(wanted))cop()}
   function cop(){const a=X.add("npc","npc:cop"+cops.length+Math.random(),"Officer "+["Ziad","Hana","Bassel"][cops.length%3],{skin:1+cops.length%4,hair:"crew",top:"polo",tc:"#1f3f8f",tcb:"#ffffff",pt:"pants",pc:"#17223f",sh:"combat",hat:"capb",hatc:"#17223f",bg:"belt",bgc:"#141414"},"Police");a.npc={id:"cop",n:"Officer"};a.cop=1;a.fix=1;const c=car("police",0,a);c.cop=1;cops.push(c);
-    lane(c,42,85);sc.add(c.mesh);TW.cars.push(c);seat(c);c.stuck=0}
+    lane(c,34,62);sc.add(c.mesh);TW.cars.push(c);seat(c);c.stuck=0}
   function dropCar(c,keepMesh){const i=TW.cars.indexOf(c);if(i>=0)TW.cars.splice(i,1);const k=cars.indexOf(c);if(k>=0)cars.splice(k,1);if(!keepMesh)sc.remove(c.mesh)}
   function calm(){wanted=0;catching=0;far=0;paint();siren(0);cops.forEach(c=>{c.leave=performance.now()+9000});}
   function chase(c,dt,now){const m=X.drive()?X.drive().c:me(),d=hyp(m.x-c.x,m.z-c.z);c.mesh.userData.flash&&c.mesh.userData.flash(now);
@@ -111,8 +111,10 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
     else{/* straight at you, but it slides along walls and never drives over you */
       if(!c.direct){c.direct=1}let a=Math.atan2(m.x-c.x,m.z-c.z)-c.f;a=Math.atan2(Math.sin(a),Math.cos(a));const turn=2.7*dt;c.f+=Math.max(-turn,Math.min(turn,a));const want=d<5.2?0:Math.min(top,5+d*.9)*(1-Math.min(.6,Math.abs(a)*.5));c.v+=Math.max(-34*dt,Math.min(15*dt,want-c.v));go(c,dt);
       for(const k of [1.35,-1.35]){const p={x:c.x+Math.sin(c.f)*k,z:c.z+Math.cos(c.f)*k},q={...p};TW.collide(p,1.2,c);c.x+=p.x-q.x;c.z+=p.z-q.z}show(c)}
-    if(d>8&&hyp(c.x-px,c.z-pz)<dt*1.2)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);if(c.stuck>1.8||d>150){c.stuck=0;lane(c,34,70)}seat(c);return d}
-  function bust(){const D=X.drive(),c=D&&D.c;catching=0;if(D)X.stopDrive();if(c&&c.city){c.stolen=0;dropCar(c)}calm();cops.forEach(k=>k.leave=performance.now()+4000);jail=performance.now()+20000;const Q=PLACES.police;me().set(Q.cell[0],0,Q.cell[1]);M0.face=-PI/2;say(M0,rnd(["I want my lawyer!","It was a misunderstanding","I was just warming it up!","Call Teta!"]),3200);X.jailed(true);J.classList.add("on");tone(180,0,.5,.3,"sawtooth");tone(120,.25,.7,.3,"sawtooth")}
+    if(d<c.best-3){c.best=d;c.slow=0}else if(d>9)c.slow+=dt;if(c.slow>3.5&&d>16){lane(c,27,46);return d}if(d>8&&hyp(c.x-px,c.z-pz)<dt*1.2)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);if(c.stuck>1.8||d>150){c.stuck=0;lane(c,27,50)}seat(c);return d}
+  /* the owner drives again, somewhere else in town */
+  function giveBack(c){const a=c.who;c.taken=0;c.stolen=0;if(!a){dropCar(c);return}a.fly=null;a.back=null;a.busy=0;a.run=0;a.inHome=0;a.fix=1;a.lost=0;a.av.rotation.x=0;a.av.position.y=0;a.g.position.y=0;c.npc=a;a.car=c;lane(c,75,130);seat(c)}
+  function bust(){const D=X.drive(),c=D&&D.c;catching=0;if(D)X.stopDrive();if(c&&c.city){c.stolen=0;c.cop?dropCar(c):giveBack(c)}calm();cops.forEach(k=>k.leave=performance.now()+4000);jail=performance.now()+20000;const Q=PLACES.police;me().set(Q.cell[0],0,Q.cell[1]);M0.face=-PI/2;say(M0,rnd(["I want my lawyer!","It was a misunderstanding","I was just warming it up!","Call Teta!"]),3200);X.jailed(true);J.classList.add("on");tone(180,0,.5,.3,"sawtooth");tone(120,.25,.7,.3,"sawtooth")}
   function free(){jail=0;J.classList.remove("on");X.jailed(false);const Q=PLACES.police;me().set(Q.door[0]-3,0,Q.door[1]);M0.face=-PI/2;X.toast("You are free. Behave… or don't get caught");say(M0,"Never again. …Maybe",2600)}
   function siren(v){const S=X.sound();if(sir){try{sir.g.gain.setTargetAtTime(0,sir.ac.currentTime,.2);sir.o.stop(sir.ac.currentTime+.8);sir.l.stop(sir.ac.currentTime+.8)}catch(e){}sir=null}if(!v||!S)return;const o=S.ac.createOscillator(),l=S.ac.createOscillator(),lg=S.ac.createGain(),g=S.ac.createGain();o.type="triangle";o.frequency.value=760;l.frequency.value=.55;l.type="square";lg.gain.value=130;l.connect(lg);lg.connect(o.frequency);g.gain.value=0;o.connect(g);g.connect(S.out);o.start();l.start();sir={o,l,g,ac:S.ac}}
   /* ---------- taking a car ---------- */
@@ -121,7 +123,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
     if(a){a.car=null;const s=Math.sin(c.f),k=Math.cos(c.f);a.g.position.set(c.x-k*1.8,.6,c.z+s*1.8);fling(a,-k,s,6.5,cop?"Hey! That's a POLICE car!":rnd(THROWN));a.back=()=>{if(cop){X.remove(a.id);ppl=ppl.filter(x=>x!==a);return}a.side=1;a.run=1;say(a,rnd(["Come back here!","Thief! Thief!","I know your Teta!"]),2600);walkOn(a);later(6000,()=>{a.run=0});a.lost=performance.now()+45000};c.mesh.userData.flash&&c.mesh.userData.flash(0,1)}
     c.stolen=1;punch();X.startDrive(c);say(M0,rnd(["Just borrowing it!","Sorry habibi, it's urgent!","Thank you, come again!"]),2400);X.task("steal");crime(cop?3:1,cop?"You stole a police car!":"You stole a car!")}
   /* you got out: a car you escaped with can stay in your garage */
-  function left(c){if(!c.stolen)return;c.taken=0;if(wanted||c.cop)return;const r=X.garage(c);if(r)dropCar(c)}
+  function left(c){if(!c.stolen)return;c.taken=0;if(wanted||c.cop)return;const r=X.garage(c);if(r){const w=c.who;dropCar(c);if(w){const n=car(c.id,c.k,null);n.who=w;sc.add(n.mesh);TW.cars.push(n);giveBack(n)}}}
   /* ---------- every frame ---------- */
   function build(){/* the town was drawn again: put everything back */built={};fight=null;cars=cars.filter(c=>!c.cop||cops.includes(c));for(const c of cars){sc.add(c.mesh);if(!TW.cars.includes(c))TW.cars.push(c)}}
   function start(){PEOPLE.forEach(p=>{const a=person(p);if(p.car){const c=car(...p.car,a);lane(c,16,130);seat(c)}else put(a,8,110)});build();paint()}
@@ -129,7 +131,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
   let first=0;
   function tick(dt,now){const act=X.active();if(!ppl.length){if(!act)return;first=first||now;if(now-first<700)return;start();on=false}if(act!==on)setOn(act);if(!on)return;const p=me(),D=X.drive();
     if(built&&X.world()!==built.w){build();built.w=X.world()}
-    for(const c of cars.slice()){if(D&&D.c===c)continue;if(c.cop){chase(c,dt,now);continue}if(!c.npc){c.v=0;/* an empty stolen car goes back to its owner */if(!c.taken&&c.who&&!c.who.fly&&!c.who.car&&hyp(p.x-c.x,p.z-c.z)>70&&now>(c.who.lost||0)){c.npc=c.who;c.who.car=c;c.who.busy=0;c.who.run=0;c.stolen=0;lane(c,75,130);seat(c)}continue}if(hyp(p.x-c.x,p.z-c.z)>165)lane(c,85,140);follow(c,dt,9.5);seat(c)}
+    for(const c of cars.slice()){if(D&&D.c===c)continue;if(c.cop){chase(c,dt,now);continue}if(!c.npc){c.v=0;/* an empty stolen car goes back to its owner */if(!c.taken&&c.who&&!c.who.fly&&!c.who.car&&hyp(p.x-c.x,p.z-c.z)>70&&now>(c.who.lost||0))giveBack(c);continue}if(hyp(p.x-c.x,p.z-c.z)>165)lane(c,85,140);follow(c,dt,9.5);seat(c)}
     for(const a of ppl){if(a.fly){flight(a,dt,now);continue}if(a.car||a.busy)continue;const q=a.g.position,L=a.L;if(!L)continue;
       if(hyp(p.x-q.x,p.z-q.z)>150){put(a,75,130);continue}let g=0;for(;;){const [x,z]=pt(L);a.tgt.set(x,0,z);if(hyp(x-q.x,z-q.z)>2.2||g++>14)break;advance(L,.5);L.off=a.side*4.5}if(hyp(a.tgt.x-q.x,a.tgt.z-q.z)>16)walkOn(a);if(a.state!=="walk")a.state="walk";
       TW.collide(q);if(now>a.free)for(const b of ppl){if(b===a||!idle(b)||now<b.free||hyp(b.g.position.x-q.x,b.g.position.z-q.z)>5)continue;meetUp(a,b);break}}
@@ -138,7 +140,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
     if(D&&Math.abs(D.v)>9)for(const a of ppl)if(!a.fly&&!a.car&&!a.cop&&hyp(a.g.position.x-D.c.x,a.g.position.z-D.c.z)<3.1){const s=Math.sign(D.v),dx=Math.sin(D.c.f)*s,dz=Math.cos(D.c.f)*s;fling(a,dx+.3,dz,7,rnd(["AAAH!","Are you blind?!","My groceries!"]));a.back=()=>walkOn(a);hits=now-hitAt<20000?hits+1:1;hitAt=now;if(hits>=2){hits=0;crime(1,"Careful! You are hitting people!")}}
     /* the chase */
     if(wanted>0){let near=1e9;for(const c of cops)if(!c.leave)near=Math.min(near,hyp(p.x-c.x,p.z-c.z));const slow=D?Math.abs(D.v)<5:true,R=D?5.8:4.4;if(near<R&&slow)catching+=dt/(D?1.5:.9);else catching=Math.max(0,catching-dt*.8);W.querySelector("u").style.width=Math.min(100,catching*100)+"%";W.classList.toggle("hot",catching>.05);if(catching>=1){bust();return}
-      if(near>46||X.hidden())far+=dt;else far=Math.max(0,far-dt*2);if(far>6){far=0;wanted=Math.ceil(wanted)-1;paint();const c=cops.find(k=>!k.leave);if(c)c.leave=now+1500;if(wanted<=0){calm();X.toast(D&&D.c.stolen&&!D.c.cop?"You lost them! Park in your garage and the car is yours":"You lost the police!");X.task("escape")}}
+      if(near<40)seenAt=now;if((near>46||X.hidden())&&(seenAt>=crimeAt||now-crimeAt>25000))far+=dt;else far=Math.max(0,far-dt*2);if(far>6){far=0;wanted=Math.ceil(wanted)-1;paint();const c=cops.find(k=>!k.leave);if(c)c.leave=now+1500;if(wanted<=0){calm();X.toast(D&&D.c.stolen&&!D.c.cop?"You lost them! Park in your garage and the car is yours":"You lost the police!");X.task("escape")}}
       if(sir)sir.g.gain.setTargetAtTime(Math.max(0,.075-near*.0009),sir.ac.currentTime,.2)}
     if(jail){const Q=PLACES.police,l=Math.ceil((jail-now)/1000);p.x=Math.max(Q.cell[0]-1.7,Math.min(Q.cell[0]+1.7,p.x));p.z=Math.max(Q.cell[1]-1.6,Math.min(Q.cell[1]+1.6,p.z));const e=J.querySelector("span"),s=Math.max(0,l)+" seconds";if(e.textContent!==s)e.textContent=s;if(now>jail)free()}
     const n=X.night();if(Math.abs(n-(tick.n??-1))>.04){tick.n=n;cars.forEach(c=>c.mesh.userData.night(n,!!c.npc))}}
