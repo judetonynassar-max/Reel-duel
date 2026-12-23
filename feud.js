@@ -311,7 +311,7 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=4");CAST=CAST||(await import("./bouta.js?v=49")).CAST}catch(e){S.loading3D=false;return}
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=5");CAST=CAST||(await import("./bouta.js?v=49")).CAST}catch(e){S.loading3D=false;return}
   S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
@@ -330,7 +330,7 @@ async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=TH
   const pods=[pod(0,-5.2),pod(1,5.2)];
   const fo=new THREE.Group();fo.position.set(0,0,1.8);const fb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.68,.9),M("#141414"));fb.position.y=.34;fo.add(fb);const buzz=[-.6,.6].map(x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.16,20),M("#E63946"));m.position.set(x,.76,0);fo.add(m);return m});sc.add(fo);
   /* contestants */
-  const figs={};(st().pl||[]).forEach(p=>{let f=null;try{f=p.ch==="you3d"?AV3.buildAvatar(THREE,p.look):CAST.figure(p.ch||"djeej")}catch(e){}if(!f){f=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.6,6,10),M(TCOL[p.team]))}
+  const figs={};(st().pl||[]).forEach(p=>{let f=null;try{f=p.ch==="you3d"?AV3.buildAvatar(THREE,p.look,{q:.6}):CAST.figure(p.ch||"djeej")}catch(e){}if(!f){f=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.6,6,10),M(TCOL[p.team]))}
     if(p.ch==="you3d"){f.userData.av3=1;f.scale.setScalar(.62)}else{const bb=new THREE.Box3().setFromObject(f),h=Math.max(.2,bb.max.y-bb.min.y),k=1.25/h;f.scale.multiplyScalar(k)}
     const g=new THREE.Group();g.add(f);sc.add(g);figs[p.u]={g,f,home:null,ph:Math.random()*6}});
   const T=[team(0),team(1)];T.forEach((m,t)=>m.forEach((p,i)=>{const P=pods[t],n=m.length,lx=(n>1?(i/(n-1)-.5)*3.6:0);const v=new THREE.Vector3(lx,0,-1.15).applyAxisAngle(new THREE.Vector3(0,1,0),P.rotation.y).add(P.position);v.y=0;figs[p.u].home=v;figs[p.u].g.position.copy(v);figs[p.u].g.rotation.y=P.rotation.y}));

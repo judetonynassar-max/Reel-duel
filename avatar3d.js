@@ -1,25 +1,29 @@
 /* Judos 3D avatar: catalog + builder. Pass THREE in; this file imports nothing.
    Look B "Big-Head Buddy": every face part is a separate choice with its own sliders (Avatar Studio). Old saved looks still load. */
 import {hairGeo,STYLES} from "./avhair.js?v=1";
-export const SKIN=["#FFDDC2","#F3C39B","#D9A06F","#B97A4E","#8A5634","#5E3A22","#FFE9DA","#F7D1B5","#EDB98A","#C68E62","#A0673F","#73472A","#4A2C1A","#3A2216"];
+import {LISTS,dress} from "./avwear.js?v=1";
+const WC=(k,none)=>(none?[["none",none,0]]:[]).concat(LISTS[k].map(x=>[x.id,x.nm,x.price,x.lv]));
+export const SKIN=["#FFDDC2","#F3C39B","#D9A06F","#B97A4E","#8A5634","#5E3A22","#FFE9DA","#F7D1B5","#EDB98A","#C68E62","#A0673F","#73472A","#4A2C1A","#3A2216","#2A1710","#FFE4D0","#E8B48C","#D08C5F","#7CC6FF","#8FE388","#C9A7FF","#FF9EB5","#C9CFD8","#FFD23F"];
 export const PAL=["#141414","#FFFFFF","#E63946","#FF8A3D","#FFD23F","#2FD46B","#1D9BFF","#6B4EF0","#FF4F8B","#8A5634","#7CF0C0","#C0C6CF"];
 export const NEON=["#39FF14","#FF00E6","#00F0FF","#FFE600"];
-export const HAIRC=["#141414","#3B2A20","#6B3E26","#8A5634","#B5651D","#D9A066","#F2D383","#E8E0D0","#9A9A9A","#C0392B","#E8457A","#6B4EF0","#1D9BFF","#2A9D8F"];
-export const EYEC=["#141414","#5B3A1E","#8A5634","#2A6FDB","#4FA3E0","#2A9D8F","#5E8C31","#7A8B99","#9B5DE5","#C0392B"];
-export const LIPC=["#7a1a2a","#B23A48","#E0607E","#C2185B","#8E4A3B","#D98880","#6B2E2E","#9B5DE5"];
+export const HAIRC=["#141414","#2A1C16","#3B2A20","#54301F","#6B3E26","#8A5634","#A65A2A","#B5651D","#C98E55","#D9A066","#E3BC7A","#F2D383","#F7E7B8","#E8E0D0","#FFFFFF","#C9CFD8","#9A9A9A","#5B6070","#7A1F2B","#C0392B","#FF5A1F","#FF8A3D","#FFD23F","#E8457A","#FFB3D9","#8E2DE2","#6B4EF0","#B9A7FF","#1D4ED8","#1D9BFF","#8FD3FF","#2A9D8F","#7CF0C0","#2FD46B","#2E7D4F"];
+export const PALX=["#FFFFFF","#F4EAD5","#E3D3B4","#C9A878","#8A5634","#54301F","#141414","#2B2F3E","#5B6070","#9AA0AB","#C9CFD8","#22304F","#1D4ED8","#1D9BFF","#4A74B5","#8FD3FF","#2A9D8F","#7CF0C0","#2FD46B","#2E7D4F","#7A7F55","#B8D948","#FFF0B3","#FFD23F","#F2B632","#FF8A3D","#FF5A1F","#E63946","#7A1F2B","#FF4F8B","#FFB3D9","#E8457A","#B23A8E","#8E2DE2","#6B4EF0","#B9A7FF"];
+export const HPAT=[["","One colour"],["tips","Dipped tips"],["streaks","Streaks"],["split","Half and half"],["roots","Dark roots"],["money","Front strands"]];
+export {STYLES,LISTS};
+export const EYEC=["#141414","#3A2216","#5B3A1E","#8A5634","#B5803A","#2A6FDB","#4FA3E0","#8FD3FF","#2A9D8F","#5E8C31","#8FBF4D","#7A8B99","#B8C4CF","#9B5DE5","#E8457A","#C0392B","#FF8A3D","#FFD23F"];
+export const LIPC=["#7a1a2a","#B23A48","#E0607E","#C2185B","#8E4A3B","#D98880","#6B2E2E","#9B5DE5","#E63946","#FF7A59","#F4A6B7","#4A1A3A","#1D1D26","#1D9BFF"];
 /* parametric face parts: counts follow the Avatar Studio brief */
 export const FACES=["Round","Oval","Square","Rectangle","Heart","Diamond","Wide","Narrow","Long","Chubby","Angular","Soft jaw"];
 const FS=[[.92,1,.88,.45,1],[.86,.95,.8,.36,1.1],[.92,.96,.95,.72,1],[.86,.88,.88,.66,1.16],[1,.98,.62,.2,1.05],[.72,1.03,.7,.25,1.08],[1.04,1.14,1,.55,.95],[.78,.82,.72,.35,1.05],[.82,.86,.78,.42,1.24],[.9,1.08,1.06,.62,.98],[.82,.96,.8,.14,1.08],[.9,.98,.9,.56,1.02]];
 const N_EYE=40,N_BROW=25,N_NOSE=20,N_MOUTH=30;
 export const COUNTS={eye:N_EYE,brow:N_BROW,nose:N_NOSE,mouth:N_MOUTH,face:FACES.length};
-/* 46 new hair styles built from parts, plus the original 14 = 60 */
-const HB=[["buzz","Buzz cut","bz"],["crew","Crew cut","bz qs"],["reced","Receding","rc"],["sides","Bald top","sd"],["sidepart","Side part","cf sw"],["swoopl","Long swoop","cf swb"],["bangbob","Bob with bangs","cf bg bob"],["bob","Bob","cf bob"],["lob","Long bob","cf bob sl"],["shoulder","Shoulder length","cf sh"],["straight","Long straight","cf lg"],["bangslong","Long with bangs","cf bg lg"],["curtl","Curtains long","cf ct lg"],["curts","Curtains","cf ct"],["pony","Ponytail","cf pt"],["hpony","High ponytail","cf hp"],["spony","Side ponytail","cf sp"],["messybun","Messy bun","cf mb"],["spacebuns","Space buns","cf b2"],["manbun","Man bun","sl kn"],["braids","Two braids","cf br2"],["braid","Single braid","cf br1"],["crownbr","Braided crown","cf cb"],["wavyl","Wavy long","cf wv lg"],["wavys","Wavy shoulder","cf wv"],["curlys","Short curls","cu"],["curlyl","Long curls","cu cl"],["ringlets","Ringlets","cf rg"],["dreads","Dreadlocks","cf dr"],["dreadss","Short dreads","cf ds"],["quiff","Quiff","bz qf"],["pomp","Pompadour","bz pp"],["undercut","Undercut","bz uc"],["flattop","Flat top","bz ft"],["slick","Slicked back","sl"],["messy","Messy","cf ms"],["emo","Side fringe","cf swb bob"],["pixie","Pixie","cf sw sl"],["shag","Shag","cf sg"],["bowl","Bowl cut","cf bw"],["midlong","Middle part long","cf ct lg sl"],["halfup","Half up","cf lg kn"],["lowbuns","Low buns","cf lb"],["sideshave","Side shave","bz swb"],["cornrows","Cornrows","cr"],["hime","Blunt long","cf bg sl lg"]];
+/* the big wigs cost coins; every other style is free */
+const WIG={rainbow:[600,5],flame:[900,12],cloud:[1200,18],galaxy:[2500,35]};
 export const CAT={
-  hair:[["none","Bald",0],["short","Short",0],["curly","Curly",0],["long","Long",0],["bun","Bun",0],["mohawk","Mohawk",0],["spikes","Spikes",0],["pigtails","Pigtails",0],["afro","Big afro",0],["mullet","Mullet",0]].concat(HB.map(h=>[h[0],h[1],0])).concat([["rainbow","Rainbow wig",600,5],["flame","Flame hair",900,12],["cloud","Cotton candy",1200,18],["galaxy","Galaxy wig",2500,35]]).concat(STYLES.map(s=>[s.id,s.nm,0])),
-  top:[["tee","T-shirt",0],["hoodie","Hoodie",0],["track","Tracksuit",0],["jersey","Football jersey",0],["chef","Chef whites",0],["hawaii","Hawaiian shirt",300],["suit","Suit and tie",500],["hero","Superhero suit",900,10],["astro","Astronaut",1400,20],["dabke","Dabke vest",650,8],["disco","Disco suit",1600,22],["gold","Golden suit",0,50]],
-  pt:[["pants","Trousers",0],["shorts","Shorts",0],["skirt","Skirt",0]],
-  glasses:[["none","None",0],["round","Round",0],["rect","Rectangle",0],["cat","Cat-eye",0],["shades","Shades",0],["heart","Heart",250],["star","Star",300],["three","3D glasses",350],["mono","Monocle",400],["visor","Cyber visor",1000,15],["diamond","Diamond shades",0,50]],
-  hat:[["none","None",0],["cap","Cap",0],["beanie","Beanie",0],["party","Party hat",0],["tarboush","Tarboush",0],["cowboy","Cowboy hat",450],["phones","Headphones",500],["viking","Viking helmet",900,14],["halo","Halo",1500,30],["crown","Diamond crown",0,50]],
+  hair:[["none","Bald",0]].concat(STYLES.map(s=>[s.id,s.nm,...(WIG[s.id]||[0])])),
+  top:WC("top"),jk:WC("jk","No jacket"),pt:WC("pt"),sk:WC("sk","No socks"),sh:WC("sh"),of:WC("of","No outfit"),nk:WC("nk","Nothing"),bg:WC("bg","No bag"),
+  glasses:[["none","None",0],["round","Round",0],["rect","Rectangle",0],["cat","Cat-eye",0],["shades","Shades",0],["heart","Heart",250],["star","Star",300],["three","3D glasses",350],["mono","Monocle",400],["visor","Cyber visor",1000,15],["diamond","Diamond shades",0,50],["avi","Aviators",0],["tiny","Tiny 90s",0],["big","Oversized",0],["half","Half frame",0],["ski","Ski goggles",300],["swimg","Swim goggles",0],["pixel","Pixel shades",350],["flower","Flower glasses",250],["patch","Eye patch",0],["wire","Wire rims",0]],
+  hat:[["none","None",0],["cap","Cap",0],["beanie","Beanie",0],["party","Party hat",0],["tarboush","Tarboush",0],["cowboy","Cowboy hat",450],["phones","Headphones",500],["viking","Viking helmet",900,14],["halo","Halo",1500,30],["crown","Diamond crown",0,50]].concat(LISTS.hat.map(x=>[x.id,x.nm,x.price,x.lv])),
   hb:[["none","None",0],["sport","Sport band",0],["bandana","Bandana",0],["flowers","Flower crown",400]],
   er:[["none","None",0],["studs","Studs",0],["hoops","Hoops",0],["gold","Gold hoops",300],["diamond","Diamond studs",700,12]],
   pi:[["none","None",0],["nosestud","Nose stud",0],["nosering","Nose ring",0],["brow","Eyebrow ring",0]],
@@ -33,7 +37,7 @@ export const AV_LV=20;
 export const PERS=[["happy","Happy"],["shy","Shy"],["confident","Confident"],["dramatic","Dramatic"],["energetic","Energetic"],["calm","Calm"],["serious","Serious"],["sleepy","Sleepy"],["competitive","Competitive"],["silly","Silly"]];
 const SL=["eS","eX","eY","eR","eW","eH","bS","bT","bR","bX","bY","nS","nW","nH","nY","mS","mW","mY","fS","fY","bh","bwd","kX","kY"];
 export const SLIDERS=SL;
-export const DEF={skin:1,fs:1,hair:"short",hc:"#141414",hf:0,top:"tee",tc:"#1D9BFF",pc:"#2B2D42",pt:"pants",sc:"#FFFFFF",glasses:"none",hat:"none",hatc:"#E63946",aura:"none",
+export const DEF={skin:1,fs:1,hair:"short",hc:"#141414",hcb:"#FF4F8B",hpt:0,hf:0,top:"tee",tc:"#1D9BFF",pc:"#2B2D42",pt:"pants",sc:"#FFFFFF",tcb:"#FFFFFF",jk:"none",jc:"#22304F",jcb:"#FFFFFF",pcb:"#FFFFFF",sk:"none",skc:"#FFFFFF",skb:"#E63946",sh:"sneak",scb:"#E63946",of:"none",nk:"none",nkc:"#E63946",nkb:"#FFFFFF",bg:"none",bgc:"#1D9BFF",bgb:"#22304F",glasses:"none",hat:"none",hatc:"#E63946",hatb:"#FFFFFF",glc:"#141414",aura:"none",
   ey:0,ec:"#141414",bw:0,bc:"",ns:0,mt:0,lc:"#7a1a2a",fh:"none",fhc:"",fr:0,bl:1,bm:0,wr:0,hb:"none",hbc:"#E63946",er:"none",pi:"none",ex:"none",pet:"none",petc:"#F2A516",pers:"happy"};
 SL.forEach(k=>DEF[k]=0);
 export function item(slot,id){return (CAT[slot]||[]).find(x=>x[0]===id)}
@@ -42,10 +46,10 @@ export function lvNeed(slot,id){const it=item(slot,id);return it&&it[3]||0}
 const HEX=/^#[0-9A-Fa-f]{6}$/;
 export function clean(l){const o=Object.assign({},DEF);if(!l||typeof l!=="object")return o;
   const I=(k,lo,hi)=>{if(Number.isInteger(l[k])&&l[k]>=lo&&l[k]<=hi)o[k]=l[k]};
-  I("skin",0,SKIN.length-1);I("fs",0,FACES.length-1);I("ey",0,N_EYE-1);I("bw",0,N_BROW-1);I("ns",0,N_NOSE-1);I("mt",0,N_MOUTH-1);
+  I("skin",0,SKIN.length-1);I("fs",0,FACES.length-1);I("ey",0,N_EYE-1);I("bw",0,N_BROW-1);I("ns",0,N_NOSE-1);I("mt",0,N_MOUTH-1);I("hpt",0,HPAT.length-1);
   ["hf","fr","bl","bm","wr"].forEach(k=>I(k,0,1));SL.forEach(k=>I(k,-5,5));
   for(const s of Object.keys(CAT))if(typeof l[s]==="string"&&item(s,l[s]))o[s]=l[s];
-  for(const c of ["hc","tc","pc","hatc","ec","lc","sc","hbc","petc"])if(typeof l[c]==="string"&&HEX.test(l[c]))o[c]=l[c];
+  for(const c of ["hc","hcb","tc","pc","hatc","ec","lc","sc","hbc","petc","tcb","jc","jcb","pcb","skc","skb","scb","nkc","nkb","bgc","bgb","hatb","glc"])if(typeof l[c]==="string"&&HEX.test(l[c]))o[c]=l[c];
   if(typeof l.pers==="string"&&PERS.some(p=>p[0]===l.pers))o.pers=l.pers;
   for(const c of ["bc","fhc"])if(typeof l[c]==="string"&&(l[c]===""||HEX.test(l[c])))o[c]=l[c];
   /* old looks: "face" slot and 3 eye styles */
@@ -67,37 +71,20 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   const add=(geo,m,p,r,s,parent)=>{const x=new THREE.Mesh(geo,m);if(p)x.position.set(...p);if(r)x.rotation.set(...r);if(s)x.scale.set(...(Array.isArray(s)?s:[s,s,s]));x.castShadow=true;(parent||g).add(x);return x};
   const S=(r,w=24,h=18,...a)=>new THREE.SphereGeometry(r,w,h,...a),C=(a,b,h,n=20)=>new THREE.CylinderGeometry(a,b,h,n),T=(R,t,arc=Math.PI*2)=>new THREE.TorusGeometry(R,t,12,32,arc),K=(r,h,n=20)=>new THREE.ConeGeometry(r,h,n);
   const cap=(r,h)=>new THREE.CapsuleGeometry(r,h,6,16);
-  const skin=M(SKIN[L.skin],{clearcoat:.2}),top=M(L.tc),pants=M(L.pc),hairM=L.hair==="rainbow"||L.hair==="galaxy"?null:M(L.hc,{roughness:.6,clearcoat:.15,side:THREE.DoubleSide});
+  const skin=M(SKIN[L.skin],{clearcoat:.2});
   const dark=M("#141414",{roughness:.2}),hk=1+L.bh*.05,wk=1+L.bwd*.06,legUp=(hk-1)*.6;
-  /* legs, shoes, trousers / shorts / skirt */
-  const legs=[];[-.17,.17].forEach(x=>{const lg=new THREE.Group();lg.position.set(x*wk,.62+legUp,0);lg.scale.y=hk;g.add(lg);
-    if(L.pt==="pants")add(cap(.13,.32),pants,[0,-.22,0],null,null,lg);else{add(cap(.115,.32),skin,[0,-.22,0],null,null,lg);if(L.pt==="shorts")add(C(.15,.14,.2),pants,[0,-.05,0],null,null,lg)}
-    add(S(.17,20,14),M(L.sc,{roughness:.4}),[0,-.48,.07],null,[1,.6/hk,1.4],lg);add(C(.172,.172,.05),M("#222",{roughness:.7}),[0,-.53,.07],null,[1,1/hk,1.38],lg);legs.push(lg)});
-  /* body */
-  const body=new THREE.Group();body.position.y=.95+legUp;body.scale.set(wk,hk,wk);g.add(body);
-  const torso=add(cap(.33,.32),top,[0,.12,0],null,[1,1,.85],body);
-  if(L.pt==="skirt")add(K(.46,.42,24),pants,[0,-.16,0],null,[1,1,.85],body);
-  const arms=[];[-1,1].forEach(sd=>{const a=new THREE.Group();a.position.set(.4*sd,.36,0);body.add(a);add(cap(.1,.3),top,[0,-.2,0],null,null,a);add(S(.11),skin,[0,-.43,0],null,null,a);a.rotation.z=.18*sd;arms.push(a)});
-  // outfit details
-  const T0=L.top;
-  if(T0==="hoodie"){add(T(.28,.07),top,[0,.42,-.05],[Math.PI/2.4,0,0],null,body);add(C(.015,.015,.22),M("#fff"),[-.08,.22,.27],[.2,0,0],null,body);add(C(.015,.015,.22),M("#fff"),[.08,.22,.27],[.2,0,0],null,body);add(new THREE.BoxGeometry(.32,.12,.05),M(L.tc,{roughness:.6}),[0,-.02,.28],null,null,body)}
-  if(T0==="track"){[-1,1].forEach(sd=>add(new THREE.BoxGeometry(.04,.5,.04),M("#fff"),[.31*sd,.15,.1],null,null,body));add(new THREE.BoxGeometry(.03,.42,.04),M("#ddd",{metalness:.6}),[0,.12,.29],null,null,body)}
-  if(T0==="suit"||T0==="gold"||T0==="disco"){const lap=M(T0==="gold"?"#FFC81F":T0==="disco"?"#D6DCE4":"#ffffff",T0!=="suit"?{metalness:.35,roughness:.22,clearcoat:1}:{});
-    if(T0==="suit"){add(K(.1,.3,3),M("#fff"),[0,.26,.25],[Math.PI,0,0],[1,1,.4],body);add(new THREE.BoxGeometry(.07,.3,.04),M("#E63946"),[0,.15,.29],null,null,body);add(new THREE.BoxGeometry(.12,.06,.05),M("#E63946"),[0,.32,.29],null,null,body)}
-    else{torso.material=lap;arms.forEach(a=>a.children[0].material=lap);if(T0==="gold")add(new THREE.BoxGeometry(.1,.05,.05),M("#141414"),[0,.34,.29],null,null,body)}}
-  if(T0==="hawaii"){for(let i=0;i<9;i++){const a=i*2.4;add(S(.05,10,8),M(["#FFD23F","#FF4F8B","#2FD46B"][i%3]),[Math.cos(a)*.22,.12+Math.sin(a*1.3)*.22,.29],null,[1,1,.4],body)}}
-  if(T0==="jersey"){add(new THREE.BoxGeometry(.22,.22,.02),M("#ffffff"),[0,.12,.3],null,null,body);add(new THREE.BoxGeometry(.06,.16,.03),M(L.tc),[0,.12,.31],null,null,body)}
-  if(T0==="hero"){add(new THREE.PlaneGeometry(.7,.9),M("#E63946",{side:THREE.DoubleSide}),[0,0,-.3],[.15,0,0],null,body);add(S(.11,16,10),M("#FFD23F"),[0,.2,.27],null,[1,1,.35],body)}
-  if(T0==="astro"){torso.material=M("#F2F4F8");arms.forEach(a=>a.children[0].material=M("#F2F4F8"));add(new THREE.BoxGeometry(.5,.55,.25),M("#C0C6CF"),[0,.15,-.38],null,null,body);add(new THREE.BoxGeometry(.18,.12,.04),M("#1D9BFF",{emissive:"#0a4a90"}),[0,.18,.3],null,null,body)}
-  if(T0==="chef"){torso.material=M("#ffffff");[0,1,2].forEach(i=>add(S(.03,10,8),M("#141414"),[.08,.28-i*.12,.29],null,null,body))}
-  if(T0==="dabke"){add(new THREE.BoxGeometry(.5,.5,.04),M("#141414"),[0,.12,.28],null,null,body);for(let i=0;i<6;i++)add(S(.03,8,6),M("#FFD23F",{metalness:.7}),[-.16+i*.065,.36,.3],null,null,body);add(T(.25,.05),M("#E63946"),[0,-.08,0],[Math.PI/2,0,0],[1,1,1],body)}
+  const HP=headProfile(L.fs),D=dress(THREE,HP,L,SKIN[L.skin],opt&&opt.q||1),cloth=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.62,clearcoat:.12,clearcoatRoughness:.6,side:THREE.DoubleSide});
+  const legs=[];[-.17,.17].forEach((x,i)=>{const lg=new THREE.Group();lg.position.set(x*wk,.62+legUp,0);lg.scale.y=hk;g.add(lg);if(!D.f.noLeg){add(cap(.115,.32),skin,[0,-.22,0],null,null,lg);add(S(.09,14,10),skin,[0,-.525,0],null,null,lg)}if(D.legs[i]&&!D.f.noLeg)add(D.legs[i],cloth,null,null,null,lg);legs.push(lg)});
+  /* body and arms in skin, clothes on top */
+  const body=new THREE.Group();body.position.y=.95+legUp;body.scale.set(wk,hk,wk);g.add(body);add(cap(.325,.32),skin,[0,.12,0],null,[1,1,.85],body);if(D.body)add(D.body,cloth,null,null,null,body);
+  const arms=[];[-1,1].forEach((sd,i)=>{const a=new THREE.Group();a.position.set(.4*sd,.36,0);body.add(a);add(cap(.098,.3),skin,[0,-.2,0],null,null,a);add(S(.11),skin,[0,-.43,0],null,null,a);if(D.arms[i])add(D.arms[i],cloth,null,null,null,a);a.rotation.z=.18*sd;arms.push(a)});
   /* ---------------- head ---------------- */
-  const HP=headProfile(L.fs),head=new THREE.Group(),neckY=1.72+legUp+(hk-1)*.55;head.position.y=neckY+.07;head.scale.setScalar(1.12);g.add(head);
+  const head=new THREE.Group(),neckY=1.72+legUp+(hk-1)*.55;head.position.y=neckY+.07;head.scale.setScalar(1.12);g.add(head);
   const lathe=new THREE.LatheGeometry(HP.pts.map(p=>new THREE.Vector2(p[0],p[1])),40);add(lathe,skin,null,null,[1,1,HP.D],head);
   const earX=HP.rAt(0)*.97;[-1,1].forEach(sd=>add(S(.085,14,10),skin,[earX*sd,0,-.02],null,[.55,1,.9],head));
   const zF=(x,y)=>HP.z(x,y);const sl=(k,m)=>L[k]*m;const sideRot=(x,y)=>Math.asin(Math.min(.95,Math.abs(x)/Math.max(.05,HP.rAt(y))));
   const eX=.17+sl("eX",.014),eY=-.01+sl("eY",.016),eS=1+sl("eS",.07),eW=1+sl("eW",.07),eH=1+sl("eH",.07),eR=sl("eR",.07);
-  const shade=SKIN[Math.min(SKIN.length-1,L.skin+1)];const P=g.userData.P;P.eyes=[];
+  const shade="#"+new THREE.Color(SKIN[L.skin]).multiplyScalar(.72).getHexString();const P=g.userData.P;P.eyes=[];
   const EX=L.ex;
   /* eyes: 8 families x 5 variants */
   const eye=(sd)=>{const eg=new THREE.Group();eg.position.set(eX*sd,eY,zF(eX,eY)-.025);eg.rotation.set(0,sideRot(eX,eY)*sd*.7,-eR*sd);eg.scale.set(eS*eW,eS*eH,eS);head.add(eg);
@@ -184,7 +171,7 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   const GLs=L.glasses;
   if(GLs==="rect")[-1,1].forEach(sd=>{const fr=new THREE.Group();fr.position.set(.16*sd,0,.47);gG.add(fr);[[0,.06,.2,.018],[0,-.06,.2,.018],[-.1,0,.018,.13],[.1,0,.018,.13]].forEach(b=>add(new THREE.BoxGeometry(b[2],b[3],.02),M("#141414",{roughness:.3}),[b[0],b[1],0],null,null,fr))});
   if(GLs==="cat")[-1,1].forEach(sd=>{add(T(.09,.02),M("#E63946",{roughness:.3}),[.16*sd,0,.47],null,[1.1,.85,1],gG);add(K(.03,.07,3),M("#E63946"),[.25*sd,.07,.47],[0,0,-.9*sd],null,gG)});
-  if(GLs!=="none"&&GLs!=="visor"&&GLs!=="mono")add(C(.008,.008,.1,6),M("#141414"),[0,.02,.47],[0,0,Math.PI/2],null,gG);
+  if(GLs!=="none"&&GLs!=="visor"&&GLs!=="mono"&&GLs!=="ski"&&GLs!=="patch")add(C(.008,.008,.1,6),M("#141414"),[0,.02,.47],[0,0,Math.PI/2],null,gG);
   /* old glasses styles */
   const GL=L.glasses,gm=M("#141414",{roughness:.3});
   if(GL==="round")[-1,1].forEach(sd=>add(T(.1,.018),gm,[.16*sd,0,.47],null,null,gG));
@@ -194,11 +181,22 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   if(GL==="three"){add(new THREE.BoxGeometry(.2,.12,.03),M("#E63946",{transparent:true,opacity:.75}),[-.16,0,.47],null,null,gG);add(new THREE.BoxGeometry(.2,.12,.03),M("#1D9BFF",{transparent:true,opacity:.75}),[.16,0,.47],null,null,gG);add(new THREE.BoxGeometry(.5,.16,.02),M("#ffffff"),[0,0,.455],null,null,gG)}
   if(GL==="mono"){add(T(.1,.016),M("#FFD700",{metalness:.8,roughness:.2}),[.16,0,.47],null,null,gG);add(C(.005,.005,.3),M("#FFD700",{metalness:.8}),[.16+.1,0-.17,.45],null,null,gG)}
   if(GL==="visor"){add(new THREE.BoxGeometry(.62,.14,.08),M("#00F0FF",{emissive:"#00a0c0",transparent:true,opacity:.85,clearcoat:1}),[0,0,.44],null,null,gG)}
+  {const gc=M(L.glc,{roughness:.3}),B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),two=f=>[-1,1].forEach(f),lens=(o)=>M(L.glc==="#141414"?"#2b3550":L.glc,Object.assign({transparent:true,opacity:.55,roughness:.05,clearcoat:1},o||{})),gold=M("#E2B34A",{metalness:.8,roughness:.2});
+    if(GL==="avi")two(s=>{add(S(.105,18,12),lens(),[.165*s,-.02,.455],null,[1.08,1,.22],gG);add(T(.105,.009),gold,[.165*s,-.02,.47],null,[1.08,1,1],gG)});
+    if(GL==="tiny")two(s=>add(S(.075,18,12),lens({opacity:.8}),[.16*s,-.03,.47],null,[1.25,.6,.25],gG));
+    if(GL==="big")two(s=>{add(T(.125,.03),gc,[.17*s,-.01,.47],null,[1.05,1,1],gG);add(S(.12,18,12),lens(),[.17*s,-.01,.455],null,[1.05,1,.2],gG)});
+    if(GL==="half")two(s=>add(B(.22,.035,.03),gc,[.16*s,.06,.47],null,null,gG));
+    if(GL==="wire")two(s=>add(T(.095,.007),gold,[.16*s,0,.47],null,null,gG));
+    if(GL==="ski"){add(cap(.13,.3),lens({opacity:.85}),[0,.01,.4],[0,0,Math.PI/2],[1,1,.8],gG);add(cap(.155,.3),gc,[0,.01,.37],[0,0,Math.PI/2],[1,1,.7],gG)}
+    if(GL==="swimg")two(s=>{add(S(.085,18,12),gc,[.16*s,0,.45],null,[1.15,.85,.4],gG);add(S(.07,18,12),M("#9FE8FF",{roughness:.05,clearcoat:1}),[.16*s,0,.468],null,[1.15,.85,.4],gG)});
+    if(GL==="pixel"){[[0,.045,.54,.04],[-.15,.005,.2,.04],[.17,.005,.2,.04],[-.13,-.035,.12,.04],[.19,-.035,.12,.04]].forEach(q=>add(B(q[2],q[3],.03),M("#141414"),[q[0],q[1],.48],null,null,gG));[[-.2,.01],[-.16,-.03],[.12,.01],[.16,-.03]].forEach(q=>add(B(.035,.035,.034),M("#ffffff"),[q[0],q[1],.482],null,null,gG))}
+    if(GL==="flower")two(s=>{for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(S(.045,12,8),gc,[.16*s+Math.cos(a)*.1,Math.sin(a)*.1,.46],null,[1,1,.5],gG)}add(T(.075,.018),M("#FFD23F"),[.16*s,0,.475],null,null,gG)});
+    if(GL==="patch"){add(S(.1,18,12),M("#141414"),[.16,0,.45],null,[1,1,.35],gG)}}
   /* hair and hats live in one group stretched to the head shape */
   let mw=0;for(let y=0;y<HP.H*.75;y+=.02)mw=Math.max(mw,HP.rAt(y));const hg=new THREE.Group();hg.position.y=.03;hg.scale.set(mw*1.05/.46,(HP.H+.03)/.48,mw*HP.D*1.08/.44);if(L.hf)hg.scale.x*=-1;head.add(hg);
-  const H=L.hair,hm=hairM||M("#fff");
-  const NH=hairGeo(THREE,HP,H,{hair:L.hc,two:opt&&opt.hc2,skin:SKIN[L.skin],pat:opt&&opt.pat});if(NH)add(NH,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.52,clearcoat:.22,clearcoatRoughness:.5,side:THREE.DoubleSide}),null,null,null,hg);
-  hairParts(THREE,H,hm,add,S,C,T,K,cap,hg);
+  const NH=D.f.hood?D.head:D.f.hide?null:hairGeo(THREE,HP,L.hair,{hair:L.hc,two:L.hcb,skin:SKIN[L.skin],q:opt&&opt.q||1,pat:HPAT[L.hpt][0],hat:["cap","beanie","tarboush","cowboy","viking"].includes(L.hat)||!!D.hat&&!D.f.keep});if(D.hat)add(D.hat,cloth,null,null,null,hg);
+  if(NH)add(NH,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.52,clearcoat:.22,clearcoatRoughness:.5,side:THREE.DoubleSide}),null,null,null,hg);
+  if(D.f.hood)L.hat="none";
   /* hats */
   const HT=L.hat,hc=M(L.hatc);
   if(HT==="cap"){add(S(.48,32,16,0,Math.PI*2,0,Math.PI/2.2),hc,[0,.06,-.02],null,null,hg);add(C(.28,.28,.03,24),hc,[0,.17,.38],[.25,0,0],[1,1,.8],hg)}
@@ -214,74 +212,12 @@ export function buildAvatar(THREE,look,opt){const L=clean(look);const g=new THRE
   if(L.hb!=="none"){const bm=M(L.hbc,{roughness:.5});if(L.hb==="sport")add(T(.49,.045),bm,[0,.2,-.02],[Math.PI/2+.25,0,0],[1,1,1],hg);
     if(L.hb==="bandana"){add(T(.49,.06),bm,[0,.22,-.02],[Math.PI/2+.25,0,0],null,hg);add(K(.08,.2,4),bm,[0,.12,-.52],[-.6,0,0],null,hg)}
     if(L.hb==="flowers"){add(T(.48,.02),M("#2FD46B"),[0,.28,-.02],[Math.PI/2+.2,0,0],null,hg);for(let i=0;i<9;i++){const a=i/9*Math.PI*2;add(S(.06,10,8),M(["#FF4F8B","#FFD23F","#ffffff"][i%3]),[Math.cos(a)*.48,.28+Math.sin(a)*.09,Math.sin(a)*.47],null,[1,.7,1],hg)}}}
-  /* the original 14 hair styles */
-  const rb=["#E63946","#FF8A3D","#FFD23F","#2FD46B","#1D9BFF","#6B4EF0"];
-  if(H==="short"){add(S(.48,32,20,0,Math.PI*2,0,Math.PI/2.1),hm,[0,.02,-.02],null,[1.01,1,1],hg)}
-  if(H==="curly"){for(let i=0;i<16;i++){const a=i/16*Math.PI*2;add(S(.14,12,10),hm,[Math.cos(a)*.38,.22+Math.sin(i*1.7)*.06,Math.sin(a)*.36-.04],null,null,hg)}add(S(.4,24,16),hm,[0,.24,-.04],null,[1,.6,1],hg)}
-  if(H==="long"){add(S(.49,32,20,0,Math.PI*2,0,Math.PI/2),hm,[0,.02,-.02],null,null,hg);add(cap(.4,.35),hm,[0,-.32,-.18],null,[1.1,1,.55],hg)}
-  if(H==="bun"){add(S(.48,32,20,0,Math.PI*2,0,Math.PI/2.1),hm,[0,.02,-.02],null,null,hg);add(S(.17,18,12),hm,[0,.5,-.12],null,null,hg)}
-  if(H==="mohawk"){for(let i=0;i<6;i++)add(K(.08,.3),hm,[0,.42-Math.abs(i-2.5)*.02,.28-i*.12],[-.3+i*.12,0,0],null,hg)}
-  if(H==="spikes"){for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(K(.09,.32),hm,[Math.cos(a)*.25,.38,Math.sin(a)*.25],[Math.sin(a)*.6,0,-Math.cos(a)*.6],null,hg)}add(S(.47,24,16,0,Math.PI*2,0,Math.PI/2.4),hm,[0,.03,0],null,null,hg)}
-  if(H==="pigtails"){add(S(.48,32,20,0,Math.PI*2,0,Math.PI/2.1),hm,[0,.02,-.02],null,null,hg);[-1,1].forEach(sd=>add(cap(.11,.25),hm,[.5*sd,-.1,-.05],[0,0,.4*sd],null,hg))}
-  if(H==="afro"||H==="rainbow"||H==="cloud"||H==="galaxy"){const n=H==="afro"?22:26;for(let i=0;i<n;i++){const a=i*2.4,y=.15+((i*37)%9)/9*.45,r=.42-(y-.15)*.3;
-      const col=H==="rainbow"?rb[i%6]:H==="cloud"?["#FFB3D9","#B3E5FF","#FFF0B3"][i%3]:H==="galaxy"?["#2a1660","#6B4EF0","#141414","#1D4ED8"][i%4]:L.hc;
-      add(S(.2,14,10),M(col,{roughness:.6,clearcoat:H==="galaxy"?1:.2,emissive:H==="galaxy"?"#1a0b40":"#000000"}),[Math.cos(a)*r,y,Math.sin(a)*r-.08],null,null,hg)}
-    if(H==="galaxy")for(let i=0;i<10;i++)add(S(.025,6,4),M("#ffffff",{emissive:"#ffffff"}),[Math.cos(i*1.9)*.45,.25+((i*13)%7)*.06,Math.sin(i*1.9)*.4],null,null,hg)}
-  if(H==="mullet"){add(S(.48,32,20,0,Math.PI*2,0,Math.PI/2.1),hm,[0,.02,-.02],null,null,hg);add(cap(.3,.25),hm,[0,-.3,-.3],null,[1.1,1,.6],hg)}
-  if(H==="flame"){for(let i=0;i<9;i++){const a=i/9*Math.PI*2;add(K(.13,.5+((i*7)%3)*.12),M(i%2?"#FF5A1F":"#FFD23F",{emissive:i%2?"#a02a00":"#a07000"}),[Math.cos(a)*.22,.5,Math.sin(a)*.22],[Math.sin(a)*.4,0,-Math.cos(a)*.4],null,hg)}}
   // aura
   const AU=L.aura;if(AU!=="none"){const col=AU==="gold"?"#FFD23F":AU==="neon"?"#00F0FF":AU==="legend"?"#FF4FE0":"#ffffff";
     const ring=add(T(.75,.03),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8}),[0,.05,0],[Math.PI/2,0,0]);g.userData.P.ring=ring;
     if(AU!=="neon")for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(new THREE.OctahedronGeometry(.05),new THREE.MeshBasicMaterial({color:AU==="legend"?["#FFD23F","#FF4FE0","#7CF0FF"][i%3]:col}),[Math.cos(a)*.85,.5+((i*5)%7)*.2,Math.sin(a)*.85])}
 }
   Object.assign(g.userData.P,{head,body,arms,legs,bodyY:body.position.y,bk:Math.random()*4});return g}
-
-/* the 46 built hair styles: each is a list of parts drawn on a unit head (radius ~.46) */
-function hairParts(THREE,H,hm,add,S,C,T,K,cap,top){const rec=HB.find(h=>h[0]===H);if(!rec)return;const parts=rec[2].split(" ");
-  const half=(r,cut,y,sc)=>add(S(r,32,16,0,Math.PI*2,0,Math.PI/cut),hm,[0,(y||.02)+.04,-.04],[-.22,0,0],sc||null,top);
-  const shell=(r,t0,tl,y,sc)=>add(S(r,32,16,Math.PI/2+.95,Math.PI*2-1.9,Math.PI*t0,Math.PI*tl),hm,[0,y||0,-.02],null,sc||null,top);
-  const back=(i,n)=>Math.PI/2+.95+i/(n-1)*(Math.PI*2-1.9);
-  const chain=(x,y,z,n,r,dz)=>{for(let i=0;i<n;i++)add(S(r*(1-i*.06),12,10),hm,[x,y-i*r*1.5,z+(dz||0)*i],null,null,top)};
-  for(const p of parts)switch(p){
-    case"cf":half(.485,2.05);break;
-    case"bz":half(.485,2.1,0);break;
-    case"sl":half(.48,2.05,.01,[1,.92,1.05]);break;
-    case"rc":add(S(.485,32,16,0,Math.PI*2,0,Math.PI/2.3),hm,[0,.0,-.06],[-.55,0,0],null,top);break;
-    case"sd":shell(.485,.38,.2,0);break;
-    case"qs":add(S(.16,14,10),hm,[0,.42,.22],[-.4,0,0],[1.2,.6,1.1],top);break;
-    case"sw":add(S(.2,16,12),hm,[.1,.32,.33],[0,0,-.35],[1.5,.55,.6],top);break;
-    case"swb":add(S(.26,16,12),hm,[.12,.22,.36],[0,0,-.5],[1.4,.6,.5],top);break;
-    case"bg":add(C(.5,.5,.16,28,1,true,-.95,1.9),hm,[0,.24,-.01],null,null,top);break;
-    case"bw":add(C(.5,.5,.28,28,1,true,-1.2,2.4),hm,[0,.18,-.01],null,null,top);half(.5,2.05);break;
-    case"ct":[-1,1].forEach(s=>add(S(.19,14,10),hm,[.16*s,.3,.33],[0,0,.55*s],[1.4,.55,.55],top));break;
-    case"bob":shell(.53,.2,.55,0,[1,1.02,1]);break;
-    case"sh":shell(.53,.2,.55,0);add(cap(.36,.25),hm,[0,-.45,-.2],null,[1.15,1,.55],top);break;
-    case"lg":shell(.53,.2,.55,0);add(cap(.38,.55),hm,[0,-.6,-.22],null,[1.15,1,.5],top);break;
-    case"sl2":case"sllock":break;
-    case"kn":add(S(.13,12,10),hm,[0,.48,-.25],null,null,top);break;
-    case"pt":add(S(.08,10,8),hm,[0,.1,-.47],null,null,top);add(cap(.1,.45),hm,[0,-.25,-.55],[.25,0,0],null,top);break;
-    case"hp":add(S(.08,10,8),hm,[0,.42,-.35],null,null,top);add(cap(.1,.45),hm,[0,.12,-.62],[.7,0,0],null,top);break;
-    case"sp":add(S(.08,10,8),hm,[.42,.05,-.2],null,null,top);add(cap(.09,.4),hm,[.55,-.25,-.15],[0,0,.15],null,top);break;
-    case"mb":add(S(.22,14,10),hm,[0,.5,-.12],null,[1,.85,1],top);for(let i=0;i<4;i++)add(cap(.025,.12),hm,[Math.cos(i*1.6)*.16,.58,-.12+Math.sin(i*1.6)*.16],[i,0,i*.7],null,top);break;
-    case"b2":[-1,1].forEach(s=>add(S(.14,14,10),hm,[.3*s,.42,-.05],null,null,top));break;
-    case"lb":[-1,1].forEach(s=>add(S(.14,14,10),hm,[.36*s,-.18,-.22],null,null,top));break;
-    case"br2":[-1,1].forEach(s=>chain(.4*s,-.12,-.08,7,.07,.005));break;
-    case"br1":chain(0,-.15,-.48,7,.08,-.01);break;
-    case"cb":add(T(.45,.065),hm,[0,.22,-.03],[Math.PI/2+.15,0,0],null,top);break;
-    case"wv":for(let i=0;i<16;i++){const a=back(i,16),r=.5;add(S(.12,12,10),hm,[Math.cos(a)*r*(i%2?1:.96),-.1-(i%3)*.12-Math.abs(Math.sin(i))*.1,Math.sin(a)*r*.9],null,[1,1.3,1],top)}shell(.52,.2,.45,0);break;
-    case"cu":for(let i=0;i<20;i++){const a=i/20*Math.PI*2;add(S(.13,12,10),hm,[Math.cos(a)*.38,.2+Math.sin(i*1.7)*.07,Math.sin(a)*.36-.05],null,null,top)}add(S(.4,20,14),hm,[0,.25,-.04],null,[1,.6,1],top);break;
-    case"cl":for(let i=0;i<14;i++){const a=Math.PI+(i/13)*Math.PI;add(S(.12,12,10),hm,[Math.cos(a)*.48,-.2-(i%4)*.13,Math.sin(a)*.4],null,null,top)}break;
-    case"rg":[-1,1].forEach(s=>{for(let k=0;k<3;k++)chain((.36+k*.05)*s,-.05,-.1-k*.12,5,.055,0)});break;
-    case"dr":case"ds":{const n=16,len=p==="dr"?.55:.28;for(let i=0;i<n;i++){const a=back(i,n);add(cap(.04,len),hm,[Math.cos(a)*.47,-.05-len/2,Math.sin(a)*.42-.03],[Math.sin(a)*.12,0,-Math.cos(a)*.12],null,top)}break}
-    case"qf":add(S(.25,16,12),hm,[0,.4,.18],[-.5,0,0],[1.1,.7,1.3],top);break;
-    case"pp":add(S(.32,16,12),hm,[0,.45,.12],[-.4,0,0],[1.05,.75,1.25],top);break;
-    case"uc":add(S(.4,20,14),hm,[0,.34,-.02],null,[1.05,.55,1.12],top);break;
-    case"ft":add(new THREE.BoxGeometry(.72,.26,.72),hm,[0,.44,-.02],null,null,top);break;
-    case"ms":for(let i=0;i<12;i++){const a=i/12*Math.PI*2;add(K(.08,.22),hm,[Math.cos(a)*.3,.38,Math.sin(a)*.3],[Math.sin(a)*.7+(i%3)*.2,0,-Math.cos(a)*.7],null,top)}break;
-    case"sg":for(let i=0;i<14;i++){const a=back(i,14);add(S(.14,12,10),hm,[Math.cos(a)*.47,.02-(i%2)*.12,Math.sin(a)*.42],null,[1,1.2,1],top)}break;
-    case"cr":half(.475,2.1,0);for(let i=0;i<5;i++)add(T(.48,.03,Math.PI*.6),hm,[(-.24+i*.12),0,0],[0,Math.PI/2,Math.PI*.2],null,top);break;
-  }
-  if(parts.includes("sl")&&parts.includes("lg")||H==="hime"||H==="lob")[-1,1].forEach(s=>add(cap(.08,H==="lob"?.25:.45),hm,[.44*s,H==="lob"?-.25:-.35,.12],null,null,top))}
 
 /* pets: only shown in Avatar Studio and on your profile (never in games) */
 export function buildPet(THREE,id,col){const g=new THREE.Group();if(!id||id==="none")return g;const M=c=>new THREE.MeshPhysicalMaterial({color:new THREE.Color(c),roughness:.5,clearcoat:.4});

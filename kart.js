@@ -1,7 +1,7 @@
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=2";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=4";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=5";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 
 /* ---------- utils ---------- */
@@ -1951,7 +1951,7 @@ function kartMesh(k,J){
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>wheel(a*(Wd/2+.15),b*(L/2-.45),.42+(b<0?.08:0)));}
   else{S(col,new THREE.BoxGeometry(.6,.6,2.6),0,.9,0);S(acc,new THREE.BoxGeometry(.66,.2,.9),0,1.25,.5);S(0x333333,new THREE.BoxGeometry(.9,.15,.2),0,1.5,.9);wheel(0,1.1,.5);wheel(0,-1.1,.55)}
   if(PT)try{k.addAn=kartAddon(body,PT[2],col,acc,2.6+v.i*.12,1.7+v.w*.18,!!v.bike)}catch(e){console.error(e)}
-  if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look);av.scale.setScalar(.95);av.position.set(0,v.bike?.75:.5,v.bike?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av}
+  if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look,{q:.5});av.scale.setScalar(.95);av.position.set(0,v.bike?.75:.5,v.bike?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av}
   else if(k.ch.cast&&CAST&&CAST.figure){const f=CAST.figure(k.ch.id);if(f){f.scale.setScalar(1.05);f.position.set(0,v.bike?.75:.7,v.bike?-.2:-.3);const P=f.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(f);k.fig=f}}
   else{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(k.ch,J),transparent:true}));sp.scale.set(1.75,1.75,1);sp.position.set(0,v.bike?2.15:1.85,v.bike?-.2:-.35);body.add(sp);k.sprite=sp}
   // sparks + orbit + extras

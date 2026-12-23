@@ -103,7 +103,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   /* ---------------- actors ---------------- */
   const actors=[],LV=new Map();const blob=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false});
   const BND={x:13,z0:-4.2,z1:6.5};const rx=()=>scene==="beach"?(Math.random()-.5)*16:(Math.random()-.5)*2*BND.x*.9;
-  function add(kind,id,name,look,sub,extra){const L=A.clean(look),g=new T.Group(),av=A.buildAvatar(T,L);g.add(av);const sh=new T.Mesh(new T.CircleGeometry(.55,20),blob);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
+  function add(kind,id,name,look,sub,extra){const L=A.clean(look),g=new T.Group(),av=A.buildAvatar(T,L,{q:kind==="me"?.8:.5});g.add(av);const sh=new T.Mesh(new T.CircleGeometry(.55,20),blob);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
     const x=kind==="me"?0:rx(),z=kind==="me"?1.5:BND.z0+Math.random()*(BND.z1-BND.z0);g.position.set(x,0,z);g.rotation.y=Math.random()*6;sc.add(g);
     const el=document.createElement("div");el.className="pz-tag "+kind;el.innerHTML=`<b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:""}`;lab.appendChild(el);const bub=document.createElement("div");bub.className="pz-bub";lab.appendChild(bub);
     const a={kind,id,name,pers:L.pers,g,av,el,bub,state:"idle",tgt:null,next:performance.now()+500+Math.random()*4000,mode:0,bubT:0,ph:Math.random()*10};actors.push(a);if(extra){Object.assign(a,extra);if(extra.rel==="friend")el.classList.add("friend");if(extra.online)el.insertAdjacentHTML("afterbegin","<i class=\"dot\"></i>")}return a}

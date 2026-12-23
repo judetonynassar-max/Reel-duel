@@ -1,7 +1,7 @@
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=2";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=4";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=5";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
 let SATON=false;const _setHex=THREE.Color.prototype.setHex,_hsl={h:0,s:0,l:0};
@@ -878,7 +878,7 @@ function hatMesh(g,F,y){const h=F.hat,c=F.hc;switch(h){
   case"tiara":cyl(.28,.28,.08,c,0,y+.3,0,g,12);cone(.07,.2,c,0,y+.42,.22,g,4);break;case"witch":cone(.34,1,c,0,y+.6,0,g,10).rotation.z=.2;cyl(.58,.58,.04,c,0,y+.14,0,g,16);break;
   case"turban":sph(.44,c,0,y+.18,0,g).scale.set(1,.7,1);sph(.08,"#e63946",0,y+.2,.4,g,6);break;case"nurse":box(.4,.18,.3,c,0,y+.32,0,g);box(.06,.14,.02,"#2fd46b",0,y+.32,.16,g);box(.14,.05,.02,"#2fd46b",0,y+.32,.16,g);break;
   case"goggles":cyl(.39,.39,.06,"#333",0,y+.08,0,g,14);[-1,1].forEach(s=>cyl(.1,.1,.08,c,s*.13,y+.05,.36,g,10).rotation.x=Math.PI/2);break;case"helmet":sph(.42,c,0,y+.1,0,g).scale.set(1,.7,1);cone(.05,.25,"#e63946",0,y+.42,0,g,6);break}}
-function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&J.me.look);a.scale.setScalar(.82);a.userData.av3=1;return a}{const C=creature3d(id);if(C)return C}const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
+function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&J.me.look,{q:.5});a.scale.setScalar(.82);a.userData.av3=1;return a}{const C=creature3d(id);if(C)return C}const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
   if(F.kind)return special(F,id);
   const skin=typeof F.sk==="string"?F.sk:SK[F.sk||0],o=skinIdx!=null?SKINCOL[skinIdx]:F.o,b=F.bulk||1,ht=F.ht||1;const body=new THREE.Group();g.add(body);body.scale.set(b,ht,b);P.body=body;
   [-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.17,.62,0);cyl(.11,.1,.6,F.p,0,-.3,0,l,8);box(.18,.1,.28,"#2a1a10",0,-.6,.05,l);body.add(l);P.legs.push(l)});

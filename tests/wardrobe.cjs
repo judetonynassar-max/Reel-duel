@@ -1,0 +1,9 @@
+/* every hair and clothing item has a safe unique id, a full look survives the profile check, and nothing old was lost */
+const fs=require("fs"),path=require("path"),R=path.join(__dirname,"..");const assert=require("assert");
+(async()=>{const tmp=fs.mkdtempSync(require("os").tmpdir()+"/w");for(const f of["avhair","avwear","avatar3d"])fs.writeFileSync(tmp+"/"+f+".mjs",fs.readFileSync(R+"/"+f+".js","utf8").replace(/\.js\?v=\d+/g,".mjs"));
+const A=await import("file://"+tmp+"/avatar3d.mjs");let n=0;for(const[k,L]of Object.entries(A.CAT)){const s=new Set();for(const it of L){n++;assert(/^[a-z0-9]{1,12}$/.test(it[0]),k+" "+it[0]);assert(!s.has(it[0]),"double "+k+" "+it[0]);s.add(it[0]);assert(it[2]>=0)}}
+for(const id of"none short curly long bun mohawk spikes pigtails afro mullet buzz crew reced sides sidepart swoopl bangbob bob lob shoulder straight bangslong curtl curts pony hpony spony messybun spacebuns manbun braids braid crownbr wavyl wavys curlys curlyl ringlets dreads dreadss quiff pomp undercut flattop slick messy emo pixie shag bowl midlong halfup lowbuns sideshave cornrows hime rainbow flame cloud galaxy".split(" "))assert(A.item("hair",id),"lost hair "+id);
+for(const id of"tee hoodie track jersey chef hawaii suit hero astro dabke disco gold".split(" "))assert(A.item("top",id),"lost top "+id);
+const keys=Object.keys(A.DEF);assert(keys.length<=90,"too many look keys "+keys.length);keys.forEach(k=>assert(/^[a-zA-Z]{1,8}$/.test(k),"key "+k));
+const L=A.clean({hair:"g07",top:"dabke",of:"dino",sh:"heels",hcb:"#123ABC",hpt:3,nk:"cedarn"});assert.equal(L.of,"dino");assert.equal(L.hcb,"#123ABC");assert.equal(L.hpt,3);assert.equal(A.clean({top:"nope"}).top,"tee");
+console.log("wardrobe ok:",n,"items,",keys.length,"look keys")})().catch(e=>{console.error(e);process.exit(1)});

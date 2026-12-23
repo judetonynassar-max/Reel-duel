@@ -2866,7 +2866,7 @@ if(!avOk(me.av)){me.av={b:Math.random()*6|0,c:Math.random()*AVCOLS.length|0,x:Ma
 const LKC=new Map(),LKQ=[];let LKBUSY=0,LKMOD=null;
 const hasLk=l=>!!l&&typeof l==="object"&&Object.keys(l).length>0,lkKey=l=>{try{return JSON.stringify(l)}catch(e){return""}};
 function lkSrc(l){const k=lkKey(l);if(!k)return"";if(LKC.has(k))return LKC.get(k);if(!LKQ.includes(k)){LKQ.push(k);lkPump()}return""}
-async function lkPump(){if(LKBUSY)return;LKBUSY=1;try{if(!LKMOD)LKMOD=await Promise.all([import("./avatar3d.js?v=4"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")]);
+async function lkPump(){if(LKBUSY)return;LKBUSY=1;try{if(!LKMOD)LKMOD=await Promise.all([import("./avatar3d.js?v=5"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")]);
   while(LKQ.length){const k=LKQ.shift();let u="";try{const A=LKMOD[0];u=A.portrait(LKMOD[1],A.clean(JSON.parse(k)),A.buildAvatar,96)}catch(e){}LKC.set(k,u);if(u)document.querySelectorAll("img[data-lk]").forEach(im=>{if(im.dataset.lk===encodeURIComponent(k))im.src=u});await new Promise(r=>setTimeout(r,40))}}catch(e){}LKBUSY=0}
 const lkPic=(l,sz)=>{const u=lkSrc(l);return `<span class="fav lk" style="width:${sz}px;height:${sz}px;background:#E9E2FF;overflow:hidden;display:inline-grid"><img data-lk="${encodeURIComponent(lkKey(l))}" src="${u||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAEAAQAAAgJEAQA7"}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>`};
 const avHTML=(a,fb)=>a&&hasLk(a.lk)?`<span class="av" style="background:#E9E2FF;overflow:hidden"><img data-lk="${encodeURIComponent(lkKey(a.lk))}" src="${lkSrc(a.lk)||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAEAAQAAAgJEAQA7"}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>`:a&&avOk(a)?`<span class="av" style="background:#241c33"><span class="avs">${AVSVG(a)}</span></span>`:`<span class="av" style="background:#4b4060">${esc((fb||"?")[0].toUpperCase())}</span>`;
@@ -3774,7 +3774,7 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-v2open]");
 
 
 /* ===== Judos v2: coins, levels, 3D avatar, Me ===== */
-const AVURL="./avatar3d.js?v=4",THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const AVURL="./avatar3d.js?v=5",THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let AV3=null,TH3=null;async function av3(){if(!AV3)[AV3,TH3]=await Promise.all([import(AVURL),import(THREEURL)]);return AV3}
 const GKEYS=[["run","Apocalypse Run"],["draw","Picass-Oh!"],["meme","Memesis"],["brain","Mind Melt"],["kart","Yalla Kart"],["bouta","Bouta Charbouta"]];
 const GIMG={run:"meteor",draw:"brush",meme:"laugh",brain:"brain",kart:"kart",bouta:"chicken"};

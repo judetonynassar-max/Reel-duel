@@ -67,7 +67,7 @@ export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS
     const c=document.createElement("canvas");c.width=512;c.height=416;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
     add(new THREE.PlaneGeometry(1.32,1.072),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}),0,.64,.405,g);return{g,body,cap,c,t,sig:""}};
   const P=new Map();
-  people.forEach((p,i)=>{const fig=AV3.buildAvatar(THREE,p.look),h=new THREE.Group();fig.userData.av3=1;shadowOn(fig);h.add(fig);sc.add(h);const pod=mkPod();set.add(pod.g);const spot=mkSpot();spot.g.visible=false;h.visible=pod.g.visible=false;
+  people.forEach((p,i)=>{const fig=AV3.buildAvatar(THREE,p.look,{q:.75}),h=new THREE.Group();fig.userData.av3=1;shadowOn(fig);h.add(fig);sc.add(h);const pod=mkPod();set.add(pod.g);const spot=mkSpot();spot.g.visible=false;h.visible=pod.g.visible=false;
     P.set(p.id,{p,i,h,fig,pod,spot,tp:V(0,0,0),ts:1,ps:1,pp:V(0,0,0),new:true,shown:0})});
   /* the Judos Cup, carried by whoever view.cup names */
   const cup=buildCup(THREE);cup.visible=false;cup.scale.setScalar(.66);sc.add(cup);
