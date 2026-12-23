@@ -2,7 +2,7 @@ import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=2";
 import {makeDay} from "./avday.js?v=1";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=1";
 import {cupPicture} from "./gncup.js?v=1";
-import {skyWeather,weatherOptions} from "./avweather.js?v=2";
+import {skyWeather,weatherOptions} from "./avweather.js?v=3";
 /* Judos · Judesville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judesville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=4";
@@ -322,7 +322,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     o.innerHTML=`<div><p class="wt">${W[0]}</p>${W[1]}<button class="wb" data-close>Close</button></div>`;box.closest("#avs").appendChild(o);resetInput();
     o.onclick=e=>{if(e.target.closest("[data-gnopen]")){o.remove();C.openNight&&C.openNight();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
   function sheet(){const o=document.createElement("div");o.className="avs-modal";const coins=J.coins?J.coins():me().jc||0,lv=J.level?J.level():1;
-    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judesville map · Fast travel</button>':""}<p><b>Judesville weather</b><br><span class="avs-note">Auto changes every 3 minutes</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
+    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judesville map · Fast travel</button>':""}<p><b>Judesville weather</b><br><span class="avs-note">Pick one, it stays until you change it. Auto switches between sun, wind and snow.</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
       return `<button data-s="${id}" class="${scene===id?"p":""}" ${lock&&!has?"disabled":""}>${esc(n)} · ${scene===id?"Here now":has?"Go":lock?"Level "+need:pr.toLocaleString()+" coins"}</button>`}).join("")}<button data-s="">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{
       if(e.target.closest("[data-map]")){o.remove();villageMap();return}

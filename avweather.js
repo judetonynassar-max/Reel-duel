@@ -1,4 +1,7 @@
-export const weatherOptions=["Auto","Sunny","Snow","Rain","Wind"];
+export const weatherOptions=["Sunny","Wind","Snow","Rain","Auto"];
+// It only rains when a player picks Rain. Auto moves between the dry ones.
+export const autoWeather=["Sunny","Wind","Sunny","Snow"];
+const KEY="jv-weather";
 // One moving particle field, anchored around the player, independent of town size.
 export function skyWeather(T,scene,sun){
   const count=480,xyz=new Float32Array(count*3);
@@ -10,13 +13,14 @@ export function skyWeather(T,scene,sun){
   const lines=new T.BufferAttribute(new Float32Array(count*6),3);
   streaks.geometry.setAttribute("position",lines);
   for(const o of [flakes,streaks]){scene.add(o);o.frustumCulled=false;o.visible=false}
-  let selection="Auto",last="",now="Sunny";
+  let selection="Sunny",last="",now="Sunny";
+  try{const w=localStorage.getItem(KEY);if(weatherOptions.includes(w))selection=w}catch(e){}
   return {
     get selected(){return selection},
     get mode(){return now},
-    choose(name){if(weatherOptions.includes(name))selection=name},
+    choose(name){if(!weatherOptions.includes(name))return;selection=name;try{localStorage.setItem(KEY,name)}catch(e){}},
     tick(t,p,active){
-      const mode=selection==="Auto"?weatherOptions[1+Math.floor(Date.now()/180000)%4]:selection;now=mode;
+      const mode=selection==="Auto"?autoWeather[Math.floor(Date.now()/180000)%4]:selection;now=mode;
       flakes.visible=active&&(mode==="Snow"||mode==="Wind");
       streaks.visible=active&&mode==="Rain";
       if(!active){last="";return}
