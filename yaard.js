@@ -39,16 +39,16 @@ function makeDoll(look,q){const g=new THREE.Group(),mid=new THREE.Group(),av=bui
     dispose(){g.removeFromParent();const mm=new Set();av.traverse(o=>{if(o.isMesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mm.add(m))}});mm.forEach(m=>m.dispose())}}}
 
 export function start(root,ctx={}){
-  const prof=read("reelduel-profile",{})||{},set=Object.assign({cam:1,help:true,snd:true,mus:true,calm:matchMedia("(prefers-reduced-motion: reduce)").matches,nm:""},read("judos-yaard",{}));
+  const prof=ctx.me||read("reelduel-profile",{})||{},set=Object.assign({cam:1,help:true,snd:true,mus:true,calm:matchMedia("(prefers-reduced-motion: reduce)").matches,nm:""},read("judos-yaard",{}));
   const keep=()=>write("judos-yaard",set),myName=()=>(String(prof.nick||prof.name||set.nm||"").trim()||"Player").slice(0,14),hasName=!!String(prof.nick||prof.name||"").trim();
   const LK=[{skin:1,hair:"curlys",hc:"#3B2A20",top:"hoodie",tc:"#E8606A",ey:5,mt:3},{skin:3,hair:"bun",hc:"#141414",top:"jersey",tc:"#5CC4AE",ey:8,mt:5},{skin:2,hair:"short",hc:"#141414",top:"track",tc:"#8E85CB",fh:"full",ey:6,mt:4}];
-  const myLook=prof.lk&&typeof prof.lk==="object"&&Object.keys(prof.lk).length?prof.lk:LK[0];
+  const myLook=prof.look&&typeof prof.look==="object"&&Object.keys(prof.look).length?prof.look:LK[0];
   root.innerHTML=`<canvas class="gl"></canvas><div class="ya-names" aria-hidden="true"></div><div class="ya-fade"></div>
   <div class="ya-home hide" data-home><h1 class="ya-logo">YA ARD<span>NSHA2E</span><small lang="ar">يا أرض انشقي</small></h1>
     ${hasName?"":`<input type="text" maxlength="14" placeholder="Your name" aria-label="Your name" data-nm value="${esc(set.nm)}">`}
     <button class="ya-b go" data-solo>Practice</button><button class="ya-b" data-make>Create a room</button>
     <div class="ya-row"><input type="text" class="code" maxlength="4" placeholder="Friend's code" aria-label="Friend's room code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-code><button class="ya-b" data-join>Join</button></div>
-    <div class="ya-msg" role="alert" data-msg></div></div>
+    <div class="ya-msg" role="alert" data-msg></div></div><button class="ya-pill ya-out" data-out>Judos</button>
   <div class="hide" data-hud><div class="ya-top"><div class="ya-pill"><span class="ya-time" data-time>0.00</span><span class="ya-flags" data-flags></span></div><div class="ya-sp"></div><button class="ya-pill hide" data-room aria-label="Copy the room link"></button><button class="ya-ic" data-menu aria-label="Menu">${IC.menu}</button></div>
     <div class="ya-tip" data-tip></div><div class="ya-board hide" data-board></div><div class="ya-stick hide" data-stick><i></i></div>
     <div class="ya-btns hide" data-btns><button class="j" data-k="jump">Jump</button><button class="d" data-k="dive">Dive</button><button class="g" data-k="grab">Grab</button></div>
@@ -135,15 +135,15 @@ export function start(root,ctx={}){
 
   /* ---- screens ---- */
   let menuOn=false;function menu(v){menuOn=v;$("menubox").classList.toggle("hide",!v);if(v){$("mt").textContent=room?"Room "+room.code:"Menu";keys.clear();endStick();inp.grab=false;$("back").focus({preventScroll:true})}else root.focus?.()}
-  function go(m){mode=m;$("home").classList.toggle("hide",m!=="home");$("hud").classList.toggle("hide",m!=="play");podium.visible=m==="home";names.classList.toggle("hide",m==="home");menu(false);if(m==="play"){toStart();controls();SND.startMusic()}else{place(me,3,.8,1,0);me.st=0;me.gnd=null}roomUi()}
+  function go(m){mode=m;$("home").classList.toggle("hide",m!=="home");$("out").classList.toggle("hide",m!=="home");$("hud").classList.toggle("hide",m!=="play");podium.visible=m==="home";names.classList.toggle("hide",m==="home");menu(false);if(m==="play"){toStart();controls();SND.startMusic()}else{place(me,3,.8,1,0);me.st=0;me.gnd=null}roomUi()}
   function readName(){const e=$("nm");if(!e)return true;set.nm=e.value.trim().slice(0,14);keep();if(!set.nm){say("Type your name first.");e.focus();return false}return true}
   async function online(code){if(busy||!readName())return;busy=true;say(code?"Looking for the room":"Opening a room");try{const r=await NET.enter(code,{nm:myName(),lk:myLook,uid:null},cb);if(!alive)return r.leave();room=r;board={};for(const p of r.peers.values())if(p.id===r.host&&p.m?.bd)board=p.m.bd;simT=NET.clock();say("");go("play");big("Room "+r.code,code?"You're in":"Send this code to your friend")}catch(e){say(e.message||"That didn't work. Try again.")}busy=false}
   function leave(){room&&room.leave();room=null;for(const o of others.values()){o.d&&o.d.dispose();o.tag.remove()}others.clear();go("home")}
   const tap=(k,f)=>on($(k),"click",()=>{SND.wake();SND.play("tap");f()});
   tap("solo",()=>{if(!busy)go("play")});tap("make",()=>online(""));tap("join",()=>{const c=NET.cleanCode($("code").value);if(c.length<4)return say("The code has 4 letters.");online(c)});
   on($("code"),"input",e=>{e.target.value=NET.cleanCode(e.target.value);say("")});on($("code"),"keydown",e=>{if(e.key==="Enter")$("join").click()});
-  tap("menu",()=>menu(true));tap("back",()=>menu(false));tap("again",()=>{menu(false);toStart()});tap("leave",()=>{SND.stopMusic();leave()});
-  tap("room",async()=>{const u=location.origin+location.pathname+"?room="+room.code;try{if(navigator.share&&touch)await navigator.share({title:"Ya Ard Nsha2e",text:"Join my room: "+room.code,url:u});else{await navigator.clipboard.writeText(u);big("Link copied")}}catch(e){}});
+  tap("out",()=>{if(ctx.onBack){api.stop();ctx.onBack()}else location.href=new URL("./",import.meta.url)});tap("menu",()=>menu(true));tap("back",()=>menu(false));tap("again",()=>{menu(false);toStart()});tap("leave",()=>{SND.stopMusic();leave()});
+  tap("room",async()=>{const u=new URL("yaard.html?room="+room.code,import.meta.url).href;try{if(navigator.share&&touch)await navigator.share({title:"Ya Ard Nsha2e",text:"Join my room: "+room.code,url:u});else{await navigator.clipboard.writeText(u);big("Link copied")}}catch(e){}});
   root.querySelectorAll("[data-s]").forEach(e=>{const k=e.dataset.s;if(e.type==="checkbox")e.checked=!!set[k];else e.value=set[k];on(e,"input",()=>{set[k]=e.type==="checkbox"?e.checked:+e.value;keep();SND.setSound(set.snd,set.mus&&mode==="play")})});SND.setSound(set.snd,set.mus);
   let hT=0;function hud(now){hT=now?0:hT;if(hT-->0)return;hT=5;if(mode!=="play")return;if(lap!==null)$("time").textContent=secs(simT-lap);else if(!laps||now)$("time").textContent="0.00";[...$("flags").children].forEach((e,i)=>e.classList.toggle("on",i<ck));
     let t="";if(ck===4&&me.y>9&&me.z<-90)t="Go right and take the slide home";else if(!ck||me.z<-40&&ck<4){for(const [i,a,b,s] of map.tips)if(me.z<=a&&me.z>b&&(me.x<6||me.z>-9))t=s}if(ck===0&&me.z>-9.4&&laps)t="";if(t!==tip){tip=t;const e=$("tip");if(t)e.textContent=t;e.style.opacity=t?1:0}}
@@ -172,11 +172,18 @@ export function start(root,ctx={}){
     if(room&&mode==="play")share();V.tick(dt);camera(dt,rt);
     const g=mode==="play"?ray(W,me.x,me.y+.6,me.z,0,-1,0,16):null;spot.visible=!!g&&!me.gnd;if(g){spot.position.set(draw.x,me.y+.6-g.d+.03,draw.z);spot.quaternion.setFromUnitVectors(tg.set(0,0,1),pv.set(...g.n));spot.scale.setScalar(clamp(1.15-g.d*.05,.5,1.1))}
     if(mode==="play"){const W2=root.clientWidth,H2=root.clientHeight;if(alone)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d)label(o.tag,o.b,W2,H2)}
-    hud();paint(THREE,ren,sc,cam,{name:"yaard",focus:doll.g.position,reach:20,expo:1.02,vivid:1.12,bloom:.35,mist:.12,sky:"#F6C8A6",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
+    hud();paint(THREE,ren,sc,cam,{name:"yaard",focus:doll.g.position,reach:20,expo:1.02,vivid:1.12,bloom:.35,mist:.12,pattern:[0,0,0,0],sky:"#F6C8A6",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
   const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;
   go("home");W.move(simT,DT);$("load").classList.add("hide");raf=requestAnimationFrame(loop);
-  const api={stop(){alive=false;cancelAnimationFrame(raf);room&&room.leave();SND.stopMusic();L.forEach(f=>f());ren.dispose();root.innerHTML=""}};
+  const api={stop(){if(!alive)return;alive=false;cancelAnimationFrame(raf);room&&room.leave();SND.stopMusic();L.forEach(f=>f());ren.dispose();root.innerHTML=""}};
   if(/[?&]debug/.test(location.search))window.YA={me,W,camS,others,buddies,ren,sc,cam,set,frame,place,get room(){return room},get mode(){return mode},get ck(){return ck},get simT(){return simT},get board(){return board},halt(){cancelAnimationFrame(raf)},put(n){const c=map.checks[n-1];ck=n;lap=lap??simT;V.flag(n);safeAt=[c.x+(c.side||0),c.y,c.z,PI];place(me,...safeAt)}};
   return api}
+
+/* opened from the Judos home page, on top of everything, like the other games */
+export async function open(J){if(document.getElementById("ya"))return;
+  if(!document.getElementById("ya-css")){await new Promise(r=>{const l=document.createElement("link");l.id="ya-css";l.rel="stylesheet";l.href=new URL("./yaard.css?v=2",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap";document.head.append(f)}
+  const el=document.createElement("div");el.id="ya";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");let g=null;
+  const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{g&&g.stop();back()};J.closeMe=close;
+  try{g=start(el,{me:{...J.me,nick:J.me.nick||""},onBack:back})}catch(e){back();throw e}if(!g)setTimeout(back,3500)}

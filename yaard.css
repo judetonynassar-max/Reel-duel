@@ -52,3 +52,5 @@
 .ya-load{position:absolute;inset:0;background:var(--ink);display:grid;place-items:center;text-align:center;padding:24px;font-size:18px}
 @media (orientation:portrait){.ya-home{width:100%;justify-content:flex-end;padding-inline:20px}.ya-logo{position:absolute;top:max(22px,env(safe-area-inset-top));left:20px;font-size:17vw}.ya-board{top:calc(max(10px,env(safe-area-inset-top)) + 106px)}.ya-btns{bottom:max(34px,env(safe-area-inset-bottom))}}
 @media (max-height:430px) and (orientation:landscape){.ya-home{gap:8px}.ya-logo{font-size:46px;margin:0}.ya-b,#ya input[type=text]{min-height:44px}.ya-b{font-size:17px;padding-block:5px 3px}#ya .ya-b.go{font-size:19px}.ya-card{padding:10px 16px;gap:3px 18px;width:min(660px,100%);grid-template-columns:1fr 1fr}.ya-card h2,.ya-card [data-leave]{grid-column:1/-1}.ya-card label{min-height:34px}}
+#ya .ya-out{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));font-weight:800;padding-inline:16px}
+#ya h1,#ya h2,#ya label,#ya small,#ya b{font-family:"Baloo Bhaijaan 2","Trebuchet MS",sans-serif}#ya .ya-logo{font-weight:800;text-transform:none}
