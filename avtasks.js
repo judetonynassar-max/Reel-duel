@@ -25,7 +25,9 @@ export const TASKS=[
  ["tv","Movie night",1,20,"Watch a TV or cinema screen."],
  ["walk","Long walk",120,45,"Walk a total of 120 metres."],
  ["run","City sprint",240,60,"Run a total of 240 metres."],
- ["bake","Triple bake",3,75,"Finish three cakes in one day."]
+ ["bake","Triple bake",3,75,"Finish three cakes in one day."],
+ ["hall","Town Hall visit",1,25,"Walk into the Town Hall, north of the square."],
+ ["perform","Star of the show",1,40,"Perform on the stage of the Town Hall."]
 ];
 const limits=Object.fromEntries(TASKS.map(([k,,n])=>[k,n]));
 const day=()=>new Date().toISOString().slice(0,10);
