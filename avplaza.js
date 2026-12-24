@@ -3,7 +3,7 @@ import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
-import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=3";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=4";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
@@ -15,7 +15,7 @@ import {makeHall,HALL_CSS} from "./avhall.js?v=2";
 import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
 import {SHOPS,shopOf,keeper,opensAt,hoursText} from "./avjobs.js?v=1";
-import {makeWorld,SHORE} from "./avworld.js?v=5";
+import {makeWorld,SHORE} from "./avworld.js?v=6";
 import {makeVillage} from "./avhasroun.js?v=1";
 import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=5";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
@@ -360,7 +360,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       onWay(q){const p=arrive(q);hud.go({x:p.x,z:p.z,name:q.name})},onTake:travel});return MAPW}
   let MAPW=null;
   /* the exact spot for a place or a pin: never in a wall, in the river or in the sea */
-  function arrive(q){if(WLD&&wOn()&&q.x>WLD.edge+3){if(q.spot)return{x:q.tx,z:q.tz,f:null};return landing(WLD,q.x,q.z,!q.pin)}if(!q.pin)return{x:q.tx,z:q.tz,f:q.south?0:Math.PI};const E=ROAD.x1-3,p={x:Math.max(ROAD.x0+3,Math.min(E,q.x)),z:Math.max(ROAD.x0+3,Math.min(E,q.z))};for(let i=0;i<8;i++){const x=p.x,z=p.z;TW.collide(p);if(Math.hypot(p.x-x,p.z-z)<.02)break}return{x:p.x,z:p.z,f:null}}
+  function arrive(q){if(WLD&&wOn()&&q.x>WLD.edge+3){if(q.spot)return{x:q.tx,z:q.tz,f:q.f??null};return landing(WLD,q.x,q.z,!q.pin)}if(!q.pin)return{x:q.tx,z:q.tz,f:q.south?0:Math.PI};const E=ROAD.x1-3,p={x:Math.max(ROAD.x0+3,Math.min(E,q.x)),z:Math.max(ROAD.x0+3,Math.min(E,q.z))};for(let i=0;i<8;i++){const x=p.x,z=p.z;TW.collide(p);if(Math.hypot(p.x-x,p.z-z)<.02)break}return{x:p.x,z:p.z,f:null}}
   /* take me there. In your own car, the car comes with you and arrives on the street */
   function travel(q){if(CITY.jailed){C.toast("Not from the cell. Wait until you are free");return false}if(CITY.wanted>0){C.toast("Lose the police first");return false}
     const p=arrive(q),far=!!WLD&&wOn()&&p.x>WLD.edge+3;let face=p.f;hud.go(null);resetInput();cancelAct();if(DRIVE&&(DRIVE.c.stolen||!DRIVE.c.mine))stopDrive(1);
