@@ -2,11 +2,11 @@
    where the floor is, what is next to you, who sits where, and what my friends are told. A mistake in one place never costs the others. */
 import {STRIP,place,inDrivein,inWood,onSnow} from "./avstripplan.js?v=1";
 import {makePosters} from "./avstripkit.js?v=1";
-import {makeCine,cleanFilms} from "./avcine.js?v=1";
+import {makeCine,cleanFilms} from "./avcine.js?v=2";
 import {makeDrivein,NJOUM} from "./avdrivein.js?v=1";
-import {makeMall,VENUES} from "./avmall.js?v=1";
+import {makeMall,VENUES} from "./avmall.js?v=2";
 import {makeMarket} from "./avmarket.js?v=1";
-import {makeSki,SKI_CSS} from "./avski.js?v=1";
+import {makeSki,SKI_CSS} from "./avski.js?v=2";
 import {makeLake,LAKE_CSS} from "./avlake.js?v=1";
 import {makeResto,RESTO_CSS} from "./avresto.js?v=1";
 import {makeHand} from "./avsnacks.js?v=1";
@@ -50,7 +50,7 @@ export async function makeStrip(Y){const {T,W,M0,box}=Y;let films=[];try{films=c
     floor(x,z){for(const m of mods)if(m.floor&&m.root.visible){const f=m.floor(x,z);if(f!=null)return f}return null},
     /* in the car: the bay under me, the way down to the parking */car(){for(const m of mods)if(m.carAct&&m.root.visible){const q=safe("car",()=>m.carAct(),null);if(q)return q}return null},
     get hold(){return!!(CN.R&&CN.R.car)},get slow(){const p=M0.g.position,l=LIST[4].m;return l&&l.root.visible&&l.slow?l.slow(p):1},get lamps(){return mods.flatMap(m=>m.lamps||[])},get busy(){return busy()||!!SIT},sitting:()=>SIT,up,hand:X.hand,
-    get rd(){const p=M0.g.position,L=mall(),lv=L?L.lv:0,m=mods.find(m=>m.rd&&m.root.visible&&(m.busy||m.inside(p,2)));let s="";if(CN.R||lv===4||inDrivein(p.x,p.z,30))s=CN.rd(CN.R?CN.R.room:lv===4&&L.room>0?L.room:0);else if(m)s=m.rd();return packRd(lv,s)},
+    /* a friend sits in a parked car in front of a screen: which room, or -1 */watching(a){const q=a.ps&&a.ps.rd||"",s=readRd(q).sub.split("|");return s[0]==="cine"&&+s[2]>=1000?0:-1},follow(a){const l=readRd(a.ps&&a.ps.rd||"").lv,L=mall();if(L&&L.follow)L.follow(l)},get rd(){const p=M0.g.position,L=mall(),lv=L?L.lv:0,m=mods.find(m=>m.rd&&m.root.visible&&(m.busy||m.inside(p,2)));let s="";if(CN.R||lv===4||inDrivein(p.x,p.z,30))s=CN.rd(CN.R?CN.R.room:lv===4&&L.room>0?L.room:0);else if(m)s=m.rd();return packRd(lv,s)},
     leave(q){if(CN.R)CN.leave(q);for(const m of mods)if(m.leave)safe(m.id,()=>m.leave());up()},
     dispose(){safe("cine",()=>CN.dispose());for(const m of mods)safe(m.id,()=>m.dispose());X.hand.drop();posters.dispose();kit0.tex.dispose();hm.dispose();root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}}}
 export const STRIP_CSS=`

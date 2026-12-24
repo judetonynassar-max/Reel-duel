@@ -55,10 +55,11 @@ export function makeCine(X,root,V){const {T,box,M0}=X;let films=X.films||[],off=
   function on(){setRoom(R.room);box.classList.add("ci-on");setBig(false);X.reset();/* nothing plays and nobody just stopped it: the first film starts by itself */const o=SH.get(here);if(!state(here)&&films.length&&!(o&&o.yt==="-"&&NOW()-o.v<600))start(here,(films[V[here].film|0]||films[0]).yt);X.sync()}
   function sit(r,i){if(R)return;R={room:r,seat:i,y0:null};X.freeze(true);on()}
   function parkCar(r,i){if(!X.drive()||R)return;const b=V[r].bays[i];X.parkAt(b.x,b.z,b.f);R={room:r,seat:1000+i,car:1,y0:null};on()}
-  function leave(quiet){if(!R)return;const r=R;R=null;closeFilm();box.classList.remove("ci-on","ci-big","ci-quiet");if(r.car)skip=r.seat-1000;else{const s=V[r.room].seats[r.seat];M0.act=null;M0.av.userData.yo=0;M0.g.position.set(s.out[0],s.y,s.out[1]);X.freeze(false,s.f)}snap=1;if(!quiet)X.sync()}
-  function mine(){if(R.car){if(!X.drive())leave(1);return}const s=V[R.room].seats[R.seat],g=M0.g;g.position.set(s.x,s.y,s.z);g.rotation.set(0,s.f,0);M0.face=null;M0.act={mode:5,until:0,k:"dream"};M0.av.userData.yo=s.top-.36}
+  function leave(quiet){if(!R)return;const r=R;R=null;closeFilm();box.classList.remove("ci-on","ci-big","ci-quiet");if(r.pass){if(!quiet&&X.passed)X.passed()}else if(r.car)skip=r.seat-1000;else{const s=V[r.room].seats[r.seat];M0.act=null;M0.av.userData.yo=0;M0.g.position.set(s.out[0],s.y,s.out[1]);X.freeze(false,s.f)}snap=1;if(!quiet)X.sync()}
+  function ride(r){if(R)return;R={room:r,seat:-1,car:1,pass:1,y0:null};on()}
+  function mine(){if(R.pass)return;if(R.car){if(!X.drive())leave(1);return}const s=V[R.room].seats[R.seat],g=M0.g;g.position.set(s.x,s.y,s.z);g.rotation.set(0,s.f,0);M0.face=null;M0.act={mode:5,until:0,k:"dream"};M0.av.userData.yo=s.top-.36}
   /* driving slowly over a free bay: -1 when there is none. After the film the same bay lets you get out */
-  function bay(r,i){const d=X.drive();if(i!==skip)skip=-1;if(!d||R||Math.abs(d.v)>9||i<0||i===skip||taken(r).has(1000+i))return-1;const b=V[r].bays[i];return X.live().some(a=>!a.hide&&hyp(a.g.position.x-b.x,a.g.position.z-b.z)<2.4)?-1:i}
+  function bay(r,i){const d=X.drive();if(i!==skip)skip=-1;if(!d||R||Math.abs(d.v)>9||i<0||i===skip||taken(r).has(1000+i))return-1;const b=V[r].bays[i];return X.live().some(a=>!a.hide&&!a.inCar&&hyp(a.g.position.x-b.x,a.g.position.z-b.z)<2.4)?-1:i}
   /* ---------- the view from your seat, and the picture as big as it goes ---------- */
   let lens=0;const C=new T.Vector3(),L=new T.Vector3(),C1=new T.Vector3(),L1=new T.Vector3(),FV=50,TN=Math.tan(FV*PI/360);
   function camera(c,dt,yaw,pitch){if(!R){if(lens){c.fov=lens;lens=0;c.updateProjectionMatrix()}return false}if(!lens){lens=c.fov;c.fov=FV;c.updateProjectionMatrix()}let fv=FV;if(R.y0==null){R.y0=yaw;R.p0=pitch}
@@ -69,6 +70,6 @@ export function makeCine(X,root,V){const {T,box,M0}=X;let films=X.films||[],off=
   function seatNear(r,p,max=1.7){const tk=taken(r);let b=-1,bd=max;V[r].seats.forEach((s,i)=>{if(tk.has(i))return;const d=Math.min(hyp(p.x-s.x,p.z-s.z),hyp(p.x-s.out[0],p.z-s.out[1])+.3);if(d<bd){bd=d;b=i}});return b}
   function tick(near){const t=NOW();if(R)mine();if(near)hear(t);if(near||R)paint(t);const s=state(here,t);if(R&&s&&s.on&&(!PL||PL.key!==s.v||PL.room!==R.room)){closeFilm();PL=null;openFilm(s)}else if(PL&&(!R||!s||PL.key!==s.v)){if(PL.bad)PL=null;else closeFilm()}
     if(R){hT.textContent=s?s.f.n:V[here].name;hS.textContent=s?s.on?clock(s.k)+(s.known?" / "+clock(s.l):""):"Starts in "+Math.ceil(-s.k):""}return s}
-  return{V,tick,camera,sit,parkCar,leave,bay,seatNear,taken,start,state,setRoom,setBig,hear,scr,get R(){return R},get big(){return big},get here(){return here},get films(){return films},setFilms(l){films=l;paintAt=0},shows:SH,shift(s){off+=s},now:NOW,get player(){return PL},film:wrap,
+  return{V,tick,camera,sit,parkCar,ride,leave,bay,seatNear,taken,start,state,setRoom,setBig,hear,scr,get R(){return R},get big(){return big},get here(){return here},get films(){return films},setFilms(l){films=l;paintAt=0},shows:SH,shift(s){off+=s},now:NOW,get player(){return PL},film:wrap,
     /* sent with my place: my seat, and the show of this room as I know it */rd(r=here){const s=SH.get(r);return"cine|"+r+"|"+(R?R.seat:-1)+"|"+(s?s.yt+"|"+s.t0+"|"+s.v:"||")},
     dispose(){alive=false;closeFilm();hud.remove();wrap.remove();box.classList.remove("ci-on","ci-big","ci-quiet");tex.dispose();scr.geometry.dispose();scr.material.dispose()}}}

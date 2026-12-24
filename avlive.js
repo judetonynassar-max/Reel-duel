@@ -12,7 +12,7 @@ export function makeLive(X){const J=X.J;let room=null,off=null,alive=true,myId=n
   const ready=connect();
   /* publish where I am (a few times a second, only when something changed) */
   function tick(now){if(!room||!alive)return;if(now-lastAt<250)return;const u=my();if(!u)return;const c=X.ctx();if(!c)return;const nm=J.name?J.name():"Player";
-    const p={u,nm,s:c.s,h:c.h||"",x:Math.round(c.x*100)/100,z:Math.round(c.z*100)/100,f:Math.round(c.f*100)/100,m:c.m|0,cr:c.cr||"",y:Math.round((c.y||0)*100)/100,e:c.e||"",rd:c.rd||"",sy:sayTxt,sn:sayN},k=JSON.stringify(p);if(k===last)return;last=k;lastAt=now;try{const pr=room.presence(p);if(pr&&pr.catch)pr.catch(()=>{if(last===k)last=""})}catch(e){if(last===k)last=""}}
+    const p={u,nm,s:c.s,h:c.h||"",x:Math.round(c.x*100)/100,z:Math.round(c.z*100)/100,f:Math.round(c.f*100)/100,m:c.m|0,cr:c.cr||"",y:Math.round((c.y||0)*100)/100,e:c.e||"",rd:c.rd||"",tg:c.tg||"",sy:sayTxt,sn:sayN},k=JSON.stringify(p);if(k===last)return;last=k;lastAt=now;try{const pr=room.presence(p);if(pr&&pr.catch)pr.catch(()=>{if(last===k)last=""})}catch(e){if(last===k)last=""}}
   function send(t){t=String(t||"").trim().slice(0,60);if(!t)return;sayTxt=t;sayN++;X.say(t);lastAt=0}
   const online=()=>peers.length+1,soon=()=>{lastAt=0};
   const where=p=>p.s===my()?"on your street":String(p.s).startsWith("sc:")?"in "+X.sceneName(String(p.s).slice(3)):"visiting "+(X.nameOf(p.s)||"a street");
