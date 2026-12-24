@@ -3,7 +3,7 @@ import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
-import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=2";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=3";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
@@ -88,8 +88,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     world.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x222222})));pts.forEach((p,i)=>{if(i%2)mesh(new T.SphereGeometry(.12,8,6),B(col||["#FFD23F","#FF4F8B","#7CF0FF"][i%3]),[p.x,p.y-.15,p.z])});[-16,16].forEach(x=>mesh(new T.CylinderGeometry(.08,.08,y,8),M("#333"),[x,y/2,z]))};
   let waterM=null,OBS=[],DRIVE=null;
   /* ---------------- the big world: shore, bridge, mountains and Hasroun (avworld.js). It loads quietly after the town stands ---------------- */
-  let WLD=null,VIL=null,wLoad=0,seaM=null;const wOn=()=>!!WLD&&scene==="beach"&&!visit&&!inRoom,out=p=>wOn()&&p.x>ROAD.x1+1.5,GY=(x,z)=>WLD&&scene==="beach"&&!visit&&x>ROAD.x1+30?WLD.ground(x,z):0;
-  async function loadWorld(){if(wLoad||scene!=="beach"||visit)return;wLoad=1;try{const w=await makeWorld({T,day,laneZ,edge:ROAD.x1});if(!alive)return;if(WLD){sc.remove(WLD.root);WLD.dispose()}WLD=w;seaM=waterMaterial(T);w.sea.material=seaM;sc.add(w.root);dressAt=0;if(VIL)VIL.leave();VIL=makeVillage({T,sc,W:w,TW,actors,add,M0,say,stand:(m,x,z,f)=>stand(m,x,z,f),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,night:()=>day.night,drive:()=>DRIVE})}catch(e){console.warn(e)}wLoad=0}
+  let WLD=null,VIL=null,wLoad=0,wBad=0,seaM=null;const wOn=()=>!!WLD&&scene==="beach"&&!visit&&!inRoom,out=p=>wOn()&&p.x>ROAD.x1+1.5,GY=(x,z)=>WLD&&scene==="beach"&&!visit&&x>ROAD.x1+30?WLD.ground(x,z):0;
+  async function loadWorld(){if(wLoad||scene!=="beach"||visit)return;wLoad=1;try{const w=await makeWorld({T,day,laneZ,edge:ROAD.x1});if(!alive)return;if(WLD){sc.remove(WLD.root);WLD.dispose()}WLD=w;seaM=waterMaterial(T);w.sea.material=seaM;sc.add(w.root);dressAt=0;if(VIL)VIL.leave();VIL=makeVillage({T,sc,W:w,TW,actors,add,M0,say,stand:(m,x,z,f)=>stand(m,x,z,f),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,night:()=>day.night,drive:()=>DRIVE});wBad=0;/* the map was already open and waiting for Hasroun: show the whole world now */if(MAPW&&MAPW.waiting()){MAPW.close();villageMap()}}catch(e){console.warn(e);/* a weak connection must not lose Hasroun for the whole visit: try again, a little later each time */if(++wBad<6)setTimeout(()=>{if(alive&&!WLD)loadWorld()},2500*wBad);if(MAPW&&MAPW.waiting())MAPW.wait(wBad<6?"Hasroun is slow to load. Trying again…":"Hasroun could not load. Close the game and open it again")}wLoad=0}
   /* a car on a slope: height, nose up or down, and leaning to the side */
   function stand(m,x,z,f,lean=0){const s=Math.sin(f),k=Math.cos(f);if(!GY(x,z)&&!GY(x+s*2,z+k*2)){m.position.set(x,0,z);m.rotation.set(0,f,lean);return 0}const a=GY(x+s*1.7,z+k*1.7),b=GY(x-s*1.7,z-k*1.7),l=GY(x+k*1.2,z-s*1.2),r=GY(x-k*1.2,z+s*1.2);m.rotation.order="YXZ";const pitch=-Math.atan2(a-b,3.4),y=Math.max((a+b)/2,(l+r)/2-.15);m.position.set(x,y,z);m.rotation.set(pitch,f,Math.max(-.3,Math.min(.3,Math.atan2(l-r,2.4)*.8))+lean);return pitch}
   /* the fence of Judosville has one gate, where the main street leaves for the bridge */
@@ -348,14 +348,14 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const WIC='<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="4" stroke-linecap="round"><path d="M18 5v4M6 17h4M9.500 8.500l3 3M26.500 8.500l-3 3"/></g><circle cx="18" cy="18" r="7.500" fill="#ffd23f" stroke="#1a0f3a" stroke-width="3"/><path d="M15 40a8 8 0 010-16 11 11 0 0121 2 7 7 0 010 14z" fill="#fff" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round"/></svg>';
   /* ---------------- sceneries: buy with coins ---------------- */
   /* one map, from your door to the far side of Hasroun (avmap.js) */
-  function villageMap(){const L=TW.map;if(!L)return;resetInput();const W=wOn()?WLD:null,P=PLACES,min=.55,
+  function villageMap(){const L=TW.map;if(!L)return;resetInput();const W=wOn()?WLD:null,late=!WLD&&scene==="beach"&&!visit&&!inRoom,P=PLACES,min=.55;if(late){if(wBad>5)wBad=0;loadWorld()}const
     places=[{name:"Judosville",x:0,z:0,tx:0,tz:9,color:"#cfc4ff",big:1,rank:0,max:min},{name:"Square",x:0,z:0,tx:0,tz:9,color:"#ffdc75",big:1,rank:1,min},
       ...["hall","museum","market","garden","farm","police"].map(k=>({x:P[k].x+(k==="museum"?14:0),z:P[k].z+(k==="garden"?9:0),tx:P[k].door[0]+(k==="museum"||k==="police"?-3:k==="market"?-13:0),tz:P[k].door[1]+(k==="hall"?4:0),name:P[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c",police:"#9db8ff"}[k],big:1,rank:2,min})),
       ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff",rank:q.friend?4:q.t<0?6:3,min})),
       ...SHOPS.map(q=>({x:q.x,z:q.z,tx:q.x+3.7*q.f,tz:q.z+8*q.f,south:q.f<0,name:q.n.replace(/'s (Bakery|Salon|Kitchen|Gym|Clinic)$/," $1").replace(/^(Samira|Zeina|Teta|Tarek|Dr\. Michael) /,"").replace("Dekkenet Judosville","Dekkeneh").replace("Abu Elias ","").replace("Rola ",""),color:"#ffd0a0",rank:5,min})),
       ...TW.cars.filter(c=>c.mine&&!(DRIVE&&DRIVE.c===c)).map(c=>({name:"My car",x:c.x,z:c.z,tx:c.x+2.4,tz:c.z+1.5,color:"#8ce0b0",rank:4,min:.3,spot:1})),...(W?worldPlaces(W):[])],
     B=(x,z,hx,hz,c)=>({x,z,hx,hz,c}),blocks=[B(P.garden.x,P.garden.z,15,10,"#58a54b"),B(P.hall.x,P.hall.z,17,9,"#d2553a"),B(P.museum.x,P.museum.z,11,16,"#3a3444"),B(P.police.x,P.police.z,11,7,"#1f3f8f"),B(P.farm.x,P.farm.z,41,34,"#a9764a"),...SHOPS.map(q=>B(q.x,q.z,6.5,4.5,"#cf5238")),...TW.plots.filter(q=>q.t>0).map(q=>B(q.x,q.z,q.t===3?7:q.t===2?6:4,4.6,q.friend?"#e8569a":"#2f6fe0"))];
-    MAPW=openMap({host:box.closest("#avs"),TW,W,places,blocks,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push({x:a.g.position.x,z:a.g.position.z,name:a.name})});return l},path:()=>hud.path,
+    MAPW=openMap({wait:late?"Loading Hasroun…":"",host:box.closest("#avs"),TW,W,places,blocks,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push({x:a.g.position.x,z:a.g.position.z,name:a.name})});return l},path:()=>hud.path,
       nameAt:(x,z)=>W&&x>W.edge+3?W.where({x,z}):Math.max(Math.abs(x),Math.abs(z))<L.extent?whereAmI({x,z},TW.plots):"",
       onWay(q){const p=arrive(q);hud.go({x:p.x,z:p.z,name:q.name})},onTake:travel});return MAPW}
   let MAPW=null;
@@ -475,7 +475,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function npcMenu(a,sub,opts,done){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p><b style="font-size:18px">${esc(a.name)}</b><br><span class="avs-note">${esc(sub||"")}</span></p><div class="col">${opts.map((q,i)=>`<button class="${i?"":"p"}" data-o="${i}">${esc(q.l)}</button>`).join("")}<button data-o="x">Bye</button></div></div>`;box.closest("#avs").appendChild(o);resetInput();o.onclick=e=>{const b=e.target.closest("[data-o]");if(!b&&e.target!==o)return;o.remove();const q=b&&opts[b.dataset.o];if(q)q.f();else done()}}
   function keepCar(c){if(visit||inRoom)return false;const g=TW.nearGarage({x:c.x,z:c.z});if(!g)return false;const tw=me().town,e=tw.p[g.id],own=tw.cars=tw.cars&&typeof tw.cars==="object"?tw.cars:{};if(own[c.id]!=null){C.toast("You already own one of these");return false}own[c.id]=c.k;if(!e.gr.c){e.gr.c=c.id;e.gr.k=c.k}J.save&&J.save();C.toast(carOf(c.id)[1]+" is yours now!");setTimeout(()=>alive&&!inRoom&&!DRIVE&&build(scene),50);return true}
   const CITY=makeCity({T,A,sc,TW,actors,add,remove:removeActor,M0,say,box,toast:t=>C.toast(t),task:k=>tasks.add(k),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,drive:()=>DRIVE,startDrive:c=>startDrive(c),stopDrive:()=>stopDrive(1),active:()=>scene==="beach"&&!visit&&!inRoom,away:()=>out(M0.g.position),hidden:()=>!!inRoom,world:()=>world,night:()=>day.night,hour:()=>day.now().h,inside:()=>!!inRoom&&!inRoom.hall,leaveHouse:()=>leaveHouse(),bed:bedSpot,garage:keepCar,menu:npcMenu,jailed(v){resetInput();cancelAct();if(v){yaw=-Math.PI/2;dist=9;pitch=.34;camP.set(M0.g.position.x-9,5,M0.g.position.z)}box.classList.toggle("jailed",v)}});
-  setTimeout(loadWorld,5000);
+  setTimeout(loadWorld,2500);
   /* the cast of all games is a big file: it comes after the town is standing */
   setTimeout(async()=>{try{const m=await import("./bouta.js?v=53");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
   /* ---------------- loop ---------------- */
