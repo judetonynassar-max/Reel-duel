@@ -29,3 +29,18 @@ All other houses: type, floors, roof, colours, shutters and balconies are chosen
 - lebanontraveler.com, the961.com and lebanonchurches.org blocked the browser.
 - Positions of Hotel Awad, Cinema Dunia, Mar Assia, Deir Mar Touma and the old fountains.
 - The exact spot of the 2012 souk photo. Its style is used along the souk, not building by building.
+
+## The main road, building by building (24 Dec 2026)
+
+Source: Jude's video of the main road, 9 min 49 s. It is a screen recording of street photos of May 2023, so it was only looked at: order, floors, colours, doors, balconies, roofs, walls and street furniture were read by eye. No picture, texture or measurement was taken from it. Positions stay on OpenStreetMap.
+
+The full list, with the moment of the video for every building, is in `docs/hasroun-main-road.csv`. The code is `avhasroad.js`.
+
+- **Seen clearly:** the front on the road matches what the video shows.
+- **Partly seen:** something hides it (trees, a wall, distance). The hidden part is a guess.
+- **Not seen, guess:** buildings 335, 333, 480 and 534. They only fit their neighbours.
+- **Added:** 19 pieces that the map does not have (for example the Cesena shops, the curved red building before the Dunia, the green-shuttered house of the souk). Their order and side are right, their exact place is approximate.
+- **Not in the video:** the backs and valley sides of nearly every house, and the inside of the lanes.
+- **Corrected by the video:** the letters on the college read COLLEGE ANTONIN with a blue figure between them; the block with round balconies has a flat roof; the building before Wakim has three storeys; the Dunia is at 5:53; the outline taken for Villa Chamoun is confirmed by the Bazoun board beside it.
+- **Left out on purpose:** phone numbers, a party office sign, private names, parked cars and people.
+- **Not readable:** the hanging board at 2:19, the salon name at 3:07 and the restaurant board at 9:22 are drawn without inventing words.
