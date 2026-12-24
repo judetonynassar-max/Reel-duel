@@ -1,7 +1,7 @@
 /* DREAMPARK, the rides. Every ride runs on the clock: departure number n leaves at n x H seconds, for everybody.
    That is why all phones show the same train at the same place without sending anything: only "I sit in seat 5 of departure n" is shared.
    A ride is {id,name,ar,H,dwell,run,seats,rows,board,out,arch,frame(t),seat(i,n,k,P,Q),shot(n,k,C,L)}; k = seconds after the departure. */
-import {PADS,lines} from "./avdreamplan.js?v=1";
+import {PADS,lines} from "./avdreamplan.js?v=2";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},pad=id=>PADS.find(p=>p.id===id);
 /* angle that starts and stops softly and ends after whole turns */
 const spin=(k,run,turns)=>{const u=cl(k/run,0,1),e=.16,a=u<e?u*u/(2*e):u>1-e?1-e-(1-u)*(1-u)/(2*e):u-e/2;return a/(1-e)*turns*TAU};
@@ -107,15 +107,15 @@ export function makeRides(X){const {T,S,kit,mats,floor,wall,ground,dressMove,nig
     gate(o,...w(-5.2,3),-n.x,-n.z,7,y,[PU,YE,si]);const e=w(-6,-8);o.out={x:e[0],z:e[1],f:Math.atan2(-n.x,-n.z)};o.stand=[w(-7,3),w(-8.6,2.6),w(-10.2,3.2)];RIDES.push(o)}
 
   {/* ================= EL WA2AA: 85 metres, then nothing ================= */
-    const p=pad("drop"),y=p.y,o={id:"drop",front:[7,1.8],name:"El Wa2aa",ar:"الوقعة",info:"Up slowly, down in three seconds",pad:p,thrill:3},H=86,x=p.x,z=p.z,DK="#241a4a",CY="#22d3ee",si=kit.sign("El Wa2aa","الوقعة",["#22d3ee","#3b1fa8"]);
+    const p=pad("drop"),y=p.y,o={id:"drop",front:[7,1.8],name:"El Wa2aa",ar:"الوقعة",info:"150 metres up slowly, then 165 km/h down",pad:p,thrill:3},H=150,go=22.5,x=p.x,z=p.z,DK="#241a4a",CY="#22d3ee",si=kit.sign("El Wa2aa","الوقعة",["#22d3ee","#3b1fa8"]);
     const w=1.3;for(const a of[-1,1])for(const b of[-1,1])S.shin.rod(DK,[x+a*w,y,z+b*w],[x+a*w,y+H,z+b*w],.2,6);for(let h=0,i=0;h<H-1;h+=3.6,i++)for(const[a,b,c,d]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){S.shin.rod(i%2?"#5b3fd6":CY,[x+a*w,y+h,z+b*w],[x+c*w,y+h+3.6,z+d*w],.09,4);S.shin.rod(DK,[x+a*w,y+h,z+b*w],[x+c*w,y+h,z+d*w],.09,4)}
     for(let h=2;h<H;h+=2)for(const[a,b]of[[-1,-1],[1,1],[-1,1],[1,-1]])S[["glow","glowB","glowC"][(h/2)%3]].ball(CY,x+a*1.6,y+h,z+b*1.6,.34,.34,.34,1);
     S.shin.at(prim.cyl(16,.6),"#5b3fd6",x,y+H+1.6,z,3.6,3.2,3.6);S.shin.ball("#ffd23f",x,y+H+5,z,2.6,2.6,2.6,2);S.shin.ball("#141414",x-2,y+H+5.4,z+1.1,1);S.mat.at(prim.cyl(24,.96),"#3b2a7a",x,y+.25,z,4.6,.5,4.6);S.glow.ring(CY,x,y+.55,z,4.4,.08);wall.disc(x,z,4.7);
     const B=kit.bag();B.at(prim.cyl(16),"#5b3fd6",0,.1,0,2.2,.5,2.2);B.ring("#ffd23f",0,.4,0,2.25,.16);B.ring("#ffd23f",0,1.9,0,2.05,.16);for(let i=0;i<16;i++){const a=i/16*TAU,c=Math.cos(a),s=Math.sin(a),ry=PI/2-a;B.box("#ff4f8b",c*2.65,0,s*2.65,.92,.2,.8,ry);B.box("#26222e",c*2.3,.75,s*2.3,.9,1.6,.18,ry);for(const e of[-1,1])B.rod("#ffd23f",[c*2.4-s*.42*e,1.45,s*2.4+c*.42*e],[c*3-s*.36*e,.75,s*3+c*.36*e],.06,4)}
-    const ring=mesh(B),up=k=>{if(k<=0)return 0;if(k<13)return 76*sm(0,13,k);if(k<16.5)return 76;const f=k-16.5,yf=76-.5*9.8*f*f;if(yf>21)return yf;const f0=Math.sqrt(2*55/9.8),v=9.8*f0,b=f-f0,A=(v*v-4)/(2*18),tb=(v-2)/A;if(b<tb)return 21-v*b+.5*A*b*b;return Math.max(0,3-2*(b-tb)*cl(1.4-(b-tb)*.35,.4,1))};
-    o.dwell=13;o.run=24;o.H=38;o.seats=16;o.rows=4;ring.position.set(x,y+1,z);o.h=up;o.frame=t=>{const{k}=cur(o,t);ring.position.y=y+1.05+up(k);o.now=k};
+    const ring=mesh(B),up=k=>{if(k<=0)return 0;if(k<19)return 140*sm(0,19,k);if(k<go)return 140;const f=k-go,yf=140-.5*9.8*f*f;if(yf>32)return yf;const f0=Math.sqrt(2*108/9.8),v=9.8*f0,b=f-f0,A=(v*v-4)/(2*29),tb=(v-2)/A;if(b<tb)return 32-v*b+.5*A*b*b;return Math.max(0,3-2*(b-tb)*cl(1.4-(b-tb)*.35,.4,1))};
+    o.dwell=13;o.run=31.5;o.H=46;o.go=go;o.seats=16;o.rows=4;ring.position.set(x,y+1,z);o.h=up;o.frame=t=>{const{k}=cur(o,t);ring.position.y=y+1.05+up(k);o.now=k};
     o.seat=(i,n,k,P,Q)=>{const a=i/16*TAU;P.set(x+Math.cos(a)*2.68,y+1.16+up(k),z+Math.sin(a)*2.68);basis(Q,v0.set(Math.cos(a),0,Math.sin(a)),UP);return P};o.speed=(n,k)=>Math.abs(up(k+.05)-up(k-.05))*10;o.steep=(n,k)=>(up(k+.05)-up(k-.05))/3;
-    o.shot=(n,k,C,L)=>{const h=up(k);L.set(x,y+1+h,z);if(k<13)C.set(x-14,y+6+h*.9,z+12);else if(k<16.4)C.set(x+7,y+82,z-8);else C.set(x-9,y+2,z-12)};
+    o.shot=(n,k,C,L)=>{const h=up(k);L.set(x,y+1+h,z);if(k<19)C.set(x-14,y+6+h*.9,z+12);else if(k<go)C.set(x+7,y+146,z-8);else C.set(x-9,y+2,z-12)};
     gate(o,x,z-6,0,-1,5,y,["#5b3fd6",CY,si]);o.out={x:x-6,z:z-4.6,f:PI};o.stand=[[x+.7,z-7],[x-.7,z-8.4],[x+.6,z-9.8]];RIDES.push(o)}
 
   {/* ================= THE BYBLOS SHIP ================= */

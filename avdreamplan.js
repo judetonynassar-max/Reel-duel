@@ -17,8 +17,51 @@ export const PADS=[
  {id:"cedar",x:2287,z:-1134,hx:13,hz:28,y:60,k:12}];
 const padD=(p,x,z)=>p.r?hyp(x-p.x,z-p.z)-p.r:hyp(Math.max(0,Math.abs(x-p.x)-p.hx),Math.max(0,Math.abs(z-p.z)-p.hz));
 export const BOX=[1880,2420,-1350,-800];
-export function level(x,z,h){if(x<1950||x>2420||z<-1350||z>-960)return h;let w=0,s=0,best=1e9,by=0;for(const p of PADS){const d=padD(p,x,z);if(d<=0){if(d<best){best=d;by=p.y}continue}if(d<p.k){const k=(1-sm(0,p.k,d))/(d+.5);w+=k;s+=k*p.y;p._=0}}
+export function level(x,z,h){if(x>SBOX[0]&&x<SBOX[1]&&z>SBOX[2]&&z<SBOX[3])return beach(x,z,h);if(x<1950||x>2420||z<-1350||z>-960)return h;let w=0,s=0,best=1e9,by=0;for(const p of PADS){const d=padD(p,x,z);if(d<=0){if(d<best){best=d;by=p.y}continue}if(d<p.k){const k=(1-sm(0,p.k,d))/(d+.5);w+=k;s+=k*p.y;p._=0}}
   if(best<=0)return by;if(!w)return h;let m=0;for(const p of PADS){const d=padD(p,x,z);if(d<p.k)m=Math.max(m,1-sm(0,p.k,d))}return h+(s/w-h)*m}
+/* ---------------- DREAM SPLASH, on the beach below the hill ---------------- */
+export const SBOX=[1870,2245,-690,-340];
+export const SPADS=[
+ {id:"square",x:2150,z:-535,r:27,y:9.6,k:16},
+ {id:"tall",x:2051,z:-650,hx:80,hz:13,y:17.6,k:12},
+ {id:"tube",x:2198,z:-628,r:27,y:11.4,k:12},
+ {id:"tubepool",x:2166,z:-592,r:13,y:11.2,k:8},
+ {id:"race",x:2065,z:-545,hx:17,hz:62,y:11.5,k:12},
+ {id:"tornado",x:1956,z:-560,hx:46,hz:50,y:10,k:12},
+ {id:"waves",x:1955,z:-415,hx:62,hz:42,y:4.4,k:12},
+ {id:"river",x:2128,z:-432,hx:78,hz:44,y:6.4,k:12}];
+/* swimming pools: ellipse, water height, depth. The hill is dug out under them and a stone deck covers the edge */
+export const POOLS=[
+ {id:"waves",x:1955,z:-415,rx:46,rz:27,y:4.1,deep:2.7,wave:1},
+ {id:"tall",x:1986,z:-650,rx:10,rz:8,y:17.35,deep:2.4},
+ {id:"tubepool",x:2166,z:-592,rx:9,rz:9,y:10.95,deep:2.4},
+ {id:"race",x:2065,z:-493,rx:14,rz:7.5,y:11.25,deep:2.4},
+ {id:"tornado",x:1930,z:-524,rx:10,rz:9,y:9.75,deep:2.4}];
+export const RIVER={x:2128,z:-432,rx:58,rz:27,w:3.6,y:6.1,deep:2};
+export const riverAt=a=>[RIVER.x+Math.cos(a)*(RIVER.rx+4*Math.sin(3*a)),RIVER.z+Math.sin(a)*(RIVER.rz+2.4*Math.cos(4*a))];
+const RP=Array.from({length:240},(_,i)=>riverAt(i/240*2*PI));export const riverD=(x,z)=>{if(Math.abs(x-RIVER.x)>70||Math.abs(z-RIVER.z)>38)return 99;let d=1e9;for(const p of RP)d=Math.min(d,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(d)};
+export const poolAt=(x,z,m=0)=>POOLS.find(p=>((x-p.x)/(p.rx+m))**2+((z-p.z)/(p.rz+m))**2<1);
+function beach(x,z,h){let w=0,s=0,m=0,v=h,inside=null;for(const p of SPADS){const d=padD(p,x,z);if(d<=0){inside=inside===null?p.y:inside;continue}if(d<p.k){const q=1-sm(0,p.k,d),k=q/(d+.5);w+=k;s+=k*p.y;m=Math.max(m,q)}}v=inside!==null?inside:w?h+(s/w-h)*m:h;
+  for(const p of POOLS){const e=Math.sqrt(((x-p.x)/(p.rx+3))**2+((z-p.z)/(p.rz+3))**2);if(e<1.25)v=Math.min(v,p.y-p.deep-.5+(1-sm(1.25,1,e))*0+sm(1,1.25,e)*(p.deep+.5))}const rd=riverD(x,z);if(rd<11)v=Math.min(v,RIVER.y-RIVER.deep-.5+sm(6.5,11,rd)*(RIVER.deep+.5));return v}
+export const inSplash=(x,z)=>x>1880&&x<2238&&z>-684&&z<-362&&!(x>2210&&z<-660);
+export const SPATHS=[
+ {n:"Splash avenue",w:5,p:[[2249.6,-540],[2230,-539],[2177,-536]]},
+ {n:"Tunnel walk",w:3,p:[[2172,-560],[2180,-574],[2188,-592]]},
+ {n:"Tall walk",w:3.4,p:[[2136,-560],[2128,-590],[2126,-620],[2124,-637]]},
+ {n:"Race walk",w:3.4,p:[[2124,-540],[2104,-556],[2090,-580],[2082,-592]]},
+ {n:"Storm walk",w:3.4,p:[[2082,-610],[2050,-616],[2020,-606],[2002,-600]]},
+ {n:"River walk",w:3.4,p:[[2146,-508],[2142,-494],[2138,-476]]},
+ {n:"Beach walk",w:3.4,p:[[2082,-476],[2050,-462],[2030,-440],[2017,-425]]},
+ {n:"Pier walk",w:3.2,p:[[1916,-520],[1900,-526],[1890,-530]]}];
+const fromTop=(x,z,a,l)=>l.map(([d,s,y])=>[x+Math.cos(a)*d-Math.sin(a)*s,z+Math.sin(a)*d+Math.cos(a)*s,y]);
+/* open slides: start, points [x,z,y], how slippery, how long the water brakes you at the end */
+export const SLIDES={
+ tall:{base:17.6,h:140,at:[2120,-650],mu:.02,air:.0021,brake:72,soft:3,pts:fromTop(2120,-650,PI,[[4,0,157.4],[8,0,157],[12.5,0,153],[17,0,138],[22,0,110],[27.5,0,80],[35,0,52],[47,0,32],[64,0,22.6],[86,0,19.6],[110,0,18.6],[126,0,17.7]])},
+ tube:{base:11.4,h:95,at:[2198,-628],mu:.072,air:.0032,brake:12,soft:3,pts:(()=>{const l=[[2198,-622,106],[2203,-620,105.4]],a0=1.05,T=5.18,n=44;for(let i=1;i<=n;i++){const t=i/n,a=a0-t*T*2*PI,r=11+12.5*Math.min(1,t*1.5)+1.5*Math.sin(t*19);l.push([2198+Math.cos(a)*r,-628+Math.sin(a)*r,104.6-88*t+2.2*Math.sin(t*25)])}return[...l,[2180,-603,14.5],[2172,-597,12],[2166,-592.5,11.2]]})()},
+ race:{base:11.5,h:72,at:[2065,-603],mu:.03,air:.0016,brake:26,soft:3,pts:[[2065,-598,83.4],[2065,-594,83],[2065,-588,78],[2065,-580,64],[2065,-572,55],[2065,-564,52.6],[2065,-557,47],[2065,-548,32],[2065,-539,21],[2065,-528,15.4],[2065,-514,13],[2065,-500,11.9],[2065,-493,11.4]]},
+ tornado:{base:10,h:78,at:[1990,-600],mu:.08,air:.0105,brake:14,soft:3.5,pts:(()=>{const l=[[1986,-596,88],[1981,-592,86.6],[1973,-592,81],[1968,-600,76],[1960,-605,71],[1955,-600,66]],cx=1948,cy=50;[[80,-588,15],[42,-585,15.4],[0,-582,15.2],[-45,-579,14.4],[-72,-576,13.6],[-40,-573,12.8],[0,-570,12],[42,-567,11.2],[62,-564,10.2],[30,-561,9.2],[-10,-558,8.2],[-40,-555,7],[-15,-551,5.6],[8,-547,4.2],[0,-543,3.2]].forEach(([d,z,r])=>l.push([cx+Math.sin(d*PI/180)*r,z,cy-(-588-z)*-.12-Math.cos(d*PI/180)*r]));return[...l,[1949,-536,40],[1957,-526,35.5],[1972,-524,31],[1984,-534,27],[1986,-550,23],[1976,-562,19.5],[1960,-562,16.6],[1946,-552,14],[1936,-540,11.8],[1931,-528,10.2],[1930,-524,9.9]]})()}};
+/* the banana: two rounds on the sea behind a speedboat, starting and ending at the pier */
+export const SEAWAY=(()=>{const l=[];const n=36;l.push([1838,-536],[1828,-552],[1812,-574]);for(let i=0;i<n*2-6;i++){const a=-.9-i/n*2*PI,r=1+.16*Math.sin(3*a);l.push([1766+Math.cos(a)*58*r,-512+Math.sin(a)*92*r])}l.push([1818,-488],[1830,-502],[1838,-518],[1840,-528]);return l})();
 export const padAt=(x,z,m=0)=>PADS.find(p=>padD(p,x,z)<m);
 /* paths: half width, and points. They become real streets of the world, so the ground, the GPS and the big map know them */
 export const PATHS=[
@@ -70,5 +113,11 @@ export const CEDAR={station:8,back:34,lift:6,mu:.013,air:.0006,brake:40,creep:5,
 export const CLEAR=8;
 /* places the trees of the hill leave free: rides, squares and the lines of the coasters */
 let KEEP=null;export function lines(){if(!KEEP){KEEP={phoenix:track(PHOENIX),cedar:track(CEDAR),g:new Map()};for(const k of["phoenix","cedar"])for(const q of KEEP[k].o){const e=Math.floor(q.p[0]/12)*4096+Math.floor(q.p[2]/12)+2048;KEEP.g.has(e)?KEEP.g.get(e).push(q.p):KEEP.g.set(e,[q.p])}}return KEEP}
-export function free(x,z,h=0,r=6){if(x<BOX[0]||x>BOX[1]||z<BOX[2]||z>BOX[3])return true;if(padAt(x,z,2.5))return false;const g=lines().g,i=Math.floor(x/12),j=Math.floor(z/12);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const p of g.get((i+a)*4096+j+b+2048)||[])if(p[1]<h+15&&hyp(p[0]-x,p[2]-z)<r)return false;return true}
+export function free(x,z,h=0,r=6){if(inSplash(x,z))return false;if(x<BOX[0]||x>BOX[1]||z<BOX[2]||z>BOX[3])return true;if(padAt(x,z,2.5))return false;const g=lines().g,i=Math.floor(x/12),j=Math.floor(z/12);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const p of g.get((i+a)*4096+j+b+2048)||[])if(p[1]<h+15&&hyp(p[0]-x,p[2]-z)<r)return false;return true}
+/* an open slide: like a coaster, but it ends in the water */
+export function slide(def){const P=def.pts.map(q=>[q[0],q[2],q[1]]),d=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2]),D=[];for(let i=0;i<P.length-1;i++){const p1=P[i],p2=P[i+1],p0=P[i-1]||p1.map((v,j)=>2*v-p2[j]),p3=P[i+2]||p2.map((v,j)=>2*v-p1[j]),t1=Math.sqrt(d(p0,p1))||.01,t2=t1+(Math.sqrt(d(p1,p2))||.01),t3=t2+(Math.sqrt(d(p2,p3))||.01),N=Math.ceil(d(p1,p2)*3),L=(a,b,x,y,t)=>a.map((v,j)=>v*(y-t)/(y-x)+b[j]*(t-x)/(y-x));for(let k=0;k<N;k++){const t=t1+(t2-t1)*k/N,A=L(p0,p1,0,t1,t),B=L(p1,p2,t1,t2,t),C=L(p2,p3,t2,t3,t);D.push(L(L(A,B,0,t2,t),L(B,C,t1,t3,t),t1,t2,t))}}D.push(P[P.length-1]);
+  const even=l=>{const S=[0];for(let i=1;i<l.length;i++)S.push(S[i-1]+d(l[i],l[i-1]));const len=S[S.length-1],k=Math.round(len),o=[];let j=1;for(let i=0;i<=k;i++){const s=i*len/k;while(j<S.length-1&&S[j]<s)j++;const t=(s-S[j-1])/(S[j]-S[j-1]||1);o.push(l[j-1].map((v,q)=>v+(l[j][q]-v)*t))}return{o,len}};let{o}=even(D);const R=def.soft||3,sm1=l=>l.map((q,i)=>{const r=Math.min(Math.ceil(R*2),i,l.length-1-i);let W=0,a=[0,0,0];for(let j=-r;j<=r;j++){const g=Math.exp(-j*j/(2*R*R));W+=g;for(let e=0;e<3;e++)a[e]+=l[i+j][e]*g}return a.map(v=>v/W)});const E=even(sm1(o)),m=E.o.length-1,ds=E.len/m,O=E.o.map(p=>({p}));
+  O.forEach((q,i)=>{const a=O[Math.max(0,i-1)].p,b=O[Math.min(m,i+1)].p,l=d(a,b);q.t=b.map((v,j)=>(v-a[j])/l)});let v=1.4,T=0;O.forEach((q,i)=>{if(i){const dh=q.p[1]-O[i-1].p[1];v=Math.sqrt(Math.max(3,v*v-2*G*dh-2*ds*(def.mu*G+def.air*v*v)));const left=(m-i)*ds;if(left<def.brake)v=Math.min(v,1.6+(v>1.6?Math.sqrt(2*left*(def.vb=def.vb||Math.max(4,v*v/(2*def.brake)))):0));T+=ds/((v+O[i-1].v)/2)}q.v=v;q.T=T;q.s=i*ds});
+  const lat=O.map((q,i)=>{const a=O[Math.max(0,i-4)],b=O[Math.min(m,i+4)],k=Math.atan2(b.t[2],b.t[0])-Math.atan2(a.t[2],a.t[0]);return Math.atan2(Math.sin(k),Math.cos(k))/((b.s-a.s)||1)*hyp(q.t[0],q.t[2])});let U=O.map((q,i)=>{const[x,y,z]=q.t,b=cl(Math.atan(lat[i]*q.v*q.v/G),-1.25,1.25),h=hyp(x,z)||1,r=[-z/h,0,x/h],up=[-x*y/h,h,-z*y/h];return up.map((v,j)=>v*Math.cos(b)+r[j]*Math.sin(b))});O.forEach((q,i)=>{const a=[0,0,0];for(let j=-5;j<=5;j++){const e=U[cl(i+j,0,m)];for(let k=0;k<3;k++)a[k]+=e[k]}const w=a[0]*q.t[0]+a[1]*q.t[1]+a[2]*q.t[2],n=a.map((v,j)=>v-w*q.t[j]),l=hyp(...n)||1;q.u=n.map(v=>v/l)});
+  return{o:O,len:E.len,ds,lap:T,max:Math.max(...O.map(q=>q.v)),sAt(t){if(t<=0)return 0;if(t>=T)return E.len;let a=0,b=m;while(b-a>1){const c=(a+b)>>1;O[c].T<=t?a=c:b=c}return(a+(t-O[a].T)/(O[b].T-O[a].T||1))*ds}}}
 export const inPark=(x,z)=>x>1965&&x<2400&&z>-1345&&z<-1008&&!(x<2030&&z<-1240);

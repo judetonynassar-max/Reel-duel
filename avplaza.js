@@ -3,8 +3,8 @@ import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
-import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=5";
-import {makeDream,DREAM_CSS} from "./avdream.js?v=1";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=6";
+import {makeDream,DREAM_CSS} from "./avdream.js?v=2";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
@@ -16,7 +16,7 @@ import {makeHall,HALL_CSS} from "./avhall.js?v=2";
 import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
 import {SHOPS,shopOf,keeper,opensAt,hoursText} from "./avjobs.js?v=1";
-import {makeWorld,SHORE} from "./avworld.js?v=9";
+import {makeWorld,SHORE} from "./avworld.js?v=10";
 import {makeVillage} from "./avhasroun.js?v=1";
 import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=6";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
@@ -92,7 +92,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let DP=null,WLD=null,VIL=null,wLoad=0,wBad=0,seaM=null;const wOn=()=>!!WLD&&scene==="beach"&&!visit&&!inRoom,out=p=>wOn()&&p.x>ROAD.x1+1.5,GY=(x,z)=>WLD&&scene==="beach"&&!visit&&x>ROAD.x1+30?WLD.ground(x,z):0;
   async function loadWorld(){if(wLoad||scene!=="beach"||visit)return;wLoad=1;try{const w=await makeWorld({T,day,laneZ,edge:ROAD.x1});if(!alive)return;if(DP){DP.leave(1);DP.dispose();DP=null}if(WLD){sc.remove(WLD.root);WLD.dispose()}WLD=w;/* Dreampark: a mistake there must never cost the town or Hasroun */try{DP=openDream(w);w.setExtra(DP);w.root.add(DP.root)}catch(e){console.error("dreampark",e);DP=null}seaM=waterMaterial(T);w.sea.material=seaM;sc.add(w.root);dressAt=0;if(VIL)VIL.leave();VIL=makeVillage({T,sc,W:w,TW,actors,add,M0,say,stand:(m,x,z,f)=>stand(m,x,z,f),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,night:()=>day.night,drive:()=>DRIVE});wBad=0;/* the map was already open and waiting for Hasroun: show the whole world now */if(MAPW&&MAPW.waiting()){MAPW.close();villageMap()}}catch(e){console.warn(e);/* a weak connection must not lose Hasroun for the whole visit: try again, a little later each time */if(++wBad<6)setTimeout(()=>{if(alive&&!WLD)loadWorld()},2500*wBad);if(MAPW&&MAPW.waiting())MAPW.wait(wBad<6?"Hasroun is slow to load. Trying again…":"Hasroun could not load. Close the game and open it again")}wLoad=0;/* the town grew while this was loading */if(alive&&WLD&&scene==="beach"&&!visit&&WLD.edge!==ROAD.x1&&!wBad)loadWorld()}
   const openDream=w=>makeDream({T,W:w,day,dress,box,M0,host:()=>box.closest("#avs"),toast:t=>C.toast(t),say,reset:()=>resetInput(),live:()=>[...LV.values()],id:()=>J.myId?J.myId():"",sync:()=>live.soon(),yaw:()=>yaw,cam:()=>cam,walkTo:(x,z,f)=>walkTo(x,z,f),
-    act:(c,p,f)=>{cancelAct();startAct(c,p,f)},spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},guide:q=>hud.go(q),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,arrive:()=>{if(!DP.said){DP.said=1;C.toast("Welcome to Dreampark! All rides are free")}},done:()=>{},
+    turn:(a,dt)=>{let d=a-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*2.4)},act:(c,p,f,h)=>{cancelAct();startAct(c,p,f);if(h)M0.av.userData.yo=h},spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},guide:q=>hud.go(q),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,arrive:w=>{C.toast(w?"Welcome to Dream Splash! Go up, slide down":"Welcome to Dreampark! All rides are free")},done:()=>{},
     /* while you ride, the ride moves you, not your legs */freeze(on,f){cancelAct();resetInput();M0.dream=on?1:0;M0.fix=on?1:0;M0.state="idle";if(!on){yaw=(f||0)+Math.PI;pitch=.42;const p=M0.g.position,D=Math.min(dist,13);dist=D;camP.set(p.x+Math.sin(yaw)*D,p.y+6,p.z+Math.cos(yaw)*D);camL.set(p.x,p.y+1.4,p.z)}}});
   /* a car on a slope: height, nose up or down, and leaning to the side */
   function stand(m,x,z,f,lean=0){const s=Math.sin(f),k=Math.cos(f);if(!GY(x,z)&&!GY(x+s*2,z+k*2)){m.position.set(x,0,z);m.rotation.set(0,f,lean);return 0}const a=GY(x+s*1.7,z+k*1.7),b=GY(x-s*1.7,z-k*1.7),l=GY(x+k*1.2,z-s*1.2),r=GY(x-k*1.2,z+s*1.2);m.rotation.order="YXZ";const pitch=-Math.atan2(a-b,3.4),y=Math.max((a+b)/2,(l+r)/2-.15);m.position.set(x,y,z);m.rotation.set(pitch,f,Math.max(-.3,Math.min(.3,Math.atan2(l-r,2.4)*.8))+lean);return pitch}
@@ -493,7 +493,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let lastCoin=-1;const step=()=>{if(!alive)return;raf=requestAnimationFrame(step);{const c=J.coins?J.coins():me().jc||0;if(c!==lastCoin){lastCoin=c;pcoin();C.paintCoins&&C.paintCoins()}}if(!box.isConnected||box.offsetParent===null)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
     if(myStreet()!==lastStreet)syncLive();live.tick(now);if(!party&&now>nextParty)startParty(now);if(party&&now>party.end)endParty();
     /* my movement, relative to the camera */
-    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift||!inRoom&&Math.hypot(jv.x,jv.y)>.86,wasDriving=!!DRIVE,speed=(inRoom?fast?IN_RUN:IN_WALK:fast?RUN_SPEED:WALK_SPEED)*(performance.now()<fastTill&&!inRoom?1.45:1);
+    const startX=M0.g.position.x,startZ=M0.g.position.z,startRoom=inRoom,fast=running||keys.shift||!inRoom&&Math.hypot(jv.x,jv.y)>.86,wasDriving=!!DRIVE,speed=(inRoom?fast?IN_RUN:IN_WALK:fast?RUN_SPEED:WALK_SPEED)*(performance.now()<fastTill&&!inRoom?1.45:1)*(DP&&!inRoom?DP.slow:1);
     let mx=jv.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),mz=jv.y+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);if(DRIVE)driveStep(dt,Math.max(-1,Math.min(1,mx)),Math.max(-1,Math.min(1,mz)));const ml=RM.deco||DRIVE||M0.fly||M0.dream||CITY.fighting?0:Math.hypot(mx,mz);
     if(ml>.12){
       const cs=Math.cos(yaw),sn=Math.sin(yaw),wx=mx*cs+mz*sn,wz=-mx*sn+mz*cs;
