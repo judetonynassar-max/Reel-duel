@@ -1,0 +1,993 @@
+id,name,longitude,latitude,width_m,depth_m,ground_m_game,type,floors,roof,footprint_source,facade_basis,floors_basis,roof_basis
+0,,35.97060,34.23510,60.3,21.3,710,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+1,Al Saydeh,35.97734,34.24493,12.5,29.5,533,individual model,2,red tiles,OpenStreetMap,photo,estimate,photo
+2,,35.97809,34.24381,28.6,14.2,543,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+3,,35.97988,34.24123,19.5,14.3,588,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+4,St Anne,35.98012,34.24164,62.8,22.8,585,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+5,Ecole de Charite,35.97052,34.23903,70.8,35.4,591,individual model,2,red tiles,OpenStreetMap,guess,guess,guess
+6,Mar Laba (St Jude),35.97583,34.24467,27.0,9.3,517,individual model,1,flat or slab,OpenStreetMap,photo,estimate,photo
+7,,35.97865,34.24362,18.5,9.8,549,public building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+8,Municipality,35.97871,34.24200,30.1,11.8,567,individual model,2,red tiles,OpenStreetMap,guess,guess,guess
+9,,35.97347,34.23911,16.4,10.4,549,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+10,,35.97745,34.24476,4.7,4.1,535,chapel,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+11,,35.97708,34.24485,14.0,28.5,531,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+12,,35.98744,34.24839,6.3,9.8,168,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+13,,35.98169,34.24245,9.9,12.3,597,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+14,,35.98134,34.24222,27.1,14.0,603,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+15,,35.98147,34.24236,8.8,6.3,597,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+16,,35.98047,34.24279,23.5,10.3,584,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+17,,35.98020,34.24263,17.0,7.8,584,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+18,,35.97993,34.24263,17.3,10.8,579,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+19,,35.98007,34.24264,11.8,5.9,582,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+20,,35.98000,34.24256,9.1,5.6,582,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+21,,35.97982,34.24272,12.9,12.1,576,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+22,,35.97998,34.24282,22.3,11.3,575,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+23,,35.98027,34.24303,11.3,11.1,574,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+24,,35.98243,34.24117,32.6,16.1,633,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+25,,35.98168,34.24055,15.1,14.5,635,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+26,,35.98021,34.24023,18.4,15.6,604,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+27,,35.97991,34.24099,10.9,8.7,591,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+28,,35.98434,34.24113,10.9,11.7,640,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+29,,35.98360,34.24177,16.8,16.8,632,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+30,,35.98400,34.24197,16.1,22.4,619,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+31,,35.98324,34.24170,22.8,11.5,629,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+32,,35.98339,34.24199,18.5,9.6,621,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+33,,35.98415,34.24254,10.1,8.6,605,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+34,,35.98437,34.24251,10.3,6.8,604,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+35,,35.98485,34.24195,10.8,7.8,617,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+36,,35.98509,34.24198,13.6,8.0,615,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+37,,35.98354,34.24284,9.9,6.6,598,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+38,,35.98306,34.24266,13.3,10.4,602,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+39,,35.98002,34.24444,16.8,9.7,561,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+40,,35.97986,34.24404,14.4,10.6,566,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+41,,35.98013,34.24406,25.0,15.3,566,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+42,,35.98051,34.24410,13.2,11.2,567,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+43,,35.98095,34.24434,18.3,14.7,558,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+44,Villa Chamoun,35.98176,34.24393,23.6,17.8,577,individual model,3,red tiles,OpenStreetMap,owner's photos,owner's text,photo
+45,,35.98099,34.24333,14.8,13.6,580,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+46,,35.98115,34.24343,22.1,15.1,579,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+47,,35.98131,34.24356,12.8,10.8,576,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+48,,35.98129,34.24317,12.5,11.8,584,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+49,,35.98112,34.24306,13.3,11.8,585,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+50,,35.98191,34.24315,15.9,15.2,589,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+51,,35.98214,34.24322,10.3,9.3,588,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+52,,35.98272,34.24353,16.6,12.1,585,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+53,,35.98239,34.24390,13.1,12.9,576,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+54,,35.98231,34.24380,6.0,4.8,579,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+55,,35.98261,34.24396,14.8,13.1,575,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+56,,35.98185,34.24431,11.4,8.1,562,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+57,,35.98248,34.24444,25.6,13.2,567,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+58,,35.98268,34.24422,19.5,12.3,574,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+59,,35.98291,34.24416,13.4,9.9,574,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+60,,35.98316,34.24328,13.8,8.4,589,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+61,,35.98352,34.24362,11.8,10.6,574,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+62,,35.98358,34.24379,10.4,10.0,573,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+63,,35.98402,34.24373,17.5,13.3,571,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+64,,35.98435,34.24392,14.6,19.7,563,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+65,,35.98459,34.24349,11.0,12.4,571,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+66,,35.98482,34.24339,18.5,13.3,575,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+67,,35.98513,34.24335,14.9,14.1,581,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+68,,35.98463,34.24246,15.2,14.9,604,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+69,,35.98468,34.24227,15.9,14.7,609,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+70,,35.98496,34.24215,24.0,12.7,611,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+71,,35.98327,34.24237,14.5,13.6,612,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+72,,35.98314,34.24217,15.6,9.4,618,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+73,,35.99223,34.25219,24.0,14.6,577,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+74,,35.99247,34.25239,14.9,8.7,583,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+75,,35.96833,34.24449,29.5,12.2,511,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+76,,35.96810,34.24429,22.4,13.1,516,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+77,,35.96853,34.24376,16.2,11.4,521,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+78,,35.96835,34.24347,18.3,12.3,525,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+79,,35.96768,34.24346,28.3,13.2,533,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+80,,35.96779,34.24320,25.4,13.6,535,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+81,,35.96746,34.24347,8.8,11.4,534,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+82,,35.96746,34.24328,16.6,15.5,537,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+83,,35.96734,34.24292,22.1,15.5,545,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+84,,35.96667,34.24334,22.8,14.0,549,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+85,,35.96689,34.24309,14.8,13.3,550,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+86,,35.96703,34.24299,13.8,8.9,550,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+87,,35.96705,34.24285,15.3,15.3,551,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+88,,35.96847,34.24293,20.8,11.0,528,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+89,,35.96863,34.24272,27.4,11.3,529,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+90,,35.96806,34.24279,15.9,12.3,535,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+91,,35.96820,34.24252,16.3,13.8,532,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+92,,35.96716,34.24266,17.8,15.2,550,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+93,,35.96727,34.24252,15.3,12.2,550,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+94,,35.96760,34.24217,17.8,15.0,544,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+95,,35.96780,34.24190,26.2,10.8,544,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+96,,35.96747,34.24202,17.3,9.8,549,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+97,,35.96716,34.24176,18.3,17.5,550,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+98,,35.96734,34.24115,11.8,11.3,548,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+99,,35.96634,34.24319,17.8,15.0,556,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+100,,35.96657,34.24297,18.0,15.0,553,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+101,,35.96631,34.24283,17.8,13.5,562,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+102,,35.96638,34.24259,21.8,13.3,562,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+103,,35.96811,34.23988,21.6,12.3,538,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+104,,35.96783,34.23983,21.7,19.8,542,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+105,,35.96738,34.23976,23.5,17.7,551,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+106,,35.96962,34.24428,21.8,18.3,511,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+107,,35.97285,34.24061,21.3,17.1,530,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+108,,35.97188,34.24074,29.6,15.7,536,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+109,,35.97158,34.24107,20.1,11.7,534,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+110,,35.97274,34.24017,19.8,17.0,541,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+111,,35.96924,34.24018,16.9,14.4,529,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+112,,35.96944,34.24017,6.9,6.7,533,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+113,,35.96945,34.24116,16.4,11.9,513,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+114,,35.97576,34.24440,14.0,10.4,524,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+115,,35.97534,34.24432,19.2,10.8,520,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+116,,35.97559,34.24420,14.4,7.4,524,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+117,,35.97536,34.24421,15.5,7.0,519,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+118,,35.97503,34.24408,20.8,10.3,493,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+119,,35.97530,34.24398,16.3,12.9,515,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+120,,35.97562,34.24401,12.6,10.6,519,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+121,,35.97574,34.24429,6.8,8.1,524,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+122,,35.97607,34.24415,8.5,5.7,523,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+123,,35.97624,34.24439,10.8,6.0,522,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+124,,35.97619,34.24449,10.9,7.2,521,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+125,,35.97666,34.24437,15.0,14.3,525,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+126,,35.97702,34.24434,16.1,10.6,535,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+127,,35.97659,34.24413,14.3,8.7,523,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+128,,35.97677,34.24396,15.6,13.8,524,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+129,,35.97667,34.24382,12.6,9.3,521,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+130,,35.97655,34.24390,10.9,7.5,522,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+131,,35.97636,34.24392,12.1,10.6,519,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+132,,35.97578,34.24403,14.2,13.7,522,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+133,,35.97729,34.24450,11.0,6.9,535,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+134,,35.97742,34.24445,11.1,10.0,538,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+135,,35.97748,34.24436,11.5,9.5,540,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+136,,35.97770,34.24451,7.2,9.6,541,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+137,,35.97792,34.24437,13.8,9.2,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+138,,35.97725,34.24421,8.1,7.4,536,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+139,,35.97748,34.24418,14.7,12.4,539,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+140,,35.97757,34.24403,15.3,17.7,538,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+141,,35.97772,34.24409,14.8,13.4,542,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+142,,35.97709,34.24343,20.6,14.3,527,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+143,,35.97712,34.24364,10.3,8.4,528,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+144,,35.97755,34.24334,12.1,9.8,531,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+145,,35.97733,34.24339,18.3,10.3,531,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+146,,35.97780,34.24336,12.0,12.2,535,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+147,,35.97731,34.24308,16.4,14.6,533,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+148,,35.97796,34.24306,20.3,10.2,542,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+149,,35.97801,34.24420,11.2,8.3,547,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+150,,35.97836,34.24424,9.6,8.5,550,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+151,,35.97843,34.24445,10.3,9.4,549,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+152,,35.97925,34.24442,16.8,12.1,560,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+153,,35.97964,34.24445,37.2,12.5,562,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+154,,35.97967,34.24415,13.1,8.0,565,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+155,,35.97938,34.24407,14.4,12.4,564,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+156,,35.97920,34.24378,21.8,13.7,560,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+157,,35.97933,34.24365,7.8,7.8,561,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+158,,35.97861,34.24382,17.6,12.9,549,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+159,,35.97927,34.24350,15.2,6.1,560,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+160,,35.97839,34.24348,9.8,13.7,546,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+161,,35.97852,34.24333,15.7,8.8,550,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+162,,35.97917,34.24323,13.0,10.0,560,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+163,,35.97895,34.24312,13.8,12.7,556,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+164,,35.97844,34.24316,16.8,15.3,552,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+165,,35.97862,34.24312,10.2,8.1,555,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+166,,35.97881,34.24317,21.4,7.1,554,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+167,,35.97859,34.24292,9.1,6.3,557,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+168,,35.97901,34.24279,19.0,15.2,564,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+169,,35.97870,34.24275,17.2,13.2,557,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+170,,35.97839,34.24268,12.3,8.4,557,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+171,,35.97822,34.24279,10.3,10.1,553,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+172,,35.97804,34.24284,16.8,16.1,549,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+173,,35.97761,34.24289,8.8,8.4,541,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+174,,35.97753,34.24297,8.5,6.4,535,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+175,,35.97742,34.24279,8.9,10.2,539,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+176,,35.97710,34.24291,27.2,17.0,533,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+177,,35.97710,34.24274,17.2,15.3,536,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+178,,35.97692,34.24283,17.4,9.8,526,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+179,,35.97748,34.24262,12.0,6.4,543,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+180,,35.97774,34.24256,16.1,9.6,546,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+181,,35.97764,34.24260,5.0,7.2,544,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+182,,35.97789,34.24246,19.6,12.8,551,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+183,,35.97782,34.24266,5.2,4.8,547,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+184,,35.97796,34.24232,16.1,11.3,551,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+185,,35.97837,34.24253,11.5,7.8,559,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+186,,35.97807,34.24267,6.3,5.6,552,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+187,,35.97807,34.24259,20.0,8.7,553,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+188,,35.97863,34.24258,13.5,11.2,559,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+189,,35.97864,34.24237,16.1,11.7,562,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+190,,35.97895,34.24243,17.6,11.3,569,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+191,,35.97864,34.24211,12.7,8.1,565,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+192,,35.97895,34.24268,10.9,10.7,564,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+193,,35.97935,34.24279,17.5,13.8,569,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+194,,35.97933,34.24263,10.9,8.5,571,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+195,,35.97930,34.24300,9.7,8.0,563,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+196,,35.97959,34.24287,16.4,11.5,570,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+197,,35.97950,34.24349,15.3,9.1,562,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+198,,35.97921,34.24237,14.2,9.1,570,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+199,,35.97934,34.24242,16.7,6.2,571,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+200,,35.97908,34.24221,18.8,12.5,570,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+201,,35.97946,34.24179,17.8,17.4,577,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+202,,35.97905,34.24188,13.3,11.8,574,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+203,,35.97894,34.24181,14.3,8.3,568,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+204,,35.97872,34.24165,22.9,12.2,568,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+205,,35.97895,34.24165,21.2,7.8,568,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+206,,35.97916,34.24168,14.6,4.7,575,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+207,,35.97917,34.24141,18.9,10.5,576,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+208,,35.97897,34.24135,10.6,9.9,568,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+209,,35.97871,34.24131,15.3,14.5,565,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+210,,35.97841,34.24161,22.8,7.3,558,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+211,,35.97823,34.24146,29.8,18.7,553,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+212,,35.97823,34.24176,16.3,12.8,554,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+213,,35.97806,34.24197,16.8,9.1,551,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+214,,35.97752,34.24225,7.9,12.8,540,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+215,,35.97748,34.24237,9.9,8.7,540,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+216,,35.97692,34.24247,15.3,14.0,527,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+217,,35.97669,34.24258,15.9,9.9,515,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+218,,35.97823,34.24245,14.8,15.3,559,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+219,,35.97918,34.24112,13.7,12.8,574,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+220,,35.97941,34.24086,18.3,13.1,587,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+221,,35.97939,34.24105,11.9,14.7,583,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+222,,35.97900,34.24100,14.5,12.8,572,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+223,,35.97896,34.24084,17.4,14.5,572,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+224,,35.97922,34.24087,9.8,18.0,578,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+225,,35.97840,34.24092,17.3,14.4,554,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+226,,35.97866,34.24076,12.8,10.3,566,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+227,,35.97858,34.24066,11.0,8.7,563,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+228,,35.97821,34.24073,16.1,15.1,552,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+229,,35.97780,34.24070,18.1,17.3,542,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+230,,35.97799,34.24078,6.3,5.5,544,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+231,,35.97938,34.24031,32.8,12.7,588,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+232,,35.97956,34.24020,14.2,14.1,592,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+233,,35.97912,34.24028,14.6,13.3,578,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+234,,35.97851,34.24026,27.9,15.3,566,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+235,,35.97837,34.24030,7.7,6.5,562,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+236,,35.97836,34.24019,12.3,6.6,562,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+237,,35.97817,34.24026,14.8,9.6,562,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+238,,35.97838,34.24005,6.6,5.0,563,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+239,,35.97756,34.24016,16.5,13.6,550,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+240,,35.97729,34.24009,16.9,14.7,555,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+241,,35.97706,34.24004,17.8,14.8,555,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+242,,35.97685,34.24005,18.3,13.9,552,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+243,,35.97562,34.24008,17.8,13.7,530,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+244,,35.97486,34.24026,3.0,11.7,521,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+245,,35.98472,34.23946,17.3,10.3,704,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+246,,35.98391,34.23877,16.3,15.3,733,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+247,,35.98372,34.23870,18.8,9.5,727,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+248,,35.98360,34.23828,19.8,14.3,735,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+249,,35.98386,34.23897,4.3,8.2,728,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+250,,35.98397,34.23901,7.6,4.3,728,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+251,,35.98500,34.23795,29.3,10.8,770,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+252,,35.98349,34.23782,22.3,17.1,729,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+253,,35.98206,34.23875,21.7,13.2,667,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+254,,35.98193,34.23846,17.3,14.9,666,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+255,,35.98206,34.23822,16.9,14.3,676,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+256,,35.98122,34.23868,20.0,14.3,639,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+257,,35.98079,34.23847,17.9,13.9,629,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+258,,35.98038,34.23868,16.7,10.4,616,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+259,,35.98036,34.23880,13.2,10.8,614,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+260,,35.98036,34.23889,5.3,4.8,613,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+261,,35.98028,34.23902,17.8,13.7,612,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+262,,35.98024,34.23914,12.9,7.8,610,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+263,,35.98008,34.23884,13.8,11.0,613,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+264,,35.97976,34.23945,27.2,22.9,603,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+265,,35.97992,34.23930,14.3,12.7,607,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+266,,35.97993,34.23986,13.2,19.3,600,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+267,,35.98230,34.23721,31.0,19.4,689,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+268,,35.98194,34.23718,29.1,18.3,673,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+269,,35.98116,34.23715,27.8,14.9,651,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+270,,35.98056,34.23727,16.6,13.0,634,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+271,,35.98036,34.23753,18.2,14.3,625,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+272,,35.98007,34.23736,16.9,11.8,623,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+273,,35.98062,34.23778,23.5,16.8,633,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+274,,35.98021,34.23827,19.1,18.2,616,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+275,,35.98015,34.23852,20.8,17.9,617,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+276,,35.98139,34.23641,35.8,13.7,676,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+277,,35.98125,34.23688,18.8,13.4,665,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+278,,35.98073,34.23617,25.5,13.2,673,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+279,,35.97996,34.23587,21.8,14.5,680,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+280,,35.97970,34.23588,17.4,16.2,681,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+281,,35.98340,34.23646,21.1,13.8,722,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+282,,35.98314,34.23560,21.2,18.8,731,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+283,,35.98087,34.23493,24.8,18.8,714,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+284,,35.98055,34.23484,22.4,16.1,719,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+285,,35.98160,34.23463,22.8,14.8,728,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+286,,35.98154,34.23448,6.8,6.3,731,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+287,,35.98235,34.23478,23.9,19.7,733,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+288,,35.98255,34.23484,5.8,5.5,729,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+289,,35.98274,34.23527,22.5,21.0,722,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+290,,35.98387,34.23537,18.5,15.3,749,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+291,,35.97745,34.23469,24.4,22.3,750,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+292,,35.97886,34.23128,12.0,10.1,863,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+293,,35.97351,34.23524,28.1,22.8,603,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+294,,35.97331,34.23443,12.4,11.1,607,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+295,,35.97184,34.23252,18.5,11.3,684,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+296,,35.97053,34.23272,4.9,6.5,744,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+297,,35.99272,34.23848,11.8,19.4,726,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+298,,35.99213,34.23897,15.4,13.8,706,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+299,,35.99215,34.23951,15.3,10.9,697,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+300,,35.99225,34.24033,20.3,20.1,682,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+301,,35.99131,34.24138,13.2,7.7,656,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+302,,35.99210,34.24176,17.3,10.8,649,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+303,,35.99253,34.24279,23.3,13.2,601,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+304,,35.99322,34.23977,16.7,12.8,692,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+305,,35.97403,34.23947,24.8,19.1,540,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+306,College des Peres Antonins,35.97324,34.23957,43.7,14.8,549,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+307,,35.98863,34.23367,16.8,15.6,899,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+308,,35.98889,34.23394,11.9,7.7,888,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+309,,35.98876,34.23388,7.9,6.6,889,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+310,,35.98991,34.23155,11.4,10.3,961,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+311,,35.99003,34.23154,6.3,4.3,962,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+312,,35.99071,34.23137,18.0,12.1,962,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+313,,35.98737,34.23129,17.3,16.8,941,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+314,,35.98852,34.23228,21.1,18.2,927,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+315,,35.98836,34.25190,6.0,4.5,414,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+316,,35.97602,34.23625,22.5,19.6,663,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+317,,35.97804,34.23690,34.1,16.0,641,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+318,,35.97918,34.23976,19.4,16.9,583,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+319,,35.97911,34.23944,20.8,11.3,584,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+320,,35.97900,34.23908,24.7,7.8,584,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+321,,35.97803,34.23919,14.3,12.6,575,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+322,,35.97708,34.23943,17.3,13.2,568,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+323,,35.97892,34.23991,19.8,19.3,576,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+324,,35.97698,34.23963,17.3,11.0,566,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+325,,35.97670,34.23973,13.8,12.7,557,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+326,,35.97618,34.23992,15.9,14.4,548,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+327,,35.97722,34.23968,12.1,11.9,566,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+328,,35.97736,34.23971,7.3,10.6,565,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+329,,35.97781,34.23982,19.1,16.7,560,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+330,,35.97745,34.23980,21.8,9.9,561,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+331,,35.97705,34.23979,13.9,13.2,559,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+332,,35.97688,34.23937,19.5,14.4,569,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+333,,35.97688,34.23976,16.0,13.8,558,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+334,,35.97644,34.23969,15.8,14.6,556,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+335,,35.97663,34.23954,17.6,15.0,566,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+336,,35.97614,34.23963,16.9,13.9,554,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+337,,35.97612,34.23920,19.3,16.8,569,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+338,,35.97577,34.23950,20.1,16.7,555,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+339,,35.97559,34.23941,17.2,14.8,555,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+340,,35.97493,34.23959,17.8,12.8,548,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+341,,35.97443,34.23901,30.4,15.8,550,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+342,,35.97431,34.23963,18.6,17.3,541,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+343,,35.97446,34.23943,14.4,13.0,547,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+344,,35.98984,34.23823,22.3,14.2,742,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+345,,35.98624,34.23833,15.0,10.1,757,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+346,,35.98616,34.23778,27.7,7.5,778,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+347,,35.98674,34.23664,17.5,11.6,827,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+348,,35.98517,34.23822,17.4,9.2,757,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+349,,35.98732,34.23939,11.3,7.8,700,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+350,,35.98937,34.23959,23.7,7.2,682,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+351,,35.99031,34.24006,21.4,11.3,673,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+352,,35.98973,34.23699,22.8,18.4,784,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+353,,35.98365,34.25270,16.4,15.1,442,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+354,,35.98423,34.25269,9.8,9.7,459,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+355,,35.98429,34.25290,10.9,7.2,459,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+356,,35.99324,34.24356,12.9,12.6,594,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+357,,35.99242,34.24267,26.6,9.8,607,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+358,,35.99090,34.24263,32.8,15.2,610,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+359,,35.99303,34.24068,18.2,7.0,672,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+360,,35.98329,34.25272,16.6,12.8,432,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+361,,35.98370,34.25252,17.1,15.5,445,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+362,,35.98461,34.25262,16.2,6.8,463,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+363,,35.98399,34.25226,6.8,6.3,448,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+364,,35.98365,34.25231,11.4,11.1,442,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+365,,35.98410,34.25229,5.9,5.2,452,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+366,,35.98463,34.25249,15.0,7.0,466,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+367,,35.98440,34.25252,12.8,5.3,464,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+368,,35.98466,34.25282,9.9,5.4,465,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+369,,35.98492,34.25271,8.1,6.8,468,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+370,,35.98496,34.25283,6.1,5.7,468,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+371,,35.98473,34.25281,7.3,4.6,466,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+372,,35.99334,34.23306,18.4,11.8,899,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+373,,35.99169,34.23453,18.3,16.3,861,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+374,,35.99301,34.23865,12.1,7.8,725,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+375,,35.97387,34.23568,18.8,12.5,600,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+376,,35.97395,34.23587,16.6,14.7,599,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+377,,35.97407,34.23609,17.3,15.3,597,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+378,,35.97367,34.23629,11.7,10.8,586,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+379,,35.97406,34.23656,22.1,20.5,589,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+380,,35.97382,34.23690,23.9,14.4,572,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+381,,35.97268,34.23742,32.1,13.8,585,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+382,,35.97328,34.23883,20.0,14.0,551,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+383,,35.97331,34.23853,23.3,11.2,556,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+384,Block with round balconies,35.97274,34.23935,29.1,17.1,554,individual model,4,red tiles,OpenStreetMap,photo,estimate,photo
+385,Wakim shop building,35.97251,34.23953,18.2,15.8,553,individual model,2,flat or slab,OpenStreetMap,photo,photo,photo
+386,Cream block house,35.97230,34.23960,26.1,16.8,556,individual model,2,flat or slab,OpenStreetMap,photo,estimate,photo
+387,Unfinished house,35.97214,34.23972,10.1,7.3,555,individual model,1,flat or slab,OpenStreetMap,photo,estimate,photo
+388,,35.97359,34.23891,19.2,8.0,549,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+389,Stone house by the college court,35.97253,34.23984,9.8,5.7,550,individual model,1,red tiles,OpenStreetMap,photo,photo,photo
+390,,35.97096,34.23955,13.2,10.4,568,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+391,,35.96943,34.23966,17.8,14.0,546,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+392,,35.96915,34.23990,31.1,15.8,538,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+393,,35.96911,34.23914,13.2,9.6,556,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+394,,35.96884,34.23907,17.0,11.4,555,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+395,,35.97903,34.23145,9.3,5.3,863,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+396,,35.98307,34.24512,18.2,12.2,555,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+397,,35.98307,34.24546,38.6,12.7,548,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+398,,35.98380,34.24472,11.5,10.4,555,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+399,,35.98641,34.24343,18.8,14.7,578,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+400,,35.98599,34.24372,14.7,11.9,566,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+401,,35.98706,34.24335,14.2,10.3,575,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+402,,35.98792,34.24346,22.2,12.5,576,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+403,,35.98957,34.24386,21.0,17.1,542,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+404,,35.98934,34.24336,12.3,17.0,581,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+405,,35.98995,34.24329,20.0,14.3,584,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+406,,35.98918,34.24265,23.2,20.8,603,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+407,,35.98894,34.24274,33.2,15.3,597,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+408,,35.99016,34.24222,17.3,12.3,621,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+409,,35.99036,34.24120,13.7,8.0,642,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+410,,35.98952,34.24129,15.4,11.2,619,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+411,,35.98982,34.24160,13.9,10.1,626,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+412,,35.99036,34.24138,18.4,12.2,640,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+413,,35.98997,34.24193,15.5,12.4,627,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+414,,35.98945,34.24190,11.2,6.9,612,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+415,,35.98976,34.24225,26.6,17.8,615,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+416,,35.99274,34.24249,17.3,12.0,610,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+417,,35.99295,34.24225,21.4,9.0,618,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+418,,35.99327,34.24235,16.4,8.8,606,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+419,,35.98677,34.24199,25.6,14.3,610,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+420,,35.98647,34.24187,17.1,12.2,614,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+421,,35.98623,34.24190,12.8,14.3,614,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+422,,35.98533,34.24159,20.5,12.8,626,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+423,,35.98569,34.24207,11.3,14.3,608,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+424,,35.98544,34.24299,14.1,9.8,592,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+425,,35.98306,34.25262,15.4,8.2,421,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+426,,35.98326,34.25248,10.9,7.5,432,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+427,,35.98335,34.25260,4.3,5.1,433,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+428,,35.98348,34.25253,17.3,9.4,439,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+429,,35.98442,34.25243,12.3,7.8,463,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+430,,35.98426,34.25247,9.8,9.1,458,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+431,,35.98485,34.25263,6.7,4.0,467,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+432,,35.98474,34.25289,4.8,3.6,466,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+433,,35.98440,34.25261,9.7,3.6,461,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+434,,35.98713,34.24218,9.4,5.7,600,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+435,,35.98565,34.24365,13.4,4.9,569,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+436,,35.98662,34.24145,15.3,12.7,626,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+437,,35.98700,34.24134,15.2,13.8,628,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+438,,35.98711,34.24152,11.8,6.8,616,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+439,,35.98584,34.24173,7.1,7.0,615,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+440,,35.98579,34.24188,10.9,5.6,611,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+441,,35.98560,34.24251,4.3,3.3,600,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+442,,35.98568,34.24255,7.9,4.4,599,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+443,,35.98570,34.24242,14.4,15.9,601,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+444,,35.98638,34.24252,27.9,11.1,598,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+445,,35.98623,34.24291,6.6,5.0,593,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+446,,35.98630,34.24297,5.0,3.7,590,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+447,,35.98637,34.24290,17.3,9.3,592,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+448,,35.98658,34.24298,18.6,9.8,584,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+449,,35.98717,34.24384,17.1,13.3,543,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+450,,35.98845,34.24238,8.6,4.9,598,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+451,,35.98884,34.24190,19.4,15.6,606,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+452,,35.98931,34.24217,15.5,7.9,612,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+453,,35.98913,34.24211,13.3,10.3,608,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+454,,35.98821,34.24187,13.7,14.4,608,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+455,,35.96638,34.24567,16.0,11.7,482,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+456,,35.96842,34.24473,16.0,9.8,494,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+457,,35.99273,34.24173,7.3,7.3,643,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+458,,35.99326,34.24015,8.9,6.6,682,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+459,,35.99320,34.24150,15.0,6.8,642,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+460,,35.98339,34.24268,10.9,6.8,602,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+461,,35.98395,34.24246,11.2,10.3,604,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+462,,35.98368,34.24259,19.8,10.6,603,chapel,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+463,,35.98404,34.24268,11.3,7.0,599,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+464,,35.98494,34.24257,16.3,15.2,598,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+465,,35.98497,34.24229,9.6,19.1,606,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+466,,35.98301,34.24187,13.3,9.6,626,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+467,,35.98280,34.24190,9.0,15.3,625,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+468,,35.98333,34.24116,14.7,9.0,640,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+469,,35.98350,34.24120,9.3,7.9,640,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+470,,35.98347,34.24145,8.3,10.9,634,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+471,,35.98372,34.24150,12.3,8.8,633,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+472,,35.98372,34.24124,11.8,11.7,639,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+473,,35.98491,34.24113,10.4,6.8,639,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+474,,35.98478,34.24147,15.0,10.7,630,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+475,,35.98200,34.24097,9.1,7.1,635,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+476,,35.98137,34.24040,14.9,9.3,624,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+477,,35.98075,34.24106,9.1,7.7,607,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+478,,35.98122,34.24112,17.0,11.8,623,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+479,,35.97967,34.24265,10.1,8.7,573,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+480,,35.97969,34.24254,14.0,10.6,578,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+481,,35.98054,34.24258,15.9,13.4,585,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+482,,35.98147,34.24289,14.3,10.2,590,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+483,,35.98179,34.24292,10.6,7.8,591,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+484,,35.98274,34.24291,14.8,4.3,598,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+485,,35.98271,34.24304,14.9,11.8,593,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+486,,35.98256,34.24309,12.3,10.6,592,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+487,,35.98242,34.24311,14.2,9.4,591,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+488,,35.98246,34.24298,19.3,7.5,595,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+489,,35.98223,34.24307,10.6,8.1,593,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+490,,35.98169,34.24335,15.3,11.8,584,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+491,,35.98254,34.24330,13.5,8.3,591,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+492,,35.98274,34.24324,12.7,11.7,593,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+493,,35.98180,34.24352,12.1,6.6,581,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+494,,35.98197,34.24352,15.6,10.8,584,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+495,,35.98193,34.24367,11.3,8.9,578,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+496,,35.98212,34.24380,12.1,7.9,576,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+497,,35.98295,34.24365,11.9,8.4,581,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+498,,35.98284,34.24367,6.2,5.4,582,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+499,,35.98256,34.24360,9.8,9.1,583,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+500,,35.98239,34.24366,15.9,10.3,581,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+501,,35.98285,34.24386,10.3,10.2,578,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+502,,35.98303,34.24390,14.2,6.8,574,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+503,,35.98312,34.24409,11.7,7.1,571,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+504,,35.98305,34.24332,8.1,5.3,589,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+505,,35.98304,34.24347,10.9,9.0,585,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+506,,35.98336,34.24354,12.0,9.7,578,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+507,,35.98377,34.24355,20.1,9.8,574,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+508,,35.98310,34.24312,19.0,11.8,594,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+509,,35.98368,34.24303,7.1,9.2,592,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+510,,35.98356,34.24296,7.7,7.1,594,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+511,,35.98368,34.24287,12.8,12.8,599,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+512,,35.98411,34.24289,10.9,8.4,596,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+513,,35.98395,34.24285,13.1,12.3,598,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+514,,35.98451,34.24293,11.1,7.7,593,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+515,,35.98463,34.24292,8.8,8.3,593,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+516,,35.98463,34.24333,8.8,7.8,576,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+517,,35.98478,34.24351,14.0,5.2,570,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+518,,35.98448,34.24350,10.2,7.1,570,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+519,,35.98488,34.24384,9.7,7.5,563,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+520,,35.98371,34.24374,11.2,8.8,573,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+521,,35.98344,34.24384,7.8,6.3,574,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+522,,35.98134,34.24372,9.3,7.7,576,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+523,,35.98146,34.24377,11.3,8.3,577,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+524,,35.97987,34.24436,13.8,12.9,563,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+525,,35.98007,34.24382,12.3,11.8,568,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+526,,35.98039,34.24390,17.1,9.9,568,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+527,,35.98031,34.24367,23.8,11.6,571,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+528,,35.98017,34.24350,11.7,9.3,571,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+529,,35.98051,34.24339,16.4,11.8,576,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+530,,35.98028,34.24333,12.5,12.4,575,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+531,,35.98014,34.24320,7.8,7.3,574,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+532,,35.97981,34.24296,16.1,15.3,574,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+533,,35.98015,34.24294,12.8,9.8,574,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+534,,35.98040,34.24308,9.4,8.0,575,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+535,,35.97983,34.24498,17.1,15.8,551,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+536,,35.98126,34.24521,22.9,12.5,538,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+537,,35.98122,34.24487,7.9,4.2,547,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+538,,35.98134,34.24494,18.0,13.8,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+539,,35.98152,34.24492,10.4,5.1,546,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+540,,35.98389,34.24476,9.0,3.7,551,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+541,,35.98078,34.24617,12.6,6.0,517,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+542,,35.97870,34.24461,14.5,7.6,551,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+543,,35.97917,34.24468,13.7,11.3,556,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+544,,35.97856,34.24468,13.3,5.8,548,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+545,,35.97812,34.24461,13.5,7.8,546,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+546,,35.97819,34.24467,10.9,6.8,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+547,,35.97798,34.24461,9.1,7.2,544,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+548,,35.97791,34.24466,15.0,8.3,542,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+549,,35.97752,34.24525,6.4,5.1,526,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+550,,35.97753,34.24510,16.4,8.4,532,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+551,,35.97526,34.24495,29.5,12.7,504,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+552,,35.97550,34.24487,15.9,10.0,511,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+553,,35.97765,34.24506,10.6,8.4,535,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+554,,35.97784,34.24516,16.8,15.6,534,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+555,,35.97801,34.24524,13.8,13.9,530,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+556,,35.97797,34.24552,14.7,12.1,519,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+557,,35.97689,34.24542,17.5,15.7,512,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+558,,35.97718,34.24514,15.0,5.9,528,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+559,,35.97658,34.24483,15.0,14.0,521,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+560,,35.97540,34.24460,29.8,9.2,518,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+561,,35.97539,34.24475,21.8,14.4,514,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+562,,35.97491,34.24468,28.6,9.3,475,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+563,,35.97474,34.24487,34.8,17.6,453,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+564,,35.98619,34.24124,8.7,8.2,628,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+565,,35.98630,34.24120,14.3,7.8,630,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+566,,35.98569,34.24097,12.3,9.4,640,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+567,,35.98524,34.24122,11.3,14.4,637,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+568,,35.98800,34.24044,22.7,16.8,653,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+569,,35.98856,34.24068,12.7,19.2,645,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+570,,35.98824,34.24106,15.8,12.6,628,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+571,,35.99032,34.24201,21.2,12.9,629,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+572,,35.98940,34.24282,7.3,14.4,600,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+573,,35.98590,34.24153,18.5,15.8,624,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+574,,35.98645,34.24152,13.8,15.4,625,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+575,,35.98618,34.24151,7.7,4.7,623,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+576,,35.98683,34.24136,11.2,10.3,628,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+577,,35.98742,34.24128,12.8,22.7,627,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+578,,35.98803,34.24205,10.7,11.8,607,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+579,,35.98767,34.24255,15.5,11.2,594,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+580,,35.98638,34.24320,14.8,11.2,580,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+581,,35.98568,34.24130,9.8,14.0,628,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+582,,35.98852,34.24109,13.2,6.3,623,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+583,,35.98902,34.24097,12.0,10.1,629,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+584,,35.99019,34.24383,8.0,6.0,530,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+585,,35.98771,34.24192,12.5,14.0,607,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+586,,35.98760,34.24192,13.5,5.1,607,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+587,,35.98772,34.24205,8.9,3.6,606,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+588,,35.98782,34.24225,6.9,6.7,600,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+589,,35.98569,34.24421,14.0,14.0,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+590,,35.98766,34.24210,8.6,7.8,606,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+591,,35.98749,34.24191,16.3,10.8,608,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+592,,35.98739,34.24214,11.4,7.4,603,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+593,,35.98927,34.24198,14.4,9.5,612,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+594,,35.98859,34.24255,6.5,4.3,595,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+595,,35.98837,34.24097,8.5,7.0,628,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+596,,35.98834,34.24114,5.1,4.0,621,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+597,,35.98519,34.24373,5.3,3.2,565,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+598,,35.98928,34.24230,23.1,3.7,612,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+599,,35.99016,34.24168,5.7,4.2,633,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+600,,35.99007,34.24177,7.3,6.5,630,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+601,,35.98811,34.24093,5.0,5.3,632,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+602,,35.98732,34.24190,5.4,6.9,607,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+603,,35.99304,34.24239,13.8,8.3,608,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+604,,35.99168,34.24352,27.3,8.1,580,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+605,,35.99287,34.24076,14.6,6.3,671,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+606,,35.98569,34.23381,14.5,10.9,836,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+607,,35.98646,34.23236,10.7,5.8,891,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+608,,35.98832,34.23536,4.1,4.1,856,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+609,,35.98889,34.23369,8.8,3.6,899,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+610,,35.98986,34.23377,13.3,5.1,907,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+611,,35.98574,34.23465,8.1,6.1,815,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+612,,35.98958,34.23307,4.4,7.3,923,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+613,,35.98958,34.23412,9.8,10.7,890,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+614,,35.98273,34.23394,10.5,8.9,764,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+615,,35.98422,34.23121,9.5,6.4,886,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+616,,35.98107,34.23347,18.3,4.3,772,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+617,,35.98405,34.23533,8.6,4.7,756,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+618,,35.97809,34.23108,5.8,5.0,839,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+619,,35.97826,34.23435,7.8,7.3,776,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+620,,35.97932,34.23536,11.8,4.2,712,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+621,,35.97384,34.23430,10.6,5.6,614,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+622,,35.97317,34.23493,8.4,6.4,599,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+623,,35.97160,34.23411,8.0,4.6,673,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+624,,35.97288,34.23373,9.3,8.5,630,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+625,,35.96912,34.23133,11.3,10.9,834,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+626,,35.96769,34.23111,12.7,11.5,876,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+627,,35.96696,34.23101,8.1,7.4,881,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+628,,35.96682,34.23154,16.9,6.5,865,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+629,,35.96859,34.23898,21.7,6.8,557,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+630,,35.96568,34.23555,9.0,5.7,705,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+631,,35.97392,34.23906,17.0,9.2,547,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+632,,35.97110,34.23990,21.6,13.7,556,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+633,,35.97091,34.23788,18.0,7.1,640,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+634,,35.96966,34.23787,10.1,8.2,621,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+635,,35.97970,34.23858,13.7,7.9,597,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+636,,35.97738,34.23766,13.1,4.3,617,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+637,,35.97719,34.23665,20.8,8.7,660,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+638,,35.97691,34.23668,6.3,7.3,658,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+639,,35.97880,34.23612,9.9,6.0,674,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+640,,35.97866,34.23619,14.2,11.6,674,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+641,,35.97925,34.23991,6.2,3.1,584,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+642,,35.97951,34.23999,18.1,12.8,591,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+643,,35.97919,34.23909,8.3,6.6,587,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+644,,35.97756,34.23985,12.2,10.9,561,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+645,,35.97640,34.23994,18.7,11.9,549,souk house with shops,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+646,,35.97471,34.23924,21.1,15.0,550,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+647,,35.98108,34.23815,47.7,15.7,643,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+648,,35.98159,34.23943,11.4,6.9,646,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+649,,35.98348,34.23981,9.2,5.5,691,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+650,,35.98273,34.23876,6.1,13.3,686,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+651,,35.98048,34.23851,11.3,8.5,619,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+652,,35.98256,34.23677,26.4,5.3,694,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+653,,35.98214,34.23663,5.6,4.8,678,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+654,,35.98147,34.23664,8.9,7.3,670,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+655,,35.98193,34.23672,5.2,4.7,672,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+656,,35.98052,34.23582,6.7,6.7,680,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+657,,35.98051,34.23594,11.3,3.5,675,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+658,,35.98028,34.23593,11.3,27.9,675,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+659,,35.98639,34.23829,6.0,5.3,758,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+660,,35.99001,34.23879,11.1,6.9,706,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+661,,35.97939,34.24380,15.3,9.7,563,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+662,,35.97892,34.24457,14.2,7.8,555,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+663,,35.97889,34.24438,12.6,13.1,555,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+664,,35.97888,34.24388,6.2,5.3,554,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+665,,35.97945,34.24451,13.5,10.4,559,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+666,,35.97731,34.24181,5.0,5.0,514,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+667,,35.97724,34.24188,8.4,4.3,514,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+668,,35.97712,34.24193,4.7,4.5,512,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+669,,35.97710,34.24186,6.2,6.0,505,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+670,,35.97655,34.24265,7.9,12.4,509,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+671,,35.97702,34.24358,6.7,4.0,524,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+672,,35.97705,34.24391,15.3,9.1,531,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+673,,35.97658,34.24422,5.7,4.4,525,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+674,,35.97645,34.24420,6.8,5.3,523,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+675,,35.97639,34.24453,12.6,10.6,520,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+676,,35.97787,34.24347,5.8,8.2,539,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+677,,35.97716,34.24326,3.7,3.7,526,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+678,,35.97724,34.24323,5.8,4.8,528,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+679,,35.97724,34.24246,9.3,8.3,539,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+680,,35.97766,34.24319,19.4,11.3,534,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+681,,35.97780,34.24223,11.1,7.2,549,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+682,,35.97765,34.24224,5.3,4.3,545,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+683,,35.97772,34.24230,7.0,3.6,548,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+684,,35.97748,34.24254,15.6,5.2,544,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+685,,35.97754,34.24247,13.1,4.9,545,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+686,,35.97764,34.24273,10.2,7.8,542,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+687,,35.97766,34.24170,8.6,12.5,528,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+688,,35.97845,34.24047,18.6,6.7,562,souk house with shops,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+689,,35.97941,34.24060,8.5,4.5,587,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+690,,35.97950,34.24067,8.2,6.7,590,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+691,,35.97955,34.24147,8.2,6.3,579,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+692,,35.97960,34.24160,14.6,9.0,582,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+693,,35.97937,34.24213,6.3,6.0,576,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+694,,35.97926,34.24205,16.9,10.6,573,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+695,,35.97823,34.24201,5.4,3.4,552,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+696,,35.97829,34.24209,10.1,7.7,554,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+697,,35.97951,34.24317,9.2,7.1,564,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+698,,35.97884,34.24342,11.7,7.8,555,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+699,,35.97908,34.24433,6.1,3.1,559,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+700,,35.97919,34.24419,16.8,10.6,562,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+701,,35.97607,34.24433,17.4,8.2,522,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+702,,35.97592,34.24438,5.8,12.7,521,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+703,,35.97587,34.24426,11.3,8.8,523,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+704,,35.97565,34.24413,7.3,4.3,523,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+705,,35.97623,34.24414,7.5,7.3,523,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+706,,35.97620,34.24422,11.5,3.3,523,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+707,,35.97607,34.24400,13.8,5.8,521,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+708,,35.97465,34.24444,20.7,14.0,433,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+709,,35.97468,34.24421,29.8,13.8,456,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+710,,35.97922,34.24257,7.0,5.7,570,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+711,,35.97907,34.24258,7.5,6.3,567,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+712,,35.97140,34.24150,7.7,4.7,523,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+713,,35.96865,34.24433,13.9,13.3,514,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+714,,35.96555,34.24306,7.2,4.7,573,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+715,,35.96573,34.24239,16.9,12.8,583,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+716,,35.96776,34.24361,11.0,8.4,528,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+717,,35.96581,34.24334,10.7,6.2,564,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+718,,35.96595,34.24328,6.1,10.3,564,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+719,,35.98795,34.24834,15.8,5.7,176,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+720,,35.98515,34.24363,7.0,10.1,571,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+721,,35.98484,34.24373,7.7,16.8,566,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+722,,35.98464,34.24371,17.0,8.8,570,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+723,,35.98031,34.24640,14.9,11.2,510,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+724,,35.98320,34.24536,6.8,4.8,550,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+725,,35.98089,34.24513,15.7,12.0,541,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+726,,35.97641,34.24529,10.9,3.7,501,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+727,,35.97742,34.24514,7.9,5.4,529,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+728,,35.97745,34.24522,5.8,4.3,527,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+729,,35.97732,34.24530,17.0,7.8,525,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+730,,35.97850,34.24459,6.4,6.4,550,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+731,,35.97941,34.24573,7.2,6.0,522,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+732,,35.97923,34.24549,12.8,7.2,529,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+733,,35.97803,34.24595,15.3,13.7,505,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+734,,35.97652,34.24536,7.0,6.1,504,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+735,,35.97808,34.24475,7.2,6.3,542,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+736,,35.98412,34.25220,7.7,9.5,449,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+737,,35.98388,34.25252,8.3,5.2,449,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+738,,35.98397,34.25250,16.1,8.8,451,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+739,,35.98429,34.25279,8.3,4.8,459,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+740,,35.98418,34.25277,12.1,3.6,455,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+741,,35.98404,34.25276,13.9,7.3,450,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+742,,35.98399,34.25265,5.9,5.8,450,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+743,,35.98321,34.25264,15.8,5.1,430,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+744,,35.98387,34.25236,11.3,8.3,448,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+745,,35.98389,34.25222,8.4,7.7,442,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+746,,35.98412,34.25241,9.8,8.5,455,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+747,,35.98433,34.25234,10.2,5.6,459,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+748,,35.98484,34.25278,9.9,6.5,467,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+749,,35.98475,34.25268,9.3,3.7,466,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+750,,35.99267,34.25264,8.2,4.5,584,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+751,,35.99285,34.25269,6.6,6.5,584,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+752,,35.98006,34.24033,13.9,7.3,600,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+753,,35.97979,34.24055,8.8,5.8,593,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+754,,35.97987,34.24049,9.5,8.7,599,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+755,,35.98023,34.24054,24.1,9.8,602,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+756,,35.98906,34.23402,8.7,2.6,887,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+757,,35.98974,34.23410,8.2,6.9,891,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+758,,35.97556,34.23952,11.2,4.1,549,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+759,,35.97538,34.23944,17.1,11.6,552,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+760,,35.97473,34.23986,8.9,6.5,541,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+761,,35.97625,34.23927,13.7,6.1,568,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+762,,35.96633,34.23488,5.2,3.5,721,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+763,,35.96636,34.24048,5.8,6.4,571,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+764,,35.96926,34.24107,4.3,3.1,510,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+765,,35.96901,34.24105,5.4,4.8,506,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+766,Antonine college - stone wing,35.97305,34.24029,10.7,31.9,539,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+767,Antonine college - stone wing,35.97304,34.24015,9.4,10.8,542,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+768,Antonine college - stone wing,35.97321,34.24016,13.2,31.9,544,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+769,Antonine college - stone wing,35.97324,34.24003,9.4,13.4,545,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+770,Antonine college - stone wing,35.97340,34.24002,14.9,31.9,547,individual model,2,red tiles,OpenStreetMap,photo,photo,photo
+771,,35.98095,34.24272,5.7,5.9,588,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+772,,35.98081,34.24268,20.3,22.9,588,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+773,,35.98074,34.24256,6.2,7.4,589,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+774,,35.98424,34.24299,4.2,7.4,593,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+775,,35.98429,34.24300,4.8,10.4,593,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+776,,35.98435,34.24299,6.1,7.4,593,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+777,,35.98041,34.24428,11.3,15.8,565,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+778,,35.98033,34.24433,5.6,6.6,564,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+779,,35.98066,34.24394,18.3,14.3,569,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+780,,35.98086,34.24392,14.1,31.2,568,central-hall stone house,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+781,,35.98219,34.24337,14.3,14.5,588,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+782,,35.98231,34.24331,10.3,6.7,590,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+783,,35.98517,34.24301,4.0,5.3,588,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+784,,35.98512,34.24294,11.8,10.9,593,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+785,,35.98081,34.24302,3.3,15.5,584,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+786,,35.98076,34.24309,14.0,19.0,584,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+787,,35.98065,34.24314,7.6,9.4,579,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+788,,35.98060,34.24322,7.6,7.8,576,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+789,,35.98072,34.24326,15.8,15.0,577,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+790,,35.96644,34.24467,10.6,13.8,516,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+791,,35.96649,34.24460,4.6,30.3,520,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+792,,35.96653,34.24453,7.8,27.3,521,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+793,,35.96665,34.24443,21.3,19.6,521,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+794,,35.96682,34.24439,9.6,23.5,519,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+795,,35.96690,34.24441,2.3,29.6,518,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+796,,35.96699,34.24441,14.4,14.8,514,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+797,,35.96717,34.24158,3.6,9.9,550,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+798,,35.96710,34.24154,6.9,20.8,552,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+799,,35.96714,34.24146,8.9,12.3,550,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+800,,35.96582,34.24197,8.0,9.1,580,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+801,,35.96579,34.24189,10.7,17.1,581,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+802,,35.96576,34.24182,5.4,8.4,581,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+803,,35.97112,34.24029,4.1,9.9,546,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+804,,35.97112,34.24021,7.3,23.5,551,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+805,,35.97110,34.24014,4.8,15.4,551,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+806,,35.97107,34.24013,2.4,6.3,551,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+807,,35.97702,34.24458,4.0,16.7,531,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+808,,35.97709,34.24453,13.0,22.8,535,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+809,,35.97715,34.24445,2.2,9.5,535,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+810,,35.97784,34.24415,8.9,11.5,544,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+811,,35.97793,34.24415,7.1,15.1,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+812,,35.97797,34.24364,4.8,15.3,542,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+813,,35.97790,34.24367,8.8,20.7,543,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+814,,35.97781,34.24365,8.1,15.4,540,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+815,,35.97697,34.24372,10.2,10.5,523,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+816,,35.97687,34.24373,7.3,3.8,522,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+817,,35.97729,34.24371,5.7,10.2,533,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+818,,35.97730,34.24378,8.9,14.9,534,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+819,,35.97754,34.24357,5.6,8.7,533,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+820,,35.97751,34.24349,11.5,4.4,532,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+821,,35.97850,34.24413,14.4,12.5,550,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+822,,35.97849,34.24422,3.8,4.9,552,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+823,,35.97904,34.24399,10.4,10.5,557,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+824,,35.97894,34.24406,13.6,17.8,558,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+825,,35.97959,34.24396,11.1,16.8,566,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+826,,35.97956,34.24388,5.4,8.7,565,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+827,,35.97897,34.24356,11.4,11.3,555,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+828,,35.97908,34.24355,9.1,16.8,557,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+829,,35.97846,34.24287,11.6,10.8,556,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+830,,35.97856,34.24285,5.8,5.7,557,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+831,,35.97766,34.24298,5.7,6.6,539,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+832,,35.97777,34.24291,15.5,20.3,544,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+833,,35.97854,34.24242,8.2,7.3,560,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+834,,35.97856,34.24250,8.3,14.3,559,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+835,,35.97950,34.24225,6.3,7.3,577,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+836,,35.97954,34.24233,11.5,14.0,578,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+837,,35.97959,34.24215,10.0,12.3,581,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+838,,35.97965,34.24222,7.3,5.8,581,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+839,,35.97918,34.24155,7.7,13.5,576,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+840,,35.97922,34.24162,8.8,6.3,577,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+841,,35.97775,34.24203,8.9,17.2,545,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+842,,35.97768,34.24210,10.2,10.8,544,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+843,,35.97815,34.24062,4.5,6.3,551,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+844,,35.97823,34.24053,15.8,20.3,562,souk house with shops,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+845,,35.97478,34.23992,3.6,4.7,538,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+846,,35.97474,34.24004,15.5,26.3,536,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+847,,35.97984,34.23836,12.3,22.8,605,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+848,,35.97991,34.23820,22.3,9.8,607,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+849,,35.98181,34.23486,4.3,8.2,724,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+850,,35.98185,34.23483,5.8,19.3,725,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+851,,35.98192,34.23481,6.8,22.3,727,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+852,,35.98201,34.23480,9.6,14.8,729,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+853,,35.98210,34.23486,5.2,3.4,727,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+854,,35.98214,34.23483,4.0,7.3,729,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+855,,35.98316,34.23378,21.4,26.3,784,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+856,,35.98309,34.23388,3.3,18.8,775,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+857,,35.98303,34.23389,5.4,12.5,774,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+858,,35.98205,34.23386,12.8,16.6,762,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+859,,35.98195,34.23382,6.8,21.9,762,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+860,,35.98191,34.23375,9.9,15.3,762,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+861,,35.96996,34.23981,4.1,6.9,546,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+862,,35.96989,34.23981,8.3,17.0,547,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+863,,35.96980,34.23983,8.8,16.9,546,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+864,,35.96968,34.23984,12.5,14.2,545,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+865,,35.99055,34.25218,14.5,14.0,559,concrete / unfinished,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+866,,35.99043,34.25216,6.2,7.7,558,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+867,,35.98371,34.24487,17.7,9.4,554,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+868,,35.98335,34.24495,2.8,16.8,557,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+869,,35.98337,34.24497,2.1,18.8,556,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+870,,35.98335,34.24504,3.9,5.0,555,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+871,,35.98349,34.24327,8.9,15.7,586,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+872,,35.98344,34.24335,9.3,7.7,582,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+873,,35.98606,34.24347,6.0,12.2,576,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+874,,35.98605,34.24353,6.4,17.3,571,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+875,,35.98608,34.24357,4.6,13.5,570,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+876,,35.98551,34.24394,8.2,9.9,554,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+877,,35.98546,34.24387,8.0,20.9,558,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+878,,35.98547,34.24380,6.2,18.5,562,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+879,,35.98765,34.24343,12.4,11.1,575,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+880,,35.98758,34.24350,5.2,2.6,570,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+881,,35.98870,34.24354,4.1,6.0,575,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+882,,35.98866,34.24354,3.2,8.5,576,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+883,,35.98854,34.24357,15.3,20.3,577,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+884,,35.98846,34.24351,2.6,9.3,577,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+885,,35.98904,34.24324,10.6,22.9,585,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+886,,35.98905,34.24332,5.2,15.9,580,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+887,,35.98910,34.24336,2.3,3.6,577,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+888,,35.98972,34.24332,4.8,15.4,584,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+889,,35.98961,34.24333,15.6,17.6,584,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+890,,35.98951,34.24333,2.1,9.1,583,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+891,,35.98954,34.24253,8.8,18.4,611,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+892,,35.98962,34.24257,7.4,24.6,609,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+893,,35.98972,34.24256,4.4,12.0,608,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+894,,35.98960,34.24153,6.3,14.8,617,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+895,,35.98970,34.24147,14.7,13.8,620,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+896,,35.98922,34.24130,2.4,3.3,617,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+897,,35.98929,34.24129,9.4,15.8,617,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+898,,35.98934,34.24123,5.1,8.0,619,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+899,,35.98905,34.24143,3.0,12.4,613,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+900,,35.98905,34.24134,16.9,16.1,615,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+901,,35.99022,34.24188,4.4,11.8,630,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+902,,35.99031,34.24177,4.4,5.7,633,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+903,,35.99029,34.24186,4.9,25.3,632,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+904,,35.99030,34.24192,3.8,6.1,630,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+905,,35.99038,34.24183,3.8,8.6,634,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+906,,35.98747,34.24166,6.4,13.8,613,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+907,,35.98740,34.24167,5.8,17.2,612,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+908,,35.98734,34.24166,5.8,13.7,612,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+909,,35.98680,34.24171,2.3,9.9,613,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+910,,35.98672,34.24167,12.3,17.9,616,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+911,,35.98664,34.24168,2.2,14.0,615,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+912,,35.98661,34.24169,2.7,11.1,615,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+913,,35.98651,34.24161,3.8,6.2,618,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+914,,35.98645,34.24169,14.0,14.6,615,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+915,,35.98556,34.24190,3.8,4.8,612,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+916,,35.98566,34.24182,17.7,11.3,613,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+917,,35.98359,34.25240,8.3,4.0,442,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+918,,35.98350,34.25239,5.7,12.3,441,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+919,,35.98682,34.24253,10.7,6.4,594,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+920,,35.98673,34.24256,7.5,3.5,595,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+921,,35.98521,34.24212,10.0,13.7,608,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+922,,35.98524,34.24205,5.4,7.8,610,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+923,,35.98585,34.24288,14.8,13.5,596,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+924,,35.98582,34.24280,3.9,6.8,596,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+925,,35.98940,34.24213,7.3,14.2,614,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+926,,35.99212,34.24266,18.8,11.3,615,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+927,,35.99200,34.24275,11.9,14.3,613,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+928,,35.97984,34.24223,3.3,7.5,581,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+929,,35.97991,34.24228,13.6,12.4,580,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+930,,35.98002,34.24234,9.3,21.4,582,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+931,,35.98072,34.24367,5.7,10.5,572,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+932,,35.98075,34.24358,13.2,17.8,573,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+933,,35.97948,34.24467,11.1,15.4,557,apartment building,3,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+934,,35.97951,34.24476,9.8,11.3,554,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+935,,35.97870,34.24475,4.5,6.1,547,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+936,,35.97875,34.24471,8.8,13.4,549,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+937,,35.97879,34.24464,6.4,6.1,551,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+938,,35.97830,34.24464,5.7,10.8,548,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+939,,35.97822,34.24461,8.8,6.4,547,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+940,,35.97794,34.24494,7.8,7.2,536,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+941,,35.97801,34.24497,5.6,11.9,536,small old stone house,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+942,,35.97805,34.24497,2.0,2.7,536,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+943,,35.97752,34.24541,10.4,7.5,518,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+944,,35.97744,34.24543,5.8,12.7,519,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+945,,35.97737,34.24545,8.0,10.6,516,small old stone house,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+946,,35.97716,34.24559,2.5,8.5,504,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+947,,35.97716,34.24556,2.8,16.3,507,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+948,,35.97712,34.24552,9.8,21.0,512,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+949,,35.97716,34.24544,4.3,6.2,516,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+950,,35.97683,34.24497,4.5,7.5,524,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+951,,35.97679,34.24494,5.8,11.4,524,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+952,,35.97675,34.24487,10.3,13.3,524,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+953,,35.98586,34.24112,2.9,2.6,635,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+954,,35.98585,34.24119,12.7,11.7,632,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+955,,35.98820,34.24074,9.5,11.9,645,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+956,,35.98830,34.24073,7.6,6.3,644,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+957,,35.98837,34.24067,9.2,12.8,648,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+958,,35.98768,34.24106,2.8,3.9,628,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+959,,35.98776,34.24104,13.0,9.9,629,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+960,,35.98789,34.24099,11.8,6.2,630,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+961,,35.98783,34.24191,4.5,8.7,607,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+962,,35.98788,34.24192,5.9,12.8,607,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+963,,35.98796,34.24190,7.7,9.7,607,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+964,,35.98754,34.24264,2.9,9.7,589,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+965,,35.98753,34.24260,5.8,7.1,592,small outbuilding,1,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+966,,35.98750,34.24277,3.9,7.8,586,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+967,,35.98748,34.24271,8.8,13.0,588,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+968,,35.98848,34.24183,3.0,4.4,608,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+969,,35.98847,34.24189,9.3,14.1,605,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+970,,35.98688,34.24275,9.8,10.8,589,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+971,,35.98696,34.24271,7.3,13.3,587,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+972,,35.98704,34.24268,7.4,11.1,587,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+973,,35.98708,34.24264,3.2,4.7,589,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+974,,35.98820,34.24221,10.7,17.2,601,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+975,,35.98816,34.24228,5.1,9.1,599,apartment building,3,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+976,,35.98700,34.24175,6.8,7.6,611,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+977,,35.98707,34.24171,5.3,15.1,611,new villa,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+978,,35.98711,34.24168,2.4,8.9,611,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+979,,35.98715,34.24166,5.7,4.7,613,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+980,,35.98925,34.24243,13.7,11.8,610,central-hall stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+981,,35.98917,34.24248,4.3,2.3,607,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+982,,35.98175,34.23340,4.8,6.5,766,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+983,,35.98171,34.23342,3.1,4.5,765,small outbuilding,1,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+984,,35.97823,34.24308,6.8,12.1,549,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+985,,35.97821,34.24315,8.3,18.0,548,small old stone house,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+986,,35.97825,34.24321,5.5,12.1,547,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+987,,35.97112,34.24102,5.6,18.5,533,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+988,,35.97112,34.24111,12.1,10.5,533,apartment building,2,red tiles,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+989,,35.97171,34.24032,19.1,25.6,550,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+990,,35.97190,34.24017,28.8,15.3,553,apartment building,4,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
+991,,35.96597,34.24068,4.6,17.7,583,concrete / unfinished,2,flat or slab,OpenStreetMap,guess by quarter,guess by size and quarter,guess by quarter
