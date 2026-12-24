@@ -4,7 +4,7 @@
 import {GAP,COLS,laneZ,laneX,PLACES} from "./avvillage.js?v=7";
 import {HOMES} from "./avhomes.js?v=1";
 import {whereIs,onDuty,shopOf,SHOPS,FIELD,DAY,opensAt} from "./avjobs.js?v=1";
-import {route} from "./avhud.js?v=6";
+import {route} from "./avhud.js?v=7";
 import {carModel,carOf} from "./avcars.js?v=3";
 const PI=Math.PI,rnd=a=>a[Math.floor(Math.random()*a.length)],hyp=Math.hypot;
 /* ---------------- who lives here ---------------- */

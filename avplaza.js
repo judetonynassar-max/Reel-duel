@@ -2,7 +2,8 @@ import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=7";
 import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
-import {makeHud,HUD_CSS} from "./avhud.js?v=6";
+import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=1";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
@@ -14,9 +15,9 @@ import {makeHall,HALL_CSS} from "./avhall.js?v=2";
 import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
 import {SHOPS,shopOf,keeper,opensAt,hoursText} from "./avjobs.js?v=1";
-import {makeWorld,SHORE} from "./avworld.js?v=2";
+import {makeWorld,SHORE} from "./avworld.js?v=3";
 import {makeVillage} from "./avhasroun.js?v=1";
-import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=4";
+import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=5";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
 import {makeLive,LIVE_CSS} from "./avlive.js?v=6";
 const IC=(()=>{const o='stroke="#1a0f3a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';const w=p=>`<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${p}</svg>`;return{
@@ -336,7 +337,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(k==="scenes"){sheet()}if(k==="refresh"){if(visit)C.toast("Go back home first");else refreshCrowd()}if(k==="list"){if(visit)C.toast("Go back home first");else listSheet()}if(k==="photo")photo();if(k==="enter"&&DRIVE){stopDrive();return}if(k==="enter"&&inRoom&&inRoom.hall){const s=HL.near(M0.g.position);if(s){resetInput();HL.run(s)}return}if(k==="enter"){const nc=TW.nearCar(M0.g.position);if(nc){startDrive(nc);return}const sc0=!CITY.jailed&&CITY.nearCar(M0.g.position);if(sc0){resetInput();sc0.stolen&&!sc0.npc?(sc0.taken=1,startDrive(sc0)):CITY.steal(sc0);return}const ng=!TW.nearDoor(M0.g.position)&&TW.nearGarage(M0.g.position);if(ng){resetInput();TW.garageCard(ng,box.closest("#avs"),()=>build(scene));return}const dq=TW.nearDoor(M0.g.position),pl=!dq&&TW.places&&TW.places.near(M0.g.position);if(dq)enterHouse(dq);else if(pl&&pl.act==="hall")enterHall();else if(pl&&(pl.act==="museum"||pl.act.startsWith("shop:")))enterHall(pl.act);else if(pl)placeSheet(pl)}if(k==="home")leaveVisit();if(k==="city")live.city();if(k==="chat")live.chat();if(k==="guests")live.book(visit?visit.id:J.myId(),visit?visit.name:"");if(k==="like"&&visit){like(J,visit.id,C.toast);paintLike()}});
 
   /* ---------------- GPS and the one menu ---------------- */
-  const hud=makeHud({box,ic:IC,TW,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),world:()=>wOn()?WLD:null,peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push(a.g.position)});return l},viewName:()=>visit?visit.name:"",toast:t=>C.toast(t),openMap:()=>out(M0.g.position)?worldMap():villageMap()});
+  const hud=makeHud({box,ic:IC,TW,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),world:()=>wOn()?WLD:null,peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push(a.g.position)});return l},viewName:()=>visit?visit.name:"",toast:t=>C.toast(t),openMap:villageMap});
   function openMenu(){resetInput();const press=k=>()=>{const b=box.querySelector(`[data-p="${k}"]:not(.pz-act *)`);b&&b.click()},town=!inRoom,n=live.online(),L=[];
     if(town&&scene==="beach")L.push({l:"Map",ic:IC.scene,f:villageMap});
     L.push({l:"Tasks",ic:IC.list,f:()=>setTimeout(()=>box.querySelector(".pt-summary").click(),0)});
@@ -346,37 +347,29 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     L.push({l:GFX()==="fast"?"Graphics: fast":"Graphics: best",ic:IC.scene,f:()=>{const g=GFX()==="fast"?"auto":"fast";try{localStorage.setItem("judos-gfx",g)}catch(e){}setGfx(g);C.toast(g==="fast"?"Fast graphics, saves battery":"Best graphics")}},{l:muted?"Sound is off":"Sound is on",ic:muted?IC.off:IC.on,f:()=>setMute(!muted)});hud.menu(L,box.closest("#avs"))}
   const WIC='<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="4" stroke-linecap="round"><path d="M18 5v4M6 17h4M9.500 8.500l3 3M26.500 8.500l-3 3"/></g><circle cx="18" cy="18" r="7.500" fill="#ffd23f" stroke="#1a0f3a" stroke-width="3"/><path d="M15 40a8 8 0 010-16 11 11 0 0121 2 7 7 0 010 14z" fill="#fff" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round"/></svg>';
   /* ---------------- sceneries: buy with coins ---------------- */
-  function villageMap(){
-    const L=TW.map;if(!L)return;const o=document.createElement("div");o.className="avs-modal wii";
-    const points=[{x:0,z:0,tx:0,tz:9,name:"Square",color:"#ffdc75",big:1},
-      ...["hall","museum","market","garden","farm","police"].map(k=>({x:PLACES[k].x+(k==="museum"?14:0),z:PLACES[k].z+(k==="garden"?9:0),tx:PLACES[k].door[0]+(k==="museum"||k==="police"?-3:k==="market"?-13:0),tz:PLACES[k].door[1]+(k==="hall"?4:0),name:PLACES[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c",police:"#9db8ff"}[k],big:1})),
-      ...SHOPS.map(s=>({x:s.x,z:s.z,tx:s.x+3.7*s.f,tz:s.z+8*s.f,south:s.f<0,name:s.n.replace(/'s (Bakery|Salon|Kitchen|Gym|Clinic)$/," $1").replace(/^(Samira|Zeina|Teta|Tarek|Dr\. Michael) /,"").replace("Dekkenet Judosville","Dekkeneh").replace("Abu Elias ","").replace("Rola ",""),color:"#ffd0a0"})),
-      ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff"}))];
-    const R=Math.min(L.extent,Math.max(150,...points.map(q=>Math.max(Math.abs(q.x),Math.abs(q.z))+24))),pct=x=>(50+x/R*50)+"%",pos=M0.g.position;
-    o.innerHTML=`<div style="max-height:90dvh;overflow:auto"><p class="wt">Judosville</p>${WLD?'<button class="wb" data-world>See the whole world · Hasroun</button>':""}<p class="avs-note">Tap a place. Blue is yours, pink belongs to friends.</p>
-      <div style="overflow:auto;max-height:58dvh;border-radius:16px"><div class="pz-map" style="min-width:${Math.round(R*2.5)}px"><canvas width="900" height="900"></canvas>${points.map((q,i)=>`<button data-block="${i}" class="${q.big?"big":""}" style="background:${q.color};left:${pct(q.x)};top:${pct(q.z)}">${esc(q.name)}</button>`).join("")}<i style="left:${pct(pos.x)};top:${pct(pos.z)}"></i></div></div><div class="pz-mapgo" hidden><button class="wb big" data-way>Show me the way</button><button class="wb" data-now>Go there now</button></div><button class="wb" data-close>Close</button></div>`;
-    box.closest("#avs").appendChild(o);resetInput();let sel=null;
-    const c=o.querySelector("canvas").getContext("2d"),X=v=>450+v/R*450,line=(f,w,col)=>{c.strokeStyle=col;c.lineWidth=w/R*450;c.beginPath();for(let t=-R;t<=R;t+=5){const [a,b]=f(t);t===-R?c.moveTo(X(a),X(b)):c.lineTo(X(a),X(b))}c.stroke()};
-    c.fillStyle="#8fc46a";c.fillRect(0,0,900,900);c.fillStyle="#a9d488";L.lots.forEach(([x,z])=>c.fillRect(X(x-19),X(z-19),X(38)-450,X(38)-450));line(t=>[riverX(t),t],16,"#4aa3d8");for(let k=-7;k<=7;k++)if(Math.abs(k*GAP)<R+10)line(t=>[t,laneZ(k,t)],7,"#ecdcb6");for(let k=0;k<7;k++)line(t=>[laneX(k,t),t],7,"#ecdcb6");c.fillStyle="#ecd3a2";c.beginPath();c.arc(450,450,20/R*450,0,7);c.fill();
-    const sc=o.querySelector(".pz-map").parentNode;sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)*(.5+pos.x/R/2);sc.scrollTop=(sc.scrollHeight-sc.clientHeight)*(.5+pos.z/R/2);
-    if(out(M0.g.position))o.querySelector("[data-now]").remove();
-    o.onclick=e=>{
-      if(e.target.closest("[data-world]")){o.remove();worldMap();return}
-      const b=e.target.closest("[data-block]"),bar=o.querySelector(".pz-mapgo");
-      if(b){sel=points[+b.dataset.block];o.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");bar.hidden=false;bar.scrollIntoView({block:"nearest"});return}
-      if(e.target.closest("[data-way]")&&sel){o.remove();hud.go({x:sel.tx,z:sel.tz,name:sel.name});return}
-      if(!e.target.closest("[data-now]")){if(e.target===o||e.target.closest("[data-close]"))o.remove();return}
-      if(!sel)return;o.remove();const q=sel;hud.go(null);if(DRIVE)stopDrive();
-      resetInput();cancelAct();M0.state="idle";M0.g.position.set(q.tx,0,q.tz);yaw=q.south?Math.PI:0;
-      camP.set(q.tx,16,q.tz+(q.south?-18:18));syncLive();
-    };
-  }
-  /* Judosville, the bridge, the mountain road and Hasroun on one map. The way there is by road only */
-  function worldMap(){const o=document.createElement("div");o.className="avs-modal wii";const[im,x0,z0,K]=WLD.picture(),W=im.width,H=im.height,X=v=>(v-x0)*K/W*100+"%",Z=v=>(v-z0)*K/H*100+"%",p=M0.g.position,B=WLD.atB(WLD.bridgeLength/2,0),km=(a,b)=>((a**2+b**2)**.5);
-    const pts=[{x:0,z:0,tx:0,tz:9,n:"Judosville",c:"#cfc4ff",big:1},{x:B[0],z:B[1],n:"Long bridge",c:"#ffb0a4",big:1},...WLD.spots.filter(s=>["Hasroun","Bazaoun","St Hanne Cathedral","Al Sayde Church","Municipality of Hasroun","St Jude Church","Old watermill"].includes(s.n)).map(s=>({x:s.x,z:s.z,n:s.n==="Municipality of Hasroun"?"Municipality":s.n,c:s.n==="Hasroun"?"#ffe14a":s.k===1?"#e2ccff":"#fff3d6",big:s.n==="Hasroun"})),{x:4960,z:1165,n:"Old souk",c:"#ffd0a0"}],on=[];LV.forEach(a=>{if(!a.hide)on.push(a)});
-    o.innerHTML=`<div style="max-height:92dvh;overflow:auto"><p class="wt">The world of Judos</p><button class="wb" data-town>Judosville map</button><div class="pz-ws" style="overflow:auto;max-height:52dvh;border-radius:16px;border:3px solid #1a1030"><div class="pz-map pz-world" style="width:${Math.max(900,Math.round(W*.9))}px;aspect-ratio:${W}/${H};position:relative"><img alt="Map from Judosville over the bridge to Hasroun" src="${im.toDataURL("image/jpeg",.88)}" style="width:100%;height:100%;display:block">${pts.map((q,i)=>`<button data-w="${i}" class="${q.big?"big":""}" style="background:${q.c};left:${X(q.x)};top:${Z(q.z)}">${esc(q.n)}</button>`).join("")}${on.map(a=>`<em style="left:${X(a.g.position.x)};top:${Z(a.g.position.z)}">${esc(a.name)}</em>`).join("")}<i style="left:${X(p.x)};top:${Z(p.z)}"></i></div></div><div class="pz-mapgo" hidden><button class="wb big" data-way>Show me the way</button></div><p class="avs-note" style="font-size:11px">Hasroun is built from real streets, houses and heights. Map data © OpenStreetMap contributors (ODbL). Heights: Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. The churches, the college and its street are modelled after photos; the other houses, the sea, the bridge and the road between are made for the game.</p><button class="wb" data-close>Close</button></div>`;
-    box.closest("#avs").appendChild(o);resetInput();const sc=o.querySelector(".pz-ws"),m=o.querySelector(".pz-map");sc.scrollLeft=(p.x-x0)*K/W*m.clientWidth-sc.clientWidth/2;sc.scrollTop=(p.z-z0)*K/H*m.clientHeight-sc.clientHeight/2;let sel=null;/* names that would cover each other slide apart */{const L=[...o.querySelectorAll("[data-w]")].sort((a,b)=>b.classList.contains("big")-a.classList.contains("big")),done=[];for(const e of L){const r=e.getBoundingClientRect(),hit=y=>done.some(q=>r.left<q.r+3&&r.right>q.l-3&&r.top+y<q.b+3&&r.bottom+y>q.t-3);let s=0;for(let i=0;i<14&&hit(s);i++)s=(i%2?-1:1)*(Math.floor(i/2)+1)*12;if(s)e.style.marginTop=s+"px";done.push({l:r.left,r:r.right,t:r.top+s,b:r.bottom+s})}}
-    o.onclick=e=>{const b=e.target.closest("[data-w]");if(b){sel=pts[+b.dataset.w];o.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");o.querySelector(".pz-mapgo").hidden=false;return}if(e.target.closest("[data-way]")&&sel){o.remove();hud.go({x:sel.tx??sel.x,z:sel.tz??sel.z,name:sel.n});return}if(e.target.closest("[data-town]")){o.remove();villageMap();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
+  /* one map, from your door to the far side of Hasroun (avmap.js) */
+  function villageMap(){const L=TW.map;if(!L)return;resetInput();const W=wOn()?WLD:null,P=PLACES,min=.55,
+    places=[{name:"Judosville",x:0,z:0,tx:0,tz:9,color:"#cfc4ff",big:1,rank:0,max:min},{name:"Square",x:0,z:0,tx:0,tz:9,color:"#ffdc75",big:1,rank:1,min},
+      ...["hall","museum","market","garden","farm","police"].map(k=>({x:P[k].x+(k==="museum"?14:0),z:P[k].z+(k==="garden"?9:0),tx:P[k].door[0]+(k==="museum"||k==="police"?-3:k==="market"?-13:0),tz:P[k].door[1]+(k==="hall"?4:0),name:P[k].name,color:{hall:"#ff9d84",museum:"#ffe14a",market:"#ff9dbb",garden:"#b8eca0",farm:"#e0b27c",police:"#9db8ff"}[k],big:1,rank:2,min})),
+      ...TW.plots.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+(q.south?-10:10),south:q.south,name:q.friend?.name||(q.t<0?"Plot "+(q.i+1):TIERS[q.t]),color:q.friend?"#ffb4ce":q.t<0?"#eef6dd":"#bbdbff",rank:q.friend?4:q.t<0?6:3,min})),
+      ...SHOPS.map(q=>({x:q.x,z:q.z,tx:q.x+3.7*q.f,tz:q.z+8*q.f,south:q.f<0,name:q.n.replace(/'s (Bakery|Salon|Kitchen|Gym|Clinic)$/," $1").replace(/^(Samira|Zeina|Teta|Tarek|Dr\. Michael) /,"").replace("Dekkenet Judosville","Dekkeneh").replace("Abu Elias ","").replace("Rola ",""),color:"#ffd0a0",rank:5,min})),
+      ...TW.cars.filter(c=>c.mine&&!(DRIVE&&DRIVE.c===c)).map(c=>({name:"My car",x:c.x,z:c.z,tx:c.x+2.4,tz:c.z+1.5,color:"#8ce0b0",rank:4,min:.3,spot:1})),...(W?worldPlaces(W):[])],
+    B=(x,z,hx,hz,c)=>({x,z,hx,hz,c}),blocks=[B(P.garden.x,P.garden.z,15,10,"#58a54b"),B(P.hall.x,P.hall.z,17,9,"#d2553a"),B(P.museum.x,P.museum.z,11,16,"#3a3444"),B(P.police.x,P.police.z,11,7,"#1f3f8f"),B(P.farm.x,P.farm.z,41,34,"#a9764a"),...SHOPS.map(q=>B(q.x,q.z,6.5,4.5,"#cf5238")),...TW.plots.filter(q=>q.t>0).map(q=>B(q.x,q.z,q.t===3?7:q.t===2?6:4,4.6,q.friend?"#e8569a":"#2f6fe0"))];
+    MAPW=openMap({host:box.closest("#avs"),TW,W,places,blocks,me:()=>({x:M0.g.position.x,z:M0.g.position.z}),peers:()=>{const l=[];LV.forEach(a=>{if(!a.hide)l.push({x:a.g.position.x,z:a.g.position.z,name:a.name})});return l},path:()=>hud.path,
+      nameAt:(x,z)=>W&&x>W.edge+3?W.where({x,z}):Math.max(Math.abs(x),Math.abs(z))<L.extent?whereAmI({x,z},TW.plots):"",
+      onWay(q){const p=arrive(q);hud.go({x:p.x,z:p.z,name:q.name})},onTake:travel});return MAPW}
+  let MAPW=null;
+  /* the exact spot for a place or a pin: never in a wall, in the river or in the sea */
+  function arrive(q){if(WLD&&wOn()&&q.x>WLD.edge+3){if(q.spot)return{x:q.tx,z:q.tz,f:null};return landing(WLD,q.x,q.z,!q.pin)}if(!q.pin)return{x:q.tx,z:q.tz,f:q.south?0:Math.PI};const E=ROAD.x1-3,p={x:Math.max(ROAD.x0+3,Math.min(E,q.x)),z:Math.max(ROAD.x0+3,Math.min(E,q.z))};for(let i=0;i<8;i++){const x=p.x,z=p.z;TW.collide(p);if(Math.hypot(p.x-x,p.z-z)<.02)break}return{x:p.x,z:p.z,f:null}}
+  /* take me there. In your own car, the car comes with you and arrives on the street */
+  function travel(q){if(CITY.jailed){C.toast("Not from the cell. Wait until you are free");return false}if(CITY.wanted>0){C.toast("Lose the police first");return false}
+    const p=arrive(q),far=!!WLD&&wOn()&&p.x>WLD.edge+3;let face=p.f;hud.go(null);resetInput();cancelAct();if(DRIVE&&(DRIVE.c.stolen||!DRIVE.c.mine))stopDrive(1);
+    if(DRIVE){const c=DRIVE.c;let x=p.x,z=p.z,f=0;if(far){const s=nearStreet(WLD,x,z,3);[x,z,f]=s}else{let b=1e9;for(let r=-4;r<=4;r++){const d=Math.abs(p.z-laneZ(r,p.x));if(d<b){b=d;x=p.x;z=laneZ(r,p.x);f=Math.PI/2-Math.atan2(laneZ(r,x+1)-laneZ(r,x-1),2)}}}c.x=x;c.z=z;c.f=f;DRIVE.v=0;DRIVE.pitch=stand(c.mesh,x,z,f);seatMe();face=f}
+    else{M0.state="idle";M0.g.position.set(p.x,GY(p.x,p.z),p.z);if(face!=null){M0.face=face;M0.g.rotation.y=face}}
+    if(face==null)face=M0.face||0;yaw=face+Math.PI;const m=M0.g.position,D=DRIVE?17:Math.min(dist,14);if(view==="top"){view="close";dist=11;pitch=.45}camP.set(m.x+Math.sin(yaw)*D,m.y+7,m.z+Math.cos(yaw)*D);camL.set(m.x,m.y+1.4,m.z);syncLive();
+    /* the streets around you are built before the curtain opens */
+    if(far){const o=document.createElement("div");o.className="mp-go";o.textContent="On the way to "+(q.pin?"your pin":q.name)+"…";box.closest("#avs").appendChild(o);const t0=performance.now(),go=()=>{if(!alive||!WLD){o.remove();return}WLD.root.visible=true;WLD.update(M0.g.position,28);if(!WLD.ready()&&performance.now()-t0<6000)setTimeout(go,0);else{o.classList.add("off");setTimeout(()=>o.remove(),400)}};setTimeout(go,30)}
+    if(!far)C.toast(q.pin?"You're at your pin":"You're here: "+q.name)}
   /* what you get when you walk up to a public place */
   function placeSheet(q){const o=document.createElement("div");o.className="avs-modal wii";let cups=0;try{cups=Number(localStorage.getItem("gn-cups"))||0}catch(e){}
     const date=news.date&&!isNaN(Date.parse(news.date))?new Date(news.date).toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
@@ -390,7 +383,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     o.innerHTML=`<div><p class="wt">${W[0]}</p>${W[1]}<button class="wb" data-close>Close</button></div>`;box.closest("#avs").appendChild(o);resetInput();
     o.onclick=e=>{if(e.target.closest("[data-gnopen]")){o.remove();C.openNight&&C.openNight();return}if(e.target===o||e.target.closest("[data-close]"))o.remove()}}
   function sheet(){const o=document.createElement("div");o.className="avs-modal";const coins=J.coins?J.coins():me().jc||0,lv=J.level?J.level():1;
-    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Judosville map · Fast travel</button>':""}<p><b>Judosville weather</b><br><span class="avs-note">Pick one, it stays until you change it. Auto switches between sun, wind and snow.</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
+    o.innerHTML=`<div style="max-height:85dvh;overflow:auto">${scene==="beach"&&!inRoom?'<button class="p" data-map>Map · Fast travel</button>':""}<p><b>Judosville weather</b><br><span class="avs-note">Pick one, it stays until you change it. Auto switches between sun, wind and snow.</span></p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${weatherOptions.map(w=>`<button class="${weather.selected===w?"p":""}" data-weather="${w}">${w}</button>`).join("")}</div><p><b>Other places</b><br><span class="avs-note">${coins.toLocaleString()} coins</span></p><div class="col">${SCENES.map(([id,n,pr,need])=>{const has=own(id),lock=need&&lv<need;
       return `<button data-s="${id}" class="${scene===id?"p":""}" ${lock&&!has?"disabled":""}>${esc(n)} · ${scene===id?"Here now":has?"Go":lock?"Level "+need:pr.toLocaleString()+" coins"}</button>`}).join("")}<button data-s="">Close</button></div></div>`;
     box.closest("#avs").appendChild(o);o.onclick=e=>{
       if(e.target.closest("[data-map]")){o.remove();villageMap();return}
@@ -555,7 +548,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
   document.documentElement.classList.add("avs-on");
   return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");tasks.dispose();removeEventListener("blur",resetInput);try{live.dispose()}catch(e){}try{WLD&&WLD.dispose()}catch(e){}try{HTOWN&&HTOWN.drop();HMUS&&HMUS.drop();HSHOP&&HSHOP.drop();CITY.stop()}catch(e){}try{RM.exit()}catch(e){}clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
-    LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{get WLD(){return WLD},get VIL(){return VIL},GY,loadWorld,driveStep:(a,b,c)=>driveStep(a,b,c),get CITY(){return CITY},get CAST(){return CAST},enterHouse,leaveHouse,enterHall,leaveHall,get HL(){return HL},get inRoom(){return inRoom},LOOK,setGfx,day,weather,hud,openMenu,villageMap,jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
+    LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});r.dispose();box.innerHTML=""},_t:{get WLD(){return WLD},get VIL(){return VIL},GY,loadWorld,driveStep:(a,b,c)=>driveStep(a,b,c),get CITY(){return CITY},get CAST(){return CAST},enterHouse,leaveHouse,enterHall,leaveHall,get HL(){return HL},get inRoom(){return inRoom},LOOK,setGfx,day,weather,hud,openMenu,villageMap,travel,arrive,get map(){return MAPW},jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAIL_CSS=`
 #avs .avs-plaza .pz-rnd{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;top:calc(66px + env(safe-area-inset-top))!important;display:flex!important;flex-direction:column!important;gap:6px!important;right:auto!important;bottom:auto!important}
@@ -574,9 +567,6 @@ const RAIL_CSS=`
 `;
 const CSS=`
 #avs .avs-modal.wii .avs-note{color:#4b3b7c;font:800 14px/1.4 Nunito,sans-serif;margin:6px 0}
-#avs .pz-map{position:relative;aspect-ratio:1}#avs .pz-map canvas{width:100%;height:100%;display:block}
-#avs .pz-map.pz-world button{max-width:none}#avs .pz-map button{position:absolute;transform:translate(-50%,-50%);margin:0;padding:4px 7px;min-height:32px;width:auto;max-width:92px;border:2px solid #28194b;border-radius:10px;box-shadow:0 2px 0 #28194b;font:800 12px/1.1 Nunito,system-ui;color:#28194b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avs .pz-map button.big{font:400 14px/1.1 "Lilita One",system-ui;padding:6px 9px;max-width:none;z-index:1}
-#avs .pz-map em{position:absolute;transform:translate(-50%,-50%);background:#5be37d;border:2px solid #28194b;border-radius:9px;padding:1px 6px;font:800 11px Nunito,system-ui;color:#1a0f3a;pointer-events:none;z-index:2}#avs .pz-map i{position:absolute;transform:translate(-50%,-50%);background:#3659ed;border:3px solid white;width:16px;height:16px;border-radius:50%;pointer-events:none;z-index:2;box-shadow:0 0 0 2px #28194b}
 .avs-plaza .pz-cv{position:absolute;inset:0}.avs-plaza .pz-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pz-tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:9px;background:#6B4EF0;color:#fff;font:900 12px Nunito,sans-serif;text-align:center;white-space:nowrap;transform-origin:50% 100%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .pz-tag small{display:block;font-size:8px;opacity:.85;font-weight:800}.pz-tag.me{background:#F5C542;color:#141414}.pz-tag.real{background:#1D9BFF}
@@ -633,4 +623,4 @@ const CSS=`
 .avs-plaza.inroom .pz-ct,.avs-plaza.inroom .pz-gu{display:none!important}.avs-plaza.inroom .pz-ch{display:flex!important;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}
 @media (max-width:420px){.pz-hint{top:58px}}#avs .avs-plaza .pz-bake{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:4;background:#ffd554;border:3px solid #211937;border-radius:20px;box-shadow:0 4px #211937;padding:10px 15px;font:18px "Lilita One",sans-serif;color:#211937}
 #avs .avs-plaza .pz-bake[hidden]{display:none!important}
-`+LIVE_CSS+RAIL_CSS+PROPS_CSS+TASK_CSS+HUD_CSS;
+`+LIVE_CSS+RAIL_CSS+PROPS_CSS+TASK_CSS+HUD_CSS+MAP_CSS;

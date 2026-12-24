@@ -62,7 +62,7 @@ export function makeHud({box,ic,TW,me,peers,viewName,toast,openMap,world=()=>nul
   function go(t){goal=t?{...t,t:performance.now()}:null;way.hidden=!goal;path=goal?way2(me(),goal):null;at=0}
   /* one menu */
   function menu(items,host){const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div class="hd-menu"><div class="hd-grid">${items.map((q,i)=>`<button data-m="${i}"><i>${q.ic}</i><span>${esc(q.l)}</span>${q.n?`<b>${esc(q.n)}</b>`:""}</button>`).join("")}</div><button class="wb" data-m="x">Close</button></div>`;host.appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-m]");if(!b&&e.target!==o)return;o.remove();const q=b&&items[+b.dataset.m];if(q)q.f()}}
-  return{tick,go,menu,get goal(){return goal}}}
+  return{tick,go,menu,get goal(){return goal},get path(){return goal?path:null}}}
 export const HUD_CSS=`
 #avs .avs-plaza.inroom:not(.deco) .pz-pace.pz-pace{display:flex!important;left:calc(22px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));padding:3px;gap:2px;background:#fff!important}#avs .pz-pace b{padding:6px 11px;border-radius:18px;font:400 14px "Lilita One","Nunito",sans-serif;color:#201435}#avs .pz-pace b.on{background:#ffcf44}@media(max-height:480px){#avs .avs-plaza.inroom:not(.deco) .pz-pace.pz-pace{left:calc(148px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}}
 #avs .avs-plaza :is(.pz-sc,.pz-vw,.pz-ct,.pz-gu,.pz-ch,.pz-rnd,.pz-rt,.pz-pace,.pz-mu,.pz-hint){display:none!important}
@@ -78,7 +78,6 @@ export const HUD_CSS=`
 @media(max-width:640px){#avs .avs-plaza .pz-vis.on{top:calc(178px + env(safe-area-inset-top))!important;left:10px!important;right:10px!important}#avs .avs-plaza .pz-act button{width:54px!important;height:58px!important}}
 #avs .hd-menu{width:min(92vw,520px)!important;max-height:92dvh;overflow:auto}#avs .hd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}@media(min-width:641px){#avs .hd-grid{grid-template-columns:repeat(6,1fr)}}
 #avs .avs-modal.wii .hd-grid button{position:relative;margin:0;padding:8px 2px 7px;min-height:74px;border:3px solid #1a0f3a;border-radius:15px;background:#f1ecff;box-shadow:0 3px 0 #1a0f3a;color:#1a0f3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#avs .hd-grid i{height:30px}#avs .hd-grid span{font:400 13px/1.1 "Lilita One",Nunito,sans-serif;text-align:center}#avs .hd-grid b{position:absolute;right:-5px;top:-7px;padding:1px 6px;border-radius:9px;background:#5be37d;border:2px solid #1a0f3a;font:800 11px/1.3 Nunito,sans-serif}
-#avs .pz-mapgo{display:flex;gap:8px;align-items:center;margin:10px 0 4px}#avs .pz-mapgo[hidden]{display:none}#avs .pz-mapgo .wb{flex:1;margin:0;font-size:16px;white-space:nowrap;padding-left:6px;padding-right:6px}#avs .pz-map button.sel{outline:4px solid #5b2fe0;z-index:3}
 #avs .avs-modal.wii .pz-qk button{background:#f1ecff!important;color:#1a0f3a!important;border:2px solid #1a0f3a!important}
 html.avs-on,html.avs-on body{background:#141033!important}
 `;
