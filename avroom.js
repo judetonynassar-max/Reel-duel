@@ -4,14 +4,14 @@ import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,room
 import {actsFor,addSeats} from "./avprops.js?v=8";
 import {workshop,SIZE_UP} from "./avmake.js?v=1";
 import {FURN,OLD_GROUP} from "./avfurniture.js?v=1";
-import {PRIZES} from "./avprizes.js?v=1";
+import {PRIZES,SOUK} from "./avprizes.js?v=2";
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
 import {festive,festiveModel} from "./avholiday.js?v=1";
-const ALLTABS=[["cn","Carnival"],["xm","Christmas"],...STYLES,...HOME_TABS];
+const ALLTABS=[["cn","Carnival"],["sk","Souk"],["xm","Christmas"],...STYLES,...HOME_TABS];
 const H=3.4;
 /* new designs by id: [id, name, price, group, extra, how to build it] */
-const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...FURN,...PRIZES].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
+const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...FURN,...PRIZES,...SOUK].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
 addSeats([...NEW.values()].filter(x=>x[4].sit).map(x=>[x[0],x[4].sit]));
 const groupOf=id=>NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
 const TABLETOP=new Set(["ctable","dtable","tawleh","kitchen","kt_island","kt_dining","lv_side","bd_night","bd_dresser","dc_table","mx_table","ft_holo","nn_table","kt_micro"]);
@@ -26,7 +26,7 @@ export const ITEMS=[
  ["armchair","Armchair",500,.6],["shelf","Bookshelf",600,.6],["tawleh","Backgammon table",600,.5],["dtable","Dining table",700,1],["fridge","Fridge",700,.5],
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
- ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS,...festive.map(([id,n,p])=>["xm_"+id,n,p,.62,0,"xm"]),...FURN.map(([id,n,p,,x])=>[id,n,p,x.flat||x.on||x.wall||x.top?0:.6]),...PRIZES.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"cn"])];
+ ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS,...festive.map(([id,n,p])=>["xm_"+id,n,p,.62,0,"xm"]),...FURN.map(([id,n,p,,x])=>[id,n,p,x.flat||x.on||x.wall||x.top?0:.6]),...PRIZES.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"cn"]),...SOUK.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"sk"])];
 export const FS=1.45;
 /* things people really use are a bit bigger again */
 const USED=new Set(["dtable","ctable","wardrobe","shelf","lamp","kt_dining","kt_pantry","bd_night","bd_dresser","bd_robe","lv_side","lv_books","lv_coat","lv_shoes","bt_washer","kt_micro","el_fan","el_ac","el_speaker","bt_mat","bt_towel","bt_basket"]);
@@ -119,7 +119,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   let G=null,st=null,saveT=0,plan=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
   const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="build" class="rm-b b">Build</button><button data-r="deco" class="rm-b g">Decorate</button></div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="cn">Carnival</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-groups" hidden></div><div class="rm-body"></div></div>
+    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="cn">Carnival</button><button data-rt="sk">Souk</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-groups" hidden></div><div class="rm-body"></div></div>
     <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 

@@ -1,7 +1,7 @@
 /* DREAM SPLASH: the waterpark on the beach below Dreampark. Every ride is its own tower or its own water, none of them alike:
    El Jabbar (150 m high free fall), El Nafa2 (the closed tube), El Mawze (the banana behind a speedboat), El Sibe2 (six lanes), El Zawb3a (the storm funnel), 3a Ra2tak (the slow river).
    Also: swimming, diving, waves you float on, lifts and stairs. It uses the same clock and the same seats as Dreampark (avdream.js). */
-import {SPADS,SPATHS,POOLS,RIVER,SLIDES,SEAWAY,SKYWAY,BOOM,boomerang,slide,riverAt,riverD,poolAt,inSplash} from "./avdreamplan.js?v=4";
+import {SPADS,SPATHS,POOLS,RIVER,SLIDES,SEAWAY,SKYWAY,BOOM,boomerang,slide,riverAt,riverD,poolAt,inSplash} from "./avdreamplan.js?v=5";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const SEA=-.75;
 export function makeSplash(X){const {T,W,kit,mats,floor,wall,ground,night,road,lamp}=X,prim=kit.prim,root=new T.Group();root.name="splash";
