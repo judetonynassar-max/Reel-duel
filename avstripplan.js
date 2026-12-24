@@ -8,17 +8,20 @@ export const STRIP=[{id:"drivein",n:"Drive-in cinema",x:2510,z:200,hx:60,hz:42,y
  {id:"super",n:"Supermarket",x:2470,z:-58,hx:31,hz:33,y:105,k:16,e:4,c:"#d27555"},
  {id:"ski",n:"Ski resort",x:2888,z:680,hx:38,hz:28,y:271,k:18,c:"#dcecff"},{id:"skitop",x:3450,z:705,hx:15,hz:13,y:498,k:18,c:"#dcecff"},
  {id:"lake",n:"Lake forest",x:2680,z:985,hx:56,hz:37,y:183,k:20,c:"#3f7a45"},{id:"camp",x:2590,z:912,hx:27,hz:19,y:163,k:16,c:"#6d9a4c"},{id:"pool",x:2590,z:985,hx:13,hz:13,y:160,k:16,c:"#3fa0d8"},
- {id:"restaurant",n:"Grand restaurant",x:3110,z:1560,hx:35,hz:28,y:510,k:22,c:"#b77a52"}];
+ {id:"restaurant",n:"Grand restaurant",x:3110,z:1560,hx:35,hz:28,y:510,k:22,c:"#b77a52"},
+ {id:"palace",n:"Judos Palace",x:2265,z:-908,hx:59,hz:38,y:41.8,k:16,c:"#c23a4a"}];
 export const place=id=>STRIP.find(p=>p.id===id);
 const padD=(p,x,z)=>hyp(Math.max(0,Math.abs(x-p.x)-p.hx),Math.max(0,Math.abs(z-p.z)-p.hz));
 /* the mall: the building, and the parking dug out under it */
 export const MALL={x:2574,z:-23,hu:44,hw:27,y:116.5,b:111.3};
+/* the old movie palace beside Dreampark: the building, and the hollow under its four halls, where the seats go down to the screens */
+export const PALACE={x:2276,z:-908,hu:44,hw:34,y:41.8,b:33.4};
 /* fresh water: the lake and the pool under the waterfall */
 export const LAKE={x:2672,z:988,rx:36,rz:25,y:182.5,deep:3.2},POOL={x:2589,z:985,rx:9,rz:9,y:159.6,deep:2.4};
 export const waterAt=(x,z,m=0)=>[LAKE,POOL].find(p=>((x-p.x)/(p.rx+m))**2+((z-p.z)/(p.rz+m))**2<1);
 const BX=STRIP.map(p=>[p.x-p.hx-p.k-6,p.x+p.hx+p.k+6,p.z-p.hz-p.k-6,p.z+p.hz+p.k+6]);
 export function stripLevel(x,z,h){let w=0,s=0,m=0,v=null;for(let i=0;i<BX.length;i++){const b=BX[i];if(x<b[0]||x>b[1]||z<b[2]||z>b[3])continue;const p=STRIP[i],d=padD(p,x,z)-(p.k>16&&p.id!=="lake"?6:p.e||0);if(d<=0){v=p.y;break}if(d<p.k){const q=1-sm(0,p.k,d),k=q/(d+.5);w+=k;s+=k*p.y;m=Math.max(m,q)}}
-  if(v===null)return w?h+(s/w-h)*m:h;if(Math.abs(x-MALL.x)<MALL.hu-1&&Math.abs(z-MALL.z)<MALL.hw-1)return MALL.b;
+  if(v===null)return w?h+(s/w-h)*m:h;if(Math.abs(x-MALL.x)<MALL.hu-1&&Math.abs(z-MALL.z)<MALL.hw-1)return MALL.b;if(x>PALACE.x-34&&x<PALACE.x+PALACE.hu-1&&Math.abs(z-PALACE.z)<PALACE.hw-1)return PALACE.b;
   for(const p of[LAKE,POOL]){const e=Math.sqrt(((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2);if(e<1.12)v=Math.min(v,p.y-p.deep+(p.deep+.5)*sm(.72,1.12,e))}return v}
 /* snow only on the slopes of the ski resort. The climate of the world does not change */
 export const SNOW=[[2900,650],[2940,636],[3080,588],[3440,496],[3500,560],[3508,720],[3456,918],[3270,868],[3080,818],[2940,728],[2900,710]];
@@ -42,7 +45,8 @@ export const STRIPROADS=[
  {n:"Waterfall trail",w:1.4,k:6,c:"#a98d62",j:[0,0],p:[[2580,930],[2570,946],[2568,964],[2574,976]]},
  {n:"Sea trail",w:1.4,k:6,c:"#a98d62",j:[0,0],p:[[2572,994],[2548,1024],[2520,1004],[2494,1042],[2462,1018],[2436,1056],[2404,1024],[2376,1052],[2346,1012],[2318,1034],[2290,1004]]},
  {n:"Wood trail",w:1.4,k:6,c:"#a98d62",j:[0,0],p:[[2548,1024],[2566,1070],[2550,1120],[2580,1168],[2560,1220],[2590,1270],[2556,1320],[2520,1290],[2500,1230],[2520,1170],[2494,1110],[2494,1042]]},
- {n:"Restaurant road",w:4,k:3,c:"#5a585c",j:[1,0],p:[[3141,1419],[3150,1438],[3148,1466],[3138,1494],[3124,1520],[3118,1535]]}];
+ {n:"Restaurant road",w:4,k:3,c:"#5a585c",j:[1,0],p:[[3141,1419],[3150,1438],[3148,1466],[3138,1494],[3124,1520],[3118,1535]]},
+ {n:"Palace road",w:4,k:3,c:"#5a585c",j:[1,0],p:[[2145.3,-893.7],[2158,-896],[2174,-902],[2192,-907],[2208,-908]]}];
 /* trees of the hill stay out of the places and off the snow */
 export const stripFree=(x,z)=>!STRIP.some(p=>Math.abs(x-p.x)<p.hx+7&&Math.abs(z-p.z)<p.hz+7&&padD(p,x,z)<5)&&!onSnow(x,z);
 export const stripAt=(x,z)=>{if(onSnow(x,z))return"Ski resort";for(const p of STRIP)if(p.n&&padD(p,x,z)<6)return p.n;return inWood(x,z)?"Lake forest":""};

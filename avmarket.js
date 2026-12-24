@@ -1,6 +1,6 @@
 /* THE SUPERMARKET, beside the mall with its own road and door. Take a basket, fill it from the shelves, pay once at the till.
    The groceries go into your bag and stay there: eat them, or cook them on a campfire at the lake. */
-import {place} from "./avstripplan.js?v=1";
+import {place} from "./avstripplan.js?v=2";
 import {makeBase,esc,lsGet,lsSet} from "./avstripkit.js?v=1";
 const PI=Math.PI,hyp=Math.hypot,PAD=place("super");
 /* id: name, Arabic, coins, shape in the hand */

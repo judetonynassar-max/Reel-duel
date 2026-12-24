@@ -5,7 +5,7 @@
 import {makeArch} from "./avhasarch.js?v=5";
 import {route as mainRoad,extras,trim} from "./avhasroad.js?v=4";
 import {lowRoute,lowExtras,lowTrim} from "./avhaslow.js?v=1";
-import {stripLevel,STRIPROADS,STRIP,LAKE,POOL,SNOW,WOOD,stripTint,stripFree,stripAt,inWood} from "./avstripplan.js?v=1";
+import {stripLevel,STRIPROADS,STRIP,LAKE,POOL,SNOW,WOOD,stripTint,stripFree,stripAt,inWood} from "./avstripplan.js?v=2";
 import {level as dreamLevel,PATHS as DREAM,SPATHS,SPADS,POOLS,RIVER,riverAt,free as dreamFree,inPark,inSplash,CPAD,CPATHS,inCarnival,FPAD,FPATHS,inFair,PADS as DPADS,lines as dreamLines} from "./avdreamplan.js?v=5";
 const TILE=192,BIG=768,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},hyp=Math.hypot,PI=Math.PI;
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};

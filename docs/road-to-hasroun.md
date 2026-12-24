@@ -20,3 +20,6 @@ Known limits
 - The tent, the grocery bag, rented skis and best times are kept on the device, not in the online profile.
 - Friends do not see the snack in your hand. No passengers in somebody else's car. The mall has no walking stairs beside the lift and moving stairs.
 - Not measured on a real phone.
+
+Judos Palace (`avpalace.js`): the old movie palace beside Dreampark, four halls of 144 seats that go down to the screen. Its rooms are numbers 9 to 12 of the shared show engine (`V` in `avstrip.js`).
+Film boards (`avboards.js`): all pictures are in `img/cine/boards.jpg`. Past Perfect keeps its own boards.

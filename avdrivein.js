@@ -1,7 +1,7 @@
 /* CINEMA NJOUM, the drive-in on the road to Hasroun. Where everything stands: avstripplan.js. How a show works: avcine.js.
    You drive in, stop in a bay and watch from your own car, or you come on foot and take a bean bag or one of the cinema's open cars.
    x east, z south, y up. */
-import {STRIP,SCREEN as SR,BAYS,HOUSE,SEATS,SNACK,TICKET,BAYW,bayAt,inDrivein} from "./avstripplan.js?v=1";
+import {STRIP,SCREEN as SR,BAYS,HOUSE,SEATS,SNACK,TICKET,BAYW,bayAt,inDrivein} from "./avstripplan.js?v=2";
 import {makeBase} from "./avstripkit.js?v=1";
 import {snackSheet,SNACKS} from "./avsnacks.js?v=1";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;

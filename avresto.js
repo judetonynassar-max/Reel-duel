@@ -1,6 +1,6 @@
 /* BEIT EL JABAL, the grand restaurant on the last climb to Hasroun: Lebanese stone, arches, a terrace towards the sea.
    Choose a table, order from the menu, the waiter brings it, you eat with whoever sits with you. In the kitchen you can cook for your own dinner. */
-import {place} from "./avstripplan.js?v=1";
+import {place} from "./avstripplan.js?v=2";
 import {makeBase,esc} from "./avstripkit.js?v=1";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,PAD=place("restaurant");
 /* id: name, Arabic, coins, colour on the plate, what you say */

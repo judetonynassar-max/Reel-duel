@@ -1,20 +1,21 @@
 /* THE ROAD TO HASROUN: puts the places of avstripplan.js into the world, one by one when you come near, and speaks for all of them:
    where the floor is, what is next to you, who sits where, and what my friends are told. A mistake in one place never costs the others. */
-import {STRIP,place,inDrivein,inWood,onSnow} from "./avstripplan.js?v=1";
+import {STRIP,place,inDrivein,inWood,onSnow} from "./avstripplan.js?v=2";
 import {makePosters} from "./avstripkit.js?v=1";
-import {makeCine,cleanFilms} from "./avcine.js?v=2";
-import {makeDrivein,NJOUM} from "./avdrivein.js?v=1";
-import {makeMall,VENUES} from "./avmall.js?v=2";
-import {makeMarket} from "./avmarket.js?v=1";
-import {makeSki,SKI_CSS} from "./avski.js?v=2";
-import {makeLake,LAKE_CSS} from "./avlake.js?v=1";
-import {makeResto,RESTO_CSS} from "./avresto.js?v=1";
+import {makeCine,cleanFilms} from "./avcine.js?v=3";
+import {makeDrivein,NJOUM} from "./avdrivein.js?v=2";
+import {makeMall,VENUES} from "./avmall.js?v=3";
+import {makeMarket} from "./avmarket.js?v=2";
+import {makeSki,SKI_CSS} from "./avski.js?v=3";
+import {makeLake,LAKE_CSS} from "./avlake.js?v=2";
+import {makeResto,RESTO_CSS} from "./avresto.js?v=2";
 import {makeHand} from "./avsnacks.js?v=1";
 import {makeKit} from "./avdreamkit.js?v=2";
 import {esc,clock} from "./avstripkit.js?v=1";
 import {makeBoards,WIDE,SLOTS,TOWNSLOTS} from "./avboards.js?v=1";
 const PI=Math.PI,hyp=Math.hypot;
-export const V=[NJOUM,...VENUES];
+import {makePalace,HALLS} from "./avpalace.js?v=1";
+export const V=[NJOUM,...VENUES,...HALLS];
 /* "floor@rest": which floor I am on, and what the place wants to say */
 export const packRd=(lv,s)=>s||lv?(lv||0)+"@"+(s||""):"";
 export const readRd=s=>{const m=typeof s==="string"&&/^(-?[0-4])@(.*)$/.exec(s);return m?{lv:+m[1]<-1?0:+m[1],sub:m[2].slice(0,90)}:{lv:0,sub:""}};
@@ -22,7 +23,7 @@ export const readRd=s=>{const m=typeof s==="string"&&/^(-?[0-4])@(.*)$/.exec(s);
 const BOARDS=[[180,1],[470,-1],[820,1],[1180,-1],[1420,1],[1800,-1],[2250,1],[2700,1],[3180,-1],[3700,1],[4300,-1],[4760,1],[5300,-1],[5600,1]],TOWN=[[330,1],[520,-1],[60,1]];
 export async function makeStrip(Y){const {T,W,M0,box}=Y;let films=[];try{films=cleanFilms(await fetch(new URL("./films.json",import.meta.url),{cache:"no-cache"}).then(r=>r.json()))}catch(e){}
   const root=new T.Group();root.name="strip";const posters=makePosters(T,films.find(f=>f.poster)),mods=[],X=Object.create(Y),pics=X.pics=makeBoards(T);let SIT=null;
-  Object.assign(X,{films,posters,venue0:1,now:()=>Date.now()/1000,
+  Object.assign(X,{films,posters,venue0:1,venue1:1+VENUES.length,now:()=>Date.now()/1000,
     /* the others, with their floor and message read once per frame */live:()=>Y.live().map(a=>{const q=a.ps&&a.ps.rd||"";if(a.rdS!==q){a.rdS=q;const r=readRd(q);a.lv=r.lv;a.sub=r.sub}return a}),
     seat:()=>SIT&&SIT.s,sitDown(s,also){if(SIT||busy())return;if(X.live().some(a=>!a.hide&&hyp(a.g.position.x-s.x,a.g.position.z-s.z)<.8&&Math.abs(a.g.position.y-s.y)<3)){X.toast("Somebody sits here");return}SIT={s,also};Y.freeze(true);Y.sync()},
     filmSheet(r){const s=CN.state(r);base.modal(`<p class="wt">${esc(V[r].name)}</p>${s?`<p class="ci-now">${s.on?"Now playing":"Starting"}: ${esc(s.f.n)}</p>`:""}<div class="pz-ls ci-l">${films.map(f=>`<div class="pz-lr"><button class="pz-li" data-f="${f.yt}"><b>${esc(f.n)}${f.ar?" <i>"+esc(f.ar)+"</i>":""}</b><small>${esc(f.by)}${f.s?" · "+clock(f.s):""}</small></button></div>`).join("")||'<p class="avs-note" style="padding:14px;text-align:center">The first films arrive soon.</p>'}</div><p class="avs-note">A film starts for everybody in this room.</p>${s?'<button class="wb no" data-f="-">Stop the film for everybody</button>':""}<button class="wb" data-x="1">Close</button>`,d=>{if(d.f)CN.start(r,d.f)})}});
@@ -37,22 +38,24 @@ export async function makeStrip(Y){const {T,W,M0,box}=Y;let films=[];try{films=c
     /* bus stops with the poster in the glass */for(const s of[640,2050,3400,4950]){const road=R[1];if(!road)break;let l=0;for(let i=1;i<road.p.length;i++){const a=road.p[i-1],b=road.p[i],d=hyp(b[0]-a[0],b[1]-a[1]);if(l+d<s){l+=d;continue}const dx=(b[0]-a[0])/d,dz=(b[1]-a[1])/d,o=i%2?1:-1;for(const e of[o,-o]){const x=a[0]-dz*e*7.6,z=a[1]+dx*e*7.6,h=W.land(x,z),n=W.near(x,z,8);if(n&&n.d<1.6||Math.abs(h-a[2])>1.6)continue;const f=Math.atan2(dz*e,-dx*e),c=Math.cos(f),q=Math.sin(f),L=(u,w)=>[x+u*c+w*q,z-u*q+w*c],B=(cc,u,y,w,A,H,D)=>{const p=L(u,w);k.box(cc,p[0],h+y,p[1],A,H,D,f)};B("#c9c3b4",0,.05,0,6,.3,3);B("#3a3a46",0,3,-.1,6.2,.18,3);B("#8fb8d0",0,1.6,-1.3,5.6,2.4,.08);for(const u of[-2.9,2.9])B("#3a3a46",u,1.5,-1.3,.14,3,.14);B("#b77a52",-.8,.75,-.8,3.4,.14,.8);B("#1a1440",2.7,1.7,.1,.2,2.9,2);for(const g of[-1,1]){const p=L(2.7+g*.13,.1);tall.put(p[0],h+1.75,p[1],1.7,2.6,f+g*PI/2)}break}break}}
     const add=(g,m)=>{const q=new T.Mesh(g,m);q.userData.js=1;q.matrixAutoUpdate=false;q.castShadow=m===bm;root.add(q)},bm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});if(Y.dress){const g=new T.Group();g.add(new T.Mesh(new T.BufferGeometry(),bm));Y.dress(g,1)}if(k.P.length)add(k.geo(),bm);if(wide.P.length)add(wide.geo(),posters.wide);if(tall.P.length)add(tall.geo(),posters.tall);if(more.P.length)add(more.geo(),pics.m)}
   /* ---------- the places: built when you come near ---------- */
-  const LIST=[["drivein",makeDrivein,2510,200],["mall",makeMall,2574,-10],["super",makeMarket,2470,-58],["ski",makeSki,3080,690],["lake",makeLake,2600,980],["resto",makeResto,3110,1560]].map(([id,f,x,z])=>({id,f,x,z,m:null,bad:0})),FAR=480;
+  const LIST=[["drivein",makeDrivein,2510,200],["mall",makeMall,2574,-10],["super",makeMarket,2470,-58],["ski",makeSki,3080,690],["lake",makeLake,2600,980],["resto",makeResto,3110,1560],["palace",makePalace,2265,-908]].map(([id,f,x,z])=>({id,f,x,z,m:null,bad:0})),FAR=480;
   const bad={},safe=(k,f,d)=>{try{return f()}catch(e){if((bad[k]=(bad[k]||0)+1)<3)console.error("strip "+k,e);return d}};
   const open=q=>{if(q.m||q.bad)return q.m;try{q.m=q.f(X);root.add(q.m.root);mods.push(q.m)}catch(e){q.bad=1;console.error("strip "+q.id,e)}return q.m};
-  const by=id=>{const q=LIST.find(l=>l.id===id);return q&&open(q)},mall=()=>LIST[1].m;
+  const by=id=>{const q=LIST.find(l=>l.id===id);return q&&open(q)},mall=()=>LIST[1].m,palace=()=>LIST[6].m;
+  /* the hall I stand in, or 0 */const hallNow=()=>{const L=mall(),A=palace();return L&&L.lv===4&&L.room>0?L.room:A&&A.root.visible&&A.room>0?A.room:0};
   const cur=p=>mods.find(m=>m.root.visible&&m.inside(p,2))||null;
   function tick(dt,ix,iz){const p=M0.g.position,t=X.now();let made=0;for(const q of LIST){const d=hyp(p.x-q.x,p.z-q.z),on=d<FAR||q.id==="ski"&&hyp(p.x-3440,p.z-700)<300||q.id==="lake"&&inWood(p.x,p.z);if(on&&!q.m&&!made){made=1;open(q)}if(q.m)q.m.root.visible=on}
-    const near=p.x>2240&&p.z>-120;posters.night(Y.day.night);pics.night(Y.day.night);const r=mall()&&mall().lv===4&&mall().room>0?mall().room:0;if(!CN.R)CN.setRoom(r);CN.scr.visible=r>0||hyp(p.x-2510,p.z-200)<FAR;const inC=inDrivein(p.x,p.z,30)||mall()&&mall().lv===4;safe("cine",()=>CN.tick(inC||hyp(p.x-2510,p.z-200)<300&&!(mall()&&mall().lv)));
+    const near=p.x>2240&&p.z>-120;posters.night(Y.day.night);pics.night(Y.day.night);const r=hallNow();if(!CN.R)CN.setRoom(r);CN.scr.visible=r>0||hyp(p.x-2510,p.z-200)<FAR;const inC=inDrivein(p.x,p.z,30)||mall()&&mall().lv===4||!!(palace()&&palace().inside(p,30));safe("cine",()=>CN.tick(inC||hyp(p.x-2510,p.z-200)<300&&!(mall()&&mall().lv)));
     if(SIT&&Y.drive())up();if(SIT){const s=SIT.s,g=M0.g;g.position.set(s.x,s.y,s.z);g.rotation.set(0,s.f,0);M0.face=null;M0.act={mode:s.mode||5,until:0,k:"dream"};M0.av.userData.yo=s.top-.36;if((Math.hypot(ix,iz)>.4)&&!SIT.hold)up()}
     for(const m of mods)if(m.root.visible)safe(m.id,()=>m.tick(dt,p,ix,iz));X.hand.tick();
+    /* friends in the palace stand on its steps */{const A=palace();if(A&&A.root.visible)for(const a of X.live())if(!a.hide&&!a.inCar){const y=A.floor(a.g.position.x,a.g.position.z);if(y!=null)a.g.position.y=y}}
     /* friends on other floors of the mall stand on their own floor; above me nobody is drawn */const L=mall(),my=L?L.lv:0;for(const a of X.live()){if(a.hide||!L||!L.inside(a.g.position))continue;if(a.lv!==0||my)a.g.position.y=my>=0&&(a.lv>my||a.lv<0)||my<0&&a.lv>=0?-900:L.yOf(a.lv)}}
   const act=(p)=>{if(SIT){const c=mods.find(m=>m.sitting),k=c&&c.sitting()||SIT.also;return k||{label:"Get up",run:up}}if(busy())return null;const m=cur(p);return m?safe(m.id+"near",()=>m.near(p),null):null};
   return{root,boards:X.boards,cine:CN,mods,by,tick,camera:(c,dt,y,p)=>CN.camera(c,dt,y,p),near:act,run:q=>q&&q.run(),collide(p,b){for(const m of mods)if(m.root.visible)m.collide(p,b)},
     floor(x,z){for(const m of mods)if(m.floor&&m.root.visible){const f=m.floor(x,z);if(f!=null)return f}return null},
     /* in the car: the bay under me, the way down to the parking */car(){for(const m of mods)if(m.carAct&&m.root.visible){const q=safe("car",()=>m.carAct(),null);if(q)return q}return null},
     get hold(){return!!(CN.R&&CN.R.car)},get slow(){const p=M0.g.position,l=LIST[4].m;return l&&l.root.visible&&l.slow?l.slow(p):1},get lamps(){return mods.flatMap(m=>m.lamps||[])},get busy(){return busy()||!!SIT},sitting:()=>SIT,up,hand:X.hand,
-    /* a friend sits in a parked car in front of a screen: which room, or -1 */watching(a){const q=a.ps&&a.ps.rd||"",s=readRd(q).sub.split("|");return s[0]==="cine"&&+s[2]>=1000?0:-1},follow(a){const l=readRd(a.ps&&a.ps.rd||"").lv,L=mall();if(L&&L.follow)L.follow(l)},get rd(){const p=M0.g.position,L=mall(),lv=L?L.lv:0,m=mods.find(m=>m.rd&&m.root.visible&&(m.busy||m.inside(p,2)));let s="";if(CN.R||lv===4||inDrivein(p.x,p.z,30))s=CN.rd(CN.R?CN.R.room:lv===4&&L.room>0?L.room:0);else if(m)s=m.rd();return packRd(lv,s)},
+    /* a friend sits in a parked car in front of a screen: which room, or -1 */watching(a){const q=a.ps&&a.ps.rd||"",s=readRd(q).sub.split("|");return s[0]==="cine"&&+s[2]>=1000?0:-1},follow(a){const l=readRd(a.ps&&a.ps.rd||"").lv,L=mall();if(L&&L.follow)L.follow(l)},get rd(){const p=M0.g.position,L=mall(),lv=L?L.lv:0,m=mods.find(m=>m.rd&&m.root.visible&&(m.busy||m.inside(p,2)));let s="";if(CN.R||lv===4||inDrivein(p.x,p.z,30)||palace()&&palace().inside(p,30))s=CN.rd(CN.R?CN.R.room:hallNow());else if(m)s=m.rd();return packRd(lv,s)},
     leave(q){if(CN.R)CN.leave(q);for(const m of mods)if(m.leave)safe(m.id,()=>m.leave());up()},
     dispose(){safe("cine",()=>CN.dispose());for(const m of mods)safe(m.id,()=>m.dispose());X.hand.drop();posters.dispose();pics.dispose();kit0.tex.dispose();hm.dispose();root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}}}
 export const STRIP_CSS=`
