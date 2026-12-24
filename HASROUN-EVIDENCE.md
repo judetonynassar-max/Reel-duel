@@ -48,3 +48,16 @@ The full list, with the moment of the video for every building, is in `docs/hasr
 ## The passage beside the corner house (24 Dec 2026)
 
 From two photos taken by Jude on the spot (2 August 2025, looking down from the street; 26 May, looking up from below) and two frames of the video (6:16 and 6:23). Seen: the stepped passage, the rough wall on its left, the corner house of stone, bare concrete and plaster with its deep balconies, the terrace house with a rusty rail and gate, the sofa, the big tree, the bin. The people in the photo gave the distances: the terrace house about 10 metres from the street, the yard about 3 metres below it. The number of steps and the exact width are estimated. The map draws one outline over building 204 and the passage, so that outline was cut back by 3.7 metres to open it. No people are shown.
+
+## Hasroun under: the lower road to Al Saydeh (24 Dec 2026)
+
+Source: Jude's second video, 19 min 30 s, again a screen recording of street photos of May 2023, looked at by eye only. The minutes outside the street view were skipped. The list with the moment of the video for every building is in `docs/hasroun-lower-road.csv`. The code is `avhaslow.js`.
+
+- **The way:** fork on the main road (2:15), down past the flats (3:23), the corner under the town hall (5:53), up the steep lane to the main road (6:20 to 7:44) and back (8:20), then the lower street (9:05), the bend (12:20), the spring (14:23) and the square of Al Saydeh (19:02). Every turn was matched to a street of OpenStreetMap; no street was moved or invented.
+- **Connected:** the lower road meets the main road at the fork and at the municipality, the lane at the bend, and the church square. `tests/hasroun.cjs` checks the order, the sides and that nothing stands on a road.
+- **Added:** 10 pieces the map does not have (garages, the unfinished house, the long stone house, the white house on arches and others). Order and side are right, the place is approximate.
+- **Corrected:** a pine of the first phase stood on the lower road and is gone. The small belfry of Al Saydeh stands on its own block at the right end; there is a niche over the door.
+- **Partly seen:** 843, 695, 215, 817, 139, 809, 807 and the shrine 10. The backs and valley sides of nearly every house are a guess.
+- **Short track, only its first metres are seen:** the climb to the red roofs at 16:23 is not on the map and is drawn as a short stub.
+- **Not in this video:** the side streets that leave the lower road, the street below the church, the road to Mar Laba. They keep their earlier, plausible look.
+- **Left out on purpose:** parked cars, people, posters and private names.
