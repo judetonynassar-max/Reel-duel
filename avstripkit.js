@@ -1,0 +1,35 @@
+/* THE ROAD TO HASROUN, the toolbox every place shares: walls on several floors, seats, sheets, things you hold, and the film posters.
+   A place gives its shapes in bags and gets back a few big meshes. */
+import {makeKit,makePeople} from "./avdreamkit.js?v=2";
+const PI=Math.PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
+export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+export const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+export function makeBase(X,name,people=40,rows=8){const {T,dress,M0,box}=X,root=new T.Group();root.name=name;const kit=makeKit(T,rows),prim=kit.prim;
+  const std=(o)=>new T.MeshStandardMaterial({vertexColors:true,...o}),mats={mat:std({roughness:.88}),shin:std({roughness:.42}),people:std({roughness:.6}),soft:std({roughness:.75}),glow:new T.MeshBasicMaterial({vertexColors:true}),glass:std({roughness:.12,transparent:true,opacity:.32,depthWrite:false}),sign:new T.MeshStandardMaterial({map:kit.tex,roughness:.6,emissive:"#ffffff",emissiveMap:kit.tex,emissiveIntensity:.08})};
+  if(dress){const a=new T.Group(),b=new T.Group(),e=()=>new T.BufferGeometry();a.add(new T.Mesh(e(),mats.mat));for(const k of["shin","people","sign","soft"])b.add(new T.Mesh(e(),mats[k]));dress(a);dress(b,1)}
+  const PO=X.posters;
+  const bags=()=>({mat:kit.bag(),shin:kit.bag(),soft:kit.bag(),glow:kit.bag(),glass:kit.bag(),sign:kit.boards(),poster:PO.boards(),wide:PO.boards()});
+  function bake(S,g=root){for(const k in S){if(!S[k].P||!S[k].P.length)continue;const flat=k==="glow"||k==="sign"||k==="glass"||k==="poster"||k==="wide",q=new T.Mesh(S[k].geo(),k==="poster"?PO.tall:k==="wide"?PO.wide:mats[k]);q.userData.js=1;q.castShadow=q.receiveShadow=!flat;q.matrixAutoUpdate=false;if(k==="glass")q.renderOrder=2;g.add(q)}return g}
+  /* a box in a turned frame: u to the right, w forward */
+  const frame=(x,y,z,f)=>{const s=Math.sin(f),c=Math.cos(f),at=(u,w)=>[x+u*c+w*s,z-u*s+w*c];return{at,f,box:(B,c1,u,h,w,a,b,d)=>{const q=at(u,w);B.box(c1,q[0],y+h,q[1],a,b,d,f)},ball:(B,c1,u,h,w,a,b,d,k)=>{const q=at(u,w);B.ball(c1,q[0],y+h,q[1],a,b,d,k)},post:(B,c1,u,h,w,r,l,n,t)=>{const q=at(u,w);B.post(c1,q[0],y+h,q[1],r,l,n,t)}}};
+  /* walls: segments with a thickness, each on its own floor (lv) */
+  const WL=[];let lv=0;const seg=(a,b,c,d,r=.08)=>WL.push([a,b,c,d,r,lv]),disc=(x,z,r)=>WL.push([x,z,x,z,r,lv]),rect=(x,z,hx,hz)=>{seg(x-hx,z-hz,x+hx,z-hz);seg(x-hx,z+hz,x+hx,z+hz);seg(x-hx,z-hz,x-hx,z+hz);seg(x+hx,z-hz,x+hx,z+hz)};
+  function collide(p,body=.45,at=0){for(let e=0;e<2;e++)for(const w of WL){if(w[5]!==at)continue;const dx=w[2]-w[0],dz=w[3]-w[1],l=dx*dx+dz*dz,t=l?cl(((p.x-w[0])*dx+(p.z-w[1])*dz)/l,0,1):0,ex=p.x-w[0]-dx*t,ez=p.z-w[1]-dz*t,r=w[4]+body;if(Math.abs(ex)>r||Math.abs(ez)>r)continue;const d=hyp(ex,ez);if(d<r){p.x+=(d?ex/d:1)*(r-d);p.z+=(d?ez/d:0)*(r-d)}}}
+  /* sheets in the Judos style */
+  let sheet=null;const modal=(h,f)=>{if(sheet)sheet.remove();const el=document.createElement("div");el.className="avs-modal wii ci-sh";el.innerHTML=`<div>${h}</div>`;X.host().appendChild(el);X.reset();sheet=el;const close=()=>{el.remove();if(sheet===el)sheet=null};el.onclick=e=>{const b=e.target.closest("button");if(!b){if(e.target===el)close();return}if(f&&f(b.dataset,el)===true)return;close()};return el};
+  const list=(title,rows,extra="")=>`<p class="wt">${title}</p><div class="pz-ls ci-l">${rows.map(([k,n,s])=>`<div class="pz-lr"><button class="pz-li" data-k="${esc(k)}"><b>${n}</b>${s?`<small>${s}</small>`:""}</button></div>`).join("")}</div>${extra}<button class="wb" data-x="1">Close</button>`;
+  const pay=(n,id)=>{if(!n)return true;if(X.spend(n,id))return true;X.toast("You need "+n+" coins");return false};
+  let PP=null;const P=()=>PP||(PP=(()=>{const p=makePeople(T,kit,mats.people,people);root.add(p.g);return p})());
+  return{T,X,root,kit,prim,mats,bags,bake,frame,seg,disc,rect,collide,set lv(v){lv=v},get lv(){return lv},modal,list,pay,get sheet(){return sheet},shut(){if(sheet){sheet.remove();sheet=null}},get PP(){return P()},
+    paint(){kit.paint();if(document.fonts&&document.fonts.load)document.fonts.load('40px "Lilita One"').then(()=>kit.paint()).catch(()=>{})},
+    night(n,dim=1){mats.glow.color.setScalar((.85+n*1.1)*dim);mats.sign.emissiveIntensity=.1+n*.6},
+    dispose(){if(sheet)sheet.remove();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});kit.tex.dispose();Object.values(mats).forEach(m=>m.dispose())}}}
+
+/* the poster of the film: tall (the poster itself) and wide (a billboard made with it). One picture each for the whole world */
+export function makePosters(T,film){const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const q=c.getContext("2d");q.fillStyle="#1a1a24";q.fillRect(0,0,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{c,q,t,m:new T.MeshBasicMaterial({map:t})}},A=mk(672,1024),B=mk(1280,640);let img=null;
+  function draw(){if(!img)return;A.q.drawImage(img,0,0,672,1024);A.t.needsUpdate=true;const q=B.q,iw=img.naturalWidth,ih=img.naturalHeight;q.filter="blur(14px)";q.drawImage(img,0,ih*.3,iw,iw/2,-40,-20,1360,680);q.filter="none";q.fillStyle="rgba(14,14,24,.5)";q.fillRect(0,0,1280,640);q.drawImage(img,24,24,592*iw/ih,592);const x=846,fit=(s,y,z,f,c)=>{do{q.font=`${z}px ${f}`;z-=2}while(q.measureText(s).width>790&&z>14);q.fillStyle=c;q.fillText(s,x,y)};q.textAlign="center";q.textBaseline="middle";fit(film.n,150,128,'"Lilita One",sans-serif',"#ffffff");if(film.ar)fit(film.ar,282,92,'"Noto Naskh Arabic","Geeza Pro",sans-serif',"#ffffff");fit(film.by,382,44,'Nunito,sans-serif',"#d9d3ea");q.fillStyle="#ffcf44";q.fillRect(500,450,692,120);fit("Now at the cinema",512,64,'"Lilita One",sans-serif',"#1a0f3a");B.t.needsUpdate=true}
+  if(film&&film.poster){const i=new Image();i.onload=()=>{img=i;draw();if(document.fonts&&document.fonts.load)document.fonts.load('40px "Lilita One"').then(draw).catch(()=>{})};i.src=new URL("./"+film.poster,import.meta.url).href}
+  const m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v=new T.Vector3(),s3=new T.Vector3();
+  const boards=()=>{const P=[],N=[],U=[];return{P,put(x,y,z,w,h,ry=0){m4.compose(v.set(x,y,z).clone(),q4.setFromEuler(e3.set(0,ry,0)),s3.set(w,h,1));for(const[a,b]of[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,-.5],[.5,.5],[-.5,.5]]){v.set(a,b,0).applyMatrix4(m4);P.push(v.x,v.y,v.z);N.push(Math.sin(ry),0,Math.cos(ry));U.push(a+.5,b+.5)}},geo(){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));g.setAttribute("uv",new T.Float32BufferAttribute(U,2));return g}}};
+  return{tall:A.m,wide:B.m,boards,get img(){return img},night(n){const k=.82-n*.1;A.m.color.setScalar(k);B.m.color.setScalar(k)},dispose(){for(const q of[A,B]){q.t.dispose();q.m.dispose()}}}}

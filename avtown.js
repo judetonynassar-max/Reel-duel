@@ -140,7 +140,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   /* walking into a house pushes you out (player only) */
   function collide(p,body,me){
     if(places)places.collide(p,body);
-    for(const c of cars){if(c===driving||c===me)continue;for(const k of [1.15,-1.15]){const cx=c.x+Math.sin(c.f)*k,cz=c.z+Math.cos(c.f)*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),r=1.25+(body||.45);if(d<r){p.x=cx+(d?dx/d:1)*r;p.z=cz+(d?dz/d:0)*r}}}
+    for(const c of cars){if(c===driving||c===me)continue;/* a car on another floor of a car park */if(p.y!=null&&Math.abs(c.mesh.position.y-p.y)>3)continue;for(const k of [1.15,-1.15]){const cx=c.x+Math.sin(c.f)*k,cz=c.z+Math.cos(c.f)*k,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),r=1.25+(body||.45);if(d<r){p.x=cx+(d?dx/d:1)*r;p.z=cz+(d?dz/d:0)*r}}}
     for(const x of [BAKERY.x,0,5.5]){
       const dx=p.x-x,dz=p.z+5,d=Math.hypot(dx,dz);
       const limit=x===5.5?1.55:2.3;
@@ -213,7 +213,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       <div class="tw-grid">${CARS.map(([id,n,pr,sp])=>`<button class="tw-pk ${g.c===id?"on":""}" data-tw="c:${id}"><img alt="" src="${th[id]||""}" style="width:86px;height:64px"><b>${esc(n)}</b><span>${g.c===id?"Parked here":own[id]!=null?"Move it here":fmt(pr)}</span><span>Speed ${Math.round(sp/37*10)}/10</span></button>`).join("")}</div>
       ${g.c&&g.c!=="gold"?`<div class="tw-cols">${COLORS.map((c,i)=>`<button data-tw="k:${i}" class="${(g.k|0)===i?"on":""}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join("")}</div>`:""}${away?`<button class="wb ok" data-tw="home">Bring it back to the garage</button>`:""}<button class="wb" data-tw="no">Done</button></div>`};
     draw()}
-  const nearCar=p=>{let b=null,bd=4.2;for(const c of cars){if(!c.mine)continue;const d=Math.hypot(p.x-c.x,p.z-c.z);if(d<bd){bd=d;b=c}}return b};
+  const nearCar=p=>{let b=null,bd=4.2;for(const c of cars){if(!c.mine||p.y!=null&&Math.abs(c.mesh.position.y-p.y)>3)continue;const d=Math.hypot(p.x-c.x,p.z-c.z);if(d<bd){bd=d;b=c}}return b};
   const nearGarage=p=>view?null:plots.find(q=>{const e=q.id&&!q.friend&&townOf(me()).p[q.id];if(!e||!e.gr)return false;const f=q.south?-1:1;return Math.abs(p.x-q.x-f*GARAGE.x)<4.4&&Math.abs(p.z-q.z-f*GARAGE.z)<8});
   function setDriving(c){driving=c}
   function parked(c){carAt.set(c.key,{x:c.x,z:c.z,f:c.f});driving=null}

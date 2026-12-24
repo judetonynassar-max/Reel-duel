@@ -1,0 +1,22 @@
+# The road to Hasroun (24 Dec 2026)
+
+From Jude's brief "Between Dreampark and Hasroun", layout B (fitted to the hill). Branch `road-to-hasroun`.
+
+| Place | File | Works |
+|---|---|---|
+| Drive-in "Cinema Njoum" | `avdrivein.js` | bays for your own car, bean bags, 4 open cars, snacks, synced film |
+| Judos Mall | `avmall.js` | parking, 3 shop floors, food floor, cinema floor, moving stairs, lift |
+| 8 cinemas | `avcine.js`, `avmall.js` | 120, 80, 80, 56, 36, 42, 40, 24 seats, one show per room |
+| Supermarket | `avmarket.js` | 6 departments, basket, one payment, bag |
+| Ski resort | `avski.js` | rentals, chair lift, green, blue, red runs, best times |
+| Lake forest | `avlake.js` | swim, kayak, fish, fires, tents, cabins, trails, waterfall |
+| Restaurant | `avresto.js` | hall, 2 private rooms, terrace, menu, waiter, cooking game |
+
+`avstripplan.js` holds every position. `avstrip.js` joins the places. `films.json` is the film list. Test: `node tests/strip.cjs`.
+
+Known limits
+- The mall is an original design inspired by Le Mall Dbayeh, not a measured copy. It looks nine levels tall and has six to visit.
+- YouTube itself was not reachable while testing: the film player was tested with a stand-in. Each video must allow embedding.
+- The tent, the grocery bag, rented skis and best times are kept on the device, not in the online profile.
+- Friends do not see the snack in your hand. No passengers in somebody else's car. The mall has no walking stairs beside the lift and moving stairs.
+- Not measured on a real phone.
