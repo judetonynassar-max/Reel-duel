@@ -6,7 +6,8 @@ const sha=x=>require("node:crypto").createHash("sha256").update(x).digest("hex")
 /* (Hasroun may grow later by Jude's own videos: then these two prints are renewed on purpose) */assert.equal(sha(fs.readFileSync(f("img/world/hasroun.json"))),MAP,"the map file changed");assert.equal(sha(b),HILLS,"the heights changed");
 const raw=(x,z)=>{const a=(x-X0)/CC,c=(z-Z0)/CC,i=a|0,j=c|0,u=a-i,v=c-j,k=j*NX+i;return((H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+NX]*(1-u)+H[k+NX+1]*u)*v)/32-20},g=(x,z)=>D.level(x,z,raw(x,z));
 /* outside the park not one centimetre moves: Judosville, the coast, the valley, the mountain, Hasroun */
-let n=0;for(let x=620;x<7000;x+=23)for(let z=-2380;z<3900;z+=29){if(x>1950&&x<2420&&z>-1350&&z<-960)continue;if(x>D.SBOX[0]&&x<D.SBOX[1]&&z>D.SBOX[2]&&z<D.SBOX[3])continue;if(x>X0+(NX-2)*CC||z>Z0+(NZ-2)*CC)continue;assert.equal(g(x,z),raw(x,z));n++}
+let n=0;for(let x=620;x<7000;x+=23)for(let z=-2380;z<3900;z+=29){if(x>1950&&x<2420&&z>-1350&&z<-960)continue;if(x>D.SBOX[0]&&x<D.SBOX[1]&&z>D.SBOX[2]&&z<D.SBOX[3]||x>D.CBOX[0]&&x<D.CBOX[1]&&z>D.CBOX[2]&&z<D.CBOX[3])continue;if(x>X0+(NX-2)*CC||z>Z0+(NZ-2)*CC)continue;assert.equal(g(x,z),raw(x,z));n++}
+{const c=D.CPAD;for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1],[0,0]])assert(Math.abs(raw(c.x+i*c.hx,c.z+j*c.hz)-c.y)<3.5,"the carnival field is not flat");}
 /* levelling is gentle, and never under the main road or the bridge */
 const road=[];J.roads.forEach(([k,i,a])=>{if(J.names[i]==="Hasroun road")for(let q=0;q<a.length;q+=3)road.push(a.slice(q,q+3))});for(const p of D.PADS){for(const q of road)assert(D.padAt(q[0],q[1],4)===undefined,p.id+" touches the road");assert(p.x>1960&&p.x<2420,"outside the hill")}
 for(const q of road)if(q[0]>1940)assert(Math.abs(g(q[0],q[1])-raw(q[0],q[1]))<1.6,"the hill beside the road moved at "+q);

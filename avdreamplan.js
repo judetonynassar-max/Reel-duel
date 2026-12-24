@@ -17,7 +17,11 @@ export const PADS=[
  {id:"cedar",x:2287,z:-1134,hx:13,hz:28,y:60,k:12}];
 const padD=(p,x,z)=>p.r?hyp(x-p.x,z-p.z)-p.r:hyp(Math.max(0,Math.abs(x-p.x)-p.hx),Math.max(0,Math.abs(z-p.z)-p.hz));
 export const BOX=[1880,2420,-1350,-800];
-export function level(x,z,h){if(x>SBOX[0]&&x<SBOX[1]&&z>SBOX[2]&&z<SBOX[3])return beach(x,z,h);if(x<1950||x>2420||z<-1350||z>-960)return h;let w=0,s=0,best=1e9,by=0;for(const p of PADS){const d=padD(p,x,z);if(d<=0){if(d<best){best=d;by=p.y}continue}if(d<p.k){const k=(1-sm(0,p.k,d))/(d+.5);w+=k;s+=k*p.y;p._=0}}
+/* ---------------- DREAM CARNIVAL, on the flat field across the road ---------------- */
+export const CPAD={id:"carnival",x:2420,z:-505,hx:90,hz:52,y:3.2,k:14},CBOX=[2300,2526,-574,-436];
+export const CPATHS=[{n:"Neon avenue",w:6,c:"#3a3158",p:[[2262.8,-505],[2290,-505],[2331,-505]]}];
+export const inCarnival=(x,z)=>Math.abs(x-CPAD.x)<CPAD.hx+3&&Math.abs(z-CPAD.z)<CPAD.hz+3;
+export function level(x,z,h){if(x>CBOX[0]&&x<CBOX[1]&&z>CBOX[2]&&z<CBOX[3]){const d=padD(CPAD,x,z);return d<=0?CPAD.y:d<CPAD.k?h+(CPAD.y-h)*(1-sm(0,CPAD.k,d)):h}if(x>SBOX[0]&&x<SBOX[1]&&z>SBOX[2]&&z<SBOX[3])return beach(x,z,h);if(x<1950||x>2420||z<-1350||z>-960)return h;let w=0,s=0,best=1e9,by=0;for(const p of PADS){const d=padD(p,x,z);if(d<=0){if(d<best){best=d;by=p.y}continue}if(d<p.k){const k=(1-sm(0,p.k,d))/(d+.5);w+=k;s+=k*p.y;p._=0}}
   if(best<=0)return by;if(!w)return h;let m=0;for(const p of PADS){const d=padD(p,x,z);if(d<p.k)m=Math.max(m,1-sm(0,p.k,d))}return h+(s/w-h)*m}
 /* ---------------- DREAM SPLASH, on the beach below the hill ---------------- */
 export const SBOX=[1870,2245,-690,-290];
@@ -130,7 +134,7 @@ export const CEDAR={station:8,back:34,lift:6,mu:.013,air:.0006,brake:40,creep:5,
 export const CLEAR=8;
 /* places the trees of the hill leave free: rides, squares and the lines of the coasters */
 let KEEP=null;export function lines(){if(!KEEP){KEEP={phoenix:track(PHOENIX),cedar:track(CEDAR),g:new Map()};for(const k of["phoenix","cedar"])for(const q of KEEP[k].o){const e=Math.floor(q.p[0]/12)*4096+Math.floor(q.p[2]/12)+2048;KEEP.g.has(e)?KEEP.g.get(e).push(q.p):KEEP.g.set(e,[q.p])}}return KEEP}
-export function free(x,z,h=0,r=6){if(inSplash(x,z))return false;if(x<BOX[0]||x>BOX[1]||z<BOX[2]||z>BOX[3])return true;if(padAt(x,z,2.5))return false;const g=lines().g,i=Math.floor(x/12),j=Math.floor(z/12);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const p of g.get((i+a)*4096+j+b+2048)||[])if(p[1]<h+15&&hyp(p[0]-x,p[2]-z)<r)return false;return true}
+export function free(x,z,h=0,r=6){if(inSplash(x,z)||inCarnival(x,z))return false;if(x<BOX[0]||x>BOX[1]||z<BOX[2]||z>BOX[3])return true;if(padAt(x,z,2.5))return false;const g=lines().g,i=Math.floor(x/12),j=Math.floor(z/12);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const p of g.get((i+a)*4096+j+b+2048)||[])if(p[1]<h+15&&hyp(p[0]-x,p[2]-z)<r)return false;return true}
 /* an open slide: like a coaster, but it ends in the water */
 export function slide(def){const P=def.pts.map(q=>[q[0],q[2],q[1]]),d=(a,b)=>hyp(a[0]-b[0],a[1]-b[1],a[2]-b[2]),D=[];for(let i=0;i<P.length-1;i++){const p1=P[i],p2=P[i+1],p0=P[i-1]||p1.map((v,j)=>2*v-p2[j]),p3=P[i+2]||p2.map((v,j)=>2*v-p1[j]),t1=Math.sqrt(d(p0,p1))||.01,t2=t1+(Math.sqrt(d(p1,p2))||.01),t3=t2+(Math.sqrt(d(p2,p3))||.01),N=Math.ceil(d(p1,p2)*3),L=(a,b,x,y,t)=>a.map((v,j)=>v*(y-t)/(y-x)+b[j]*(t-x)/(y-x));for(let k=0;k<N;k++){const t=t1+(t2-t1)*k/N,A=L(p0,p1,0,t1,t),B=L(p1,p2,t1,t2,t),C=L(p2,p3,t2,t3,t);D.push(L(L(A,B,0,t2,t),L(B,C,t1,t3,t),t1,t2,t))}}D.push(P[P.length-1]);
   const even=l=>{const S=[0];for(let i=1;i<l.length;i++)S.push(S[i-1]+d(l[i],l[i-1]));const len=S[S.length-1],k=Math.round(len),o=[];let j=1;for(let i=0;i<=k;i++){const s=i*len/k;while(j<S.length-1&&S[j]<s)j++;const t=(s-S[j-1])/(S[j]-S[j-1]||1);o.push(l[j-1].map((v,q)=>v+(l[j][q]-v)*t))}return{o,len}};let{o}=even(D);const R=def.soft||3,sm1=l=>l.map((q,i)=>{const r=Math.min(Math.ceil(R*2),i,l.length-1-i);let W=0,a=[0,0,0];for(let j=-r;j<=r;j++){const g=Math.exp(-j*j/(2*R*R));W+=g;for(let e=0;e<3;e++)a[e]+=l[i+j][e]*g}return a.map(v=>v/W)});const E=even(sm1(o)),m=E.o.length-1,ds=E.len/m,O=E.o.map(p=>({p}));
