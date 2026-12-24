@@ -3,8 +3,8 @@ import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
-import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=7";
-import {makeDream,DREAM_CSS} from "./avdream.js?v=3";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=9";
+import {makeDream,DREAM_CSS} from "./avdream.js?v=4";
 import {makeStrip,STRIP_CSS} from "./avstrip.js?v=1";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
@@ -12,12 +12,12 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=9";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=24";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=26";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=27";
 import {makeHall,HALL_CSS} from "./avhall.js?v=2";
 import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
 import {SHOPS,shopOf,keeper,opensAt,hoursText} from "./avjobs.js?v=1";
-import {makeWorld,SHORE} from "./avworld.js?v=12";
+import {makeWorld,SHORE} from "./avworld.js?v=14";
 import {makeVillage} from "./avhasroun.js?v=1";
 import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=6";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
@@ -93,7 +93,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   let DP=null,ST=null,WLD=null,VIL=null,wLoad=0,wBad=0,seaM=null;const wOn=()=>!!WLD&&scene==="beach"&&!visit&&!inRoom,out=p=>wOn()&&p.x>ROAD.x1+1.5,GY=(x,z)=>WLD&&scene==="beach"&&!visit&&x>ROAD.x1+30?WLD.ground(x,z):0;
   async function loadWorld(){if(wLoad||scene!=="beach"||visit)return;wLoad=1;try{const w=await makeWorld({T,day,laneZ,edge:ROAD.x1});if(!alive)return;if(DP){DP.leave(1);DP.dispose();DP=null}if(ST){ST.leave(1);ST.dispose();ST=null}if(WLD){sc.remove(WLD.root);WLD.dispose()}WLD=w;/* Dreampark: a mistake there must never cost the town or Hasroun */try{DP=openDream(w);w.setExtra(DP);w.root.add(DP.root)}catch(e){console.error("dreampark",e);DP=null}/* the places on the road to Hasroun, in the same way */try{const q=await makeStrip(stripHost(w));if(!alive){q.dispose();return}ST=q;const D=DP;w.setExtra({floor:(x,z)=>{const f=D?D.floor(x,z):null;return f!=null?f:q.floor(x,z)},collide:(p,b)=>{if(D)D.collide(p,b);q.collide(p,b)},get lamps(){return[...(D&&D.lamps||[]),...q.lamps]}});w.root.add(q.root)}catch(e){console.error("strip",e);ST=null}seaM=waterMaterial(T);w.sea.material=seaM;sc.add(w.root);dressAt=0;if(VIL)VIL.leave();VIL=makeVillage({T,sc,W:w,TW,actors,add,M0,say,stand:(m,x,z,f)=>stand(m,x,z,f),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,night:()=>day.night,drive:()=>DRIVE});wBad=0;/* the map was already open and waiting for Hasroun: show the whole world now */if(MAPW&&MAPW.waiting()){MAPW.close();villageMap()}}catch(e){console.warn(e);/* a weak connection must not lose Hasroun for the whole visit: try again, a little later each time */if(++wBad<6)setTimeout(()=>{if(alive&&!WLD)loadWorld()},2500*wBad);if(MAPW&&MAPW.waiting())MAPW.wait(wBad<6?"Hasroun is slow to load. Trying again…":"Hasroun could not load. Close the game and open it again")}wLoad=0;/* the town grew while this was loading */if(alive&&WLD&&scene==="beach"&&!visit&&WLD.edge!==ROAD.x1&&!wBad)loadWorld()}
   const openDream=w=>makeDream({T,W:w,day,dress,box,M0,host:()=>box.closest("#avs"),toast:t=>C.toast(t),say,reset:()=>resetInput(),live:()=>[...LV.values()],id:()=>J.myId?J.myId():"",sync:()=>live.soon(),yaw:()=>yaw,cam:()=>cam,walkTo:(x,z,f)=>walkTo(x,z,f),
-    turn:(a,dt)=>{let d=a-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*2.4)},act:(c,p,f,h)=>{cancelAct();startAct(c,p,f);if(h)M0.av.userData.yo=h},spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},guide:q=>hud.go(q),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,arrive:w=>{C.toast(w?"Welcome to Dream Splash! Go up, slide down":"Welcome to Dreampark! All rides are free")},done:()=>{},
+    turn:(a,dt)=>{let d=a-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*2.4)},act:(c,p,f,h)=>{cancelAct();startAct(c,p,f);if(h)M0.av.userData.yo=h},spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},guide:q=>hud.go(q),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,me:()=>J.me,name:()=>J.name?J.name():"Me",save:()=>J.save&&J.save(),champs:d=>J.carnival?J.carnival(d):{},arrive:w=>{C.toast(w===2?"Dream Carnival! Win tickets, swap them for prizes":w?"Welcome to Dream Splash! Go up, slide down":"Welcome to Dreampark! All rides are free")},done:()=>{},
     /* while you ride, the ride moves you, not your legs */freeze(on,f){cancelAct();resetInput();M0.dream=on?1:0;M0.fix=on?1:0;M0.state="idle";if(!on){yaw=(f||0)+Math.PI;pitch=.42;const p=M0.g.position,D=Math.min(dist,13);dist=D;camP.set(p.x+Math.sin(yaw)*D,p.y+6,p.z+Math.cos(yaw)*D);camL.set(p.x,p.y+1.4,p.z)}}});
   const stripHost=w=>({T,W:w,day,dress,box,M0,host:()=>box.closest("#avs"),toast:t=>C.toast(t),say,reset:()=>resetInput(),live:()=>[...LV.values()],id:()=>J.myId?J.myId():"",sync:()=>live.soon(),walkTo:(x,z,f)=>walkTo(x,z,f),act:(c,p,f)=>{const y=M0.g.position.y;cancelAct();startAct(c,p,f);M0.g.position.y=y},spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},
     freeze(on,f){cancelAct();resetInput();M0.dream=on?1:0;M0.fix=on?1:0;M0.state="idle";if(!on){M0.face=f||0;yaw=(f||0)+Math.PI;pitch=.42;const p=M0.g.position,D=Math.min(dist,13);dist=D;camP.set(p.x+Math.sin(yaw)*D,p.y+6,p.z+Math.cos(yaw)*D);camL.set(p.x,p.y+1.4,p.z)}},
