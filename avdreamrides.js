@@ -1,7 +1,7 @@
 /* DREAMPARK, the rides. Every ride runs on the clock: departure number n leaves at n x H seconds, for everybody.
    That is why all phones show the same train at the same place without sending anything: only "I sit in seat 5 of departure n" is shared.
    A ride is {id,name,ar,H,dwell,run,seats,rows,board,out,arch,frame(t),seat(i,n,k,P,Q),shot(n,k,C,L)}; k = seconds after the departure. */
-import {PADS,lines} from "./avdreamplan.js?v=2";
+import {PADS,lines} from "./avdreamplan.js?v=3";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},pad=id=>PADS.find(p=>p.id===id);
 /* angle that starts and stops softly and ends after whole turns */
 const spin=(k,run,turns)=>{const u=cl(k/run,0,1),e=.16,a=u<e?u*u/(2*e):u>1-e?1-e-(1-u)*(1-u)/(2*e):u-e/2;return a/(1-e)*turns*TAU};

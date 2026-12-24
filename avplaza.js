@@ -4,7 +4,7 @@ import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
 import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=6";
-import {makeDream,DREAM_CSS} from "./avdream.js?v=2";
+import {makeDream,DREAM_CSS} from "./avdream.js?v=3";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
@@ -16,7 +16,7 @@ import {makeHall,HALL_CSS} from "./avhall.js?v=2";
 import {makeMuseum} from "./avmuseum.js?v=2";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
 import {SHOPS,shopOf,keeper,opensAt,hoursText} from "./avjobs.js?v=1";
-import {makeWorld,SHORE} from "./avworld.js?v=10";
+import {makeWorld,SHORE} from "./avworld.js?v=11";
 import {makeVillage} from "./avhasroun.js?v=1";
 import {makeCity,RESIDENTS,CITY_CSS,fuse,moving,figure} from "./avcity.js?v=6";
 import {actsFor,tvOverlay,watchTvOverlay,loveActs,applyRel,stageName,stageMsg,makeLove,ICO,PROPS_CSS} from "./avprops.js?v=8";
