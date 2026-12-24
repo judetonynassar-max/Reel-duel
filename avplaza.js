@@ -3,7 +3,7 @@ import {makeLook,dress,waterMaterial} from "./judoslook.js?v=6";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=7";
-import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=1";
+import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=2";
 import {cupPicture} from "./gncup.js?v=1";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.

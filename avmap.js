@@ -13,7 +13,7 @@ export function landing(W,x,z,named){const B=W.data.box,p={x,z};if(W.onDeck(x,z)
   if(!(named||off||wet||inside))return{x,z,f:null};const[a,b]=nearStreet(W,x,z);return{x:a,z:b,f:hyp(x-a,z-b)>1?Math.atan2(x-a,z-b):null}}
 /* what Hasroun is called on the map: [name, x, z, importance, colour] */
 const SAID={"Al Sayde Church":["Al Saydeh",3],"St Hanne Cathedral":["St Anne",2],"École de Charité":["École de Charité",5],"Leba - St Jude":["Mar Laba · St Jude",3],"Hasroun Clinic Charity":["Clinic",6],"Municipality of Hasroun":["Municipality",4],"St Lourde Shrine":["Lourdes shrine",7],"Bazaoun Church":["Bazaoun church",6],watermill:["Old watermill",5],"Dar As Saleeb":["Dar As Saleeb",7],"Saint Bahnam":["Saint Bahnam",7],"Mar Sarkis Mar Bakhous":["Mar Sarkis",6],"Saint Shmouneh":["Saint Shmouneh",7],"St Jude Shrine":["St Jude shrine",7],Bazaoun:["Bazaoun",2]};
-export function worldPlaces(W){const L=[],b=W.atB(W.bridgeLength/2,0),V=W.houses[44];const add=(name,x,z,rank,color,o)=>L.push({name,x,z,rank,color,world:1,min:rank>4?.22:rank>2?.13:0,...o});
+export function worldPlaces(W){const L=[],b=W.atB(W.bridgeLength/2,0),V=W.houses[44];const add=(name,x,z,rank,color,o)=>L.push({name,x,z,rank,color,world:1,min:rank>4?.22:rank>1&&name!=="Bazaoun"?.13:0,...o});
   add("Hasroun",5091,880,0,"#ffe14a",{max:.62,big:1});add("Long bridge",b[0],b[1],1,"#ffb0a4",{big:1});for(const[n,x,z,k]of W.marks){const s=SAID[n];if(s)add(s[0],x,z,s[1],k===1?"#e2ccff":k===9?"#d9f0c8":"#fff3d6")}
   add("Collège des Pères Antonins",4458,1216,2,"#cfe4ff");add("Nicola's",4407,1229,6,"#ffd0a0");add("Old souk",4985,1163,3,"#ffd0a0");if(V)add("Villa Chamoun",V.x,V.z,4,"#ffc9dc");return L}
 /* o: {host, TW, W (or null), places, me(), peers(), cars(), hint, onWay(place), onTake(place)} */
