@@ -1,7 +1,7 @@
 /* The prizes of Dream Carnival. You cannot buy them with coins: only tickets from the games. They go to the storage of your house (tab Carnival).
    [id, name, tickets, group, extra, how to build it] : the same tools as the furniture workshop (avmake.js) */
 const PI=Math.PI,BK="#17131f",GO="$#e0ab3f",PK="#ff2fb0",CY="#1fd6e8",LM="#a6f03a",YE="#ffd91a",VI="#8a5cff";
-const teddy=(c,c2)=>f=>{f.s(.24,c,0,.26,0,1,1.05,.9);f.s(.15,c2,0,.25,.12,1,1.1,.7);f.s(.2,c,0,.62,.02);f.s(.09,c2,0,.57,.17,1,.8,.8);f.s(.03,BK,0,.6,.25);for(const s of[-1,1]){f.s(.075,c,s*.15,.79,0);f.s(.04,c2,s*.15,.79,.05);f.s(.028,BK,s*.075,.67,.18);f.s(.085,c,s*.25,.36,.06,.8,1.3,.8,.5,0,s*.6);f.s(.1,c,s*.15,.08,.16,1,.9,1.3);f.s(.05,c2,s*.15,.08,.27)}};
+const teddy=(c,c2)=>f=>{f.s(.24,c,0,.26,0,1,1.05,.9);f.s(.16,c2,0,.26,.135,1,1.1,.7);f.s(.2,c,0,.62,.02);f.s(.09,c2,0,.57,.17,1,.8,.8);f.s(.03,BK,0,.6,.25);for(const s of[-1,1]){f.s(.075,c,s*.15,.79,0);f.s(.04,c2,s*.15,.79,.05);f.s(.028,BK,s*.075,.67,.18);f.s(.085,c,s*.25,.36,.06,.8,1.3,.8,.5,0,s*.6);f.s(.1,c,s*.15,.08,.16,1,.9,1.3);f.s(.05,c2,s*.15,.08,.27)}};
 export const PRIZES=[
 ["cn_bear","Neon bear",60,"Plush",{on:1},teddy(PK,"#ffc4ea")],
 ["cn_blue","Blue bear",60,"Plush",{on:1},teddy(CY,"#d8fbff")],
