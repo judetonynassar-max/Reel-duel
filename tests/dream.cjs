@@ -1,0 +1,18 @@
+/* node tests/dream.cjs : Dreampark stands on the empty hill and changes nothing else. The coasters close, keep their speed and stay clear of the road */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{pathToFileURL}=require("node:url");
+(async()=>{const f=n=>path.join(__dirname,"..",n),D=await import(pathToFileURL(f("avdreamplan.js")).href),J=JSON.parse(fs.readFileSync(f("img/world/hasroun.json"),"utf8")),b=fs.readFileSync(f("img/world/hasroun.bin")),H=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),[X0,Z0,CC,NX,NZ]=J.grid;
+/* the map itself: same size, same borders, same bridge, same road, same Hasroun as on 24 Dec 2026 */
+const sha=x=>require("node:crypto").createHash("sha256").update(x).digest("hex").slice(0,16),MAP="fdcb1016f21099fd",HILLS="1ea0d078ee7f1cf9";assert.deepEqual(J.grid,[600,-2400,24,304,274]);assert.deepEqual(J.box,[3604,6696,-566.9,2366.9]);assert.deepEqual(J.bridge[0],[712,-1720,3.2]);assert.deepEqual(J.bridge.at(-1),[1950,-1170,52]);
+/* (Hasroun may grow later by Jude's own videos: then these two prints are renewed on purpose) */assert.equal(sha(fs.readFileSync(f("img/world/hasroun.json"))),MAP,"the map file changed");assert.equal(sha(b),HILLS,"the heights changed");
+const raw=(x,z)=>{const a=(x-X0)/CC,c=(z-Z0)/CC,i=a|0,j=c|0,u=a-i,v=c-j,k=j*NX+i;return((H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+NX]*(1-u)+H[k+NX+1]*u)*v)/32-20},g=(x,z)=>D.level(x,z,raw(x,z));
+/* outside the park not one centimetre moves: Judosville, the coast, the valley, the mountain, Hasroun */
+let n=0;for(let x=620;x<7000;x+=23)for(let z=-2380;z<3900;z+=29){if(x>1950&&x<2420&&z>-1350&&z<-960)continue;if(x>X0+(NX-2)*CC||z>Z0+(NZ-2)*CC)continue;assert.equal(g(x,z),raw(x,z));n++}
+/* levelling is gentle, and never under the main road or the bridge */
+const road=[];J.roads.forEach(([k,i,a])=>{if(J.names[i]==="Hasroun road")for(let q=0;q<a.length;q+=3)road.push(a.slice(q,q+3))});for(const p of D.PADS){for(const q of road)assert(D.padAt(q[0],q[1],4)===undefined,p.id+" touches the road");assert(p.x>1960&&p.x<2420,"outside the hill")}
+for(const q of road)if(q[0]>1940)assert(Math.abs(g(q[0],q[1])-raw(q[0],q[1]))<1.6,"the hill beside the road moved at "+q);
+for(let i=0;i<D.PADS.length;i++)for(let j=0;j<i;j++){const a=D.PADS[i],c=D.PADS[j];if(a.r&&c.r)assert(Math.hypot(a.x-c.x,a.z-c.z)>a.r+c.r-6,a.id+" on "+c.id)}
+for(const p of D.PATHS)for(const q of p.p)assert(g(...q)>30);
+for(const k of["phoenix","cedar"]){const t=D.lines()[k],O=t.o;assert(t.len>900);O.forEach((q,i)=>{const a=O[(i+1)%O.length];assert(Math.hypot(a.p[0]-q.p[0],a.p[1]-q.p[1],a.p[2]-q.p[2])<1.3,k+" is broken at "+i);assert(q.v>=.9&&q.v<44,k+" speed "+q.v);assert(Math.abs(Math.hypot(...q.u)-1)<1e-6&&Math.abs(q.u[0]*q.t[0]+q.u[1]*q.t[1]+q.u[2]*q.t[2])<.03);assert(q.p[1]-g(q.p[0],q.p[2])>1.1,k+" under the ground at "+q.p);for(const r of road)if(Math.hypot(r[0]-q.p[0],r[1]-q.p[2])<9)assert(q.p[1]-r[2]>D.CLEAR,k+" too low over the road");if(i>t.top&&i<O.length-60)assert(q.v>4,k+" almost stops at "+i)});
+  let last=-1;for(let s=0;s<=t.lap+1;s+=.1){const m=t.sAt(s);assert(m>=last&&m<=t.len+1e-6);last=m}assert.equal(t.sAt(0),0);assert.equal(t.sAt(t.lap),t.len);
+  /* two trains of the same coaster are never close */const Hd=Math.max(30,Math.ceil((t.lap+18)/3));assert(3*Hd>=t.lap+17);for(let s=0;s<Hd;s+=.25){const a=t.sAt(s),c=s+Hd<t.lap?t.sAt(s+Hd):t.len;assert(c-a>34,k+" trains too close")}console.log(k,Math.round(t.len)+" m,",Math.round(t.lap)+" s,",Math.round(t.max*3.6)+" km/h")}
+assert(D.lines().phoenix.o.some(q=>q.u[1]<-.9),"the loop goes upside down");console.log("Dreampark:",D.PADS.length,"places,",n,"points of the old map checked, nothing moved")})().catch(e=>{console.error(e);process.exit(1)});

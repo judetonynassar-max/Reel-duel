@@ -12,9 +12,9 @@ export function makeLive(X){const J=X.J;let room=null,off=null,alive=true,myId=n
   const ready=connect();
   /* publish where I am (a few times a second, only when something changed) */
   function tick(now){if(!room||!alive)return;if(now-lastAt<250)return;const u=my();if(!u)return;const c=X.ctx();if(!c)return;const nm=J.name?J.name():"Player";
-    const p={u,nm,s:c.s,h:c.h||"",x:Math.round(c.x*100)/100,z:Math.round(c.z*100)/100,f:Math.round(c.f*100)/100,m:c.m|0,cr:c.cr||"",y:Math.round((c.y||0)*100)/100,e:c.e||"",sy:sayTxt,sn:sayN},k=JSON.stringify(p);if(k===last)return;last=k;lastAt=now;try{const pr=room.presence(p);if(pr&&pr.catch)pr.catch(()=>{if(last===k)last=""})}catch(e){if(last===k)last=""}}
+    const p={u,nm,s:c.s,h:c.h||"",x:Math.round(c.x*100)/100,z:Math.round(c.z*100)/100,f:Math.round(c.f*100)/100,m:c.m|0,cr:c.cr||"",y:Math.round((c.y||0)*100)/100,e:c.e||"",rd:c.rd||"",sy:sayTxt,sn:sayN},k=JSON.stringify(p);if(k===last)return;last=k;lastAt=now;try{const pr=room.presence(p);if(pr&&pr.catch)pr.catch(()=>{if(last===k)last=""})}catch(e){if(last===k)last=""}}
   function send(t){t=String(t||"").trim().slice(0,60);if(!t)return;sayTxt=t;sayN++;X.say(t);lastAt=0}
-  const online=()=>peers.length+1;
+  const online=()=>peers.length+1,soon=()=>{lastAt=0};
   const where=p=>p.s===my()?"on your street":String(p.s).startsWith("sc:")?"in "+X.sceneName(String(p.s).slice(3)):"visiting "+(X.nameOf(p.s)||"a street");
   /* ---------- chat sheet ---------- */
   function chat(){const o=document.createElement("div");o.className="avs-modal wii";o.innerHTML=`<div><p class="wt">Say something</p><input class="pz-q" maxlength="60" placeholder="Type a message" aria-label="Message"><div class="pz-qk">${QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div><button class="wb big" data-q="__send">Send</button><button class="wb" data-q="__x">Close</button></div>`;
@@ -37,7 +37,7 @@ export function makeLive(X){const J=X.J;let room=null,off=null,alive=true,myId=n
     X.host.appendChild(o);const i=o.querySelector("input");let busy=false;o.onclick=e=>{const b=e.target.closest("[data-g]");if(!b){if(e.target===o)o.remove();return}
       if(b.dataset.g==="x"){o.remove();return}if(busy)return;const m=i.value.trim().slice(0,80);if(!m)return;if(Date.now()-lastGB<20000){X.toast("Wait a few seconds before the next note");return}
       const prevGB=lastGB;lastGB=Date.now();busy=true;const t=Date.now();try{Promise.resolve(db.doc("guestbook/"+owner+"/"+t+"_"+Math.random().toString(36).slice(2,7)).set({n:(J.name?J.name():"Guest").slice(0,16),u:my(),m,t})).then(()=>{busy=false;i.value="";X.toast("Note added!")}).catch(()=>{busy=false;lastGB=prevGB;X.toast("Couldn't save the note")})}catch(err){busy=false;lastGB=prevGB;X.toast("Couldn't save the note")}}}
-  return{db:()=>db,tick,send,chat,city,book,online,ready,peers:()=>peers,listen,dispose(){alive=false;if(gbUnsub)try{gbUnsub()}catch(e){}try{off&&off()}catch(e){}try{room&&room.leave()}catch(e){}room=null}}}
+  return{db:()=>db,tick,send,soon,chat,city,book,online,ready,peers:()=>peers,listen,dispose(){alive=false;if(gbUnsub)try{gbUnsub()}catch(e){}try{off&&off()}catch(e){}try{room&&room.leave()}catch(e){}room=null}}}
 export const LIVE_CSS=`.pz-qk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pz-qk button{padding:6px 11px;border-radius:12px;border:3px solid #1a0f3a;background:#f1ecff;color:#1a0f3a;font:400 14px "Lilita One","Nunito",sans-serif}
 .pz-gb{padding:8px 10px;margin:4px 0;border-radius:12px;background:#f1ecff;border:2px solid #1a0f3a;text-align:left}.pz-gb b{display:block;font:400 13px "Lilita One","Nunito",sans-serif;color:#6B4EF0}.pz-gb span{font:800 13px Nunito,sans-serif;color:#1a0f3a;word-break:break-word}
 .pz-tag.live{background:#1fae4b}#avs .avs-modal .pz-li{background:#e9e4ff!important;color:#1a1030!important;border:2px solid #1a1030!important}#avs .avs-modal .pz-li small{color:#5a4a8a!important}`;
