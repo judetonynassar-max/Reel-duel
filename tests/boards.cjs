@@ -1,0 +1,6 @@
+/* node tests/boards.cjs : every film picture has its own piece of the big picture file, nothing overlaps, the file has the right size */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),{pathToFileURL}=require("node:url");
+(async()=>{const root=path.join(__dirname,".."),d=fs.mkdtempSync(path.join(os.tmpdir(),"bd-"));fs.writeFileSync(path.join(d,"package.json"),'{"type":"module"}');fs.copyFileSync(path.join(root,"avboards.js"),path.join(d,"avboards.js"));const B=await import(pathToFileURL(path.join(d,"avboards.js")).href),all=[...B.WIDE,...B.TALL],R=all.map(B.rect);
+R.forEach((r,i)=>{assert(r&&r[0]>=0&&r[1]>=0&&r[2]<=1&&r[3]<=1&&r[2]>r[0]&&r[3]>r[1],all[i]);R.forEach((q,j)=>assert(i===j||r[2]<=q[0]||q[2]<=r[0]||r[3]<=q[1]||q[3]<=r[1],all[i]+" over "+all[j]))});assert.equal(B.rect("nothing"),null);
+assert(B.SLOTS.length+B.TOWNSLOTS.length>=B.WIDE.length);for(const k of["scar0","perf1"])assert(!B.isSoon(k));for(const k of["hold0","fare0","death1"])assert(B.isSoon(k));
+const j=fs.readFileSync(path.join(root,"img/cine/boards.jpg"));let p=2;while(!(j[p]===255&&j[p+1]>=0xc0&&j[p+1]<=0xc2))p+=2+j.readUInt16BE(p+2);assert.deepEqual([j.readUInt16BE(p+7),j.readUInt16BE(p+5)],[1536,3456]);assert(j.length<1.2e6);console.log("boards ok")})().catch(e=>{console.error(e);process.exit(1)});
