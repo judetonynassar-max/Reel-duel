@@ -129,13 +129,16 @@ Object.assign(SPEC[8],{n:2,gh:4.2,fh:4,w:"#c2a468",rf:["none",0,0],F:["",""],so:
 /* ---------- drawing ---------- */
 /* how high the ground of a house is above the street in front of it */
 const LEVEL={759:0.1,758:0.1,339:3.2,338:1.3,336:0.1,334:0.2,325:0.1,333:0.6,331:0.1,330:0.1,644:0.1,329:0.1,234:1.2,646:0.1,382:0.3,341:0.5,45:3.4,46:1.6,47:0.1,789:0.1,788:0.1,787:0.8,786:2,480:0.8,21:0.1,23:0.1,533:0.1,534:0.4,200:0.1,495:0.2,496:0.1,223:3,222:3};
+/* which wall looks at the road */
+export const faceOf=i=>SPEC[i]?SPEC[i].f??FACE[i]:undefined;
 export function makeRoad(K){const{R,hash,hyp,frame,wall,hipRoof,gable,arch,gate,pane,win,rwin,rail,slab,roller,quoin,cross,tank,dish,skin,land}=K;
   const parse=s=>s.trim()?s.trim().split(/\s+/).map(t=>{const m=/^(.)(?::(#\w+))?(?:\*([\d.]+))?$/.exec(t);return{c:m[1],k:m[2],w:+m[3]||1}}):[];
   /* a stone colour that is too yellow would be drawn as wood or plaster: keep it just under */
   const stone=c=>{if(!c)return c;const v=[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2),m=Math.max(...v),s=(m-Math.min(...v))/m;if(s<=.5||m<.2)return c;return"#"+v.map(x=>Math.round(255*(m-(m-x)*.5/s)**(1/2.2)).toString(16).padStart(2,"0")).join("")};
-  for(const i in SPEC){const p=SPEC[i];if(p.X!=="kiosk"){p.w=stone(p.w);p.g=stone(p.g)}p.F=p.F.map(f=>typeof f==="string"?parse(f):f);p.so=(p.so||[]).map(f=>parse(f)[0]);p.f??=FACE[i]}
+  /* The town can be opened many times in one visit. SPEC is never changed: each opening works on its own copy */
+  const LOOKS={};for(const i in SPEC){const p=LOOKS[i]={...SPEC[i]};if(p.X!=="kiosk"){p.w=stone(p.w);p.g=stone(p.g)}p.F=p.F.map(f=>typeof f==="string"?parse(f):f);p.so=(p.so||[]).map(f=>parse(f)[0]);p.f??=FACE[i]}
   const hs=p=>{const gh=p.gh||3.9,fh=p.fh||3.6;return i=>i?gh+(i-1)*fh:0};
-  const dress=(h)=>{const p=SPEC[h.i];if(!p)return;const H=hs(p);h.sp=p;h.lm=1;h.t="road";h.n=p.n;h.h=H(p.n)+.25;h.st=p.w;h.rf=p.rf[0]==="flat"||p.rf[0]==="terrace"?0:p.rf[1];h.sh=p.sh||WOOD;if(p.up)h.y0+=p.up;if(p.down){h.y0=R.yAt(R.pr(h.x,h.z).s)-p.down;h.lo=Math.min(h.lo,h.y0-3)}return h};
+  const dress=(h)=>{const p=LOOKS[h.i];if(!p)return;const H=hs(p);h.sp=p;h.lm=1;h.t="road";h.n=p.n;h.h=H(p.n)+.25;h.st=p.w;h.rf=p.rf[0]==="flat"||p.rf[0]==="terrace"?0:p.rf[1];h.sh=p.sh||WOOD;if(p.up)h.y0+=p.up;if(p.down){h.y0=R.yAt(R.pr(h.x,h.z).s)-p.down;h.lo=Math.min(h.lo,h.y0-3)}return h};
   /* a balcony whose ends are round */
   const edge=(u0,u1,d,r)=>{const P=[],N=5;r=Math.min(r,(u1-u0)/2);for(let i=0;i<=N;i++){const a=i/N*PI/2;P.push([u0+r-r*Math.cos(a),d*Math.sin(a)])}for(let i=N;i>=0;i--){const a=i/N*PI/2;P.push([u1-r+r*Math.cos(a),d*Math.sin(a)])}return P};
   const round=(B,g,P,y0,y1,c,band)=>{for(let i=1;i<P.length;i++){const[a,p]=P[i-1],[b,q]=P[i];if(b-a<.01&&Math.abs(p-q)<.01)continue;B.q(g(a,y0,p),g(b,y0,q),g(b,y1+band,q),g(a,y1+band,p),c);if(band)B.q(g(b,y1,q-.12),g(a,y1,p-.12),g(a,y1+band,p-.12),g(b,y1+band,q-.12),c,.9);B.q(g(a,y1,p),g(b,y1,q),g(b,y1,0),g(a,y1,0),c,.96);B.q(g(a,y0,0),g(b,y0,0),g(b,y0,q),g(a,y0,p),c,.85)}};
@@ -342,7 +345,7 @@ export function makeRoad(K){const{R,hash,hyp,frame,wall,hipRoof,gable,arch,gate,
     for(const[s,sd,e,d,fn]of THINGS){const p=R.at(s,sd,e);if(own(p.x,p.z,ix,iz))fn(B,spot(s,sd,e,d).g,G,SG,fine)}
     if(own(PC.x,PC.z,ix,iz))passage(B,fine);if(fine)patches(B,own,ix,iz)}
   /* level ground from the street to the back of these houses */
-  const pads=rect=>Object.entries(LEVEL).map(([i,up])=>{const[x,z,w,d,r]=rect[i],q=R.pr(x,z),c=Math.cos(r),s=Math.sin(r),o=1.2;let f=SPEC[i]?SPEC[i].f:null;if(f==null){let b=1e9;[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,e],k)=>{const n=R.pr(x+a*w/2*c-e*d/2*s,z+a*w/2*s+e*d/2*c).d;if(n<b){b=n;f=k}})}const e=up>1?1.5:Math.max(1.5,Math.min(9,R.pr(x+[0,1,0,-1][f]*w/2*c-[1,0,-1,0][f]*d/2*s,z+[0,1,0,-1][f]*w/2*s+[1,0,-1,0][f]*d/2*c).d-3.5)),u=[0,1,0,-1][f]*e/2,v=[1,0,-1,0][f]*e/2;return{x:x+u*c-v*s,z:z+u*s+v*c,w:w+o+(f%2?e:0),d:d+o+(f%2?0:e),y:R.yAt(q.s)+up,m:3,c,s}});
+  const pads=rect=>Object.entries(LEVEL).map(([i,up])=>{const[x,z,w,d,r]=rect[i],q=R.pr(x,z),c=Math.cos(r),s=Math.sin(r),o=1.2;let f=LOOKS[i]?LOOKS[i].f:null;if(f==null){let b=1e9;[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,e],k)=>{const n=R.pr(x+a*w/2*c-e*d/2*s,z+a*w/2*s+e*d/2*c).d;if(n<b){b=n;f=k}})}const e=up>1?1.5:Math.max(1.5,Math.min(9,R.pr(x+[0,1,0,-1][f]*w/2*c-[1,0,-1,0][f]*d/2*s,z+[0,1,0,-1][f]*w/2*s+[1,0,-1,0][f]*d/2*c).d-3.5)),u=[0,1,0,-1][f]*e/2,v=[1,0,-1,0][f]*e/2;return{x:x+u*c-v*s,z:z+u*s+v*c,w:w+o+(f%2?e:0),d:d+o+(f%2?0:e),y:R.yAt(q.s)+up,m:3,c,s}});
   /* ---------- the passage beside the corner house: steps down from the street, a yard, then a grooved ramp to the lower road. Heights: about 3 metres down, judged from the people on the terrace in the photo ---------- */
   const PS={a:1028.4,b:1033.6,top:3,foot:10.8,drop:3.4},PC=R.at(1031,-1,14),PY=R.yAt(1031)-.02;
   /* the height of its floor at a place, and how much it counts there */

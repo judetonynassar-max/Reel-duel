@@ -60,7 +60,7 @@ class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=new T.WebGLR
   const T=THREE,por=this.cam.aspect<.9,fz=this.face?1:0,dist=(por?7.6:6.6)-this.zoom*(por?1.6:1.3)-fz*1.2,ty=fz?1.86:1.35;
   const k=1-Math.pow(.0015,dt);this.cp.lerp(new T.Vector3(0,ty+.15,Math.max(2.2,dist)),k);this.cl.lerp(new T.Vector3(0,ty,0),k);this.cam.position.copy(this.cp);this.cam.lookAt(this.cl);
   if(this.av){this.av.rotation.y=this.rot;A.animAvatar(this.av,this.t,this.mode)}if(this.pet&&this.pet.children.length){A.animPet(this.pet,this.t)}paint(THREE,this.r,this.sc,this.cam,{name:"studio",own:1,post:false,kind:1})}
- dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.av)disp(this.av);this.r.dispose();this.r.domElement.remove()}}
+ dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.av)disp(this.av);this.r.dispose();try{this.r.forceContextLoss()}catch(e){}this.r.domElement.remove()}}
 function disp(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
 
 /* ---------------- option thumbnails, rendered from the real 3D model ---------------- */
@@ -78,7 +78,7 @@ class Thumbs{constructor(){const T=THREE;this.r=new T.WebGLRenderer({antialias:t
     C.updateProjectionMatrix();this.r.render(this.sc,C);const url=this.r.domElement.toDataURL("image/png");this.sc.remove(a);disp(a);if(this.cache.size>900)this.cache.clear();this.cache.set(k,url);cb(url)}
    this.busy=0;if(this.q.length)this.pump()})}
  clear(){this.q.length=0}
- dispose(){this.q.length=0;this.r.dispose()}}
+ dispose(){this.q.length=0;this.r.dispose();try{this.r.forceContextLoss()}catch(e){}}}
 
 /* ---------------- UI ---------------- */
 const $=s=>ROOT&&ROOT.querySelector(s);
@@ -335,7 +335,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null;
 async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Walking to Judosville…</div>`;
-  try{const m=await import("./avplaza.js?v=54");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judosville.</div>`}}
+  try{const m=await import("./avplaza.js?v=55");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judosville.</div>`}}
 function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
 export async function open(judos,cat,startTab){J=judos;if(ROOT)close();

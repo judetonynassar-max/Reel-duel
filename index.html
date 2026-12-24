@@ -1435,6 +1435,7 @@ h3.sec{font-size:24px;margin:18px 0 10px}
   </div>
 </div>
 
+<script src="./judossave.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -1602,7 +1603,10 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
     if(nm==="push")return{enable:enablePush,disable:disablePush,inviteFriend};
     if(nm==="user")return{id:async()=>F.uid,me:async()=>({name:null}),profiles:async()=>({})};
     if(nm==="db")return{
-      doc:path=>({set:obj=>F.db.ref(path).set({j:JSON.stringify(obj),t:TS()})}),
+      doc:path=>{const un=v=>{try{return v&&typeof v==="object"&&typeof v.j==="string"?JSON.parse(v.j):null}catch(e){return null}};return{set:obj=>F.db.ref(path).set({j:JSON.stringify(obj),t:TS()}),
+        get:async()=>un((await F.db.ref(path).once("value")).val()),
+        /* look at what is online now, decide, write: nobody can write in between */
+        change:fn=>F.db.ref(path).transaction(v=>({j:JSON.stringify(fn(un(v))),t:TS()}),undefined,false)}},
       collection:path=>({onSnapshot(cb,err){const r=F.db.ref(path);const h=s=>{const v=s.val();const map=v&&typeof v==="object"?v:{};
         cb({docs:Object.entries(map).map(([id,x])=>({id,data:()=>{try{return x&&typeof x==="object"&&typeof x.j==="string"?JSON.parse(x.j):{}}catch(e){return{}}}})),metadata:{fromCache:false}})};
         r.on("value",h,e=>err&&err(e));return()=>r.off("value",h)}})
@@ -1651,7 +1655,7 @@ function avOk(a){return !!a&&typeof a==="object"&&[["b",6],["c",8],["x",4]].ever
 function AVSVG(a){return CHARX(AVCOLS[a.c],a.b,a.x)}
 function pAv(p){const pr=p&&p.presence;if(!pr)return null;const a=avOk(pr.av)?pr.av:null;return hasLk(pr.lk)?Object.assign({},a||{},{lk:pr.lk}):a}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store={get(k,d){try{const v=localStorage.getItem("reelduel-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("reelduel-"+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem("reelduel-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){const s=JSON.stringify(v);try{localStorage.setItem("reelduel-"+k,s);return true}catch(e){/* the phone is full: old question lists can go, your profile can not */try{for(const q of Object.keys(localStorage))if(q.startsWith("reelduel-used-"))localStorage.removeItem(q);localStorage.setItem("reelduel-"+k,s);return true}catch(_){return false}}}};
 const DUR=10000,SLOT=12500,MAXPTS=162;
 let mode="bot";
 
@@ -1953,6 +1957,7 @@ const ACH=[
 const blank=()=>({av:null,gx:{draw:{p:0,w:0},dangle:{p:0,w:0,daily:null},meme:{p:0,w:0,hof:[]},brain:{p:0,w:0,best:0}},fr:[],rq:[],dc:[],race:{played:0,wins:0,podiums:0,best:0,solo:0,soloWins:0,comeback:0,fastMax:0},pic:"",picAv:0,jc:150,lvc:0,look:null,own:[],gs:{},ch:{},mini:{blitz:{},write:{},odd:0},nick:"",games:0,wins:0,xp:0,perfect:0,top:0,streak:0,bestStreak:0,online:{games:0,wins:0},stats:{},ach:{}});
 window.JPAIDTRIM=a=>{if(!Array.isArray(a))return [];const g=a.filter(x=>String(x[0]).startsWith("grant:")).slice(-200),o=a.filter(x=>!String(x[0]).startsWith("grant:")).slice(-60);return g.concat(o)};
 function lookSan(o){const L={};if(!o||typeof o!=="object")return L;let n=0;for(const k of Object.keys(o)){if(++n>90)break;if(!/^[a-zA-Z]{1,8}$/.test(k))continue;const v=o[k];if(typeof v==="string"&&/^(#[0-9A-Fa-f]{6}|[a-z0-9]{0,12})$/.test(v))L[k]=v;else if(Number.isInteger(v)&&v>=-99&&v<=99)L[k]=v}return L}
+function infSan(o){if(!o||typeof o!=="object"||Array.isArray(o))return null;const r={};for(const k of Object.keys(o).slice(0,20)){if(!/^[a-zA-Z]{1,10}$/.test(k))continue;const v=o[k];if(typeof v==="string")r[k]=v.slice(0,60);else if(typeof v==="number"&&Number.isFinite(v))r[k]=v;else if(typeof v==="boolean")r[k]=v}return Object.keys(r).length?r:null}
 function clean(d){
   const n=x=>Math.max(0,Math.min(1e7,Math.floor(Number(x)||0))),m=blank();
   if(!d||typeof d!=="object")return m;
@@ -1965,11 +1970,12 @@ function clean(d){
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
   if(Array.isArray(d.paid))m.paid=window.JPAIDTRIM(d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).map(x=>[x[0],n(x[1]),n(x[2])]));m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
   if(d.look&&typeof d.look==="object")m.look=lookSan(d.look);
-  if(Array.isArray(d.chars))m.chars=d.chars.filter(c=>c&&typeof c==="object"&&/^c[a-z0-9]{1,14}$/.test(c.id)).slice(0,60).map(c=>({id:c.id,nm:String(c.nm||"").slice(0,16),rel:/^[a-z]{1,10}$/.test(c.rel)?c.rel:"friend",t:n(c.t),look:lookSan(c.look),fav:c.fav?1:0}));
+  if(Array.isArray(d.chars))m.chars=d.chars.filter(c=>c&&typeof c==="object"&&/^c[a-z0-9]{1,14}$/.test(c.id)).slice(0,60).map(c=>({id:c.id,nm:String(c.nm||"").slice(0,16),rel:/^[a-z]{1,10}$/.test(c.rel)?c.rel:"friend",t:n(c.t),look:lookSan(c.look),fav:c.fav?1:0,...(infSan(c.inf)?{inf:infSan(c.inf)}:{}),...(c.fresh?{fresh:1}:{})}));
   if(Number.isInteger(d.cslots))m.cslots=Math.max(0,Math.min(50,d.cslots));
   if(typeof d.pscene==="string"&&/^[a-z]{1,10}$/.test(d.pscene))m.pscene=d.pscene;
   m.seen=Math.max(0,Math.min(4e12,Math.floor(Number(d.seen)||0)));
   if(d.lk&&typeof d.lk==="object"){m.lk={};for(const k of Object.keys(d.lk).slice(0,200)){const e=d.lk[k];if(/^[\w\-:.@+~]{1,100}$/.test(k)&&e&&typeof e==="object")m.lk[k]={n:Math.min(9999,n(e.n)),d:n(e.d)}}}
+  m.ut=Math.max(0,Math.min(4e12,Math.floor(Number(d.ut)||0)));if(typeof d.sid==="string"&&/^[a-z0-9]{1,16}$/.test(d.sid))m.sid=d.sid;{const a=infSan(d.avinf);if(a)m.avinf=a}
   if(d.town&&typeof d.town==="object"&&d.town.p&&typeof d.town.p==="object"){const P=d.town.p,tp={};for(const k of Object.keys(P).slice(0,40)){const v=P[k];if(/^[a-z]{1,3}\d{1,2}$/.test(k)&&v&&typeof v==="object"){const e={t:Math.max(0,Math.min(3,Math.floor(Number(v.t)||0)))};const r=v.r;if(r&&typeof r==="object"){const ai=(x,L,mx)=>Array.isArray(x)?x.slice(0,L).map(y=>Math.max(0,Math.min(mx,Math.floor(Number(y)||0)))):[];const free=r=>{const o={};if(Array.isArray(r.rm)){o.rm=r.rm.filter(q=>Array.isArray(q)&&q.length>=4&&q.slice(0,4).every(v=>Number.isFinite(Number(v))&&Math.abs(v)<=999)&&+q[1]>+q[0]&&+q[3]>+q[2]).slice(0,24).map(q=>[...q.slice(0,4).map(v=>Math.round(Number(v))),...[[4,30],[5,30],[6,1e7]].map(([i,mx])=>Math.max(0,Math.min(mx,Math.floor(Number(q[i])||0))))]);if(!o.rm.length)delete o.rm;else o.op=(Array.isArray(r.op)?r.op:[]).filter(y=>typeof y==="string"&&/^[dwa]:[xz]:-?\d{1,3}:-?\d{1,3}$/.test(y)).slice(0,90)}return o};const cleanFloor=r=>({d:ai(r.d,8,2),w:ai(r.w,8,30),f:ai(r.f,8,30),it:Array.isArray(r.it)?r.it.filter(y=>typeof y==="string"&&/^[a-z][a-z0-9_]{1,15}:-?\d{1,3}:-?\d{1,3}:(?:\d|1[01])$/.test(y)).slice(0,150):[],...free(r)});const cleanAdditions=x=>Array.isArray(x)?x.slice(0,5).map(a=>{if(!a||typeof a!=="object")return null;const v=["x0","x1","z0","z1"].map(k=>Number(a[k]));if(!v.every(n=>Number.isFinite(n)&&Math.abs(n)<=100)||v[1]<=v[0]||v[3]<=v[2])return null;return {x0:Math.round(v[0]*10)/10,x1:Math.round(v[1]*10)/10,z0:Math.round(v[2]*10)/10,z1:Math.round(v[3]*10)/10}}):[];
     e.r=cleanFloor(r);
     if(Array.isArray(r.dirs))e.r.dirs=ai(r.dirs,5,3);
@@ -2034,16 +2040,33 @@ function checkAch(){
 /* one-time gifts from Jude, kept by player id. Each is paid once (me.gf remembers it). */
 const GIFTS={"UKPaHHo5NKYRDVTcsyO3JnNKxCD2":[["g100k",100000],["g1m",1000000]],"5lHMDmX78PVz3ODDvmIOyZ6pfGk1":[["g50k",50000],["g40k",40000]]};
 function giftCheck(){const list=GIFTS[uid];if(!list)return;const gs=Array.isArray(list[0])?list:[list];let total=0;me.gf=me.gf&&typeof me.gf==="object"?me.gf:{};me.paid=Array.isArray(me.paid)?me.paid:[];for(const g of gs){if(me.gf[g[0]])continue;me.gf[g[0]]=1;me.jc=(me.jc||0)+g[1];me.paid.push(["grant:gift:"+g[0],g[1],0]);total+=g[1]}if(!total)return;me.paid=window.JPAIDTRIM(me.paid);save();try{renderChip()}catch(e){}try{toastJ("A gift! You got "+total.toLocaleString()+" coins")}catch(e){}}
-let saving=false,again=false,saveRetry=0;
+/* ---------- saving: the rules are in judossave.js ---------- */
+const SID=Math.random().toString(36).slice(2,10);let saving=false,again=false,saveRetry=0,saveWait=3000,ownRead=false,synced=0,lastSig=JSAVE.sig(me),saveWarn=0;
+/* the profile was joined with another copy: tell the screens that are open */
+function adopt(p){me=p;lastSig=JSAVE.sig(me);store.set("profile",me);try{renderChip()}catch(e){}try{window.dispatchEvent(new Event("judos-profile"))}catch(e){}}
+/* the copy that is online arrived (null: there is none yet) */
+function ownCopy(raw){const cloud=raw?clean(raw):null,knows=store.get("synced-uid","")===uid,was=JSON.stringify(me.town||0);
+  if(cloud){const p=JSAVE.join(me,cloud,knows);p.sid=SID;me=p;synced=Math.max(synced,cloud.ut||0)}
+  const back=JSAVE.repair(me);if(!avOk(me.av))me.av={b:Math.random()*6|0,c:Math.random()*8|0,x:Math.random()*4|0};
+  ownRead=true;store.set("synced-uid",uid);if($("nm")&&!editingText("nm"))$("nm").value=me.nick;adopt(me);
+  if(back)try{toastJ("Welcome back! "+back+(back>1?" things you bought are back":" thing you bought is back"))}catch(e){}
+  if(!cloud?(me.games>0||me.nick||me.town):JSAVE.sig(me)!==JSAVE.sig(cloud)){lastSig="";save()}}
 async function save(){
-  store.set("profile",me);
-  if(!db||!uid||dbState==="readonly")return;
+  const s=JSAVE.sig(me);if(s!==lastSig){lastSig=s;me.ut=Math.max(Date.now(),(me.ut||0)+1)}me.sid=SID;
+  const kept=store.set("profile",me);
+  if(!db||!uid||!ownRead||dbState==="readonly"){if(!kept&&!saveWarn){saveWarn=1;try{toastJ("Your phone's storage is full. Free some space so Judos can save")}catch(e){}}return}
   if(saving){again=true;return}
   saving=true;
-  try{await db.doc("players/"+uid).set(JSON.parse(JSON.stringify(me)));if(saveRetry){clearTimeout(saveRetry);saveRetry=0}}
-  catch(e){if(e&&e.code==="invalid_argument"){dbState="readonly";renderAll()}else if(!saveRetry&&dbState==="live"){saveRetry=setTimeout(()=>{saveRetry=0;save()},3000)}}
+  try{let mixed=null,seenAs="";const r=await db.doc("players/"+uid).change(v=>{mixed=null;seenAs=JSAVE.sig(me);const c=v?clean(v):null;/* another tab or phone saved since we last looked */if(c&&c.ut>synced&&c.sid!==SID){mixed=JSAVE.join(me,c,true);mixed.sid=SID;mixed.ut=Math.max(Date.now(),mixed.ut+1);return mixed}return me});
+    if(r&&r.committed===false)throw new Error("not saved");
+    synced=Math.max(synced,mixed?mixed.ut:0);if(mixed){/* something was bought while this was on its way: that decides */const now=JSAVE.sig(me)===seenAs?mixed:JSAVE.merge(me,mixed);if(now!==mixed)now.ut=Math.max(Date.now(),mixed.ut+1);adopt(now)}
+    saveWait=3000;if(saveRetry){clearTimeout(saveRetry);saveRetry=0}}
+  catch(e){if(e&&e.code==="invalid_argument"){dbState="readonly";renderAll()}else if(!saveRetry){saveRetry=setTimeout(()=>{saveRetry=0;save()},saveWait);saveWait=Math.min(60000,saveWait*2)}}
   saving=false;if(again){again=false;save()}
 }
+/* leaving the game: keep what you have right now */
+addEventListener("pagehide",()=>{store.set("profile",me)});document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 (async()=>{
   try{
     const c=window.claude;if(!c||!c.use)throw 0;
@@ -2052,15 +2075,17 @@ async function save(){
     if(!db||!uid){dbState="off";renderAll();return}
     const t=setTimeout(()=>{if(dbState==="loading"){dbState="slow";renderAll()}},10000);
     let first=true;
+    /* your own profile first. It is small, everybody's list is big and can take long on a phone */
+    const early=db.doc("players/"+uid).get().then(p=>{if(!ownRead)ownCopy(p)}).catch(e=>console.warn("profile",e));
     db.collection("players").onSnapshot(snap=>{
       const next={};snap.docs.forEach(x=>{next[x.id]=clean(x.data())});players=next;setTimeout(()=>typeof v2OnPlayers==="function"&&v2OnPlayers(),0);
       if(!snap.metadata.fromCache&&first){
         first=false;clearTimeout(t);dbState="live";
-        const mine=players[uid];
-        if(mine&&mine.games>=me.games){const nk=String(me.nick||"").trim();let dirty=false;me=mine;if(!me.nick&&nk){me.nick=nk;dirty=true}if(!avOk(me.av)){me.av={b:Math.random()*6|0,c:Math.random()*8|0,x:Math.random()*4|0};dirty=true}if(dirty)save();store.set("profile",me);if(!editingText("nm"))$("nm").value=me.nick}
-        else if(me.games>0||me.nick)save();
+        if(!ownRead){const raw=snap.docs.find(x=>x.id===uid);ownCopy(raw?raw.data():null)}
         try{giftCheck()}catch(e){console.error(e)}
       }
+      /* another tab or phone of yours changed something */
+      {const c=players[uid];if(ownRead&&c&&c.sid!==SID&&c.ut>synced){synced=c.ut;const p=JSAVE.join(me,c,true);p.sid=SID;const more=JSAVE.sig(p)!==JSAVE.sig(c),diff=JSAVE.sig(p)!==JSAVE.sig(me);if(diff)adopt(p);if(more)save()}}
       delete players[uid];
       friendSync();
       renderAll();
@@ -3678,7 +3703,7 @@ $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");cons
 (()=>{const m=location.hash.match(/^#race=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1].toLowerCase();let tries=0;const enterRace=()=>{if(!room){if(tries++<15){setTimeout(enterRace,400);return}rst("Can't reach the game server. Check your internet.");return}renter(code,false)};setTimeout(enterRace,700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await import("./rkod.js?v=14");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=58");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
+window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=59");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 $("go-avatar").addEventListener("click",()=>window.openAvStudio("me"));
 window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
@@ -3895,7 +3920,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=58");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
+  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=59");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
     const saveNick=()=>{const inp=$("m2nick");if(!inp)return;const raw=inp.value;inp.blur();if(!setNick(raw)){inp.value=me.nick;toastJ("Please enter a name");return}inp.value=me.nick;toastJ(uid&&dbState==="live"?"Name saved":"Name saved on this device")};
     $("m2save").onclick=saveNick;$("m2nick").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveNick()}};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}

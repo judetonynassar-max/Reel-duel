@@ -2,8 +2,8 @@
    Real: heights (Copernicus GLO-30), roads and building footprints (OpenStreetMap contributors, ODbL). Scale 1.2, nothing moved.
    Invented for the game: the sea, the bridge and the coast between them. How each building looks: avhasarch.js.
    Everything is cut in tiles that load around you, fine near you and simple far away. x east, z south, y up. */
-import {makeArch} from "./avhasarch.js?v=3";
-import {route as mainRoad,extras,trim} from "./avhasroad.js?v=2";
+import {makeArch} from "./avhasarch.js?v=4";
+import {route as mainRoad,extras,trim} from "./avhasroad.js?v=3";
 const TILE=192,BIG=768,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},hyp=Math.hypot,PI=Math.PI;
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
 const noise=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return (hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b};

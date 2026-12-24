@@ -1,0 +1,5 @@
+/* node tests/city.cjs : cars and people find a street near you anywhere in town, at every size of the town */
+const assert=require("node:assert/strict"),path=require("node:path"),{pathToFileURL}=require("node:url");
+(async()=>{const C=await import(pathToFileURL(path.join(__dirname,"..","avcity.js")).href),V=await import(pathToFileURL(path.join(__dirname,"..","avvillage.js")).href);let n=0;
+for(const E of[232,267,300,365,430]){const r=C.reach(E);assert(r.C0<=2&&r.C1>=4&&r.R1>=1);for(let x=-E+20;x<E;x+=40)for(let z=-E+20;z<E;z+=40)for(const[a,b]of[[16,85],[55,105],[48,85]]){const L=C.someLane({x,z},a,b),p=L.k==="r"?[L.s,V.laneZ(L.i,L.s)]:[V.laneX(L.i,L.s),L.s],d=Math.hypot(p[0]-x,p[1]-z);assert(Math.abs(p[0])<E&&Math.abs(p[1])<E,"outside the fence");assert(d<b+60,`nothing near ${x},${z} in a town of ${E}: ${d|0}`);assert(V.onLane(p[0],p[1]));n++}}
+const ids=C.PEOPLE.concat(C.WALKERS).map(p=>p.id);assert.equal(new Set(ids).size,ids.length);console.log("City:",ids.length,"people,",n,"street places near the player")})().catch(e=>{console.error(e);process.exit(1)});

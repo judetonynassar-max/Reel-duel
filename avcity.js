@@ -19,6 +19,17 @@ export const PEOPLE=[
  {id:"samira",n:"Samira",job:"Baker",look:{skin:3,hair:"g09",hc:"#3B2A20",top:"chef",tc:"#FFFFFF",pt:"maxi",pc:"#E63946",sh:"clogs",hat:"toque"},pers:"happy",home:{t:2}},
  {id:"jad",n:"Jad",job:"Delivery",look:{skin:3,hair:"b20",hc:"#141414",top:"raglan",tc:"#FF8A3D",pt:"cargo",pc:"#2B2F3E",sh:"skate",hat:"snap",hatc:"#FF8A3D"},pers:"energetic",car:["van",5],home:{t:1}},
  {id:"abdo",n:"Abdo",job:"Farmer",look:{skin:3,hair:"messy",hc:"#3B2A20",fh:"full",top:"flannel",tc:"#2E7D4F",pt:"jeans",pc:"#4A74B5",sh:"work"},pers:"calm",car:["jeep",2],home:{t:2}}];
+/* people of the streets around you, whatever the hour: some walk, some drive. They have no house to visit and no shop */
+export const WALKERS=[
+ {id:"karim",n:"Karim",job:"On his way somewhere",look:{skin:2,hair:"messy",hc:"#2A1C16",top:"hoodie",tc:"#3d8bff",pt:"jeans",pc:"#2b3a5a",sh:"runner"},pers:"happy"},
+ {id:"maya",n:"Maya",job:"Walks everywhere",look:{skin:1,hair:"g07",hc:"#54301F",top:"tee",tc:"#22c55e",pt:"jeans",pc:"#4A74B5",sh:"canvas"},pers:"confident"},
+ {id:"elie",n:"Elie",job:"Always on the phone",look:{skin:3,hair:"slick",hc:"#141414",top:"polo",tc:"#E63946",pt:"chino",pc:"#7A7F55",sh:"loafer"},pers:"energetic"},
+ {id:"rana",n:"Rana",job:"Knows everybody",look:{skin:2,hair:"g12",hc:"#C0392B",top:"flannel",tc:"#8c6cf0",pt:"jeansrip",pc:"#22304F",sh:"canvas"},pers:"dramatic"},
+ {id:"sami",n:"Sami",job:"Out for a walk",look:{skin:4,hair:"crew",hc:"#141414",top:"tank",tc:"#ff9a3c",pt:"joggers",pc:"#141414",sh:"runner"},pers:"calm"},
+ {id:"georges",n:"Georges",job:"Sunday driver, every day",look:{skin:1,hair:"reced",hc:"#C9CFD8",fh:"mustache",fhc:"#C9CFD8",top:"argyle",tc:"#2E7D4F",tcb:"#F4EAD5",pt:"pants",pc:"#5B6070",sh:"loafer"},pers:"calm",car:["mini",4]},
+ {id:"nadine",n:"Nadine",job:"Late for work",look:{skin:2,hair:"g16",hc:"#3B2A20",top:"hoodcat",tc:"#FF8FC3",pt:"jeans",pc:"#22304F",sh:"canvas"},pers:"energetic",car:["mini",1]},
+ {id:"walid",n:"Walid",job:"Service driver",look:{skin:3,hair:"messy",hc:"#3B2A20",fh:"full",top:"shirtstr",tc:"#ffffff",tcb:"#1f3f8f",pt:"jeans",pc:"#4A74B5",sh:"work"},pers:"silly",car:["taxi",0]},
+ {id:"lea",n:"Lea",job:"New licence. Careful",look:{skin:1,hair:"g09",hc:"#F2D383",top:"raglan",tc:"#7cc4ff",pt:"jeansrip",pc:"#4A74B5",sh:"skate"},pers:"shy",car:["jeep",5]}];
 /* the cast: who they are when they are off work */
 export const STARS=[
  {id:"hattab",n:"Hattab",job:"Woodcutter",pers:"happy"},{id:"teta",n:"Teta Jamileh",job:"Cooks for everybody",pers:"confident"},{id:"haramiyeh",n:"Abu Kees",job:"\"Shopping\"",pers:"silly"},
@@ -44,17 +55,21 @@ export const moving=g=>{const P=g.userData.P||{},l=[];for(const k in P){if(k==="
 /* a character, melted, this tall, standing on the ground */
 export function figure(T,CAST,id,h,still){const g=CAST.figure(id);fuse(T,g,still?[]:moving(g));const o=new T.Group(),b=new T.Box3().setFromObject(g);g.scale.multiplyScalar(h/(b.max.y-b.min.y));const c=new T.Box3().setFromObject(g);g.position.y-=c.min.y;o.add(g);o.userData.fig=g;return o}
 /* ---------------- lanes: rows run east-west, columns north-south ---------------- */
-const C0=2,C1=4,R0=-1,R1=1;
+let C0=2,C1=4,R0=-1,R1=1;
+/* the lanes that are in use grow with the town: every street inside the fence */
+export function reach(E){const ok=COLS.map((c,i)=>Math.abs(c)<E-8?i:-1).filter(i=>i>=0);C0=Math.min(2,ok[0]??2);C1=Math.max(4,ok[ok.length-1]??4);R1=Math.max(1,Math.floor((E-8)/GAP));R0=-R1;return{C0,C1,R0,R1}}
 const pt=(L,off=L.off)=>L.k==="r"?[L.s,laneZ(L.i,L.s)+off]:[laneX(L.i,L.s)+off,L.s];
 const carOff=L=>L.k==="r"?L.d*1.75:-L.d*1.75;
 /* go on for ds metres; at a crossing pick(options) chooses the next lane */
-function advance(L,ds,pick){const a=L.s,b=a+L.d*ds,list=L.k==="r"?COLS.map((_,i)=>i).filter(i=>i>=C0&&i<=C1).map(i=>[i,laneX(i,laneZ(L.i,COLS[i]))]):[-1,0,1].map(r=>[r,laneZ(r,laneX(L.i,r*GAP))]);
+function advance(L,ds,pick){const a=L.s,b=a+L.d*ds,list=L.k==="r"?COLS.map((_,i)=>i).filter(i=>i>=C0&&i<=C1).map(i=>[i,laneX(i,laneZ(L.i,COLS[i]))]):Array.from({length:R1-R0+1},(_,i)=>R0+i).map(r=>[r,laneZ(r,laneX(L.i,r*GAP))]);
   const hit=list.find(([,x])=>L.d>0?x>a&&x<=b:x<a&&x>=b);L.s=b;if(!hit)return;const i=hit[0],x=hit[1],o=[];
   if(L.k==="r"){if(L.d>0?i<C1:i>C0)o.push({k:"r",i:L.i,d:L.d,s:x+L.d*.01});const z=laneZ(L.i,x);if(L.i<R1)o.push({k:"c",i,d:1,s:z});if(L.i>R0)o.push({k:"c",i,d:-1,s:z})}
   else{if(L.d>0?i<R1:i>R0)o.push({k:"c",i:L.i,d:L.d,s:x+L.d*.01});const q=laneX(L.i,x);if(L.i<C1)o.push({k:"r",i,d:1,s:q});if(L.i>C0)o.push({k:"r",i,d:-1,s:q})}
   Object.assign(L,pick?pick(o):rnd(o))}
-/* a random place on the lanes, between near and far metres from p */
-function someLane(p,near,far){for(let t=0;t<60;t++){const r=Math.random()<.5,L=r?{k:"r",i:Math.floor(Math.random()*3)-1,s:COLS[C0]+4+Math.random()*(COLS[C1]-COLS[C0]-8),d:Math.random()<.5?1:-1}:{k:"c",i:C0+Math.floor(Math.random()*3),s:-GAP+4+Math.random()*(2*GAP-8),d:Math.random()<.5?1:-1};const [x,z]=pt(L,0),d=hyp(x-p.x,z-p.z);if(d>near&&d<far)return L}return{k:"r",i:0,s:-60,d:1}}
+/* a random place on the lanes, between near and far metres from p. It looks around p, not in the whole town */
+export function someLane(p,near,far){const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),w=k=>(Math.random()*2-1)*k;let best=null,bd=1e9;for(let t=0;t<90;t++){const x=p.x+w(far),z=p.z+w(far),d=Math.random()<.5?1:-1;let L;
+    if(Math.random()<.5)L={k:"r",i:lim(Math.round(z/GAP),R0,R1),s:lim(x,COLS[C0]+4,COLS[C1]-4),d};else{let i=C0;for(let k=C0;k<=C1;k++)if(Math.abs(COLS[k]-x)<Math.abs(COLS[i]-x))i=k;L={k:"c",i,s:lim(z,R0*GAP+4,R1*GAP-4),d}}
+    const [a,b]=pt(L,0),q=hyp(a-p.x,b-p.z);if(q>near&&q<far)return L;const miss=q<near?near-q:q-far;if(q>12&&miss<bd){bd=miss;best=L}}return best||{k:"r",i:0,s:-60,d:1}}
 
 /* X: T,A,sc,TW,actors,add,M0,say,toast,box,sound(),drive():{c,v}|null, startDrive(c), stopDrive(), busy():inside or away, level(), town(), garage(c) */
 export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,ppl=[],cars=[],cops=[],on=false,wanted=0,far=0,catching=0,jail=0,cloud=null,fight=null,built=null,police=null,hits=0,hitAt=0,sir=null,seenAt=0,crimeAt=0;
@@ -86,7 +101,7 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
   /* ---------- flying through the air ---------- */
   function fling(a,dx,dz,force,text){a.fix=1;a.busy=0;a.tgt=null;a.av.userData.yo=0;a.fly={x:dx*force,z:dz*force,y:7.6,r:0};a.state="idle";if(text)say(a,text,3200)}
   function flight(a,dt,now){const f=a.fly,p=a.g.position;if(!f.down){f.y-=22*dt;p.x+=f.x*dt;p.z+=f.z*dt;p.y+=f.y*dt;f.r+=dt*11;a.av.rotation.x=-f.r;a.av.position.y=Math.sin(Math.min(PI,p.y))*.5;if(p.y<=0){p.y=0;f.down=now+1700;a.av.rotation.x=0;a.av.position.y=0;a.squash=.4;punch();TW.collide(p)}}else{a.state="sit";if(now>f.down){a.fly=null;a.state="idle";a.back&&a.back()}}}
-  function walkOn(a){if(a.inHome||a.inShop)return;a.busy=0;a.back=null;if(a.gone)return;if(a.at==="farm")return field(a);if(a.trip){a.state="walk";return}const p=a.g.position;let b=null;for(let r=R0;r<=R1;r++){const d=Math.abs(p.z-laneZ(r,p.x));if(!b||d<b.d)b={d,L:{k:"r",i:r,s:Math.max(COLS[C0]+2,Math.min(COLS[C1]-2,p.x)),d:1}}}for(let i=C0;i<=C1;i++){const d=Math.abs(p.x-laneX(i,p.z));if(d<b.d)b={d,L:{k:"c",i,s:Math.max(-GAP+2,Math.min(GAP-2,p.z)),d:1}}}a.side=a.side||1;a.L=b.L;a.L.off=a.side*4.5;a.free=performance.now()+9000;a.tgt=new T.Vector3();a.state="walk"}
+  function walkOn(a){if(a.inHome||a.inShop)return;a.busy=0;a.back=null;if(a.gone)return;if(a.at==="farm")return field(a);if(a.trip){a.state="walk";return}const p=a.g.position;let b=null;for(let r=R0;r<=R1;r++){const d=Math.abs(p.z-laneZ(r,p.x));if(!b||d<b.d)b={d,L:{k:"r",i:r,s:Math.max(COLS[C0]+2,Math.min(COLS[C1]-2,p.x)),d:1}}}for(let i=C0;i<=C1;i++){const d=Math.abs(p.x-laneX(i,p.z));if(d<b.d)b={d,L:{k:"c",i,s:Math.max(R0*GAP+2,Math.min(R1*GAP-2,p.z)),d:1}}}a.side=a.side||1;a.L=b.L;a.L.off=a.side*4.5;a.free=performance.now()+9000;a.tgt=new T.Vector3();a.state="walk"}
   /* ---------- talking and fighting ---------- */
   const faceTo=(a,b)=>{a.face=Math.atan2(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z)};
   const later=(ms,f)=>{const b=built;setTimeout(()=>{if(built===b&&on)f()},ms)};
@@ -128,16 +143,16 @@ export function makeCity(X){const {T,A,sc,TW,actors,M0,say,box}=X;let CAST=null,
   /* you got out: a car you escaped with can stay in your garage */
   function left(c){if(!c.stolen)return;c.taken=0;if(wanted||c.cop)return;const r=X.garage(c);if(r){const w=c.who;dropCar(c);if(w){const n=car(c.id,c.k,null);n.who=w;sc.add(n.mesh);TW.cars.push(n);giveBack(n)}}}
   /* ---------- every frame ---------- */
-  function build(){/* the town was drawn again: put everything back */built={};fight=null;cars=cars.filter(c=>!c.cop||cops.includes(c));for(const c of cars){sc.add(c.mesh);if(!c.off&&!TW.cars.includes(c))TW.cars.push(c)}}
-  function start(){PEOPLE.forEach(p=>{const a=person(p);if(p.car){const c=car(...p.car,a);lane(c,16,130);seat(c)}else put(a,8,110)});build();paint();routine(1)}
+  function build(){/* the town was drawn again: put everything back */if(X.extent)reach(X.extent());built={};fight=null;cars=cars.filter(c=>!c.cop||cops.includes(c));for(const c of cars){sc.add(c.mesh);if(!c.off&&!TW.cars.includes(c))TW.cars.push(c)}}
+  function start(){if(X.extent)reach(X.extent());PEOPLE.concat(WALKERS).forEach(p=>{/* one person who can not be made must not empty the whole town */try{const a=person(p);if(p.car){const c=car(...p.car,a);lane(c,16,85);seat(c)}else put(a,8,70)}catch(e){console.warn("town",p.id,e)}});build();paint();routine(1)}
   function setOn(v){on=v;ppl.forEach(a=>{if(!a.inHome&&!a.inShop)a.hide=!v||!!a.gone});cars.forEach(c=>{c.mesh.visible=v&&!c.off;const i=TW.cars.indexOf(c);if(v&&!c.off&&i<0)TW.cars.push(c);if(!v&&i>=0)TW.cars.splice(i,1)});if(cloud)cloud.visible=cloud.stars.visible=v&&!!fight;ui.style.display=v?"":"none";if(!v)siren(0);else if(wanted)siren(1)}
   let first=0;
   function tick(dt,now){const act=X.active();if(!ppl.length){if(!act)return;first=first||now;if(now-first<700)return;start();on=false}if(act!==on)setOn(act);if(!on)return;const p=me(),D=X.drive();/* over the bridge the town waits, and the police lose you */if(X.away&&X.away()&&!M0.fly&&!fight){if(wanted>0){far+=dt;if(sir)sir.g.gain.setTargetAtTime(0,sir.ac.currentTime,.4);if(far>4){calm();X.toast("You left Judosville. The police turned back");X.task("escape")}}return}
     if(built&&X.world()!==built.w){build();built.w=X.world()}
     if(now>nextLook){nextLook=now+1200;routine()}
-    for(const c of cars.slice()){if(D&&D.c===c||c.off)continue;if(c.cop){chase(c,dt,now);continue}if(!c.npc){c.v=0;/* an empty stolen car goes back to its owner */if(!c.taken&&c.who&&!c.who.fly&&!c.who.car&&hyp(p.x-c.x,p.z-c.z)>70&&now>(c.who.lost||0))giveBack(c);continue}if(hyp(p.x-c.x,p.z-c.z)>165)lane(c,85,140);follow(c,dt,9.5);seat(c)}
+    for(const c of cars.slice()){if(D&&D.c===c||c.off)continue;if(c.cop){chase(c,dt,now);continue}if(!c.npc){c.v=0;/* an empty stolen car goes back to its owner */if(!c.taken&&c.who&&!c.who.fly&&!c.who.car&&hyp(p.x-c.x,p.z-c.z)>70&&now>(c.who.lost||0))giveBack(c);continue}if(hyp(p.x-c.x,p.z-c.z)>120)lane(c,55,105);follow(c,dt,9.5);seat(c)}
     for(const a of ppl){if(a.fly){flight(a,dt,now);continue}if(a.car||a.busy||a.gone||a.at==="farm")continue;if(a.trip){travel(a,now);continue}const q=a.g.position,L=a.L;if(!L)continue;
-      if(hyp(p.x-q.x,p.z-q.z)>150){put(a,75,130);continue}let g=0;for(;;){const [x,z]=pt(L);a.tgt.set(x,0,z);if(hyp(x-q.x,z-q.z)>2.2||g++>14)break;advance(L,.5);L.off=a.side*4.5}if(hyp(a.tgt.x-q.x,a.tgt.z-q.z)>16)walkOn(a);if(a.state!=="walk")a.state="walk";
+      if(hyp(p.x-q.x,p.z-q.z)>95){put(a,48,85);continue}let g=0;for(;;){const [x,z]=pt(L);a.tgt.set(x,0,z);if(hyp(x-q.x,z-q.z)>2.2||g++>14)break;advance(L,.5);L.off=a.side*4.5}if(hyp(a.tgt.x-q.x,a.tgt.z-q.z)>16)walkOn(a);if(a.state!=="walk")a.state="walk";
       TW.collide(q);if(now>a.free)for(const b of ppl){if(b===a||!idle(b)||now<b.free||hyp(b.g.position.x-q.x,b.g.position.z-q.z)>5)continue;meetUp(a,b);break}}
     if(M0.fly)flight(M0,dt,now);fighting(now);
     /* running people over is not nice */

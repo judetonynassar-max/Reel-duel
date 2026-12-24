@@ -1,0 +1,33 @@
+/* HOW A JUDOS PROFILE IS KEPT SAFE. No screen, no network: only the rules, so they can be tested (tests/save.cjs).
+   Every change gives the profile a new time (ut). Two copies are joined, never swapped: the newest copy decides,
+   and anything you bought that only the older copy has is added to it. A purchase can not disappear. */
+(function(root){
+const AREAS=["beach","souk","cedar","harbor","downtown"],obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x),copy=x=>JSON.parse(JSON.stringify(x)),num=x=>Math.max(0,Number(x)||0);
+/* what counts as a change: not the "last seen" clock */
+const sig=m=>{const r=Object.assign({},m);delete r.seen;delete r.ut;delete r.sid;return JSON.stringify(r)};
+const union=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];
+function town(a,b){if(!obj(b)||!obj(b.p))return a;if(!obj(a)||!obj(a.p))return copy(b);
+  for(const k in b.p){const o=b.p[k];if(!obj(o))continue;const m=a.p[k];if(!obj(m)){a.p[k]=copy(o);if(a.p[k].gr&&a.p[k].gr.c&&Object.keys(a.p).some(q=>q!==k&&a.p[q].gr&&a.p[q].gr.c===a.p[k].gr.c))a.p[k].gr.c="";continue}
+    m.t=Math.max(num(m.t),num(o.t));if(!m.r&&o.r)m.r=copy(o.r);if(!m.g&&o.g)m.g=copy(o.g);if(!m.gr&&o.gr){m.gr=copy(o.gr);if(m.gr.c&&Object.keys(a.p).some(q=>q!==k&&a.p[q].gr&&a.p[q].gr.c===m.gr.c))m.gr.c=""}}
+  a.u=Math.max(num(a.u),num(b.u));
+  if(obj(b.cars))a.cars=Object.assign({},b.cars,a.cars);
+  if(obj(b.s)){a.s=a.s||{};for(const k in b.s){if(!a.s[k])a.s[k]=copy(b.s[k]);else a.s[k].l=Math.max(num(a.s[k].l),num(b.s[k].l))}}
+  if(b.ow)a.ow=union(a.ow,b.ow);if(b.rf)a.rf=1;if(!a.inv&&b.inv)a.inv=copy(b.inv);return a}
+/* a: the copy that decides, b: the other one */
+function merge(a,b){const o=copy(a);if(!obj(b))return o;o.town=town(o.town,b.town);if(!o.town)delete o.town;if(b.own||o.own)o.own=union(o.own,b.own);
+  const had=new Set((o.paid||[]).map(x=>x[0])),more=(b.paid||[]).filter(x=>!had.has(x[0]));if(more.length)o.paid=[...more,...(o.paid||[])];
+  if(obj(b.gf))o.gf=Object.assign({},b.gf,o.gf);if(num(b.cslots)>num(o.cslots))o.cslots=b.cslots;
+  if(Array.isArray(b.chars)&&b.chars.length&&!(o.chars&&o.chars.length))o.chars=copy(b.chars);if(!o.look&&b.look)o.look=copy(b.look);if(!o.avinf&&b.avinf)o.avinf=copy(b.avinf);if(!o.nick&&b.nick)o.nick=b.nick;if(!o.av&&b.av)o.av=copy(b.av);if(!o.pscene&&b.pscene)o.pscene=b.pscene;
+  for(const k of["games","wins","xp","perfect","top","bestStreak"])if(num(b[k])>num(o[k]))o[k]=b[k];
+  if(obj(b.ach))o.ach=Object.assign({},b.ach,o.ach);if(obj(b.lk)){o.lk=o.lk||{};for(const k in b.lk)if(!o.lk[k])o.lk[k]=copy(b.lk[k])}
+  o.ut=Math.max(num(a.ut),num(b.ut));return o}
+/* phone: the copy on this device. cloud: the copy online. knows: this device has already been in step with that account */
+function join(phone,cloud,knows){if(!obj(cloud))return copy(phone);if(!obj(phone))return copy(cloud);const a=num(phone.ut),b=num(cloud.ut),mine=knows?a>=b&&(a>0||num(phone.games)>num(cloud.games)):num(phone.games)>num(cloud.games);return mine?merge(phone,cloud):merge(cloud,phone)}
+/* the coin history knows what was paid for: give back what is missing. Returns how many things came back */
+function repair(m){let n=0;if(!obj(m)||!Array.isArray(m.paid))return 0;for(const x of m.paid){const q=/^spend:town:(.+):\d+$/.exec(String(x&&x[0]));if(!q)continue;const[k,v]=q[1].split(":");if(!v)continue;if(!obj(m.town)||!obj(m.town.p))m.town={p:{}};const T=m.town;
+    if(k==="car"){if(/^[a-z]{2,8}$/.test(v)){T.cars=T.cars||{};if(T.cars[v]==null){T.cars[v]=0;n++}}}
+    else if(k==="area"){const i=AREAS.indexOf(v);if(i>num(T.u)){T.u=i;n++}}
+    else if(k==="garage"){const e=T.p[v];if(e&&e.t>0&&!e.gr){e.gr={c:"",k:0};n++}}
+    else if(/^[a-z]{1,3}\d{1,2}$/.test(k)&&(v==="plot"||v==="cabin")){const t=v==="cabin"?1:0,e=T.p[k];if(!e){T.p[k]={t};n++}else if(num(e.t)<t){e.t=t;n++}}}
+  return n}
+const api={sig,merge,join,repair};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.JSAVE=api})(typeof window!=="undefined"?window:globalThis);

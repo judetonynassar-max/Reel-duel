@@ -8,6 +8,7 @@ const count={};const make=()=>J.rect.map(([x,z,w,d,rot,kind,part],i)=>A.dress({i
 assert.deepEqual(make().map(h=>h.t+h.n+h.st),H.map(h=>h.t+h.n+h.st),"the village must look the same on every visit");
 assert.notEqual(H[5].t,"church","the charity school is not a church");const o=H.filter(h=>!h.lm&&h.kind!==1),flat=o.filter(h=>!h.rf).length/o.length;assert(flat>.25&&flat<.6,"flat roofs "+flat);
 assert(Math.max(...Object.values(count))<H.length*.4,"one type everywhere");
+/* leaving the town and coming back builds the village again: it must work every time and look the same */{const before=JSON.stringify(SPEC);for(let i=0;i<3;i++)makeArch({road:RD,hash,hyp:Math.hypot,frame:()=>()=>[0,0,0],hipRoof(){},near:()=>null,land:()=>0,rect:J.rect,S:J.S});assert.equal(JSON.stringify(SPEC),before,"building the village changed its own plan")}
 /* the main road: every building described from the video stands beside it, on the side and at the place where the video shows it, and none on the asphalt */
 const X=extras(RD),all=i=>+i<FIRST?J.rect[i]:X.find(x=>x[7]===+i);let n3=0;assert(RD.len>1500&&RD.len<1800,"road length "+RD.len);
 for(const i in SPEC){const p=SPEC[i],r=all(i);assert(r,"no place for "+i);const q=RD.pr(r[0],r[1]);assert(q.d<48,i+" is far from the road: "+q.d);assert(p.v,i+" has no moment in the video");assert([1,2,3].includes(p.c));if(p.c===3)n3++;const c=Math.cos(r[4]),s=Math.sin(r[4]);if(+i>=FIRST)for(const[a,b]of[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5],[0,.5],[0,-.5]])assert(RD.pr(r[0]+a*r[2]*c-b*r[3]*s,r[1]+a*r[2]*s+b*r[3]*c).d>3.4,i+" stands on the road")}
