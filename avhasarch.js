@@ -2,7 +2,7 @@
    LAND: buildings recognised one by one and modelled from photographs, by their number in hasroun.json.
    All the others get a building type seen in photos of the village, chosen by quarter: type, floors and roof are a plausible guess, not a record.
    See HASROUN-EVIDENCE.md for what is verified, approximate or unknown. Original shapes only: nothing is traced from Google imagery. */
-import {makeRoad,SPEC} from "./avhasroad.js?v=1";
+import {makeRoad,SPEC} from "./avhasroad.js?v=2";
 const PI=Math.PI,FH=3.7;
 export const LANDMARKS={4:"anne",1:"saydeh",6:"laba",306:"college",766:"wing",767:"wing",768:"wing",769:"wing",770:"wing",389:"small",385:"wakim",384:"curved",387:"bare",44:"chamoun",5:"ecole"};
 const FRONT={4:3,1:3,6:0,306:2,389:0,385:1,384:0,386:1,387:2};
@@ -207,4 +207,4 @@ export function makeArch({hash,hyp,frame,hipRoof,near,land,rect,S,road}){
   const solids=()=>{const c=COURT,f=frame(c.x,c.z,c.rot),a=f(0,0,c.d/2),b=f(-c.w/2,0,0),n=F.nic,L=[...RD.solids(),{x:a[0],z:a[2],w:c.w,d:.5,rot:c.rot,y0:c.y,h:0},{x:b[0],z:b[2],w:.3,d:c.d,rot:c.rot,y0:c.y,h:0}];if(n){const p=frame(n.x,n.z,n.rot)(-2.6,0,0);L.push({x:p[0],z:p[2],w:7.6,d:.6,rot:n.rot,y0:n.y,h:2})}return L};
   /* trees that are part of the picture: the pines of the college court, the cedars behind St Anne and at the villa */
   const trees=()=>{const l=[...RD.trees()],put=(k,x,z,s)=>l.push([k,x,z,s]),c=frame(COURT.x,COURT.z,COURT.rot);for(const[u,w,s]of[[-9,-11.5,1.1],[-3,-12.5,1.2],[2.5,-11.5,1.1],[15.5,-7.5,1.5]]){const p=c(u,0,w);put("umb",p[0],p[2],s)}const h=rect[4],f=frame(h[0],h[1],h[4]);for(const[u,w,s]of[[8,-24,1.7],[17,-27,2],[27,-23,1.8],[37,-27,2.1],[44,-12,1.8],[-6,-26,1.4],[46,6,1.6]]){const p=f(u,0,w);put("cedar",p[0],p[2],s)}if(GD){const[g]=wall(GD.h,GD.h.gs);for(const u of[-14,-9.5,14.5])for(const w of[6,17]){const p=g(u,0,w);put("cedar",p[0],p[2],1.5)}}return l};
-  return{beside:RD.beside,isMain:r=>road.has(r),front:i=>SPEC[i]?SPEC[i].f:FRONT[i],level,inPad,dress,shell,detail,props,plan,solids,trees,arch,pads}}
+  return{lane:RD.lane,beside:RD.beside,isMain:r=>road.has(r),front:i=>SPEC[i]?SPEC[i].f:FRONT[i],level,inPad,dress,shell,detail,props,plan,solids,trees,arch,pads}}

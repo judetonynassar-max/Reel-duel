@@ -44,3 +44,7 @@ The full list, with the moment of the video for every building, is in `docs/hasr
 - **Corrected by the video:** the letters on the college read COLLEGE ANTONIN with a blue figure between them; the block with round balconies has a flat roof; the building before Wakim has three storeys; the Dunia is at 5:53; the outline taken for Villa Chamoun is confirmed by the Bazoun board beside it.
 - **Left out on purpose:** phone numbers, a party office sign, private names, parked cars and people.
 - **Not readable:** the hanging board at 2:19, the salon name at 3:07 and the restaurant board at 9:22 are drawn without inventing words.
+
+## The passage beside the corner house (24 Dec 2026)
+
+From two photos taken by Jude on the spot (2 August 2025, looking down from the street; 26 May, looking up from below) and two frames of the video (6:16 and 6:23). Seen: the stepped passage, the rough wall on its left, the corner house of stone, bare concrete and plaster with its deep balconies, the terrace house with a rusty rail and gate, the sofa, the big tree, the bin. The people in the photo gave the distances: the terrace house about 10 metres from the street, the yard about 3 metres below it. The number of steps and the exact width are estimated. The map draws one outline over building 204 and the passage, so that outline was cut back by 3.7 metres to open it. No people are shown.

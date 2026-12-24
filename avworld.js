@@ -2,8 +2,8 @@
    Real: heights (Copernicus GLO-30), roads and building footprints (OpenStreetMap contributors, ODbL). Scale 1.2, nothing moved.
    Invented for the game: the sea, the bridge and the coast between them. How each building looks: avhasarch.js.
    Everything is cut in tiles that load around you, fine near you and simple far away. x east, z south, y up. */
-import {makeArch} from "./avhasarch.js?v=2";
-import {route as mainRoad,extras} from "./avhasroad.js?v=1";
+import {makeArch} from "./avhasarch.js?v=3";
+import {route as mainRoad,extras,trim} from "./avhasroad.js?v=2";
 const TILE=192,BIG=768,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},hyp=Math.hypot,PI=Math.PI;
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
 const noise=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return (hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b};
@@ -32,10 +32,11 @@ export async function makeWorld({T,day,laneZ=()=>0,edge=232,base="./img/world/",
   const SEG=new Map(),SC=48,put=(x,z,s)=>{const k=x*4096+z;let l=SEG.get(k);if(!l)SEG.set(k,l=[]);l.push(s)};
   roads.forEach(r=>{for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],m=r.w+15,s={r,a,b,dx:b[0]-a[0],dz:b[1]-a[1]};s.l2=s.dx*s.dx+s.dz*s.dz||1;for(let i=Math.floor((Math.min(a[0],b[0])-m)/SC);i<=Math.floor((Math.max(a[0],b[0])+m)/SC);i++)for(let j=Math.floor((Math.min(a[1],b[1])-m)/SC);j<=Math.floor((Math.max(a[1],b[1])+m)/SC);j++)put(i,j+2048,s)}});
   const near=(x,z,rank)=>{const l=SEG.get(Math.floor(x/SC)*4096+Math.floor(z/SC)+2048);let b=null,bd=1e9;if(l)for(const s of l){if(rank!=null&&s.r.k>rank)continue;const t=cl(((x-s.a[0])*s.dx+(z-s.a[1])*s.dz)/s.l2,0,1),d=hyp(x-s.a[0]-s.dx*t,z-s.a[1]-s.dz*t)-s.r.w;if(d<bd){bd=d;b=s;near.t=t}}if(b){near.d=bd;near.y=b.a[2]+(b.b[2]-b.a[2])*near.t}return b};
-  const RT=mainRoad(roads);if(!J.more){J.more=J.rect.length;J.rect=[...J.rect,...extras(RT)]}
+  const RT=mainRoad(roads);if(!J.more){J.more=J.rect.length;J.rect=[...trim(J.rect),...extras(RT)]}
   const AR=makeArch({road:RT,hash,hyp,frame,hipRoof:(...a)=>hipRoof(...a),near,land:(x,z)=>land(x,z),rect:J.rect,S:J.S});
   /* the land: real heights, level under the landmarks, flattened under and beside every road */
-  function land(x,z){const h=AR.level(x,z,rawH(x,z)),s=near(x,z);if(!s||near.d>13)return h;const paved=s.r.k<6,f=paved?5:2,e=paved?13:7;const ny=near.y,g=ny-.16+(h-ny+.16)*sm(f,e,near.d);let m=g;
+  function land(x,z){const m=land0(x,z),L=AR.lane(x,z);return L?m+(L.y-L.k-m)*L.w:m}
+  function land0(x,z){const h=AR.level(x,z,rawH(x,z)),s=near(x,z);if(!s||near.d>13)return h;const paved=s.r.k<6,f=paved?5:2,e=paved?13:7;const ny=near.y,g=ny-.16+(h-ny+.16)*sm(f,e,near.d);let m=g;
     /* two streets that meet at slightly different heights: the ground stays under both */
     if(near.d<9)for(const q of SEG.get(Math.floor(x/SC)*4096+Math.floor(z/SC)+2048)){if(q.r===s.r||q.r.k>5)continue;const t=cl(((x-q.a[0])*q.dx+(z-q.a[1])*q.dz)/q.l2,0,1),d=hyp(x-q.a[0]-q.dx*t,z-q.a[1]-q.dz*t)-q.r.w;if(d<4.5){const y=q.a[2]+(q.b[2]-q.a[2])*t;if(y>ny-1.8)m=Math.min(m,y-.16)}}return m}
   /* ---------- the bridge ---------- */
@@ -44,7 +45,7 @@ export async function makeWorld({T,day,laneZ=()=>0,edge=232,base="./img/world/",
   const deckY=s=>{const u=cl(s/BL,0,1)*(BR.length-1),i=Math.min(BR.length-2,u|0);return BR[i][2]+(BR[i+1][2]-BR[i][2])*(u-i)},toB=(x,z)=>[(x-A0[0])*ca+(z-A0[1])*sa,-(x-A0[0])*sa+(z-A0[1])*ca],atB=(s,w)=>[A0[0]+s*ca-w*sa,A0[1]+s*sa+w*ca];
   const onDeck=(x,z)=>{const[s,w]=toB(x,z);return s>=-1&&s<=BL+1&&Math.abs(w)<BW+.4};
   /* where your feet are */
-  function ground(x,z){if(x<edge+40)return 0;if(onDeck(x,z)){const[s,w]=toB(x,z);return deckY(s)+(Math.abs(w)>ROADW+.2?.22:0)}const s=near(x,z);if(s&&near.d<.1)return near.y+.05;const g=land(x,z);return s&&near.d<.8?g+(near.y+.05-g)*(1-near.d/.8):g}
+  function ground(x,z){if(x<edge+40)return 0;if(onDeck(x,z)){const[s,w]=toB(x,z);return deckY(s)+(Math.abs(w)>ROADW+.2?.22:0)}const s=near(x,z);if(s&&near.d<.1)return near.y+.05;const L=AR.lane(x,z),g=land(x,z)+(L?L.w*L.k:0);return s&&near.d<.8?g+(near.y+.05-g)*(1-near.d/.8):g}
   /* ---------- buildings ---------- */
   const HOUSES=J.rect.map(([x,z,w,d,rot,kind,part,id],i)=>{i=id||i;const A=w*d/J.S/J.S,r=hash(x,z),c=Math.cos(rot),s=Math.sin(rot),S=[[0,1],[1,0],[0,-1],[-1,0]];let b=0,bd=1e9,y0=0;/* the front looks at the nearest street */
     S.forEach(([a,e],k)=>{const u=a*w/2,v=e*d/2,px=x+u*c-v*s,pz=z+u*s+v*c,n=near(px,pz),q=n?near.d:99;if(q<bd){bd=q;b=k}});b=AR.front(i)??b;{const[a,e]=S[b],u=a*(w/2+1),v=e*(d/2+1);y0=ground(x+u*c-v*s,z+u*s+v*c)}
