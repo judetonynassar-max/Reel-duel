@@ -7,6 +7,9 @@ import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 import * as MOON from "./kmoon.js?v=2";
 import * as FORT from "./kfort.js?v=1";
 import * as STAR from "./kstar.js?v=1";
+import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=1";
+import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=2";
+import {itemModel,boxMesh,boxTick,boxBurst,ITEMCSS} from "./kitems.js?v=1";
 import {tracks as CUP1} from "./kcup1.js?v=1";
 import {tracks as CUP2} from "./kcup2.js?v=1";
 import {tracks as CUP3} from "./kcup3.js?v=1";
@@ -171,7 +174,7 @@ shrink:{n:"Shrink Ray",ic:"⚡",p:BAND(.75,1,4)},
 star:{n:"Star Power",ic:"⭐",p:BAND(.5,1,6)},
 autopilot:{n:"Rocket",ic:"🚀",p:r=>r<.62?0:8*r},
 mega:{n:"Mega Juice",ic:"🥤",p:BAND(.4,1,5)},
-quake:{n:"Quake Block",ic:"🧱",p:BAND(.3,.8,2.5)},
+quake:{n:"Quake Drum",ic:"🧱",p:BAND(.3,.8,2.5)},
 cloud:{n:"Storm Cloud",ic:"⛈️",p:BAND(.2,.7,2.5)}};
 const BATTLE_ITEMS=["banana","banana3","bouncer","bouncer3","puck","fakebox","nitro","bomb","star","mega","cloud","quake"];
 const BASIC_ITEMS=["banana","bouncer","puck","nitro"];
@@ -198,9 +201,9 @@ const CSS=`
 .yk-ui{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,#0e0b14cc,#0e0b14ee 40%);padding:max(16px,env(safe-area-inset-top)) 16px 40px}
 .yk-ui.hide{display:none}.yk-scr{max-width:560px;margin:0 auto}.yk-scr.menu{padding-top:6vh}.yk-scr.pre,.yk-scr.cer,.yk-scr.unl{min-height:90vh;min-height:90dvh;display:flex;align-items:center;justify-content:center}
 .yk-ui:has(.cer),.yk-ui:has(.menu){background:linear-gradient(180deg,#0e0b1488,#0e0b14dd 70%)}
-.yk-logo{font:400 64px/0.9 "Bowlby One","Lilita One",Impact,sans-serif;text-align:center;letter-spacing:1px;color:#FFE600;text-shadow:0 5px 0 #ff2e88,0 10px 22px #000a;transform:rotate(-3deg)}.yk-logo span{display:block;color:#00E5FF;text-shadow:0 5px 0 #1d4ed8,0 10px 22px #000a}
+.yk-logo{font:400 64px/0.9 "Bowlby One","Racing Sans One",Impact,sans-serif;text-align:center;letter-spacing:1px;color:#FFE600;text-shadow:0 5px 0 #ff2e88,0 10px 22px #000a;transform:rotate(-3deg)}.yk-logo span{display:block;color:#00E5FF;text-shadow:0 5px 0 #1d4ed8,0 10px 22px #000a}
 .yk-sub{text-align:center;color:#c9bde0;font-weight:800;font-size:14px;margin:8px 0 14px}
-#yk h2{font:400 28px "Bowlby One","Lilita One",sans-serif;text-align:center;margin:8px 0 12px}#yk h3{font-weight:900;margin:16px 0 8px;color:#FFE600}
+#yk h2{font:400 28px "Bowlby One","Racing Sans One",sans-serif;text-align:center;margin:8px 0 12px}#yk h3{font-weight:900;margin:16px 0 8px;color:#FFE600}
 .yk-menu,.yk-list{display:grid;gap:10px;margin-top:18px}
 .yk-menu button,.yk-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:18px;background:#1D1726;text-align:left;box-shadow:0 4px 0 #0008}
 .yk-menu button b,.yk-list button b{font-size:18px;font-weight:900}.yk-menu button span,.yk-list button span{font-size:13px;color:#c9bde0;font-weight:700}
@@ -225,7 +228,7 @@ const CSS=`
 .klic-open{width:100%;margin-bottom:10px}.klic-go{min-width:170px;flex:none}@media (min-aspect-ratio:1/1){.klic-w{flex-wrap:nowrap}.klic{width:min(470px,64vw)}}
 .kroom{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:70px}@media (max-aspect-ratio:1/1){.kroom{grid-template-columns:1fr}}
 .kcol{display:flex;flex-direction:column;gap:8px;min-width:0}
-.kcode{background:#1D1726;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#fff}.kcode span{font-size:11px;font-weight:800;color:#c9bde0;width:44px;line-height:1.1}.kcode b{font:900 30px "Lilita One",system-ui;letter-spacing:5px;color:#FFE600;flex:1}
+.kcode{background:#1D1726;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#fff}.kcode span{font-size:11px;font-weight:800;color:#c9bde0;width:44px;line-height:1.1}.kcode b{font:900 30px "Racing Sans One",system-ui;letter-spacing:5px;color:#FFE600;flex:1}
 .kcode button{background:#e9f5ff!important;color:#123!important;border:0;border-radius:20px;padding:9px 12px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #9cc9ea}
 .kplist{display:grid;gap:5px}.kp{display:flex;align-items:center;gap:8px;background:#1D1726;border-radius:12px;padding:4px 10px;color:#fff}.kp.me{outline:2px solid #FFE600}
 .kp b{flex:1;font-family:"Archivo Black",system-ui;font-weight:400;font-size:14px;display:flex;flex-direction:column;line-height:1.1}.kp small{font-size:10px;color:#c9bde0;font-weight:700}.kp i{font-style:normal;font-weight:900;font-size:12px}
@@ -257,13 +260,13 @@ const CSS=`
 /* HUD */
 .yk-hud{position:absolute;inset:0;pointer-events:none}.yk-hud button,.yk-hud .yk-steer{pointer-events:auto}
 .yk-tl{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));text-shadow:0 3px 0 #000,0 0 10px #000}
-.yk-pl{font:400 58px/1 "Bowlby One","Lilita One",Impact,sans-serif;color:#fff}.yk-pl sup{font-size:24px}.yk-pl.p1{color:#FFE600}.yk-pl.p2{color:#e6e6e6}.yk-pl.p3{color:#ff9f5a}
+.yk-pl{font:400 58px/1 "Bowlby One","Racing Sans One",Impact,sans-serif;color:#fff}.yk-pl sup{font-size:24px}.yk-pl.p1{color:#FFE600}.yk-pl.p2{color:#e6e6e6}.yk-pl.p3{color:#ff9f5a}
 .yk-lap{font-weight:900;font-size:18px}.yk-tm{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
 .yk-tr{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .yk-item{width:74px;height:74px;border-radius:18px;background:#0e0b14b0;border:3px solid #fff;display:grid;place-items:center;position:relative}.yk-item span{font-size:40px;line-height:1}.yk-item b{position:absolute;right:-6px;bottom:-6px;background:#ff2e88;border-radius:10px;padding:1px 6px;font-size:13px}.yk-item i{position:absolute;top:100%;margin-top:3px;right:0;font-style:normal;font-size:11px;font-weight:900;white-space:nowrap;text-shadow:0 2px 0 #000}
 #yk-map{width:96px;height:96px;margin-top:14px;opacity:.95}
 .yk-pause{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:40px;height:34px;border-radius:10px;background:#0e0b1499;font-weight:900;font-size:12px}
-.yk-ban{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 34px "Bowlby One","Lilita One",Impact,sans-serif;color:#fff;text-shadow:0 4px 0 #ff2e88,0 0 16px #000;opacity:0;transform:scale(.6);transition:all .25s}.yk-ban.show{opacity:1;transform:scale(1)}.yk-ban.fl{color:#FFE600}.yk-ban.fin{font-size:46px;color:#FFE600}
+.yk-ban{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 34px "Bowlby One","Racing Sans One",Impact,sans-serif;color:#fff;text-shadow:0 4px 0 #ff2e88,0 0 16px #000;opacity:0;transform:scale(.6);transition:all .25s}.yk-ban.show{opacity:1;transform:scale(1)}.yk-ban.fl{color:#FFE600}.yk-ban.fin{font-size:46px;color:#FFE600}
 .yk-cnt{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 110px "Bowlby One",Impact,sans-serif;color:#FFE600;text-shadow:0 6px 0 #ff2e88;opacity:0}.yk-cnt.show{opacity:1;animation:ykc .5s}@keyframes ykc{from{transform:scale(1.8)}}
 .yk-warn{position:absolute;left:0;right:0;top:15%;text-align:center;font-weight:900;font-size:22px;color:#ff4d4d;text-shadow:0 2px 0 #000;animation:ykp .3s infinite alternate}
 .yk-ink{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#111 0 18%,transparent 19%),radial-gradient(circle at 70% 55%,#111 0 22%,transparent 23%),radial-gradient(circle at 50% 30%,#111 0 12%,transparent 13%);opacity:0;transition:opacity .4s}.yk-ink.on{opacity:.92}
@@ -281,24 +284,24 @@ const CSS=`
 .yk-ui.lt{background:#fff repeating-linear-gradient(180deg,#fff 0 9px,#eceef3 9px 13px);color:#2b2b36;padding:calc(64px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
 .yk-ui.lt::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(54px + env(safe-area-inset-top));background:linear-gradient(180deg,#fff,#f3f4f8);border-bottom:4px solid #8f86e8;z-index:3;clip-path:polygon(0 0,100% 0,100% 30%,62% 30%,55% 100%,0 100%)}
 .yk-ui.lt::after{content:"";position:fixed;right:0;bottom:0;width:120px;height:66px;z-index:4;pointer-events:none;background:conic-gradient(#6c63d8 25%,transparent 0 50%,#6c63d8 0 75%,transparent 0) 0 0/16px 16px;-webkit-mask:linear-gradient(115deg,transparent 30%,#000 75%);mask:linear-gradient(115deg,transparent 30%,#000 75%)}
-.lt .yk-head{position:fixed;left:calc(118px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;font:400 22px "Archivo Black","Lilita One",sans-serif;color:#77777f;letter-spacing:-.5px;white-space:nowrap}
-.lt .yk-foot{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:calc(40px + env(safe-area-inset-bottom));padding:8px 140px calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#8f86e8 0,#3a3480 40%,#1f1b54);color:#fff;font:400 15px "Lilita One",sans-serif;text-align:right;text-shadow:0 2px 0 #000;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:flex-end}
+.lt .yk-head{position:fixed;left:calc(22px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;font:400 22px "Archivo Black","Racing Sans One",sans-serif;color:#77777f;letter-spacing:-.5px;white-space:nowrap}
+.lt .yk-foot{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:calc(40px + env(safe-area-inset-bottom));padding:8px 140px calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#8f86e8 0,#3a3480 40%,#1f1b54);color:#fff;font:400 15px "Racing Sans One",sans-serif;text-align:right;text-shadow:0 2px 0 #000;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:flex-end}
 .lt .yk-scr{max-width:920px}
-.lt h2{display:none}#yk .lt h3{color:#3a3480;font-family:"Lilita One",sans-serif;font-weight:400;margin:10px 0 6px}
+.lt h2{display:none}#yk .lt h3{color:#3a3480;font-family:"Racing Sans One",sans-serif;font-weight:400;margin:10px 0 6px}
 .lt .yk-sub{color:#55556a}
 .lt .yk-menu,.lt .yk-list{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1c1c28 3px 6px);border-radius:6px;padding:10px;gap:6px;box-shadow:0 6px 18px #0004;max-width:640px;margin:6px auto 0}
 .lt .yk-menu button,.lt .yk-list button{align-items:center;text-align:center;border-radius:4px;padding:10px 14px;background:linear-gradient(180deg,#3a3326,#16130d);border:2px solid #6b5a2a!important;box-shadow:inset 0 1px 0 #ffffff22;color:#fff}
-.lt .yk-menu button b,.lt .yk-list button b{font:400 24px "Lilita One",sans-serif;background:linear-gradient(180deg,#fff,#cfc7b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.lt .yk-menu button b,.lt .yk-list button b{font:400 24px "Racing Sans One",sans-serif;background:linear-gradient(180deg,#fff,#cfc7b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
 .lt .yk-menu button span,.lt .yk-list button span{display:none}
 .lt .yk-menu button:hover,.lt .yk-list button:hover,.lt .yk-menu button:focus-visible,.lt .yk-list button.hv{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
 .lt .yk-menu button:first-child{background:linear-gradient(180deg,#3a3326,#16130d)}
-.lt .yk-bk{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;margin:0;background:linear-gradient(180deg,#fff,#dfe3ea);color:#333!important;border:2px solid #9aa3b5!important;border-radius:10px;padding:6px 14px;font:400 15px "Lilita One",sans-serif;box-shadow:0 3px 0 #9aa3b5}
-.lt .yk-cta{background:linear-gradient(180deg,#fff,#dbeefe);color:#1b3d6e!important;border:3px solid #7ec1f2!important;border-radius:999px;font:400 22px "Lilita One",sans-serif;box-shadow:0 4px 0 #7ec1f2;max-width:360px;margin:0 auto}
+.lt .yk-bk{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;margin:0;background:linear-gradient(180deg,#fff,#dfe3ea);color:#333!important;border:2px solid #9aa3b5!important;border-radius:10px;padding:6px 14px;font:400 15px "Racing Sans One",sans-serif;box-shadow:0 3px 0 #9aa3b5}
+.lt .yk-cta{background:linear-gradient(180deg,#fff,#dbeefe);color:#1b3d6e!important;border:3px solid #7ec1f2!important;border-radius:999px;font:400 22px "Racing Sans One",sans-serif;box-shadow:0 4px 0 #7ec1f2;max-width:360px;margin:0 auto}
 .lt .yk-card,.lt .yk-opt button,.lt .yk-tracks button,.lt .yk-vgrid button,.lt .yk-cups button,.lt .yk-chars button,.lt .yk-stats div,.lt .yk-ttl>div,.lt .yk-cupgrid>div{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);color:#fff;border:2px solid #4a4232!important}
 .lt .yk-opt>span{color:#3a3480}.lt .yk-opt button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
-.lt .yk-chars{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.lt .yk-chars button{border-radius:4px}.lt .yk-chars button.on{outline:0;background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
-.lt .yk-big{background:radial-gradient(circle,#fff 40%,transparent 70%);padding:8px}.lt .yk-big b{font:400 26px "Lilita One",sans-serif;color:#2b2b36}.lt .yk-big span{color:#666}
-.lt .yk-cups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lt .yk-cups button{border-radius:6px;align-items:center;text-align:center}.lt .yk-cups .ic{font-size:44px;filter:drop-shadow(0 3px 0 #000)}.lt .yk-cups b{font:400 18px "Lilita One",sans-serif;color:#ffe08a}.lt .yk-cups i{color:#7fe3d6;font-size:11px}
+.lt .yk-chars{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.lt .yk-chars button{border-radius:4px;color:#fff!important}.lt .yk-chars button.on{outline:0;background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
+.lt .yk-big{background:radial-gradient(circle,#fff 40%,transparent 70%);padding:8px}.lt .yk-big b{font:400 26px "Racing Sans One",sans-serif;color:#2b2b36}.lt .yk-big span{color:#666}
+.lt .yk-cups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lt .yk-cups button{border-radius:6px;align-items:center;text-align:center}.lt .yk-cups .ic{font-size:44px;filter:drop-shadow(0 3px 0 #000)}.lt .yk-cups b{font:400 18px "Racing Sans One",sans-serif;color:#ffe08a}.lt .yk-cups i{color:#7fe3d6;font-size:11px}
 .lt .yk-vgrid button.on,.lt .yk-tracks button:active{background:linear-gradient(180deg,#e2b54a,#8a6413)}
 @media (orientation:landscape){.lt .chs{display:grid;grid-template-columns:minmax(170px,28%) 1fr;gap:0 18px;align-items:start}.lt .chs>*{grid-column:2}.lt .chs>.yk-pick{grid-column:1;grid-row:1/span 9;position:sticky;top:0}
  .lt .chs .yk-go{grid-column:1;grid-row:10}}
@@ -306,36 +309,36 @@ const CSS=`
 .kch,.kvh,.kcs{display:grid;grid-template-columns:minmax(190px,34%) 1fr;gap:12px;align-items:start;max-width:1000px;margin:0 auto}
 .kch-l,.kvh-l,.kcs-l{display:flex;flex-direction:column;align-items:center;gap:8px}
 .kch-big{background:radial-gradient(circle,#fff 40%,transparent 72%);padding:6px}
-.kch-nm{width:100%;text-align:center;background:linear-gradient(90deg,transparent,#1d1a2e 18%,#1d1a2e 82%,transparent);padding:6px 0}.kch-nm b{display:block;font:400 26px "Lilita One",sans-serif;color:#fff}.kch-nm span{color:#c9bde0;font-weight:800;font-size:12px}
+.kch-nm{width:100%;text-align:center;background:linear-gradient(90deg,transparent,#1d1a2e 18%,#1d1a2e 82%,transparent);padding:6px 0}.kch-nm b{display:block;font:400 26px "Racing Sans One",sans-serif;color:#fff}.kch-nm span{color:#c9bde0;font-weight:800;font-size:12px}
 .kch-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;padding:2px}
 .kch-g button,.kvh-g button{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);border:2px solid #4a4232;border-radius:4px;color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.kch-g button i,.kvh-g button i{font:400 12px "Lilita One",sans-serif;font-style:normal}.kch-g button.on,.kvh-g button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}
-.kch-g button.lock,.kvh-g button.lock{opacity:.55;filter:grayscale(1)}.kch-g .sil,.kvh-g .sil{font:400 34px "Lilita One";color:#9a93b8;height:60px;line-height:60px}
+.kch-g button i,.kvh-g button i{font:400 12px "Racing Sans One",sans-serif;font-style:normal}.kch-g button.on,.kvh-g button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}
+.kch-g button.lock,.kvh-g button.lock{opacity:.55;filter:grayscale(1)}.kch-g .sil,.kvh-g .sil{font:400 34px "Racing Sans One";color:#9a93b8;height:60px;line-height:60px}
 .kvh-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;padding:2px}.kvh-g img{width:100%;aspect-ratio:16/10;object-fit:contain}.kvh-g button i{font-size:11px;text-align:center}
-.kvt{width:100%;position:relative;background:radial-gradient(circle at 50% 60%,#fff 20%,#dfe6f5 75%);border:3px solid #8f86e8;border-radius:14px;overflow:hidden}.kvt canvas{display:block;width:100%;height:200px}.kvt b{position:absolute;left:8px;top:6px;font:400 12px "Lilita One",sans-serif;background:#8f86e8;color:#fff;border-radius:99px;padding:2px 10px}
-.kvh-tab{display:flex;gap:6px;margin-bottom:6px}.kvh-tab button{flex:1;padding:6px;border-radius:99px;border:2px solid #8f86e8;background:#fff;color:#4a43a8;font:400 15px "Lilita One",sans-serif}.kvh-tab button.on{background:#8f86e8;color:#fff}
+.kvt{width:100%;position:relative;background:radial-gradient(circle at 50% 60%,#fff 20%,#dfe6f5 75%);border:3px solid #8f86e8;border-radius:14px;overflow:hidden}.kvt canvas{display:block;width:100%;height:200px}.kvt b{position:absolute;left:8px;top:6px;font:400 12px "Racing Sans One",sans-serif;background:#8f86e8;color:#fff;border-radius:99px;padding:2px 10px}
+.kvh-tab{display:flex;gap:6px;margin-bottom:6px}.kvh-tab button{flex:1;padding:6px;border-radius:99px;border:2px solid #8f86e8;background:#fff;color:#4a43a8;font:400 15px "Racing Sans One",sans-serif}.kvh-tab button.on{background:#8f86e8;color:#fff}
 .kvh-g button.lock img{filter:grayscale(1) brightness(.45)}.kvh-g button.lock{filter:none;opacity:1}.kvh-g button.lock i{color:#c9a3ff}.kvh-g button i{color:#fff}.kvh-g button.on i{color:#2b1c00}@media (max-height:500px){.kvt canvas{height:150px}}
 .kvh-big{width:100%;background:radial-gradient(circle,#fff 35%,transparent 72%)}.kvh-big img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block}
 .kvh-l .yk-bars{width:100%;color:#26215C}.kvh-l .yk-bars>div{margin:0;min-height:0}.kvh-l .yk-bars span{font-size:11px}.kvh-l .yk-bars i{height:8px}.kch-l,.kvh-l,.kcs-l{gap:4px}.kch-l .yk-cta,.kvh-l .yk-cta{padding:8px 12px;font-size:17px!important}
 .kcs-ic{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.kcs-ic button{position:relative;background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);border:2px solid #4a4232;border-radius:6px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;color:#fff}
-.kcs-ic svg{width:100%;height:auto;aspect-ratio:1;max-width:44px}.kcs-ic i{font:400 10px "Lilita One";font-style:normal;margin-top:1px;color:#fff!important;opacity:1}.kcs-ic button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}.kcs-ic button.lock svg{opacity:.35;filter:grayscale(1)}.kcs-ic u{position:absolute;top:30%;left:0;right:0;text-decoration:none;font-size:18px}
+.kcs-ic svg{width:100%;height:auto;aspect-ratio:1;max-width:44px}.kcs-ic i{font:400 10px "Racing Sans One";font-style:normal;margin-top:1px;color:#fff!important;opacity:1}.kcs-ic button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}.kcs-ic button.lock svg{opacity:.35;filter:grayscale(1)}.kcs-ic u{position:absolute;top:30%;left:0;right:0;text-decoration:none;font-size:18px}
 .kcs-show{position:relative;margin-top:8px;height:calc(100vh - 305px);height:calc(100dvh - 305px);min-height:80px;max-height:300px;width:100%;border:3px solid #4a4232;border-radius:6px;overflow:hidden;background:#0c0c14}
 .kcs-show .sl{position:absolute;inset:0;opacity:0;transition:opacity .6s}.kcs-show .sl.on{opacity:1}.kcs-show .sl img{width:100%;height:100%;object-fit:cover}
-.kcs-show .sl b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:400 clamp(18px,4vw,30px) "Lilita One",sans-serif;color:#a8ffe8;-webkit-text-stroke:1.5px #0a3a40;paint-order:stroke fill;text-shadow:0 3px 0 #0a3a40}
+.kcs-show .sl b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:400 clamp(18px,4vw,30px) "Racing Sans One",sans-serif;color:#a8ffe8;-webkit-text-stroke:1.5px #0a3a40;paint-order:stroke fill;text-shadow:0 3px 0 #0a3a40}
 .kcs-show .lockd{display:flex;align-items:center;justify-content:center}.kcs-show .lockd b{position:static;color:#cfc7e8;font-size:18px}
-.kcs-nm{position:absolute;left:8px;top:6px;background:#0009;color:#ffe08a;font:400 18px "Lilita One",sans-serif;padding:2px 10px;border-radius:6px}
+.kcs-nm{position:absolute;left:8px;top:6px;background:#0009;color:#ffe08a;font:400 18px "Racing Sans One",sans-serif;padding:2px 10px;border-radius:6px}
 .kcs-dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:6px}.kcs-dots i{width:8px;height:8px;border-radius:50%;background:#fff6}.kcs-dots i.on{background:#ffe08a}
-.kcs-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.kcs-ft .yk-cta{max-width:280px;margin:0}.kcs-ft>span{display:flex;align-items:center;gap:6px;font:400 20px "Lilita One";color:#26215C}.kcs-ft svg{width:28px;height:28px}
+.kcs-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.kcs-ft .yk-cta{max-width:280px;margin:0}.kcs-ft>span{display:flex;align-items:center;gap:6px;font:400 20px "Racing Sans One";color:#26215C}.kcs-ft svg{width:28px;height:28px}
 .kch-nm{padding:2px 0}.kch-nm b{font-size:22px}.kvh-l .yk-bars>div{height:15px;display:flex;align-items:center;gap:6px}.kvh-l .yk-bars>div>span{width:92px}.kvh-l .yk-bars>div>i{flex:1;display:block}.kch-l .yk-cta,.kvh-l .yk-cta,.kcs-ft .yk-cta{padding:5px 12px!important;font-size:16px!important;border-width:2px!important}.kch,.kvh,.kcs{margin-top:-8px}
 @media (orientation:portrait){.kch,.kvh,.kcs{grid-template-columns:1fr}.kcs-ic{grid-template-columns:repeat(4,1fr)}.kch-g{max-height:none}}
 /* main menu 2x2 */
 .kpc{max-width:min(860px,calc((100vh - 120px) * 2.6));width:min(860px,calc((100dvh - 120px) * 2.6));margin:0 auto;background:#fff;border:2px solid #d8dbe3;border-radius:10px;padding:6px;box-shadow:0 3px 10px #0002}
 .kpc>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
 .kpc-h{display:flex;align-items:center;gap:10px;margin-bottom:5px}.kpc-h .fav{box-shadow:0 0 0 3px #fff,0 0 0 5px #0b2d57}
-.kpc-h b{font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
-.kpc-h span{margin-left:auto;font:400 15px "Lilita One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
+.kpc-h b{font:400 clamp(18px,3.4vw,28px) "Racing Sans One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
+.kpc-h span{margin-left:auto;font:400 15px "Racing Sans One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
 .kpc-g{display:grid;grid-template-columns:62px repeat(8,1fr);gap:3px;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d;box-shadow:0 0 0 2px #d9c04a;padding:4px}
-.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(22px,6.6vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Lilita One",sans-serif;line-height:1}
+.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(22px,6.6vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Racing Sans One",sans-serif;line-height:1}
 .kpc-g>span.hd{background:none;min-height:0;padding:2px 0;font-size:11px;color:#bfe3ff;text-align:center}.kpc-g>span.cl{background:#14284a;font-size:14px;color:#ffe600}
 .kpc-g>span.un{background:#2c4f86;border:1.5px dashed #7fb4ea}.kpc-g>span.lk{background:#101c33;color:#5d6f91}.kpc-g svg{width:clamp(16px,4.6vh,24px);height:clamp(16px,4.6vh,24px)}
 .kpc-g em{font-style:normal;font-size:10px;margin-top:1px;color:#ffe9a0}
@@ -344,23 +347,17 @@ const CSS=`
 .yk-m4{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(860px,calc((100vh - 160px) * 1.85));width:min(860px,calc((100dvh - 160px) * 1.85));margin:0 auto}
 .yk-m4 button{position:relative;background:#fff!important;border:2px solid #d8dbe3!important;border-radius:10px;padding:6px!important;box-shadow:0 3px 10px #0002}
 .yk-m4 button>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
-.yk-m4 b{display:block;font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57;margin-bottom:4px}
+.yk-m4 b{display:block;white-space:nowrap;font:400 clamp(16px,2.9vw,25px) "Racing Sans One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57;margin-bottom:4px}
 .yk-m4 i{display:block;aspect-ratio:2.4/1;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d center/cover no-repeat;box-shadow:0 0 0 2px #d9c04a}
 .yk-m4 button:active{transform:scale(.97)}
 /* title */
 .yk-title{position:fixed;inset:0;z-index:7;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.yk-title .kt-sky{flex:1;position:relative;background:conic-gradient(#eef0f4 25%,#fff 0 50%,#eef0f4 0 75%,#fff 0) 0 0/64px 64px}
-.yk-title .kt-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff0 0,#fff8 40%,#fff0 60%)}
-.yk-title .kt-fl{position:absolute;width:clamp(56px,11vmin,100px);animation:ykfl 3s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px #0003);z-index:1}
+.yk-title .kt-sky{flex:1;position:relative;background:#ef3b2d}
 @keyframes ykfl{to{transform:translateY(-12px) rotate(8deg)}}
-.yk-title .kt-lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center}
-.yk-title .kt-ring{position:absolute;left:50%;top:50%;width:clamp(150px,36vmin,260px);aspect-ratio:1;border-radius:50%;border:clamp(12px,3vmin,22px) solid #3fa7e6;box-shadow:inset 0 0 0 4px #fff,0 0 0 4px #fff,0 8px 24px #0003;transform:translate(-50%,-50%);z-index:1}
-.yk-title .kt-lg b{display:block;font:400 clamp(48px,13vmin,104px)/.9 "Lilita One","Bowlby One",sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fff 0,#e5e7ec 45%,#8a8f9c 50%,#d9dce3 75%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3c3f48;filter:drop-shadow(0 5px 0 #3c3f48) drop-shadow(0 10px 14px #0004);transform:rotate(-3deg)}
-.yk-title .kt-lg span{display:inline-block;margin-top:6px;background:#FFE600;border:3px solid #141414;border-radius:12px;padding:2px 14px;font:400 clamp(16px,4vmin,26px) "Lilita One",sans-serif;color:#141414;box-shadow:0 4px 0 #141414;transform:rotate(2deg)}
 .yk-title .kt-bar{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:repeating-linear-gradient(180deg,#f2f2ef 0 3px,#e6e6e1 3px 5px);border-top:2px solid #c9c9c3}
-.yk-title .kt-bar button{flex:0 1 300px;padding:14px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef6fd)!important;border:3px solid #7ec1f2!important;color:#333!important;font:400 clamp(18px,4vmin,26px) "Lilita One",sans-serif;box-shadow:inset 0 -4px 0 #d5e9f8,0 3px 0 #9cc9ea}
+.yk-title .kt-bar button{flex:0 1 300px;padding:14px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef6fd)!important;border:3px solid #7ec1f2!important;color:#333!important;font:400 clamp(18px,4vmin,26px) "Racing Sans One",sans-serif;box-shadow:inset 0 -4px 0 #d5e9f8,0 3px 0 #9cc9ea}
 .yk-title .kt-tap{animation:ykpl 1s ease-in-out infinite alternate}@keyframes ykpl{to{transform:scale(1.05)}}
-.yk-ui:has(.yk-title)~.jback2{display:none}.yk-ui.lt~.jback2{display:none}
+.yk-ui:has(.yk-title)~.jback2,.yk-ui:has(.yk-film)~.jback2{display:none}.yk-film{position:fixed;inset:0;z-index:8;background:#ffd21f;overflow:hidden}.yk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.yk-film i{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font:700 14px Quicksand,sans-serif;color:#fff;background:#0007;border-radius:99px;padding:6px 14px}.yk-film.out{opacity:0;transition:opacity .25s}@media(max-aspect-ratio:1/1){.yk-film{background:#141414}.yk-film video{object-fit:contain}}.yk-ui.lt~.jback2{display:none}
 /* compact icon controls */
 .yk-ctl{padding:0 max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .yk-arrow{width:64px;height:64px;border-radius:50%;background:#0e0b1455;border:2px solid #ffffffb0!important;display:grid;place-items:center;font-size:0;backdrop-filter:blur(2px)}
@@ -2096,7 +2093,7 @@ function kartVisual(k,G){
   k.shadow.position.y=(k.gy-k.y)/Math.max(.3,k.mesh.scale.y)+.05;
   // orbit items
   const oc=["bouncer3","puck3","banana3"].includes(k.item)?k.cnt:k.item&&k.itemHold>.15&&["banana","fakebox"].includes(k.item)?1:0;
-  if(k.orb.children.length!==oc||k.orbIt!==k.item){k.orb.clear();k.orbIt=k.item;for(let j=0;j<oc;j++){const it=k.item,t=it.startsWith("banana")?"banana":it==="fakebox"?"fakebox":it.startsWith("puck")?"puck":"bouncer",m=projMesh({t});m.scale.multiplyScalar(t==="banana"?.6:.75);k.orb.add(m)}}
+  if(k.orb.children.length!==oc||k.orbIt!==k.item){k.orb.clear();k.orbIt=k.item;for(let j=0;j<oc;j++){const it=k.item,t=it.startsWith("banana")?"banana":it==="fakebox"?"fakebox":it.startsWith("puck")?"puck":"bouncer",m=projMesh({t});m.scale.multiplyScalar(.82);k.orb.add(m)}}
   k.orb.children.forEach((m,j)=>{if(k.item&&k.item.endsWith("3")){const a=G.t*5+j*TAU/oc;m.position.set(Math.cos(a)*2.6,.5,Math.sin(a)*2.6);m.rotation.y=-a}else m.position.set(0,.3,-2.4-j*1.1)});
 }
 
@@ -2178,19 +2175,16 @@ function useItem(k,G,back){const it=k.item;if(!it||k.roul>0||k.spinT>0||k.tumble
   case"cloud":one();break}
   if(k.goldT<=0&&it==="golden"){}
 }
-let BANG=null;function bananaMesh(){if(!BANG){const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3,.9,0),new THREE.Vector3(-.7,.35,0),new THREE.Vector3(0,.18,0),new THREE.Vector3(.7,.35,0),new THREE.Vector3(1.25,.95,0)]);
-  const tg=new THREE.TubeGeometry(cv,24,.36,6,false),pos=tg.attributes.position,c=[],col=new THREE.Color();for(let i=0;i<pos.count;i++){const x=pos.getX(i),t=Math.abs(x)/1.3;col.setHex(t>.9?0x6b4a1c:t>.75?0xc9b23a:0xffe14d);const sh=.9+.1*Math.sin(i*1.7);c.push(col.r*sh,col.g*sh,col.b*sh)}tg.setAttribute("color",new THREE.Float32BufferAttribute(c,3));
-  // squash the tube a bit for a faceted banana look
-  for(let i=0;i<pos.count;i++){const y=pos.getY(i);pos.setZ(i,pos.getZ(i)*.85)}tg.computeVertexNormals();BANG=tg}
-  const g=new THREE.Group(),b=new THREE.Mesh(BANG,new THREE.MeshLambertMaterial({vertexColors:true}));b.position.y=.25;g.add(b);const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.5,6),lam(0x5a3a1c));st.position.set(1.4,1.2,0);st.rotation.z=-.6;g.add(st);
-  const sh=new THREE.Mesh(new THREE.CircleGeometry(1.2,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25}));sh.rotation.x=-Math.PI/2;sh.scale.y=.5;sh.position.y=.05;g.add(sh);g.scale.setScalar(1.1);return g}
-function projMesh(p){let m;
-  if(p.t==="banana"){m=bananaMesh()}
-  else if(p.t==="fakebox"){m=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshLambertMaterial({color:0xff6b6b,transparent:true,opacity:.85}))}
-  else if(p.t==="bouncer"||p.t==="puck"){const c=p.t==="puck"?0xe63946:0x2fd46b;m=new THREE.Group();const d=new THREE.Mesh(new THREE.SphereGeometry(.85,16,10,0,TAU,0,Math.PI/2),lam(c));d.scale.y=.85;d.position.y=.35;m.add(d);const rim=new THREE.Mesh(new THREE.TorusGeometry(.85,.2,8,18),lam(0xffffff));rim.rotation.x=Math.PI/2;rim.position.y=.35;m.add(rim);
-    for(let q=0;q<5;q++){const pl=new THREE.Mesh(new THREE.CircleGeometry(.24,6),lam(0xffffff));const a=q/5*TAU;pl.position.set(Math.cos(a)*.52,.95,Math.sin(a)*.52);pl.lookAt(Math.cos(a)*2,2.2,Math.sin(a)*2);m.add(pl)}const top=new THREE.Mesh(new THREE.CircleGeometry(.24,6),lam(0xffffff));top.rotation.x=-Math.PI/2;top.position.y=1.08;m.add(top);if(p.t==="puck"){[-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.14,6,4),lam(0x141414));e.position.set(sx*.3,.55,.78);m.add(e)})}}
-  else if(p.t==="buster"){m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,0),lam(0x3b5bff,{emissive:0x10208a}))}
-  else if(p.t==="bomb"){m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),lam(0x222222))}
+const IMODEL={},IMATS={};
+function imat(c,o={}){const k=c+(o.metal?"m":"")+(o.glow||"");return IMATS[k]||(IMATS[k]=o.glow?new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:o.glow*.7}):new THREE.MeshPhongMaterial({color:c,shininess:o.metal?120:70,specular:o.metal?0xbbbbbb:0x555555}))}
+/* one model for each item, kept and copied */
+function itemMesh(id,up=0,k=1){if(!IMODEL[id])IMODEL[id]=itemModel(THREE,id,imat);const g=new THREE.Group(),m=IMODEL[id].clone(true);m.scale.setScalar(k);m.position.y=up;g.add(m);return g}
+let FKQ=null;function projMesh(p){let m;
+  if(p.t==="banana")m=itemMesh("banana",.45,1.05);
+  else if(p.t==="bouncer"||p.t==="puck")m=itemMesh(p.t,.15,.95);
+  else if(p.t==="fakebox"){m=new THREE.Group();const b=boxMesh(THREE),q=b.children[1];if(!FKQ){FKQ=q.material.clone();FKQ.rotation=Math.PI;FKQ.color.set(0xffb0b0)}q.material=FKQ;b.position.y=.7;b.scale.setScalar(.92);m.add(b)}
+  else if(p.t==="buster")m=itemMesh("buster",0,1.35);
+  else if(p.t==="bomb")m=itemMesh("bomb",.55,1.05);
   else if(p.t==="boom"){m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0xffa500,transparent:true,opacity:.7}))}
   else if(p.t==="coin"){m=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.2,12),lam(0xffd700,{emissive:0x664400}));m.rotation.z=Math.PI/2}
   return m}
@@ -2353,28 +2347,11 @@ const KLOOK=g=>{const p=g&&(g.player||g.karts[0]);if(!KFOC.v)KFOC.v=new THREE.Ve
 function r3init(root){if(R3.renderer)return;const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"}));ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
 /* leaving the game: the 3D picture, its memory and its listeners all go. Opening it again starts clean */
-function r3free(){if(R3.resize)window.removeEventListener("resize",R3.resize);R3.resize=null;try{R3.renderer&&R3.renderer.release()}catch(e){console.error(e)}R3.renderer=null;if(VT){cancelAnimationFrame(VT.raf);try{VT.r.release()}catch(e){console.error(e)}VT=null}}
+function r3free(){if(R3.resize)window.removeEventListener("resize",R3.resize);R3.resize=null;try{R3.renderer&&R3.renderer.release()}catch(e){console.error(e)}R3.renderer=null;if(STAGE){STAGE.free();STAGE=null}if(VT){cancelAnimationFrame(VT.raf);try{VT.r.release()}catch(e){console.error(e)}VT=null}}
 const disposeScene=freeScene;
 
 const IKS='stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const IART={
- banana:`<path d="M14 40c10 8 30 6 38-14 2-4 0-8-3-6-6 14-20 18-31 14z" fill="#FFE14D" ${IKS}/><path d="M49 20l3-6" ${IKS}/><path d="M22 40c8 2 18 0 24-8" fill="none" stroke="#E8B400" stroke-width="3"/>`,
- bouncer:`<ellipse cx="32" cy="38" rx="22" ry="14" fill="#2FD46B" ${IKS}/><path d="M12 36q20-26 40 0" fill="#7FF0A8" ${IKS}/><path d="M22 30l4-6M32 27v-7M42 30l-4-6" ${IKS}/><ellipse cx="32" cy="44" rx="16" ry="5" fill="#FFF6C0" ${IKS}/>`,
- puck:`<ellipse cx="32" cy="38" rx="22" ry="14" fill="#E63946" ${IKS}/><path d="M12 36q20-26 40 0" fill="#FF8A8A" ${IKS}/><path d="M22 30l4-6M32 27v-7M42 30l-4-6" ${IKS}/><ellipse cx="32" cy="44" rx="16" ry="5" fill="#FFF6C0" ${IKS}/>`,
- buster:`<ellipse cx="32" cy="38" rx="22" ry="14" fill="#2B6BE8" ${IKS}/><path d="M12 36q20-26 40 0" fill="#7FC0FF" ${IKS}/><path d="M16 26 8 18M24 22l-2-10M32 21V8M40 22l2-10M48 26l8-8" ${IKS}/><path d="M24 22l-4 6M40 22l4 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="16" ry="5" fill="#FFF6C0" ${IKS}/>`,
- fakebox:`<rect x="12" y="12" width="40" height="40" rx="8" fill="#FF4FD8" ${IKS} transform="rotate(8 32 32)"/><text x="32" y="44" text-anchor="middle" font-family="Lilita One,Arial Black" font-size="30" fill="#fff" stroke="#141414" stroke-width="2" transform="rotate(8 32 32)">?</text><path d="M14 44 8 50M50 44l6 6" ${IKS}/>`,
- nitro:`<rect x="20" y="12" width="24" height="40" rx="10" fill="#FF3B3B" ${IKS}/><rect x="26" y="6" width="12" height="8" rx="3" fill="#9AA3AD" ${IKS}/><path d="M26 28l8-6-2 8 6-2-8 10 2-8z" fill="#FFE14D" ${IKS}/><path d="M22 52q10 10 20 0" fill="#FF8A3D" stroke="#141414" stroke-width="2"/>`,
- golden:`<rect x="20" y="12" width="24" height="40" rx="10" fill="#FFC21F" ${IKS}/><rect x="26" y="6" width="12" height="8" rx="3" fill="#FFE9A0" ${IKS}/><path d="M26 28l8-6-2 8 6-2-8 10 2-8z" fill="#fff" ${IKS}/><path d="M10 14l3 3M54 14l-3 3M8 40h4M52 40h4" ${IKS}/>`,
- bomb:`<circle cx="30" cy="38" r="18" fill="#2A2A3A" ${IKS}/><rect x="24" y="16" width="12" height="7" rx="2" fill="#6B7280" ${IKS}/><path d="M30 16q4-10 14-8" fill="none" ${IKS}/><path d="M46 8l-3-4 2 4-4-1 4 2-2 4 4-3 2 3-1-4 4-1z" fill="#FFC21F" stroke="#141414" stroke-width="1.5"/><circle cx="24" cy="36" r="4" fill="#fff"/><circle cx="36" cy="36" r="4" fill="#fff"/><circle cx="25" cy="37" r="2"/><circle cx="37" cy="37" r="2"/>`,
- ink:`<path d="M32 8c12 0 18 10 18 22 0 8-4 12-6 14l4 12-8-6-4 8-4-8-4 8-4-8-8 6 4-12c-2-2-6-6-6-14 0-12 6-22 18-22z" fill="#F4F4F8" ${IKS}/><ellipse cx="26" cy="30" rx="4" ry="6" fill="#141414"/><ellipse cx="38" cy="30" rx="4" ry="6" fill="#141414"/><circle cx="50" cy="50" r="5" fill="#141414"/><circle cx="12" cy="48" r="3" fill="#141414"/>`,
- shrink:`<path d="M36 4 14 36h14l-6 24 28-36H36z" fill="#FFE14D" ${IKS}/>`,
- star:`<path d="M32 6l7 16 17 2-13 11 4 17-15-9-15 9 4-17L8 24l17-2z" fill="#FFE14D" ${IKS}/><circle cx="27" cy="30" r="3" fill="#141414"/><circle cx="37" cy="30" r="3" fill="#141414"/>`,
- autopilot:`<path d="M10 40c0-12 10-20 26-20h10c6 0 10 4 10 10s-4 10-10 10H10z" fill="#2A2A3A" ${IKS}/><path d="M10 26v28l10-8V34z" fill="#6B7280" ${IKS}/><circle cx="44" cy="30" r="5" fill="#fff" ${IKS}/><circle cx="45" cy="30" r="2" fill="#141414"/><path d="M38 38q6 4 12 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M4 30h4M2 38h6M4 46h4" ${IKS}/>`,
- mega:`<rect x="18" y="16" width="28" height="38" rx="6" fill="#B83FF0" ${IKS}/><path d="M22 16l4-8h12l4 8" fill="#fff" ${IKS}/><path d="M36 8l6-6" ${IKS}/><rect x="22" y="28" width="20" height="12" rx="3" fill="#FFE14D" ${IKS}/><path d="M26 34h12M32 28v12" stroke="#B83FF0" stroke-width="3"/>`,
- quake:`<rect x="10" y="14" width="44" height="38" rx="6" fill="#2B6BE8" ${IKS}/><rect x="16" y="20" width="32" height="26" rx="4" fill="#7FC0FF" ${IKS}/><path d="M20 38l6-8 6 6 6-10 6 8" fill="none" ${IKS}/><path d="M6 12l4 4M58 12l-4 4M6 54l4-4M58 54l-4-4" ${IKS}/>`,
- cloud:`<path d="M16 34a10 10 0 0 1 4-19 13 13 0 0 1 24-2 10 10 0 0 1 6 21z" fill="#6B7280" ${IKS}/><path d="M30 34l-6 12h8l-4 12 12-16h-8l4-8z" fill="#FFE14D" ${IKS}/><circle cx="26" cy="24" r="2.5" fill="#141414"/><circle cx="38" cy="24" r="2.5" fill="#141414"/>`};
-IART.banana3=IART.banana;IART.bouncer3=IART.bouncer;IART.puck3=IART.puck;IART.nitro3=IART.nitro;
-function itemSVG(k){const a=IART[k]||IART.fakebox;const tri=/3$/.test(k);return `<svg class="yk-isvg" viewBox="0 0 64 64">${tri?`<g transform="translate(-14 8) scale(.7)">${a}</g><g transform="translate(26 8) scale(.7)">${a}</g><g transform="translate(6 -6) scale(.7)">${a}</g>`:a}</svg>`}
+const itemPic=(k,n)=>{const b=k.replace(/3$/,"");return "img/items/"+b+(/3$/.test(k)&&n>1?Math.min(3,n):"")+".webp"},itemCard=(k,n,c)=>`<div class="ykc ${c}"><img src="${itemPic(k,n)}" alt=""></div>`;
 const IN={steer:0,gas:0,brake:0,drift:0,item:0,trick:0,back:0,keys:{},tilt:0,touchSteer:0,bt:{}};
 function inputFrame(S){const k=IN.keys;let st=0;if(k.ArrowLeft||k.KeyA)st-=1;if(k.ArrowRight||k.KeyD)st+=1;
   if(IN.bt.left)st-=1;if(IN.bt.right)st+=1;const sm=S.steer||"swipe";
@@ -2415,8 +2392,7 @@ function setupRace(o){const g=G=makeG(o);const tr=g.tr=buildTrack(o.track,o.cls=
   g.boxMeshes=tr.boxes.map(b=>{const m=itemBoxMesh();m.position.copy(tr.at(b.i,b.lat,1.4));g.scene.add(m);return m});
   g.phase="intro";g.phT=0;musicStart("track"+o.track+(o.cls===3?"m":""),tr.th.night||tr.th.edge==="lava"?"dark":null,TSTY[tr.T0.th]);
   return g}
-let BOXTEX=null;function itemBoxMesh(){if(!BOXTEX){const cv=document.createElement("canvas");cv.width=cv.height=64;const c=cv.getContext("2d");const gr=c.createLinearGradient(0,0,64,64);gr.addColorStop(0,"#ff2e88");gr.addColorStop(.5,"#ffe600");gr.addColorStop(1,"#00e5ff");c.fillStyle=gr;c.fillRect(0,0,64,64);c.fillStyle="#fff";c.font="bold 44px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("?",32,35);BOXTEX=new THREE.CanvasTexture(cv)}
-  return new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshLambertMaterial({map:BOXTEX,transparent:true,opacity:.9}))}
+function itemBoxMesh(){return boxMesh(THREE)}
 
 function setupBattle(o){const g=G=makeG(o);const A=g.arena=ARENAS[o.arena];g.mode="battle";g.bmode=o.bmode;g.dur=(o.mins||3)*60;
   lightScene(g.scene,A.sky,A.sky,A.night,1);const s=A.sz,S=(c,geo)=>{const m=new THREE.Mesh(geo,lam(c));g.scene.add(m);return m};
@@ -2489,14 +2465,16 @@ function aiBattle(k,g,dt){const A=k.ai;A.tt-=dt;
 /* ================= HUD ================= */
 let HUD=null;
 function banner(t,ms,cls){if(!HUD)return;const b=HUD.querySelector(".yk-ban");b.textContent=t;b.className="yk-ban show "+(cls||"");clearTimeout(b._t);b._t=setTimeout(()=>b.className="yk-ban",ms)}
-function hudBuild(root,S){if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.left?" lh":"")},`
+/* every picture is in the phone before the first roulette */
+let ITPRE=null;function itemsReady(){if(ITPRE)return;ITPRE=[];Object.keys(ITEMS).forEach(k=>(/3$/.test(k)?[2,3]:[1]).forEach(n=>{const i=new Image();i.src=itemPic(k,n);ITPRE.push(i)}))}
+function hudBuild(root,S){itemsReady();if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.left?" lh":"")},`
   <div class="yk-tl"><div class="yk-pl" id="yk-pl">1<sup>st</sup></div><div class="yk-lap" id="yk-lap"></div><div class="yk-tm" id="yk-tm">0:00.000</div></div>
   <div class="yk-tr"><canvas id="yk-map" width="200" height="200"></canvas></div>
   <button class="yk-pause" id="yk-pause" aria-label="Pause">❚❚</button>
-  <div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
+  <div class="yk-fd"></div><div class="yk-cap"></div><div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
   <div class="yk-ctl">
     <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="yk-arrow" data-s="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-    <div class="yk-btns"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button>${S.auto?'':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
+    <div class="yk-btns"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button>${S.auto?'':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}${G&&G.driftMode==="manual"&&G.karts.some(k=>k.isPlayer)&&!window.__ykAuto?'<button class="yk-b drift" data-b="drift" aria-label="Drift">DRIFT</button>':""}</div></div>`);
   root.appendChild(HUD);HUD.dataset.steer=S.steer||"swipe";
   {const it=HUD.querySelector("#yk-item");let y0=null;it.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();y0=e.clientY;try{it.setPointerCapture(e.pointerId)}catch(_){}it.classList.add("on")});
    it.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;it.classList.remove("on");IN.item=1;IN.itemBack=dy>28?1:dy<-28?-1:0;if(S.vib&&navigator.vibrate)navigator.vibrate(10)});it.addEventListener("pointercancel",()=>{y0=null;it.classList.remove("on")})}IN.tilt0=null;IN.sw=null;
@@ -2544,8 +2522,11 @@ function hudUpdate(g){if(!HUD)return;const p=g.player;if(!p)return;
     const time=fmtT(g.phase==="race"||g.phase==="post"?(p.finished?p.finishT:g.time):0);
     if(timer.textContent!==time)timer.textContent=time;
   }
-  const it=HUD.querySelector("#yk-item");it.classList.toggle("rdy",!!(p.item&&!(p.roul>0)));const key=p.roul>0?"r"+Math.floor(g.t*14):p.item?p.item+p.cnt+(p.goldT>0?"g":""):"";if(it.dataset.k!==key){it.dataset.k=key;
-    if(p.roul>0){const ks=Object.keys(ITEMS);it.classList.add("spin");it.innerHTML=itemSVG(ks[Math.floor(Math.random()*ks.length)]);sfx("roul")}else if(p.item){it.classList.remove("spin");const I=ITEMS[p.item];{it.innerHTML=itemSVG(p.item)+(p.cnt>1?`<b>×${p.cnt}</b>`:"")+`<i>${I.n}</i>`;it.classList.remove("pop");void it.offsetWidth;it.classList.add("pop")}}else{it.classList.remove("spin");it.dataset.k="";it.innerHTML=""}}
+  const it=HUD.querySelector("#yk-item"),on=p.roul>0||!!p.item;it.classList.toggle("rdy",!!(p.item&&!(p.roul>0)));it.classList.toggle("none",!on);
+  const key=p.roul>0?"r"+Math.floor(g.t*9):p.item?p.item+p.cnt+(p.goldT>0?"g":""):"";if(it.dataset.k!==key){const was=it.dataset.k||"";it.dataset.k=key;
+    if(p.roul>0){if(!was.startsWith("r")){it.innerHTML="";it.classList.remove("drop");void it.offsetWidth;it.classList.add("drop")}const ks=Object.keys(ITEMS).filter(k=>k!==it._l),k=ks[Math.floor(Math.random()*ks.length)];it._l=k;const o=it.lastElementChild;while(it.children.length>1)it.firstElementChild.remove();if(o)o.className="ykc go";it.insertAdjacentHTML("beforeend",itemCard(k,3,"in"));sfx("roul")}
+    else if(p.item){const less=was.startsWith(p.item);it.innerHTML=itemCard(p.item,p.cnt,less?"":"got");it.setAttribute("aria-label","Use "+ITEMS[p.item].n+(p.cnt>1?", "+p.cnt+" left":"")+" (swipe down to throw back)")}
+    else it.innerHTML=""}
   const w=HUD.querySelector("#yk-warn");let wt="";if(p.wrong&&g.mode!=="battle")wt="↺ WRONG WAY";else if(g.proj.some(q=>(q.t==="puck"&&q.target===p&&Math.hypot(q.x-p.pos.x,q.z-p.pos.z)<60)||(q.t==="buster"&&p.place===1)))wt="⚠ INCOMING!";else if(p.cloudT>0)wt=`⛈ Storm cloud: pass it on! ${Math.ceil(p.cloudT)}`;if(w.textContent!==wt)w.textContent=wt;
   HUD.querySelector("#yk-ink").classList.toggle("on",p.inkT>0);drawMap(g)}
 
@@ -2554,8 +2535,8 @@ let LOOP=null,PAUSED=false;
 function startLoop(){cancelAnimationFrame(LOOP);let last=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||PAUSED)return;try{tick(G,dt)}catch(e){console.error("tick",e)}try{render(G,dt)}catch(e){console.error("render",e)}};LOOP=requestAnimationFrame(fr)}
 function stopLoop(){cancelAnimationFrame(LOOP);LOOP=null;engineSnd(false)}
 function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
-  if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,3.19+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
-  if(g.phase==="intro"){if(g.phT>3.2||IN.skip){IN.skip=0;g.phase="count";g.phT=0;g.cdDone={}}}
+  if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,(g.tr?INTRO:3.2)-.01+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
+  if(g.phase==="intro"){const L=g.tr?INTRO:3.2;if(window.__ykAuto&&!window.__ykShow)g.phT=L+1;if(IN.skip){IN.skip=0;g.phT=g.tr&&g.phT<SHOT?SHOT+.3:L+1}if(g.phT>L){g.phase="count";g.phT=0;g.cdDone={}}}
   if(g.phase==="count"){const c=3-Math.floor(g.phT);const el=HUD.querySelector("#yk-cnt");const lbl=g.phT<3?String(c):"GO!";if(el.textContent!==lbl){el.textContent=lbl;el.className="yk-cnt show";sfx(lbl==="GO!"?"go":"beep")}
     const gas=IN.bt.gas||IN.bt.drift||IN.keys.ArrowUp||IN.keys.KeyW;if(gas&&g.phT<1.6&&!g.early)g.early=1;if(gas&&g.phT>=2.2&&!g.rocket)g.rocket=1;if(!gas&&g.phT<2.2)g.rocket=0;
     if(g.phT>=3){g.phase="race";g.phT=0;g.time=0;setTimeout(()=>{const el2=HUD&&HUD.querySelector("#yk-cnt");if(el2)el2.className="yk-cnt"},700);
@@ -2578,9 +2559,10 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
       if(A.cloudT>0&&!B.cloudT&&(!A.ctt||g.t>A.ctt)){B.cloudT=A.cloudT;A.cloudT=0;B.ctt=g.t+1;sfx("zap")}else if(B.cloudT>0&&!A.cloudT&&(!B.ctt||g.t>B.ctt)){A.cloudT=B.cloudT;B.cloudT=0;A.ctt=g.t+1;sfx("zap")}
       if(A.wheel>0)A.wheel=0;if(B.wheel>0)B.wheel=0;if(A.isPlayer||B.isPlayer)sfx("bump")}}
   // item boxes
+  boxTick(g.t);if(g.bursts&&g.bursts.length)g.bursts=g.bursts.filter(f=>f(dt));
   const boxes=g.tr?g.tr.boxes.map((b,j)=>({b,m:g.boxMeshes[j]})):(g.aboxes||[]).map(b=>({b,m:b.m}));
-  for(const {b,m} of boxes){if(b.t>0){b.t-=dt;m.visible=b.t<=0;continue}m.rotation.y+=dt*1.5;m.rotation.x+=dt*.7;
-    for(const k of g.karts){if(k.fallT>0||k.respT>0)continue;const dx=k.pos.x-m.position.x,dz=k.pos.z-m.position.z;if(dx*dx+dz*dz<6&&Math.abs(k.y+1.4-m.position.y)<3){b.t=2;m.visible=false;
+  for(const {b,m} of boxes){if(b.t>0){b.t-=dt;m.visible=b.t<=0;if(m.visible)b.pop=.3;continue}if(b.pop>0){b.pop=Math.max(0,b.pop-dt);m.scale.setScalar(1-b.pop/.3)}m.userData.b.rotation.y+=dt*1.5;m.userData.b.rotation.x+=dt*.7;
+    for(const k of g.karts){if(k.fallT>0||k.respT>0)continue;const dx=k.pos.x-m.position.x,dz=k.pos.z-m.position.z;if(dx*dx+dz*dz<6&&Math.abs(k.y+1.4-m.position.y)<3){b.t=2;m.visible=false;if((g.bursts||(g.bursts=[])).length<4&&m.position.distanceToSquared(R3.cam?R3.cam.position:m.position)<4900)g.bursts.push(boxBurst(THREE,g.scene,m.position,{x:k.vel?k.vel.x:0,z:k.vel?k.vel.y:0}));
       if(!k.remote&&!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle",k.lastIt);k.lastIt=k.pending;if(k.isPlayer)sfx("get")}break}}}
   // coins
   if(g.mode==="battle"&&g.bmode==="coins"){for(const c of g.proj){if(c.t!=="coin"||c.dead)continue;for(const k of g.karts){if(k.respT>0||k.fallT>0)continue;if(Math.hypot(k.pos.x-c.x,k.pos.z-c.z)<2.2){c.dead=1;k.coins++;if(k.isPlayer)sfx("coin");break}}}if(g.proj.filter(c=>c.t==="coin"&&!c.dead).length<30&&Math.random()<dt*2)spawnCoin(g)}
@@ -2596,19 +2578,20 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   if(g.mode==="tt"&&g.phase==="race"&&!p.finished){while(g.rec.length<=g.time/50){g.rec.push([Math.round(p.pos.x*10)/10,Math.round(p.y*10)/10,Math.round(p.pos.z*10)/10,Math.round(p.head*100)/100])}}
   for(const gg of g.ghosts){const f=gg.gh.f,fi=g.phase==="race"||g.phase==="post"?g.time/50:0,a=f[Math.min(f.length-1,Math.floor(fi))],b=f[Math.min(f.length-1,Math.floor(fi)+1)],u=fi%1;if(!a)continue;gg.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u));gg.m.rotation.y=a[3]}
   // race end conditions
-  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3:g.net?30:9))raceOver()}
+  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(!g.done&&(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3.4:g.net?30:3.4)))g.postT>2.8&&raceOver()}
   if(p&&g.phase!=="post"&&p.finished&&g.mode!=="battle"){}
   engineSnd(g.phase==="race"&&p&&!p.finished,p?p.spd:0)}
 function aiAuto(k,g,dt){if(g.mode==="battle")return{steer:0,gas:0};if(!k.ai)k.ai={skill:1,lane:0,wander:.4,brakeSense:1,drifty:.6,patience:9,rb:0};const i=aiRace(k,g,dt);k.aiMul=.9;return i}
 function render(g,dt){const p=g.player||g.karts[0],cam=R3.cam;
-  if(g.phase==="intro"&&g.tr){const a=g.phT/3.2,tr=g.tr,i=Math.floor(a*tr.N*.6+tr.N*.2)%tr.N,pt=tr.at(i,0,0),q=tr.at((i+12)%tr.N,0,0);cam.position.set(pt.x+Math.sin(a*3)*25,pt.y+14,pt.z+Math.cos(a*3)*25);cam.lookAt(q.x,q.y,q.z)}
+  if(HUD){const c=HUD.classList,it=g.phase==="intro"&&!!g.tr,sh=it&&g.phT<SHOT;if(c.contains("intro")!==it)c.toggle("intro",it);if(c.contains("shots")!==sh)c.toggle("shots",sh);const o=it?introFade(g.phT):0;if(g._fd!==o){g._fd=o;HUD.querySelector(".yk-fd").style.opacity=o}}
+  if(g.phase==="intro"&&g.tr)introCam(THREE,g,cam)
   else if(g.phase==="intro"){const a=g.phT*.5;cam.position.set(Math.cos(a)*g.arena.sz*1.2,40,Math.sin(a)*g.arena.sz*1.2);cam.lookAt(0,0,0)}
-  else if(g.phase==="post"&&g.mode!=="battle"&&p.finished){const a=g.t*.4;cam.position.lerp(new THREE.Vector3(p.pos.x+Math.cos(a)*9,p.y+4,p.pos.z+Math.sin(a)*9),.08);cam.lookAt(p.pos.x,p.y+1.5,p.pos.z)}
+  else if(g.phase==="post"&&g.mode!=="battle"&&p.finished)finishCam(THREE,g,cam,v=>trQuery(g.tr,v,p.idx).y)
   else{const back=IN.keys.KeyQ||IN.bt.back,dir=back?-1:1,big=p.megaT>0?1.8:1,dist=(8.2+Math.max(0,p.spd)*.05)*big*(g.S.cam||1),fx=Math.sin(p.head)*dir,fz=Math.cos(p.head)*dir;
     const want=new THREE.Vector3(p.pos.x-fx*dist,p.y+4.3*big+(p.cannon?3:0),p.pos.z-fz*dist);if(g._camInit){cam.position.lerp(want,1-Math.exp(-dt*(back?30:7)))}else{cam.position.copy(want);g._camInit=1}
     if(g.tr){const q=trQuery(g.tr,cam.position,p.idx);if(cam.position.y<q.y+1.2)cam.position.y=q.y+1.2}
-    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l)}
-    const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
+    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l);if(g.camFix.f){cam.fov=g.camFix.f;cam.updateProjectionMatrix()}}
+    const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(!(g.camFix&&g.camFix.f)&&Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
   paint(THREE,R3.renderer,g.scene,cam,KLOOK(g));hudUpdate(g)}
 
 
@@ -2639,13 +2622,31 @@ function completion(){const k=KP();const gold=CLASSES.reduce((a,c)=>a+k.cups[c.i
   return{gold,ch,ve,ex,pct:Math.round((gold/32+ch/Math.max(1,CHARS.length)+ve/36+ex/32)/4*100)}}
 
 /* ================= UI HELPERS ================= */
-function screen(html,cls){stopLoopIfMenu();const lt=!/cer|pre|unl/.test(cls||"")&&!(G&&G.phase);UI.classList.toggle("lt",lt);
+function screen(html,cls){stopLoopIfMenu();const lt=!/cer|pre|unl/.test(cls||"")&&!(G&&G.phase);UI.classList.toggle("lt",lt);UI.classList.remove("km");
   let head="";if(lt){const m=html.match(/<h2>([\s\S]*?)<\/h2>/);head=m?m[1].replace(/<[^>]+>/g,"").replace(/[\u{1F000}-\u{1FAFF}☀-➿️]/gu,"").trim():(cls==="menu"?"Menu":"")}
-  UI.innerHTML=(lt?`<div class="yk-head">${escH(head)}</div><div class="yk-foot" id="yk-foot"></div>`:"")+`<div class="yk-scr ${cls||""}">${html}</div>`;UI.classList.remove("hide");UI.scrollTop=0;
+  UI.innerHTML=(lt?`<div class="yk-head">${escH(head)}</div><div class="yk-foot" id="yk-foot"></div><div class="km-bg"><img src="${escH(window.YKART&&window.YKART.pic?window.YKART.pic():"img/kart/hero.webp")}" alt=""></div>`:"")+`<div class="yk-scr ${cls||""}">${html}</div>`;UI.classList.remove("hide");UI.scrollTop=0;
   if(lt){const f=UI.querySelector("#yk-foot"),d=b=>{const sp=b&&(b.dataset.d||(b.querySelector("span")||{}).textContent||(b.querySelector("i")||{}).textContent);if(sp)f.textContent=sp};d(UI.querySelector(".yk-scr button[data-d],.yk-list button,.yk-menu button,.yk-cups button"));
     UI.onpointerover=UI.onpointerdown=e=>{const b=e.target.closest(".yk-scr button");if(!b)return;UI.querySelectorAll(".hv").forEach(x=>x.classList.remove("hv"));if(b.closest(".yk-list,.yk-menu"))b.classList.add("hv");d(b)}}else UI.onpointerover=UI.onpointerdown=null;
   return UI.querySelector(".yk-scr")}
 function stopLoopIfMenu(){}
+/* the choosing screens: dark, the Judos Cup turning behind, choices sliding in from the right and out to the left */
+let STAGE=null,KDIR=1,KBUSY=0;const calm=()=>!!(window.__ykAuto&&!window.__ykShow);
+function kscreen(title,foot,cls,html,bk){const m=()=>UI.querySelector(".km-main");UI.className="yk-ui lt km";UI.onpointerover=UI.onpointerdown=null;
+  UI.innerHTML=`${FRAME}<div class="yk-head">${escH(title)}</div><div class="yk-foot" id="yk-foot">${foot||""}</div><div class="km-main ${cls} ${KDIR<0?"inl":""}">${html}</div>${bk||""}`;UI.scrollTop=0;KBUSY=0;
+  UI.onpointerdown=e=>{const b=e.target.closest(".km-r,.km-d");if(b&&!b.disabled)litOne(b)};stageOn();return m()}
+function litOne(b){b.parentNode.querySelectorAll(".on").forEach(x=>x!==b&&x.classList.remove("on"));b.classList.add("on");if(b.dataset.d)kfoot(b.dataset.d)}
+function kfoot(t){const f=UI.querySelector("#yk-foot");if(f)f.innerHTML=t}
+function stageOn(){if(!R3.renderer)return;if(!STAGE)STAGE=makeStage(THREE);cancelAnimationFrame(LOOP);G=null;let last=performance.now();const fr=t=>{if(!STAGE||!UI||!UI.classList.contains("km")||G){return}LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;try{STAGE.frame(R3.renderer,dt,UI.querySelector(".km-hero"))}catch(e){console.error("stage",e)}};LOOP=requestAnimationFrame(fr)}
+/* leave this screen: the pressed choice flashes, everything slides away, then the next screen comes */
+function kleave(next,dir=1,btn,wait){if(KBUSY)return;const el=UI&&UI.querySelector(".km-main");KDIR=dir;if(!el||calm()){next();return}KBUSY=1;if(btn){btn.classList.add("fl");litOne(btn)}
+  const out=()=>{if(!ROOT||!el.isConnected){KBUSY=0;return}el.classList.remove("inl");el.classList.add(dir>0?"outl":"outr");setTimeout(()=>{KBUSY=0;if(ROOT&&el.isConnected)next()},430)};btn||wait?setTimeout(out,wait||300):out()}
+const kback=(fn,t="‹ Back")=>back(act("b",()=>kleave(fn,-1)),t);
+const krow=(id,i,o)=>`<button class="km-r km-i ${o.c||""} ${o.on?"on":""}" style="--i:${i}" ${o.dis?"disabled":""} data-d="${escH(o.d)}" data-act="${act(id,()=>kleave(o.go,1,UI.querySelector(`[data-act="${id}"]`)))}"><i class="cl" style="background-image:url(img/tracks/${o.im}.jpg)"></i>${o.h}</button>`;
+/* the racer standing, or sitting in the ride */
+function heroChar(ch){if(!STAGE)return;let f=null;try{if(ch.cast&&CAST&&CAST.figure)f=CAST.figure(ch.id);else if(ch.me===3)f=buildAvatar(THREE,J.me.look,{q:.8})}catch(e){console.error(e)}
+  if(f){const g=new THREE.Group();g.add(f);const bx=new THREE.Box3().setFromObject(f),hh=Math.max(1,bx.max.y);f.scale.multiplyScalar(Math.min(1.25,2.5/hh));const av=!!f.userData.av3||ch.me===3;return STAGE.set(g,"char",(t,ch2)=>{if(av)animAvatar(f,t,ch2?2:0);else CAST.animFig(f,t,ch2?3:0);if(!ch2&&!av)f.position.y=Math.abs(Math.sin(t*2.2))*.03})}
+  const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(ch,J),transparent:true}));sp.scale.set(2.3,2.3,1);sp.position.y=1.3;g.add(sp);STAGE.set(g,"char")}
+function heroRide(ch,veh,kind,ok=true){if(!STAGE)return;const k={ch,veh,look:J.me.look},m=kartMesh(k,J);if(!ok)m.traverse(x=>{if(x.isMesh&&x.material)x.material=new THREE.MeshBasicMaterial({color:0x4a4520})});m.position.y=0;STAGE.set(m,kind,(t,c)=>{const f=k.av3||k.fig;if(!f||!f.userData.P||!f.userData.P.arms)return;f.userData.P.arms.forEach((a,i)=>{a.rotation.x=c?-2.7+Math.sin(t*13+i*2)*.3:-1.1+Math.sin(t*1.6+i)*.04})})}
 const back=(fn,t="← Back")=>`<button class="yk-bk" data-act="${fn}">${t}</button>`;
 let ACTS={};function act(name,fn){ACTS[name]=fn;return name}
 function bars(st){return `<div class="yk-bars">${STATN.map((n,j)=>`<div><span>${n}</span><i><b style="width:${st[j]*10}%"></b></i></div>`).join("")}</div>`}
@@ -2656,10 +2657,20 @@ function setVol(){const s=KP().set;AU.set.m=s.m;AU.set.s=s.s;auVol()}
 /* ================= MENUS ================= */
 let RUN=null; // current mode run
 let TITLED=false;
+// the opening film: once each time Judos is opened, a tap skips it
+let FILMED=false;
+function film(next){if(FILMED||(window.__ykAuto&&!window.__ykShow)){next();return}FILMED=true;ACTS={};stopLoop();musicStop();UI.classList.remove("lt","hide");
+  UI.innerHTML='<div class="yk-film"><video playsinline webkit-playsinline preload="auto" src="img/kart/intro.mp4?v=1"></video><i>Tap to skip</i></div>';
+  const w=UI.querySelector(".yk-film"),v=w.querySelector("video");let over=false,last=0,still=0;
+  const fin=()=>{if(over)return;over=true;clearInterval(wd);try{v.pause();v.removeAttribute("src");v.load()}catch(e){}if(!ROOT||!w.isConnected)return;next()};
+  // a slow or broken download never keeps anybody waiting
+  const wd=setInterval(()=>{if(!w.isConnected)return fin();if(v.currentTime>last+.05){last=v.currentTime;still=0}else if(++still>8)fin()},500);
+  v.volume=Math.max(0,Math.min(1,KP().set.m*.9));v.muted=!(KP().set.m>0);v.onended=fin;v.onerror=fin;w.addEventListener("click",fin);
+  const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{if(over)return;v.muted=true;const q=v.play();q&&q.catch&&q.catch(fin)})}
 function titleScreen(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();UI.classList.remove("lt");
-  const F=[["banana",8,18,0],["coin",26,8,.4],["gem",74,10,.8],["kart_red",88,22,.2],["kart_green",6,66,1],["coin",30,74,.6],["gem",70,72,.3],["kart_purple",90,64,.9],["banana",50,6,1.2]];
-  UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${F.map(([n,x,y,d])=>`<img class="kt-fl" src="img/ui/${n}.png" alt="" style="left:${x}%;top:${y}%;animation-delay:-${d*2}s;margin-left:-40px">`).join("")}<div class="kt-ring"></div><div class="kt-lg"><b>YALLA<br>KART</b><span>full gas · no brakes</span></div></div>
-  <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;sfx("ui");progressCard()})}">Start</button></div></div>`;UI.classList.remove("hide")}
+  try{musicStart("menu","menu")}catch(e){}
+  UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${window.YKART?window.YKART.html():""}</div>
+  <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;KDIR=1;sfx("ui");progressCard()})}">Start</button></div></div>`;UI.classList.remove("hide")}
 function kTrophy(t){const c=t>=3?["#FFD23F","#B07A00"]:t===2?["#E3E8EF","#7B8794"]:["#E39A5C","#8A4A14"];return `<svg viewBox="0 0 24 24"><path d="M6 3h12v3h3c0 4-2 6-4.5 6.5C15.5 15 14 16 13 16v2h3v3H8v-3h3v-2c-1 0-2.5-1-3.5-3.5C5 12 3 10 3 6h3z" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 6h7" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/></svg>`}
 function progressCard(){ACTS={};const k=KP(),lock='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
   const short=n=>n.replace(" Cup","");
@@ -2681,13 +2692,10 @@ function licenseScreen(){ACTS={};const k=KP(),ch=licFav(),fv=Object.entries(k.fv
 function licensePick(){const k=KP();screen(`<h2>License picture</h2><div class="yk-chars">${CHARS.filter(c=>charOpen(c)).map(c=>`<button data-act="${act("lp"+c.id,()=>{k.lic={...(k.lic||{}),ch:c.id};saveP();sfx("ui");licenseScreen()})}">${avatarImg(c,52)}<i>${escH(c.n)}</i></button>`).join("")}</div>${back(act("b",licenseScreen))}`)}
 function mainMenu(){if(!TITLED)return titleScreen();ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();try{musicStart("menu","menu")}catch(e){}
   const c=completion(),tile=(id,t,img,d,fn)=>`<button data-d="${escH(d)}" data-act="${act(id,fn)}"><div><b>${t}</b><i style="background-image:url(${img})"></i></div></button>`;
-  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
+  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg?v=3","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
   UI.querySelector(".yk-head").textContent="Menu"}
-function singleMenu(){ACTS={};screen(`<h2>Single Player</h2><div class="yk-list">
-   <button data-act="${act("gp",()=>pickFlow({mode:"gp"}))}"><b>Grand Prix</b><span>A four-race championship for the trophy. 8 cups to win.</span></button>
-   <button data-act="${act("tt",()=>pickFlow({mode:"tt"}))}"><b>Time Trials</b><span>Race the clock. Beat your ghost and the staff ghosts.</span></button>
-   <button data-act="${act("vs",()=>vsSetup())}"><b>VS Race</b><span>Your rules: class, robots, items and tracks.</span></button>
-   <button data-act="${act("bt",()=>battleSetup())}"><b>Battle</b><span>Balloon Battle and Coin Runners, 6 vs 6.</span></button></div>${back(act("b",mainMenu),"‹ Back")}`)}
+function singleMenu(){ACTS={};const R=[["gp","Grand Prix",0,"A four-race championship for the trophy. 8 cups to win.",()=>pickFlow({mode:"gp"})],["tt","Time Trials",14,"Race the clock. Beat your ghost and the staff ghosts.",()=>pickFlow({mode:"tt"})],["vs","VS Race",9,"Your rules: class, robots, items and tracks.",()=>vsSetup()],["bt","Battle",20,"Balloon Battle and Coin Runners, 6 vs 6.",()=>battleSetup()]];
+  kscreen("Single Player",R[0][3],"km-rows",R.map((r,i)=>krow(r[0],i,{im:r[2],d:r[3],on:!i,go:r[4],h:`<b>${r[1]}</b>`})).join(""),kback(mainMenu))}
 let MENUSCENE=null;
 function menuScene(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.fog=new THREE.Fog(0x120a24,30,120);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(10,20,10);sc.add(dl);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(60,40),lam(0x2a1a4a));fl.rotation.x=-Math.PI/2;sc.add(fl);const ring=new THREE.Mesh(new THREE.RingGeometry(14,20,60),lam(0x50555e));ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring);
@@ -2698,21 +2706,22 @@ function toast(t){const e=h("div",{class:"yk-toast"},escH(t));ROOT.appendChild(e
 
 // pick class -> character -> vehicle -> drift -> (cup | track)
 function pickFlow(o){const k=KP();
-  if(o.mode==="gp"&&o.cls==null)return screen(`<h2>Grand Prix · Engine class</h2><div class="yk-list">${CLASSES.map((c,i)=>`<button ${classOpen(i)?"":"disabled"} data-act="${act("c"+i,()=>{o.cls=i;pickFlow(o)})}"><b>${c.n}</b><span>${classOpen(i)?c.d:"🔒 Win gold in all eight 150cc cups"}</span></button>`).join("")}</div>${back(act("b",mainMenu))}`);
+  if(o.mode==="gp"&&o.cls==null){ACTS={};const lc=k.lastCls!=null&&classOpen(k.lastCls)?k.lastCls:0,DR=["girl","falafel","hero","girl"];return kscreen("Engine Classes",escH(CLASSES[lc].d),"km-rows",CLASSES.map((c,i)=>{const ok=classOpen(i);return krow("c"+i,i,{c:"cc",im:[1,4,5,13][i],on:i===lc,dis:!ok,d:c.d,go:()=>{o.cls=i;k.lastCls=i;saveP();pickFlow(o)},h:`<img src="img/kart/${DR[i]}.webp" alt="">${chilli(i)}<span class="tx"><b>${c.n}</b><small>${ok?["Karts and bikes, easy","Karts and bikes, faster","Karts and bikes, full speed","150cc, flipped tracks"][i]:"Win gold in all eight 150cc cups"}</small></span>`})}).join(""),kback(singleMenu))}
   if(o.ch==null)return charSelect(o);
   if(o.veh==null)return vehSelect(o);
-  o.drift="auto";
-  if(o.drift==null)return screen(`<h2>Drifting</h2><div class="yk-list"><button data-act="${act("dm",()=>{o.drift="manual";pickFlow(o)})}"><b>Manual drift</b><span>Hold DRIFT through corners to charge blue then orange mini-turbos. Faster, harder.</span></button><button data-act="${act("da",()=>{o.drift="auto";pickFlow(o)})}"><b>Automatic drift</b><span>Sharper turns with no effort, but no mini-turbos. Great for beginners.</span></button></div>${back(act("b",()=>{o.veh=null;pickFlow(o)}))}`);
+  if(o.mode==="online"&&!o.drift)o.drift="auto";
+  if(o.drift==null)return driftSelect(o);
   if(o.mode==="gp"&&o.cup==null)return cupSelect(o);
   if(o.mode==="tt"&&o.track==null)return ttTracks(o);
   if(o.mode==="vs"&&o.vs.trackSel==="choose"&&o.trackList==null)return trackChooser(o);
   if(o.mode==="online"){KN.pick={ch:o.ch,veh:o.veh,drift:o.drift};return kNetLobby()}
   if(o.mode==="gp")return gpStart(o);if(o.mode==="tt")return ttGhostPick(o);if(o.mode==="vs")return vsStart(o);if(o.mode==="battle")return battleStart(o)}
-function charSelect(o){const all0=[0,1,2].flatMap(w=>CHARS.filter(c=>!c.me&&c.w===w).concat(w===1?CHARS.filter(c=>c.me):[]));const sel=o._c||all0.find(charOpen);o._c=sel;
-  const all=[0,1,2].flatMap(w=>CHARS.filter(c=>!c.me&&c.w===w).concat(w===1?CHARS.filter(c=>c.me):[]));
-  const cards=all.map(c=>{const ok=charOpen(c);return `<button class="${c===sel?"on":""} ${ok?"":"lock"}" data-act="${act("ch"+c.id,()=>{if(!ok){sfx("locked");toast(ruleText(c.u)+" (or keep racing)");return}sfx("ui");o._c=c;charSelect(o)})}">${ok?avatarImg(c,60):'<span class="sil">?</span>'}<i>${ok?escH(c.n):"Locked"}</i></button>`}).join("");
-  screen(`<h2>Choose your racer</h2><div class="kch"><div class="kch-l"><div class="kch-big">${avatarImg(sel,92)}</div><div class="kch-nm"><b>${escH(sel.n)}</b><span>${WN[charWeight(sel,J)]} weight</span></div><button class="yk-cta" data-act="${act("ok",()=>{o.ch=sel;pickFlow(o)})}">Choose ${escH(sel.n)}</button></div><div class="kch-g">${cards}</div></div>${back(act("b",()=>{if(o.mode==="gp"){o.cls=null}else if(o.mode==="vs")return vsSetup(o);else if(o.mode==="battle")return battleSetup(o);else if(o.mode==="online")return kNetLobby();else return mainMenu();pickFlow(o)}))}`,"kch0");
-  }
+const prevOf=o=>()=>{if(o.mode==="gp"){o.cls=null;pickFlow(o)}else if(o.mode==="vs")vsSetup(o);else if(o.mode==="battle")battleSetup(o);else if(o.mode==="online")kNetLobby();else singleMenu()};
+function charSelect(o){ACTS={};const k=KP(),all=[0,1,2].flatMap(w=>CHARS.filter(c=>!c.me&&c.w===w)).concat(CHARS.filter(c=>c.me));if(!o._c||!charOpen(o._c))o._c=all.find(c=>c.id===k.lastCh&&charOpen(c))||all.find(charOpen);
+  const c0=all.length<=24?4:all.length<=30?5:all.length<=36?6:8,name=()=>`${escH(o._c.n)}<small>${WN[charWeight(o._c,J)]} weight</small>`;
+  const done=()=>{if(KBUSY)return;const c=o._c;k.lastCh=c.id;saveP();STAGE&&STAGE.cheer();sfx("coin");const b=UI.querySelector(".km-c.on");b&&b.classList.add("fl");kleave(()=>{o.ch=c;pickFlow(o)},1,null,820)};
+  kscreen("Characters","Tap a racer, then OK","km-two",`<div class="km-l"><div class="km-hero km-i" style="--i:0"></div><div class="km-nm km-i" style="--i:0">${name()}</div><button class="km-ok km-i" style="--i:1" data-act="${act("ok",done)}">OK</button></div><div class="km-g km-chars" style="--c:${c0}">${all.map((c,i)=>{const ok=charOpen(c);return `<button class="km-c km-i ${c===o._c?"on":""} ${ok?"":"lock"} ${c.me?"me":""}" style="--i:${Math.floor(i/c0)+1}" aria-label="${ok?escH(c.n):"Locked racer"}" data-act="${act("ch"+c.id,()=>{if(KBUSY)return;if(!ok){sfx("locked");kfoot("Locked: "+escH(ruleText(c.u)));return}if(c===o._c)return done();o._c=c;const el=UI.querySelector(".km-main");el.querySelectorAll(".km-c.on").forEach(x=>x.classList.remove("on"));el.querySelector(`[data-act="ch${c.id}"]`).classList.add("on");el.querySelector(".km-nm").innerHTML=name();kfoot("Tap OK, or tap "+escH(c.n)+" again");heroChar(c)})}">${ok?avatarImg(c,60):'<span class="q">?</span>'}</button>`}).join("")}</div>`,kback(prevOf(o)));
+  heroChar(o._c)}
 let VT=null;
 function vtInit(){if(VT)return VT;const cv=document.createElement("canvas");cv.id="kvt-cv";const r=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,2));const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb0a8c8,1.6));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(5,9,6);sc.add(dl);
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.6,.25,40),lam(0x8f86e8));disc.position.y=-.14;sc.add(disc);const cam=new THREE.PerspectiveCamera(32,1.6,.1,100);cam.position.set(0,4,11);cam.lookAt(0,1,0);
@@ -2720,16 +2729,26 @@ function vtInit(){if(VT)return VT;const cv=document.createElement("canvas");cv.i
 function vtSet(ch,veh,ok){const t=vtInit();if(t.m){t.sc.remove(t.m);t.m=null}const m=kartMesh({ch,veh},J);m.position.y=0;m.scale.setScalar(1.1);if(!ok)m.traverse(x=>{if(x.isMesh&&x.material&&!x.userData.keep)x.material=new THREE.MeshBasicMaterial({color:0x2a2547})});
   m.traverse(x=>{if(x.geometry&&x.geometry.type==="CircleGeometry")x.visible=false});t.m=m;t.sc.add(m);return t}
 function vtMount(slot){const t=vtInit();slot.appendChild(t.cv)}
-function vehSelect(o){const only=o.vehRule==="karts"?0:o.vehRule==="bikes"?1:null;if(o._tab==null)o._tab=only!=null?only:(o._v&&o._v.bike?1:0);if(only!=null)o._tab=only;
-  const list=VEH.filter(v=>!!v.bike===!!o._tab);if(!o._v||!list.includes(o._v))o._v=list.find(vehOpen)||list[0];const sel=o._v,st=kartStats(o.ch,sel,J),selOk=vehOpen(sel);
-  const cards=list.map(v=>{const ok=vehOpen(v);return `<button class="${v===sel?"on":""} ${ok?"":"lock"}" data-act="${act("v"+v.id,()=>{sfx("ui");o._v=v;vehSelect(o)})}"><img src="img/veh/${v.id}.jpg?v=3" alt=""><i>${ok?escH(v.n):"???"}</i></button>`}).join("");
-  const tabs=only==null?`<div class="kvh-tab"><button class="${o._tab?"":"on"}" data-act="${act("tk",()=>{o._tab=0;vehSelect(o)})}">Karts</button><button class="${o._tab?"on":""}" data-act="${act("tb",()=>{o._tab=1;vehSelect(o)})}">Bikes</button></div>`:"";
-  screen(`<h2>Choose your ride</h2><div class="kvh"><div class="kvh-l"><div class="kvt" id="kvt-slot"><b>${selOk?escH(sel.n):"LOCKED"}</b></div>${bars(st)}<div class="kch-nm"><b>${selOk?escH(sel.n):"???"}</b><span>${selOk?(sel.bike?(sel.inward?"Bike · inward drift":"Bike · outward drift"):"Kart")+" for "+escH(o.ch.n):escH(ruleText(sel.u))}</span></div>${selOk?`<button class="yk-cta" data-act="${act("ok",()=>{o.veh=sel;pickFlow(o)})}">Ride the ${escH(sel.n)}</button>`:`<button class="yk-cta" data-act="${act("lk",()=>{sfx("locked");toast(ruleText(sel.u))})}">Locked</button>`}</div><div class="kvh-r">${tabs}<div class="kvh-g">${cards}</div></div></div>${back(act("b",()=>{o.ch=null;pickFlow(o)}))}`,"kch0");
-  vtSet(o.ch,sel,selOk);vtMount(UI.querySelector("#kvt-slot"))}
-function cupSelect(o){const k=KP(),cls=CLASSES[o.cls].id;if(o._cp==null)o._cp=0;const i0=o._cp,ok0=cupOpen(cls,i0),r0=k.cups[cls][i0],tr=TRACKS.filter(t=>t.cup===i0);
-  const icons=CUPS.map((c,i)=>{const ok=cupOpen(cls,i);return `<button class="${i===i0?"on":""} ${ok?"":"lock"}" data-act="${act("cup"+i,()=>{if(!ok){sfx("locked");toast("Finish the earlier cups to unlock");return}sfx("ui");o._cp=i;cupSelect(o)})}">${cupIc(i,"100%")}${ok?"":'<u>&#128274;</u>'}<i>${escH(c.n.replace(" Cup",""))}</i></button>`}).join("");
-  screen(`<h2>${CLASSES[o.cls].n} · Choose a cup</h2><div class="kcs"><div class="kcs-l"><div class="kch-big">${avatarImg(o.ch,92)}</div><div class="kch-nm"><b>${escH(o.ch.n)}</b><span>${escH(o.veh.n)}</span></div></div><div class="kcs-r"><div class="kcs-ic">${icons}</div><div class="kcs-show" id="kcs-show">${ok0?tr.map((t,j)=>`<div class="sl${j?"":" on"}"><img src="img/tracks/${t.i}.jpg" alt=""><b>${escH(t.n)}</b></div>`).join(""):'<div class="sl on lockd"><b>Finish the earlier cups to unlock</b></div>'}<span class="kcs-nm">${cupIc(i0,"1.3em")} ${escH(CUPS[i0].n)}</span><span class="kcs-dots">${ok0?tr.map((t,j)=>`<i class="${j?"":"on"}"></i>`).join(""):""}</span></div><div class="kcs-ft"><span>${ok0?trophyIc(r0.t)+" "+(r0.r>=0?RANKS[r0.r]:""):""}</span><button class="yk-cta" ${ok0?"":"disabled"} data-act="${act("go",()=>{if(!ok0)return;o.cup=i0;pickFlow(o)})}">Race the ${escH(CUPS[i0].n)}</button></div></div></div>${back(act("b",()=>{o.drift=null;o.veh=null;pickFlow(o)}))}`,"kch0");
-  const el=UI.querySelector("#kcs-show");if(el&&ok0&&tr.length>1){let n=0;const iv=setInterval(()=>{if(!document.body.contains(el)){clearInterval(iv);return}const sl=el.querySelectorAll(".sl"),dt=el.querySelectorAll(".kcs-dots i");sl[n].classList.remove("on");dt[n].classList.remove("on");n=(n+1)%sl.length;sl[n].classList.add("on");dt[n].classList.add("on")},2200)}}
+function vehSelect(o){ACTS={};const k=KP(),only=o.vehRule==="karts"?0:o.vehRule==="bikes"?1:null,fit=v=>only==null||!!v.bike===!!only;
+  if(!o._v||!fit(o._v))o._v=VEH.find(v=>v.id===k.lastVeh&&vehOpen(v)&&fit(v))||VEH.find(v=>v.w===charWeight(o.ch,J)&&vehOpen(v)&&fit(v))||VEH.find(v=>fit(v)&&vehOpen(v))||VEH[0];if(o._w==null)o._w=o._v.w;
+  const name=()=>{const v=o._v,ok=vehOpen(v);return `${ok?escH(v.n):"???"}<small>${ok?(v.bike?(v.inward?"Bike · inward drift":"Bike · outward drift"):"Kart"):escH(ruleText(v.u))}</small>`},stat=()=>{const st=kartStats(o.ch,o._v,J);return STATN.map((n,j)=>`<span>${n}<i><b style="width:${st[j]*10}%"></b></i></span>`).join("")};
+  const cells=()=>{const L=VEH.filter(v=>v.w===o._w&&fit(v)).sort((a,b)=>a.bike-b.bike||a.i-b.i);return L.map(v=>{const ok=vehOpen(v);return `<button class="km-c km-i ${v===o._v?"on":""} ${ok?"":"lock"}" style="--i:${v.i+1}" aria-label="${ok?escH(v.n):"Locked ride"}" data-act="${act("v"+v.id,()=>{if(KBUSY)return;if(v===o._v&&ok)return done();o._v=v;sel()})}"><img src="img/veh/s/${v.id}.webp" alt=""></button>`}).join("")};
+  const sel=()=>{const el=UI.querySelector(".km-main"),ok=vehOpen(o._v);el.querySelectorAll(".km-c").forEach(x=>x.classList.toggle("on",x.dataset.act==="v"+o._v.id));el.querySelector(".km-nm").innerHTML=name();const bs=el.querySelectorAll(".km-st b");kartStats(o.ch,o._v,J).forEach((x,j)=>bs[j].style.width=x*10+"%");el.querySelector(".km-ok").disabled=!ok;kfoot(ok?"Tap OK, or tap the ride again":"Locked: "+escH(ruleText(o._v.u)));if(!ok)sfx("locked");heroRide(o.ch,o._v,"spin",ok)};
+  const done=()=>{if(KBUSY||!vehOpen(o._v))return;k.lastVeh=o._v.id;saveP();STAGE&&STAGE.cheer();sfx("coin");const b=UI.querySelector(".km-c.on");b&&b.classList.add("fl");kleave(()=>{o.veh=o._v;pickFlow(o)},1,null,520)};
+  const sizes=()=>WN.map((n,w)=>`<button class="${w===o._w?"on":""}" data-act="${act("w"+w,()=>{if(KBUSY)return;o._w=w;KDIR=1;const el=UI.querySelector(".km-main");el.querySelector(".km-sz").innerHTML=sizes();el.querySelector(".km-rides").innerHTML=cells()})}">${n}</button>`).join("");
+  kscreen("Vehicles","Tap a ride, then OK","km-two km-v",`<div class="km-l"><div class="km-st km-i" style="--i:0">${stat()}</div><div class="km-hero km-i" style="--i:1"></div><div class="km-nm km-i" style="--i:1">${name()}</div><button class="km-ok km-i" style="--i:2" data-act="${act("ok",done)}" ${vehOpen(o._v)?"":"disabled"}>OK</button></div><div class="km-vr"><div class="km-sz km-i" style="--i:0">${sizes()}</div><div class="km-g km-rides" style="--c:${only==null?2:1}">${cells()}</div></div>`,kback(()=>{o.ch=null;pickFlow(o)}));
+  heroRide(o.ch,o._v,"spin",vehOpen(o._v))}
+function driftSelect(o){ACTS={};const k=KP(),m=k.lastDr==="manual"?1:0,D=[["auto","Automatic","dauto","Turns by itself in the corners. No button, no mini-turbos."],["manual","Manual","dman","Hold DRIFT in the corners to charge blue, then orange mini-turbos."]];
+  kscreen("Drift",D[m][3],"km-two",`<div class="km-l"><div class="km-hero km-i" style="--i:0"></div></div><div class="km-dr">${D.map((d,i)=>`<button class="km-d km-i ${i===m?"on":""}" style="--i:${i+1}" data-d="${escH(d[3])}" data-act="${act("d"+d[0],()=>kleave(()=>{o.drift=d[0];k.lastDr=d[0];saveP();pickFlow(o)},1,UI.querySelector(`[data-act="d${d[0]}"]`)))}"><i style="background-image:url(img/kart/${d[2]}.webp)"></i><b>${d[1]}</b></button>`).join("")}</div>`,kback(()=>{o.veh=null;pickFlow(o)}));
+  heroRide(o.ch,o.veh,"side")}
+/* the cups: eight icons, and the four tracks lighting up one after the other over their pictures. Time Trials then pick one track */
+function cupSelect(o){ACTS={};const k=KP(),tt=o.mode==="tt",cls=tt?"150":CLASSES[o.cls].id,open=i=>tt||cupOpen(cls,i);if(o._cp==null)o._cp=k.lastCup!=null&&open(k.lastCup)?k.lastCup:0;let iv=0;
+  const foot=i=>{if(tt)return "150cc · 3 nitros, no robots. Pick a track";const r=k.cups[cls][i];return open(i)?`<span class="km-foot-i">${CLASSES[o.cls].n} · Trophy: ${r.t?kTrophy(r.t):"–"} Rank: ${r.r>=0?RANKS[r.r]:"–"}</span>`:"Locked: finish the earlier cups"};
+  const show=i=>{const tr=TRACKS.filter(t=>t.cup===i),ok=open(i);return tr.map((t,j)=>`<i class="im ${j||!ok?"":"on"}" style="${ok?`background-image:url(img/tracks/${t.i}.jpg)`:""}"></i>`).join("")+tr.map((t,j)=>tt?`<button class="${j?"":"on"}" data-act="${act("t"+t.i,()=>{const b=UI.querySelector(`[data-act="t${t.i}"]`);k.lastCup=i;saveP();b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));kleave(()=>{o.track=t.i;pickFlow(o)},1,null,260)})}">${escH(t.n)}<em>${k.tt[t.i]?fmtT(k.tt[t.i].b):"--:--.---"}</em></button>`:`<span class="${j||!ok?"":"on"}">${ok?escH(t.n):"???"}</span>`).join("")};
+  const run=()=>{clearInterval(iv);let n=0;const el=UI.querySelector(".km-sh");if(!open(o._cp))return;iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}const a=el.querySelectorAll(".im"),b=el.querySelectorAll("span,button");a[n].classList.remove("on");b[n].classList.remove("on");n=(n+1)%a.length;a[n].classList.add("on");b[n].classList.add("on")},1900)};
+  const ask=()=>{if(KBUSY||!open(o._cp))return;k.lastCup=o._cp;saveP();sfx("ui");const d=document.createElement("div");d.className="km-go";d.innerHTML=`<h3>Start Race</h3><button class="km-ok" data-act="${act("go",()=>{if(KBUSY)return;KBUSY=1;sfx("fin");const b=document.createElement("div");b.className="km-blk";UI.appendChild(b);setTimeout(()=>{KBUSY=0;if(!ROOT||!d.isConnected)return;o.cup=o._cp;pickFlow(o)},calm()?0:330)})}">OK</button>${back(act("nb",()=>d.remove()),"‹ Back")}`;UI.appendChild(d)};
+  kscreen(tt?"Time Trials":"Cups",foot(o._cp),"km-two",`<div class="km-l"><div class="km-hero km-i" style="--i:0"></div>${tt?"":`<button class="km-ok km-i" style="--i:2" data-act="${act("ok",ask)}">OK</button>`}</div><div class="km-cu"><div class="km-ic">${CUPS.map((c,i)=>`<button class="km-k km-i ${i===o._cp?"on":""} ${open(i)?"":"lock"}" style="--i:${Math.floor(i/4)+1}" aria-label="${escH(c.n)}" data-act="${act("cup"+i,()=>{if(KBUSY)return;if(i===o._cp&&!tt)return ask();o._cp=i;const el=UI.querySelector(".km-main");el.querySelectorAll(".km-k").forEach((x,j)=>x.classList.toggle("on",j===i));el.querySelector(".km-sh").innerHTML=show(i);const b=el.querySelector(".km-ok");if(b)b.disabled=!open(i);kfoot(foot(i));if(!open(i))sfx("locked");run()})}">${cupIc(i,"100%")}<b>${escH(c.n)}</b></button>`).join("")}</div><div class="km-sh km-i" style="--i:3">${show(o._cp)}</div></div>`,kback(()=>{o.drift=null;pickFlow(o)}));
+  if(!tt)UI.querySelector(".km-sh").addEventListener("click",ask);heroRide(o.ch,o.veh,"side");run()}
 
 /* ---------- racers for a race ---------- */
 function buildRoster(o,n=12){const others=CHARS.filter(c=>c!==o.ch&&!c.me);const pick=[];const r=[...others].sort(()=>Math.random()-.5);
@@ -2739,21 +2758,24 @@ function buildRoster(o,n=12){const others=CHARS.filter(c=>c!==o.ch&&!c.me);const
 
 /* ---------- Grand Prix ---------- */
 function gpStart(o){RUN={o,kind:"gp",race:0,tracks:TRACKS.filter(t=>t.cup===o.cup).map(t=>t.i),roster:buildRoster(o),pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};RUN.roster.forEach((r,j)=>RUN.pts[j]=[]);nextRace()}
+/* the rules pages: one line for each rule, OK on the right */
+function ksetup(title,foot,o,V,rows,again,next,bk,extra=""){ACTS={};const h0=UI.querySelector(".yk-head"),still=!!(UI.classList.contains("km")&&UI.querySelector(".km-set")&&h0&&h0.textContent===title),sc=still?UI.querySelector(".km-ru").scrollTop:0;
+  const el=kscreen(title,foot,"km-set"+(still?" still":""),`<div class="km-ru">${rows.map(([k,l,vals,names],r)=>`<div class="km-op km-i" style="--i:${r}"><span>${l}</span><div>${vals.map((v,i)=>`<button class="km-o ${V[k]===v?"on":""}" data-act="${act(k+i,()=>{if(KBUSY)return;V[k]=v;again(o)})}">${names?names[i]:v}</button>`).join("")}</div></div>`).join("")}${extra}</div><button class="km-ok km-i" style="--i:3" data-act="${act("go",()=>next())}">OK</button>`,kback(bk));el.querySelector(".km-ru").scrollTop=sc}
 function vsSetup(o){o=o||{mode:"vs",vs:{cls:2,cpu:1,teams:false,items:"normal",trackSel:"random",vehRule:"all",races:4}};const V=o.vs;
-  const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${V[k]===v?"on":""}" data-act="${act(k+i,()=>{V[k]=v;vsSetup(o)})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  screen(`<h2>VS Race</h2>${opt("cls","Engine class",[0,1,2,3],CLASSES.map(c=>c.n))}${opt("cpu","Robots",[0,1,2],["Easy","Normal","Hard"])}${opt("teams","Teams",[false,true],["Solo","Red vs Blue"])}${opt("items","Items",["normal","frantic","basic","none"],["Normal","Frantic","Basic","None"])}${opt("trackSel","Tracks",["choose","random","inorder"],["Choose","Random","In order"])}${opt("vehRule","Vehicles",["all","karts","bikes"],["All","Karts only","Bikes only"])}${opt("races","Races",[1,2,4,8,16,32])}
-  <div class="yk-go"><button class="yk-cta" data-act="${act("go",()=>{if(V.cls===3&&!classOpen(3)){toast("🔒 Mirror unlocks after gold in all 150cc cups");return}o.cls=V.cls;o.vehRule=V.vehRule;pickFlow(o)})}">Next</button></div>${back(act("b",mainMenu))}`)}
-function trackChooser(o){o.trackList=o.trackList||[];const V=o.vs;screen(`<h2>Pick ${V.races} track${V.races>1?"s":""}</h2><p class="yk-sub">${o.trackList.length}/${V.races} chosen</p><div class="yk-tracks">${TRACKS.map(t=>`<button data-act="${act("t"+t.i,()=>{o.trackList.push(t.i);if(o.trackList.length>=V.races)pickFlow(o);else trackChooser(o)})}"><span>${CUPS[t.cup].ic}</span><b>${escH(t.n)}</b></button>`).join("")}</div>${back(act("b",()=>{o.trackList=null;o.drift=null;o.veh=null;pickFlow(o)}))}`)}
+  ksetup("VS Race","Your rules, then OK",o,V,[["cls","Engine",[0,1,2,3],CLASSES.map(c=>c.n)],["cpu","Robots",[0,1,2],["Easy","Normal","Hard"]],["teams","Teams",[false,true],["Solo","Red vs Blue"]],["items","Items",["normal","frantic","basic","none"],["Normal","Frantic","Basic","None"]],["trackSel","Tracks",["choose","random","inorder"],["Choose","Random","In order"]],["vehRule","Vehicles",["all","karts","bikes"],["All","Karts only","Bikes only"]],["races","Races",[1,2,4,8,16,32]]],vsSetup,()=>{if(V.cls===3&&!classOpen(3)){sfx("locked");kfoot("Mirror unlocks after gold in all eight 150cc cups");return}kleave(()=>{o.cls=V.cls;o.vehRule=V.vehRule;o.ch=o.veh=o.drift=null;o._v=null;pickFlow(o)},1,null,60)},singleMenu)}
+function trackChooser(o){ACTS={};o.trackList=o.trackList||[];const V=o.vs,still=!!UI.querySelector(".km-tk"),sc=still?UI.querySelector(".km-tk").scrollTop:0;
+  const el=kscreen(`Pick ${V.races} track${V.races>1?"s":""}`,`${o.trackList.length} of ${V.races} chosen`,"km-tk"+(still?" still":""),TRACKS.map(t=>{const n=o.trackList.filter(x=>x===t.i).length;return `<button class="km-o km-i ${n?"on":""}" style="--i:${t.cup}" data-act="${act("t"+t.i,()=>{if(KBUSY)return;o.trackList.push(t.i);if(o.trackList.length>=V.races)kleave(()=>pickFlow(o),1,null,60);else trackChooser(o)})}">${CUPS[t.cup].ic}<b>${escH(t.n)}</b>${n?`<em>${n>1?"x"+n:"✓"}</em>`:""}</button>`}).join(""),kback(()=>{o.trackList=null;o.drift=null;pickFlow(o)}));el.scrollTop=sc}
 function vsStart(o){const V=o.vs;let tl=V.trackSel==="choose"?o.trackList:V.trackSel==="inorder"?Array.from({length:V.races},(_,j)=>j%32):Array.from({length:V.races},()=>Math.floor(Math.random()*32));
   RUN={o,kind:"vs",race:0,tracks:tl,roster:buildRoster(o),pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};RUN.roster.forEach((r,j)=>{RUN.pts[j]=[];if(V.teams)r.team=j%2});nextRace()}
 function nextRace(){const o=RUN.o,ti=RUN.tracks[RUN.race];preRace(TRACKS[ti],()=>{
   setupRace({mode:"race",track:ti,cls:o.cls,racers:RUN.roster.map(r=>Object.assign({},r,{color:o.vs&&o.vs.teams?(r.team?0x1d4ed8:0xe63946):undefined})),cpu:o.vs?o.vs.cpu:1,items:o.vs?o.vs.items:"normal",drift:o.drift,S:KP().set,J});goRace()})}
-function preRace(t,go){screen(`<div class="yk-pre"><span>${CUPS[t.cup].ic} ${escH(CUPS[t.cup].n)}${RUN&&RUN.tracks?` · Race ${RUN.race+1} of ${RUN.tracks.length}`:""}</span><h2>${escH(t.n)}</h2><p>${escH(t.d)}</p><button class="yk-cta" data-act="${act("go",go)}">Start</button></div>`,"pre")}
-function goRace(){auInit();UI.classList.add("hide");UI.innerHTML="";hudBuild(ROOT,KP().set);startLoop();G.player.name=J.me.nick||"You";banner(G.tr?G.tr.T0.n:G.arena.n,2500);IN.skip=0;ROOT.querySelector(".yk-hud").addEventListener("click",e=>{if(G&&G.phase==="intro"&&!e.target.closest("button"))IN.skip=1})}
-function playerFinished(){const g=G,p=g.player;g.phase="post";g.postT=0;engineSnd(false);
+function preRace(t,go){if(window.__ykAuto&&!window.__ykShow)return go();screen(`<span>${CUPS[t.cup].ic} ${escH(CUPS[t.cup].n)}${RUN&&RUN.tracks?` · Race ${RUN.race+1} of ${RUN.tracks.length}`:""}</span>${escH(t.n)}<i></i>`,"load");const el=UI.querySelector(".yk-scr");setTimeout(()=>{if(ROOT&&el&&el.isConnected)go()},140)}
+const TTSEEN={};
+function goRace(){auInit();UI.classList.add("hide");UI.innerHTML="";hudBuild(ROOT,KP().set);startLoop();G.player.name=J.me.nick||"You";if(!G.tr)banner(G.arena.n,2500);else{const t=G.tr.T0,cu=CUPS[t.cup],nr=RUN&&RUN.tracks&&RUN.tracks.length>1?" · Race "+(RUN.race+1):"";HUD.querySelector(".yk-cap").innerHTML=`<div class="c"><i>${cu.ic}</i>${escH((G.mode==="tt"?"Time Trial":G.cls.n+" "+cu.n)+nr)}</div><div class="n">${escH(t.n)}<small>${escH(t.d)}</small></div>${G.net?"":`<div class="s">Tap to skip</div>`}`;HUD.classList.add("intro","shots");HUD.querySelector(".yk-fd").style.opacity=1;if(G.mode==="tt"){if(TTSEEN[t.i])G.phT=SHOT+.3;TTSEEN[t.i]=1}}IN.skip=0;ROOT.querySelector(".yk-hud").addEventListener("click",e=>{if(G&&G.phase==="intro"&&!e.target.closest("button"))IN.skip=1})}
+function playerFinished(){const g=G,p=g.player;g.phase="post";g.postT=0;g.fin=null;HUD&&HUD.classList.add("fin");engineSnd(false);
   if(g.mode==="tt"){banner("FINISH!",2000,"fin");jingle(true);return}
-  banner(p.place<=4?`FINISH! ${ord(p.place)}`:`${ord(p.place)} place`,2600,"fin");jingle(p.place<=4);if(p.place<=4)cheer(2.4)}
-function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HUD.remove();HUD=null}
+  banner("FINISH!",1900,"fin");jingle(p.place<=4);if(p.place<=4)cheer(2.4)}
+function raceOver(){const g=G;if(g.done)return;g.done=true;if(g.mode==="tt")stopLoop();if(HUD){HUD.remove();HUD=null}
   if(g.mode==="tt")return ttOver(g);
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
@@ -2761,9 +2783,21 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"||RUN.kind==="gp"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid,{cls:RUN.o.cls,vs:1}):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
-  const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
-  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>${RUN.kind==="net"&&!RUN.roster[k.id].human?"–":"+"+GPPTS[k.place-1]}</em></div>`).join("")}</div>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("st",RUN.kind==="net"?kStandings:standings)}">Standings</button></div>`);if(RUN.kind==="net"){KN.view="res";if(J.gameNight){const gid=KN.gid;setTimeout(()=>{if(KN.view==="res"&&KN.gid===gid)kStandings()},6000)}}if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+  raceShow(g,order);if(RUN.kind==="net"){KN.view="res";if(J.gameNight){const gid=KN.gid;setTimeout(()=>{if(KN.view==="res"&&KN.gid===gid)kStandings()},6000)}}if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+/* results slide in over the race that is still going on, the points count up, then the table of the cup */
+function raceShow(g,order){const net=RUN.kind==="net",n=RUN.tracks?RUN.tracks.length:1,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),tm=RUN.o&&RUN.o.vs&&RUN.o.vs.teams;
+  const row=(k,i,html,t)=>`<div class="${k.isPlayer?"me":""}${tm?" t"+(RUN.roster[k.id].team?1:0):""}" style="--i:${i}"><span class="p">${i+1}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?(J.me.nick||k.name||"You"):k.name||k.ch.n)}</b>${html}<span class="t"><span data-id="${k.id}">${t}</span><small> pts</small></span></div>`;
+  const pt=k=>net&&!RUN.roster[k.id].human?null:GPPTS[k.place-1];
+  const el=screen(`<div class="ys-h">${escH(g.tr.T0.n)} · <em>${ord(g.player.place)}</em></div><div class="ys-l">${order.map((k,i)=>row(k,i,`<i>${fmtT(k.finishT)}</i><u>${pt(k)==null?"–":"+"+pt(k)}</u>`,pt(k)==null?"–":tot(k.id)-pt(k))).join("")}</div><div class="ys-b"></div>`,"show");
+  let st=0,T0=null;const L=el.querySelector(".ys-l"),B=el.querySelector(".ys-b"),ok=()=>el.isConnected,at=(ms,f)=>{clearTimeout(T0);T0=setTimeout(()=>ok()&&f(),ms)};
+  const full=()=>L.querySelectorAll("[data-id]").forEach(e=>{const k=order.find(o=>String(o.id)===e.dataset.id);if(pt(k)!=null)e.textContent=tot(k.id)});
+  const count=()=>{st=1;const t0=performance.now();const f=()=>{if(!ok()||st!==1)return;const u=Math.min(1,(performance.now()-t0)/900);L.querySelectorAll("[data-id]").forEach(e=>{const k=order.find(o=>String(o.id)===e.dataset.id),a=pt(k);if(a!=null)e.textContent=tot(k.id)-a+Math.round(a*u)});if(u<1)setTimeout(f,40);else{sfx("coin");at(1500,net||n<2?btns:table)}};f()};
+  const table=()=>{st=2;full();L.classList.add("out");at(620,()=>{st=3;const ids=order.slice().sort((a,b)=>tot(b.id)-tot(a.id));const ts=tm?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
+    el.querySelector(".ys-h").innerHTML=(RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n):"Standings")+` · <em>${last?"Final":`after race ${RUN.race+1} of ${n}`}</em>`+(ts?` <span class="r">Red ${ts[1]}</span> <span class="b">Blue ${ts[0]}</span>`:"");
+    L.classList.remove("out");L.innerHTML=ids.map((k,i)=>row(k,i,"<i></i><u></u>",tot(k.id))).join("");at(1100,btns)})};
+  const btns=()=>{if(st===9)return;st=9;clearTimeout(T0);full();B.innerHTML=net?`<button data-act="${act("st",kStandings)}">Standings</button>`:`<button data-act="${act("nx",()=>{if(last)return RUN.kind==="gp"?ceremony():vsDone();RUN.race++;nextRace()})}">${last?(RUN.kind==="gp"?"Award ceremony":"Finish"):"Next race"}</button>${last?"":`<button class="q" data-act="${act("q",mainMenu)}">Quit</button>`}`};
+  el.addEventListener("click",e=>{if(e.target.closest("button")||st===9)return;if(st<=1){st=1.5;full();net||n<2?btns():table()}else if(st===3)btns()});
+  at(1500,count)}
 function standings(){const n=RUN.tracks.length,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a));
   const teams=RUN.o.vs&&RUN.o.vs.teams?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
   screen(`<h2>${RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n)+" standings":"Standings"}</h2>${teams?`<p class="yk-teams"><span class="r">Red ${teams[0]}</span> <span class="b">Blue ${teams[1]}</span></p>`:""}<div class="yk-stand" style="--n:${Math.min(8,RUN.pts[0].length)}"><div class="h"><span>#</span><span>Racer</span>${RUN.pts[0].map((_,i)=>i<8?`<span>R${i+1}</span>`:"").join("")}<span>Total</span></div>
@@ -2790,7 +2824,7 @@ function celebrate(news,done){if(!news.length)return done();const n=news.shift()
   if(n.v){const ch=CHARS.find(charOpen)||CHARS[0];vtSet(licFav()||ch,n.v,true);vtMount(UI.querySelector("#kvt-slot"))}}
 
 /* ---------- Time Trials ---------- */
-function ttTracks(o){const k=KP();screen(`<h2>Time Trials · 150cc</h2><p class="yk-sub">3 nitros, no robots, no item boxes</p><div class="yk-tracks tt">${TRACKS.map(t=>{const r=k.tt[t.i];return `<button data-act="${act("t"+t.i,()=>{o.track=t.i;pickFlow(o)})}"><span>${CUPS[t.cup].ic}</span><b>${escH(t.n)}</b><i>${r?fmtT(r.b):"--:--.---"}${k.exp.includes(t.i)?" · ⭐":""}</i></button>`}).join("")}</div>${back(act("b",()=>{o.drift=null;o.veh=null;pickFlow(o)}))}`)}
+function ttTracks(o){cupSelect(o)}
 const STAFF={};
 function staffGhost(ti,exp){const a=staffSim(ti,0),b=staffSim(ti,1),fast=b.t<=a.t?b:a,slow=fast===a?b:a;return exp?Object.assign({},fast,{col:0xff2e88}):Object.assign({},slow,{col:0x00e5ff})}
 function staffSim(ti,exp){const key=ti+"|"+exp;if(STAFF[key])return STAFF[key];
@@ -2802,9 +2836,9 @@ function staffSim(ti,exp){const key=ti+"|"+exp;if(STAFF[key])return STAFF[key];
   for(let s=0;s<30*400&&!k.finished;s++){g.t+=dt;g.time+=dt*1000;const inp=aiRace(k,g,dt);inp.trick=k.air&&k.trickOK;stepKart(k,dt,g,inp);while(f.length<=g.time/50){f.push([Math.round(k.pos.x*10)/10,Math.round(k.y*10)/10,Math.round(k.pos.z*10)/10,Math.round(k.head*100)/100])}}
   disposeScene(tr.group);return STAFF[key]={t:k.finished?k.finishT:Infinity,f,c:ch.id,v:veh.id,col:exp?0xff2e88:0x00e5ff}}
 function myGhost(ti){try{return JSON.parse(localStorage.getItem("yk_ghost_"+ti)||"null")}catch(e){return null}}
-function ttGhostPick(o){const n=staffGhost(o.track,0),x=staffGhost(o.track,1),mine=myGhost(o.track),r=KP().tt[o.track];
-  const ch=(k,l,d)=>`<button data-act="${act("g"+k,()=>{o.ghost=k;ttStart(o)})}"><b>${l}</b><span>${d}</span></button>`;
-  screen(`<h2>${escH(TRACKS[o.track].n)}</h2><p class="yk-sub">Your best: ${r?fmtT(r.b)+" · lap "+fmtT(r.l):"none yet"}</p><div class="yk-list">${ch("none","Race alone","Just you and the clock")}${mine?ch("mine","Your ghost",fmtT(mine.t)):""}${ch("staff","Staff ghost",fmtT(n.t))}${ch("expert","Expert staff ghost",fmtT(x.t)+(KP().exp.includes(o.track)?" · beaten ⭐":""))}</div>${back(act("b",()=>{o.track=null;pickFlow(o)}))}`)}
+function ttGhostPick(o){ACTS={};const n=staffGhost(o.track,0),x=staffGhost(o.track,1),mine=myGhost(o.track),r=KP().tt[o.track],best=r?`Your best: ${fmtT(r.b)}`:"No time of yours yet";
+  const L=[["none","Race alone",best]];if(mine)L.push(["mine","Your ghost",fmtT(mine.t)]);L.push(["staff","Staff ghost",fmtT(n.t)],["expert","Expert ghost",fmtT(x.t)+(KP().exp.includes(o.track)?" · beaten":"")]);
+  kscreen(TRACKS[o.track].n,best,"km-rows",L.map((g,i)=>krow("g"+g[0],i,{c:"cc",im:o.track,on:!i,d:g[2],go:()=>{o.ghost=g[0];ttStart(o)},h:`<span class="tx"><b>${g[1]}</b><small>${g[2]}</small></span>`})).join(""),kback(()=>{o.track=null;pickFlow(o)}))}
 function ttStart(o){const gh=o.ghost==="mine"?myGhost(o.track):o.ghost==="staff"?staffGhost(o.track,0):o.ghost==="expert"?staffGhost(o.track,1):null;RUN={o,kind:"tt"};
   preRace(TRACKS[o.track],()=>{setupRace({mode:"tt",track:o.track,cls:2,racers:[{ch:o.ch,veh:o.veh,isPlayer:true}],drift:o.drift,S:KP().set,J,ghosts:gh?[gh]:[]});G.laps=3;goRace()})}
 function ttOver(g){const p=g.player,o=RUN.o,k=KP(),ti=o.track,t=p.finishT;const laps=g.lapT.concat([t-g.lastLapT]).slice(0,3);const bl=Math.min(...laps);
@@ -2817,11 +2851,7 @@ function kp_races(k){k.races++}
 
 /* ---------- Battle ---------- */
 function battleSetup(o){o=o||{mode:"battle",b:{bmode:"balloon",arena:-1,mins:3,cpu:1}};const B=o.b;
-  const opt=(k,label,vals,names)=>`<div class="yk-opt"><span>${label}</span><div>${vals.map((v,i)=>`<button class="${B[k]===v?"on":""}" data-act="${act(k+i,()=>{B[k]=v;battleSetup(o)})}">${names?names[i]:v}</button>`).join("")}</div></div>`;
-  screen(`<h2>Battle · Red vs Blue</h2>${opt("bmode","Mode",["balloon","coins"],["🎈 Balloon Battle","🪙 Coin Runners"])}${opt("mins","Time",[1,2,3],["1 min","2 min","3 min"])}${opt("cpu","Robots",[0,1,2],["Easy","Normal","Hard"])}
-   <div class="yk-opt"><span>Arena</span><div class="yk-arenas"><button class="${B.arena===-1?"on":""}" data-act="${act("ar",()=>{B.arena=-1;battleSetup(o)})}">🎲 Random</button>${ARENAS.map((a,i)=>`<button class="${B.arena===i?"on":""}" data-act="${act("a"+i,()=>{B.arena=i;battleSetup(o)})}">${escH(a.n)}</button>`).join("")}</div></div>
-   <p class="yk-sub">${B.bmode==="balloon"?"Everyone starts with 3 balloons. Pop rivals to score. Lose them all and you lose a point, then respawn.":"Grab coins all over the arena. Getting hit drops half your coins. The team with the most coins wins."}</p>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("go",()=>{o.cls=2;pickFlow(o)})}">Next</button></div>${back(act("b",mainMenu))}`)}
+  ksetup("Battle",B.bmode==="balloon"?"3 balloons each. Pop rivals to score":"Grab coins. A hit drops half of yours",o,B,[["bmode","Mode",["balloon","coins"],["Balloon Battle","Coin Runners"]],["mins","Time",[1,2,3],["1 min","2 min","3 min"]],["cpu","Robots",[0,1,2],["Easy","Normal","Hard"]],["arena","Arena",[-1].concat(ARENAS.map((a,i)=>i)),["Random"].concat(ARENAS.map(a=>escH(a.n)))]],battleSetup,()=>kleave(()=>{o.cls=2;o.ch=o.veh=o.drift=null;o._v=null;pickFlow(o)},1,null,60),singleMenu)}
 function battleStart(o){const B=o.b,ar=B.arena<0?Math.floor(Math.random()*ARENAS.length):B.arena;RUN={o,kind:"battle"};const ros=buildRoster(o);
   preRace({cup:0,n:ARENAS[ar].n,d:(B.bmode==="balloon"?"Balloon Battle":"Coin Runners")+" · "+B.mins+" minutes · 6 vs 6"},()=>{setupBattle({mode:"battle",bmode:B.bmode,arena:ar,mins:B.mins,cls:2,racers:ros,cpu:B.cpu,drift:o.drift,S:KP().set,J});goRace()})}
 function battleOver(){const g=G;setTimeout(()=>{if(G!==g)return;g.done=true;stopLoop();if(HUD){HUD.remove();HUD=null}const sc=k=>g.bmode==="balloon"?k.pts:k.coins,ts=[0,1].map(t=>g.karts.filter(k=>k.team===t).reduce((a,k)=>a+sc(k),0));
@@ -2853,12 +2883,12 @@ function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),cod
   CAST.CH.filter(c=>c.id!=="you3d").forEach((c,i)=>CHARS.push({id:c.id,n:c.n,w:HEAVY.includes(c.id)?2:LIGHT.includes(c.id)?0:1,cast:1,u:i<16?undefined:codes[(i-16)%codes.length]}));
   mine.forEach(c=>CHARS.push(c));const k=KP();if(k.ch&&!CHARS.some(c=>c.id===k.ch))k.ch=CHARS[0].id}
 export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=54").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
-  ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
+  ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}${SHOWCSS}${MENUCSS}${ITEMCSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".yk-ui.hide~.jback2,.yk-ui:has(.yk-pre)~.jback2{display:none}.yk-scr{padding-top:44px}";ROOT.appendChild(jbs);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
   J.closeMe=close;if(J.autoHost&&J.autoHost.g==="kart"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return kNetEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
-  mainMenu()}
+  film(mainMenu)}
 export const _test={tick,driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (players only) ================= */
@@ -2896,7 +2926,7 @@ function kOnPeers(){if(!KN.R)return;const h=kHost();
   if(G&&G.net){kApply();return}
   if(KN.view==="lobby"){const sig=kSig();if(sig!==KN.sig)kNetLobby()}}
 const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy,p.presence.cv]),KN.cfg]);
-function kNetLobby(){if(!KN.R)return mainMenu();if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
+function kNetLobby(){if(!KN.R)return mainMenu();if(G&&G.done){G=null;stopLoop();musicStop();menuScene()}if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
   const wasRace=KN.view==="race";KN.view="lobby";const ps=kPeers(),c=KN.cfg,me=kMe();if(wasRace&&me&&me.presence.rdy&&!KN.host)KN.R.presence({rdy:false}).catch(()=>{});KN.sig=kSig();
   const guests=ps.filter(p=>!p.presence.host),nRdy=guests.filter(p=>p.presence.rdy).length,allRdy=guests.length>0&&nRdy===guests.length,iRdy=!!(me&&me.presence.rdy);
   if(me&&(me.presence.ch!==KN.pick.ch.id||me.presence.veh!==KN.pick.veh.id))KN.R.presence({ch:KN.pick.ch.id,veh:KN.pick.veh.id}).catch(()=>{});
@@ -2942,7 +2972,7 @@ function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);
   const gnc=!KN.next&&J.gameNight?J.gameNight:null;if(gnc&&gnc.tracks)pool=[TRACKS[gnc.tracks[0]].cup];else if(gnc&&gnc.cup!=null)pool=[gnc.cup];
   const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=gnc&&gnc.tracks?gnc.tracks.slice():KN.next&&KN.g&&KN.g.tracks?KN.g.tracks.slice():TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
-  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:kNow()+9000};
+  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:kNow()+17500};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
 function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};KN.applied=new WeakSet();if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer);
   const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}));
