@@ -22,7 +22,7 @@ function custom(sp,tr,X){const {N,P,W,TX,TZ,K}=tr,{used,SC}=X,fl=tr.mirror?-1:1;
   C.bounce=(a,o={})=>{const i=ix(a);used.push(i);tr.feat.push({k:"bounce",i,len:3,lat:(o.lat||0)*W[i]/2*fl,w:o.w||8})};
   C.row=(a,n=5,f=.76)=>{const i=ix(a);used.push(i);const w=W[i]*f;for(let k=0;k<n;k++)tr.boxes.push({i,lat:-w/2+w*k/(n-1),t:0})};
   /* a hole in the road from a to b, with a ramp and a boost before it */
-  C.gap=(a,b,o={})=>{const s=rg(a,b);tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);if(!o.noramp){C.ramp(s.a-1,{pow:o.pow||1,carry:o.carry||40});if(!o.nopad)C.pad(s.a-12,{w:W[mod(s.a-12,N)]*(o.padw||.8)})}return s};
+  C.gap=(a,b,o={})=>{const s=rg(a,b);tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);if(!o.noramp){/* fast enough for the hole in every class */let cy=o.carry||40;const pw=o.pow||1,dy=tr.P[s.b%N].y-tr.P[mod(s.a-1,N)].y,far=(s.l+5)*tr.L/N;for(let k=0;k<8;k++){const vy=Math.min(14,7+cy*.16)*pw,T2=(vy+Math.sqrt(Math.max(1,vy*vy-60*dy)))/30;cy=Math.max(cy,Math.min(58,far/T2))}C.ramp(s.a-1,{pow:pw,carry:cy});if(!o.nopad)C.pad(s.a-12,{w:W[mod(s.a-12,N)]*(o.padw||.8)})}return s};
   /* a chain of bounce pads over a hole: r = radius of a pad */
   C.hops=(a,list,b,o={})=>{const s=rg(a,b),r=o.r||11,hl=Math.round(r/(tr.L/N)*.86),vy=o.vy||12;tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);tr.openAt=tr.openAt||new Uint8Array(N);const c=list.map(p=>q(...p));
     for(let j=1;j<s.l;j++){const i=mod(s.a+j,N);tr.openAt[i]=3;W[i]=2*(r-1.2-(tr.sh||0))}
