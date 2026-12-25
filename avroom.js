@@ -491,7 +491,7 @@ export const CSS=`
 #avs .avs-plaza .rm-expand button:active{background:#ffd54e}
 #avs .rm-ui .rm-build[hidden]{display:none!important}
 .rm-build{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(20,13,44,.78);box-sizing:border-box}
-.rm-build-card{width:min(94vw,900px);height:min(88vh,720px);display:flex;flex-direction:column;gap:10px;padding:14px;border:4px solid #1a0f3a;border-radius:22px;background:#fff;box-shadow:0 8px 0 #1a0f3a;box-sizing:border-box}
+.rm-build-card{width:min(94vw,900px);height:min(88vh,720px);height:min(88dvh,720px);display:flex;flex-direction:column;gap:10px;padding:14px;border:4px solid #1a0f3a;border-radius:22px;background:#fff;box-shadow:0 8px 0 #1a0f3a;box-sizing:border-box}
 .rm-build-card header,.rm-build-card footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#1a0f3a;font-family:"Lilita One","Nunito",sans-serif}
 .rm-build-card header b{font-size:22px}.rm-build-card header span,.rm-build-status{font:800 13px Nunito,sans-serif;color:#5a4a8a}
 #avs .rm-build-card button{position:static;border:3px solid #1a0f3a;border-radius:13px;background:#f1ecff;color:#1a0f3a;padding:8px 14px;font:400 16px "Lilita One","Nunito",sans-serif;cursor:pointer}
@@ -504,7 +504,7 @@ export const CSS=`
 .rm-grid-lines{fill:none;stroke:#d9d3ea;stroke-width:1}
 .rm-grid-house{fill:#b6f4d7;stroke:#1a0f3a;stroke-width:2}
 .rm-grid-new{stroke:#1a0f3a;stroke-width:2}.rm-grid-new.valid{fill:#5be37d;fill-opacity:.75}.rm-grid-new.invalid{fill:#ff7272;fill-opacity:.7}
-@media(max-width:600px){.rm-build{padding:7px}.rm-build-card{width:100%;height:min(88vh,680px);padding:10px;gap:7px;border-width:3px}.rm-build-card header{flex-wrap:wrap}.rm-build-card header b{font-size:19px}.rm-build-card header span{order:3;flex:1 0 100%;font-size:11px}.rm-build-status{font-size:11px!important}.rm-build-card footer{flex-wrap:wrap}}
+@media(max-width:600px){.rm-build{padding:7px}.rm-build-card{width:100%;height:min(88vh,680px);height:min(88dvh,680px);padding:10px;gap:7px;border-width:3px}.rm-build-card header{flex-wrap:wrap}.rm-build-card header b{font-size:19px}.rm-build-card header span{order:3;flex:1 0 100%;font-size:11px}.rm-build-status{font-size:11px!important}.rm-build-card footer{flex-wrap:wrap}}
 #avs .rm-ui button[hidden]{display:none!important}
 @media(max-width:650px){.rm-bar .rm-nm,.avs-plaza.inroom .pz-coin{display:none}
 #avs .avs-plaza .rm-bar .rm-b{padding:5px 7px;font-size:13px}

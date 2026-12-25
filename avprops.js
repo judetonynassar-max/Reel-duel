@@ -261,14 +261,14 @@ export function makeLove(X){const J=X.J,my=()=>J.myId?J.myId():null;let unsub=nu
   function request(to,nm,kind){if(!send(to,kind)){X.toast("Couldn't reach "+nm+" right now");return false}
     if(pend)clearTimeout(pend.tm);pend={to,k:kind,tm:setTimeout(()=>{pend=null;X.toast(nm+" didn't answer")},40000)};X.toast("Asking "+nm+"...");return true}
   return{start,request,send,dispose(){dead=true;if(unsub)try{unsub()}catch(e){}unsub=null;if(pend)clearTimeout(pend.tm)}}}
-export const PROPS_CSS=`#avs .pr-tv>div{background:#1a1030!important;border:4px solid #3a2a6e;border-radius:26px!important;padding:10px 14px 12px!important;width:min(94vw,520px)!important;max-height:94vh;overflow:auto}
+export const PROPS_CSS=`#avs .pr-tv>div{background:#1a1030!important;border:4px solid #3a2a6e;border-radius:26px!important;padding:10px 14px 12px!important;width:min(94vw,520px)!important;max-height:94vh;max-height:94dvh;overflow:auto}
 #avs .pr-tv .wt{color:#fff!important;margin:0 0 6px!important}.pr-scr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;padding:10px;border-radius:14px;background:#0a0618;box-shadow:inset 0 0 22px #4fb6ff66;border:3px solid #000}
 #avs .pr-scr button{min-height:50px;border-radius:12px!important;border:3px solid #fff!important;background:var(--c)!important;color:#fff!important;font:400 15px/1.1 "Lilita One","Nunito",sans-serif!important;padding:6px!important;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:none!important}#avs .pr-scr button:active{transform:scale(.96)}
 #avs .pr-wtv>div{width:min(94vw,560px)!important;box-shadow:0 10px 0 rgba(0,0,0,.45);transition:width .18s ease}
 #avs .pr-wtv.big>div{width:min(96vw,860px)!important}
 .pr-tvh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#avs .pr-tvh .wt{margin:0!important;font-size:18px!important}
 .pr-led{width:10px;height:10px;border-radius:50%;background:#5be37d;box-shadow:0 0 10px #5be37d}
-.pr-frame{position:relative;aspect-ratio:16/9;width:100%;max-height:54vh;border-radius:16px;overflow:hidden;background:#0a0618;border:4px solid #000;box-shadow:inset 0 0 26px rgba(79,182,255,.35)}
+.pr-frame{position:relative;aspect-ratio:16/9;width:100%;max-height:54vh;max-height:54dvh;border-radius:16px;overflow:hidden;background:#0a0618;border:4px solid #000;box-shadow:inset 0 0 26px rgba(79,182,255,.35)}
 .pr-frame canvas{width:100%;height:100%;display:block;object-fit:cover}
 .pr-scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.04) 0 1px,transparent 1px 4px)}
 .pr-osd{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:10px;background:rgba(15,10,36,.82);border:2px solid #5be37d;color:#fff;font:400 13px "Lilita One","Nunito",sans-serif;display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .25s;pointer-events:none}.pr-osd.on{opacity:1}.pr-osd b{color:#ffd23f}.pr-osd span{font:800 11px "Nunito",sans-serif;opacity:.92}

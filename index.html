@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#241040;--card:#341a5c;--line:#4b2a7a;--ink:#fff;--dim:#c9b8ea;--acc:#ffcf3a;--you:#29d3b5;--opp:#ff5d8f;--good:#2fd46b;--bad:#ff4d4d;--deep:#1a0b30}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg) radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
 h1,h2,h3,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -92,7 +92,7 @@ body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(sect
 .gland .dr-buy{background:#141414!important;color:#fff!important}
 
 /* game landings in Cream Clay */
-.gland{background:#FFD93D;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh}
+.gland{background:#FFD93D;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh;min-height:100dvh}
 .gland .glogo{display:none}
 .gland .gtag,.gland .gms,.gland .gnote,.gland .ghow,.gland .sub,.gland .note{color:#6d6656!important}
 .gland .gcard,.gland .note{background:#fff!important;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.06);color:#141414}
@@ -255,7 +255,7 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 .pbar b{font:400 14px "Archivo Black"}
 .pbar button{margin-left:auto;background:#fff;color:var(--ink2);border-radius:999px;padding:8px 14px;font:700 13px Quicksand}
 /* me */
-.jtoast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100000;background:#141414;color:#fff;border-radius:999px;padding:10px 18px;font:700 14px Quicksand,sans-serif;box-shadow:0 6px 0 #6B4EF0;animation:pop .3s both;max-width:90vw;text-align:center}
+.jtoast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:100000;background:#141414;color:#fff;border-radius:999px;padding:10px 18px;font:700 14px Quicksand,sans-serif;box-shadow:0 6px 0 #6B4EF0;animation:pop .3s both;max-width:90vw;text-align:center;pointer-events:none}
 .mstage{position:relative;height:360px;margin:4px -16px 0;background:radial-gradient(circle at 50% 70%,#fff 0,#F4F1EA 62%)}
 .mcv{position:absolute;inset:0 0 60px}
 .mlv{position:absolute;left:16px;top:12px;width:62px;height:62px;border-radius:50%;background:#141414;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #6B4EF0}
@@ -282,7 +282,7 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 /* wardrobe */
 .wd{position:fixed;inset:0;z-index:90000;background:#F4F1EA;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);color:#141414}
 .wdtop{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}.wdtop>b{font:400 20px "Archivo Black"}
-.wdcv{height:min(40vh,320px);flex:none;background:radial-gradient(circle at 50% 70%,#fff,#F4F1EA 65%)}
+.wdcv{height:min(40vh,320px);height:min(40dvh,320px);flex:none;background:radial-gradient(circle at 50% 70%,#fff,#F4F1EA 65%)}
 .wdtabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;flex:none;scrollbar-width:none}
 .wdtabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;font:700 14px Quicksand;color:#141414}
 .wdtabs button.on{background:#141414;color:#fff}
@@ -376,7 +376,7 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 @keyframes gifl{50%{transform:translateY(-14px) rotate(6deg)}}
  .gi .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(18px) saturate(1.2);transform:scale(1.1)}
 .gi .stg:after{display:none}.gi .stg{background:#111;animation:none}
-.gi .card{position:absolute;left:50%;top:46%;width:min(78vw,calc(2*52vh),900px);aspect-ratio:2/1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.35),0 0 0 6px var(--c);z-index:2;animation:gicd .5s cubic-bezier(.2,1.3,.4,1)}
+.gi .card{position:absolute;left:50%;top:46%;width:min(78vw,calc(2*52vh),900px);width:min(78vw,calc(2*52dvh),900px);aspect-ratio:2/1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.35),0 0 0 6px var(--c);z-index:2;animation:gicd .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes gicd{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
 .gi .card img{width:100%;height:100%;object-fit:cover;display:block;animation:gizm 7s ease-in-out infinite alternate}
 @keyframes gizm{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
@@ -385,7 +385,7 @@ body.v2 input,body.v2 select,body.v2 textarea{background:#fff;border:2.5px solid
 .gi .sb{position:absolute;left:0;right:0;top:calc(46% + min(39vw,52vh,450px)/2 + 26px);text-align:center;color:#fff;font:400 clamp(18px,5vw,26px) "Archivo Black",sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.5);z-index:2}
 .gi .sb small{display:block;margin-top:4px;font:700 15px Quicksand,sans-serif}
 .gi .lg{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2;width:min(92vw,560px);display:flex;flex-direction:column;align-items:center}
-.gi .rg{position:relative;width:min(44vw,210px,34vh);aspect-ratio:1;border-radius:50%;border:clamp(8px,2.2vw,14px) solid var(--c);background:#fff;display:grid;place-items:end center;padding-bottom:12%;font:400 clamp(24px,7vw,44px)/1 "Archivo Black",sans-serif;color:#9a9a98;box-shadow:inset 0 3px 6px rgba(0,0,0,.12)}
+.gi .rg{position:relative;width:min(44vw,210px,34vh);width:min(44vw,210px,34dvh);aspect-ratio:1;border-radius:50%;border:clamp(8px,2.2vw,14px) solid var(--c);background:#fff;display:grid;place-items:end center;padding-bottom:12%;font:400 clamp(24px,7vw,44px)/1 "Archivo Black",sans-serif;color:#9a9a98;box-shadow:inset 0 3px 6px rgba(0,0,0,.12)}
 .gi .tt{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:84vw;white-space:normal;text-align:center;font:400 clamp(30px,10vw,58px)/1 "Archivo Black",sans-serif;background:linear-gradient(#fff 8%,#c4c8cc 45%,#6f757b 52%,#c9cdd1 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #43484d;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18));animation:gitt .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes gitt{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
 .gi .sub{margin-top:14px;font:700 15px Quicksand,sans-serif;color:#555;text-align:center}
@@ -588,7 +588,7 @@ body.yk-open{overflow:hidden}
 .bz-opts button{min-height:58px;border-radius:16px;background:#3B1580;color:#fff;font:400 24px "Bowlby One","Lilita One",sans-serif;box-shadow:0 4px 0 #1a0638;display:grid;place-items:center;padding:6px}
 .bz-opts button svg{width:60px;height:60px}
 @media (orientation:landscape) and (max-height:560px){.bz-pl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.bz-pl .bz-stage{min-height:0;padding:10px}.bz-pl .bz-big{font-size:32px}.bz-pl .bz-opts{margin-top:0}.bz-pl .bz-opts button{min-height:50px}.bz-pl .bz-stim svg{max-height:200px}.bzc{max-width:100%}.bzc-sw{height:72px}.bzn{max-width:230px}.bz-cats{grid-template-columns:repeat(4,minmax(0,1fr))}.bz-cats button{min-height:52px;padding:6px 8px}.bz-cats button b{font-size:13px}.bz-chips{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.tvs{position:relative;min-height:min(72vh,500px);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#3a1470 0,#150726 55%,#07030f 100%);border:3px solid #E6FF3D;box-shadow:0 0 0 4px #ff2e88,0 14px 40px #000a;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;margin-top:8px}
+.tvs{position:relative;min-height:min(72vh,500px);min-height:min(72dvh,500px);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#3a1470 0,#150726 55%,#07030f 100%);border:3px solid #E6FF3D;box-shadow:0 0 0 4px #ff2e88,0 14px 40px #000a;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;margin-top:8px}
 .tvs-beams{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}.tvs-beams i{position:absolute;top:-10%;width:34%;height:130%;transform-origin:50% 0;background:linear-gradient(180deg,#fff7,#fff0 80%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);opacity:.5}
 .tvs-beams i:nth-child(1){left:-6%;background:linear-gradient(180deg,#ff2e88aa,#ff2e8800 80%);animation:tvsb1 3.2s ease-in-out infinite alternate}.tvs-beams i:nth-child(2){left:22%;background:linear-gradient(180deg,#E6FF3Daa,#E6FF3D00 80%);animation:tvsb2 2.6s ease-in-out infinite alternate}.tvs-beams i:nth-child(3){left:46%;background:linear-gradient(180deg,#4fd0ffaa,#4fd0ff00 80%);animation:tvsb1 2.9s ease-in-out infinite alternate-reverse}.tvs-beams i:nth-child(4){left:72%;background:linear-gradient(180deg,#a78bfaaa,#a78bfa00 80%);animation:tvsb2 3.5s ease-in-out infinite alternate-reverse}
 @keyframes tvsb1{from{transform:rotate(-24deg)}to{transform:rotate(22deg)}}@keyframes tvsb2{from{transform:rotate(20deg)}to{transform:rotate(-26deg)}}
@@ -3659,7 +3659,7 @@ function inviteJudosFriend(game,code){
   overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#080612cc;display:grid;place-items:center;padding:18px";
   const panel=document.createElement("section");
   panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Invite a friend");
-  panel.style.cssText="width:min(440px,100%);max-height:80vh;overflow:auto;background:#201536;color:#fff;border:1px solid #554276;border-radius:20px;padding:20px;box-shadow:0 12px 48px #0009";
+  panel.style.cssText="width:min(440px,100%);max-height:80vh;max-height:80dvh;overflow:auto;background:#201536;color:#fff;border:1px solid #554276;border-radius:20px;padding:20px;box-shadow:0 12px 48px #0009";
   panel.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Invite a friend</b><button type="button" data-invite-close aria-label="Close" style="font-size:20px;padding:8px 12px">✕</button></div><p style="opacity:.8">They’ll get a push notification if they’ve enabled Judos alerts.</p><div data-invite-list></div><button type="button" data-invite-share style="width:100%;margin-top:12px;padding:12px;border-radius:12px">Share room link instead</button>`;
   overlay.appendChild(panel);document.body.appendChild(overlay);
   const close=()=>overlay.remove();

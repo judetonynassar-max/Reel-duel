@@ -121,7 +121,7 @@ export const TASK_CSS=`
 .pt-meter i{display:block;background:#67ecae;height:100%}
 .pt-panel{position:absolute;left:-52px;top:58px;background:#211640;padding:12px;border:3px solid #10092c;border-radius:18px;box-shadow:0 6px 20px #1b0d3466;width:min(345px,92vw);box-sizing:border-box}
 .pt-panel header{display:flex;align-items:center;justify-content:space-between;font-size:19px;padding:0 4px 6px}
-#avs .avs-plaza .pt header button{font-size:24px;line-height:1;padding:0 6px}
+#avs .avs-plaza .pt header button{font-size:24px;line-height:1;padding:10px 14px;margin:-10px -14px -10px 0}
 .pt-list{overflow:auto;max-height:min(52vh,calc(100dvh - 250px));overscroll-behavior:contain}
 #avs .avs-plaza .pt-list button{width:100%;background:#382b60;padding:9px 10px;border-radius:11px;margin-bottom:5px;box-sizing:border-box}
 #avs .avs-plaza .pt-list button.pinned{box-shadow:inset 0 0 0 2px #ffd862}
