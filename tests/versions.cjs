@@ -1,0 +1,4 @@
+// every file is loaded under one single version. Two versions of one file mean two copies of it in the phone's memory, and rooms that do not see each other.
+const fs=require("fs"),path=require("path"),assert=require("assert");const root=path.join(__dirname,"..");const seen={};
+for(const f of fs.readdirSync(root).filter(f=>/\.(js|html|css)$/.test(f))){const s=fs.readFileSync(path.join(root,f),"utf8");for(const m of s.matchAll(/["'(]\.?\/?([A-Za-z0-9_-]+\.(?:js|css))(?:\?v=(\d+))?["')]/g)){if(!fs.existsSync(path.join(root,m[1]))){if(m[2])assert.fail(f+" loads "+m[1]+", which does not exist");continue}(seen[m[1]]=seen[m[1]]||{});(seen[m[1]][m[2]||"-"]=seen[m[1]][m[2]||"-"]||[]).push(f)}}
+let n=0;for(const k in seen){const v=Object.keys(seen[k]).filter(x=>x!=="-");n++;assert(v.length<2,k+" is loaded as "+JSON.stringify(seen[k]))}console.log("versions ok: "+n+" files");

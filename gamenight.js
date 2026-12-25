@@ -1,12 +1,12 @@
 /* GAME NIGHT, live. The TV (host) runs the show and is the only one that decides anything. It publishes one small state; every phone works out
    the same episode from it and sends back only its own score, vote or answer. Rules: gnflow.js. Screens: gnscreens.js. Studio: gnstage.js. */
 import * as SH from "./gnshow.js?v=6";
-import {createStage,portraits,LOOKS} from "./gnstage.js?v=7";
+import {createStage,portraits,LOOKS} from "./gnstage.js?v=8";
 import {episode} from "./gnflow.js?v=1";
 import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
-import {cupPicture} from "./gncup.js?v=1";
-import {tabStage} from "./gntab.js?v=6";
+import {cupPicture} from "./gncup.js?v=2";
+import {tabStage} from "./gntab.js?v=7";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
 let I=null,G=null,THREE=null,AV3=null,pic=null;
@@ -23,7 +23,7 @@ const hostPeer=()=>peers().filter(p=>p.presence.host&&p.presence.st).sort((a,b)=
 const pub=p=>{if(G)G.R.presence(p).catch(()=>{})};
 const seatPeers=()=>{const m=new Map();peers().filter(p=>!p.presence.host&&p.presence.seat).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).forEach(p=>{const s=p.presence.seat,o=m.get(s);if(!o||(p.presence.hb||0)>=(o.presence.hb||0))m.set(s,p)});return m};
 async function loadArt(){if(!THREE){AV3=await I.av3();THREE=I.three();pic=portraits({THREE,AV3})}}
-function css(){if($("gn-css"))return;const l=document.createElement("link");l.id="gn-css";l.rel="stylesheet";l.href=new URL("./gnscreens.css?v=3",import.meta.url).href;document.head.appendChild(l)}
+function css(){if($("gn-css"))return;const l=document.createElement("link");l.id="gn-css";l.rel="stylesheet";l.href=new URL("./gnscreens.css?v=4",import.meta.url).href;document.head.appendChild(l)}
 let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
 /* ---------- landing ---------- */
 export function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}

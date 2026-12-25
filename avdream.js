@@ -4,9 +4,9 @@
 import {PADS,PATHS,SPADS,lines,free,inPark} from "./avdreamplan.js?v=5";
 import {makeKit,makePeople,pieces} from "./avdreamkit.js?v=3";
 import {makeRides} from "./avdreamrides.js?v=5";
-import {makeSplash} from "./avsplash.js?v=4";
-import {makeCarnival,CARNIVAL_CSS} from "./avcarnival.js?v=2";
-import {makeFair} from "./avfair.js?v=1";
+import {makeSplash} from "./avsplash.js?v=5";
+import {makeCarnival,CARNIVAL_CSS} from "./avcarnival.js?v=3";
+import {makeFair} from "./avfair.js?v=2";
 import {FAIR_CSS} from "./avfairplay.js?v=1";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

@@ -2,8 +2,8 @@
    Outside: a stepped tower with the word CINEMA, a marquee with bulbs, Jude's own boards. Inside: a lobby, a corridor and two halls on each side.
    The seats go down, row by row, to the screen. u = metres east of the middle, w = metres south. The front looks at the main road (west). */
 import {PALACE,place} from "./avstripplan.js?v=2";
-import {makeBase,esc} from "./avstripkit.js?v=1";
-import {snackSheet} from "./avsnacks.js?v=1";
+import {makeBase,esc} from "./avstripkit.js?v=2";
+import {snackSheet} from "./avsnacks.js?v=2";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,{x:CX,z:CZ,hu:HU,hw:HW}=PALACE,PAD=place("palace"),Y=PALACE.y+.1;
 const LOB=-26,END=40,COR=4,DEEP=28,W0=6.8,DR=1.75,ROWS=9,NX=16,STEP=.5;
 /* name, Arabic, u from, u to, side, colour, dark colour, first film */

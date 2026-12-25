@@ -3,7 +3,7 @@
    What is happening (party, curtain, song, lights) travels with every player's position, so everybody inside sees the same show. */
 import {workshop} from "./avmake.js?v=1";
 import {FURN} from "./avfurniture.js?v=1";
-import {buildCup} from "./gncup.js?v=1";
+import {buildCup} from "./gncup.js?v=2";
 const PI=Math.PI;
 export const HALL={x0:-22,x1:22,z0:-20,z1:18};
 export const ROOMS=[

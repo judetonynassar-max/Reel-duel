@@ -1,8 +1,8 @@
 /* THE LAKE FOREST: a wood from the road down to the sea, a mountain lake, a waterfall into a pool, a camp, cabins and trails.
    Swim, row a kayak, fish from the dock, sit by a fire that everybody shares, cook what you bought, and put up your own tent. */
 import {place,LAKE,POOL,waterAt,inWood} from "./avstripplan.js?v=2";
-import {makeBase,esc,lsGet,lsSet} from "./avstripkit.js?v=1";
-import {bagGet,bagTake,GOODS,COOK} from "./avmarket.js?v=2";
+import {makeBase,esc,lsGet,lsSet} from "./avstripkit.js?v=2";
+import {bagGet,bagTake,GOODS,COOK} from "./avmarket.js?v=3";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,PAD=place("lake"),CAMP=place("camp");
 export const PITCHES=Array.from({length:8},(_,i)=>[CAMP.x-20+(i%4)*13.2,CAMP.z+(i<4?-11:11)]),TENTS=["#ff8a3d","#1d9bff","#2fd46b","#ff4f8b","#ffd23f"];
 export const FISH=[["Trout","ترويت",.5,2.2,60],["Carp","كارب",1,6,25],["Mashta (big one)","مشط",2,9,10],["An old boot","صباط",.4,.9,5]];

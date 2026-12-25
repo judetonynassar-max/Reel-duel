@@ -1,8 +1,8 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
-import {paint} from "./judoslook.js?v=6";
-import {likesOf,likedToday,like,summary} from "./avtown.js?v=24";
+import {paint} from "./judoslook.js?v=7";
+import {likesOf,likedToday,like,summary} from "./avtown.js?v=25";
 const THREEURL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,A=null,THREE=null,ROOT=null,ST=null,TH=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -340,7 +340,7 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 /* ---------------- Plaza ---------------- */
 let PZ=null,PZN=0;
 async function openPlaza(){const my=++PZN,left=()=>my!==PZN||D.tab!=="plaza"||!ROOT;closeTown();tools(false);const box=$(".avs-plaza");box.innerHTML=NOTE("Walking to Judosville…");
-  try{const m=await import("./avplaza.js?v=65");if(left())return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;const town=await m.open({gone:left,startAt:sv?null:BACK,lost:q=>{const n=Date.now();LOST=LOST.filter(t=>n-t<120000);LOST.push(n);BACK=q;console.warn("graphics lost in Judosville",LOST.length);closeTown();if(LOST.length>3){stuck(box);return}box.innerHTML=NOTE("Judosville is coming back…");setTimeout(()=>{if(!left())openPlaza()},700)},here:q=>{try{sessionStorage.setItem("judos-here",JSON.stringify(q))}catch(e){}},J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY});
+  try{const m=await import("./avplaza.js?v=66");if(left())return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;const town=await m.open({gone:left,startAt:sv?null:BACK,lost:q=>{const n=Date.now();LOST=LOST.filter(t=>n-t<120000);LOST.push(n);BACK=q;console.warn("graphics lost in Judosville",LOST.length);closeTown();if(LOST.length>3){stuck(box);return}box.innerHTML=NOTE("Judosville is coming back…");setTimeout(()=>{if(!left())openPlaza()},700)},here:q=>{try{sessionStorage.setItem("judos-here",JSON.stringify(q))}catch(e){}},J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY});
     /* you went back while it was still loading: this town must not stay alive behind the menu */BACK=null;if(!town)return;if(left()){try{town.dispose()}catch(e){console.error(e)}return}PZ=town}
   catch(e){console.error(e);if(left())return;stuck(box)}}
 let BACK=null,LOST=[];const NOTE=t=>`<div class="avs-note" style="padding:40px;text-align:center">${t}</div>`;
@@ -354,7 +354,7 @@ export const comeBack=q=>{BACK=q};
 export function open(judos,cat,startTab){/* two quick taps used to open two studios on top of each other */if(OPENING)return OPENING;OPENING=openNow(judos,cat,startTab).finally(()=>{OPENING=null});return OPENING}
 async function openNow(judos,cat,startTab){J=judos;if(ROOT)close();
   const ld=document.createElement("div");ld.id="yk-load";ld.textContent="Opening Avatar Studio…";document.body.appendChild(ld);
-  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=7"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
+  try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=8"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="avs";ROOT.setAttribute("role","dialog");ROOT.setAttribute("aria-label","Avatar Studio");
   ROOT.innerHTML=`<div class="avs-top"><button class="bk" data-a="quit">‹ Judos</button><h1>AVATAR STUDIO</h1><span class="avs-coins"><b>0</b> coins</span></div>

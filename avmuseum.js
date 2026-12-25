@@ -1,7 +1,7 @@
 /* Inside Judos Hall, the Judos museum (metres, z+ is the front door): one long gallery with the Judos Cup in the middle and
    the giant eye at the end, and a room for every game on both sides. buildMuseum() is the building with its exhibits. */
 import {workshop} from "./avmake.js?v=1";
-import {buildCup} from "./gncup.js?v=1";
+import {buildCup} from "./gncup.js?v=2";
 const PI=Math.PI,R=PI/2;
 export const G={x:8,z0:-42,z1:14,h:9,w:22,d:14,rh:6.4};
 /* id, name, colour, line on the wall; left rooms first, from the door to the back */

@@ -1,6 +1,6 @@
 import {own as ownGL} from "./judosfree.js?v=1";
-import {paint} from "./judoslook.js?v=6";
-import {buildCup} from "./gncup.js?v=1";
+import {paint} from "./judoslook.js?v=7";
+import {buildCup} from "./gncup.js?v=2";
 /* GAME NIGHT TAB: the little live stage behind the Game Night title. Real Judos avatars, Malek in the middle, the player's own avatar in front.
    tabStage({THREE,AV3,SH,el,look}) starts by itself and cleans up when the tab is left. Tap anybody to make them dance. */
 const CAST=[{skin:0,fs:4,hair:"straight",hc:"#6B3E26",tc:"#2FD46B",pt:"skirt",pc:"#6B4EF0",ey:8,mt:5,er:"hoops"},{skin:3,hair:"curlys",hc:"#141414",top:"jersey",tc:"#1D9BFF",glasses:"round",ey:3,mt:8},{skin:8,fs:1,hair:"bun",hc:"#C0392B",top:"track",tc:"#FF4F8B",ey:12,mt:2,pers:"energetic"},{skin:1,fs:9,hair:"none",hat:"tarboush",hatc:"#E63946",top:"track",tc:"#2B2D42",fh:"handlebar",ey:2,mt:4},{skin:6,fs:3,hair:"pigtails",hc:"#F2D383",top:"hoodie",tc:"#7CF0C0",ey:17,mt:9,pers:"silly"},{skin:5,hair:"afro",hc:"#141414",top:"jersey",tc:"#FFD23F",ey:9,mt:12,pers:"confident"}];

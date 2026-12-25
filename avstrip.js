@@ -1,20 +1,20 @@
 /* THE ROAD TO HASROUN: puts the places of avstripplan.js into the world, one by one when you come near, and speaks for all of them:
    where the floor is, what is next to you, who sits where, and what my friends are told. A mistake in one place never costs the others. */
 import {STRIP,place,inDrivein,inWood,onSnow} from "./avstripplan.js?v=2";
-import {makePosters} from "./avstripkit.js?v=1";
-import {makeCine,cleanFilms} from "./avcine.js?v=3";
-import {makeDrivein,NJOUM} from "./avdrivein.js?v=2";
-import {makeMall,VENUES} from "./avmall.js?v=3";
-import {makeMarket} from "./avmarket.js?v=2";
-import {makeSki,SKI_CSS} from "./avski.js?v=3";
-import {makeLake,LAKE_CSS} from "./avlake.js?v=2";
-import {makeResto,RESTO_CSS} from "./avresto.js?v=2";
-import {makeHand} from "./avsnacks.js?v=1";
+import {makePosters} from "./avstripkit.js?v=2";
+import {makeCine,cleanFilms} from "./avcine.js?v=4";
+import {makeDrivein,NJOUM} from "./avdrivein.js?v=3";
+import {makeMall,VENUES} from "./avmall.js?v=4";
+import {makeMarket} from "./avmarket.js?v=3";
+import {makeSki,SKI_CSS} from "./avski.js?v=4";
+import {makeLake,LAKE_CSS} from "./avlake.js?v=3";
+import {makeResto,RESTO_CSS} from "./avresto.js?v=3";
+import {makeHand} from "./avsnacks.js?v=2";
 import {makeKit} from "./avdreamkit.js?v=3";
-import {esc,clock} from "./avstripkit.js?v=1";
+import {esc,clock} from "./avstripkit.js?v=2";
 import {makeBoards,WIDE,SLOTS,TOWNSLOTS} from "./avboards.js?v=1";
 const PI=Math.PI,hyp=Math.hypot;
-import {makePalace,HALLS} from "./avpalace.js?v=1";
+import {makePalace,HALLS} from "./avpalace.js?v=2";
 export const V=[NJOUM,...VENUES,...HALLS];
 /* "floor@rest": which floor I am on, and what the place wants to say */
 export const packRd=(lv,s)=>s||lv?(lv||0)+"@"+(s||""):"";

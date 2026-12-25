@@ -1,8 +1,8 @@
 /* THE SKI RESORT above the road: a chalet, a chair lift and three slopes on the real shape of the hill.
    Snow lies only on the slopes. You steer, brake and jump over the bumps of the land itself; nothing can leave the snow. */
 import {place,onSnow,SNOW} from "./avstripplan.js?v=2";
-import {makeBase,esc,clock,lsGet,lsSet} from "./avstripkit.js?v=1";
-import {snackSheet} from "./avsnacks.js?v=1";
+import {makeBase,esc,clock,lsGet,lsSet} from "./avstripkit.js?v=2";
+import {snackSheet} from "./avsnacks.js?v=2";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,PAD=place("ski"),TOPP=place("skitop");
 export const GEAR=[["ski","Skis","سكي",20],["board","Snowboard","سنوبورد",30],["sled","Sled","زلاجة",0]];
 /* the three runs: colour, points from the top to the finish. The green one starts in the middle of the hill */

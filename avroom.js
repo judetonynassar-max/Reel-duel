@@ -2,7 +2,7 @@ import {own as ownGL} from "./judosfree.js?v=1";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
    Build mode changes the plan, Decorate moves furniture and paints. */
 import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=3";
-import {actsFor,addSeats} from "./avprops.js?v=8";
+import {actsFor,addSeats} from "./avprops.js?v=9";
 import {workshop,SIZE_UP} from "./avmake.js?v=1";
 import {FURN,OLD_GROUP} from "./avfurniture.js?v=1";
 import {PRIZES,SOUK} from "./avprizes.js?v=2";

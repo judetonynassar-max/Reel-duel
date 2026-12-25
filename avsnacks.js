@@ -1,5 +1,5 @@
 /* SNACKS AND THINGS YOU HOLD. What you buy stays in your hand, also in your seat, for a few minutes. */
-import {esc} from "./avstripkit.js?v=1";
+import {esc} from "./avstripkit.js?v=2";
 const TAU=Math.PI*2,PI=Math.PI,RED="#d8432f";
 /* id: name, Arabic, coins, what you say */
 export const SNACKS=[["popcorn","Popcorn","بوشار",30,"Half of it is already on the floor"],["cola","Cold cola","كولا",20,"Ahhh"],["manoushe","Man2oushe zaatar","منقوشة",40,"Extra zaatar please"],["corn","3arnous","عرنوس",25,"Hot hot hot!"]];

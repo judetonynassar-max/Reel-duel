@@ -1,8 +1,8 @@
 import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {paint} from "./judoslook.js?v=6";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=7";
+import {paint} from "./judoslook.js?v=7";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
 let SATON=false;const _setHex=THREE.Color.prototype.setHex,_hsl={h:0,s:0,l:0};

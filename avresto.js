@@ -1,7 +1,7 @@
 /* BEIT EL JABAL, the grand restaurant on the last climb to Hasroun: Lebanese stone, arches, a terrace towards the sea.
    Choose a table, order from the menu, the waiter brings it, you eat with whoever sits with you. In the kitchen you can cook for your own dinner. */
 import {place} from "./avstripplan.js?v=2";
-import {makeBase,esc} from "./avstripkit.js?v=1";
+import {makeBase,esc} from "./avstripkit.js?v=2";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,PAD=place("restaurant");
 /* id: name, Arabic, coins, colour on the plate, what you say */
 export const MENU=[["mezze","Mezze for the table","مازة",120,"#8bc34a","Leave space for the grill!"],["hommos","Hommos with meat","حمص بلحمة",50,"#e6cfa0","Pass the bread"],["tabbouleh","Tabbouleh","تبولة",45,"#5f9a3c","More lemon"],["fattoush","Fattoush","فتوش",45,"#c4482f","So crunchy"],["kebbe","Kebbe from the mountain","كبة زغرتاوية",70,"#8a5230","Like Teta makes it"],["grill","Mixed grill","مشاوي مشكل",140,"#7a3a22","Sahtein!"],["fish","Fish from the lake","سمك",130,"#c9b08a","Sayyadiye next time"],["knefe","Knefe","كنافة",55,"#ff9a3c","The best for the end"],["arak","Lemonade with orange blossom","ليموناضة بماء الزهر",25,"#fff3a0","Kesak!"],["coffee","White coffee","قهوة بيضا",15,"#fff6e6","Now I can sleep"]];

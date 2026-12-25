@@ -2,7 +2,7 @@
    Every room has its own show. Whoever starts a film sends "this room, this film, this second" with their place; everyone near takes it over
    and passes it on. Nobody has to stay as the host, and somebody who comes late or loses the connection lands on the same second.
    Only films from films.json can play. The picture is YouTube's own player laid exactly over the screen in the world. */
-import {esc,clock,lsGet,lsSet} from "./avstripkit.js?v=1";
+import {esc,clock,lsGet,lsSet} from "./avstripkit.js?v=2";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,UNKNOWN=2400;
 /* a clean list: a real YouTube id and a name, or it is left out. s is the length in seconds, when it is known */
 export const cleanFilms=j=>(j&&Array.isArray(j.films)?j.films:[]).filter(f=>f&&/^[\w-]{11}$/.test(f.yt)&&f.n).map(f=>({yt:f.yt,n:String(f.n).slice(0,60),ar:String(f.ar||"").slice(0,60),by:String(f.by||"").slice(0,60),poster:/^img\/[\w/.-]+$/.test(f.poster||"")?f.poster:"",s:f.s>5&&f.s<4*3600?+f.s:0}));

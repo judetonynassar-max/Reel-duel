@@ -3,8 +3,8 @@
    Six floors you can visit: parking (-1), shops (0, 1, 2), food (3), cinemas (4). Outside it stands nine levels tall.
    Inside, only your floor and the ones below are drawn, so you always see where you are. u = metres east of the middle, w = metres south. */
 import {MALL,place} from "./avstripplan.js?v=2";
-import {makeBase,esc} from "./avstripkit.js?v=1";
-import {snackSheet,SNACKS} from "./avsnacks.js?v=1";
+import {makeBase,esc} from "./avstripkit.js?v=2";
+import {snackSheet,SNACKS} from "./avsnacks.js?v=2";
 const PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,{x:CX,z:CZ,hu:HU,hw:HW}=MALL,PAD=place("mall"),H=5.2;
 export const floorY=l=>l<0?MALL.b+.12:MALL.y+.1+l*H;
 export const FLOORS=[[-1,"Parking"],[0,"Ground floor"],[1,"Fashion and gifts"],[2,"Games and home"],[3,"Food"],[4,"Cinemas"]];

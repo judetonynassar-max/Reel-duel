@@ -1,7 +1,7 @@
 /* THE SUPERMARKET, beside the mall with its own road and door. Take a basket, fill it from the shelves, pay once at the till.
    The groceries go into your bag and stay there: eat them, or cook them on a campfire at the lake. */
 import {place} from "./avstripplan.js?v=2";
-import {makeBase,esc,lsGet,lsSet} from "./avstripkit.js?v=1";
+import {makeBase,esc,lsGet,lsSet} from "./avstripkit.js?v=2";
 const PI=Math.PI,hyp=Math.hypot,PAD=place("super");
 /* id: name, Arabic, coins, shape in the hand */
 export const GOODS={apple:["Hasroun apples","تفاح",12,"b"],tomato:["Tomatoes","بندورة",10,"b"],banana:["Bananas","موز",12,"b"],water:["Water","مي",5,"b"],bread:["Arabic bread","خبز",8,"b"],croissant:["Croissants","كرواسون",15,"b"],kaak:["Ka3ek","كعك",10,"b"],chips:["Chips","تشيبس",8,"b"],choco:["Chocolate","شوكولا",10,"b"],nuts:["Mixed nuts","قلوبات",25,"b"],coffee:["Coffee with hel","بن",30,"b"],rice:["Rice","رز",15,"b"],lentil:["Lentils","عدس",12,"b"],oil:["Olive oil","زيت زيتون",60,"b"],zaatar:["Zaatar","زعتر",20,"b"],soap:["Baladi soap","صابون",12,"b"],tissue:["Tissues","محارم",8,"b"],light:["Charcoal","فحم",20,"b"],labneh:["Labneh","لبنة",18,"b"],halloum:["Halloum","حلوم",28,"b"],milk:["Milk","حليب",10,"b"],kafta:["Kafta","كفتة",45,"b"],taouk:["Taouk","طاووق",45,"b"],icecream:["Ice cream box","بوظة",35,"b"],marsh:["Marshmallows","مارشميلو",15,"b"]};
