@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8"),J=x=>JSON.parse(JSON.stringify(x));
 /* the real clean() of the page */
 const cut=(a,b)=>{const i=html.indexOf(a);assert(i>=0,a);return html.slice(i,html.indexOf(b,i))};const ctx={window:{},console};vm.createContext(ctx);
-vm.runInContext("const ACH=[],picOk=()=>false;"+cut("function avOk(","\n")+"\n"+cut("const blank=()=>","\nfunction lookSan")+"\n"+cut("function lookSan(","\nfunction clean(d){")+"\n"+cut("function clean(d){","\nlet me=clean(")+";this.clean=clean",ctx);const clean=d=>J(ctx.clean(J(d)));
+vm.runInContext("const ACH=[],picOk=()=>false;"+cut("function avOk(","\n")+"\n"+cut("const blank=()=>","\nfunction lookSan")+"\n"+cut("function lookSan(","\nfunction clean(d){")+"\n"+cut("function clean(d){","\nlet rawSeen=")+";this.clean=clean",ctx);const clean=d=>J(ctx.clean(J(d)));
 const full={nick:"Jude",jc:5000,games:3,ut:1000,avinf:{g:"m",nick:"J"},chars:[{id:"cabc",nm:"Teta",rel:"friend",t:1,look:{hair:"g01"},fav:1,inf:{g:"f"}}],own:["scene:park","hat:snap"],paid:[["spend:town:car:taxi:1",0,0]],
  town:{p:{b0:{t:3,gr:{c:"taxi",k:2},g:["gflower","","",""],r:{d:[],w:[1],f:[2],it:["sofa:10:10:0"]}},c4:{t:1,gr:{c:"",k:0}},k2:{t:0}},cars:{taxi:2,jeep:1},s:{sb0:{k:"bakery",l:3,c:5}},u:3,inv:{sofa:2},ow:["w1"]}};
 /* 1. saving and loading keeps everything */

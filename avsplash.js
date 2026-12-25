@@ -1,6 +1,7 @@
 /* DREAM SPLASH: the waterpark on the beach below Dreampark. Every ride is its own tower or its own water, none of them alike:
    El Jabbar (150 m high free fall), El Nafa2 (the closed tube), El Mawze (the banana behind a speedboat), El Sibe2 (six lanes), El Zawb3a (the storm funnel), 3a Ra2tak (the slow river).
    Also: swimming, diving, waves you float on, lifts and stairs. It uses the same clock and the same seats as Dreampark (avdream.js). */
+import {pieces} from "./avdreamkit.js?v=3";
 import {SPADS,SPATHS,POOLS,RIVER,SLIDES,SEAWAY,SKYWAY,BOOM,boomerang,slide,riverAt,riverD,poolAt,inSplash} from "./avdreamplan.js?v=5";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const SEA=-.75;
@@ -160,7 +161,7 @@ export function makeSplash(X){const {T,W,kit,mats,floor,wall,ground,night,road,l
   for(const p of SPATHS){let L=5,s=1;for(let i=1;i<p.p.length;i++){const a=p.p[i-1],b=p.p[i],l=hyp(b[0]-a[0],b[1]-a[1]);for(;L<l;L+=13){const t=L/l,x=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/l*s*(p.w+.7),z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*s*(p.w+.7);if(road(x,z)>1.6&&!wet(x,z,1))lamp(S,x,z,ground(x,z),"#12b5a6");s=-s}L-=l}}for(let i=0;i<8;i++){const a=i/8*TAU+.2;lamp(S,sq.x+Math.cos(a)*22,sq.z+Math.sin(a)*22,sq.y,"#1d6fd0")}
 
   /* ---------- everything that stands still ---------- */
-  const add=(b,m,flat)=>{if(!b.P.length)return null;const q=new T.Mesh(b.geo(),m);q.userData.js=1;q.castShadow=!flat;q.receiveShadow=!flat;q.matrixAutoUpdate=false;root.add(q);return q};add(S.mat,mats.mat2);add(S.shin,mats.shin);const fine=add(S.fine,mats.mat2);for(const k of["glow","glowB","glowC"])add(S[k],mats[k],1);add(S.glass,glass,1);add(S.sign,mats.sign,1);
+  const add=(b,m,flat)=>{if(!b.P.length)return null;const q=pieces(T,b.geo(),m,{flat,list:X.PCS});root.add(q);return q};add(S.mat,mats.mat2);add(S.shin,mats.shin);const fine=add(S.fine,mats.mat2);for(const k of["glow","glowB","glowC"])add(S[k],mats[k],1);add(S.glass,glass,1);add(S.sign,mats.sign,1);
   /* ---------- drops of water ---------- */
   const DN=420,dg=new T.InstancedMesh(new T.IcosahedronGeometry(.13,0),new T.MeshBasicMaterial({color:"#e4f8ff",transparent:true,opacity:.85}),DN),dr=Array.from({length:DN},()=>({l:0}));dg.frustumCulled=false;dg.userData.js=1;root.add(dg);let di=0;const splash=(x,y,z,n,p)=>{for(let i=0;i<n;i++){const d=dr[di=(di+1)%DN],a=Math.random()*TAU,s=Math.random()*p*.6;d.x=x;d.y=y;d.z=z;d.a=Math.cos(a)*s;d.c=Math.sin(a)*s;d.b=p*(.5+Math.random()*.7);d.l=.5+Math.random()*.7;d.s=.7+Math.random()*1.4}};
   const last=new Map(),PF=V(),QF=new T.Quaternion();

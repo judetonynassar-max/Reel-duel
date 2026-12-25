@@ -1,6 +1,6 @@
 /* THE ROAD TO HASROUN, the toolbox every place shares: walls on several floors, seats, sheets, things you hold, and the film posters.
    A place gives its shapes in bags and gets back a few big meshes. */
-import {makeKit,makePeople} from "./avdreamkit.js?v=3";
+import {makeKit,makePeople,pieces} from "./avdreamkit.js?v=3";
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
 export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -10,7 +10,7 @@ export function makeBase(X,name,people=40,rows=8){const {T,dress,M0,box}=X,root=
   if(dress){const a=new T.Group(),b=new T.Group(),e=()=>new T.BufferGeometry();a.add(new T.Mesh(e(),mats.mat));for(const k of["shin","people","sign","soft"])b.add(new T.Mesh(e(),mats[k]));dress(a);dress(b,1)}
   const PO=X.posters;
   const bags=()=>({mat:kit.bag(),shin:kit.bag(),soft:kit.bag(),glow:kit.bag(),glass:kit.bag(),sign:kit.boards(),poster:PO.boards(),wide:PO.boards()});
-  function bake(S,g=root){for(const k in S){if(!S[k].P||!S[k].P.length)continue;const flat=k==="glow"||k==="sign"||k==="glass"||k==="poster"||k==="wide",q=new T.Mesh(S[k].geo(),k==="poster"?PO.tall:k==="wide"?PO.wide:mats[k]);q.userData.js=1;q.castShadow=q.receiveShadow=!flat;q.matrixAutoUpdate=false;if(k==="glass")q.renderOrder=2;g.add(q)}return g}
+  function bake(S,g=root){for(const k in S){if(!S[k].P||!S[k].P.length)continue;const flat=k==="glow"||k==="sign"||k==="glass"||k==="poster"||k==="wide",q=pieces(T,S[k].geo(),k==="poster"?PO.tall:k==="wide"?PO.wide:mats[k],{flat,cell:48});if(k==="glass"){q.renderOrder=2;q.children.forEach(c=>c.renderOrder=2)}g.add(q)}return g}
   /* a box in a turned frame: u to the right, w forward */
   const frame=(x,y,z,f)=>{const s=Math.sin(f),c=Math.cos(f),at=(u,w)=>[x+u*c+w*s,z-u*s+w*c];return{at,f,box:(B,c1,u,h,w,a,b,d)=>{const q=at(u,w);B.box(c1,q[0],y+h,q[1],a,b,d,f)},ball:(B,c1,u,h,w,a,b,d,k)=>{const q=at(u,w);B.ball(c1,q[0],y+h,q[1],a,b,d,k)},post:(B,c1,u,h,w,r,l,n,t)=>{const q=at(u,w);B.post(c1,q[0],y+h,q[1],r,l,n,t)}}};
   /* walls: segments with a thickness, each on its own floor (lv) */

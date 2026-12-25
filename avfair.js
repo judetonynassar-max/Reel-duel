@@ -2,7 +2,7 @@
    Here: the place, food, restaurant, souk, concert and dancing, outdoor cinema, exhibition, photo booth, fireworks, the season (Christmas, New Year, Halloween, summer), and the arcade hall.
    The games you play with your body or a ball (karts, laser tag, mini golf): avfairplay.js. The machines: avarcade.js. */
 import {FPAD} from "./avdreamplan.js?v=5";
-import {makeKit} from "./avdreamkit.js?v=3";
+import {makeKit,pieces} from "./avdreamkit.js?v=3";
 import {ARCADE,AW,AH} from "./avarcade.js?v=1";
 import {SOUK} from "./avprizes.js?v=2";
 import {workshop} from "./avmake.js?v=1";
@@ -125,7 +125,7 @@ export function makeFair(X){const {T,W,mats,floor,wall,ground,night,M0,box,K}=X,
 
   /* ---------- everything that stands still ---------- */
   kit.paint();if(document.fonts&&document.fonts.load)document.fonts.load('40px "Lilita One"').then(()=>kit.paint()).catch(()=>{});
-  for(const k of["still","glow","glowB","glowC"])add(S[k].geo(),k==="still"?still:mats[k],k!=="still").matrixAutoUpdate=false;add(S.sign.geo(),signM,1).matrixAutoUpdate=false;const soukG=new T.Group();souks.forEach(g=>soukG.add(g));root.add(soukG);souks.length=0;
+  for(const k of["still","glow","glowB","glowC"])root.add(pieces(T,S[k].geo(),k==="still"?still:mats[k],{flat:k!=="still",cell:56,list:X.PCS}));add(S.sign.geo(),signM,1).matrixAutoUpdate=false;const soukG=new T.Group();souks.forEach(g=>soukG.add(g));root.add(soukG);souks.length=0;
 
   /* ================= playing a machine ================= */
   let AR=null;function arcade(g){K.intro(g,d=>arStart(g,d))}

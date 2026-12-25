@@ -3,7 +3,7 @@ import {own as ownGL} from "./judosfree.js?v=1";
    This file: the place (gate, stands, prize house, lights, visitors), playing (touch, camera, score, tickets), the best score of the day, the prize shop, and the walk-in places (mirror maze, funhouse, little wheel).
    The eleven games themselves: avcarnivalgames.js. The prizes: avprizes.js. */
 import {CPAD} from "./avdreamplan.js?v=5";
-import {makeKit,joinGeo} from "./avdreamkit.js?v=3";
+import {makeKit,joinGeo,pieces} from "./avdreamkit.js?v=3";
 import {GAMES} from "./avcarnivalgames.js?v=1";
 import {PRIZES} from "./avprizes.js?v=2";
 import {workshop} from "./avmake.js?v=1";
@@ -131,7 +131,7 @@ export function makeCarnival(X){const {T,W,mats,floor,wall,ground,night,M0,box}=
 
   /* ---------- everything that stands still becomes a few meshes ---------- */
   kit.paint();if(document.fonts&&document.fonts.load)document.fonts.load('40px "Lilita One"').then(()=>kit.paint()).catch(()=>{});
-  for(const k of["still","glow","glowB","glowC"]){const l=[S[k].geo(),...(GEO[k]||[])],m=add(join(l),k==="still"?still:mats[k],k!=="still");m.matrixAutoUpdate=false;l.forEach(g=>g.dispose())}add(S.sign.geo(),signM,1).matrixAutoUpdate=false;
+  for(const k of["still","glow","glowB","glowC"]){const l=[S[k].geo(),...(GEO[k]||[])],m=pieces(T,join(l),k==="still"?still:mats[k],{flat:k!=="still",cell:44,list:X.PCS});root.add(m);l.forEach(g=>g.dispose())}add(S.sign.geo(),signM,1).matrixAutoUpdate=false;
   /* ---------- confetti ---------- */
   const CN=220,cf=new T.InstancedMesh(new T.BoxGeometry(.13,.02,.09),new T.MeshBasicMaterial({color:"#fff"}),CN),cp=Array.from({length:CN},()=>({l:0}));cf.frustumCulled=false;cf.userData.js=1;cf.count=0;root.add(cf);let ci=0;const cc=new T.Color(),eu=new T.Euler();
   function burst(p,c,n=16,big=1){for(let i=0;i<n;i++){const o=cp[ci=(ci+1)%CN],a=Math.random()*TAU,s=(1+Math.random()*2.4)*big;Object.assign(o,{x:p.x,y:p.y,z:p.z,a:Math.cos(a)*s,b:(1.6+Math.random()*3)*big,c:Math.sin(a)*s,l:.7+Math.random()*.7*big,r:Math.random()*6});cf.setColorAt(ci,cc.set(c||[PK,CY,YE,LM,OR][i%5]))}if(cf.instanceColor)cf.instanceColor.needsUpdate=true}
