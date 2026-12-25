@@ -10,8 +10,9 @@ import * as STAR from "./kstar.js?v=1";
 import {tracks as CUP5} from "./kcup5.js?v=1";
 import {tracks as CUP6} from "./kcup6.js?v=1";
 import {tracks as CUP7} from "./kcup7.js?v=1";
+import {tracks as CUP8} from "./kcup8.js?v=1";
 /* tracks made with the toolkit (kkit.js), by number */
-const XT={...CUP5,...CUP6,...CUP7};
+const XT={...CUP5,...CUP6,...CUP7,...CUP8};
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
