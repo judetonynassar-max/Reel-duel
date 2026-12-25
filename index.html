@@ -1381,6 +1381,22 @@ h3.sec{font-size:24px;margin:18px 0 10px}
 .rrank .av{width:32px;height:32px;font-size:14px}
 .rrank b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rrules{max-width:420px;margin:6px auto 0;font-size:13px;color:var(--dim);font-weight:800;text-align:left;background:var(--card);border-radius:14px;padding:10px 14px}
+
+/* phone on its side: the picture on the left, everything you tap on the right, so nobody scrolls while the clock runs */
+@media (orientation:landscape) and (max-height:520px){
+#draw-room:has(>.dr-cv),#meme-room:has(>.mm-pic){display:grid;column-gap:16px;align-items:start;grid-template-rows:auto repeat(7,auto) 1fr}
+#draw-room:has(>.dr-cv){grid-template-columns:min(46%,calc(100vh - 78px)) minmax(0,1fr);grid-template-columns:min(46%,calc(100dvh - 78px)) minmax(0,1fr)}
+#meme-room:has(>.mm-pic){grid-template-columns:min(52%,calc((100vh - 78px)*1.333)) minmax(0,1fr);grid-template-columns:min(52%,calc((100dvh - 78px)*1.333)) minmax(0,1fr)}
+#draw-room:has(>.dr-cv)>*,#meme-room:has(>.mm-pic)>*{grid-column:2;min-width:0}
+#draw-room:has(>.dr-cv)>.pr-top,#meme-room:has(>.mm-pic)>.pr-top{grid-column:1/-1;margin-bottom:8px}
+#draw-room>.dr-cv,#meme-room>.mm-pic{grid-column:1;grid-row:2/-1;width:100%}
+#draw-room>.dr-slots{margin:4px 0 8px}#draw-room>.dr-slots span{width:26px;height:32px;font-size:23px;line-height:32px}
+#draw-room>.dr-tiles{max-width:none;width:100%;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}#draw-room>.dr-tiles button{height:42px;font-size:22px}
+#draw-room>.dr-gb{margin-top:8px}#draw-room>.dr-gb .btn{min-height:44px;padding:6px 18px}#draw-room>.dr-tools{margin-top:0;gap:6px}#draw-room .dr-sw{width:32px;height:32px}#draw-room .dr-br{height:36px}#draw-room>.dr-word{padding:6px 12px;margin-bottom:6px}#draw-room .dr-msg,#meme-room .dr-msg{margin-top:4px}
+#meme-room .mm-in{margin-top:0}#meme-room .mm-c{margin-top:6px}#meme-room>.sub{margin:0!important}
+#race .rwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;height:calc(100svh - 20px);min-height:0;gap:8px 14px}
+#race .rwrap>*{grid-column:1}#race .rwrap>.ntrack{grid-column:2;grid-row:1/-1}#race .rwrap>.ans2{height:auto;align-content:start}
+}
 </style>
 <section id="race" class="hide">
   <div class="rvign" id="rvign"></div>
@@ -3648,7 +3664,7 @@ window.JUDOS_COINCARD=(res,game,done)=>{if(window.GN_ON){setTimeout(()=>{try{don
   o.innerHTML=`<div class="cd"><div class="cn">J</div><div class="am">+0</div><div class="lb">JUDOS coins earned</div>${r.levelBonus?`<div class="lv">Includes level-up bonus +${r.levelBonus}</div>`:""}<div class="lb">Balance ${(r.total||0).toLocaleString()}</div><button type="button" class="ok">${game==="bouta"?"Collect":"Continue"}</button></div>`;
   document.body.appendChild(o);const am=o.querySelector(".am"),t0=performance.now(),D=c?900:1;
   const tick=t=>{const k=Math.min(1,(t-t0)/D),v=Math.round(c*(1-Math.pow(1-k,3)));am.textContent="+"+v;if(k<1&&o.isConnected)requestAnimationFrame(tick)};requestAnimationFrame(tick);
-  try{if(c){const A=new (window.AudioContext||window.webkitAudioContext)();/* phones allow only a few of these, and one stayed open after every match */setTimeout(()=>{try{A.close()}catch(e){}},1500);[0,.09,.18].forEach((d,i)=>{const g=A.createGain(),os=A.createOscillator();os.type="triangle";os.frequency.value=[988,1319,1760][i];g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.18,A.currentTime+d+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);os.connect(g).connect(A.destination);os.start(A.currentTime+d);os.stop(A.currentTime+d+.3)});setTimeout(()=>A.close(),900)}}catch(e){}
+  try{if(c){const A=new (window.AudioContext||window.webkitAudioContext)();[0,.09,.18].forEach((d,i)=>{const g=A.createGain(),os=A.createOscillator();os.type="triangle";os.frequency.value=[988,1319,1760][i];g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.18,A.currentTime+d+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);os.connect(g).connect(A.destination);os.start(A.currentTime+d);os.stop(A.currentTime+d+.3)});setTimeout(()=>A.close(),900)}}catch(e){}
   if(c){const cd=o.querySelector(".cd");for(let i=0;i<14;i++){const sp=document.createElement("i");sp.className="sp";const a=i/14*6.283;sp.style.cssText=`left:50%;top:18px;--x:${Math.cos(a)*120}px;--y:${Math.sin(a)*90}px;animation-delay:${i*15}ms`;cd.appendChild(sp)}}
   let fin=false;const close=()=>{if(fin)return;fin=true;o.remove();try{done&&done()}catch(e){}};o.querySelector(".ok").onclick=close;return close};
 const PUSH_GAME_NAMES={brain:"Brain Off",bouta:"Bouta Charbouta",draw:"Picass-Oh!",duel:"Reel Duel",ensan:"Ensan Hayawan Shay2",feud:"Aayle aa Fared Mayle",gn:"Judos Game Night",kart:"Yalla Kart",meme:"Memesis",party:"Judos Party",race:"Reel Duel Race",rkod:"Rkod Wle"};

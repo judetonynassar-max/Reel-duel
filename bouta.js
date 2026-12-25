@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=6";
@@ -1596,7 +1596,7 @@ function startMatch(o){auInit();disposeM();UI.classList.add("hide");UI.innerHTML
 function camFollow(dt){const p=M.player.alive?M.player:(M.spec||M.squads.find(s=>s.alive)||M.player);if(!M.player.alive&&(!M.spec||!M.spec.alive))M.spec=M.squads.find(s=>s.alive);
   const n=p.units.length+p.minions.length,z=BP().set.zoom||1,hgt=(14+Math.min(14,n*.7))*z,back=hgt*.7;const want=new THREE.Vector3(p.x,hgt,p.z+back);if(!M.camI){R3.cam.position.copy(want);M.camI=1}R3.cam.position.lerp(want,1-Math.exp(-dt*5));
   const look=new THREE.Vector3(p.x,0,p.z-3);if(SHK>0){SHK-=dt;look.x+=rnd(-1,1)*SHK*3;look.z+=rnd(-1,1)*SHK*3}R3.cam.lookAt(look)}
-function disposeM(){if(M&&M.scene)M.scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});M=null}
+function disposeM(){if(M&&M.scene)freeScene(M.scene);M=null}
 function chestArrow(){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.6,3),new THREE.MeshBasicMaterial({color:0xFFD93D}));m.rotation.x=Math.PI/2;m.position.set(0,.25,.1);g.add(m);const o2=new THREE.Mesh(new THREE.ConeGeometry(1.45,3.2,3),new THREE.MeshBasicMaterial({color:0x141414}));o2.rotation.x=Math.PI/2;o2.position.set(0,-.05,-.1);g.add(o2);M.scene.add(g);M.arrow=g;g.visible=false}
 function stepArrow(){const g=M.arrow,p=M.player;if(!g||!p)return;let best=null,bd=1e9;M.objs.forEach(o=>{if(o.k!=="chest"||o.cd>0||!o.mesh||!o.mesh.visible)return;const d=Math.hypot(o.x-p.x,o.z-p.z);if(d<bd){bd=d;best=o}});
   g.visible=!!best&&p.alive&&M.phase==="play"&&bd>7;if(!g.visible)return;const a=Math.atan2(best.x-p.x,best.z-p.z),r=5.5+Math.min(4,p.units.length*.3)+Math.sin(performance.now()/180)*.4;g.position.set(p.x+Math.sin(a)*r,.6,p.z+Math.cos(a)*r);g.rotation.y=a}
@@ -1729,7 +1729,7 @@ function playMenu(){const b=BP(),cur=b.lastMode&&HMODES[b.lastMode]?b.lastMode:"
 function worldPick(o){screen(`<h2>Choose a world</h2><div class="bc-list">${WORLDS.map((w,i)=>`<button ${worldOpen(i)?"":"disabled"} data-act="${act("w"+i,()=>{o.world=i;o.map=Math.floor(Math.random()*3);launch(o)})}"><b>${w.ic} ${w.n}</b><i>${worldOpen(i)?"3 maps · "+w.mon.map(m=>MON[m].n).join(", "):"🔒 "+w.need+" portal energy"}</i></button>`).join("")}
   <button data-act="${act("wr",()=>{const ok=WORLDS.map((w,i)=>i).filter(worldOpen);o.world=pick(ok);o.map=Math.floor(Math.random()*3);launch(o)})}"><b>🎲 Random world</b></button></div>${bk(playMenu)}`)}
 function rollMods(force){const m={};if(force){m[force]=1;return m}const k=pick(MODK);m[k]=1;if(!MODS[k].solo&&Math.random()<.3){const k2=pick(MODK.filter(x=>x!==k&&!MODS[x].solo&&!MOD_CLASH.some(c=>c.includes(k)&&c.includes(x))));if(k2)m[k2]=1}return m}
-function launch(o){const E=curEvent();o.mods=o.forceMods||(o.mode==="hatch"?{hatch:1}:o.mode==="practice"&&o.mod===null?{}:rollMods(o.mod||(E.mod&&Math.random()<.35?E.mod:null)));
+function launch(o){/* a choice card of the last match must not stay on top of the new one */ROOT&&ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());const E=curEvent();o.mods=o.forceMods||(o.mode==="hatch"?{hatch:1}:o.mode==="practice"&&o.mod===null?{}:rollMods(o.mod||(E.mod&&Math.random()<.35?E.mod:null)));
   if(o.mode==="league"&&BP().lineup)o.lineup=BP().lineup.map(id=>CHI[id]).filter(Boolean);
   if(o.mode==="lucky"){o.mode="gem";o.lucky=1}if(o.mode==="showdown")o.dur=o.dur||240;shuffleReveal(o,()=>battleStarting(o,()=>startMatch(o)))}
 

@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=6";
@@ -2323,7 +2323,7 @@ function r3init(root){if(R3.renderer)return;const ren=ownGL(THREE,new THREE.WebG
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
 /* leaving the game: the 3D picture, its memory and its listeners all go. Opening it again starts clean */
 function r3free(){if(R3.resize)window.removeEventListener("resize",R3.resize);R3.resize=null;try{R3.renderer&&R3.renderer.release()}catch(e){console.error(e)}R3.renderer=null;if(VT){cancelAnimationFrame(VT.raf);try{VT.r.release()}catch(e){console.error(e)}VT=null}}
-function disposeScene(s){if(!s)return;s.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+const disposeScene=freeScene;
 
 const IKS='stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const IART={

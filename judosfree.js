@@ -14,3 +14,6 @@ export function own(T,r){if(r.release)return r;const has=typeof WeakRef!=="undef
     try{r.setAnimationLoop(null)}catch(e){}try{r.renderLists.dispose()}catch(e){}try{r.dispose()}catch(e){}/* phones allow only a few contexts, so it goes back at once */try{r.forceContextLoss()}catch(e){}
     const c=r.domElement;if(c){try{c.width=c.height=1}catch(e){}c.remove&&c.remove()}};
   return r}
+
+/* between two races or matches the renderer stays, the old place goes: its shapes and its pictures. A picture that is shared simply comes back when it is needed */
+export function freeScene(s){if(!s)return;const seen=new Set();s.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||seen.has(m))continue;seen.add(m);for(const k in m){const t=m[k];if(t&&t.isTexture&&!seen.has(t)){seen.add(t);t.dispose()}}}});if(s.background&&s.background.isTexture)s.background.dispose()}
