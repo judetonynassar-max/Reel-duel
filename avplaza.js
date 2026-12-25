@@ -1,6 +1,6 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=7";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=7";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=8";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=8";

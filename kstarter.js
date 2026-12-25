@@ -1,6 +1,6 @@
 /* YALLA KART · Abu Hamam, the race starter: a fat old pigeon with a tarboush and a moustache, in a straw basket under two balloons.
    He hangs the lights over the road at the start, comes back with a board on every lap, and waves the flag at the end. */
-import {Pile} from "./kmoon.js?v=3";
+import {Pile} from "./kmoon.js?v=4";
 const PI=Math.PI,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t);
 function make(T){const g=new T.Group(),body=new T.Group(),I=new T.Matrix4();g.add(body);const P=Pile(T,null,body,1,.5);
   /* two balloons, ropes, basket */for(const [x,c,c2] of [[-1.5,"#e63946","#fff"],[1.5,"#ffd23f","#e8842a"]]){P.ball(c,I,x,6.6,0,1.7,0,1.15);P.ball(c2,I,x-.5,7.3,1.15,.45,1);P.cone(c,I,x,4.5,0,.4,.6);P.box("#f4ead0",I,x*.7,3.2,0,.07,3,.07,[0,0,-x*.24])}

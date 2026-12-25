@@ -1,9 +1,9 @@
 /* YALLA KART · Mashewe Cup: Coral Beach, Jeita Falls, Phantom Planks, Classic Raceway */
-import {track,PI,TAU,mod,cl,sm,mix} from "./kkit.js?v=2";
+import {track,PI,TAU,mod,cl,sm,mix} from "./kkit.js?v=3";
 const L={yolo:"EL DUNYA YOLO",lol:"UH LOLOLOLOLO",fan:"FANTOURA FANTIR FANTIR",ham:"SHERE3 L HAMRA",kher:"KHERBET ANAFAR",mos:"MOSS..TAFA",tash:"TASH SHAAER BADANE"};
 
 /* ================= 17 · Coral Beach ================= */
-const beach=track({name:"Coral Beach",th:"beach",desc:"A cobbled seaside village and a wide open beach, with grumpy ducks and the sea on your left.",len:1200,w:26,
+const beach=track({name:"Coral Beach",th:"beach",desc:"A cobbled seaside village and a wide open beach, with grumpy ducks and the sea on your left.",len:1420,len0:1200,w:26,
   px:[[79,135,9,26],[79,112,9.4,26],[78,88,9,26],[79,66,7.6,27],[87,51,5.6,28],[101,44,3.6,32],[119,46,2,42],[129,57,1.6,48],[127,73,1.5,48],[115,85,1.5,46],[103,99,1.5,46],[97,117,1.5,46],[98,134,1.5,46],[106,149,1.5,46],[120,158,1.5,46],[136,164,1.5,44],[146,174,1.5,42],[146,186,1.7,40],[133,194,2,36],[119,200,2.8,31],[112,212,4,28],[106,223,5.2,27],[95,228,6.4,27],[85,220,7.6,27],[80,205,8.4,26],[79,182,9,26],[79,158,9,26]],
   theme:{sh:7,sky:0x4aa3ee,fog:0xbfe6ff,fogR:[260,1100],light:1.15},
   custom(C){C.row([90,48],6);C.row([126,162],6,.8);C.row([80,203],5);
@@ -42,7 +42,7 @@ const beach=track({name:"Coral Beach",th:"beach",desc:"A cobbled seaside village
     for(let k=0;k<7;k++){const [g,P2]=S.group(),I=new T.Matrix4();P2.box("#fff",I,-.9,0,0,2,.12,.5,[0,0,-.3]);P2.box("#fff",I,.9,0,0,2,.12,.5,[0,0,.3]);P2.ball("#fff",I,0,0,.2,.4);P2.done();const [a,b]=M(S.rnd(60,180),S.rnd(20,220));A.push(t=>{g.position.set(a+Math.cos(t*.4+k)*30,24+k*2+Math.sin(t+k)*2,b+Math.sin(t*.4+k)*30);g.rotation.y=-t*.4-k;g.rotation.z=Math.sin(t*5+k)*.15})}}});
 
 /* ================= 18 · Jeita Falls ================= */
-const falls=track({name:"Jeita Falls",th:"falls",desc:"A short clay loop round a deep pool, with water crossing the road, a timber bridge and a row of boost strips.",len:993,w:42,
+const falls=track({name:"Jeita Falls",th:"falls",desc:"A short clay loop round a deep pool, with water crossing the road, a timber bridge and a row of boost strips.",len:1240,len0:993,w:42,
   px:[[76,114,7,42],[77,93,7,42],[80,73,6.6,43],[88,57,6,44],[101,47,5.4,44],[117,44,5,44],[132,48,5,44],[143,60,5,44],[149,77,5.6,40],[150,98,6.4,38],[150,120,6,38],[156,138,5.4,42],[169,150,5,44],[178,164,5,46],[176,180,5,46],[165,193,5,46],[149,200,5.2,46],[133,197,5.6,44],[117,192,6,42],[100,194,6.4,42],[86,188,6.8,42],[78,175,7,42],[76,155,7,42],[76,134,7,42]],
   theme:{sh:2,sky:0x63b6f0,fog:0xcfe8f5,fogR:[260,1000]},slow:[.05,4,.8],
   custom(C){C.row([149,118],6);C.row([152,199],6,.8);C.row([76,150],5);
@@ -99,7 +99,7 @@ const ghost=track({name:"Phantom Planks",th:"haunted",desc:"A pier of creaking p
     S.air(80,0xa8b8e8,{v:-.6,size:.35})}});
 
 /* ================= 20 · Classic Raceway ================= */
-const race=track({name:"Classic Raceway",th:"raceway",desc:"Long bends between green hills, a hairpin round a giant mushroom and a straight through the big green pipe.",len:1625,w:25,
+const race=track({name:"Classic Raceway",th:"raceway",desc:"Long bends between green hills, a hairpin round a giant mushroom and a straight through the big green pipe.",len:2020,len0:1625,w:25,
   px:[[43,114,2,25],[43,97,2,25],[47,85,2,26],[60,76,2,26],[75,69,2,26],[87,66.5,2,27],[95,71,2,27],[95,84,2,26],[93,96,2,26],[98,107,2,26],[111,115,2,25],[127,120,2,25],[143,121.6,2,25],[153,116,2,26],[159,103,2,25],[164,90,2,25],[172,80,2,27],[182,77.6,2,28],[188.6,85,2,28],[188,97,2,26],[181,108,2,25],[178.6,119,2,25],[184,130,2,25],[189.6,142,2,25],[190,160,2,25],[190,180,2,25],[189.6,196,2,27],[182,206,2,28],[170,205,2,28],[164.6,195,2,27],[163.6,180,2,26],[158,167,2,27],[146,162,2,26],[128,162,3,26],[108,162,4.4,27],[88,162,4.2,27],[68,161,2.4,26],[52,157.6,2,27],[44,148,2,27],[43,132,2,25]],
   theme:{sh:9,sky:0x3f8ff0,fog:0xc4e4ff,fogR:[300,1200]},slow:[.05,4,.8],
   custom(C){C.row([66,73],5);C.row([112,115],5);C.row([186,134],5);C.row([164,194],5);C.pad([190,170],{lat:-.4,w:9});C.pad([112,162],{lat:0,w:10});C.pad([43,104],{lat:.4,w:8});

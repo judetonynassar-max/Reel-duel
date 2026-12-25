@@ -1,5 +1,5 @@
 import {own as ownGL} from "./judosfree.js?v=1";
-import {paint} from "./judoslook.js?v=7";
+import {paint} from "./judoslook.js?v=8";
 import {buildCup} from "./gncup.js?v=2";
 /* GAME NIGHT TAB: the little live stage behind the Game Night title. Real Judos avatars, Malek in the middle, the player's own avatar in front.
    tabStage({THREE,AV3,SH,el,look}) starts by itself and cleans up when the tab is left. Tap anybody to make them dance. */

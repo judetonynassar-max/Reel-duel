@@ -1,7 +1,7 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Aayle aa Fared Mayle — team survey game show (inspired by the classic family survey show format).
    The room creator's phone referees everything (scores, timers, turns, buzzers), like the other Judos games. */
-import {paint} from "./judoslook.js?v=7";
+import {paint} from "./judoslook.js?v=8";
 import * as FC from "./feudcore.js?v=1";
 import * as FS from "./feudshow.js?v=1";
 let J=null,ROOT=null,R=null,HT=null,CT=null,AC=null,THREE=null,CAST=null,AV3=null,S3=null;

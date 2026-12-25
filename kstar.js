@@ -2,13 +2,13 @@
    A ribbon of light above a planet. Order of a lap: fenced start, lip and a long dive, dip under the ribbon, climbing left turn,
    a floor that swells like waves, wide straight, two rings with holes, narrow twist, star launcher, high road with four speed strips,
    a left corkscrew, a split in two, a hop, the glass tube, a last left turn home. Most edges have no fence. */
-import {Pile} from "./kmoon.js?v=3";
+import {Pile} from "./kmoon.js?v=4";
 const PI=Math.PI,TAU=PI*2,mod=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t);
 /* [x, y, height] on a 240 x 260 sheet, y down. One step on the sheet is 3.05 units */
 const PX=[[73,80,46],[85,80,46],[98,80,46.5],[107,80,46],[114,80,43],[122,80,33],[131,80,21],[140,80,13],[148,80,9.5],[157,80,10],[166,80,13.4],[173,77.5,17.4],[177,71,21],[177,62,24],[174,53,27],[170,45.5,29],[164,41,30.5],[157,42,31.5],[153,48.5,32],[152,58,32],[152,70,31],[152,82,30.5],[152,94,31],[152,104,31.5],[152,114,29],[152,126,26.4],[152,137,25],[152,146,24.5],[152,157,24],[152,168,23.6],[152,178,23.2],[150.4,186,22.8],[146.6,193,22.4],[144.8,199,22],[147.4,204.6,22],[153,208.6,22.6],[158.6,212.8,23.6],[161,218.6,24.6],[157.4,224,26],[148,225.4,27.6],[140,222.4,29],[134,215.6,30.6],[132,208,32.4],[131.4,200,34],[127.6,176,46],[122.6,142,57],[118.6,114,63],[118,103,64],[118,94,65],[118.4,86.6,66],[121.6,80,67],[127,74,68],[132.6,68.6,69],[138.4,63,69.6],[143,56.6,68],[142.6,49.4,65],[136.6,45.4,62.4],[128,45.6,60.4],[117,47,58.8],[106,48.4,57.6],[96,50,56.6],[86,52,55.6],[76,54.4,55],[68,56.8,54.8],[60,59.6,54.4],[52,61.8,54],[42,63,53],[33,65,52],[25.6,70,50.6],[22,78,49],[25,86.4,47.8],[33,91.2,47],[42,89.4,46.4],[50,84,46],[58,80.6,46],[66,80,46]];
 const U=(x,y)=>[x-100,y-130];
 export const line=PX.map(([x,y,h])=>[...U(x,y),h]);
-export const SCALE=3.05/1.06;
+export const SCALE=3.05*1.29/1.06;
 export const NAME=["Galaxy Ribbon","galaxy","A ribbon of light above a planet: a giant dive, two rings with holes, a star launcher and hardly any fences."];
 export const theme={boost:0,ramp:0,cannon:0,mud:0,haz:[],dec:[],edge:"wall",sh:0,light:1.25,rainbow:0,stars:0,hill:3,road:0xffffff,gnd:0x05030f,offc:0x05030f,wall:0xffffff,sky:0x05030f,fog:0x0a0620,fogR:[500,1900],bare:1,noGround:1};
 

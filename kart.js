@@ -1,23 +1,23 @@
 import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {paint} from "./judoslook.js?v=7";
+import {paint} from "./judoslook.js?v=8";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
-import * as MOON from "./kmoon.js?v=3";
-import * as FORT from "./kfort.js?v=2";
-import * as STAR from "./kstar.js?v=2";
+import * as MOON from "./kmoon.js?v=4";
+import * as FORT from "./kfort.js?v=3";
+import * as STAR from "./kstar.js?v=3";
 import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=1";
 import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=2";
 import {itemModel,boxMesh,boxTick,boxBurst,ITEMCSS} from "./kitems.js?v=1";
 import {step as abuHamam} from "./kstarter.js?v=1";
-import {tracks as CUP1} from "./kcup1.js?v=2";
-import {tracks as CUP2} from "./kcup2.js?v=2";
-import {tracks as CUP3} from "./kcup3.js?v=2";
-import {tracks as CUP5} from "./kcup5.js?v=2";
-import {tracks as CUP6} from "./kcup6.js?v=2";
-import {tracks as CUP7} from "./kcup7.js?v=2";
-import {tracks as CUP8} from "./kcup8.js?v=2";
+import {tracks as CUP1} from "./kcup1.js?v=3";
+import {tracks as CUP2} from "./kcup2.js?v=3";
+import {tracks as CUP3} from "./kcup3.js?v=3";
+import {tracks as CUP5} from "./kcup5.js?v=3";
+import {tracks as CUP6} from "./kcup6.js?v=3";
+import {tracks as CUP7} from "./kcup7.js?v=3";
+import {tracks as CUP8} from "./kcup8.js?v=3";
 /* tracks made with the toolkit (kkit.js), by number */
 const XT={...CUP1,...CUP2,...CUP3,...CUP5,...CUP6,...CUP7,...CUP8};
 
@@ -2344,8 +2344,8 @@ function engineSnd(on,spd){const c=AU.ctx;if(!c)return;if(on&&!AU.eng){const o=c
 const R3={};
 /* picture settings of the race: see judoslook.js */
 const KFOC={v:null};
-const KLOOK=g=>{const p=g&&(g.player||g.karts[0]);if(!KFOC.v)KFOC.v=new THREE.Vector3();p&&p.mesh?KFOC.v.copy(p.mesh.position):KFOC.v.set(0,0,0);return{name:"kart",careful:1,focus:KFOC.v,reach:g?62:34,scale:.42,ao:1.5,ground:false,pattern:[0,.55,.8,1],soft:()=>g?g.karts.map(k=>k.mesh):[],cartoon:1.04,vignette:.2,vivid:1.24,bloom:.28,glowFrom:1.1,air:.76,sunUp:1.7,mist:.06}};
-function r3init(root){if(R3.renderer)return;const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"}));ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;
+const KLOOK=g=>{const p=g&&(g.player||g.karts[0]);if(!KFOC.v)KFOC.v=new THREE.Vector3();p&&p.mesh?KFOC.v.copy(p.mesh.position):KFOC.v.set(0,0,0);return{name:"kart",rich:1,careful:1,focus:KFOC.v,reach:g?62:34,scale:.42,ao:1.5,ground:false,pattern:[0,.55,.8,1],soft:()=>g?g.karts.map(k=>k.mesh):[],cartoon:1.04,vignette:.2,vivid:1.24,bloom:.28,glowFrom:1.1,air:.76,sunUp:1.7,mist:.06}};
+function r3init(root){if(R3.renderer)return;const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"}));ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.outputColorSpace=THREE.SRGBColorSpace;
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
 /* leaving the game: the 3D picture, its memory and its listeners all go. Opening it again starts clean */
 function r3free(){if(R3.resize)window.removeEventListener("resize",R3.resize);R3.resize=null;try{R3.renderer&&R3.renderer.release()}catch(e){console.error(e)}R3.renderer=null;if(STAGE){STAGE.free();STAGE=null}if(VT){cancelAnimationFrame(VT.raf);try{VT.r.release()}catch(e){console.error(e)}VT=null}}

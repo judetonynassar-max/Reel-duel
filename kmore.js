@@ -1,14 +1,14 @@
 /* YALLA KART · the second look: the places, details and characters that fill every track.
    more(S) runs after a track has built its own scenery. Places are written the way they were checked:
    a point of the lap counted in sixteenths, a side as the driver sees it, and metres from the edge of the road. */
-import {Pile} from "./kmoon.js?v=3";
+import {Pile} from "./kmoon.js?v=4";
 import {props} from "./kprops.js?v=1";
 import {cups,haz as HZ} from "./kplaces.js?v=1";
 const TAU=Math.PI*2,mod=(a,n)=>(a%n+n)%n;
 
 /* the extra things have piles of their own, cut into short stretches: a stretch far from the camera is not drawn, so phones stay quick */
-const FAR=370;
-export function more(name,S){const f=cups[name];if(!f)return;const Q0=S.Q,G=S.G;S.Q=Pile(S.T,S.tr,G,-150,S.glow);f(S,place(S));const n=G.children.length;S.Q.done();S.Q=Q0;const c=G.children.slice(n).map(m=>{m.geometry.computeBoundingSphere();const b=m.geometry.boundingSphere;return[m,b.center.x,b.center.z,b.radius]});let k=0;S.A.push((t,cam)=>{if(!cam||(k++%6))return;const x=cam.position.x,z=cam.position.z;for(const [m,a,b,r] of c)m.visible=Math.hypot(a-x,b-z)-r<FAR})}
+const FAR=330;
+export function more(name,S){const f=cups[name];if(!f)return;const Q0=S.Q,G=S.G;S.Q=S.keepOff(Pile(S.T,S.tr,G,-150,S.glow));f(S,place(S));const n=G.children.length;S.Q.done();S.Q=Q0;const c=G.children.slice(n).map(m=>{m.geometry.computeBoundingSphere();const b=m.geometry.boundingSphere;return[m,b.center.x,b.center.z,b.radius]});let k=0;S.A.push((t,cam)=>{if(!cam||(k++%6))return;const x=cam.position.x,z=cam.position.z;for(const [m,a,b,r] of c)m.visible=Math.hypot(a-x,b-z)-r<FAR})}
 export const has=name=>!!cups[name];
 
 /* helpers bound to one track */

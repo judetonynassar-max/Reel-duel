@@ -3,13 +3,13 @@
    red earth start, planks that roll like waves, jump through the lion's mouth, throne hall, rolling carpet floor, zig-zag corridors
    with a stomper, open balcony over the lava, long jump into the lava hall, two ways round the fire-breathing lion, jump,
    a full turn that climbs over its own entrance, twin stompers, grate bridge, last jump, brick road, lava geysers. */
-import {Pile} from "./kmoon.js?v=3";
+import {Pile} from "./kmoon.js?v=4";
 const PI=Math.PI,TAU=PI*2,mod=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t);
 /* [x, y, height] on a 400 x 830 sheet, y down */
 const PX=[[260,570,9],[260,535,9],[260,492,10],[260,452,13],[260,405,14],[260,365,14],[259,330,14.5],[258,290,16],[258,235,15],[258,190,14],[256,158,13],[239,139,13],[204,136,13.4],[173,134,14],[156,118,14.5],[155,92,15],[153,65,13],[138,50,12],[115,52,12.4],[95,61,13.4],[76,64,14.4],[63,80,15.4],[62,110,16.4],[62,140,17],[62,176,6],[62,222,3],[62,270,1.5],[62,330,1],[62,385,.5],[62,440,0],[62,490,0],[62,524,1.5],[62,550,-7],[65,576,-8.6],[71,605,-9.4],[65,639,-9.6],[40,661,-8.8],[8,652,-6.5],[-11,622,-2.5],[-2,589,3],[26,569,7.4],[60,567,8.6],[92,583,8.8],[112,615,8.8],[128,648,9.2],[143,676,10.4],[157,702,12],[174,728,5],[190,754,4.4],[206,778,3.2],[223,792,2.4],[245,780,2.4],[258,752,3.2],[262,715,5],[262,670,6.4],[261,620,8]];
 const U=(x,y)=>[x-150,y-420];
 export const line=PX.map(([x,y,h])=>[...U(x,y),h]);
-export const SCALE=1.17;
+export const SCALE=1.17*1.24;
 export const NAME=["Iron Fortress","fortress","A lion citadel on lava: rolling floors, stone stompers, four real jumps and a statue that breathes fire."];
 export const theme={boost:0,ramp:0,cannon:0,mud:0,haz:[],dec:[],edge:"wall",sh:1.6,light:1.12,road:0x4a4348,gnd:0x1b1418,offc:0x3a2f38,wall:0x6a5f70,wall2:0x6a5f70,sky:0x2a0a12,fog:0x32101a,fogR:[70,520],bare:1};
 

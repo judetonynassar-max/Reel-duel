@@ -1,8 +1,8 @@
 /* YALLA KART · Keserwan Cup: Frost Land, Pirate Cove, Jounieh Square, Mud Stadium */
-import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar} from "./kkit.js?v=2";
+import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar} from "./kkit.js?v=3";
 
 /* ================= 21 · Frost Land ================= */
-const frost=track({name:"Frost Land",th:"ice",desc:"Slippery ice between freezing water and white cliffs, then a deep blue cave full of penguins.",len:2233,w:36,
+const frost=track({name:"Frost Land",th:"ice",desc:"Slippery ice between freezing water and white cliffs, then a deep blue cave full of penguins.",len:2400,len0:2233,w:36,
   px:[[177,136,2,36],[178,124,2,36],[180,115,2,38],[188,107,2,38],[186,98,2,36],[173,91,2,36],[164,82,2,36],[153,78,2,38],[148,65,2,36],[143,55,2,38],[137,61,2,38],[131,72,2,46],[121,80,2,50],[113,91,2,40],[101,98,2,42],[88,106,2,46],[80,119,1.4,46],[76,135,1,44],[66,152,1,42],[53,166,1,46],[48,181,1,50],[55,195,1,54],[69,203,1,54],[83,199,1,54],[93,190,1,46],[91,181,1,42],[80,177,1.2,40],[75,167,1.6,38],[81,155,2,40],[93,145,2,42],[108,139,2,42],[124,138,2,44],[136,146,2,48],[147,160,2,48],[158,171,2,46],[168,165,2,40],[175,151,2,37]],
   theme:{sh:2,ice:1,sky:0x4f8fe6,fog:0xdcebfa,fogR:[260,1150],light:1.2},slow:[.035,7,.68],glow:.62,
   custom(C){C.cave=C.rg([88,106],[79,158]);C.row([186,97],5);C.row([122,79],6);C.row([54,193],6);C.row([106,140],6);
@@ -31,7 +31,7 @@ const frost=track({name:"Frost Land",th:"ice",desc:"Slippery ice between freezin
     S.arrows(rg([84,198],[94,186]),"L",{d:-1,bg:"#e63946"});S.arrows(rg([152,170],[164,170]),"R",{d:-2});S.air(150,0xffffff,{v:-3.4,size:.42})}});
 
 /* ================= 22 · Pirate Cove ================= */
-const cove=track({name:"Pirate Cove",th:"island",desc:"Sand banks and shallow crossings in a bright sea, with crabs at your feet and cannonballs from the pirate ship.",len:1459,w:42,
+const cove=track({name:"Pirate Cove",th:"island",desc:"Sand banks and shallow crossings in a bright sea, with crabs at your feet and cannonballs from the pirate ship.",len:1750,len0:1459,w:42,
   px:[[182,158,2.4,42],[181,142,3,42],[180,125,3,42],[180,109,2.4,40],[181,93,1.6,38],[179,77,1.8,38],[170,67,2.4,40],[154,65,3,42],[137,64,3,42],[118,62,2.6,40],[100,60.6,1.4,38],[84,62,2,40],[69,66,3,42],[58,75,3,40],[54,88,2.6,38],[56,101,2.4,38],[54,114,1.4,36],[47,127,.9,36],[42,141,.9,36],[41,157,2,38],[44,173,3,40],[54,185,3,40],[69,191,2.6,40],[84,193,1.2,36],[100,193.6,2.4,40],[117,195,3,42],[134,199,3,42],[151,202,3,42],[167,200,2.8,42],[179,190,2.4,40],[184,175,2.2,40]],
   theme:{sh:9,sky:0x36b4e8,fog:0xc6f2ff,fogR:[300,1200],light:1.2},slow:[.05,5,.78],
   custom(C){C.row([152,65],5);C.row([47,127],3,.5);C.row([42,140],4,.6);C.row([150,202],6);
@@ -54,7 +54,7 @@ const cove=track({name:"Pirate Cove",th:"island",desc:"Sand banks and shallow cr
     S.bill([180,86],"R",L.mos,"#e63946","#fff",{d:1,y:4});S.bill([140,64],"L",L.yolo,"#ffd23f","#14306a",{d:1,y:4});S.bill([50,80],"R",L.lol,"#ff5ad0","#fff",{d:1,y:4});S.bill([48,181],"R",L.kher,"#14306a","#ffd23f",{d:1,y:4,t:.7});S.bill([128,198],"R",L.tash,"#2a9d5a","#fff",{d:1,y:4,w:26})}});
 
 /* ================= 23 · Jounieh Square ================= */
-const square=track({name:"Jounieh Square",th:"medsq",desc:"From the old square into narrow stone lanes and steps, out along the bay, then a flying jump off the drawbridge.",len:1987,w:26,
+const square=track({name:"Jounieh Square",th:"medsq",desc:"From the old square into narrow stone lanes and steps, out along the bay, then a flying jump off the drawbridge.",len:2510,len0:1987,w:26,
   px:[[43,162,6,30],[43,142,6.4,30],[43,120,6.8,28],[42.6,104,7,28],[40,91,7,34],[37.6,80,7,38],[42,71.6,7,38],[51,72,7,32],[60,79,7,26],[74,82,7,24],[83,78,7,25],[86,66.6,7,25],[93,60,7,25],[106,59.6,7,24],[116,65,7,25],[119.6,77,6.4,25],[124.6,88,4,25],[136,91,3.4,24],[146,98,3.2,25],[149,111,2.6,24],[149.4,128,1.6,24],[147.6,144,1.6,25],[145,157,1.6,27],[148.6,169,1.6,28],[159,175.4,1.6,27],[175,176,1.6,27],[188,177,1.6,28],[193.6,186,1.6,28],[188.6,198,1.6,28],[176,205,1.8,28],[160,205,2,29],[147,202.6,3,28],[137,202,8,26],[132,202,11,26],[122,202,9,26],[112,202,3.4,26],[100,201.6,3,27],[91,197.4,3.4,26],[84,190.6,4,26],[75,188.6,4.6,26],[66,193,5.2,27],[55,195,5.8,30],[46.6,189,6,32],[43.4,177,6,31]],
   theme:{sh:2,sky:0x3f96ee,fog:0xcfe9ff,fogR:[260,1100],light:1.15},slow:[.045,6,.7],
   custom(C){C.row([79,81],4);C.row([148,104],4);C.row([172,205],6);C.row([60,195],5);C.br=C.gap([133,202],[123.4,202],{pow:.66,padw:.7});
@@ -83,10 +83,10 @@ const square=track({name:"Jounieh Square",th:"medsq",desc:"From the old square i
     S.arrows(rg([36.8,82],[44,71]),"L",{d:3,bg:"#d8743a",step:6});S.arrows(rg([188,177],[194,190]),"L",{d:.6,bg:"#d8743a"})}});
 
 /* ================= 24 · Mud Stadium ================= */
-const mud=track({name:"Mud Stadium",th:"dirt",desc:"A packed dirt stadium at dusk: banked mud, two huge jumps that cross over the track, and rings of fire.",len:2029,w:34,
+const mud=track({name:"Mud Stadium",th:"dirt",desc:"A packed dirt stadium at dusk: banked mud, two huge jumps that cross over the track, and rings of fire.",len:2450,len0:2029,w:34,
   px:[[117,147,4,32],[117,131,4,34],[116,115,4,34],[119,102,3,36],[128,96,2,34],[139,96,1.4,32],[150,96,2,34],[159,101,3,36],[163.6,113,4,34],[164,130,4,34],[161,146,4,36],[150,153,4.4,36],[141,147,5,34],[138.4,134,7,30],[138,120,11.6,28],[138,110,15.4,28],[138.4,84,11,30],[140.4,70,6,32],[145.6,57,4.4,34],[144.6,45,4,36],[134,40.6,4,36],[120,44,4.6,34],[104,48,5.4,34],[88,50,5,35],[77,57,4.4,36],[73,72,4,34],[72.6,92,4,34],[73,115,4,34],[73.4,138,4,34],[74.6,160,4,35],[81,176,3.4,36],[94,183,2.4,34],[108,184,1.6,32],[124,184,1.6,32],[142,184,3,34],[158,185,4.4,35],[167.6,190,5,36],[164,198,5,36],[151,200.4,5,34],[143,209,5,34],[137.4,222,5,36],[127,229,5.4,36],[118.6,222,6.4,33],[117,212,10,28],[117,202,15.4,28],[117,172,11,30],[117,160,6,31]],
   theme:{sh:4,sky:0xc8542a,fog:0x7a3a28,fogR:[260,900],light:1.05},slow:[.05,5,.74],
-  custom(C){C.g1=C.gap([138,108],[138.4,88],{pow:1,padw:.8});C.g2=C.gap([117,199],[117,182.6],{pow:1,padw:.8});
+  custom(C){C.g1=C.gap([138,108],[138.4,88],{pow:1,padw:.8});C.g2=C.gap([117,193.4],[117,178],{pow:1,padw:.8,full:1});
     C.row([116.6,122],5);C.row([146,48],5);C.row([73,150],6);C.row([158,185],5);C.ramp([133,96],{pow:.72});
     C.pad([124,98.6],{w:16});C.pad([163.8,122],{lat:-.4,w:10});C.pad([100,49],{lat:.4,w:10});C.pad([73,104],{lat:-.45,w:10});C.pad([90,182],{w:14});C.pad([147,204],{lat:.4,w:10});
     C.bank([159,100],[160,148],.13);C.bank([146,58],[128,41],-.11);C.bank([86,50],[73,72],-.11);C.bank([75,162],[94,183],-.12);C.bank([162,187],[156,200],.13);C.bank([140,218],[118,222],.12);

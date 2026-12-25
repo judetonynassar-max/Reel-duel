@@ -1,6 +1,6 @@
 /* YALLA KART · toolkit for the hand-made tracks. A track is a small description: points traced on a 240 x 260 sheet with height and
    width, a few features, and its own scenery. This file turns that into road, terrain, sky, fences and props. */
-import {Pile} from "./kmoon.js?v=3";
+import {Pile} from "./kmoon.js?v=4";
 import * as MORE from "./kmore.js?v=1";
 export const PI=Math.PI,TAU=PI*2,mod=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=q=>{for(let it=0;it<2;it++){const o=[];for(let k=0;k<q.length;k++){const a=q[k],b=q[(k+1)%q.length];o.push([0,1,2].map(j=>mix(a[j],b[j],.25)),[0,1,2].map(j=>mix(a[j],b[j],.75)))}q=o}return q};
@@ -23,9 +23,9 @@ function custom(sp,tr,X){const {N,P,W,TX,TZ,K}=tr,{used,SC}=X,fl=tr.mirror?-1:1;
   C.bounce=(a,o={})=>{const i=ix(a);used.push(i);tr.feat.push({k:"bounce",i,len:3,lat:(o.lat||0)*W[i]/2*fl,w:o.w||8})};
   C.row=(a,n=5,f=.76)=>{const i=ix(a);used.push(i);const w=W[i]*f;for(let k=0;k<n;k++)tr.boxes.push({i,lat:-w/2+w*k/(n-1),t:0})};
   /* a hole in the road from a to b, with a ramp and a boost before it */
-  C.gap=(a,b,o={})=>{const s=rg(a,b);tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);if(!o.noramp){/* fast enough for the hole in every class */let cy=o.carry||40;const pw=o.pow||1,dy=tr.P[s.b%N].y-tr.P[mod(s.a-1,N)].y,far=(s.l+5)*tr.L/N;for(let k=0;k<8;k++){const vy=Math.min(14,7+cy*.16)*pw,T2=(vy+Math.sqrt(Math.max(1,vy*vy-60*dy)))/30;cy=Math.max(cy,Math.min(58,far/T2))}C.ramp(s.a-1,{pow:pw,carry:cy});if(!o.nopad)C.pad(s.a-12,{w:W[mod(s.a-12,N)]*(o.padw||.8)})}return s};
+  C.gap=(a,b,o={})=>{const s=rg(a,b);/* a longer lap keeps its jumps as they were */if(sp.len0&&!o.full){const w=Math.max(4,Math.round(s.l*sp.len0/sp.len));s.a=mod(s.a+((s.l-w)>>1),N);s.l=w;s.b=mod(s.a+w,N)}tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);if(!o.noramp){/* fast enough for the hole in every class */let cy=o.carry||40;const pw=o.pow||1,dy=tr.P[s.b%N].y-tr.P[mod(s.a-1,N)].y,far=(s.l+5)*tr.L/N;for(let k=0;k<8;k++){const vy=Math.min(14,7+cy*.16)*pw,T2=(vy+Math.sqrt(Math.max(1,vy*vy-60*dy)))/30;cy=Math.max(cy,Math.min(58,far/T2))}C.ramp(s.a-1,{pow:pw,carry:cy});if(!o.nopad)C.pad(s.a-12,{w:W[mod(s.a-12,N)]*(o.padw||.8)})}return s};
   /* a chain of bounce pads over a hole: r = radius of a pad */
-  C.hops=(a,list,b,o={})=>{const s=rg(a,b),r=o.r||11,hl=Math.round(r/(tr.L/N)*.86),vy=o.vy||12;tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);tr.openAt=tr.openAt||new Uint8Array(N);const c=list.map(p=>q(...p));
+  C.hops=(a,list,b,o={})=>{const s=rg(a,b),r=o.r||11*(sp.len0?Math.min(1.18,sp.len/sp.len0):1),hl=Math.round(r/(tr.L/N)*.86),vy=o.vy||12;tr.gapAt=tr.gapAt||new Uint8Array(N);for(let j=1;j<s.l;j++)tr.gapAt[mod(s.a+j,N)]=1;(C.gaps||(C.gaps=[])).push(s);tr.openAt=tr.openAt||new Uint8Array(N);const c=list.map(p=>q(...p));
     for(let j=1;j<s.l;j++){const i=mod(s.a+j,N);tr.openAt[i]=3;W[i]=2*(r-1.2-(tr.sh||0))}
     c.forEach((i,k)=>{for(let j=-hl;j<=hl;j++)tr.gapAt[mod(i+j,N)]=0;tr.feat.push({k:"ramp",i:mod(i-hl,N),len:hl*2+1,lat:0,w:r*2,nomesh:1,hop:k<c.length-1?c[k+1]:mod(s.b+7,N),vy});used.push(i)});
     const i=C.ramp(s.a-1);tr.feat[tr.feat.length-1].hop=c[0];tr.feat[tr.feat.length-1].vy=vy;void i;(C.pads||(C.pads=[])).push(...c.map(i=>({i,r,hl})));return s};
@@ -57,7 +57,9 @@ function custom(sp,tr,X){const {N,P,W,TX,TZ,K}=tr,{used,SC}=X,fl=tr.mirror?-1:1;
 /* ---------------------------------------------------------------- scenery ---------------------------------------------------------------- */
 const TXC={};
 function scene(sp,tr,R,D){const T=D.THREE,{N,P,TX,TZ,W,group:G}=tr,C=tr.kt,A=tr.alive||(tr.alive=[]),fl=C.fl,Q=Pile(T,tr,G,-260,sp.glow==null?.34:sp.glow),{q,rg,inS,pos}=C,sh=tr.sh||0,OP=tr.openAt||new Uint8Array(N),IN=tr.inner||new Float32Array(N),tex=(w,h,f)=>{const t=D.tex(w,h,f);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
-  const S={glow:sp.glow==null?.34:sp.glow,T,D,tr,C,Q,A,G,R,N,W,P,fl,q,rg,inS,sh,tex,mod,cl,sm,mix};
+  const S={k:sp.len0?sp.len/sp.len0:1,glow:sp.glow==null?.34:sp.glow,T,D,tr,C,Q,A,G,R,N,W,P,fl,q,rg,inS,sh,tex,mod,cl,sm,mix};
+  /* no big rock may stand in the road, whatever the size of the lap */
+  const keepOff=S.keepOff=q=>{const v=new T.Vector3(),put=q.rock;q.rock=(c,f,x,y,z,a,h,b,r,g)=>{const m=Math.max(a,b);if(m>5){v.set(x,y,z).applyMatrix4(f);for(let j=0;j<N;j+=3){const p=P[j];if(v.y-h*.75<p.y+5&&v.y+h*.8>p.y+.5&&Math.hypot(p.x-v.x,p.z-v.z)<W[j]/2+m*.4)return}}put(c,f,x,y,z,a,h,b,r,g)};return q};keepOff(Q);
   const X3=new T.Vector3(1,1,1),QT=new T.Quaternion(),UP=new T.Vector3(0,1,0);
   const E=S.E=i=>W[mod(i,N)]/2+1.2+sh,gap=S.gap=i=>tr.gapAt?tr.gapAt[mod(i,N)]:0,rnd=S.rnd=(a,b)=>a+R()*(b-a),pick=S.pick=a=>a[Math.floor(R()*a.length)];
   const F=S.F=(i,lat=0,up=0,face=0)=>{i=mod(Math.round(i),N);return new T.Matrix4().compose(tr.at(i,lat,up),QT.setFromAxisAngle(UP,-Math.atan2(TZ[i],TX[i])-PI/2+face).clone(),X3)};
