@@ -12,10 +12,10 @@ const beach=track({name:"Coral Beach",th:"beach",desc:"A cobbled seaside village
     C.beach=C.rg([112,45],[136,193]);C.town=C.rg([80,206],[82,58])},
   scene(S){const {C,Q,F,E,N,rg,T,A,M,D,R}=S,p=S.paint,B=C.beach,on=(i,m=0)=>S.inS(i,B,m);
     const cob=p.cobble(),sand=p.sand("#efdfae"),wet=p.sand("#d9d2c0"),gr=p.grass("#74c43f","#8dda52","#58a52e");
-    S.floor([[i=>on(i),sand,.42],[i=>on(i,7),wet,.4],[null,cob,.36]]);S.kerb(i=>!on(i,3),p.brick("#c86a3c","#b0562e","#7a3a1c",64,64),1.3,.5);
-    S.verge(gr,{test:i=>!on(i,6)});S.verge(sand,{test:i=>on(i,6),em:.42});
+    S.floor([[i=>on(i),sand,.26],[i=>on(i,7),wet,.3],[null,cob,.36]]);S.kerb(i=>!on(i,3),p.brick("#c86a3c","#b0562e","#7a3a1c",64,64),1.3,.5);
+    S.verge(gr,{test:i=>!on(i,6)});S.verge(sand,{test:i=>on(i,6),em:.26});
     /* the sea is on the left of the beach, the cliff on the right */
-    const [cx]=M(128,120);S.land(sand,{base:.8,reach:26,em:.4,far:0xefdfae,nofar:1,tint:(c,x,y,z)=>{const g=y>3.4;c.set(g?"#8ddb5c":"#ffffff")},shape:(y,x,z,d,i,by)=>{const sx=(x-S.M(0,0)[0])*S.fl,zz=z;void zz;const e=S.M(0,0);const mx=(x-e[0])/(S.M(1,0)[0]-e[0]),my=(z-e[1])/(S.M(0,1)[1]-e[1]);void sx;
+    const [cx]=M(128,120);S.land(sand,{base:.8,reach:26,em:.26,far:0xefdfae,nofar:1,tint:(c,x,y,z)=>{const g=y>3.4;c.set(g?"#8ddb5c":"#ffffff")},shape:(y,x,z,d,i,by)=>{const sx=(x-S.M(0,0)[0])*S.fl,zz=z;void zz;const e=S.M(0,0);const mx=(x-e[0])/(S.M(1,0)[0]-e[0]),my=(z-e[1])/(S.M(0,1)[1]-e[1]);void sx;
       const inside=mx<108&&mx>86&&my>66&&my<205;/* the land between beach and village */if(inside&&d>1){const t=sm(cl((d-1)/7,0,1));return mix(y,by<3?6.4:8.2,t)}
       if(mx<86||my<58&&mx<112||my>205){return d<6?y:mix(y,mx<72?13:7,sm(cl((d-6)/16,0,1)))}
       /* towards the sea it goes under */return mix(y,-7,sm(cl((d-2)/30,0,1)))}});
