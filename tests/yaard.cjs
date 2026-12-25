@@ -1,7 +1,6 @@
 /* Ya Ard Nsha2e: movement rules, checked with numbers. Run: node tests/yaard.cjs */
-const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const src=f=>fs.readFileSync(require.resolve("../"+f),"utf8").replace(/^export /gm,"");
-const {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}=vm.runInNewContext("(()=>{"+src("yaphys.js")+src("yamaps.js").replace("const top=","const topp=").replace(/\btop\(/g,"topp(").replace(";export const course",";const course")+";return {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}})()",{Math,Object});
+const assert=require("node:assert/strict");
+(async()=>{const {CFG,makeWorld,makeBody,step,place,knock,bump,grabbing,heldBy,ray,MAPS,reached}=await require("./yaard-load.cjs")();
 const dt=1/120,floor={x:0,y:-1,z:0,hx:60,hy:1,hz:60};
 const run=(W,b,sec,f,each)=>{for(let i=0,n=Math.round(sec/dt);i<n;i++){W.move(W.t+dt,dt);step(b,f(i*dt,b,i)||{},W,dt);each&&each(b,i*dt)}};
 const go=(x,z,o)=>()=>({x,z,...o});
@@ -51,3 +50,4 @@ assert.equal(ok.length,30,"every lap can be finished");
 /* nobody can leave through solid things: random mashing for a long time */
 {const W=makeWorld(M.pieces);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;let deep=0;for(let k=0;k<40;k++){const c=M.checks[k%5],b=makeBody("m",c.x,c.y+.1,c.z);let ix=0,iz=0;for(let i=0;i<120*25;i++){if(i%40===0){const a=r()*6.283;ix=Math.sin(a);iz=Math.cos(a)}W.move(W.t+dt,dt);step(b,{x:ix,z:iz,jump:r()<.02,dive:r()<.01},W,dt);b.ev=[];if(b.y<M.kill)place(b,c.x,c.y+.1,c.z,0);if(b.st<3)for(const q of W.cs){const R=q.R,x=b.x-q.x,y=b.y+.8-q.y,z=b.z-q.z,a=Math.abs(x*R[0]+y*R[1]+z*R[2]),h=Math.abs(x*R[3]+y*R[4]+z*R[5]),d=Math.abs(x*R[6]+y*R[7]+z*R[8]);if(q.kind==="drum"?Math.hypot(a,d)<q.r-.1&&h<q.hy-.1:a<q.hx-.1&&h<q.hy-.1&&d<q.hz-.1)deep++}}}assert.equal(deep,0,"ended up inside something solid "+deep)}
 console.log("Ya Ard Nsha2e movement checks passed");
+})().catch(e=>{console.error(e);process.exit(1)});
