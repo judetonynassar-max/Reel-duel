@@ -34,5 +34,13 @@
 }
 @container (min-aspect-ratio:1/1) and (max-aspect-ratio:2/1){.ykt-f{left:9cqw;top:66cqh}}
 @media(prefers-reduced-motion:reduce){.ykt *{animation:none!important}}`;
-  window.YKART={html:()=>`<div class="ykt"><style>${css}</style><div class="ykt-bg">${rays(0)}${rays(1)}</div><div class="ykt-o ykt-f"><img src="img/kart/falafel.webp" alt=""></div><div class="ykt-o ykt-g"><img src="img/kart/girl.webp" alt=""></div><div class="ykt-o ykt-h"><img src="img/kart/hero.webp" alt=""></div><div class="ykt-t" role="img" aria-label="Yalla Kart. Full gas. No brakes."><b>${word("YALLA")}</b><b>${word("KART!")}</b><small>Full gas. No brakes.</small></div></div>`};
+  /* the front driver is the player's own avatar. The picture is drawn once and kept on the phone; until it is ready the seat waits, never longer than 3 seconds */
+  const DEFP="img/kart/hero.webp";let PIC=null,KEY="",BUSY=null;const lookKey=()=>{try{const l=window.JUDOS&&window.JUDOS.me&&window.JUDOS.me.look;return l&&typeof l==="object"&&Object.keys(l).length?JSON.stringify(l):""}catch(e){return""}};
+  async function own(){const k=lookKey();if(!k){PIC=null;KEY="";return DEFP}if(k===KEY&&PIC)return PIC;if(BUSY&&BUSY.k===k)return BUSY.p;
+    const p=(async()=>{let h=5381;for(let i=0;i<k.length;i++)h=(h*33^k.charCodeAt(i))>>>0;const url="./yk-hero-"+h.toString(36)+"-1";let c=null,b=null;try{c=await caches.open("ykart");const r=await c.match(url);if(r)b=await r.blob()}catch(e){}
+      if(!b){const m=await import("./kartcard.js?v=1");b=await m.heroPic(JSON.parse(k));try{if(c){for(const q of await c.keys())await c.delete(q);await c.put(url,new Response(b))}}catch(e){}}
+      if(PIC)URL.revokeObjectURL(PIC);PIC=URL.createObjectURL(b);KEY=k;return PIC})();BUSY={k,p};try{return await p}catch(e){console.error("kart picture",e);return DEFP}finally{BUSY=null}}
+  function fill(){document.querySelectorAll(".ykt-h img[data-w]").forEach(im=>{im.removeAttribute("data-w");const box=im.parentNode;let done=0;const put=u=>{if(done)return;done=1;im.onload=()=>{box.style.display=""};im.onerror=()=>{im.onerror=null;im.src=DEFP};im.src=u};own().then(put);setTimeout(()=>put(DEFP),3000)})}
+  const seat=()=>{const k=lookKey();if(!k)return `<div class="ykt-o ykt-h"><img src="${DEFP}" alt=""></div>`;if(k===KEY&&PIC)return `<div class="ykt-o ykt-h"><img src="${PIC}" alt=""></div>`;setTimeout(fill,0);return `<div class="ykt-o ykt-h" style="display:none"><img data-w="1" alt=""></div>`};
+  window.YKART={pic:()=>PIC&&lookKey()===KEY?PIC:DEFP,html:()=>`<div class="ykt"><style>${css}</style><div class="ykt-bg">${rays(0)}${rays(1)}</div><div class="ykt-o ykt-f"><img src="img/kart/falafel.webp" alt=""></div><div class="ykt-o ykt-g"><img src="img/kart/girl.webp" alt=""></div>${seat()}<div class="ykt-t" role="img" aria-label="Yalla Kart. Full gas. No brakes."><b>${word("YALLA")}</b><b>${word("KART!")}</b><small>Full gas. No brakes.</small></div></div>`};
 })();
