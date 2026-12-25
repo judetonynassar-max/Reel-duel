@@ -66,7 +66,7 @@ export function stepCar(o,G,D){const tr=G.tr,N=tr.N,ds=tr.L/N,t=Math.max(0,G.tim
     D.hit(k,"tumble",null,G)}}
 
 /* ---------- a pile of shapes that becomes a few meshes: hundreds of details, a handful of draw calls ---------- */
-function Pile(T,tr,G,nSec=10){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]||(TPL[k]=(()=>{const g=mk(),n=g.index?g.toNonIndexed():g;return{p:n.attributes.position.array,n:n.attributes.normal.array}})());
+export function Pile(T,tr,G,nSec=10,glow=0){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]||(TPL[k]=(()=>{const g=mk(),n=g.index?g.toNonIndexed():g;return{p:n.attributes.position.array,n:n.attributes.normal.array}})());
   const c=new T.Color(),v=new T.Vector3(),L=new T.Matrix4(),M=new T.Matrix4(),nm=new T.Matrix3(),q=new T.Quaternion(),e=new T.Euler(),s=new T.Vector3(),o=new T.Vector3();
   const part=(t,col,F,x,y,z,sx,sy,sz,r,glow)=>{e.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0);L.compose(o.set(x,y,z),q.setFromEuler(e),s.set(sx,sy,sz));M.multiplyMatrices(F,L);nm.getNormalMatrix(M);if(Array.isArray(col))c.set(col[0]).multiplyScalar(col[1]);else c.set(col);const key=(glow?"g":"l")+Math.floor((M.elements[14]+M.elements[12]*.001+1200)/ (2400/nSec));let b=S.get(key);if(!b)S.set(key,b={g:glow,p:[],n:[],c:[]});
     for(let i=0;i<t.p.length;i+=3){v.set(t.p[i],t.p[i+1],t.p[i+2]).applyMatrix4(M);b.p.push(v.x,v.y,v.z);if(!glow){v.set(t.n[i],t.n[i+1],t.n[i+2]).applyMatrix3(nm).normalize();b.n.push(v.x,v.y,v.z)}b.c.push(c.r,c.g,c.b)}};
@@ -76,7 +76,7 @@ function Pile(T,tr,G,nSec=10){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]|
     ball:(col,F,x,y,z,ra,g,sy=1)=>part(tpl("s",()=>new T.SphereGeometry(1,8,6)),col,F,x,y,z,ra,ra*sy,ra,null,g),
     hill:(col,F,x,y,z,a,h,b)=>part(tpl("h",()=>new T.SphereGeometry(1,18,7,0,TAU,0,PI/2)),col,F,x,y,z,a,h,b),
     rock:(col,F,x,y,z,a,h,b,r)=>part(tpl("r",()=>new T.DodecahedronGeometry(1,0)),col,F,x,y,z,a,h,b,r),
-    done(){const lit=new T.MeshLambertMaterial({vertexColors:true}),glo=new T.MeshBasicMaterial({vertexColors:true});for(const b of S.values()){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(b.p,3));if(!b.g)g.setAttribute("normal",new T.Float32BufferAttribute(b.n,3));g.setAttribute("color",new T.Float32BufferAttribute(b.c,3));G.add(new T.Mesh(g,b.g?glo:lit))}S.clear()}}}
+    done(){const lit=new T.MeshLambertMaterial({vertexColors:true});if(glow)lit.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*"+glow.toFixed(2)+";")};const glo=new T.MeshBasicMaterial({vertexColors:true});for(const b of S.values()){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(b.p,3));if(!b.g)g.setAttribute("normal",new T.Float32BufferAttribute(b.n,3));g.setAttribute("color",new T.Float32BufferAttribute(b.c,3));G.add(new T.Mesh(g,b.g?glo:lit))}S.clear()}}}
 
 export function carMesh(o,D){const T=D.THREE,g=new T.Group(),P=Pile(T,null,g,1),I=new T.Matrix4(),ty=o.type;const lamp=(z,w,y)=>{for(const s of [-1,1]){P.box("#fff6d2",I,s*w,y,z,.62,.36,.12,null,1);P.box("#ff2a22",I,s*w,y,-z,.62,.34,.12,null,1)}};
   const wheels=(zs,x,r)=>zs.forEach(z=>[-1,1].forEach(s=>{P.cyl("#15161c",I,s*x,r,z,r,.5,[0,0,PI/2],0,12);P.cyl("#9aa3b5",I,s*(x+.26),r,z,r*.5,.06,[0,0,PI/2],0,8)}));
