@@ -24,7 +24,7 @@ export function custom(tr,X){const {N,P,W,TX,TZ,K}=tr,{used,idxAt}=X,fl=tr.mirro
   const ks=[[260,570,34],[260,548,24],[260,455,22],[260,424,24],[260,365,30],[259,335,34],[258,280,32],[258,186,28],[239,139,28],[204,136,28],[173,134,27],[155,92,26],[138,50,29],[95,61,27],[63,80,27],[62,138,25],[62,176,30],[62,222,38],[62,392,40],[62,436,84],[62,468,84],[62,512,30],[62,524,28],[62,550,28],[65,576,27],[71,605,32],[40,661,33],[-11,622,31],[26,569,27],[60,567,26],[112,615,30],[128,648,29],[143,676,27],[157,702,26],[174,728,30],[190,754,30],[223,792,38],[258,752,42],[262,700,46],[262,640,44],[261,600,36]].map(([x,y,w])=>[q(x,y),w]).sort((a,b)=>a[0]-b[0]);
   for(let i=0;i<N;i++){let a=ks[ks.length-1],b=ks[0];for(let k=0;k<ks.length;k++)if(ks[k][0]<=i){a=ks[k];b=ks[(k+1)%ks.length]}const d=mod(b[0]-a[0],N)||1;W[i]=a[1]+(b[1]-a[1])*sm(cl(mod(i-a[0],N)/d,0,1))}
   /* lean: the outside of the full turn and of the last bend */
-  for(const [s,b] of [[rg([71,605],[-9,612]),-.12],[H.bend,.09]])for(let j=0;j<=s.l;j++)tr.BK[mod(s.a+j,N)]=-b*fl*sm(Math.min(1,j/12,(s.l-j)/12));
+  for(const [s,b] of [[rg([71,605],[-9,612]),-.12],[H.bend,.09]])for(let j=0;j<=s.l;j++)tr.BK[mod(s.a+j,N)]=b*fl*sm(Math.min(1,j/12,(s.l-j)/12));
   /* the lava hall is a half pipe: the sides curl up */
   const pipe=new Float32Array(N),hp=rg([62,196],[62,404]);for(let j=0;j<=hp.l;j++)pipe[mod(hp.a+j,N)]=sm(Math.min(1,j/22,(hp.l-j)/26));
   tr.lift=(i,lat)=>{const p=pipe[i];if(!p)return 0;const o=Math.min(22,Math.abs(lat))-9;return o>0?p*o*o*.034:0};

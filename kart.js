@@ -7,12 +7,13 @@ import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 import * as MOON from "./kmoon.js?v=2";
 import * as FORT from "./kfort.js?v=1";
 import * as STAR from "./kstar.js?v=1";
+import {tracks as CUP1} from "./kcup1.js?v=1";
 import {tracks as CUP5} from "./kcup5.js?v=1";
 import {tracks as CUP6} from "./kcup6.js?v=1";
 import {tracks as CUP7} from "./kcup7.js?v=1";
 import {tracks as CUP8} from "./kcup8.js?v=1";
 /* tracks made with the toolkit (kkit.js), by number */
-const XT={...CUP5,...CUP6,...CUP7,...CUP8};
+const XT={...CUP1,...CUP5,...CUP6,...CUP7,...CUP8};
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -1683,7 +1684,7 @@ function buildTrackMesh(tr,r){
   if(!th.bare&&(!edgeVoid||th.rainbow)){G.add(new THREE.Mesh(kerb(1),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));G.add(new THREE.Mesh(kerb(-1),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})))}
   // shoulders (drivable off-road)
   const OC=C3(th.offc||th.gnd).map(v=>v*.92);
-  if(sh>0)[1,-1].forEach(sg=>G.add(new THREE.Mesh(stripGeo(N,(i,s)=>{const l=sg*(W[i]/2+1.2+(s?sh:0));const p=tr.at(i,l,0);return[p.x,p.y,p.z,...OC]}),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))));
+  if(sh>0&&!th.own)[1,-1].forEach(sg=>G.add(new THREE.Mesh(stripGeo(N,(i,s)=>{const l=sg*(W[i]/2+1.2+(s?sh:0));const p=tr.at(i,l,0);return[p.x,p.y,p.z,...OC]}),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))));
   // shortcut corridors: worn grass path with tyre tracks and an arrow sign
   if(!th.bare)(tr.cuts||[]).forEach(c=>{const dx=c.B.x-c.A.x,dz=c.B.z-c.A.z,ang=Math.atan2(dx,dz),cv=document.createElement("canvas");cv.width=64;cv.height=256;const x=cv.getContext("2d");
     if(tr.T0.th==="mine"){x.fillStyle="#3a2414";x.fillRect(0,0,64,256);for(let q=0;q<256;q+=16){x.fillStyle=q%32?"#6b4423":"#5a3a1e";x.fillRect(4,q,56,12)}x.fillStyle="#9aa0a8";[16,46].forEach(px=>x.fillRect(px,0,3,256))}else{x.fillStyle="#8dc95a";x.fillRect(0,0,64,256);x.fillStyle="#a9875a";x.fillRect(10,0,44,256);x.fillStyle="#7a6040";[18,42].forEach(px=>x.fillRect(px,0,5,256));for(let q=0;q<40;q++){x.fillStyle=q%2?"#9bd468":"#b8946a";x.fillRect(Math.random()*64,Math.random()*256,3,3)}}
@@ -2070,7 +2071,7 @@ function stepKart(k,dt,G,inp){
   const mv=k.head+(k.dr.on?(k.veh.inward?-.12:-.3)*k.dr.dir:0),grip=(k.surf==="ice"?1.6:9)*(k.air?.2:1);
   const dvx=Math.sin(mv)*k.spd,dvz=Math.cos(mv)*k.spd;k.vel.x=lerp(k.vel.x,dvx,Math.min(1,grip*dt));k.vel.y=lerp(k.vel.y,dvz,Math.min(1,grip*dt));
   /* a big jump over a real gap always carries a kart that left the ramp cleanly, however slow or small it is; being hit cancels it */
-  if(k._cy){if(!k.air||k.spinT>0||k.tumbleT>0||k.fallT>0)k._cy=0;else{const j=k.idx,c=k._cy;k.spd=Math.max(k.spd,c);const v=k.vel.x*tr.TX[j]+k.vel.y*tr.TZ[j];if(v<c){k.vel.x+=(c-v)*tr.TX[j];k.vel.y+=(c-v)*tr.TZ[j]}}}
+  if(k._cy){if(!k.air||k.spinT>0||k.tumbleT>0||k.fallT>0)k._cy=0;else{const j=k.idx,c=k._cy;k.spd=Math.max(k.spd,c);const v=k.vel.x*tr.TX[j]+k.vel.y*tr.TZ[j];if(v<c){k.vel.x+=(c-v)*tr.TX[j];k.vel.y+=(c-v)*tr.TZ[j]}else if(k._cx&&v>c){k.spd=c;k.vel.x-=(v-c)*tr.TX[j];k.vel.y-=(v-c)*tr.TZ[j]}}}
   k.pos.x+=k.vel.x*dt;k.pos.z+=k.vel.y*dt;
   G.surface(k,dt);
   // vertical
@@ -2125,7 +2126,7 @@ function raceSurface(G){return(k,dt)=>{const tr=G.tr;if(tr.vol)volTick(G,tr);
   // features
   const f=tr.featAt[i];if(f&&(!f.ph||phOn(G,tr,f))&&Math.abs(q.lat-f.lat)<f.w/2+.5){
     if(f.k==="boost"){k.boostT=Math.max(k.boostT,1.1);if(!k._bp){G.sfx("boost",k);f.fl=1;if(k.isPlayer)padFlash()}k._bp=1}
-    else if((f.k==="ramp"||f.k==="bounce")&&k.spd>6){k.air=true;if(f.k==="ramp"){k.y=Math.max(k.y,k.gy+(f.h||0));k.vy=Math.min(14,7+(f.carry?Math.max(f.carry,k.spd):k.spd)*.16)*(f.pow||1);if(f.carry)k._cy=f.carry}else{k.vy=15;f.sq=1}k.trickOK=1;k.tricked=0;G.sfx("jump",k)}
+    else if((f.k==="ramp"||f.k==="bounce")&&k.spd>6){k.air=true;if(f.k==="ramp"){k.y=Math.max(k.y,k.gy+(f.h||0));k.vy=Math.min(14,7+(f.carry?Math.max(f.carry,k.spd):k.spd)*.16)*(f.pow||1);if(f.carry)k._cy=f.carry;k._cx=0;if(f.hop!=null){/* bounce pad: exactly far enough for the next one, whatever the speed was */const dy=tr.P[f.hop].y-k.y,vy=f.vy||12;k.vy=vy;const T=(vy+Math.sqrt(Math.max(1,vy*vy-60*dy)))/30;k._cy=((f.hop-i+tr.N)%tr.N)*tr.L/tr.N/T;k._cx=1}}else{k.vy=15;f.sq=1}k.trickOK=1;k.tricked=0;G.sfx("jump",k)}
     else if(f.k==="jump"&&k.spd>6){k.cannon={jump:f,from:f.i,to:f.to,A:tr.at((f.i+1)%tr.N,f.lat,0),B:tr.at(f.to,0,0),t:0,dur:f.dur,h:f.h};k.dr.on=0;f.sq=1;G.sfx("cannon",k)}
     else if(f.k==="cannon"&&k.spd>4){k.cannon={from:i,len:f.to,t:0,dur:f.dur||2.4,h:f.h};k.dr.on=0;G.sfx("cannon",k)}
     else if(f.k==="mud")k.surf="mud"}else k._bp=0;
