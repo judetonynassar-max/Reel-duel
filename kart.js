@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* YALLA KART — Judos kart racer. Original characters, tracks and items. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=6";
@@ -2318,8 +2319,10 @@ const R3={};
 /* picture settings of the race: see judoslook.js */
 const KFOC={v:null};
 const KLOOK=g=>{const p=g&&(g.player||g.karts[0]);if(!KFOC.v)KFOC.v=new THREE.Vector3();p&&p.mesh?KFOC.v.copy(p.mesh.position):KFOC.v.set(0,0,0);return{name:"kart",careful:1,focus:KFOC.v,reach:g?62:34,scale:.42,ao:1.5,ground:false,pattern:[0,.55,.8,1],soft:()=>g?g.karts.map(k=>k.mesh):[],cartoon:1.04,vignette:.2,vivid:1.24,bloom:.28,glowFrom:1.1,air:.76,sunUp:1.7,mist:.06}};
-function r3init(root){if(R3.renderer)return;const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;
+function r3init(root){if(R3.renderer)return;const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"}));ren.domElement.addEventListener("webglcontextlost",e=>e.preventDefault(),false);ren.domElement.addEventListener("webglcontextrestored",()=>{try{ren.resetState&&ren.resetState()}catch(e){}},false);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;
   R3.renderer=ren;ren.domElement.className="yk-cv";root.appendChild(ren.domElement);R3.cam=new THREE.PerspectiveCamera(70,1,.5,2000);const rs=()=>{const w=root.clientWidth,h=root.clientHeight;ren.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()};rs();window.addEventListener("resize",rs);R3.resize=rs}
+/* leaving the game: the 3D picture, its memory and its listeners all go. Opening it again starts clean */
+function r3free(){if(R3.resize)window.removeEventListener("resize",R3.resize);R3.resize=null;try{R3.renderer&&R3.renderer.release()}catch(e){console.error(e)}R3.renderer=null;if(VT){cancelAnimationFrame(VT.raf);try{VT.r.release()}catch(e){console.error(e)}VT=null}}
 function disposeScene(s){if(!s)return;s.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 
 const IKS='stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -2680,9 +2683,9 @@ function charSelect(o){const all0=[0,1,2].flatMap(w=>CHARS.filter(c=>!c.me&&c.w=
   screen(`<h2>Choose your racer</h2><div class="kch"><div class="kch-l"><div class="kch-big">${avatarImg(sel,92)}</div><div class="kch-nm"><b>${escH(sel.n)}</b><span>${WN[charWeight(sel,J)]} weight</span></div><button class="yk-cta" data-act="${act("ok",()=>{o.ch=sel;pickFlow(o)})}">Choose ${escH(sel.n)}</button></div><div class="kch-g">${cards}</div></div>${back(act("b",()=>{if(o.mode==="gp"){o.cls=null}else if(o.mode==="vs")return vsSetup(o);else if(o.mode==="battle")return battleSetup(o);else if(o.mode==="online")return kNetLobby();else return mainMenu();pickFlow(o)}))}`,"kch0");
   }
 let VT=null;
-function vtInit(){if(VT)return VT;const cv=document.createElement("canvas");cv.id="kvt-cv";const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb0a8c8,1.6));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(5,9,6);sc.add(dl);
+function vtInit(){if(VT)return VT;const cv=document.createElement("canvas");cv.id="kvt-cv";const r=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,2));const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb0a8c8,1.6));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(5,9,6);sc.add(dl);
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.6,.25,40),lam(0x8f86e8));disc.position.y=-.14;sc.add(disc);const cam=new THREE.PerspectiveCamera(32,1.6,.1,100);cam.position.set(0,4,11);cam.lookAt(0,1,0);
-  VT={cv,r,sc,cam,m:null,t:0};const fr=()=>{requestAnimationFrame(fr);if(!cv.isConnected||!VT.m)return;const w=cv.clientWidth,h=cv.clientHeight;if(w&&(cv.width!==Math.round(w*r.getPixelRatio())||cv.height!==Math.round(h*r.getPixelRatio()))){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}VT.t+=.016;VT.m.rotation.y=VT.t*.9;r.render(sc,cam)};requestAnimationFrame(fr);return VT}
+  VT={cv,r,sc,cam,m:null,t:0};const fr=()=>{if(!VT)return;VT.raf=requestAnimationFrame(fr);if(!cv.isConnected||!VT.m)return;const w=cv.clientWidth,h=cv.clientHeight;if(w&&(cv.width!==Math.round(w*r.getPixelRatio())||cv.height!==Math.round(h*r.getPixelRatio()))){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}VT.t+=.016;VT.m.rotation.y=VT.t*.9;r.render(sc,cam)};requestAnimationFrame(fr);return VT}
 function vtSet(ch,veh,ok){const t=vtInit();if(t.m){t.sc.remove(t.m);t.m=null}const m=kartMesh({ch,veh},J);m.position.y=0;m.scale.setScalar(1.1);if(!ok)m.traverse(x=>{if(x.isMesh&&x.material&&!x.userData.keep)x.material=new THREE.MeshBasicMaterial({color:0x2a2547})});
   m.traverse(x=>{if(x.geometry&&x.geometry.type==="CircleGeometry")x.visible=false});t.m=m;t.sc.add(m);return t}
 function vtMount(slot){const t=vtInit();slot.appendChild(t.cv)}
@@ -2812,7 +2815,7 @@ function pauseMenu(){if(!G)return;PAUSED=!G.net;engineSnd(false);const p=h("div"
 window.addEventListener("keydown",e=>{if(e.code==="Escape"&&G&&!PAUSED&&document.getElementById("yk"))pauseMenu()});
 
 /* ================= OPEN / CLOSE ================= */
-function close(){kNetLeave();if(J.closeMe===close)J.closeMe=null;stopLoop();musicStop();G=null;HUD=null;if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
+function close(){if(!ROOT)return;kNetLeave();if(J.closeMe===close)J.closeMe=null;stopLoop();musicStop();G=null;HUD=null;r3free();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
 let CAST=null;
 const HEAVY=["jabal","malik","ghoul","dabdoub","sultan","fares","dababeh","qorsan","hfar","abuboom","tannour","krab"],LIGHT=["djeej","nahle","fils","rita","salma","teta","shabah","kalb","barq","rami","zalameh","haramiyeh","thalj","drmichael"];
 function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),codes=old.filter(c=>c.u&&!c.me).map(c=>c.u),mine=old.filter(c=>c.me);CHARS.length=0;

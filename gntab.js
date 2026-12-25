@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 import {paint} from "./judoslook.js?v=6";
 import {buildCup} from "./gncup.js?v=1";
 /* GAME NIGHT TAB: the little live stage behind the Game Night title. Real Judos avatars, Malek in the middle, the player's own avatar in front.
@@ -6,7 +7,7 @@ const CAST=[{skin:0,fs:4,hair:"straight",hc:"#6B3E26",tc:"#2FD46B",pt:"skirt",pc
 /* x, y, z, size, light */
 const SPOT=[[0,0,1.9,1.12,"#FFD23F"],[-1.75,0,.7,1,"#FF5D8F"],[1.75,0,.7,1,"#29D3B5"],[-3.05,0,-.1,.98,"#8C6CF0"],[3.05,0,-.1,.98,"#FF8A3D"],[-1.95,.55,-2.1,.98,"#4FB0FF"],[1.95,.55,-2.1,.98,"#2FD46B"]];
 export function tabStage({THREE,AV3,SH,el,look}){
-  const ren=new THREE.WebGLRenderer({antialias:true});ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.domElement.setAttribute("aria-hidden","true");el.appendChild(ren.domElement);
+  const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.domElement.setAttribute("aria-hidden","true");el.appendChild(ren.domElement);
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,80);sc.background=new THREE.Color("#08070B");sc.environment=AV3.makeEnv(THREE,ren);
   sc.add(new THREE.HemisphereLight(0xffffff,0xe9d9a8,.42));const key=new THREE.DirectionalLight(0xffffff,1.35);key.position.set(4,12,11);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-7,right:7,top:8,bottom:-5,near:1,far:32});key.shadow.radius=5;key.shadow.bias=-.0006;sc.add(key);
   const flat=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(c),toneMapped:false},o)),add=(g,m,x,y,z,p)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);(p||sc).add(q);return q};
@@ -31,6 +32,6 @@ export function tabStage({THREE,AV3,SH,el,look}){
   function size(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(w,h,false);cam.aspect=w/h;const f=Math.tan(13*Math.PI/180),need=Math.max(7.1/2/f/cam.aspect,6/2/f);cy=need*f-1.05;cp.set(0,cy+1.1,need+1.2);cam.updateProjectionMatrix();if(calm)step(0)}
   const ro=new ResizeObserver(size);ro.observe(el);size();
   const ray=new THREE.Raycaster();el.addEventListener("pointerdown",e=>{const r=el.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const hit=ray.intersectObjects(people.filter(p=>!p.host).map(p=>p.h),true)[0];if(!hit)return;const p=people.find(q=>{let o=hit.object;while(o){if(o===q.h)return true;o=o.parent}});if(p&&!calm)pick(p,2.6)});
-  function stop(){cancelAnimationFrame(raf);ro.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});ren.dispose();ren.forceContextLoss()}
+  function stop(){cancelAnimationFrame(raf);ro.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});ren.release()}
   const loop=n=>{if(!el.isConnected)return stop();raf=requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||.016);last=n;if(!document.hidden&&el.offsetParent!==null&&!document.getElementById("gnlive"))step(dt)};
   if(!window.GN_STILL)raf=requestAnimationFrame(loop);return{step,stop,pick,people}}

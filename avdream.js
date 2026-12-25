@@ -2,7 +2,7 @@
    This file: the park itself (gate, plaza, food, benches, lamps, visitors), getting on and off a ride, the three cameras, friends on the same ride, and the sound.
    The rides: avdreamrides.js. The plan and the track physics: avdreamplan.js. Shapes and little people: avdreamkit.js. */
 import {PADS,PATHS,SPADS,lines,free,inPark} from "./avdreamplan.js?v=5";
-import {makeKit,makePeople} from "./avdreamkit.js?v=1";
+import {makeKit,makePeople} from "./avdreamkit.js?v=3";
 import {makeRides} from "./avdreamrides.js?v=5";
 import {makeSplash} from "./avsplash.js?v=4";
 import {makeCarnival,CARNIVAL_CSS} from "./avcarnival.js?v=2";

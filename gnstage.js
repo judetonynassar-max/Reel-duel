@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* GAME NIGHT STAGE: one 3D studio for every chapter. It draws whatever view it is given and holds no rules or scores.
    createStage({THREE,AV3,SH,el,people}) -> {apply(view), step(dt), play(), stop(), portrait(id)}
    view = {active,out,scores,gain,light,mood,shot,led,stand,mode,hidden,wheel,race,count} */
@@ -19,7 +20,7 @@ const SIZE={1:1.5,2:1.5,3:1.42,4:1.34,5:1.24,6:1.15,7:1.06,8:1,9:.94,10:.88};
 const VW=17.6,FOV=28,RL=26,RX=100;
 export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS[look];
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),col=c=>new THREE.Color(c);
-  const ren=new THREE.WebGLRenderer({antialias:true});ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   ren.domElement.setAttribute("aria-hidden","true");el.prepend(ren.domElement);
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(FOV,16/9,.1,120);const envT=AV3.makeEnv(THREE,ren);sc.environment=envT;
   const hemi=new THREE.HemisphereLight(0xffffff,0xe9d9a8,1);sc.add(hemi);
@@ -178,11 +179,11 @@ export function createStage({THREE,AV3,SH,el,people,look="colors"}){let LK=LOOKS
   new ResizeObserver(size).observe(el);size();
   /* --- portraits for phones and lists, one shared renderer --- */
   const faces={};let pr=null;
-  function portrait(id){if(faces[id])return faces[id];const o=P.get(id);if(!pr){const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setSize(220,220);r.toneMapping=THREE.ACESFilmicToneMapping;const s=new THREE.Scene();s.environment=AV3.makeEnv(THREE,r);const l=new THREE.DirectionalLight(0xffffff,1.6);l.position.set(2,4,5);s.add(l,new THREE.HemisphereLight(0xffffff,0xd9c8a0,.5));const c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,2,4.75);c.lookAt(0,1.72,0);pr={r,s,c}}
+  function portrait(id){if(faces[id])return faces[id];const o=P.get(id);if(!pr){const r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}));r.setSize(220,220);r.toneMapping=THREE.ACESFilmicToneMapping;const s=new THREE.Scene();s.environment=AV3.makeEnv(THREE,r);const l=new THREE.DirectionalLight(0xffffff,1.6);l.position.set(2,4,5);s.add(l,new THREE.HemisphereLight(0xffffff,0xd9c8a0,.5));const c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,2,4.75);c.lookAt(0,1.72,0);pr={r,s,c}}
     const a=AV3.buildAvatar(THREE,o.p.look);a.rotation.y=-.25;pr.s.add(a);pr.r.render(pr.s,pr.c);faces[id]=pr.r.domElement.toDataURL("image/png");pr.s.remove(a);return faces[id]}
-  const donePortraits=()=>{if(pr){pr.r.dispose();pr.r.forceContextLoss();pr=null}};
-  return{apply,step,destroy(){cancelAnimationFrame(raf);raf=0;ren.dispose();ren.forceContextLoss();ren.domElement.remove()},setLook(k){LK=LOOKS[k];ledSig="";moodK="";if(view)apply(Object.assign(view,{snap:true}))},portrait,donePortraits,play(){if(!raf)raf=requestAnimationFrame(loop)},stop(){cancelAnimationFrame(raf);raf=0},get view(){return view}}}
+  const donePortraits=()=>{if(pr){pr.r.release();pr=null}};
+  return{apply,step,destroy(){cancelAnimationFrame(raf);raf=0;ren.release()},setLook(k){LK=LOOKS[k];ledSig="";moodK="";if(view)apply(Object.assign(view,{snap:true}))},portrait,donePortraits,play(){if(!raf)raf=requestAnimationFrame(loop)},stop(){cancelAnimationFrame(raf);raf=0},get view(){return view}}}
 /* avatar pictures for lobbies and phones, without a stage */
-export function portraits({THREE,AV3}){const got={};return look=>{const key=JSON.stringify(look||{});if(got[key])return got[key];const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.setSize(220,220);r.toneMapping=THREE.ACESFilmicToneMapping;
+export function portraits({THREE,AV3}){const got={};return look=>{const key=JSON.stringify(look||{});if(got[key])return got[key];const r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}));r.setSize(220,220);r.toneMapping=THREE.ACESFilmicToneMapping;
   const s=new THREE.Scene();s.environment=AV3.makeEnv(THREE,r);const l=new THREE.DirectionalLight(0xffffff,1.6);l.position.set(2,4,5);s.add(l,new THREE.HemisphereLight(0xffffff,0xd9c8a0,.5));const c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,2,4.75);c.lookAt(0,1.72,0);
-  const a=AV3.buildAvatar(THREE,look||{});a.rotation.y=-.25;s.add(a);r.render(s,c);got[key]=r.domElement.toDataURL("image/png");r.dispose();r.forceContextLoss();return got[key]}}
+  const a=AV3.buildAvatar(THREE,look||{});a.rotation.y=-.25;s.add(a);r.render(s,c);got[key]=r.domElement.toDataURL("image/png");r.release();return got[key]}}

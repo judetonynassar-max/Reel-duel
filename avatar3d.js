@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos 3D avatar: catalog + builder. Pass THREE in; this file imports nothing.
    Look B "Big-Head Buddy": every face part is a separate choice with its own sliders (Avatar Studio). Old saved looks still load. */
 import {hairGeo,STYLES} from "./avhair.js?v=1";
@@ -283,7 +284,7 @@ export function makeEnv(THREE,ren){const sc=new THREE.Scene();const box=new THRE
   const pan=(c,i,p,s)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:c}));m.material.color.multiplyScalar(i);m.position.set(...p);m.scale.set(...s);m.lookAt(0,0,0);sc.add(m)};
   pan(0xffffff,6,[0,4.9,0],[5,5,1]);pan(0xfff1dd,3,[4.9,1,1],[2,4,1]);pan(0xdde8ff,2.5,[-4.9,1,-1],[2,4,1]);pan(0xffffff,2,[0,1,4.9],[4,2,1]);
   const pm=new THREE.PMREMGenerator(ren);const t=pm.fromScene(sc,.04).texture;pm.dispose();return t}
-export class Stage{constructor(THREE,el,o={}){this.T=THREE;this.el=el;const ren=this.ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+export class Stage{constructor(THREE,el,o={}){this.T=THREE;this.el=el;const ren=this.ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   el.appendChild(ren.domElement);ren.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:pan-y";
   const sc=this.sc=new THREE.Scene();sc.environment=makeEnv(THREE,ren);const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(2.5,5,4);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.camera.left=-2;dl.shadow.camera.right=2;dl.shadow.camera.top=3;dl.shadow.camera.bottom=-1;sc.add(dl);sc.add(new THREE.HemisphereLight(0xffffff,0xd9c8a0,.55));
   const fl=new THREE.Mesh(new THREE.CircleGeometry(1.25,48),new THREE.MeshStandardMaterial({color:o.floor||0xe8e0f8,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);this.floor=fl;
@@ -294,7 +295,7 @@ export class Stage{constructor(THREE,el,o={}){this.T=THREE;this.el=el;const ren=
  setLook(look,build){if(this.av)this.sc.remove(this.av);this.av=build(this.T,look);this.sc.add(this.av);this.av.rotation.y=this.rot}
  frame(){if(!this.el.isConnected||this.el.offsetParent===null)return;this.t+=1/60;if(!this.drag){this.vel*=.94;this.rot+=this.vel}if(this.av){this.av.rotation.y=this.rot;this.anim&&this.anim(this.av,this.t,this.mode)}this.ren.render(this.sc,this.cam)}
  cheer(){this.mode=2;clearTimeout(this.ct);this.ct=setTimeout(()=>this.mode=0,1600)}
- dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();this.ren.dispose();this.ren.domElement.remove()}}
-export function portrait(THREE,look,build,size=120){const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setSize(size,size);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
+ dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();this.ren.release()}}
+export function portrait(THREE,look,build,size=120){const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));ren.setSize(size,size);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
   const sc=new THREE.Scene();sc.background=new THREE.Color("#E9E2FF");sc.environment=makeEnv(THREE,ren);const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(2,4,5);sc.add(dl);sc.add(new THREE.HemisphereLight(0xffffff,0xd9c8a0,.5));
-  const a=build(THREE,look);a.rotation.y=-.25;sc.add(a);const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.85,3.1);cam.lookAt(0,1.62,0);ren.render(sc,cam);const d=ren.domElement.toDataURL("image/jpeg",.82);ren.dispose();return d}
+  const a=build(THREE,look);a.rotation.y=-.25;sc.add(a);const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.85,3.1);cam.lookAt(0,1.62,0);ren.render(sc,cam);const d=ren.domElement.toDataURL("image/jpeg",.82);/* a context left open here pushed the running game out: phones keep only a few */ren.release();return d}

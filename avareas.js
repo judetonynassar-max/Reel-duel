@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Plaza Town step 4: new areas along the road, shops that earn coins, and gardens.
    Original designs built from simple shapes. Nothing here changes any game. */
 /* [id, name, unlock price, plot prefix]; beach is the start, the rest unlock one after another */
@@ -54,10 +55,10 @@ export function gardenModel(T,id){if(festive.some(row=>row[0]===id))return festi
   return g}
 
 /* small 3D pictures for the shop and garden pickers */
-export function thumbs(T,key,ids,fn){if(cache[key])return cache[key];const out={};try{const rr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
+export function thumbs(T,key,ids,fn){if(cache[key])return cache[key];const out={};try{const rr=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
     const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x9988aa,1.1));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(3,5,4);s.add(dl);const cm=new T.PerspectiveCamera(30,1,.05,100);
     ids.forEach(id=>{const g=fn(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.8,c.y+sz*.55,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);out[id]=rr.domElement.toDataURL("image/png");s.remove(g)});
-    rr.dispose();rr.forceContextLoss&&rr.forceContextLoss()}catch(e){}return cache[key]=out}
+    rr.release()}catch(e){}return cache[key]=out}
 
 /* ---------------- scenery for each new area (x from X0 to X0+60) ---------------- */
 export function scenery(T,g,id,X0){const {M,B,Cy,S,Co,glow}=kit(T);const X1=X0+AW,cx=X0+AW/2;

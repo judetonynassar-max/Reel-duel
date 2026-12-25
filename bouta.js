@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=6";
@@ -1051,17 +1052,17 @@ function animFig(g,t,mode,ph=0){if(g.userData.av3)return animAvatar(g,t+ph,mode>
   if(P.head){const U=g.userData;if(mode===4&&!U.tg){U.tg=tears(THREE);U.tg.position.set(0,0,.1);P.head.add(U.tg)}if(U.tg){U.tg.visible=mode===4;if(mode===4)U.tg.tick(.016)}}
   if(P.tail)P.tail.rotation.z=Math.sin(t*10+ph)*.5}
 // small portraits rendered from the 3D figures
-let PORT=null;const PIMG={};
+let PORT=null;/* the little camera for faces closes itself when nobody needs a face for a while */const restCam=(q,done)=>{clearTimeout(q.t);q.t=setTimeout(()=>{q.r.release();done()},5000)};const PIMG={};
 function portrait(id,skinIdx){const key=id+"|"+(skinIdx==null?"":skinIdx);if(PIMG[key])return PIMG[key];
-  if(!PORT){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(160,160,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);s.add(d);const c=new THREE.PerspectiveCamera(30,1,.1,50);PORT={r,s,c}}
+  if(!PORT){const r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setSize(160,160,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);s.add(d);const c=new THREE.PerspectiveCamera(30,1,.1,50);PORT={r,s,c}}
   const f=figure(id,skinIdx);f.rotation.y=-.35;PORT.s.add(f);const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");PORT.c.position.set(0,big?1.7:1.45,big?7:5.6);PORT.c.lookAt(0,big?1.35:1.15,0);
-  PORT.r.setClearColor(0x000000,0);PORT.r.render(PORT.s,PORT.c);const url=PORT.r.domElement.toDataURL();PORT.s.remove(f);return PIMG[key]=url}
+  PORT.r.setClearColor(0x000000,0);PORT.r.render(PORT.s,PORT.c);const url=PORT.r.domElement.toDataURL();PORT.s.remove(f);restCam(PORT,()=>{PORT=null});return PIMG[key]=url}
 const BIMG={};let BODYR=null;
 function bodyImg(id,st,fi){const key=id+"|"+st+(fi==null?"":"|"+fi);if(BIMG[key])return BIMG[key];try{
-  if(!BODYR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,250,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);sc.add(d);BODYR={r,s:sc,c:new THREE.PerspectiveCamera(30,.8,.1,60)}}
+  if(!BODYR){const r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setSize(200,250,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);sc.add(d);BODYR={r,s:sc,c:new THREE.PerspectiveCamera(30,.8,.1,60)}}
   const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st,id)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);if(fi!=null)try{animFig(f,fi*.5236/8,1,0)}catch(e){}
   const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");const k=EVS[Math.min(3,st)];
-  BODYR.c.position.set(0,(big?2.3:1.9)*k,(big?10:6.8)*(.85+.15*k));BODYR.c.lookAt(0,(big?1.9:1.5)*k,0);BODYR.r.setClearColor(0,0);BODYR.r.render(BODYR.s,BODYR.c);const url=BODYR.r.domElement.toDataURL();BODYR.s.remove(f);return BIMG[key]=url}catch(e){return null}}
+  BODYR.c.position.set(0,(big?2.3:1.9)*k,(big?10:6.8)*(.85+.15*k));BODYR.c.lookAt(0,(big?1.9:1.5)*k,0);BODYR.r.setClearColor(0,0);BODYR.r.render(BODYR.s,BODYR.c);const url=BODYR.r.domElement.toDataURL();BODYR.s.remove(f);restCam(BODYR,()=>{BODYR=null});return BIMG[key]=url}catch(e){return null}}
 /* ---------- chest / gem / coin / flowers ---------- */
 function chestMesh(){const g=new THREE.Group(),W="#8b4513",GD="#ffc300";const base=new THREE.Group();g.add(base);
   box(2.4,1.2,1.6,W,0,.6,0,base);[-.9,0,.9].forEach(x=>box(.18,1.24,1.64,GD,x,.6,0,base));box(2.44,.14,1.64,GD,0,1.18,0,base);
@@ -1537,10 +1538,12 @@ const R3={};let ROOT=null,UI=null,HUD=null,LOOP=null,SCN=null;
 /* picture settings of the match: see judoslook.js */
 let BFOC=null;
 const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
-function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=new THREE.WebGLRenderer({antialias:true});R3.root=root;
+function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));R3.root=root;
   ren.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();R3.lost=1},false);ren.domElement.addEventListener("webglcontextrestored",()=>{R3.lost=0;R3.rs&&R3.rs()},false);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R3.rs)setTimeout(R3.rs,100)});ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
+  R3.vis=()=>{if(!document.hidden&&R3.rs)setTimeout(()=>R3.rs&&R3.rs(),100)};document.addEventListener("visibilitychange",R3.vis);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
   R3.cam=new THREE.PerspectiveCamera(50,1,.5,600);const rs=()=>{const rt=R3.root||root,w=rt.clientWidth||innerWidth,h2=rt.clientHeight||innerHeight;ren.setSize(w,h2,false);R3.cam.aspect=w/h2;R3.cam.updateProjectionMatrix()};rs();addEventListener("resize",rs);R3.rs=rs}
+/* leaving the game gives its 3D memory back. Opening it again starts clean */
+function r3free(){if(R3.rs)removeEventListener("resize",R3.rs);if(R3.vis)document.removeEventListener("visibilitychange",R3.vis);R3.rs=R3.vis=null;try{R3.ren&&R3.ren.release()}catch(e){console.error(e)}R3.ren=null;R3.root=null;R3.lost=0}
 function loop(fn){cancelAnimationFrame(LOOP);let last=performance.now();const f=t=>{LOOP=requestAnimationFrame(f);const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt,t/1000)};LOOP=requestAnimationFrame(f)}
 let SHK=0;const shake=s=>SHK=Math.max(SHK,s);
 
@@ -2139,11 +2142,11 @@ function settings(){const s=BP().set;const opt=(l,k,vals,names)=>`<div class="bc
   <div class="bc-card"><b>Keyboard</b><br>WASD/arrows move · Shift Turbo · Space spell · Esc pause</div><button class="bc-bk danger" data-act="${act("rs",()=>{if(confirm("Reset all Bouta Charbouta progress?")){const st=s;J.me.gx.bouta={set:st};save();plaza()}})}">Reset progress</button>${bk(plaza)}`)}
 
 /* ================= OPEN / CLOSE ================= */
-function close(){SATON=false;netLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
+function close(){if(!ROOT)return;SATON=false;netLeave();if(J.closeMe===close)J.closeMe=null;cancelAnimationFrame(LOOP);removeEventListener("resize",ROT);removeEventListener("orientationchange",ROT);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}musicStop();disposeM();r3free();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");J.onClose&&J.onClose()}
 let ROT=()=>{};
 export function open(judos){J=judos;if(document.getElementById("bc"))return;SATON=true;BP();ROOT=h("div",{id:"bc"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:"hide"}).then(()=>window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{})}catch(e){}
-  ROT=()=>{if(!ROOT)return;const rt=innerHeight>innerWidth;ROOT.classList.toggle("rot",rt);ROOT.style.setProperty("--vw",(rt?innerHeight:innerWidth)/100+"px");ROOT.style.setProperty("--vh",(rt?innerWidth:innerHeight)/100+"px");R3.rs&&setTimeout(R3.rs,30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
+  ROT=()=>{if(!ROOT)return;const rt=innerHeight>innerWidth;ROOT.classList.toggle("rot",rt);ROOT.style.setProperty("--vw",(rt?innerHeight:innerWidth)/100+"px");ROOT.style.setProperty("--vh",(rt?innerWidth:innerHeight)/100+"px");setTimeout(()=>R3.rs&&R3.rs(),30)};addEventListener("resize",ROT);addEventListener("orientationchange",ROT);ROT();r3init(ROOT);R3.rs();
   UI=h("div",{class:"bc-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".bc-ui.hide~.jback2,.bc-ui~.jback2,.bc-ui:has(.bc-hm)~.jback2,.bc-ui:has(.bc-hm2)~.jback2,.bc-ui:has(.bc-pick)~.jback2,.bc-ui:has(.bc-load)~.jback2,.bc-ui:has(.nr)~.jback2{display:none}";ROOT.appendChild(jbs);UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACT[b.dataset.act];if(f){sfx("ui");f()}});plaza()}
 export const CAST={get CH(){return CH},get CHI(){return CHI},figure,faceSVG,faceImg,animFig};
 export const _test={bodyImg,shop,charDetails,afterMatch,choiceUI,chestChoices,animFig,figure,bReact,spawnMon,hurtMon,stepMatch,hiveMesh,spotMesh,evolveFig,EVS,get M(){return M},get NET(){return NET},BP,launch,CH,CHI,portrait,figure,FD,addUnit,monMesh,MON,attack};

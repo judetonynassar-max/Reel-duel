@@ -10,7 +10,7 @@ import {makeSki,SKI_CSS} from "./avski.js?v=3";
 import {makeLake,LAKE_CSS} from "./avlake.js?v=2";
 import {makeResto,RESTO_CSS} from "./avresto.js?v=2";
 import {makeHand} from "./avsnacks.js?v=1";
-import {makeKit} from "./avdreamkit.js?v=2";
+import {makeKit} from "./avdreamkit.js?v=3";
 import {esc,clock} from "./avstripkit.js?v=1";
 import {makeBoards,WIDE,SLOTS,TOWNSLOTS} from "./avboards.js?v=1";
 const PI=Math.PI,hyp=Math.hypot;

@@ -1,8 +1,9 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* DREAM CARNIVAL: neon night in the valley, on the flat field across the road. Every stand is a real game.
    This file: the place (gate, stands, prize house, lights, visitors), playing (touch, camera, score, tickets), the best score of the day, the prize shop, and the walk-in places (mirror maze, funhouse, little wheel).
    The eleven games themselves: avcarnivalgames.js. The prizes: avprizes.js. */
 import {CPAD} from "./avdreamplan.js?v=5";
-import {makeKit} from "./avdreamkit.js?v=1";
+import {makeKit,joinGeo} from "./avdreamkit.js?v=3";
 import {GAMES} from "./avcarnivalgames.js?v=1";
 import {PRIZES} from "./avprizes.js?v=2";
 import {workshop} from "./avmake.js?v=1";
@@ -22,7 +23,7 @@ export function makeCarnival(X){const {T,W,mats,floor,wall,ground,night,M0,box}=
   const probe=new T.Group();for(const m of[still,move,shine])probe.add(new T.Mesh(new T.BufferGeometry(),m));if(X.dress)X.dress(probe,1);[still,move,shine].forEach((m,i)=>self(m,i));const MT={move,shine,glow,still};
   const S={still:kit.bag(),glow:kit.bag(),glowB:kit.bag(),glowC:kit.bag(),sign:kit.boards()},GEO={still:[],glow:[]};
   const add=(g,m,flat,p=root)=>{const o=new T.Mesh(g,m);o.userData.js=1;o.castShadow=o.receiveShadow=!flat;p.add(o);return o};
-  const join=l=>{let n=0;for(const g of l)n+=g.attributes.position.count;const o=new T.BufferGeometry();for(const k of["position","normal","color"]){const a=new Float32Array(n*3);let i=0;for(const g of l){a.set(g.attributes[k].array,i);i+=g.attributes[k].array.length}o.setAttribute(k,new T.BufferAttribute(a,3))}return o};
+  const join=l=>joinGeo(T,l);
   const v0=new T.Vector3(),v1=new T.Vector3(),v2=new T.Vector3(),q0=new T.Quaternion(),q1=new T.Quaternion(),m0=new T.Matrix4(),UP=new T.Vector3(0,1,0);
   const X0=CPAD.x-CPAD.hx+1,X1=CPAD.x+CPAD.hx-1,Z0=-548,Z1=-455;
 
@@ -166,7 +167,7 @@ export function makeCarnival(X){const {T,W,mats,floor,wall,ground,night,M0,box}=
 
   /* ================= the prize shop ================= */
   const TK=`<svg viewBox="0 0 48 32" width="42" height="28" aria-hidden="true"><path d="M3 4h42v7a5 5 0 0 0 0 10v7H3v-7a5 5 0 0 0 0-10z" fill="#ffe600" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round"/><path d="M24 9l2.300 4.700 5.100.700-3.700 3.600.900 5.100-4.600-2.400-4.600 2.400.900-5.100-3.700-3.600 5.100-.700z" fill="#ff2fb0"/></svg>`;let PIC=null;
-  function pics(L=PRIZES){PIC=PIC||{};if(PIC[L[0][0]])return PIC;try{const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(150,150);r.outputColorSpace=T.SRGBColorSpace;const s=new T.Scene(),c=new T.PerspectiveCamera(30,1,.05,100),l=new T.DirectionalLight(0xffffff,2.2),make=workshop(T);l.position.set(2,5,5);s.add(l,new T.HemisphereLight(0xffffff,0x9988aa,1.7));for(const p of L){const g=make(p[0],p[5]);s.add(g);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()).length();c.position.set(m.x+z*(p[4].wall?.25:.7),m.y+z*.5,m.z+z*1.6);c.lookAt(m);r.render(s,c);PIC[p[0]]=r.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}r.dispose();r.forceContextLoss()}catch(e){}return PIC}
+  function pics(L=PRIZES){PIC=PIC||{};if(PIC[L[0][0]])return PIC;try{const r=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setSize(150,150);r.outputColorSpace=T.SRGBColorSpace;const s=new T.Scene(),c=new T.PerspectiveCamera(30,1,.05,100),l=new T.DirectionalLight(0xffffff,2.2),make=workshop(T);l.position.set(2,5,5);s.add(l,new T.HemisphereLight(0xffffff,0x9988aa,1.7));for(const p of L){const g=make(p[0],p[5]);s.add(g);const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()).length();c.position.set(m.x+z*(p[4].wall?.25:.7),m.y+z*.5,m.z+z*1.6);c.lookAt(m);r.render(s,c);PIC[p[0]]=r.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}r.release()}catch(e){}return PIC}
   function shop(){const im=pics(),row=p=>{const n=town().inv[p[0]]|0,ok=tickets()>=p[2];return`<button class="cn-p${ok?"":" no"}" data-k="p" data-p="${p[0]}"><img alt="" src="${im[p[0]]||""}"><b>${esc(p[1])}</b><span>${p[2]} tickets</span>${n?`<i>x${n} at home</i>`:""}</button>`},html=()=>`<p class="wt">Prize House <i>بيت الهدايا</i></p><p class="cn-t">${TK}<b>${tickets()}</b> tickets</p><div class="cn-g">${PRIZES.map(row).join("")}</div><button class="wb" data-k="x">Close</button>`;card(html(),(k,b,e)=>{if(k!=="p")return;const p=PRIZES.find(q=>q[0]===b.dataset.p),t=town();if(tickets()<p[2]){X.toast(`${p[2]-tickets()} more tickets for the ${p[1].toLowerCase()}`);sfx("bad",1);return 1}if(b.dataset.sure!=="1"){e.querySelectorAll("[data-sure]").forEach(q=>{delete q.dataset.sure;q.querySelector("span").textContent=PRIZES.find(a=>a[0]===q.dataset.p)[2]+" tickets"});b.dataset.sure="1";b.querySelector("span").textContent="Tap again to take it";return 1}if((t.inv[p[0]]|0)>=99){X.toast("You have enough of these");return 1}t.tk-=p[2];t.inv[p[0]]=(t.inv[p[0]]|0)+1;X.save();sfx("bell",1);v0.copy(M0.g.position);v0.y+=2.6;burst(v0,null,70,1.5);X.toast(`${p[1]} is in the storage of your house (Carnival)`);const g=e.querySelector(".cn-g"),y=g.scrollTop;e.firstElementChild.innerHTML=html();e.querySelector(".cn-g").scrollTop=y;return 1})}
 
   /* ================= cameras ================= */

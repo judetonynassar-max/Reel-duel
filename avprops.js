@@ -247,10 +247,10 @@ export function applyRel(J,id,kind){const me=J.me;if(!me.rel||typeof me.rel!=="o
   J.save&&J.save();return{from:s0,to:r.s|0,changed:(r.s|0)!==s0}}
 export const stageMsg=(nm,to)=>to===1?`You and ${nm} are now acquaintances`:to===2?`You and ${nm} are friends now!`:to===3?`You and ${nm} are best friends!`:to===4?`You and ${nm} are lovers!`:to===5?`You and ${nm} got married!`:"";
 const ASKS={kiss:["wants to kiss you","Accept"],bf:["wants to be your best friend","Yes!"],lv:["wants to be your lover","Yes!"],wed:["is asking you to marry them!","I do!"]};
-export function makeLove(X){const J=X.J,my=()=>J.myId?J.myId():null;let unsub=null,t0=Date.now()-90000,seen=new Set(),pend=null;
+export function makeLove(X){const J=X.J,my=()=>J.myId?J.myId():null;let unsub=null,dead=false,t0=Date.now()-90000,seen=new Set(),pend=null;
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function send(to,kind,extra){const db=X.db();if(!db||!to)return false;const t=Date.now();try{const p=db.doc("rel/"+to+"/"+t+"_"+Math.random().toString(36).slice(2,6)).set(Object.assign({f:my(),n:(J.name?J.name():"Player").slice(0,16),k:kind,t},extra||{}));if(p&&p.catch)p.catch(()=>{});return true}catch(e){return false}}
-  function start(){const db=X.db();if(!db||unsub||!my())return;try{unsub=db.collection("rel/"+my()).onSnapshot(s=>{s.docs.forEach(d=>{let m;try{m=d.data()}catch(e){return}if(!m||!m.k||!m.t||m.t<t0||!m.f)return;const key=m.t+":"+m.f+":"+m.k;if(seen.has(key))return;seen.add(key);if(seen.size>500){const it=seen.values();for(let i=0;i<250;i++)seen.delete(it.next().value)}handle(m)})},()=>{})}catch(e){}}
+  function start(){const db=X.db();if(dead||!db||unsub||!my())return;try{unsub=db.collection("rel/"+my()).onSnapshot(s=>{s.docs.forEach(d=>{let m;try{m=d.data()}catch(e){return}if(!m||!m.k||!m.t||m.t<t0||!m.f)return;const key=m.t+":"+m.f+":"+m.k;if(seen.has(key))return;seen.add(key);if(seen.size>500){const it=seen.values();for(let i=0;i<250;i++)seen.delete(it.next().value)}handle(m)})},()=>{})}catch(e){}}
   function handle(m){if(m.k==="kick"){X.onKick(m.f,m.n);return}if(m.k==="inv"){invite(m);return}if(ASKS[m.k]){ask(m);return}
     if(m.k==="yes"||m.k==="no"){if(pend&&pend.to===m.f&&pend.k===m.a){clearTimeout(pend.tm);pend=null}X.onReply(m.f,m.n,m.a,m.k==="yes")}}
   function ask(m){const q=ASKS[m.k];const o=document.createElement("div");o.className="avs-modal wii";
@@ -260,7 +260,7 @@ export function makeLove(X){const J=X.J,my=()=>J.myId?J.myId():null;let unsub=nu
     const tm=setTimeout(()=>o.remove(),60000);o.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;clearTimeout(tm);o.remove();if(b.dataset.a==="y")X.onInvite(m.f,m.p)}}
   function request(to,nm,kind){if(!send(to,kind)){X.toast("Couldn't reach "+nm+" right now");return false}
     if(pend)clearTimeout(pend.tm);pend={to,k:kind,tm:setTimeout(()=>{pend=null;X.toast(nm+" didn't answer")},40000)};X.toast("Asking "+nm+"...");return true}
-  return{start,request,send,dispose(){if(unsub)try{unsub()}catch(e){}unsub=null;if(pend)clearTimeout(pend.tm)}}}
+  return{start,request,send,dispose(){dead=true;if(unsub)try{unsub()}catch(e){}unsub=null;if(pend)clearTimeout(pend.tm)}}}
 export const PROPS_CSS=`#avs .pr-tv>div{background:#1a1030!important;border:4px solid #3a2a6e;border-radius:26px!important;padding:10px 14px 12px!important;width:min(94vw,520px)!important;max-height:94vh;overflow:auto}
 #avs .pr-tv .wt{color:#fff!important;margin:0 0 6px!important}.pr-scr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;padding:10px;border-radius:14px;background:#0a0618;box-shadow:inset 0 0 22px #4fb6ff66;border:3px solid #000}
 #avs .pr-scr button{min-height:50px;border-radius:12px!important;border:3px solid #fff!important;background:var(--c)!important;color:#fff!important;font:400 15px/1.1 "Lilita One","Nunito",sans-serif!important;padding:6px!important;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:none!important}#avs .pr-scr button:active{transform:scale(.96)}

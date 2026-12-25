@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Aayle aa Fared Mayle — team survey game show (inspired by the classic family survey show format).
    The room creator's phone referees everything (scores, timers, turns, buzzers), like the other Judos games. */
 import {paint} from "./judoslook.js?v=6";
@@ -312,7 +313,7 @@ setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),m
 
 /* ================= 3D STUDIO (Night lights) ================= */
 async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=7");CAST=CAST||(await import("./bouta.js?v=53")).CAST}catch(e){S.loading3D=false;return}
-  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
+  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
   const M=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)}),B=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c)});
@@ -340,7 +341,7 @@ async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=TH
   S3={r,sc,cam,bc,bt,figs,pods,fo,buzz,beams,box,raf:0,host,aud,hemi,camP:new THREE.Vector3(0,4.5,13),camL:new THREE.Vector3(0,3,-1),t0:performance.now()};
   const fit=()=>{if(!S3)return;const w=box.clientWidth||innerWidth,h=box.clientHeight||innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};S3.fit=fit;fit();addEventListener("resize",fit);
   drawBoard();loop3D()}
-function stop3D(){if(!S3)return;cancelAnimationFrame(S3.raf);try{S3.r.dispose();S3.r.domElement.remove()}catch(e){}removeEventListener("resize",S3.fit);S3=null}
+function stop3D(){if(!S3)return;cancelAnimationFrame(S3.raf);try{S3.r.release()}catch(e){console.error(e)}removeEventListener("resize",S3.fit);S3=null}
 function drawBoard(){if(!S3)return;const s=st(),c=S3.bc.getContext("2d");c.fillStyle="#0E1C4D";c.fillRect(0,0,1024,560);if(!s||!s.q){S3.bt.needsUpdate=true;return}
   c.fillStyle="#fff";c.font="900 30px Nunito, sans-serif";c.textAlign="center";c.fillText(s.q.t.length>58?s.q.t.slice(0,56)+"…":s.q.t,512,48);
   for(let i=0;i<8;i++){const col=i>=4?1:0,row=i%4,x=30+col*492,y=76+row*118,on=s.rev.find(r=>r.i===i);

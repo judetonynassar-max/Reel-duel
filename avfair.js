@@ -2,7 +2,7 @@
    Here: the place, food, restaurant, souk, concert and dancing, outdoor cinema, exhibition, photo booth, fireworks, the season (Christmas, New Year, Halloween, summer), and the arcade hall.
    The games you play with your body or a ball (karts, laser tag, mini golf): avfairplay.js. The machines: avarcade.js. */
 import {FPAD} from "./avdreamplan.js?v=5";
-import {makeKit} from "./avdreamkit.js?v=1";
+import {makeKit} from "./avdreamkit.js?v=3";
 import {ARCADE,AW,AH} from "./avarcade.js?v=1";
 import {SOUK} from "./avprizes.js?v=2";
 import {workshop} from "./avmake.js?v=1";

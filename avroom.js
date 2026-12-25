@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
    Build mode changes the plan, Decorate moves furniture and paints. */
 import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=3";
@@ -283,7 +284,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(!d)return {x:(st.rooms[0].x0+st.rooms[0].x1)/2,z:(st.rooms[0].z0+st.rooms[0].z1)/2,f:Math.PI};
     const n=outward(d.w),v=d.op.at-n*1.4;return d.op.axis==="z"?{x:d.op.pos,z:v,f:n>0?Math.PI:0}:{x:v,z:d.op.pos,f:n>0?-Math.PI/2:Math.PI/2}
   }
-  function exit(){if(!st)return false;if(eye)eye.disconnect();want=[];if(TR){TR.rr.dispose();TR.rr.forceContextLoss&&TR.rr.forceContextLoss();TR=null}if(C.day){C.day.hold=false;C.day.lampLights.forEach(l=>l.intensity=0)}bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});const ch=st.sig!==JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);G=null;RG=null;OG=null;st=null;ui.classList.remove("on");return ch}
+  function exit(){if(!st)return false;if(eye)eye.disconnect();want=[];if(TR){TR.rr.release();TR=null}if(C.day){C.day.hold=false;C.day.lampLights.forEach(l=>l.intensity=0)}bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});const ch=st.sig!==JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);G=null;RG=null;OG=null;st=null;ui.classList.remove("on");return ch}
 
   /* ---------------- tap bubbles (prop actions, kisses) ---------------- */
   let BUB=null;function bubClose(){if(BUB){BUB.el.remove();BUB=null}}
@@ -423,7 +424,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
 
   /* item pictures are drawn only when their tile comes into view, and kept */
   let TR=null,want=[],busy=0,eye=null;
-  function shoot(id){if(!TR){const rr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
+  function shoot(id){if(!TR){const rr=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
       const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x9988aa,1.5));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(3,5,4);s.add(dl);TR={rr,s,cm:new T.PerspectiveCamera(30,1,.05,100)}}
     const {rr,s,cm}=TR,g=model(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.95,c.y+sz*.75,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);THUMB[id]=rr.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}
   function work(){busy=0;const t=performance.now();while(want.length&&performance.now()-t<14){const im=want.shift(),id=im.dataset.th;try{if(!THUMB[id])shoot(id);im.src=THUMB[id]}catch(e){}}if(want.length)busy=requestAnimationFrame(work)}

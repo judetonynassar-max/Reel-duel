@@ -1,6 +1,6 @@
 /* THE ROAD TO HASROUN, the toolbox every place shares: walls on several floors, seats, sheets, things you hold, and the film posters.
    A place gives its shapes in bags and gets back a few big meshes. */
-import {makeKit,makePeople} from "./avdreamkit.js?v=2";
+import {makeKit,makePeople} from "./avdreamkit.js?v=3";
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v;
 export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};

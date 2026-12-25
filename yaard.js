@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=7";
@@ -62,7 +63,7 @@ export function start(root,ctx={}){
     <button class="ya-b" data-leave>Leave</button></div></div><div class="ya-load" data-load>Building the arena</div>`;
   const $=k=>root.querySelector("[data-"+k+"]"),cv=root.querySelector("canvas"),names=root.querySelector(".ya-names"),fade=root.querySelector(".ya-fade");
   const say=m=>{$("msg").textContent=m||""};
-  let ren;try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){$("load").textContent="This phone's browser can't show 3D. Try Chrome or Safari.";return}
+  let ren;try{ren=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}))}catch(e){$("load").textContent="This phone's browser can't show 3D. Try Chrome or Safari.";return}
   ren.setPixelRatio(min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.75:2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene();sc.fog=new THREE.Fog("#F3B79C",60,230);const cam=new THREE.PerspectiveCamera(58,1,.15,950),sun=new THREE.DirectionalLight("#FFE2B8",2.3);sun.position.set(14,26,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});sc.add(sun,sun.target,new THREE.HemisphereLight("#DCE6FF","#C99A8E",1.25));
   let map=MAPS[0],W=dressWorld(makeWorld(map.pieces)),V=buildWorld(THREE,W,map);sc.add(V.root);
@@ -243,7 +244,7 @@ export function start(root,ctx={}){
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
   const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;
   go("home");W.move(simT,DT);$("load").classList.add("hide");raf=requestAnimationFrame(loop);
-  const api={stop(){if(!alive)return;alive=false;cancelAnimationFrame(raf);room&&room.leave();SND.stopMusic();L.forEach(f=>f());ren.dispose();root.innerHTML=""}};
+  const api={stop(){if(!alive)return;alive=false;cancelAnimationFrame(raf);room&&room.leave();SND.stopMusic();L.forEach(f=>f());ren.release();root.innerHTML=""}};
   if(/[?&]debug/.test(location.search))window.YA={me,camS,others,buddies,ren,sc,cam,set,frame,place,get RC(){return RC},get W(){return W},get map(){return map},get room(){return room},get mode(){return mode},get ck(){return ck},get simT(){return simT},get board(){return board},halt(){cancelAnimationFrame(raf)},put(n){const c=map.checks[n-1];ck=n;lap=lap??simT;V.flag(n);safeAt=[c.x+(c.side||0),c.y,c.z,PI];place(me,...safeAt)}};
   return api}
 

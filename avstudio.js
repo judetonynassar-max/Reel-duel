@@ -1,3 +1,4 @@
+import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Avatar Studio. Edits the player's own profile avatar (me.look) live: every change is saved to the profile.
    Face, hair and basic clothes are free; exclusive extras (special outfits, expressions, auras, pets…) cost coins. */
 import {paint} from "./judoslook.js?v=6";
@@ -37,7 +38,7 @@ function setLook(L,noHist){D.look=A.clean(L);ST&&ST.show(D.look);if(!noHist)comm
 function change(k,v,live){D.look[k]=v;D.look=A.clean(D.look);ST&&ST.show(D.look);if(!live){commit();draw()}}
 
 /* ---------------- 3D stage: drag to turn, zoom, face close-up ---------------- */
-class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;r.shadowMap.enabled=true;
+class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=T.ACESFilmicToneMapping;r.outputColorSpace=T.SRGBColorSpace;r.shadowMap.enabled=true;
   el.appendChild(r.domElement);r.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
   const sc=this.sc=new T.Scene();sc.environment=A.makeEnv(T,r);const dl=new T.DirectionalLight(0xffffff,1.7);dl.position.set(2.5,5,4);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-2,right:2,top:3.5,bottom:-1});sc.add(dl);sc.add(new T.HemisphereLight(0xffffff,0xb9a8ff,.6));
   const fl=new T.Mesh(new T.CircleGeometry(1.6,48),new T.MeshStandardMaterial({color:0x5b4bd1,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
@@ -60,12 +61,12 @@ class Stage{constructor(el){const T=THREE;this.el=el;const r=this.r=new T.WebGLR
   const T=THREE,por=this.cam.aspect<.9,fz=this.face?1:0,dist=(por?7.6:6.6)-this.zoom*(por?1.6:1.3)-fz*1.2,ty=fz?1.86:1.35;
   const k=1-Math.pow(.0015,dt);this.cp.lerp(new T.Vector3(0,ty+.15,Math.max(2.2,dist)),k);this.cl.lerp(new T.Vector3(0,ty,0),k);this.cam.position.copy(this.cp);this.cam.lookAt(this.cl);
   if(this.av){this.av.rotation.y=this.rot;A.animAvatar(this.av,this.t,this.mode)}if(this.pet&&this.pet.children.length){A.animPet(this.pet,this.t)}paint(THREE,this.r,this.sc,this.cam,{name:"studio",own:1,post:false,kind:1})}
- dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.av)disp(this.av);this.r.dispose();try{this.r.forceContextLoss()}catch(e){}this.r.domElement.remove()}}
+ dispose(){cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.av)disp(this.av);this.r.release()}}
 function disp(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
 
 /* ---------------- option thumbnails, rendered from the real 3D model ---------------- */
 const WCAM={top:[1.1,1.0,3.7],jk:[1.05,.92,4.4],pt:[.8,.55,3.9],shoe:[.62,.2,1.9],sock:[.62,.32,2.2],of:[1.45,1.24,7.2],neck:[1.1,1.05,3.2],back:[1.2,1.0,4.6],hat:[2.3,2.08,5.4],hair:[2.15,2.0,5.4],glass:[1.88,1.85,3.3]};
-class Thumbs{constructor(){const T=THREE;this.r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});this.r.setSize(120,120);this.r.setPixelRatio(1);this.r.toneMapping=T.ACESFilmicToneMapping;this.r.outputColorSpace=T.SRGBColorSpace;
+class Thumbs{constructor(){const T=THREE;this.r=ownGL(T,new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}));this.r.setSize(120,120);this.r.setPixelRatio(1);this.r.toneMapping=T.ACESFilmicToneMapping;this.r.outputColorSpace=T.SRGBColorSpace;
   this.sc=new T.Scene();this.sc.environment=A.makeEnv(T,this.r);const dl=new T.DirectionalLight(0xffffff,1.5);dl.position.set(2,4,5);this.sc.add(dl);this.sc.add(new T.HemisphereLight(0xffffff,0xd9c8a0,.5));
   this.cam=new T.PerspectiveCamera(22,1,.1,50);this.cache=new Map();this.q=[];this.busy=0}
  key(L,mode){return mode+JSON.stringify(L)}
@@ -78,7 +79,7 @@ class Thumbs{constructor(){const T=THREE;this.r=new T.WebGLRenderer({antialias:t
     C.updateProjectionMatrix();this.r.render(this.sc,C);const url=this.r.domElement.toDataURL("image/png");this.sc.remove(a);disp(a);if(this.cache.size>900)this.cache.clear();this.cache.set(k,url);cb(url)}
    this.busy=0;if(this.q.length)this.pump()})}
  clear(){this.q.length=0}
- dispose(){this.q.length=0;this.r.dispose();try{this.r.forceContextLoss()}catch(e){}}}
+ dispose(){this.q.length=0;this.r.release()}}
 
 /* ---------------- UI ---------------- */
 const $=s=>ROOT&&ROOT.querySelector(s);
@@ -147,7 +148,9 @@ function paintStatus(){const b=$(".avs-bar"),s=$(".avs-save");if(!b)return;const
 function tabs(){$(".avs-tabs").innerHTML=[["me","My Avatar"],["chars","Characters"],["plaza","Judosville"]].map(([k,n])=>`<button data-tab="${k}" class="${D.tab===k||(k==="chars"&&D.tab==="me"&&D.target)?"on":""}">${n}</button>`).join("");
   ROOT.dataset.tab=D.tab;const w=$(".avs-who"),c=curChar();
   w.innerHTML=D.tab==="me"&&c?`<button data-tab="chars">‹ Characters</button><input id="avs-cn" maxlength="16" value="${esc(c.nm)}" placeholder="Name" aria-label="Character name"><select id="avs-cr" aria-label="Who is this">${REL.map(([k,n])=>`<option value="${k}" ${c.rel===k?"selected":""}>${n}</option>`).join("")}</select>`:"";w.classList.toggle("on",!!(D.tab==="me"&&c))}
-function draw(){if(!ROOT)return;tabs();if(D.tab==="chars")return drawList();const p=$(".avs-panel"),y=p?p.scrollTop:0;
+/* the big preview and the little pictures each own a graphics context. In Judosville nobody sees them, and a phone needs that memory for the town */
+function tools(on){if(on&&ROOT){if(!TH)TH=new Thumbs();if(!ST&&D.tab==="me"){ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look)}}else if(!on){try{ST&&ST.dispose()}catch(e){console.error(e)}try{TH&&TH.dispose()}catch(e){console.error(e)}ST=TH=null}}
+function draw(){if(!ROOT)return;tabs();if(D.tab==="plaza"){$(".avs-coins b").textContent=(J.coins?J.coins():me().jc||0).toLocaleString();paintStatus();return}tools(true);if(D.tab==="chars")return drawList();const p=$(".avs-panel"),y=p?p.scrollTop:0;
   $(".avs-cats").innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" class="${k===D.cat?"on":""}">${n}</button>`).join("");
   const SX={};p.querySelectorAll("[data-strip],.avs-fl").forEach((x,i)=>SX[x.dataset.strip||"f"+i]=x.scrollLeft);TH.clear();LAZY.clear();p.innerHTML=panel();p.querySelectorAll("[data-strip],.avs-fl").forEach((x,i)=>{const v=SX[x.dataset.strip||"f"+i];if(v)x.scrollLeft=v});{const on=$(".avs-cats .on");if(on&&on.offsetLeft!=null){const c=$(".avs-cats");c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2}}p.scrollTop=y;lazy();$("[data-a=undo]").disabled=D.hist.length<2;$("[data-a=redo]").disabled=!D.fut.length;
   $(".avs-coins b").textContent=(J.coins?J.coins():me().jc||0).toLocaleString();paintStatus()}
@@ -330,15 +333,21 @@ const CSS=`#avs{position:fixed;inset:0;z-index:9000;background:linear-gradient(#
 #avs .ib.wide{grid-column:span 2}#avs .ib span{font:400 12px "Lilita One",Nunito,sans-serif;color:#6b5fa8}#avs .ib b{font:400 15px "Lilita One",Nunito,sans-serif}#avs .ib input,#avs .ib select{width:100%;min-width:0;padding:7px 8px;border-radius:10px;border:2px solid #1a1030;font:800 16px Nunito,sans-serif;background:#f3f0ff;color:#1a1030;user-select:text;-webkit-user-select:text}
 #avs .ib .two{display:flex;gap:6px}#avs .ib .two button{flex:1;padding:7px 4px;border-radius:10px;background:#e9e4ff;color:#1a1030;font:400 13px "Lilita One",Nunito,sans-serif;border:2px solid transparent}#avs .ib .two button.on{background:#6B4EF0;color:#fff;border-color:#1a1030}
 #avs .ib.tog.on{background:#d8ffe6}#avs .ib.del{background:#ff4d4d;color:#fff;align-items:center}#avs .ib.del b{color:#fff;text-shadow:0 2px 0 #1a1030}#avs .ib .avs-sw button{width:30px;height:30px;border:3px solid #1a1030}#avs .ib .avs-sw button.on{box-shadow:0 0 0 3px #F5C542}
-@media (prefers-reduced-motion:reduce){#avs *{transition:none!important;animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){#avs *{transition:none!important;animation:none!important}}
+#avs .pz-again{position:static!important;padding:12px 18px;border-radius:16px;border:3px solid #1a1030;background:#F5C542;color:#1a1030;font:400 16px "Lilita One",Nunito,sans-serif;box-shadow:0 4px 0 #1a1030}`;
 
 /* ---------------- Plaza ---------------- */
-let PZ=null;
-async function openPlaza(){const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Walking to Judosville…</div>`;
-  try{const m=await import("./avplaza.js?v=65");if(D.tab!=="plaza")return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;PZ=await m.open({J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY})}catch(e){console.error(e);box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Couldn't open Judosville.</div>`}}
-function closePlaza(){if(PZ){try{PZ.dispose()}catch(e){}PZ=null}const b=$(".avs-plaza");if(b)b.innerHTML=""}
+let PZ=null,PZN=0;
+async function openPlaza(){const my=++PZN,left=()=>my!==PZN||D.tab!=="plaza"||!ROOT;closeTown();tools(false);const box=$(".avs-plaza");box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Walking to Judosville…</div>`;
+  try{const m=await import("./avplaza.js?v=65");if(left())return;box.innerHTML="";const sv=D.pendingVisit;D.pendingVisit=null;const town=await m.open({gone:left,J,A,THREE,box,toast,startVisit:sv,playGame:k=>{close();window.JUDOS.playGame&&window.JUDOS.playGame(k)},realCard,editChar:id=>{closePlaza();edit(id)},editMe:cat=>{closePlaza();editMe();if(CATS.some(c=>c[0]===cat)){D.cat=cat;draw()}},delChar:id=>{const c=charsOf().find(x=>x.id===id);confirmBox("Delete "+(c&&c.nm?c.nm:"this character")+"? This cannot be undone.",()=>{const a=charsOf(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);J.save&&J.save();if(PZ&&PZ.removeActor)PZ.removeActor(id)})},paintCoins:()=>{const e=$(".avs-coins b");if(e)e.textContent=(J.coins?J.coins():me().jc||0).toLocaleString()},openNight:()=>{close();const b=document.querySelector("#tabnav [data-tab=gamenight]");b&&b.click()},goTab:t=>{closePlaza();if(t==="me")editMe();else{persist(1);D.target=null;D.tab="chars";draw()}},reals,charsOf,GREY});
+    /* you went back while it was still loading: this town must not stay alive behind the menu */if(!town)return;if(left()){try{town.dispose()}catch(e){console.error(e)}return}PZ=town}
+  catch(e){console.error(e);if(left())return;box.innerHTML=`<div class="avs-note" style="padding:40px;text-align:center">Judosville could not open. Your progress is safe.<br><br><button class="pz-again">Try again</button> <button class="pz-again" data-a="quit">Back to Judos</button></div>`;box.querySelector(".pz-again").onclick=e=>{e.stopPropagation();openPlaza()}}}
+const closeTown=()=>{if(PZ){try{PZ.dispose()}catch(e){console.error(e)}PZ=null}};
+function closePlaza(){PZN++;closeTown();const b=$(".avs-plaza");if(b)b.innerHTML=""}
 /* ---------------- open / close ---------------- */
-export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
+let OPENING=null;
+export function open(judos,cat,startTab){/* two quick taps used to open two studios on top of each other */if(OPENING)return OPENING;OPENING=openNow(judos,cat,startTab).finally(()=>{OPENING=null});return OPENING}
+async function openNow(judos,cat,startTab){J=judos;if(ROOT)close();
   const ld=document.createElement("div");ld.id="yk-load";ld.textContent="Opening Avatar Studio…";document.body.appendChild(ld);
   try{[A,THREE]=await Promise.all([import("./avatar3d.js?v=7"),import(THREEURL)])}catch(e){ld.textContent="Avatar Studio needs an internet connection.";setTimeout(()=>ld.remove(),2500);J.onClose&&J.onClose();return}
   ld.remove();if(!document.getElementById("avs-css")){const s=document.createElement("style");s.id="avs-css";s.textContent=CSS;document.head.appendChild(s)}
@@ -352,6 +361,6 @@ export async function open(judos,cat,startTab){J=judos;if(ROOT)close();
    <div class="avs-bottom"><div class="avs-cats"></div><div class="avs-panel"></div></div><div class="avs-bar"></div>`;
   document.body.appendChild(ROOT);ROOT.addEventListener("click",onClick);ROOT.addEventListener("input",onInput);ROOT.addEventListener("change",onChange);
   D.nosave=0;D.snap=JSON.stringify({look:me().look||{},chars:me().chars||[],inf:me().avinf||null});D.look=A.clean(me().look);D.hist=[JSON.stringify(D.look)];D.fut=[];D.cat=cat&&CATS.some(c=>c[0]===cat)?cat:"face";D.status="ok";D.tab=startTab==="plaza"?"plaza":"me";D.target=null;D.q="";
-  ST=new Stage(ROOT.querySelector(".avs-cv"));ST.show(D.look);TH=new Thumbs();J.closeMe=close;draw();if(D.tab==="plaza")openPlaza();else setTimeout(()=>ST&&ST.wave(),500)}
-export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);if(!D.nosave)try{persist(1)}catch(e){}try{ST&&ST.dispose();TH&&TH.dispose()}catch(e){}ST=TH=null;ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
+  J.closeMe=close;draw();if(D.tab==="plaza")openPlaza();else setTimeout(()=>ST&&ST.wave(),500)}
+export function close(){if(!ROOT)return;closePlaza();clearTimeout(D.saveT);if(!D.nosave)try{persist(1)}catch(e){}tools(false);ROOT.remove();ROOT=null;if(J&&J.closeMe===close)J.closeMe=null;J&&J.onClose&&J.onClose()}
 export const _test={get pz(){return PZ},D,get look(){return D.look},owns,missing,savable};

@@ -29,7 +29,7 @@ export function makeLive(X){const J=X.J;let room=null,off=null,alive=true,myId=n
     X.host.appendChild(o);o.onclick=e=>{const b=e.target.closest("button");if(!b){if(e.target===o)o.remove();return}o.remove();if(b.dataset.x)return;
       if(b.dataset.st)X.visit(b.dataset.st);else if(b.dataset.go){const s=b.dataset.go;if(s.startsWith("sc:"))X.goScene(s.slice(3));else if(s===my())X.goHome();else X.visit(s)}}}
   /* ---------- guest book ---------- */
-  function listen(owner){if(gbOwner===owner)return;if(gbUnsub){try{gbUnsub()}catch(e){}gbUnsub=null}gbOwner=owner;gb=[];if(!db||!owner)return;
+  function listen(owner){if(gbOwner===owner)return;if(gbUnsub){try{gbUnsub()}catch(e){}gbUnsub=null}gbOwner=owner;gb=[];if(!alive||!db||!owner)return;
     try{gbUnsub=db.collection("guestbook/"+owner).onSnapshot(s=>{gb=s.docs.map(d=>{try{return d.data()}catch(e){return null}}).filter(x=>x&&x.m).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,40);const m=document.querySelector(".pz-gbl");if(m)m.innerHTML=gbRows()},()=>{})}catch(e){}}
   const gbRows=()=>gb.length?gb.map(g=>`<div class="pz-gb"><b>${esc(g.n||"Guest")}</b><span>${esc(String(g.m).slice(0,80))}</span></div>`).join(""):'<p class="avs-note" style="padding:14px;text-align:center">No notes yet. Be the first!</p>';
   function book(owner,ownerName){listen(owner);const mine=owner===my(),o=document.createElement("div");o.className="avs-modal wii";
