@@ -46,6 +46,16 @@ W.JGUARD={died,falls:falls.length,before,note,log:LOG,where,settle,
     b.innerHTML='<span style="flex:1">You were in '+ROOM[q.g]+", room "+q.c.toUpperCase()+'</span><button style="min-height:44px;padding:0 16px;border-radius:12px;background:#FFD93D;color:#141414;font-weight:900">Go back</button><button aria-label="Close" style="min-width:44px;min-height:44px;border-radius:12px;background:#333;color:#fff;font-weight:900">×</button>';
     const [go,no]=b.querySelectorAll("button");go.onclick=()=>{location.hash="#"+(HASH[q.g]||q.g)+"="+q.c;location.reload()};no.onclick=()=>b.remove();setTimeout(()=>b.remove(),25000);D.body.appendChild(b);return true}};
 
+/* ---------- sound: quiet while Judos is in the background, and back after a call, an alarm or a locked screen ---------- */
+const AC=W.AudioContext||W.webkitAudioContext;if(AC){let all=[];const live=()=>all=all.map(r=>r[0].deref&&r[0].deref()?r:null).filter(r=>r&&r[0].deref().state!=="closed");
+  const Mine=class extends AC{constructor(...a){super(...a);if(typeof WeakRef!=="undefined"){all.push([new WeakRef(this),false]);live()}}};
+  try{W.AudioContext=Mine;if(W.webkitAudioContext)W.webkitAudioContext=Mine}catch(e){}
+  const quiet=()=>{for(const r of live()){const c=r[0].deref();if(c.state==="running"){r[1]=true;c.suspend().catch(()=>{})}}try{W.speechSynthesis&&W.speechSynthesis.cancel()}catch(e){}};
+  /* iPhone calls it "interrupted" after a phone call. It may only wake up during a touch, so every touch tries again */
+  const wake=()=>{for(const r of live()){const c=r[0].deref();if(r[1]||c.state==="interrupted"){const p=c.resume();p&&p.then(()=>{if(c.state==="running")r[1]=false}).catch(()=>{})}}};
+  D.addEventListener("visibilitychange",()=>D.hidden?quiet():setTimeout(wake,150));W.addEventListener("pageshow",()=>setTimeout(wake,150));for(const e of["pointerdown","touchend"])D.addEventListener(e,wake,{capture:true,passive:true});
+  W.JGUARD.sounds=()=>live().map(r=>r[0].deref().state)}
+
 /* ---------- 4. numbers for the developer ---------- */
 if(/(^|[#&])diag\b/.test(location.hash))ls("judos-diag","1");if(/(^|[#&])nodiag\b/.test(location.hash))ls("judos-diag",null);
 if(ls("judos-diag")==="1")D.addEventListener("DOMContentLoaded",()=>{const el=D.createElement("pre");el.id="jdiag";el.style.cssText="position:fixed;z-index:2147483600;left:4px;bottom:4px;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#9dff9d;font:11px/1.35 ui-monospace,Menlo,monospace;pointer-events:none;max-width:70vw;white-space:pre-wrap";D.body.appendChild(el);
