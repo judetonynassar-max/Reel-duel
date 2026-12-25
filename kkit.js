@@ -1,6 +1,7 @@
 /* YALLA KART · toolkit for the hand-made tracks. A track is a small description: points traced on a 240 x 260 sheet with height and
    width, a few features, and its own scenery. This file turns that into road, terrain, sky, fences and props. */
-import {Pile} from "./kmoon.js?v=2";
+import {Pile} from "./kmoon.js?v=3";
+import * as MORE from "./kmore.js?v=1";
 export const PI=Math.PI,TAU=PI*2,mod=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=q=>{for(let it=0;it<2;it++){const o=[];for(let k=0;k<q.length;k++){const a=q[k],b=q[(k+1)%q.length];o.push([0,1,2].map(j=>mix(a[j],b[j],.25)),[0,1,2].map(j=>mix(a[j],b[j],.75)))}q=o}return q};
 const U=(x,y)=>[x-120,y-130];
@@ -41,7 +42,7 @@ function custom(sp,tr,X){const {N,P,W,TX,TZ,K}=tr,{used,SC}=X,fl=tr.mirror?-1:1;
   C.own=(a,o)=>{const i=ix(a);const h={own:1,lat:0,on:true,...o,i,lat0:0};h.lat=(o.lat||0)*W[i]/2*fl;tr.haz.push(h);return h};
   C.solid=(x,z,r)=>(tr.solids=tr.solids||[]).push({x,z,r});
   tr.ownRoad=1;tr.skirtOff=()=>true;
-  if(sp.custom)sp.custom(C);
+  if(sp.custom)sp.custom(C);MORE.hazards(sp.name,C);
   if(tr.openAt||tr.gapAt)tr.minY-=60;
   const IN=tr.inner||new Float32Array(N),OP=tr.openAt||new Uint8Array(N),gaps=C.gaps||[];
   tr.safe=i=>{for(const s of gaps){const d=mod(s.a-i,N);if(d<16||mod(i-s.a,N)<=s.l)i=mod(s.a-18,N)}let n=0;for(let d=0;d<22;d+=2)n=Math.max(n,IN[mod(i+d,N)]);return{i,lat:n>1?W[i]/2-6:0}};
@@ -55,8 +56,8 @@ function custom(sp,tr,X){const {N,P,W,TX,TZ,K}=tr,{used,SC}=X,fl=tr.mirror?-1:1;
 
 /* ---------------------------------------------------------------- scenery ---------------------------------------------------------------- */
 const TXC={};
-function scene(sp,tr,R,D){const T=D.THREE,{N,P,TX,TZ,W,group:G}=tr,C=tr.kt,A=tr.alive||(tr.alive=[]),fl=C.fl,Q=Pile(T,tr,G,8,sp.glow==null?.34:sp.glow),{q,rg,inS,pos}=C,sh=tr.sh||0,OP=tr.openAt||new Uint8Array(N),IN=tr.inner||new Float32Array(N),tex=(w,h,f)=>{const t=D.tex(w,h,f);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
-  const S={T,D,tr,C,Q,A,G,R,N,W,P,fl,q,rg,inS,sh,tex,mod,cl,sm,mix};
+function scene(sp,tr,R,D){const T=D.THREE,{N,P,TX,TZ,W,group:G}=tr,C=tr.kt,A=tr.alive||(tr.alive=[]),fl=C.fl,Q=Pile(T,tr,G,-260,sp.glow==null?.34:sp.glow),{q,rg,inS,pos}=C,sh=tr.sh||0,OP=tr.openAt||new Uint8Array(N),IN=tr.inner||new Float32Array(N),tex=(w,h,f)=>{const t=D.tex(w,h,f);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
+  const S={glow:sp.glow==null?.34:sp.glow,T,D,tr,C,Q,A,G,R,N,W,P,fl,q,rg,inS,sh,tex,mod,cl,sm,mix};
   const X3=new T.Vector3(1,1,1),QT=new T.Quaternion(),UP=new T.Vector3(0,1,0);
   const E=S.E=i=>W[mod(i,N)]/2+1.2+sh,gap=S.gap=i=>tr.gapAt?tr.gapAt[mod(i,N)]:0,rnd=S.rnd=(a,b)=>a+R()*(b-a),pick=S.pick=a=>a[Math.floor(R()*a.length)];
   const F=S.F=(i,lat=0,up=0,face=0)=>{i=mod(Math.round(i),N);return new T.Matrix4().compose(tr.at(i,lat,up),QT.setFromAxisAngle(UP,-Math.atan2(TZ[i],TX[i])-PI/2+face).clone(),X3)};
@@ -107,7 +108,7 @@ function scene(sp,tr,R,D){const T=D.THREE,{N,P,TX,TZ,W,group:G}=tr,C=tr.kt,A=tr.
     for(let b=0;b<=nz;b++)for(let a=0;a<=nx;a++){const X0=x0+a*cell,Z0=z0+b*cell,y=hAt(X0,Z0);p.push(X0,y,Z0);u.push(X0/26,Z0/26);if(o.tint){o.tint(col,X0,y,Z0);c.push(col.r,col.g,col.b)}if(a&&b){const k=b*(nx+1)+a;x.push(k-nx-2,k-1,k-nx-1,k-nx-1,k-1,k)}}
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(u,2));if(o.tint)g.setAttribute("color",new T.Float32BufferAttribute(c,3));g.setIndex(x);g.computeVertexNormals();const mt=m.isMaterial?m:lit(m,o.em==null?.3:o.em,{vertexColors:!!o.tint});const ms=new T.Mesh(g,mt);G.add(ms);
     if(!o.nofar){const sh2=new T.Shape(),w=(nx*cell)/2-cell,h=(nz*cell)/2-cell,B=2200;sh2.moveTo(-B,-B);sh2.lineTo(B,-B);sh2.lineTo(B,B);sh2.lineTo(-B,B);const ho=new T.Path();ho.moveTo(-w,-h);ho.lineTo(-w,h);ho.lineTo(w,h);ho.lineTo(w,-h);sh2.holes.push(ho);const f=new T.Mesh(new T.ShapeGeometry(sh2),flat(o.far||0x6ab04a,.3));f.rotation.x=-PI/2;f.position.set(x0+nx*cell/2,(o.farY==null?base:o.farY)-1.2,z0+nz*cell/2);G.add(f)}S.box=[x0,z0,x1,z1];return ms};
-  S.water=(y,m,o={})=>{const map=m.isTexture?m:null,mt=m.isMaterial?m:bas(map,{transparent:o.a!=null,opacity:o.a==null?1:o.a});const s=o.s||3000,g=new T.PlaneGeometry(o.w||s,o.h||s);if(map){map.repeat.set((o.w||s)/70,(o.h||s)/70);A.push(t=>map.offset.set(t*.012,t*.02+Math.sin(t*.4)*.01))}const f=new T.Mesh(g,mt);f.rotation.x=-PI/2;const [a,b]=o.at||[0,0];f.position.set(a,y,b);G.add(f);return f};
+  S.water=(y,m,o={})=>{if(!o.w)S.wl=S.wl==null?y:Math.max(S.wl,y);const map=m.isTexture?m:null,mt=m.isMaterial?m:bas(map,{transparent:o.a!=null,opacity:o.a==null?1:o.a});const s=o.s||3000,g=new T.PlaneGeometry(o.w||s,o.h||s);if(map){map.repeat.set((o.w||s)/70,(o.h||s)/70);A.push(t=>map.offset.set(t*.012,t*.02+Math.sin(t*.4)*.01))}const f=new T.Mesh(g,mt);f.rotation.x=-PI/2;const [a,b]=o.at||[0,0];f.position.set(a,y,b);G.add(f);return f};
 
   /* ---- skies ---- */
   S.sky=(o={})=>{const t=D.tex(2048,1024,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h*.56);(o.stops||[[0,"#1f6fd8"],[.6,"#5fb4f4"],[1,"#c8ecff"]]).forEach(([a,b])=>g.addColorStop(a,b));c.fillStyle=g;c.fillRect(0,0,w,h);if(o.stars)for(let k=0;k<700;k++){c.fillStyle=`rgba(255,255,255,${.3+R()*.7})`;c.fillRect(R()*w,R()*h*.5,1+R()*2,1+R()*2)}
@@ -179,7 +180,7 @@ function scene(sp,tr,R,D){const T=D.THREE,{N,P,TX,TZ,W,group:G}=tr,C=tr.kt,A=tr.
   S.flames=[];S.flame=(f,x,y,z,k=1)=>{const v=new T.Vector3(x,y,z).applyMatrix4(f);S.flames.push([v.x,v.y,v.z,k,R()*6])};
   S.air=(n,col,o={})=>{const p=new Float32Array(n*3),v=[],r=o.r||55;for(let k=0;k<n;k++){p[k*3]=(R()-.5)*r*2;p[k*3+1]=R()*40;p[k*3+2]=(R()-.5)*r*2;v.push((o.v||-3)*(.6+R()*.8))}const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(p,3));const m=new T.Points(g,new T.PointsMaterial({color:col,size:o.size||.5,map:D.glowT(),transparent:true,depthWrite:false,...(o.add?{blending:T.AdditiveBlending}:{})}));m.frustumCulled=false;G.add(m);let l=0;A.push((t,cam)=>{if(!cam)return;const d=Math.min(.05,Math.max(0,t-l));l=t;for(let k=0;k<n;k++){p[k*3]+=(Math.sin(t+k)*1.5+(o.wx||0))*d;p[k*3+1]+=v[k]*d;for(const [a,s,q2] of [[0,cam.position.x,r],[1,cam.position.y+8,20],[2,cam.position.z,r]]){if(p[k*3+a]-s>q2)p[k*3+a]-=q2*2;if(p[k*3+a]-s<-q2)p[k*3+a]+=q2*2}}g.attributes.position.needsUpdate=true})};
 
-  sp.scene(S);
+  sp.scene(S);MORE.more(sp.name,S);
   if(S.flames.length){const n=S.flames.length,g=new T.PlaneGeometry(1.9,2.9),im=new T.InstancedMesh(g,D.fireS(),n),o=new T.Object3D();im.frustumCulled=false;im.renderOrder=3;G.add(im);A.push((t,cam)=>{if(!cam)return;S.flames.forEach(([x,y,z,k,ph],j)=>{o.position.set(x,y+.2,z);o.rotation.set(0,Math.atan2(cam.position.x-x,cam.position.z-z),Math.sin(t*9+ph)*.08);const s=k*(1+Math.sin(t*13+ph*3)*.13);o.scale.set(s,s*(1+Math.sin(t*17+ph)*.12),1);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.instanceMatrix.needsUpdate=true})}
   if(wv.length)A.push(()=>{const g=D.game();if(!g||g.tr!==tr||!g.boxMeshes)return;tr.boxes.forEach((b,j)=>{const m=g.boxMeshes[j];if(m&&inW(b.i)){if(b.by==null)b.by=tr.at(b.i,b.lat,1.4).y;m.position.y=b.by+wave(b.i)}})});
   Q.done()}

@@ -1,5 +1,5 @@
 /* YALLA KART · Ti Rash Rash Cup: Retro Circuit, Royal Gardens, Thunder Mountain, Old Fortress */
-import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar,stomper,roller} from "./kkit.js?v=1";
+import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar,stomper,roller} from "./kkit.js?v=2";
 
 /* ================= 29 · Retro Circuit ================= */
 const retro=track({name:"Retro Circuit",th:"flat",desc:"Flat, fast and old-school: hairpins between studded blocks, oil slicks, pipes and a lime green sky.",len:1244,w:29,

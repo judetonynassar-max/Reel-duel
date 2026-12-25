@@ -4,19 +4,20 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import {paint} from "./judoslook.js?v=7";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
-import * as MOON from "./kmoon.js?v=2";
-import * as FORT from "./kfort.js?v=1";
-import * as STAR from "./kstar.js?v=1";
+import * as MOON from "./kmoon.js?v=3";
+import * as FORT from "./kfort.js?v=2";
+import * as STAR from "./kstar.js?v=2";
 import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=1";
 import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=2";
 import {itemModel,boxMesh,boxTick,boxBurst,ITEMCSS} from "./kitems.js?v=1";
-import {tracks as CUP1} from "./kcup1.js?v=1";
-import {tracks as CUP2} from "./kcup2.js?v=1";
-import {tracks as CUP3} from "./kcup3.js?v=1";
-import {tracks as CUP5} from "./kcup5.js?v=1";
-import {tracks as CUP6} from "./kcup6.js?v=1";
-import {tracks as CUP7} from "./kcup7.js?v=1";
-import {tracks as CUP8} from "./kcup8.js?v=1";
+import {step as abuHamam} from "./kstarter.js?v=1";
+import {tracks as CUP1} from "./kcup1.js?v=2";
+import {tracks as CUP2} from "./kcup2.js?v=2";
+import {tracks as CUP3} from "./kcup3.js?v=2";
+import {tracks as CUP5} from "./kcup5.js?v=2";
+import {tracks as CUP6} from "./kcup6.js?v=2";
+import {tracks as CUP7} from "./kcup7.js?v=2";
+import {tracks as CUP8} from "./kcup8.js?v=2";
 /* tracks made with the toolkit (kkit.js), by number */
 const XT={...CUP1,...CUP2,...CUP3,...CUP5,...CUP6,...CUP7,...CUP8};
 
@@ -2566,7 +2567,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
       if(!k.remote&&!k.item&&k.roul<=0&&!(g.items==="none")){k.roul=k.isPlayer?1.4:1;const r=g.mode==="battle"?.5:(k.place-1)/Math.max(1,g.karts.length-1);k.pending=rollItem(r,g.items,g.mode==="battle",k.lastIt);k.lastIt=k.pending;if(k.isPlayer)sfx("get")}break}}}
   // coins
   if(g.mode==="battle"&&g.bmode==="coins"){for(const c of g.proj){if(c.t!=="coin"||c.dead)continue;for(const k of g.karts){if(k.respT>0||k.fallT>0)continue;if(Math.hypot(k.pos.x-c.x,k.pos.z-c.z)<2.2){c.dead=1;k.coins++;if(k.isPlayer)sfx("coin");break}}}if(g.proj.filter(c=>c.t==="coin"&&!c.dead).length<30&&Math.random()<dt*2)spawnCoin(g)}
-  stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));
+  stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));abuHamam(THREE,g,dt,R3.cam);
   if(g.ahaz)for(const o of g.ahaz){o.up(g.t);o.mesh.position.set(o.x,0,o.z);if(o.act===false)continue;for(const k of g.karts){if(Math.hypot(k.pos.x-o.x,k.pos.z-o.z)<o.r+1.2)hit(k,o.eff==="squash"?"squash":"tumble",null,g)}}
   // places
   if(g.mode!=="battle"){const now=performance.now(),pr=k=>k.remote&&k.net&&!k.finished?k.prog+Math.min(.3,(now-k.net.at)/1000)*k.net.s/Math.max(1,g.tr.L/g.tr.N):k.prog;g.karts.forEach(k=>{if(k.finished&&k.finSeq==null)k.finSeq=(g.finC=(g.finC||0)+1)});let order=g.karts.slice().sort((a,b)=>a.finished&&b.finished?(g.net?a.finSeq-b.finSeq:a.finishT-b.finishT):a.finished?-1:b.finished?1:pr(b)-pr(a));if(g.net&&!KN.host&&KN.hostPl&&KN.hostPl.gid===KN.gid){const ids=KN.hostPl.pl,m=new Map(ids.map((id,i)=>[id,i]));if(ids.length===g.karts.length)order=g.karts.slice().sort((a,b)=>m.get(a.id)-m.get(b.id));g.karts.forEach(k=>{if(k.lockPlace==null&&KN.hostPl.fo.includes(k.id)&&k.finished)k.lockPlace=m.get(k.id)+1});g.karts.forEach(k=>{if(k.lockPlace!=null&&!KN.hostPl.fo.includes(k.id))k.lockPlace=null})}g.netOrder=order.map(k=>k.id);order.forEach((k,j)=>{if(!k.finished||!k.place||k.lockPlace==null)k.place=j+1;if(k.finished&&k.lockPlace==null&&(!g.net||KN.host))k.lockPlace=j+1;if(k.lockPlace!=null)k.place=k.lockPlace})}

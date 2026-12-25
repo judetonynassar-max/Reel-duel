@@ -1,5 +1,5 @@
 /* YALLA KART · Maamelten Cup: Desert Hills, Lava Keep, Jungle Parkway, Garden Circuit */
-import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar,stomper} from "./kkit.js?v=1";
+import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar,stomper} from "./kkit.js?v=2";
 /* a carved block with a grumpy face, for the stompers */
 const block=(a,b,e)=>(h,T,D,g)=>{const lm=c=>new T.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.22}),B=(c,x,y,z,w,q,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,q,d),lm(c));m.position.set(x,y,z);g.add(m);return m};B(a,0,4.2,0,8.4,8,8.4);for(const y of [.5,8])B(b,0,y,0,9,1,9);for(const x of [-1,1])for(const z of [-1,1])B(b,x*4,4.2,z*4,1.4,8,1.4);for(const x of [-1,1]){B("#ffffff",x*1.8,5.2,4.3,1.9,1.5,.2);B("#17131c",x*1.5,5,4.45,.8,.9,.2);B("#17131c",x*1.8,6.5,4.4,2.4,.5,.3).rotation.z=x*.4}B("#17131c",0,2.6,4.3,4,1.2,.2);for(let k=0;k<4;k++)B(e,-1.4+k*.95,2.9,4.45,.6,.6,.2)};
 

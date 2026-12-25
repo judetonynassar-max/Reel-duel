@@ -1,5 +1,5 @@
 /* YALLA KART · Cedar Cup: Judos Circuit, Goat Meadows, Bouncy Canyon, Gadget Factory */
-import {track,PI,TAU,mod,cl,sm,mix,LINES as L,stomper} from "./kkit.js?v=1";
+import {track,PI,TAU,mod,cl,sm,mix,LINES as L,stomper} from "./kkit.js?v=2";
 const ads=(S,h=3)=>S.tex(1024,64,(c,w,q)=>{[["JUDOS","#1a1a1a","#ffd23f"],["YALLA KART","#e63946","#fff"],["BOUTA","#2a9df4","#fff"],["MIND MELT","#ff7a1a","#fff"]].forEach(([t,b,f],k)=>{c.fillStyle=b;c.fillRect(k*256,0,256,q);c.fillStyle=f;c.font="900 38px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(t,k*256+128,34)})});
 const white=new Set();void white;
 

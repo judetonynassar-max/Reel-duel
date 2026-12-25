@@ -65,15 +65,16 @@ export function stepCar(o,G,D){const tr=G.tr,N=tr.N,ds=tr.L/N,t=Math.max(0,G.tim
     if(o.type==="boom"){if(G.explode)G.explode(x,z,y,9,null);else D.hit(k,"tumble",null,G);o.cd=5;o.mesh.visible=false;D.burst&&D.burst(tr,x,y,z);return}
     D.hit(k,"tumble",null,G)}}
 
+/* nSec below zero: squares of that many metres instead of strips, so what is behind the camera is not drawn */
 /* ---------- a pile of shapes that becomes a few meshes: hundreds of details, a handful of draw calls ---------- */
 export function Pile(T,tr,G,nSec=10,glow=0){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]||(TPL[k]=(()=>{const g=mk(),n=g.index?g.toNonIndexed():g;return{p:n.attributes.position.array,n:n.attributes.normal.array}})());
   const c=new T.Color(),v=new T.Vector3(),L=new T.Matrix4(),M=new T.Matrix4(),nm=new T.Matrix3(),q=new T.Quaternion(),e=new T.Euler(),s=new T.Vector3(),o=new T.Vector3();
-  const part=(t,col,F,x,y,z,sx,sy,sz,r,glow)=>{e.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0);L.compose(o.set(x,y,z),q.setFromEuler(e),s.set(sx,sy,sz));M.multiplyMatrices(F,L);nm.getNormalMatrix(M);if(Array.isArray(col))c.set(col[0]).multiplyScalar(col[1]);else c.set(col);const key=(glow?"g":"l")+Math.floor((M.elements[14]+M.elements[12]*.001+1200)/ (2400/nSec));let b=S.get(key);if(!b)S.set(key,b={g:glow,p:[],n:[],c:[]});
+  const part=(t,col,F,x,y,z,sx,sy,sz,r,glow)=>{e.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0);L.compose(o.set(x,y,z),q.setFromEuler(e),s.set(sx,sy,sz));M.multiplyMatrices(F,L);nm.getNormalMatrix(M);if(Array.isArray(col))c.set(col[0]).multiplyScalar(col[1]);else c.set(col);const key=(glow?"g":"l")+(nSec<0?Math.floor(-M.elements[14]/nSec)+"_"+Math.floor(-M.elements[12]/nSec):Math.floor((M.elements[14]+M.elements[12]*.001+1200)/ (2400/nSec)));let b=S.get(key);if(!b)S.set(key,b={g:glow,p:[],n:[],c:[]});
     for(let i=0;i<t.p.length;i+=3){v.set(t.p[i],t.p[i+1],t.p[i+2]).applyMatrix4(M);b.p.push(v.x,v.y,v.z);if(!glow){v.set(t.n[i],t.n[i+1],t.n[i+2]).applyMatrix3(nm).normalize();b.n.push(v.x,v.y,v.z)}b.c.push(c.r,c.g,c.b)}};
   return{box:(col,F,x,y,z,w,h,d,r,g)=>part(tpl("b",()=>new T.BoxGeometry(1,1,1)),col,F,x,y,z,w,h,d,r,g),
     cyl:(col,F,x,y,z,ra,h,r,g,n=8,k=1)=>part(tpl("c"+n+"_"+k,()=>new T.CylinderGeometry(k,1,1,n)),col,F,x,y,z,ra,h,ra,r,g),
     cone:(col,F,x,y,z,ra,h,r,g,n=7)=>part(tpl("k"+n,()=>new T.ConeGeometry(1,1,n)),col,F,x,y,z,ra,h,ra,r,g),
-    ball:(col,F,x,y,z,ra,g,sy=1)=>part(tpl("s",()=>new T.SphereGeometry(1,8,6)),col,F,x,y,z,ra,ra*sy,ra,null,g),
+    ball:(col,F,x,y,z,ra,g,sy=1)=>part(nSec<0&&ra<.6?tpl("s2",()=>new T.SphereGeometry(1,6,4)):tpl("s",()=>new T.SphereGeometry(1,8,6)),col,F,x,y,z,ra,ra*sy,ra,null,g),
     hill:(col,F,x,y,z,a,h,b)=>part(tpl("h",()=>new T.SphereGeometry(1,18,7,0,TAU,0,PI/2)),col,F,x,y,z,a,h,b),
     rock:(col,F,x,y,z,a,h,b,r)=>part(tpl("r",()=>new T.DodecahedronGeometry(1,0)),col,F,x,y,z,a,h,b,r),
     done(){const lit=new T.MeshLambertMaterial({vertexColors:true});if(glow)lit.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*"+glow.toFixed(2)+";")};const glo=new T.MeshBasicMaterial({vertexColors:true});for(const b of S.values()){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(b.p,3));if(!b.g)g.setAttribute("normal",new T.Float32BufferAttribute(b.n,3));g.setAttribute("color",new T.Float32BufferAttribute(b.c,3));G.add(new T.Mesh(g,b.g?glo:lit))}S.clear()}}}

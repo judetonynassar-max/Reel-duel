@@ -1,5 +1,5 @@
 /* YALLA KART · Mashewe Cup: Coral Beach, Jeita Falls, Phantom Planks, Classic Raceway */
-import {track,PI,TAU,mod,cl,sm,mix} from "./kkit.js?v=1";
+import {track,PI,TAU,mod,cl,sm,mix} from "./kkit.js?v=2";
 const L={yolo:"EL DUNYA YOLO",lol:"UH LOLOLOLOLO",fan:"FANTOURA FANTIR FANTIR",ham:"SHERE3 L HAMRA",kher:"KHERBET ANAFAR",mos:"MOSS..TAFA",tash:"TASH SHAAER BADANE"};
 
 /* ================= 17 · Coral Beach ================= */

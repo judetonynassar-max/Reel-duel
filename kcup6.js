@@ -1,5 +1,5 @@
 /* YALLA KART · Keserwan Cup: Frost Land, Pirate Cove, Jounieh Square, Mud Stadium */
-import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar} from "./kkit.js?v=1";
+import {track,PI,TAU,mod,cl,sm,mix,LINES as L,fireBar} from "./kkit.js?v=2";
 
 /* ================= 21 · Frost Land ================= */
 const frost=track({name:"Frost Land",th:"ice",desc:"Slippery ice between freezing water and white cliffs, then a deep blue cave full of penguins.",len:2233,w:36,
@@ -43,7 +43,7 @@ const cove=track({name:"Pirate Cove",th:"island",desc:"Sand banks and shallow cr
     const wade=i=>C.wade.some(r=>inS(i,r));S.floor([[wade,S.lit(sh2,.3),1,1/24],[null,sand,.27,1/20]]);S.verge(S.lit(sh2,.3),{test:i=>wade(i),nobank:1});S.verge(sand,{test:i=>!wade(i),em:.27});
     S.land(sand,{base:-6,reach:20,em:.27,nofar:1,shape:(y,x,z,d,i,by)=>{const q=Math.sin(x*.031)*Math.cos(z*.027);return mix(y,-7+Math.max(0,q-.72)*46,sm(cl((d-1)/(12+q*7),0,1)))}});
     S.water(-.9,p.water("#3aa8ee","rgba(255,255,255,.8)"),{a:.9});{const m=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshBasicMaterial({color:0x2f8fe0}));m.rotation.x=-PI/2;m.position.y=-8;S.G.add(m)}
-    S.sky({stops:[[0,"#1f9fe0"],[.55,"#5fd0f4"],[1,"#d8f8ff"]],clouds:0,ridges:[[.5,150,"#c9f0fa",1.4],[.508,120,"#e8fbff",3.3],[.516,70,"#b4e8f6",5]]});
+    S.sky({stops:[[0,"#1f9fe0"],[.55,"#5fd0f4"],[1,"#d8f8ff"]],clouds:0,ridges:[]});
     /* foam line round the banks */{const ft=S.tex(256,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle="rgba(255,255,255,.95)";c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=8)c.lineTo(x,h*.5+Math.sin(x/w*TAU*2)*8+Math.sin(x/w*TAU*5)*5);c.lineTo(w,h);c.fill()}),fm=S.bas(ft,{transparent:true,depthWrite:false});A.push(t=>{ft.offset.x=t*.02});for(const s of [-1,1])for(const r of S.runs(i=>!wade(i)))S.strip(r.a,r.l,i=>[s*(E(i)+4),-.72-S.P[i].y],i=>[s*(E(i)+11),-.72-S.P[i].y],fm,(i,j)=>[j*.06,1,j*.06,0])}
     /* grass patches, palms, red rocks */const gr=p.grass("#2f9a3a","#46b44a","#1f7f2c");for(const [x,y,r] of [[124,82,17],[70,82,9],[62,170,9],[150,186,9],[164,84,8],[112,180,7]]){const [a,b]=M(x,y),g=new T.Mesh(new T.CircleGeometry(r*2.2,26),S.lit(gr,.35));g.rotation.x=-PI/2;const y0=Math.max(1.4,S.landY(a,b)+.4);g.position.set(a,y0,b);S.G.add(g);Q.cyl("#e6cf86",W0(a,y0-4.2,b),0,2,0,r*2.4,4.2,null,0,26);for(let k=0;k<4;k++)S.palm(W0(a+S.rnd(-r,r)*1.3,y0,b+S.rnd(-r,r)*1.3,R()*6),k)}
     for(const [a,b,s] of [[[180,130],[180,104],"L"],[[160,66],[118,62],"L"],[[74,64],[56,82],"L"],[[43,160],[60,188],"L"],[[104,194],[170,199],"L"],[[104,194],[170,199],"R"],[[182,152],[180,110],"R"],[[150,65],[70,65],"R"],[[56,92],[44,170],"R"]])S.beside(5,2,9,(f,k)=>S.palm(f,k,S.rnd(10,17)),{r:rg(a,b),side:s,minY:-.6,m:1});
