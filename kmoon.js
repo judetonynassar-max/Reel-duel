@@ -66,7 +66,7 @@ export function stepCar(o,G,D){const tr=G.tr,N=tr.N,ds=tr.L/N,t=Math.max(0,G.tim
     D.hit(k,"tumble",null,G)}}
 
 /* ---------- a pile of shapes that becomes a few meshes: hundreds of details, a handful of draw calls ---------- */
-function Pile(T,tr,G,nSec=10){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]||(TPL[k]=(()=>{const g=mk(),n=g.index?g.toNonIndexed():g;return{p:n.attributes.position.array,n:n.attributes.normal.array}})());
+export function Pile(T,tr,G,nSec=10){const S=new Map(),TPL={};const tpl=(k,mk)=>TPL[k]||(TPL[k]=(()=>{const g=mk(),n=g.index?g.toNonIndexed():g;return{p:n.attributes.position.array,n:n.attributes.normal.array}})());
   const c=new T.Color(),v=new T.Vector3(),L=new T.Matrix4(),M=new T.Matrix4(),nm=new T.Matrix3(),q=new T.Quaternion(),e=new T.Euler(),s=new T.Vector3(),o=new T.Vector3();
   const part=(t,col,F,x,y,z,sx,sy,sz,r,glow)=>{e.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0);L.compose(o.set(x,y,z),q.setFromEuler(e),s.set(sx,sy,sz));M.multiplyMatrices(F,L);nm.getNormalMatrix(M);if(Array.isArray(col))c.set(col[0]).multiplyScalar(col[1]);else c.set(col);const key=(glow?"g":"l")+Math.floor((M.elements[14]+M.elements[12]*.001+1200)/ (2400/nSec));let b=S.get(key);if(!b)S.set(key,b={g:glow,p:[],n:[],c:[]});
     for(let i=0;i<t.p.length;i+=3){v.set(t.p[i],t.p[i+1],t.p[i+2]).applyMatrix4(M);b.p.push(v.x,v.y,v.z);if(!glow){v.set(t.n[i],t.n[i+1],t.n[i+2]).applyMatrix3(nm).normalize();b.n.push(v.x,v.y,v.z)}b.c.push(c.r,c.g,c.b)}};
