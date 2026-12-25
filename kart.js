@@ -7,6 +7,9 @@ import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 import * as MOON from "./kmoon.js?v=2";
 import * as FORT from "./kfort.js?v=1";
 import * as STAR from "./kstar.js?v=1";
+import {tracks as CUP5} from "./kcup5.js?v=1";
+/* tracks made with the toolkit (kkit.js), by number */
+const XT={...CUP5};
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -104,7 +107,7 @@ STAR.NAME,
 ["Retro Circuit","flat","A flat retro circuit of hairpins and oil slicks. Drift precisely."],
 ["Royal Gardens","garden","Hedge walls, flower beds and roaming chomp balls."],
 ["Thunder Mountain","mountain","A launch cannon, falling boulders and a steep downhill run."],
-["Old Fortress","fortress2","The final challenge: stomp blocks, lava and narrow corridors."]].map(([n,th,d],i)=>({i,n,th,d,cup:i>>2}));
+["Old Fortress","fortress2","The final challenge: stomp blocks, lava and narrow corridors."]].map(([n,th,d],i)=>{const x=XT[i];if(x)[n,th,d]=x.NAME;return{i,n,th,d,cup:i>>2}});
 
 /* ---------- characters ---------- */
 // w: 0 light 1 medium 2 heavy ; av: Judos avatar ; u: unlock rule key (null = starts unlocked)
@@ -1532,6 +1535,7 @@ const TCFG={15:{scale:STAR.SCALE,w:26,cuts:[],keepDir:1,th:STAR.theme,custom:STA
   // rolling boulders
   [[338,-20],[-170,10]].forEach(([x,z])=>tr.haz.push(makeHaz("boulder",pt(x,z),tr,r)));
 }},1:{scale:1.25,w:20,edge:"grass",sh:14,cuts:[[.28,.48,11],[.53,.71,11]],ramps:[[.14,.25,.34],[.38,-.22,.34],[.62,.22,.34],[.86,-.25,.34]]},0:{scale:1.45,w:20,edge:"grass",sh:12,bank:[[.865,.985,.16]],cuts:[[.344,.492,11]],pads:[[.9,-.22],[.925,-.24],[.95,-.22]]}};
+for(const i in XT){const x=XT[i];TL[i]=x.line;TCFG[i]={scale:x.SCALE,w:x.w,cuts:[],keepDir:1,th:x.theme,custom:x.custom};SETP[i]=(tr,R)=>{setKit(tr,R);x.scene(tr,R,{...FORTD(),SC:1.06*x.SCALE})}}
 function buildTrack(ti,mirror){
   const T0=TRACKS[ti],CF=TCFG[ti]||{},th=Object.assign({},TH[T0.th],CF.edge?{edge:CF.edge}:{},CF.sh!=null?{sh:CF.sh}:{},CF.pads?{boost:0}:{},CF.th||{}),r=rng("yk-track-"+ti);
   const n=8+Math.floor(r()*6),R=95+r()*45,sx=1+r()*.45,pts=[],hill=th.hill||3,ph=r()*TAU,f1=1+Math.floor(r()*3);
@@ -1640,7 +1644,7 @@ function hz3(o){const k=o.k,g=new THREE.Group(),L=(c)=>lam(c),B=(c,w,h,d,x,y,z,p
     A.push((t,mv)=>{ball.rotation.y=(o.faceY||0)+Math.sin(t*1.3+o.ph)*.5;if(!o.anchor||!o.mesh)return;const ax=o.anchor.x-o.mesh.position.x,ay=o.anchor.y-o.mesh.position.y,az=o.anchor.z-o.mesh.position.z;links.forEach((ln,q)=>{const f=(q+1)/(links.length+1);ln.position.set(ax*f,r+(ay-r)*f-Math.sin(f*Math.PI)*1.4,az*f);ln.rotation.set(q*1.1,q*.7,0)})})}
   else return null;
   return g}
-function hazMesh(o){if(o.k==="mt")return MOON.carMesh(o,MOOND());if(o.own)return FORT.mesh(o,FORTD());{const g3=hz3(o);if(g3)return g3}const g=new THREE.Group(),k=o.k;let m;
+function hazMesh(o){if(o.k==="mt")return MOON.carMesh(o,MOOND());if(o.make)return o.make(o,THREE,FORTD());if(o.own)return FORT.mesh(o,FORTD());{const g3=hz3(o);if(g3)return g3}const g=new THREE.Group(),k=o.k;let m;
   const S=(c,geo)=>{const x=new THREE.Mesh(geo,lam(c));g.add(x);return x};
   if(["goat","duck","penguin","crab","cactusguy","walker","worm","boarder"].includes(k)){const col={goat:0xffffff,duck:0xffd23f,penguin:0x222244,crab:0xff4d4d,cactusguy:0x3fa34d,walker:0x8b5a2b,worm:0xffc300,boarder:0x4fb0ff}[k];
     const b=S(col,new THREE.SphereGeometry(k==="worm"?1.3:1.2,10,8));b.position.y=1.2;if(k==="worm"){for(let j=1;j<4;j++){const s=S(col,new THREE.SphereGeometry(1.1,8,6));s.position.set(0,1.1,-j*1.5)}}
@@ -1720,7 +1724,7 @@ function buildTrackMesh(tr,r){
   tr.push.forEach(pp=>{if(!pp.belt)return;for(let j=0;j<pp.len;j+=3){const i=(pp.i+j)%N,m=new THREE.Mesh(new THREE.PlaneGeometry(W[i],1.2),lam(0x333333));m.rotation.x=-Math.PI/2;const g=new THREE.Group();g.add(m);g.position.copy(tr.at(i,0,.05));g.rotation.y=-Math.atan2(TZ[i],TX[i])+Math.PI/2;G.add(g)}});
   tr.haz.forEach(o=>{o.mesh=hazMesh(o);G.add(o.mesh)});
   tr.hp=new THREE.Vector3();
-  if(tr.ti!==8&&tr.ti!==9&&tr.ti!==10&&tr.ti!==11&&tr.ti!==13&&tr.ti!==14&&tr.ti!==15)liven(tr);
+  if(!th.own&&tr.ti!==8&&tr.ti!==9&&tr.ti!==10&&tr.ti!==11&&tr.ti!==13&&tr.ti!==14&&tr.ti!==15)liven(tr);
 }
 /* ---------- living scenery: crowds, arches, balloons, birds, fireworks, weather ---------- */
 let _BTX=null;
@@ -2218,7 +2222,7 @@ function stepProj(G,dt){const tr=G.tr;
 /* ---- hazards ---- */
 let _MD=null;const MOOND_=()=>_MD||(_MD=MOOND());
 function stepHaz(G,dt){const tr=G.tr;if(!tr)return;const t=G.t;
-  for(const o of tr.haz){if(o.k==="mt"){MOON.stepCar(o,G,MOOND_());if(o.anim)o.anim(t);continue}if(o.own){FORT.run(o,G,FORTD());continue}let p,yy=0,act=true;const i=o.i,N=tr.N;
+  for(const o of tr.haz){if(o.k==="mt"){MOON.stepCar(o,G,MOOND_());if(o.anim)o.anim(t);continue}if(o.own){o.run?o.run(o,G,Math.max(0,G.time||0)/1000,FORTD()):FORT.run(o,G,FORTD());continue}let p,yy=0,act=true;const i=o.i,N=tr.N;
     switch(o.k){
     case"goat":case"walker":case"penguin":case"duck":case"crab":case"cactusguy":case"worm":case"boarder":case"knight":case"shroom":{const s=Math.sin(t*o.sp+o.ph);p=tr.at(i,s*o.amp,0);o.mesh.rotation.y=-Math.atan2(tr.TZ[i],tr.TX[i])+(Math.cos(t*o.sp+o.ph)>0?0:Math.PI);break}
     case"spikeball":{const f=.5+.5*Math.sin(t*o.sp+o.ph),lat=o.sg*(tr.W[i]*.5+3-f*tr.W[i]*.8);p=tr.at(i,lat,0);yy=(1-f)*5;act=f>.18;break}
