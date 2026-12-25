@@ -1,5 +1,6 @@
 /* Ya Ard Nsha2e · turns a map's list of pieces into the festival you see. The solid shapes come from yamaps.js; nothing here changes how it plays */
 export const COL={a:"#F7C65F",c:"#E8606A",t:"#5CC4AE",v:"#8E85CB",w:"#FFF1D6",n:"#253C53",p:"#F0809F",st:"#E9D3AE",ink:"#17253A"};
+import {buildArena} from "./yadraw.js?v=1";
 const TAU=Math.PI*2;
 export function rbox(T,w,h,d,r){r=Math.min(r,w/2,h/2,d/2);const g=new T.BoxGeometry(1,1,1,5,5,5).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,v=new T.Vector3(),s=new T.Vector3(w/2-r,h/2-r,d/2-r),e=.5/5;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const q=new T.Vector3(Math.sign(v.x)*s.x,Math.sign(v.y)*s.y,Math.sign(v.z)*s.z),fx=n.getX(i),fy=n.getY(i);
@@ -9,7 +10,7 @@ export function rbox(T,w,h,d,r){r=Math.min(r,w/2,h/2,d/2);const g=new T.BoxGeome
   return g}
 function tex(T,size,draw){const c=document.createElement("canvas");c.width=c.height=size;draw(c.getContext("2d"),size);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=h(a),y=h(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,"0")).join("")};
-export function buildWorld(T,W,map,opt={}){const root=new T.Group(),live=[],flags=[],soft=[],mats={},tx={};
+export function buildWorld(T,W,map,opt={}){if(map.th)return buildArena(T,W,map,opt);const root=new T.Group(),live=[],flags=[],soft=[],mats={},tx={};
   /* cut mosaic with an eight-point star, padded foam stripes, slide arrows */
   const star=(g,x,y,r)=>{g.beginPath();for(let i=0;i<16;i++){const a=i/16*TAU,q=i%2?r*.72:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fill()};
   const T_tile=c=>tx["t"+c]||(tx["t"+c]=tex(T,256,(g,s)=>{const d=mix(c,"#17253A",.16),l=mix(c,"#ffffff",.3);g.fillStyle=c;g.fillRect(0,0,s,s);g.fillStyle=mix(c,"#17253A",.05);g.fillRect(0,0,s/2,s/2);g.fillRect(s/2,s/2,s/2,s/2);g.fillStyle=d;star(g,s/4,s/4,s*.15);star(g,s*.75,s*.75,s*.15);g.fillStyle=l;star(g,s/4,s/4,s*.075);star(g,s*.75,s*.75,s*.075);g.strokeStyle=d;g.lineWidth=3;g.strokeRect(0,0,s/2,s/2);g.strokeRect(s/2,s/2,s/2,s/2);g.strokeRect(0,0,s,s)}));
@@ -55,7 +56,7 @@ export function buildWorld(T,W,map,opt={}){const root=new T.Group(),live=[],flag
     kick(c){if(c&&c.pad){c.pad.userData.k=1;c.pad.userData.a=Math.PI}}};
   return api}
 /* everything that never moves is joined into one mesh per material, which is what keeps a big course light */
-function mergeStill(T,root,live){root.updateMatrixWorld(true);const moving=new Set(live.map(l=>l[1])),by=new Map();const walk=o=>{if(moving.has(o)||o.userData.keep||o.userData.k===0)return;if(o.isMesh&&!o.isInstancedMesh&&o.material.isMeshStandardMaterial){const k=o.material.uuid+(o.castShadow?1:0);if(!by.has(k))by.set(k,[]);by.get(k).push(o)}for(const c of o.children)walk(c)};walk(root);
+export function mergeStill(T,root,live){root.updateMatrixWorld(true);const moving=new Set(live.map(l=>l[1])),by=new Map();const walk=o=>{if(moving.has(o)||o.userData.keep||o.userData.k===0)return;if(o.isMesh&&!o.isInstancedMesh&&o.material.isMeshStandardMaterial){const k=o.material.uuid+(o.castShadow?1:0);if(!by.has(k))by.set(k,[]);by.get(k).push(o)}for(const c of o.children)walk(c)};walk(root);
   const v=new T.Vector3(),N=new T.Matrix3();for(const L of by.values()){if(L.length<2)continue;let n=0;const G=L.map(m=>{const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry;n+=g.attributes.position.count;return g}),p=new Float32Array(n*3),q=new Float32Array(n*3),u=new Float32Array(n*2);let o=0;
     L.forEach((m,i)=>{const A=G[i].attributes;N.getNormalMatrix(m.matrixWorld);for(let j=0;j<A.position.count;j++,o++){v.fromBufferAttribute(A.position,j).applyMatrix4(m.matrixWorld).toArray(p,o*3);v.fromBufferAttribute(A.normal,j).applyMatrix3(N).normalize().toArray(q,o*3);if(A.uv){u[o*2]=A.uv.getX(j);u[o*2+1]=A.uv.getY(j)}}m.geometry.dispose();m.removeFromParent()});
     const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(p,3));g.setAttribute("normal",new T.BufferAttribute(q,3));g.setAttribute("uv",new T.BufferAttribute(u,2));const e=new T.Mesh(g,L[0].material);e.castShadow=L[0].castShadow;e.receiveShadow=true;root.add(e)}}

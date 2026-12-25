@@ -1,5 +1,8 @@
 /* Ya Ard Nsha2e · maps, written as lists of pieces. z runs forward as minus. y is the middle of a piece; top(...) sets it by its upper face.
    Colours: a amber, c coral, t teal, v violet, w cream, n navy, p pink */
+import {RACES} from "./yaraces.js?v=1";
+import {ARENAS} from "./yaarena.js?v=1";
+const ALL={...RACES,...ARENAS};
 const top=(x,y,z,w,d,h,col,o)=>({x,y:y-h/2,z,hx:w/2,hy:h/2,hz:d/2,col,...o});
 const ramp=(x,y0,z0,y1,z1,w,h,col,o)=>{/* a leaning floor from (y0,z0) to (y1,z1) */if(z0<z1){[y0,z0,y1,z1]=[y1,z1,y0,z0]}const len=Math.hypot(y1-y0,z1-z0),p=Math.atan2(y1-y0,z0-z1),c=Math.cos(p),s=Math.sin(p);return {x,y:(y0+y1)/2-c*h/2,z:(z0+z1)/2-s*h/2,hx:w/2,hy:h/2,hz:len/2,pitch:p,col,...o}};
 const drum=(x,y,z,r,h,col,o)=>({kind:"drum",x,y:y-h/2,z,r,hy:h/2,col,...o});
@@ -83,6 +86,8 @@ export function guide(map,b,m,W,seen,rnd){const z=b.z,o={x:0,z:-1,jump:false,div
   else if(z<=-186&&z>-231){tx=m.lane*.5;for(const c of W.bumps)if(c.z<z&&z-c.z<9&&Math.abs(c.x-b.x)<1.7)tx=c.x+(b.x>=c.x?2.8:-2.8);if(rnd()<.0008)o.dive=true}
   else if(z<=-231){tx=Math.max(-7,Math.min(7,m.lane*.6));if(z<-237&&rnd()<.03)o.dive=true}
   const dx=tx-b.x,dz=tz-z,l=Math.hypot(dx,dz)||1,k=Math.min(1,l*1.6)*(m.road===2&&z<-98&&z>-133?Math.max(.93,m.pace):m.pace);o.x=dx/l*k;o.z=dz/l*k;return o}
-export const MAPS=[practice(),bab(1)];export const course=(id,seed)=>id===1?bab(seed):MAPS[0];
+export const MAPS=[practice(),bab(1)];export const course=(id,seed)=>id===1?bab(seed):ALL[id]?ALL[id](seed):MAPS[0];
+/* every map, for the list: number, name, kind, length of the round */
+export const LIST=[[1,"Bab W Bab","Race"],[2,"Hasroun Madness","Race"],[3,"Dawwer Dawwer","Race"],[4,"Teta's Kitchen","Race"],[5,"The Slipper Factory","Race"],[6,"Beirut Traffic","Race"],[7,"Sannine Avalanche","Race"],[8,"Judosville Carnival","Race"],[9,"Souk Chaos","Race"],[10,"The Great Flood","Race"],[11,"Dabke Disaster","Survival"],[12,"El Ard 3am Tesh2a2","Survival"],[13,"Balcony Panic","Survival"],[14,"Snowball Panic","Survival"],[15,"Spin W Ma Twa2a3","Survival"],[16,"The Washing Machine","Survival"],[17,"Shou Ken Hon?","Logic"],[18,"Wen El Tari2?","Logic"],[19,"Count W Fakkir","Logic"],[20,"Football Fawda","Team"],[21,"Bayd W Bayd","Team"],[22,"Hal2a Hal2a","Team"],[23,"Push El 3arabe","Team"],[24,"Ya Ard Nsha2e","Final"],[25,"Crown Of Sannine","Final"],[26,"Akher Wa7ad","Final"]];
 /* has this person reached a flag? Jumping through it counts, so a flag can never be missed by accident */
 export const reached=(c,b)=>Math.abs(b.x-c.x)<c.hx&&Math.abs(b.z-c.z)<c.hz&&b.y>c.y-.3&&b.y<c.y+5;
