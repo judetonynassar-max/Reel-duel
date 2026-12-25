@@ -2930,7 +2930,12 @@ let PR=null;
 const gst=(g,t)=>{const el=$(g+"-st");if(el)el.textContent=t};
 function prPeers(){return PR&&PR.R?PR.R.peers().filter(p=>p.kind==="viewer"&&p.presence&&typeof p.presence.nm==="string").sort((a,b)=>a.peer<b.peer?-1:1).slice(0,12):[]}
 const prMe=()=>prPeers().find(p=>p.sameTab);
-const prHostPeer=()=>PR&&PR.R?PR.R.peers().find(p=>p.kind==="viewer"&&p.presence&&p.presence.host&&p.presence.st&&p.presence.st.g===PR.game):null;
+const prHostPeer=other=>PR&&PR.R?PR.R.peers().filter(p=>p.kind==="viewer"&&!(other&&p.sameTab)&&p.presence&&p.presence.host&&p.presence.st&&p.presence.st.g===PR.game).sort((a,b)=>(b.presence.st.hn||0)-(a.presence.st.hn||0))[0]||null:null;
+/* the host's phone is gone for 7 seconds: the first friend in the list goes on with the same game, the same scores and the same clock */
+function prTakeOver(){if(!PR||PR.host||window.GN_ON||!PR.last)return;const now=performance.now();if(prHostPeer()){PR.noHost=0;return}if(!PR.noHost){PR.noHost=now;return}if(now-PR.noHost<7000)return;const ps=prPeers(),m=prMe();if(!m||!ps[0]||ps[0].peer!==m.peer)return;
+  const off=PR.off||0,shift=o=>{if(typeof o==="number")return o>1.6e12&&o<4e12?o-off:o;if(Array.isArray(o))return o.map(shift);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=shift(o[k]);return r}return o};
+  PR.st=shift(PR.last);PR.st.hn=(PR.st.hn||0)+1;PR.host=true;PR.off=0;PR.noHost=0;PR.seen={};ps.forEach(p=>{const a=p.presence.acts;if(Array.isArray(a)&&a.length)PR.seen[p.peer]=Math.max(...a.map(x=>x&&x.s||0))});
+  PR.tick=setInterval(prHostTick,250);PR.key="";PR.R.presence({host:true,st:prPub()}).catch(()=>{});toastJ("The host left. You keep the game going");prRender()}
 function prSt(){if(!PR)return null;if(PR.host)return PR.st;const h=prHostPeer();return h?h.presence.st:null}
 const prNow=()=>Date.now()+(PR&&!PR.host?PR.off:0);
 const pnm=p=>String(p.presence.nm).slice(0,16)||"Player";
@@ -2944,7 +2949,7 @@ async function prEnter(game,code,host,opts,localR){
   R.presence({nm:myName(),av:me.av,lk:hasLk(me.look)?me.look:null,sx:me.sx||"",host,acts:[],st:host?prPub():null}).catch(()=>{});
   R.onPeers(prOnPeers,()=>gst(game,"Connection lost."));
   if(host)PR.tick=setInterval(prHostTick,250);
-  PR.ui=setInterval(()=>prRender(),250);
+  PR.ui=setInterval(()=>{prTakeOver();prRender()},250);
   gst(game,"");$(game+"-land").classList.add("hide");$(game+"-room").classList.remove("hide");
   prRender();
   if(localR)setTimeout(()=>prAct({k:"start"}),400);
@@ -2958,7 +2963,10 @@ let lastPush=0;
 function prPush(){if(PR&&PR.host){lastPush=Date.now();PR.R.presence({st:prPub()}).catch(()=>{});prRender()}}
 function prOnPeers(){
   if(!PR)return;
-  if(!PR.host){const h=prHostPeer();if(h&&h.presence.st.hc!==PR.lastHc){PR.lastHc=h.presence.st.hc;PR.off=h.presence.st.hc-Date.now()}}
+  const h=prHostPeer(true);
+  /* the first host came back while somebody else took over: the newer host keeps the game */
+  if(PR.host&&h&&(h.presence.st.hn||0)>(PR.st.hn||0)){PR.host=false;clearInterval(PR.tick);PR.R.presence({host:false,st:null}).catch(()=>{});PR.key="";PR.lastHc=0}
+  if(!PR.host){if(h&&h.presence.st.hc!==PR.lastHc){PR.lastHc=h.presence.st.hc;PR.off=h.presence.st.hc-Date.now();PR.last=h.presence.st;PR.noHost=0}}
   else prHandleActs();
   prRender();
 }

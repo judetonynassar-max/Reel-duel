@@ -2154,7 +2154,7 @@ export const _test={bodyImg,shop,charDetails,afterMatch,choiceUI,chestChoices,an
 
 /* ---------- online party rooms (friends + robots) ---------- */
 let NET=null;const NCH="abcdefghjkmnpqrstuvwxyz23456789";
-const netNow=()=>Date.now()+(NET&&!NET.host&&NET.offs.length?NET.offs.slice().sort((a,b)=>a-b)[NET.offs.length>>1]:0);
+const netNow=()=>Date.now()+(NET&&NET.base!=null?NET.base:NET&&!NET.host&&NET.offs.length?NET.offs.slice().sort((a,b)=>a-b)[NET.offs.length>>1]:0);
 function netPeers(){return NET&&NET.R?NET.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[]}
 const netMe=()=>netPeers().find(p=>p.sameTab);
 const netHost=()=>netPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
@@ -2173,10 +2173,17 @@ async function netEnter(code,host){if(NET)netLeave();screen(`<h2>${host?"Opening
   NET={R,code,host,offs:[],lastClk:0,gid:null,cfg:{mode:"gem",world:0,mins:4},seq:0,evs:[],seen:{},view:"lobby",bt:null};
   const b=BP();R.presence({nm:(J.me.nick||"Player").slice(0,16),av:J.me.av||0,host,jt:Date.now(),cfg:host?NET.cfg:null,g:null,clk:host?Date.now():null,fav:Object.keys(b.col)[0]||"fares"}).catch(()=>{});
   if(host)NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:Date.now()}).catch(()=>{})},1500);
-  R.onPeers(netOnPeers);netLobby()}
-function netLeave(){if(!NET)return;clearInterval(NET.clkT);clearInterval(NET.bt);try{NET.R.leave()}catch(e){}NET=null}
+  NET.watch=setInterval(netWatch,1000);R.onPeers(netOnPeers);netLobby()}
+function netLeave(){if(!NET)return;clearInterval(NET.watch);clearInterval(NET.clkT);clearInterval(NET.bt);try{NET.R.leave()}catch(e){}NET=null}
 function netQuitMatch(){if(HUD){HUD.remove();HUD=null}clearInterval(NET&&NET.bt);netLobby()}
 let netRT=0;
+/* the host's phone is gone for 7 seconds: the friend who has been in the room longest becomes the host. If the first host returns, the room goes back to him */
+function netWatch(){if(!NET||!NET.R||J.gameNight)return;const h=netHost(),me=netMe(),now=performance.now();if(!me)return;
+  if(NET.host){if(h&&!h.sameTab){NET.host=false;clearInterval(NET.clkT);NET.R.presence({host:false,cfg:null,g:null,clk:null}).catch(()=>{});toast(h.presence.nm+" is back and hosts again");netWatch.paint()}return}
+  if(h){NET.hadHost=1;NET.noHost=0;return}if(!NET.hadHost)return;if(!NET.noHost){NET.noHost=now;return}if(now-NET.noHost<7000)return;
+  const first=netPeers().slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];if(!first||!first.sameTab)return;
+  /* the room keeps the first host's clock */NET.base=netNow()-Date.now();NET.host=true;NET.noHost=0;NET.R.presence({host:true,rdy:false,cfg:NET.cfg,clk:netNow()}).catch(()=>{});NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:netNow()}).catch(()=>{})},1500);toast("The host left. You are the host now");netWatch.paint()}
+netWatch.paint=()=>{if(NET&&NET.view==="lobby")netLobby()};
 function netOnPeers(){if(!NET)return;const h=netHost();
   if(!NET.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==NET.lastClk){NET.lastClk=P.clk;NET.offs.push(P.clk-Date.now());if(NET.offs.length>7)NET.offs.shift()}
     if(P.cfg)NET.cfg=P.cfg;if(P.g&&P.g.id!==NET.gid&&(!M||M.phase==="end"||!M.net)){netStart(P.g);return}}
@@ -2201,9 +2208,9 @@ function netLobby(){if(!NET)return plaza();const wasM=NET.view==="match";if(wasM
    </div></div></div>`,"pick")}
 function netGo(){if(!NET||!NET.host)return;const ps=netPeers().slice(0,10),c={...NET.cfg};{const V=netVotes(),mx=Math.max(...Object.values(V));if(mx>0){const top=Object.keys(V).filter(k=>V[k]===mx);c.mode=top[Math.floor(Math.random()*top.length)]}}const lucky=c.mode==="lucky";if(lucky)c.mode="gem";const mods=rollMods(curEvent().mod&&Math.random()<.35?curEvent().mod:null);
   const lineup=makeLineup(c.world).map(ch=>ch.id);
-  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:Date.now()+9000,dur:c.mins*60};
+  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:netNow()+9000,dur:c.mins*60};
   NET.R.presence({g}).catch(()=>{});netStart(g)}
-function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};NET.applied=new WeakSet();ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
+function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};NET.gone={};NET.applied=new WeakSet();ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
   const me=netMe();const k=g.order.indexOf(me&&me.peer);const nh=g.order.length;
   auInit();disposeM();UI.classList.add("hide");UI.innerHTML="";
   const o={mode:g.mode,lucky:g.lucky,world:g.world,map:g.map,mods:g.mods,lineup:g.lineup.map(id=>CHI[id]).filter(Boolean),bots:9,dur:g.dur,net:1};
@@ -2228,10 +2235,15 @@ function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.se
       if(AU.seq&&M.dur-M.t<60&&!AU.seq.hot){AU.seq.hot=1;AU.seq.fast=1.15;toast("⏰ Final minute!")}}
     if(!M||M.phase==="end")return;camFollow(dt);hudUpdate();paint(THREE,R3.ren,M.scene,R3.cam,BLOOK())})}
 function netEv(e){if(!NET)return;e.s=++NET.seq;NET.evs=NET.evs.concat([e]).slice(-8)}
-function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}const s={};
+function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}try{netOwners()}catch(e){console.error("room hand over",e)}const s={};
   M.squads.forEach((sq,i)=>{if(sq.remote)return;const u=[];sq.units.forEach(x=>{if(x.minion)return;u.push(CH.indexOf(x.ch),x.mega?2+MEGA.indexOf(x.mega):x.fused?1:0,Math.max(1,Math.round(x.hp/x.max*99)))});
     s[i]=[Math.round(sq.x*10),Math.round(sq.z*10),sq.alive?1:0,sq.gems,sq.coins,sq.hatch,sq.turboOn?1:0,u]});
   NET.R.presence({s,ev:NET.evs,gi:NET.gid}).catch(()=>{})}
+/* who drives which squad. When a phone is gone for 6 seconds, the next phone in the room drives its robots, and its own squad too, so nobody plays against statues.
+   Every phone works it out the same way from who is in the room, and it goes back when the phone returns */
+function netOwners(){const g=NET&&NET.g;if(!g||!M||!M.net||M.phase!=="play")return;const now=performance.now();if(now-(NET.ownT||0)<500)return;NET.ownT=now;const m=netMe();if(!m)return;const here=new Set(netPeers().map(p=>p.peer)),G=NET.gone=NET.gone||{};
+  const gone=id=>{if(here.has(id)){delete G[id];return false}if(!G[id])G[id]=now;return now-G[id]>6000},act=[g.host,...g.order].find(id=>!gone(id));if(!act)return;
+  M.squads.forEach((sq,i)=>{if(sq.isPlayer)return;const base=i<g.order.length?g.order[i]:g.host,o=gone(base)?act:base;if(sq.owner===o)return;sq.owner=o;sq.remote=o!==m.peer;if(!sq.remote){sq.pers=sq.pers||pick(PERS);sq.nx=sq.nz=null;if(sq.alive&&!sq.units.length)addUnit(sq,pick(M.lineup.filter(c=>c.r===0))||M.lineup[0])}})}
 function netApply(){const g=NET.g;if(!g)return;
   netPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;if(NET.applied.has(p))return;NET.applied.add(p);
     if(P.s)for(const k in P.s){const sq=M.squads[+k];if(!sq||!sq.remote||sq.owner!==p.peer)continue;const a=P.s[k];if(!Array.isArray(a))continue;

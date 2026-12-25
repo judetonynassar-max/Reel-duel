@@ -10,7 +10,7 @@ for(const count of [2,8,12]){
     const KN={host:index===0,cfg:{cls:1,items:"normal"},pick:{},R:{async presence({g}){packet=JSON.parse(JSON.stringify(g))}}};
     const context={KN,J:{},kPeers:()=>peers,kMe:()=>peers[index],CUPS:[{}],
       TRACKS:[0,1,2,3].map(i=>({i,cup:0})),CHARS:[{id:"a"}],VEH:[{id:"v"}],
-      clearInterval(){},setInterval(){},kSend(){},goRace(){},KP:()=>({set:{}}),
+      kNow:()=>Date.now(),clearInterval(){},setInterval(){},kSend(){},goRace(){},KP:()=>({set:{}}),
       setupRace({racers}){context.G={karts:racers.map(()=>({})),player:{}}}};
     vm.runInNewContext(logic,vm.createContext(context));
     return context;

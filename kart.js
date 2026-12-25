@@ -2834,7 +2834,7 @@ export const _test={driverAnim,get KN(){return KN},get G(){return G},kartMesh,ne
 const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
 const KN={R:null,code:null,host:false,offs:[],lastClk:0,gid:null,cfg:{cls:1,items:"normal",track:-1},seq:0,evs:[],seen:{},view:null,bt:null,pick:null,g:null,sig:""};
 const KNCH="abcdefghjkmnpqrstuvwxyz23456789",KITEMS=Object.keys(ITEMS);
-const kNow=()=>Date.now()+(!KN.host&&KN.offs.length?KN.offs.slice().sort((a,b)=>a-b)[KN.offs.length>>1]:0);
+const kNow=()=>Date.now()+(KN.base!=null?KN.base:!KN.host&&KN.offs.length?KN.offs.slice().sort((a,b)=>a-b)[KN.offs.length>>1]:0);
 const kPeers=()=>KN.R?KN.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
 const kMe=()=>kPeers().find(p=>p.sameTab),kHost=()=>kPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 function kNetMenu(){KN.view="menu";screen(`<h2>Group Code Friends</h2>
@@ -2845,13 +2845,20 @@ async function kNetEnter(code,host){if(KN.R)kNetLeave();screen(`<h2>${host?"Open
   let RM=null;try{const c=window.claude;RM=c&&c.use?await c.use("room"):null}catch(e){}
   if(!RM){screen(`<h2>Can't reach the game server</h2><p class="yk-sub">Check your internet and try again.</p>${back(act("b",kNetMenu))}`);return}
   let R;try{R=await Promise.race([RM.join("kart-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${back(act("b",kNetMenu))}`);return}
-  Object.assign(KN,{R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
+  clearInterval(KN.watch);KN.watch=setInterval(kWatch,1000);Object.assign(KN,{base:null,hadHost:0,noHost:0,R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
   if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
   R.presence({nm:(J.me.nick||"Player").slice(0,16),host,jt:Date.now(),look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?Date.now():null}).catch(()=>{});
   if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:Date.now()}).catch(()=>{})},1500);
   if(J.gameNight){R.presence({rdy:true}).catch(()=>{});if(host)gnWait(()=>kPeers().length,()=>{if(KN.R&&KN.view!=="race")kGo()})}
   R.onPeers(kOnPeers);kNetLobby()}
-function kNetLeave(){clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
+function kNetLeave(){clearInterval(KN.watch);clearInterval(KN.clkT);clearInterval(KN.bt);if(KN.R)try{KN.R.leave()}catch(e){}KN.R=null;KN.view=null}
+/* the host's phone is gone for 7 seconds: the friend who has been in the room longest becomes the host. If the first host returns, the room goes back to him */
+function kWatch(){if(!KN||!KN.R||J.gameNight)return;const h=kHost(),me=kMe(),now=performance.now();if(!me)return;
+  if(KN.host){if(h&&!h.sameTab){KN.host=false;clearInterval(KN.clkT);KN.R.presence({host:false,cfg:null,g:null,clk:null}).catch(()=>{});toast(h.presence.nm+" is back and hosts again");kWatch.paint()}return}
+  if(h){KN.hadHost=1;KN.noHost=0;return}if(!KN.hadHost)return;if(!KN.noHost){KN.noHost=now;return}if(now-KN.noHost<7000)return;
+  const first=kPeers().slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];if(!first||!first.sameTab)return;
+  /* the room keeps the first host's clock */KN.base=kNow()-Date.now();KN.host=true;KN.noHost=0;KN.R.presence({host:true,rdy:false,cfg:KN.cfg,clk:kNow()}).catch(()=>{});KN.clkT=setInterval(()=>{KN&&KN.R&&KN.R.presence({clk:kNow()}).catch(()=>{})},1500);toast("The host left. You are the host now");kWatch.paint()}
+kWatch.paint=()=>{if(KN.view==="lobby")kNetLobby();else if(KN.view==="stand")kStandings()};
 function kOnPeers(){if(!KN.R)return;const h=kHost();
   if(!KN.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==KN.lastClk){KN.lastClk=P.clk;KN.offs.push(P.clk-Date.now());if(KN.offs.length>7)KN.offs.shift()}
     if(P.cfg)KN.cfg=P.cfg;if(P.cp&&KN.cup&&P.cp.sid===KN.cup.sid){const sg=JSON.stringify(P.cp);if(sg!==KN.cpSig){KN.cpSig=sg;const paid=KN.cup.paid;KN.cup=JSON.parse(sg);KN.cup.paid=paid;if(KN.view==="stand")kStandings()}}if(P.g&&P.g.id!==KN.gid&&Array.isArray(P.g.order)&&["lobby","pick","res","stand"].includes(KN.view)){if(P.g.order.includes(kMe()&&kMe().peer)&&P.g.t0>kNow()-10000)return kStart(P.g)}}
@@ -2904,7 +2911,7 @@ function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);
   const gnc=!KN.next&&J.gameNight?J.gameNight:null;if(gnc&&gnc.tracks)pool=[TRACKS[gnc.tracks[0]].cup];else if(gnc&&gnc.cup!=null)pool=[gnc.cup];
   const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=gnc&&gnc.tracks?gnc.tracks.slice():KN.next&&KN.g&&KN.g.tracks?KN.g.tracks.slice():TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
-  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:Date.now()+9000};
+  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:kNow()+9000};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
 function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};KN.applied=new WeakSet();if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer);
   const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}));

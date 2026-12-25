@@ -90,7 +90,7 @@ async function enter(code,host){code=String(code).trim().toLowerCase();S.code=co
     if(ok&&S.host)pub();
     if(S.st?.ph==="lobby"||!S.st)render();
   });
-  R.onPeers(onPeers);CT=setInterval(clock,200)}
+  R.onPeers(onPeers);let lone=0;CT=setInterval(()=>{clock();if(!S.host&&S.st&&++lone%10===0){if(hostP())S.goneAt=0;else if(S.goneAt)onPeers()}},200)}
 function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=S.lastSnapshot=S.packet=S.receipts=S.votes=null;S.view=""}
 // Keep the referee's full answer records local. Send only what this screen needs.
 function roomState(st){
@@ -142,7 +142,7 @@ function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P
     S.st=S.hs;
     if(["write","stop","lock","vote"].includes(S.hs?.ph))collect(S.hs);
   }
-  if(!h&&S.st&&S.st.ph!=="final"&&!S.host){if(["write","stop","lock"].includes(S.st.ph))return;S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">Waiting for the host</h1><p class="eh-s">Reconnecting to the room…</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
+  if(!h&&S.st&&S.st.ph!=="final"&&!S.host){if(["write","stop","lock"].includes(S.st.ph)){/* you may finish writing, but nobody waits for ever for a host who is gone */S.goneAt=S.goneAt||Date.now();if(Date.now()-S.goneAt<20000&&Date.now()+S.off<(S.st.e||0)+4000)return;}S.view="";return view(`<div class="eh-mid"><h1 class="eh-h">Waiting for the host</h1><p class="eh-s">Reconnecting to the room…</p><button class="eh-btn" data-a="menu">Back</button></div>`)}
   render();
   if(!S.host&&h&&S.st?.order?.includes(myId())&&needsAck(S.st)){
     const ack=screenKey(S.st);
