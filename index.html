@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script src="./judosguard.js?v=1"></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -1599,7 +1599,7 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
   }
   async function use(nm){
     const F=await init();if(!F)return null;
-    if(nm==="room")return{join:async name=>namedRoom(F,String(name),true)};
+    if(nm==="room")return{join:async name=>{const n=String(name),R=namedRoom(F,n,true),G=window.JGUARD;if(G){G.joined(n);const l=R.leave;R.leave=()=>{G.left(n);return l()}}return R}};
     if(nm==="push")return{enable:enablePush,disable:disablePush,inviteFriend};
     if(nm==="user")return{id:async()=>F.uid,me:async()=>({name:null}),profiles:async()=>({})};
     if(nm==="db")return{
@@ -1608,7 +1608,7 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
         /* look at what is online now, decide, write: nobody can write in between */
         change:fn=>F.db.ref(path).transaction(v=>({j:JSON.stringify(fn(un(v))),t:TS()}),undefined,false)}},
       collection:path=>({onSnapshot(cb,err){const r=F.db.ref(path);const h=s=>{const v=s.val();const map=v&&typeof v==="object"?v:{};
-        cb({docs:Object.entries(map).map(([id,x])=>({id,data:()=>{try{return x&&typeof x==="object"&&typeof x.j==="string"?JSON.parse(x.j):{}}catch(e){return{}}}})),metadata:{fromCache:false}})};
+        cb({docs:Object.entries(map).map(([id,x])=>({id,raw:x&&x.j,data:()=>{try{return x&&typeof x==="object"&&typeof x.j==="string"?JSON.parse(x.j):{}}catch(e){return{}}}})),metadata:{fromCache:false}})};
         r.on("value",h,e=>err&&err(e));return()=>r.off("value",h)}})
     };
     return null;
@@ -2008,7 +2008,10 @@ function clean(d){
   if(d.ach&&typeof d.ach==="object")for(const a of ACH)if(d.ach[a[0]])m.ach[a[0]]=n(d.ach[a[0]]);
   return m;
 }
-let me=clean(store.get("profile",null));
+let rawSeen=new Map(),menuOld=false;const gameOpen=()=>["avs","yk","bc","ehs","ff","rkw","ya","gnlive"].some(id=>document.getElementById(id)),menuFresh=()=>{if(menuOld){menuOld=false;setTimeout(renderAll,0)}};
+/* the profile on this phone, and yesterday's copy of it in case the first one is damaged */
+let me=(()=>{const p=store.get("profile",null);if(p&&typeof p==="object")return clean(p);let had=null;try{had=localStorage.getItem("reelduel-profile")}catch(e){}const b=had?store.get("profile-bak",null):null;if(had&&window.JGUARD)JGUARD.note("save","the saved profile was damaged"+(b?", the spare copy was used":""));return clean(b)})();
+setTimeout(()=>{try{if((me.games||me.nick||me.town||me.jc)&&store.get("profile-bak-day","")!==today()){store.set("profile-bak",me);store.set("profile-bak-day",today())}}catch(e){}},15000);
 let db=null,uid=null,players={},dbState="loading",bt="overall",curProf=null,lbT=0,CHATW=null;
 $("nm").value=me.nick;
 const myKey=()=>uid||"local";
@@ -2078,7 +2081,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
     /* your own profile first. It is small, everybody's list is big and can take long on a phone */
     const early=db.doc("players/"+uid).get().then(p=>{if(!ownRead)ownCopy(p)}).catch(e=>console.warn("profile",e));
     db.collection("players").onSnapshot(snap=>{
-      const next={};snap.docs.forEach(x=>{next[x.id]=clean(x.data())});players=next;setTimeout(()=>typeof v2OnPlayers==="function"&&v2OnPlayers(),0);
+      const next={},raws=new Map();snap.docs.forEach(x=>{/* somebody saves every few seconds. Only the profile that changed is read again */const o=rawSeen.get(x.id),c=o&&x.raw&&o[0]===x.raw?o[1]:clean(x.data());next[x.id]=c;if(x.raw)raws.set(x.id,[x.raw,c])});rawSeen=raws;players=next;setTimeout(()=>typeof v2OnPlayers==="function"&&v2OnPlayers(),0);
       if(!snap.metadata.fromCache&&first){
         first=false;clearTimeout(t);dbState="live";
         if(!ownRead){const raw=snap.docs.find(x=>x.id===uid);ownCopy(raw?raw.data():null)}
@@ -2088,7 +2091,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().ca
       {const c=players[uid];if(ownRead&&c&&c.sid!==SID&&c.ut>synced){synced=c.ut;const p=JSAVE.join(me,c,true);p.sid=SID;const more=JSAVE.sig(p)!==JSAVE.sig(c),diff=JSAVE.sig(p)!==JSAVE.sig(me);if(diff)adopt(p);if(more)save()}}
       delete players[uid];
       friendSync();
-      renderAll();
+      /* a game covers the menus: draw them when you come back, not in the middle of a race */
+      if(gameOpen())menuOld=true;else renderAll();
     },()=>{clearTimeout(t);dbState="off";renderAll()});
   }catch(e){dbState="off";renderAll()}
 })();
@@ -3689,6 +3693,8 @@ window.JUDOS={get me(){return me},save:()=>save(),CHARX,AVCOLS,NOGGIN,level:()=>
 
 setInterval(()=>{if(!document.hidden&&uid&&dbState==="live"){me.seen=Date.now();save()}},120000);setTimeout(()=>{if(uid&&dbState==="live"){me.seen=Date.now();save()}},6000);
 (()=>{const sp=document.getElementById("jsplash");if(!sp)return;let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.addEventListener("click",out);setTimeout(out,2600)})();
+/* a weak connection: try again twice. Safari remembers a failed address, so the next try uses a slightly different one */
+async function jload(u){for(let i=0;;i++)try{return await import(i?u+"&try="+i:u)}catch(e){if(i>1||e instanceof SyntaxError)throw e;console.warn("loading again",u,e);await new Promise(r=>setTimeout(r,700*(i+1)))}}
 window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!port())return res();
   const G={rkod:["#E8457A","chicken","Rkod Wle"],kart:["#1565D8","kart","Yalla Kart"],bouta:["#F2A516","chicken","Bouta Charbouta"]}[k]||["#6B4EF0","popper","This game"];
   const o=document.createElement("div");o.id="jrot";o.style.setProperty("--c",G[0]);o.innerHTML=`<div class="stage"><div class="ar"></div><div class="ph"><img src="img/3d/${G[1]}.png" alt=""></div></div><h2>Turn your phone!</h2><p>${G[2]} plays sideways</p><button type="button">Play anyway</button>`;document.body.appendChild(o);
@@ -3696,24 +3702,24 @@ window.JROT=(k)=>new Promise(res=>{const port=()=>innerHeight>innerWidth;if(!por
   const chk=()=>{if(!port())fin()};addEventListener("resize",chk);o.querySelector("button").onclick=()=>{done=true;removeEventListener("resize",chk);o.remove();res()};
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}});
 $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Bouta Charbouta…";document.body.appendChild(l);
-  try{const m=await import("./bouta.js?v=53");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./bouta.js?v=53");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 (()=>{const m=location.hash.match(/^#(bouta|kart|ensan|rkod|feud)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.JUDOS.autoJoin={g:m[1].toLowerCase(),c:m[2].toLowerCase()};setTimeout(()=>{const b=document.getElementById("go-"+m[1].toLowerCase());b&&b.click()},700)})();
 (()=>{const m=location.hash.match(/^#(brain|draw|meme)=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const g=m[1].toLowerCase(),code=m[2].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}show(g);prEnter(g,code,false)};setTimeout(enter,700)})();
 (()=>{const m=location.hash.match(/^#duel=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1].toLowerCase();let tries=0;const enterDuel=()=>{if(!room){if(tries++<15){setTimeout(enterDuel,400);return}onst("Can't reach the game server. Check your internet.");return}enter(code,false)};setTimeout(enterDuel,700)})();
 (()=>{const m=location.hash.match(/^#race=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1].toLowerCase();let tries=0;const enterRace=()=>{if(!room){if(tries++<15){setTimeout(enterRace,400);return}rst("Can't reach the game server. Check your internet.");return}renter(code,false)};setTimeout(enterRace,700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
-  try{const m=await import("./rkod.js?v=14");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-window.openAvStudio=async tab=>{try{const m=await import("./avstudio.js?v=70");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
+  try{const m=await jload("./rkod.js?v=14");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+window.openAvStudio=async tab=>{try{const m=await jload("./avstudio.js?v=70");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 $("go-avatar").addEventListener("click",()=>window.openAvStudio("me"));
-window.JUDOS_AVSAVED=()=>{try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
+window.JUDOS_AVSAVED=()=>{menuOld=false;try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
-  try{const m=await import("./feud.js?v=15");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./feud.js?v=15");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-yaard").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ya Ard Nsha2e…";document.body.appendChild(l);
-  try{const m=await import("./yaard.js?v=3");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./yaard.js?v=3");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
-  try{const m=await import("./ensan.js?v=12");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./ensan.js?v=12");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-kart").addEventListener("click",async()=>{await window.JROT("kart");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Yalla Kart…";document.body.appendChild(l);
-  try{const m=await import("./kart.js?v=53");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./kart.js?v=53");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 
 /* ===== Judos v2: shell, daily pick ===== */
 document.body.classList.add("v2");
@@ -3920,7 +3926,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await import("./avstudio.js?v=70");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
+  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await jload("./avstudio.js?v=70");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
     const saveNick=()=>{const inp=$("m2nick");if(!inp)return;const raw=inp.value;inp.blur();if(!setNick(raw)){inp.value=me.nick;toastJ("Please enter a name");return}inp.value=me.nick;toastJ(uid&&dbState==="live"?"Name saved":"Name saved on this device")};
     $("m2save").onclick=saveNick;$("m2nick").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveNick()}};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}
@@ -4056,13 +4062,13 @@ $("party").addEventListener("click",e=>{const t=e.target.closest("button");if(!t
 $("hparty").addEventListener("click",()=>PARTY?v2PartyShow():v2PartyCreate());
 $("hjoin").addEventListener("click",()=>{const ov=document.createElement("div");ov.className="jsheet";ov.innerHTML=`<div class="bcard"><h3 class="bh2" style="margin-top:0">Join with a code</h3><p class="bmut">Enter the 4-letter code from your friend's party.</p><input id="jsc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Party code" style="text-transform:uppercase;letter-spacing:6px;text-align:center;font:400 26px 'Archivo Black'"><div class="row" style="display:flex;gap:8px;margin-top:12px"><button class="bbtn w" data-c style="flex:1">Cancel</button><button class="bbtn p" data-j style="flex:1">Join</button></div></div>`;document.body.appendChild(ov);
   const i=ov.querySelector("#jsc");setTimeout(()=>i.focus(),50);ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-c]"))ov.remove();if(e.target.closest("[data-j]")){const c=i.value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){toastJ("Enter the 4-letter code");return}ov.remove();v2PartyEnter(c,false)}}});
-window.JUDOS_BACK=()=>{if(window.GN_ON&&window.GNBACK){window.GNBACK();return}try{renderChip()}catch(e){}renderJHome();if(PARTY)v2PartyShow()};
+window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK();return}try{renderChip()}catch(e){}renderJHome();if(PARTY)v2PartyShow()};
 (()=>{const m=location.hash.match(/^#party=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const go=()=>room?v2PartyEnter(m[1].toLowerCase(),false):setTimeout(go,400);setTimeout(go,600)})();
 
 
 async function openGameNight(){
   try{
-    const m=await import("./gamenight.js?v=13");
+    const m=await jload("./gamenight.js?v=13");
     return m.tab({
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
       three:()=>TH3,av3,show,goTab,
@@ -4096,6 +4102,14 @@ window.GN_ON=false;
 $("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
 
 renderJHome();
+
+/* two taps on a game while it is still loading must not start it twice */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[id^="go-"]');if(b&&(document.getElementById("yk-load")||document.getElementById("jrot")||(gameOpen()&&!window.GN_ON))){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* the page was reloaded or closed by the phone while you were in Judosville or in a room: bring you back there */
+setTimeout(async()=>{const G=window.JGUARD;if(!G||location.hash.length>1||window.JUDOS.autoJoin||gameOpen())return;const q=G.town();
+  if(q&&G.falls<2){const sp=document.getElementById("jsplash");if(sp)sp.remove();try{const m=await jload("./avstudio.js?v=70");if(gameOpen())return;m.comeBack(q);window.openAvStudio("plaza")}catch(e){console.error(e)}return}
+  if(q){try{sessionStorage.removeItem("judos-here")}catch(e){}toastJ("Your phone closed Judosville to save memory. Your progress is safe.");return}
+  if(G.before)G.askRoom()},400);
 
 }
 </script>

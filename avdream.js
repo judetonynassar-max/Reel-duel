@@ -12,7 +12,7 @@ const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const FOOD=[["kaak","Ka3ke bi Zaatar","كعكة",40,"Best ka3ke on the mountain!"],["lemon","Batroun Lemonade","ليموناضة",30,"So fresh!"],["candy","Ghazl el Banat","غزل البنات",35,"My beard is pink!"]];
 /* X: what the town lends us */
-export function makeDream(X){const {T,W,day,dress,box,M0}=X,root=new T.Group();root.name="dreampark";const kit=makeKit(T),prim=kit.prim;
+export function makeDream(X){const {T,W,day,dress,box,M0}=X,root=new T.Group();root.name="dreampark";const kit=makeKit(T,16,true),prim=kit.prim;
   let off=0;const NOW=()=>Date.now()/1000+off,night=()=>day.night;
   const mats={mat:new T.MeshStandardMaterial({vertexColors:true,roughness:.86}),mat2:new T.MeshStandardMaterial({vertexColors:true,roughness:.84}),leaf:new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),shin:new T.MeshStandardMaterial({vertexColors:true,roughness:.52,envMapIntensity:.55}),move:new T.MeshStandardMaterial({vertexColors:true,roughness:.42}),people:new T.MeshStandardMaterial({vertexColors:true,roughness:.6}),glow:new T.MeshBasicMaterial({vertexColors:true}),glowB:new T.MeshBasicMaterial({vertexColors:true}),glowC:new T.MeshBasicMaterial({vertexColors:true}),bulb:new T.MeshBasicMaterial({color:"#ffffff"}),sign:new T.MeshStandardMaterial({map:kit.tex,roughness:.6,emissive:"#ffffff",emissiveMap:kit.tex,emissiveIntensity:.08})};
   const S={mat:kit.bag(),shin:kit.bag(),fine:kit.bag(),glow:kit.bag(),glowB:kit.bag(),glowC:kit.bag(),sign:kit.boards()};
@@ -160,7 +160,7 @@ export function makeDream(X){const {T,W,day,dress,box,M0}=X,root=new T.Group();r
   function bump(v){shake=Math.min(1,v*.12);blip(90+Math.random()*30,.18,.5,"square");blip(210,.09,.2,"triangle")}
 
   /* ================= every frame ================= */
-  let fr=0,said=0,wsaid=0,csaid=0,fsaid=0;function tick(dt,ix,iz){const t=NOW(),p=M0.g.position,d1=hyp(p.x-2160,p.z+1130),d2=hyp(p.x-2060,p.z+520),d3=hyp(p.x-2416,p.z+505),d4=hyp(p.x-2750,p.z+425),d=Math.min(d1,d2,d3,d4);root.visible=d<2600;if(!root.visible)return;fr++;fine.visible=d1<520;PP.g.visible=d<620;jet.visible=d1<300;SP.setTime(t);
+  let fr=0,said=0,wsaid=0,csaid=0,fsaid=0;function tick(dt,ix,iz){const t=NOW(),p=M0.g.position,d1=hyp(p.x-2160,p.z+1130),d2=hyp(p.x-2060,p.z+520),d3=hyp(p.x-2416,p.z+505),d4=hyp(p.x-2750,p.z+425),d=Math.min(d1,d2,d3,d4);root.visible=d<2600;if(!root.visible)return;if(d<1500)kit.show();fr++;fine.visible=d1<520;PP.g.visible=d<620;jet.visible=d1<300;SP.setTime(t);
     const nt=night(),ch=Math.floor(t*3)%3;if(d<1600||fr%6===0){const b=.82+nt*1.7;mats.glow.color.setScalar(b*(nt>.2&&ch===0?1.35:1));mats.glowB.color.setScalar(b*(nt>.2?ch===1?1.5:.55:1));mats.glowC.color.setScalar(b*(nt>.2?ch===2?1.5:.55:1));mats.bulb.color.setScalar(.9+nt*1.6);mats.sign.emissiveIntensity=.06+nt*.62}
     mine(t,dt,ix,iz);climb(t,dt,ix,iz);water2(t,dt);if(d1<1300||fr%3===0)for(let i=0;i<DREAMN;i++)RIDES[i].frame(t,dt);SP.tick(t,dt,p,d2);if(CN)try{CN.tick(t,dt,p)}catch(e){if(!CN.bad)console.error("carnival",e);CN.bad=1}if(FR)try{FR.tick(t,dt,p,ix,iz)}catch(e){if(!FR.bad)console.error("fair",e);FR.bad=1}riders(t);if(PP.g.visible)people(t,p);if(jet.visible)water(t%3600);sound(t,dt,p);
     if(!said&&d1<130){said=1;X.arrive(0)}if(!wsaid&&d2<120){wsaid=1;X.arrive(1)}if(!csaid&&d3<88){csaid=1;X.arrive(2)}if(!fsaid&&FR&&d4<150){fsaid=1;X.arrive(3)}}
