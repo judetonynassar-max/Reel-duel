@@ -7,6 +7,7 @@ import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 import * as MOON from "./kmoon.js?v=2";
 import * as FORT from "./kfort.js?v=1";
 import * as STAR from "./kstar.js?v=1";
+import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=1";
 import {tracks as CUP1} from "./kcup1.js?v=1";
 import {tracks as CUP2} from "./kcup2.js?v=1";
 import {tracks as CUP3} from "./kcup3.js?v=1";
@@ -198,9 +199,9 @@ const CSS=`
 .yk-ui{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,#0e0b14cc,#0e0b14ee 40%);padding:max(16px,env(safe-area-inset-top)) 16px 40px}
 .yk-ui.hide{display:none}.yk-scr{max-width:560px;margin:0 auto}.yk-scr.menu{padding-top:6vh}.yk-scr.pre,.yk-scr.cer,.yk-scr.unl{min-height:90vh;min-height:90dvh;display:flex;align-items:center;justify-content:center}
 .yk-ui:has(.cer),.yk-ui:has(.menu){background:linear-gradient(180deg,#0e0b1488,#0e0b14dd 70%)}
-.yk-logo{font:400 64px/0.9 "Bowlby One","Lilita One",Impact,sans-serif;text-align:center;letter-spacing:1px;color:#FFE600;text-shadow:0 5px 0 #ff2e88,0 10px 22px #000a;transform:rotate(-3deg)}.yk-logo span{display:block;color:#00E5FF;text-shadow:0 5px 0 #1d4ed8,0 10px 22px #000a}
+.yk-logo{font:400 64px/0.9 "Bowlby One","Racing Sans One",Impact,sans-serif;text-align:center;letter-spacing:1px;color:#FFE600;text-shadow:0 5px 0 #ff2e88,0 10px 22px #000a;transform:rotate(-3deg)}.yk-logo span{display:block;color:#00E5FF;text-shadow:0 5px 0 #1d4ed8,0 10px 22px #000a}
 .yk-sub{text-align:center;color:#c9bde0;font-weight:800;font-size:14px;margin:8px 0 14px}
-#yk h2{font:400 28px "Bowlby One","Lilita One",sans-serif;text-align:center;margin:8px 0 12px}#yk h3{font-weight:900;margin:16px 0 8px;color:#FFE600}
+#yk h2{font:400 28px "Bowlby One","Racing Sans One",sans-serif;text-align:center;margin:8px 0 12px}#yk h3{font-weight:900;margin:16px 0 8px;color:#FFE600}
 .yk-menu,.yk-list{display:grid;gap:10px;margin-top:18px}
 .yk-menu button,.yk-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:18px;background:#1D1726;text-align:left;box-shadow:0 4px 0 #0008}
 .yk-menu button b,.yk-list button b{font-size:18px;font-weight:900}.yk-menu button span,.yk-list button span{font-size:13px;color:#c9bde0;font-weight:700}
@@ -225,7 +226,7 @@ const CSS=`
 .klic-open{width:100%;margin-bottom:10px}.klic-go{min-width:170px;flex:none}@media (min-aspect-ratio:1/1){.klic-w{flex-wrap:nowrap}.klic{width:min(470px,64vw)}}
 .kroom{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:70px}@media (max-aspect-ratio:1/1){.kroom{grid-template-columns:1fr}}
 .kcol{display:flex;flex-direction:column;gap:8px;min-width:0}
-.kcode{background:#1D1726;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#fff}.kcode span{font-size:11px;font-weight:800;color:#c9bde0;width:44px;line-height:1.1}.kcode b{font:900 30px "Lilita One",system-ui;letter-spacing:5px;color:#FFE600;flex:1}
+.kcode{background:#1D1726;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#fff}.kcode span{font-size:11px;font-weight:800;color:#c9bde0;width:44px;line-height:1.1}.kcode b{font:900 30px "Racing Sans One",system-ui;letter-spacing:5px;color:#FFE600;flex:1}
 .kcode button{background:#e9f5ff!important;color:#123!important;border:0;border-radius:20px;padding:9px 12px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #9cc9ea}
 .kplist{display:grid;gap:5px}.kp{display:flex;align-items:center;gap:8px;background:#1D1726;border-radius:12px;padding:4px 10px;color:#fff}.kp.me{outline:2px solid #FFE600}
 .kp b{flex:1;font-family:"Archivo Black",system-ui;font-weight:400;font-size:14px;display:flex;flex-direction:column;line-height:1.1}.kp small{font-size:10px;color:#c9bde0;font-weight:700}.kp i{font-style:normal;font-weight:900;font-size:12px}
@@ -257,13 +258,13 @@ const CSS=`
 /* HUD */
 .yk-hud{position:absolute;inset:0;pointer-events:none}.yk-hud button,.yk-hud .yk-steer{pointer-events:auto}
 .yk-tl{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top));text-shadow:0 3px 0 #000,0 0 10px #000}
-.yk-pl{font:400 58px/1 "Bowlby One","Lilita One",Impact,sans-serif;color:#fff}.yk-pl sup{font-size:24px}.yk-pl.p1{color:#FFE600}.yk-pl.p2{color:#e6e6e6}.yk-pl.p3{color:#ff9f5a}
+.yk-pl{font:400 58px/1 "Bowlby One","Racing Sans One",Impact,sans-serif;color:#fff}.yk-pl sup{font-size:24px}.yk-pl.p1{color:#FFE600}.yk-pl.p2{color:#e6e6e6}.yk-pl.p3{color:#ff9f5a}
 .yk-lap{font-weight:900;font-size:18px}.yk-tm{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
 .yk-tr{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .yk-item{width:74px;height:74px;border-radius:18px;background:#0e0b14b0;border:3px solid #fff;display:grid;place-items:center;position:relative}.yk-item span{font-size:40px;line-height:1}.yk-item b{position:absolute;right:-6px;bottom:-6px;background:#ff2e88;border-radius:10px;padding:1px 6px;font-size:13px}.yk-item i{position:absolute;top:100%;margin-top:3px;right:0;font-style:normal;font-size:11px;font-weight:900;white-space:nowrap;text-shadow:0 2px 0 #000}
 #yk-map{width:96px;height:96px;margin-top:14px;opacity:.95}
 .yk-pause{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:40px;height:34px;border-radius:10px;background:#0e0b1499;font-weight:900;font-size:12px}
-.yk-ban{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 34px "Bowlby One","Lilita One",Impact,sans-serif;color:#fff;text-shadow:0 4px 0 #ff2e88,0 0 16px #000;opacity:0;transform:scale(.6);transition:all .25s}.yk-ban.show{opacity:1;transform:scale(1)}.yk-ban.fl{color:#FFE600}.yk-ban.fin{font-size:46px;color:#FFE600}
+.yk-ban{position:absolute;left:0;right:0;top:24%;text-align:center;font:400 34px "Bowlby One","Racing Sans One",Impact,sans-serif;color:#fff;text-shadow:0 4px 0 #ff2e88,0 0 16px #000;opacity:0;transform:scale(.6);transition:all .25s}.yk-ban.show{opacity:1;transform:scale(1)}.yk-ban.fl{color:#FFE600}.yk-ban.fin{font-size:46px;color:#FFE600}
 .yk-cnt{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 110px "Bowlby One",Impact,sans-serif;color:#FFE600;text-shadow:0 6px 0 #ff2e88;opacity:0}.yk-cnt.show{opacity:1;animation:ykc .5s}@keyframes ykc{from{transform:scale(1.8)}}
 .yk-warn{position:absolute;left:0;right:0;top:15%;text-align:center;font-weight:900;font-size:22px;color:#ff4d4d;text-shadow:0 2px 0 #000;animation:ykp .3s infinite alternate}
 .yk-ink{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#111 0 18%,transparent 19%),radial-gradient(circle at 70% 55%,#111 0 22%,transparent 23%),radial-gradient(circle at 50% 30%,#111 0 12%,transparent 13%);opacity:0;transition:opacity .4s}.yk-ink.on{opacity:.92}
@@ -281,24 +282,24 @@ const CSS=`
 .yk-ui.lt{background:#fff repeating-linear-gradient(180deg,#fff 0 9px,#eceef3 9px 13px);color:#2b2b36;padding:calc(64px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
 .yk-ui.lt::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(54px + env(safe-area-inset-top));background:linear-gradient(180deg,#fff,#f3f4f8);border-bottom:4px solid #8f86e8;z-index:3;clip-path:polygon(0 0,100% 0,100% 30%,62% 30%,55% 100%,0 100%)}
 .yk-ui.lt::after{content:"";position:fixed;right:0;bottom:0;width:120px;height:66px;z-index:4;pointer-events:none;background:conic-gradient(#6c63d8 25%,transparent 0 50%,#6c63d8 0 75%,transparent 0) 0 0/16px 16px;-webkit-mask:linear-gradient(115deg,transparent 30%,#000 75%);mask:linear-gradient(115deg,transparent 30%,#000 75%)}
-.lt .yk-head{position:fixed;left:calc(118px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;font:400 22px "Archivo Black","Lilita One",sans-serif;color:#77777f;letter-spacing:-.5px;white-space:nowrap}
-.lt .yk-foot{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:calc(40px + env(safe-area-inset-bottom));padding:8px 140px calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#8f86e8 0,#3a3480 40%,#1f1b54);color:#fff;font:400 15px "Lilita One",sans-serif;text-align:right;text-shadow:0 2px 0 #000;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:flex-end}
+.lt .yk-head{position:fixed;left:calc(118px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;font:400 22px "Archivo Black","Racing Sans One",sans-serif;color:#77777f;letter-spacing:-.5px;white-space:nowrap}
+.lt .yk-foot{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:calc(40px + env(safe-area-inset-bottom));padding:8px 140px calc(8px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#8f86e8 0,#3a3480 40%,#1f1b54);color:#fff;font:400 15px "Racing Sans One",sans-serif;text-align:right;text-shadow:0 2px 0 #000;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:flex-end}
 .lt .yk-scr{max-width:920px}
-.lt h2{display:none}#yk .lt h3{color:#3a3480;font-family:"Lilita One",sans-serif;font-weight:400;margin:10px 0 6px}
+.lt h2{display:none}#yk .lt h3{color:#3a3480;font-family:"Racing Sans One",sans-serif;font-weight:400;margin:10px 0 6px}
 .lt .yk-sub{color:#55556a}
 .lt .yk-menu,.lt .yk-list{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1c1c28 3px 6px);border-radius:6px;padding:10px;gap:6px;box-shadow:0 6px 18px #0004;max-width:640px;margin:6px auto 0}
 .lt .yk-menu button,.lt .yk-list button{align-items:center;text-align:center;border-radius:4px;padding:10px 14px;background:linear-gradient(180deg,#3a3326,#16130d);border:2px solid #6b5a2a!important;box-shadow:inset 0 1px 0 #ffffff22;color:#fff}
-.lt .yk-menu button b,.lt .yk-list button b{font:400 24px "Lilita One",sans-serif;background:linear-gradient(180deg,#fff,#cfc7b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.lt .yk-menu button b,.lt .yk-list button b{font:400 24px "Racing Sans One",sans-serif;background:linear-gradient(180deg,#fff,#cfc7b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
 .lt .yk-menu button span,.lt .yk-list button span{display:none}
 .lt .yk-menu button:hover,.lt .yk-list button:hover,.lt .yk-menu button:focus-visible,.lt .yk-list button.hv{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
 .lt .yk-menu button:first-child{background:linear-gradient(180deg,#3a3326,#16130d)}
-.lt .yk-bk{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;margin:0;background:linear-gradient(180deg,#fff,#dfe3ea);color:#333!important;border:2px solid #9aa3b5!important;border-radius:10px;padding:6px 14px;font:400 15px "Lilita One",sans-serif;box-shadow:0 3px 0 #9aa3b5}
-.lt .yk-cta{background:linear-gradient(180deg,#fff,#dbeefe);color:#1b3d6e!important;border:3px solid #7ec1f2!important;border-radius:999px;font:400 22px "Lilita One",sans-serif;box-shadow:0 4px 0 #7ec1f2;max-width:360px;margin:0 auto}
+.lt .yk-bk{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;margin:0;background:linear-gradient(180deg,#fff,#dfe3ea);color:#333!important;border:2px solid #9aa3b5!important;border-radius:10px;padding:6px 14px;font:400 15px "Racing Sans One",sans-serif;box-shadow:0 3px 0 #9aa3b5}
+.lt .yk-cta{background:linear-gradient(180deg,#fff,#dbeefe);color:#1b3d6e!important;border:3px solid #7ec1f2!important;border-radius:999px;font:400 22px "Racing Sans One",sans-serif;box-shadow:0 4px 0 #7ec1f2;max-width:360px;margin:0 auto}
 .lt .yk-card,.lt .yk-opt button,.lt .yk-tracks button,.lt .yk-vgrid button,.lt .yk-cups button,.lt .yk-chars button,.lt .yk-stats div,.lt .yk-ttl>div,.lt .yk-cupgrid>div{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);color:#fff;border:2px solid #4a4232!important}
 .lt .yk-opt>span{color:#3a3480}.lt .yk-opt button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
-.lt .yk-chars{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.lt .yk-chars button{border-radius:4px}.lt .yk-chars button.on{outline:0;background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
-.lt .yk-big{background:radial-gradient(circle,#fff 40%,transparent 70%);padding:8px}.lt .yk-big b{font:400 26px "Lilita One",sans-serif;color:#2b2b36}.lt .yk-big span{color:#666}
-.lt .yk-cups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lt .yk-cups button{border-radius:6px;align-items:center;text-align:center}.lt .yk-cups .ic{font-size:44px;filter:drop-shadow(0 3px 0 #000)}.lt .yk-cups b{font:400 18px "Lilita One",sans-serif;color:#ffe08a}.lt .yk-cups i{color:#7fe3d6;font-size:11px}
+.lt .yk-chars{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.lt .yk-chars button{border-radius:4px;color:#fff!important}.lt .yk-chars button.on{outline:0;background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a!important}
+.lt .yk-big{background:radial-gradient(circle,#fff 40%,transparent 70%);padding:8px}.lt .yk-big b{font:400 26px "Racing Sans One",sans-serif;color:#2b2b36}.lt .yk-big span{color:#666}
+.lt .yk-cups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.lt .yk-cups button{border-radius:6px;align-items:center;text-align:center}.lt .yk-cups .ic{font-size:44px;filter:drop-shadow(0 3px 0 #000)}.lt .yk-cups b{font:400 18px "Racing Sans One",sans-serif;color:#ffe08a}.lt .yk-cups i{color:#7fe3d6;font-size:11px}
 .lt .yk-vgrid button.on,.lt .yk-tracks button:active{background:linear-gradient(180deg,#e2b54a,#8a6413)}
 @media (orientation:landscape){.lt .chs{display:grid;grid-template-columns:minmax(170px,28%) 1fr;gap:0 18px;align-items:start}.lt .chs>*{grid-column:2}.lt .chs>.yk-pick{grid-column:1;grid-row:1/span 9;position:sticky;top:0}
  .lt .chs .yk-go{grid-column:1;grid-row:10}}
@@ -306,36 +307,36 @@ const CSS=`
 .kch,.kvh,.kcs{display:grid;grid-template-columns:minmax(190px,34%) 1fr;gap:12px;align-items:start;max-width:1000px;margin:0 auto}
 .kch-l,.kvh-l,.kcs-l{display:flex;flex-direction:column;align-items:center;gap:8px}
 .kch-big{background:radial-gradient(circle,#fff 40%,transparent 72%);padding:6px}
-.kch-nm{width:100%;text-align:center;background:linear-gradient(90deg,transparent,#1d1a2e 18%,#1d1a2e 82%,transparent);padding:6px 0}.kch-nm b{display:block;font:400 26px "Lilita One",sans-serif;color:#fff}.kch-nm span{color:#c9bde0;font-weight:800;font-size:12px}
+.kch-nm{width:100%;text-align:center;background:linear-gradient(90deg,transparent,#1d1a2e 18%,#1d1a2e 82%,transparent);padding:6px 0}.kch-nm b{display:block;font:400 26px "Racing Sans One",sans-serif;color:#fff}.kch-nm span{color:#c9bde0;font-weight:800;font-size:12px}
 .kch-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;padding:2px}
 .kch-g button,.kvh-g button{background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);border:2px solid #4a4232;border-radius:4px;color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.kch-g button i,.kvh-g button i{font:400 12px "Lilita One",sans-serif;font-style:normal}.kch-g button.on,.kvh-g button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}
-.kch-g button.lock,.kvh-g button.lock{opacity:.55;filter:grayscale(1)}.kch-g .sil,.kvh-g .sil{font:400 34px "Lilita One";color:#9a93b8;height:60px;line-height:60px}
+.kch-g button i,.kvh-g button i{font:400 12px "Racing Sans One",sans-serif;font-style:normal}.kch-g button.on,.kvh-g button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}
+.kch-g button.lock,.kvh-g button.lock{opacity:.55;filter:grayscale(1)}.kch-g .sil,.kvh-g .sil{font:400 34px "Racing Sans One";color:#9a93b8;height:60px;line-height:60px}
 .kvh-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;padding:2px}.kvh-g img{width:100%;aspect-ratio:16/10;object-fit:contain}.kvh-g button i{font-size:11px;text-align:center}
-.kvt{width:100%;position:relative;background:radial-gradient(circle at 50% 60%,#fff 20%,#dfe6f5 75%);border:3px solid #8f86e8;border-radius:14px;overflow:hidden}.kvt canvas{display:block;width:100%;height:200px}.kvt b{position:absolute;left:8px;top:6px;font:400 12px "Lilita One",sans-serif;background:#8f86e8;color:#fff;border-radius:99px;padding:2px 10px}
-.kvh-tab{display:flex;gap:6px;margin-bottom:6px}.kvh-tab button{flex:1;padding:6px;border-radius:99px;border:2px solid #8f86e8;background:#fff;color:#4a43a8;font:400 15px "Lilita One",sans-serif}.kvh-tab button.on{background:#8f86e8;color:#fff}
+.kvt{width:100%;position:relative;background:radial-gradient(circle at 50% 60%,#fff 20%,#dfe6f5 75%);border:3px solid #8f86e8;border-radius:14px;overflow:hidden}.kvt canvas{display:block;width:100%;height:200px}.kvt b{position:absolute;left:8px;top:6px;font:400 12px "Racing Sans One",sans-serif;background:#8f86e8;color:#fff;border-radius:99px;padding:2px 10px}
+.kvh-tab{display:flex;gap:6px;margin-bottom:6px}.kvh-tab button{flex:1;padding:6px;border-radius:99px;border:2px solid #8f86e8;background:#fff;color:#4a43a8;font:400 15px "Racing Sans One",sans-serif}.kvh-tab button.on{background:#8f86e8;color:#fff}
 .kvh-g button.lock img{filter:grayscale(1) brightness(.45)}.kvh-g button.lock{filter:none;opacity:1}.kvh-g button.lock i{color:#c9a3ff}.kvh-g button i{color:#fff}.kvh-g button.on i{color:#2b1c00}@media (max-height:500px){.kvt canvas{height:150px}}
 .kvh-big{width:100%;background:radial-gradient(circle,#fff 35%,transparent 72%)}.kvh-big img{width:100%;aspect-ratio:16/10;object-fit:contain;display:block}
 .kvh-l .yk-bars{width:100%;color:#26215C}.kvh-l .yk-bars>div{margin:0;min-height:0}.kvh-l .yk-bars span{font-size:11px}.kvh-l .yk-bars i{height:8px}.kch-l,.kvh-l,.kcs-l{gap:4px}.kch-l .yk-cta,.kvh-l .yk-cta{padding:8px 12px;font-size:17px!important}
 .kcs-ic{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.kcs-ic button{position:relative;background:#0c0c14 repeating-linear-gradient(180deg,#0c0c14 0 3px,#1a1a26 3px 6px);border:2px solid #4a4232;border-radius:6px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;color:#fff}
-.kcs-ic svg{width:100%;height:auto;aspect-ratio:1;max-width:44px}.kcs-ic i{font:400 10px "Lilita One";font-style:normal;margin-top:1px;color:#fff!important;opacity:1}.kcs-ic button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}.kcs-ic button.lock svg{opacity:.35;filter:grayscale(1)}.kcs-ic u{position:absolute;top:30%;left:0;right:0;text-decoration:none;font-size:18px}
+.kcs-ic svg{width:100%;height:auto;aspect-ratio:1;max-width:44px}.kcs-ic i{font:400 10px "Racing Sans One";font-style:normal;margin-top:1px;color:#fff!important;opacity:1}.kcs-ic button.on{background:linear-gradient(180deg,#e2b54a,#8a6413);border-color:#ffe08a}.kcs-ic button.lock svg{opacity:.35;filter:grayscale(1)}.kcs-ic u{position:absolute;top:30%;left:0;right:0;text-decoration:none;font-size:18px}
 .kcs-show{position:relative;margin-top:8px;height:calc(100vh - 305px);height:calc(100dvh - 305px);min-height:80px;max-height:300px;width:100%;border:3px solid #4a4232;border-radius:6px;overflow:hidden;background:#0c0c14}
 .kcs-show .sl{position:absolute;inset:0;opacity:0;transition:opacity .6s}.kcs-show .sl.on{opacity:1}.kcs-show .sl img{width:100%;height:100%;object-fit:cover}
-.kcs-show .sl b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:400 clamp(18px,4vw,30px) "Lilita One",sans-serif;color:#a8ffe8;-webkit-text-stroke:1.5px #0a3a40;paint-order:stroke fill;text-shadow:0 3px 0 #0a3a40}
+.kcs-show .sl b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:400 clamp(18px,4vw,30px) "Racing Sans One",sans-serif;color:#a8ffe8;-webkit-text-stroke:1.5px #0a3a40;paint-order:stroke fill;text-shadow:0 3px 0 #0a3a40}
 .kcs-show .lockd{display:flex;align-items:center;justify-content:center}.kcs-show .lockd b{position:static;color:#cfc7e8;font-size:18px}
-.kcs-nm{position:absolute;left:8px;top:6px;background:#0009;color:#ffe08a;font:400 18px "Lilita One",sans-serif;padding:2px 10px;border-radius:6px}
+.kcs-nm{position:absolute;left:8px;top:6px;background:#0009;color:#ffe08a;font:400 18px "Racing Sans One",sans-serif;padding:2px 10px;border-radius:6px}
 .kcs-dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:6px}.kcs-dots i{width:8px;height:8px;border-radius:50%;background:#fff6}.kcs-dots i.on{background:#ffe08a}
-.kcs-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.kcs-ft .yk-cta{max-width:280px;margin:0}.kcs-ft>span{display:flex;align-items:center;gap:6px;font:400 20px "Lilita One";color:#26215C}.kcs-ft svg{width:28px;height:28px}
+.kcs-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.kcs-ft .yk-cta{max-width:280px;margin:0}.kcs-ft>span{display:flex;align-items:center;gap:6px;font:400 20px "Racing Sans One";color:#26215C}.kcs-ft svg{width:28px;height:28px}
 .kch-nm{padding:2px 0}.kch-nm b{font-size:22px}.kvh-l .yk-bars>div{height:15px;display:flex;align-items:center;gap:6px}.kvh-l .yk-bars>div>span{width:92px}.kvh-l .yk-bars>div>i{flex:1;display:block}.kch-l .yk-cta,.kvh-l .yk-cta,.kcs-ft .yk-cta{padding:5px 12px!important;font-size:16px!important;border-width:2px!important}.kch,.kvh,.kcs{margin-top:-8px}
 @media (orientation:portrait){.kch,.kvh,.kcs{grid-template-columns:1fr}.kcs-ic{grid-template-columns:repeat(4,1fr)}.kch-g{max-height:none}}
 /* main menu 2x2 */
 .kpc{max-width:min(860px,calc((100vh - 120px) * 2.6));width:min(860px,calc((100dvh - 120px) * 2.6));margin:0 auto;background:#fff;border:2px solid #d8dbe3;border-radius:10px;padding:6px;box-shadow:0 3px 10px #0002}
 .kpc>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
 .kpc-h{display:flex;align-items:center;gap:10px;margin-bottom:5px}.kpc-h .fav{box-shadow:0 0 0 3px #fff,0 0 0 5px #0b2d57}
-.kpc-h b{font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
-.kpc-h span{margin-left:auto;font:400 15px "Lilita One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
+.kpc-h b{font:400 clamp(18px,3.4vw,28px) "Racing Sans One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57}
+.kpc-h span{margin-left:auto;font:400 15px "Racing Sans One",sans-serif;color:#0b2d57;background:#ffffffcc;border-radius:999px;padding:2px 12px}
 .kpc-g{display:grid;grid-template-columns:62px repeat(8,1fr);gap:3px;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d;box-shadow:0 0 0 2px #d9c04a;padding:4px}
-.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(22px,6.6vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Lilita One",sans-serif;line-height:1}
+.kpc-g>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(22px,6.6vh,44px);border-radius:4px;background:#2c4f86;color:#fff;font:400 12px "Racing Sans One",sans-serif;line-height:1}
 .kpc-g>span.hd{background:none;min-height:0;padding:2px 0;font-size:11px;color:#bfe3ff;text-align:center}.kpc-g>span.cl{background:#14284a;font-size:14px;color:#ffe600}
 .kpc-g>span.un{background:#2c4f86;border:1.5px dashed #7fb4ea}.kpc-g>span.lk{background:#101c33;color:#5d6f91}.kpc-g svg{width:clamp(16px,4.6vh,24px);height:clamp(16px,4.6vh,24px)}
 .kpc-g em{font-style:normal;font-size:10px;margin-top:1px;color:#ffe9a0}
@@ -344,23 +345,17 @@ const CSS=`
 .yk-m4{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(860px,calc((100vh - 160px) * 1.85));width:min(860px,calc((100dvh - 160px) * 1.85));margin:0 auto}
 .yk-m4 button{position:relative;background:#fff!important;border:2px solid #d8dbe3!important;border-radius:10px;padding:6px!important;box-shadow:0 3px 10px #0002}
 .yk-m4 button>div{border-radius:6px;border:4px solid #3fa7e6;background:linear-gradient(180deg,#7fd8f7,#2a7fd4);padding:4px 8px 8px;box-shadow:inset 0 0 0 2px #fff6}
-.yk-m4 b{display:block;font:400 clamp(18px,3.4vw,28px) "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57;margin-bottom:4px}
+.yk-m4 b{display:block;white-space:nowrap;font:400 clamp(16px,2.9vw,25px) "Racing Sans One",sans-serif;color:#fff;-webkit-text-stroke:1.5px #0b2d57;paint-order:stroke fill;text-shadow:0 3px 0 #0b2d57;margin-bottom:4px}
 .yk-m4 i{display:block;aspect-ratio:2.4/1;border:3px solid #1d2c4d;border-radius:3px;background:#1d2c4d center/cover no-repeat;box-shadow:0 0 0 2px #d9c04a}
 .yk-m4 button:active{transform:scale(.97)}
 /* title */
 .yk-title{position:fixed;inset:0;z-index:7;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.yk-title .kt-sky{flex:1;position:relative;background:conic-gradient(#eef0f4 25%,#fff 0 50%,#eef0f4 0 75%,#fff 0) 0 0/64px 64px}
-.yk-title .kt-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff0 0,#fff8 40%,#fff0 60%)}
-.yk-title .kt-fl{position:absolute;width:clamp(56px,11vmin,100px);animation:ykfl 3s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px #0003);z-index:1}
+.yk-title .kt-sky{flex:1;position:relative;background:#ef3b2d}
 @keyframes ykfl{to{transform:translateY(-12px) rotate(8deg)}}
-.yk-title .kt-lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center}
-.yk-title .kt-ring{position:absolute;left:50%;top:50%;width:clamp(150px,36vmin,260px);aspect-ratio:1;border-radius:50%;border:clamp(12px,3vmin,22px) solid #3fa7e6;box-shadow:inset 0 0 0 4px #fff,0 0 0 4px #fff,0 8px 24px #0003;transform:translate(-50%,-50%);z-index:1}
-.yk-title .kt-lg b{display:block;font:400 clamp(48px,13vmin,104px)/.9 "Lilita One","Bowlby One",sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fff 0,#e5e7ec 45%,#8a8f9c 50%,#d9dce3 75%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3c3f48;filter:drop-shadow(0 5px 0 #3c3f48) drop-shadow(0 10px 14px #0004);transform:rotate(-3deg)}
-.yk-title .kt-lg span{display:inline-block;margin-top:6px;background:#FFE600;border:3px solid #141414;border-radius:12px;padding:2px 14px;font:400 clamp(16px,4vmin,26px) "Lilita One",sans-serif;color:#141414;box-shadow:0 4px 0 #141414;transform:rotate(2deg)}
 .yk-title .kt-bar{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:repeating-linear-gradient(180deg,#f2f2ef 0 3px,#e6e6e1 3px 5px);border-top:2px solid #c9c9c3}
-.yk-title .kt-bar button{flex:0 1 300px;padding:14px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef6fd)!important;border:3px solid #7ec1f2!important;color:#333!important;font:400 clamp(18px,4vmin,26px) "Lilita One",sans-serif;box-shadow:inset 0 -4px 0 #d5e9f8,0 3px 0 #9cc9ea}
+.yk-title .kt-bar button{flex:0 1 300px;padding:14px 10px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef6fd)!important;border:3px solid #7ec1f2!important;color:#333!important;font:400 clamp(18px,4vmin,26px) "Racing Sans One",sans-serif;box-shadow:inset 0 -4px 0 #d5e9f8,0 3px 0 #9cc9ea}
 .yk-title .kt-tap{animation:ykpl 1s ease-in-out infinite alternate}@keyframes ykpl{to{transform:scale(1.05)}}
-.yk-ui:has(.yk-title)~.jback2{display:none}.yk-ui.lt~.jback2{display:none}
+.yk-ui:has(.yk-title)~.jback2,.yk-ui:has(.yk-film)~.jback2{display:none}.yk-film{position:fixed;inset:0;z-index:8;background:#ffd21f;overflow:hidden}.yk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.yk-film i{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font:700 14px Quicksand,sans-serif;color:#fff;background:#0007;border-radius:99px;padding:6px 14px}.yk-film.out{opacity:0;transition:opacity .25s}@media(max-aspect-ratio:1/1){.yk-film{background:#141414}.yk-film video{object-fit:contain}}.yk-ui.lt~.jback2{display:none}
 /* compact icon controls */
 .yk-ctl{padding:0 max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .yk-arrow{width:64px;height:64px;border-radius:50%;background:#0e0b1455;border:2px solid #ffffffb0!important;display:grid;place-items:center;font-size:0;backdrop-filter:blur(2px)}
@@ -2493,7 +2488,7 @@ function hudBuild(root,S){if(HUD)HUD.remove();HUD=h("div",{class:"yk-hud"+(S.lef
   <div class="yk-tl"><div class="yk-pl" id="yk-pl">1<sup>st</sup></div><div class="yk-lap" id="yk-lap"></div><div class="yk-tm" id="yk-tm">0:00.000</div></div>
   <div class="yk-tr"><canvas id="yk-map" width="200" height="200"></canvas></div>
   <button class="yk-pause" id="yk-pause" aria-label="Pause">❚❚</button>
-  <div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
+  <div class="yk-fd"></div><div class="yk-cap"></div><div class="yk-ban"></div><div class="yk-warn" id="yk-warn"></div><div class="yk-ink" id="yk-ink"></div><div class="yk-cnt" id="yk-cnt"></div><div class="yk-score" id="yk-score"></div>
   <div class="yk-ctl">
     <div class="yk-steer" id="yk-steer"><button class="yk-arrow" data-s="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="yk-arrow" data-s="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
     <div class="yk-btns"><button class="yk-item" id="yk-item" aria-label="Use item (swipe down to throw back)"></button><button class="yk-b sm" data-b="back" aria-label="Look back"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button>${S.auto?'':'<button class="yk-b gas" data-b="gas" aria-label="Gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button>'}</div></div>`);
@@ -2554,8 +2549,8 @@ let LOOP=null,PAUSED=false;
 function startLoop(){cancelAnimationFrame(LOOP);let last=performance.now();const fr=t=>{LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||PAUSED)return;try{tick(G,dt)}catch(e){console.error("tick",e)}try{render(G,dt)}catch(e){console.error("render",e)}};LOOP=requestAnimationFrame(fr)}
 function stopLoop(){cancelAnimationFrame(LOOP);LOOP=null;engineSnd(false)}
 function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
-  if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,3.19+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
-  if(g.phase==="intro"){if(g.phT>3.2||IN.skip){IN.skip=0;g.phase="count";g.phT=0;g.cdDone={}}}
+  if(g.net&&(g.phase==="intro"||g.phase==="count")){IN.skip=0;const e=(kNow()-g.net.t0)/1000;if(e<-3){g.phase="intro";g.phT=Math.max(0,(g.tr?INTRO:3.2)-.01+(e+3))}else{if(g.phase==="intro"){g.phase="count";g.cdDone={}}g.phT=Math.max(g.phT-dt,e+3)}}
+  if(g.phase==="intro"){const L=g.tr?INTRO:3.2;if(window.__ykAuto&&!window.__ykShow)g.phT=L+1;if(IN.skip){IN.skip=0;g.phT=g.tr&&g.phT<SHOT?SHOT+.3:L+1}if(g.phT>L){g.phase="count";g.phT=0;g.cdDone={}}}
   if(g.phase==="count"){const c=3-Math.floor(g.phT);const el=HUD.querySelector("#yk-cnt");const lbl=g.phT<3?String(c):"GO!";if(el.textContent!==lbl){el.textContent=lbl;el.className="yk-cnt show";sfx(lbl==="GO!"?"go":"beep")}
     const gas=IN.bt.gas||IN.bt.drift||IN.keys.ArrowUp||IN.keys.KeyW;if(gas&&g.phT<1.6&&!g.early)g.early=1;if(gas&&g.phT>=2.2&&!g.rocket)g.rocket=1;if(!gas&&g.phT<2.2)g.rocket=0;
     if(g.phT>=3){g.phase="race";g.phT=0;g.time=0;setTimeout(()=>{const el2=HUD&&HUD.querySelector("#yk-cnt");if(el2)el2.className="yk-cnt"},700);
@@ -2596,19 +2591,20 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   if(g.mode==="tt"&&g.phase==="race"&&!p.finished){while(g.rec.length<=g.time/50){g.rec.push([Math.round(p.pos.x*10)/10,Math.round(p.y*10)/10,Math.round(p.pos.z*10)/10,Math.round(p.head*100)/100])}}
   for(const gg of g.ghosts){const f=gg.gh.f,fi=g.phase==="race"||g.phase==="post"?g.time/50:0,a=f[Math.min(f.length-1,Math.floor(fi))],b=f[Math.min(f.length-1,Math.floor(fi)+1)],u=fi%1;if(!a)continue;gg.m.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u));gg.m.rotation.y=a[3]}
   // race end conditions
-  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3:g.net?30:9))raceOver()}
+  if(g.mode!=="battle"&&g.phase==="post"){g.postT=(g.postT||0)+dt;if(!g.done&&(g.karts.every(k=>k.finished)||g.postT>(g.mode==="tt"?3.4:g.net?30:3.4)))g.postT>2.8&&raceOver()}
   if(p&&g.phase!=="post"&&p.finished&&g.mode!=="battle"){}
   engineSnd(g.phase==="race"&&p&&!p.finished,p?p.spd:0)}
 function aiAuto(k,g,dt){if(g.mode==="battle")return{steer:0,gas:0};if(!k.ai)k.ai={skill:1,lane:0,wander:.4,brakeSense:1,drifty:.6,patience:9,rb:0};const i=aiRace(k,g,dt);k.aiMul=.9;return i}
 function render(g,dt){const p=g.player||g.karts[0],cam=R3.cam;
-  if(g.phase==="intro"&&g.tr){const a=g.phT/3.2,tr=g.tr,i=Math.floor(a*tr.N*.6+tr.N*.2)%tr.N,pt=tr.at(i,0,0),q=tr.at((i+12)%tr.N,0,0);cam.position.set(pt.x+Math.sin(a*3)*25,pt.y+14,pt.z+Math.cos(a*3)*25);cam.lookAt(q.x,q.y,q.z)}
+  if(HUD){const c=HUD.classList,it=g.phase==="intro"&&!!g.tr,sh=it&&g.phT<SHOT;if(c.contains("intro")!==it)c.toggle("intro",it);if(c.contains("shots")!==sh)c.toggle("shots",sh);const o=it?introFade(g.phT):0;if(g._fd!==o){g._fd=o;HUD.querySelector(".yk-fd").style.opacity=o}}
+  if(g.phase==="intro"&&g.tr)introCam(THREE,g,cam)
   else if(g.phase==="intro"){const a=g.phT*.5;cam.position.set(Math.cos(a)*g.arena.sz*1.2,40,Math.sin(a)*g.arena.sz*1.2);cam.lookAt(0,0,0)}
-  else if(g.phase==="post"&&g.mode!=="battle"&&p.finished){const a=g.t*.4;cam.position.lerp(new THREE.Vector3(p.pos.x+Math.cos(a)*9,p.y+4,p.pos.z+Math.sin(a)*9),.08);cam.lookAt(p.pos.x,p.y+1.5,p.pos.z)}
+  else if(g.phase==="post"&&g.mode!=="battle"&&p.finished)finishCam(THREE,g,cam,v=>trQuery(g.tr,v,p.idx).y)
   else{const back=IN.keys.KeyQ||IN.bt.back,dir=back?-1:1,big=p.megaT>0?1.8:1,dist=(8.2+Math.max(0,p.spd)*.05)*big*(g.S.cam||1),fx=Math.sin(p.head)*dir,fz=Math.cos(p.head)*dir;
     const want=new THREE.Vector3(p.pos.x-fx*dist,p.y+4.3*big+(p.cannon?3:0),p.pos.z-fz*dist);if(g._camInit){cam.position.lerp(want,1-Math.exp(-dt*(back?30:7)))}else{cam.position.copy(want);g._camInit=1}
     if(g.tr){const q=trQuery(g.tr,cam.position,p.idx);if(cam.position.y<q.y+1.2)cam.position.y=q.y+1.2}
-    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l)}
-    const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
+    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l);if(g.camFix.f){cam.fov=g.camFix.f;cam.updateProjectionMatrix()}}
+    const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(!(g.camFix&&g.camFix.f)&&Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
   paint(THREE,R3.renderer,g.scene,cam,KLOOK(g));hudUpdate(g)}
 
 
@@ -2656,9 +2652,19 @@ function setVol(){const s=KP().set;AU.set.m=s.m;AU.set.s=s.s;auVol()}
 /* ================= MENUS ================= */
 let RUN=null; // current mode run
 let TITLED=false;
+// the opening film: once each time Judos is opened, a tap skips it
+let FILMED=false;
+function film(next){if(FILMED||(window.__ykAuto&&!window.__ykShow)){next();return}FILMED=true;ACTS={};stopLoop();musicStop();UI.classList.remove("lt","hide");
+  UI.innerHTML='<div class="yk-film"><video playsinline webkit-playsinline preload="auto" src="img/kart/intro.mp4?v=1"></video><i>Tap to skip</i></div>';
+  const w=UI.querySelector(".yk-film"),v=w.querySelector("video");let over=false,last=0,still=0;
+  const fin=()=>{if(over)return;over=true;clearInterval(wd);try{v.pause();v.removeAttribute("src");v.load()}catch(e){}if(!ROOT||!w.isConnected)return;next()};
+  // a slow or broken download never keeps anybody waiting
+  const wd=setInterval(()=>{if(!w.isConnected)return fin();if(v.currentTime>last+.05){last=v.currentTime;still=0}else if(++still>8)fin()},500);
+  v.volume=Math.max(0,Math.min(1,KP().set.m*.9));v.muted=!(KP().set.m>0);v.onended=fin;v.onerror=fin;w.addEventListener("click",fin);
+  const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{if(over)return;v.muted=true;const q=v.play();q&&q.catch&&q.catch(fin)})}
 function titleScreen(){ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();UI.classList.remove("lt");
-  const F=[["banana",8,18,0],["coin",26,8,.4],["gem",74,10,.8],["kart_red",88,22,.2],["kart_green",6,66,1],["coin",30,74,.6],["gem",70,72,.3],["kart_purple",90,64,.9],["banana",50,6,1.2]];
-  UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${F.map(([n,x,y,d])=>`<img class="kt-fl" src="img/ui/${n}.png" alt="" style="left:${x}%;top:${y}%;animation-delay:-${d*2}s;margin-left:-40px">`).join("")}<div class="kt-ring"></div><div class="kt-lg"><b>YALLA<br>KART</b><span>full gas · no brakes</span></div></div>
+  try{musicStart("menu","menu")}catch(e){}
+  UI.innerHTML=`<div class="yk-title"><div class="kt-sky">${window.YKART?window.YKART.html():""}</div>
   <div class="kt-bar"><button data-act="${act("q",()=>close())}">‹ Judos</button><button class="kt-tap" data-act="${act("st",()=>{TITLED=true;sfx("ui");progressCard()})}">Start</button></div></div>`;UI.classList.remove("hide")}
 function kTrophy(t){const c=t>=3?["#FFD23F","#B07A00"]:t===2?["#E3E8EF","#7B8794"]:["#E39A5C","#8A4A14"];return `<svg viewBox="0 0 24 24"><path d="M6 3h12v3h3c0 4-2 6-4.5 6.5C15.5 15 14 16 13 16v2h3v3H8v-3h3v-2c-1 0-2.5-1-3.5-3.5C5 12 3 10 3 6h3z" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 6h7" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/></svg>`}
 function progressCard(){ACTS={};const k=KP(),lock='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -2681,7 +2687,7 @@ function licenseScreen(){ACTS={};const k=KP(),ch=licFav(),fv=Object.entries(k.fv
 function licensePick(){const k=KP();screen(`<h2>License picture</h2><div class="yk-chars">${CHARS.filter(c=>charOpen(c)).map(c=>`<button data-act="${act("lp"+c.id,()=>{k.lic={...(k.lic||{}),ch:c.id};saveP();sfx("ui");licenseScreen()})}">${avatarImg(c,52)}<i>${escH(c.n)}</i></button>`).join("")}</div>${back(act("b",licenseScreen))}`)}
 function mainMenu(){if(!TITLED)return titleScreen();ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();try{musicStart("menu","menu")}catch(e){}
   const c=completion(),tile=(id,t,img,d,fn)=>`<button data-d="${escH(d)}" data-act="${act(id,fn)}"><div><b>${t}</b><i style="background-image:url(${img})"></i></div></button>`;
-  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
+  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg?v=3","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
   UI.querySelector(".yk-head").textContent="Menu"}
 function singleMenu(){ACTS={};screen(`<h2>Single Player</h2><div class="yk-list">
    <button data-act="${act("gp",()=>pickFlow({mode:"gp"}))}"><b>Grand Prix</b><span>A four-race championship for the trophy. 8 cups to win.</span></button>
@@ -2748,12 +2754,13 @@ function vsStart(o){const V=o.vs;let tl=V.trackSel==="choose"?o.trackList:V.trac
   RUN={o,kind:"vs",race:0,tracks:tl,roster:buildRoster(o),pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};RUN.roster.forEach((r,j)=>{RUN.pts[j]=[];if(V.teams)r.team=j%2});nextRace()}
 function nextRace(){const o=RUN.o,ti=RUN.tracks[RUN.race];preRace(TRACKS[ti],()=>{
   setupRace({mode:"race",track:ti,cls:o.cls,racers:RUN.roster.map(r=>Object.assign({},r,{color:o.vs&&o.vs.teams?(r.team?0x1d4ed8:0xe63946):undefined})),cpu:o.vs?o.vs.cpu:1,items:o.vs?o.vs.items:"normal",drift:o.drift,S:KP().set,J});goRace()})}
-function preRace(t,go){screen(`<div class="yk-pre"><span>${CUPS[t.cup].ic} ${escH(CUPS[t.cup].n)}${RUN&&RUN.tracks?` · Race ${RUN.race+1} of ${RUN.tracks.length}`:""}</span><h2>${escH(t.n)}</h2><p>${escH(t.d)}</p><button class="yk-cta" data-act="${act("go",go)}">Start</button></div>`,"pre")}
-function goRace(){auInit();UI.classList.add("hide");UI.innerHTML="";hudBuild(ROOT,KP().set);startLoop();G.player.name=J.me.nick||"You";banner(G.tr?G.tr.T0.n:G.arena.n,2500);IN.skip=0;ROOT.querySelector(".yk-hud").addEventListener("click",e=>{if(G&&G.phase==="intro"&&!e.target.closest("button"))IN.skip=1})}
-function playerFinished(){const g=G,p=g.player;g.phase="post";g.postT=0;engineSnd(false);
+function preRace(t,go){if(window.__ykAuto&&!window.__ykShow)return go();screen(`<span>${CUPS[t.cup].ic} ${escH(CUPS[t.cup].n)}${RUN&&RUN.tracks?` · Race ${RUN.race+1} of ${RUN.tracks.length}`:""}</span>${escH(t.n)}<i></i>`,"load");const el=UI.querySelector(".yk-scr");setTimeout(()=>{if(ROOT&&el&&el.isConnected)go()},140)}
+const TTSEEN={};
+function goRace(){auInit();UI.classList.add("hide");UI.innerHTML="";hudBuild(ROOT,KP().set);startLoop();G.player.name=J.me.nick||"You";if(!G.tr)banner(G.arena.n,2500);else{const t=G.tr.T0,cu=CUPS[t.cup],nr=RUN&&RUN.tracks&&RUN.tracks.length>1?" · Race "+(RUN.race+1):"";HUD.querySelector(".yk-cap").innerHTML=`<div class="c"><i>${cu.ic}</i>${escH((G.mode==="tt"?"Time Trial":G.cls.n+" "+cu.n)+nr)}</div><div class="n">${escH(t.n)}<small>${escH(t.d)}</small></div>${G.net?"":`<div class="s">Tap to skip</div>`}`;HUD.classList.add("intro","shots");HUD.querySelector(".yk-fd").style.opacity=1;if(G.mode==="tt"){if(TTSEEN[t.i])G.phT=SHOT+.3;TTSEEN[t.i]=1}}IN.skip=0;ROOT.querySelector(".yk-hud").addEventListener("click",e=>{if(G&&G.phase==="intro"&&!e.target.closest("button"))IN.skip=1})}
+function playerFinished(){const g=G,p=g.player;g.phase="post";g.postT=0;g.fin=null;HUD&&HUD.classList.add("fin");engineSnd(false);
   if(g.mode==="tt"){banner("FINISH!",2000,"fin");jingle(true);return}
-  banner(p.place<=4?`FINISH! ${ord(p.place)}`:`${ord(p.place)} place`,2600,"fin");jingle(p.place<=4);if(p.place<=4)cheer(2.4)}
-function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HUD.remove();HUD=null}
+  banner("FINISH!",1900,"fin");jingle(p.place<=4);if(p.place<=4)cheer(2.4)}
+function raceOver(){const g=G;if(g.done)return;g.done=true;if(g.mode==="tt")stopLoop();if(HUD){HUD.remove();HUD=null}
   if(g.mode==="tt")return ttOver(g);
   // estimate times for racers still on track
   const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
@@ -2761,9 +2768,21 @@ function raceOver(){const g=G;if(g.done)return;g.done=true;stopLoop();if(HUD){HU
   const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"||RUN.kind==="gp"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid,{cls:RUN.o.cls,vs:1}):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
   order.forEach(k=>RUN.pts[k.id].push(GPPTS[k.place-1]));if(RUN.kind==="net")kCupRecord(order);RUN.res.push(order.map(k=>({id:k.id,t:k.finishT})));saveP();
-  const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0);
-  screen(`<h2>${escH(g.tr.T0.n)} · Results</h2><div class="yk-res">${order.map(k=>`<div class="${k.isPlayer?"me":""}"><span class="p">${k.place}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?k.name:k.name||k.ch.n)}</b><i>${fmtT(k.finishT)}</i><em>${RUN.kind==="net"&&!RUN.roster[k.id].human?"–":"+"+GPPTS[k.place-1]}</em></div>`).join("")}</div>
-   <div class="yk-go"><button class="yk-cta" data-act="${act("st",RUN.kind==="net"?kStandings:standings)}">Standings</button></div>`);if(RUN.kind==="net"){KN.view="res";if(J.gameNight){const gid=KN.gid;setTimeout(()=>{if(KN.view==="res"&&KN.gid===gid)kStandings()},6000)}}if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+  raceShow(g,order);if(RUN.kind==="net"){KN.view="res";if(J.gameNight){const gid=KN.gid;setTimeout(()=>{if(KN.view==="res"&&KN.gid===gid)kStandings()},6000)}}if(g.jres&&!g.jcc){g.jcc=1;setTimeout(()=>{try{J.coinCard&&J.coinCard(g.jres,"kart")}catch(e){}},700)}}
+/* results slide in over the race that is still going on, the points count up, then the table of the cup */
+function raceShow(g,order){const net=RUN.kind==="net",n=RUN.tracks?RUN.tracks.length:1,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),tm=RUN.o&&RUN.o.vs&&RUN.o.vs.teams;
+  const row=(k,i,html,t)=>`<div class="${k.isPlayer?"me":""}${tm?" t"+(RUN.roster[k.id].team?1:0):""}" style="--i:${i}"><span class="p">${i+1}</span>${avatarImg(k.ch,30)}<b>${escH(k.isPlayer?(J.me.nick||k.name||"You"):k.name||k.ch.n)}</b>${html}<span class="t"><span data-id="${k.id}">${t}</span><small> pts</small></span></div>`;
+  const pt=k=>net&&!RUN.roster[k.id].human?null:GPPTS[k.place-1];
+  const el=screen(`<div class="ys-h">${escH(g.tr.T0.n)} · <em>${ord(g.player.place)}</em></div><div class="ys-l">${order.map((k,i)=>row(k,i,`<i>${fmtT(k.finishT)}</i><u>${pt(k)==null?"–":"+"+pt(k)}</u>`,pt(k)==null?"–":tot(k.id)-pt(k))).join("")}</div><div class="ys-b"></div>`,"show");
+  let st=0,T0=null;const L=el.querySelector(".ys-l"),B=el.querySelector(".ys-b"),ok=()=>el.isConnected,at=(ms,f)=>{clearTimeout(T0);T0=setTimeout(()=>ok()&&f(),ms)};
+  const full=()=>L.querySelectorAll("[data-id]").forEach(e=>{const k=order.find(o=>String(o.id)===e.dataset.id);if(pt(k)!=null)e.textContent=tot(k.id)});
+  const count=()=>{st=1;const t0=performance.now();const f=()=>{if(!ok()||st!==1)return;const u=Math.min(1,(performance.now()-t0)/900);L.querySelectorAll("[data-id]").forEach(e=>{const k=order.find(o=>String(o.id)===e.dataset.id),a=pt(k);if(a!=null)e.textContent=tot(k.id)-a+Math.round(a*u)});if(u<1)setTimeout(f,40);else{sfx("coin");at(1500,net||n<2?btns:table)}};f()};
+  const table=()=>{st=2;full();L.classList.add("out");at(620,()=>{st=3;const ids=order.slice().sort((a,b)=>tot(b.id)-tot(a.id));const ts=tm?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
+    el.querySelector(".ys-h").innerHTML=(RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n):"Standings")+` · <em>${last?"Final":`after race ${RUN.race+1} of ${n}`}</em>`+(ts?` <span class="r">Red ${ts[1]}</span> <span class="b">Blue ${ts[0]}</span>`:"");
+    L.classList.remove("out");L.innerHTML=ids.map((k,i)=>row(k,i,"<i></i><u></u>",tot(k.id))).join("");at(1100,btns)})};
+  const btns=()=>{if(st===9)return;st=9;clearTimeout(T0);full();B.innerHTML=net?`<button data-act="${act("st",kStandings)}">Standings</button>`:`<button data-act="${act("nx",()=>{if(last)return RUN.kind==="gp"?ceremony():vsDone();RUN.race++;nextRace()})}">${last?(RUN.kind==="gp"?"Award ceremony":"Finish"):"Next race"}</button>${last?"":`<button class="q" data-act="${act("q",mainMenu)}">Quit</button>`}`};
+  el.addEventListener("click",e=>{if(e.target.closest("button")||st===9)return;if(st<=1){st=1.5;full();net||n<2?btns():table()}else if(st===3)btns()});
+  at(1500,count)}
 function standings(){const n=RUN.tracks.length,last=RUN.race>=n-1,tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.map((r,j)=>j).sort((a,b)=>tot(b)-tot(a));
   const teams=RUN.o.vs&&RUN.o.vs.teams?[0,1].map(t=>RUN.roster.reduce((a,r,j)=>a+(r.team===t?tot(j):0),0)):null;
   screen(`<h2>${RUN.kind==="gp"?escH(CUPS[RUN.o.cup].n)+" standings":"Standings"}</h2>${teams?`<p class="yk-teams"><span class="r">Red ${teams[0]}</span> <span class="b">Blue ${teams[1]}</span></p>`:""}<div class="yk-stand" style="--n:${Math.min(8,RUN.pts[0].length)}"><div class="h"><span>#</span><span>Racer</span>${RUN.pts[0].map((_,i)=>i<8?`<span>R${i+1}</span>`:"").join("")}<span>Total</span></div>
@@ -2853,12 +2872,12 @@ function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),cod
   CAST.CH.filter(c=>c.id!=="you3d").forEach((c,i)=>CHARS.push({id:c.id,n:c.n,w:HEAVY.includes(c.id)?2:LIGHT.includes(c.id)?0:1,cast:1,u:i<16?undefined:codes[(i-16)%codes.length]}));
   mine.forEach(c=>CHARS.push(c));const k=KP();if(k.ch&&!CHARS.some(c=>c.id===k.ch))k.ch=CHARS[0].id}
 export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=54").then(m=>{CAST=m.CAST;try{castChars()}catch(e){console.error(e)}open(judos)},e=>{console.error(e);CAST={CH:[],figure:()=>null,faceSVG:()=>""};open(judos)});return}J=judos;if(document.getElementById("yk"))return;KP();
-  ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
+  ROOT=h("div",{id:"yk"});ROOT.innerHTML=`<style>${CSS}${SHOWCSS}</style>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   r3init(ROOT);R3.resize();UI=h("div",{class:"yk-ui"});ROOT.appendChild(UI);const jb=document.createElement("button");jb.className="jback2";jb.textContent="‹ Judos";jb.setAttribute("aria-label","Back to Judos");jb.onclick=()=>close();ROOT.appendChild(jb);const jbs=document.createElement("style");jbs.textContent=".jback2{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:60;height:40px;padding:0 14px 0 10px;border-radius:999px;background:#fff;color:#141414;font:700 14px Quicksand,Nunito,system-ui,sans-serif!important;box-shadow:0 3px 0 #141414;border:2px solid #141414!important;cursor:pointer;color:#141414!important;background:#fff!important;display:flex;align-items:center}"+".yk-ui.hide~.jback2,.yk-ui:has(.yk-pre)~.jback2{display:none}.yk-scr{padding-top:44px}";ROOT.appendChild(jbs);
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
   J.closeMe=close;if(J.autoHost&&J.autoHost.g==="kart"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return kNetEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
-  mainMenu()}
+  film(mainMenu)}
 export const _test={tick,driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (players only) ================= */
@@ -2896,7 +2915,7 @@ function kOnPeers(){if(!KN.R)return;const h=kHost();
   if(G&&G.net){kApply();return}
   if(KN.view==="lobby"){const sig=kSig();if(sig!==KN.sig)kNetLobby()}}
 const kSig=()=>JSON.stringify([kPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.ch,!!p.presence.rdy,p.presence.cv]),KN.cfg]);
-function kNetLobby(){if(!KN.R)return mainMenu();if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
+function kNetLobby(){if(!KN.R)return mainMenu();if(G&&G.done){G=null;stopLoop();musicStop();menuScene()}if(KN.view==="race"){clearInterval(KN.bt);G=null;HUD&&HUD.remove();HUD=null;stopLoop();musicStop();menuScene()}
   const wasRace=KN.view==="race";KN.view="lobby";const ps=kPeers(),c=KN.cfg,me=kMe();if(wasRace&&me&&me.presence.rdy&&!KN.host)KN.R.presence({rdy:false}).catch(()=>{});KN.sig=kSig();
   const guests=ps.filter(p=>!p.presence.host),nRdy=guests.filter(p=>p.presence.rdy).length,allRdy=guests.length>0&&nRdy===guests.length,iRdy=!!(me&&me.presence.rdy);
   if(me&&(me.presence.ch!==KN.pick.ch.id||me.presence.veh!==KN.pick.veh.id))KN.R.presence({ch:KN.pick.ch.id,veh:KN.pick.veh.id}).catch(()=>{});
@@ -2942,7 +2961,7 @@ function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i);
   const gnc=!KN.next&&J.gameNight?J.gameNight:null;if(gnc&&gnc.tracks)pool=[TRACKS[gnc.tracks[0]].cup];else if(gnc&&gnc.cup!=null)pool=[gnc.cup];
   const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=gnc&&gnc.tracks?gnc.tracks.slice():KN.next&&KN.g&&KN.g.tracks?KN.g.tracks.slice():TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
-  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:kNow()+9000};
+  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),bots:[],host:kMe().peer,t0:kNow()+17500};
   KN.R.presence({g}).catch(()=>{});kStart(g)}
 function kStart(g){clearInterval(KN.bt);KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};KN.applied=new WeakSet();if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer);
   const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}));
