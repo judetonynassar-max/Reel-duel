@@ -3741,9 +3741,9 @@ window.JUDOS_AVSAVED=()=>{menuOld=false;try{if(STG)STG.sig=null;renderChip();if(
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await jload("./feud.js?v=16");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-yaard").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ya Ard Nsha2e…";document.body.appendChild(l);
-  try{const m=await jload("./yaard.js?v=5");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./yaard.js?v=6");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-floor").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading The Floor…";document.body.appendChild(l);
-  try{const m=await jload("./thefloor.js?v=4");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./thefloor.js?v=5");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ouwad").addEventListener("click",async()=>{await window.JROT("ouwad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ouwad Khalfiye…";document.body.appendChild(l);
   try{const m=await jload("./ouwad.js?v=7");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
@@ -3770,7 +3770,7 @@ const GIL=["kart","floor","ouwad","ensan","run","brain","bouta","draw","meme","f
  rkod:["Rkod Wle","Run. Jump. Slam. Win.","#E8457A","img/thumbs/rkod.jpg?v=2",["nahle","bolt","fares","kalb","djeej","krab"]],
  floor:["The Floor","60 seconds. One neighbour. All of it.","#2F7BE8","img/thumbs/floor.jpg?v=1",["fares","rita","bolt"]],
  ouwad:["Ouwad Khalfiye","One of you is not looking for the exit.","#8A7430","img/thumbs/ouwad.jpg?v=2",["fares","rita","bolt"]],
- yaard:["Ya Ard Nsha2e","40 at the start. 28 go through.","#8E85CB","img/thumbs/yaard.jpg?v=1",["rita","fares","bolt"]],
+ yaard:["Ya Ard Nsha2e","A new random map every round. Last one left wins.","#8E85CB","img/thumbs/yaard.jpg?v=1",["rita","fares","bolt"]],
  feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=4",["djeej","rita","bolt","krab","teta","sultan"]]};
 let GIBY=0;
 function openGame(k){if(["kart","bouta","rkod","ensan","feud","yaard","ouwad","floor"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}

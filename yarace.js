@@ -11,9 +11,14 @@ export const LIMIT=150;
 /* ---- the show: rounds until one is left ---- */
 const NEXT={40:28,30:20,28:18,24:16,20:14,18:12,16:12,14:8,12:8,10:7,8:4,7:4,6:4,5:3,4:3};
 export const isFinal=(n,k)=>n<=3||n<=7&&k>=3||n<=4&&k>=1||k>=5;
-export function nextRound(show){/* show: {seed,k,played,n}. Never the same map twice, the finale last, a race first */const {seed,k,played,n}=show,R=rng(seed*13+k*101+7);R();const left=l=>l.filter(i=>!played.includes(i)),pick=l=>{const q=left(l);return (q.length?q:l)[R()*(q.length||l.length)|0]},RACE=[1,2,3,4,5,6,7,8,9,10],SURV=[11,12,13,14,15,16],LOG=[17,18,19],TEAM=[20,21,22,23],FIN=[24,25,26];
-  if(isFinal(n,k))return {map:pick(FIN),cap:1};const kinds=[["Race"],["Survival","Survival","Logic"],["Race","Logic"],["Team","Team","Survival"],["Survival","Race"]][Math.min(4,k)];let t=kinds[R()*kinds.length|0];if(t==="Team"&&(n%2||n<4))t="Survival";
-  const map=pick({Race:RACE,Survival:SURV,Logic:LOG,Team:TEAM}[t]);return {map,cap:t==="Team"?n/2:n===12&&k>=3?6:NEXT[n]||Math.max(1,Math.round(n*.68))}}
+/* the order of a show, the way Fall Guys does it: every round a random map out of all that fit the number of people left, never the same map twice,
+   not the same kind twice in a row, team rounds only with even numbers, and a final as soon as few are left */
+const KIND={Race:[1,2,3,4,5,6,7,8,9,10],Survival:[11,12,13,14,15,16],Logic:[17,18,19],Team:[20,21,22,23],Final:[24,25,26]};
+const CHANCE=[{Race:5,Survival:2,Logic:1},{Race:2,Survival:4,Logic:2},{Race:3,Survival:3,Logic:2},{Race:1,Survival:3,Team:5},{Race:2,Survival:3,Logic:1,Team:2}];
+export function nextRound(show){/* show: {seed,k,played,n,recent}. recent: maps from the last shows, only taken when nothing else is left */const {seed,k,played,n,recent=[]}=show,R=rng(seed*13+k*101+7);R();R();
+  const pick=l=>{const a=l.filter(i=>!played.includes(i)),b=a.filter(i=>!recent.includes(i)),q=b.length?b:a.length?a:l;return q[R()*q.length|0]};
+  if(isFinal(n,k))return {map:pick(KIND.Final),cap:1};const last=Object.keys(KIND).find(t=>KIND[t].includes(played.at(-1))),C=Object.entries(CHANCE[Math.min(4,k)]).filter(([t])=>t!==last&&(t!=="Team"||n%2===0&&n>=4&&n<=20));let x=R()*C.reduce((a,q)=>a+q[1],0),t=C[C.length-1][0];for(const q of C)if((x-=q[1])<0){t=q[0];break}
+  return {map:pick(KIND[t]),cap:t==="Team"?n/2:n===12&&k>=3?6:NEXT[n]||Math.max(1,Math.round(n*.68))}}
 export function dressWorld(W){W.doors=[];W.walls=[];W.beams=[];W.balls=[];W.bumps=[];W.plates=[];for(const c of W.cs){if(c.door)(W.doors[c.row]=W.doors[c.row]||[])[c.k]=c;if(c.wall)W.walls.push(c);if(c.beam)W.beams.push(c);if(c.kind==="ball")W.balls.push(c);if(c.bump)W.bumps.push(c);if(c.plate)W.plates.push(c)}return W}
 /* the ways of a course name pieces of the plan; here they are tied to the pieces of this world */
 export function tieWays(map,W){if(map.secs&&!map.tied){map.tied=1;for(const s of map.secs)for(const o of s.opts)for(const n of o.n)if(n.on)n.on=Array.isArray(n.on)?n.on.map(p=>W.cs[map.pieces.indexOf(p)]):W.cs[map.pieces.indexOf(n.on)]}}
