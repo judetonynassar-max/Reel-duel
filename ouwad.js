@@ -72,7 +72,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   /* =============== MENU =============== */
   const lookSelf=()=>look0();
   function goMenu(){leaveRoom();endMatch();mode="menu";load("");setWorld(G.menuWorld());const f=addFolk("me",name(),lookSelf(),P.cos(),{me:1});Object.assign(f,{x:23.9,z:5.75,y:0,yaw:-2.15,torch:1});show("menu");drawMenu();T0=T;lids(1);fogReset()}
-  let T0=0;const fogReset=()=>{V.U.uAlarm.value=0;V.U.uExit.value=0;post.P.warp.value=post.P.red.value=post.P.gray.value=post.P.ab.value=0;post.P.expo.value=1.4};
+  let T0=0;const fogReset=()=>{V.U.uAlarm.value=0;V.U.uExit.value=0;post.P.warp.value=post.P.red.value=post.P.gray.value=post.P.ab.value=0;post.P.expo.value=1.5};
   function show(w){if(w!=="hud"&&w!=="lob"){sayT=0;$("say").classList.remove("on")}for(const k of ["menu","hud","lob","res","bars"])$(k).classList.toggle("hide",!(k===w||w==="lob"&&k==="hud"));$("cap").innerHTML="";stEl.classList.toggle("hide",w!=="hud"&&w!=="lob");if(w!=="hud"&&w!=="lob"){try{document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock()}catch(e){}}$("btn").classList.toggle("lobby",w==="lob");hudSig=""}
   function drawMenu(){const r=P.rank(),e=$("menu");e.innerHTML=UI.menu({nm:name(),coins:P.coins(),rank:r,badge:PR.badge(r.i,46),banner:P.worn("banner")});e.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{SND.wake();SND.play("click",undefined,.7);menuGo(b.dataset.m)})}
   const cfg=Object.assign({mode:"classic",cap:8,dur:360,bots:6,lv:"adaptive",things:1,open:0,fr:0,vo:1},read("judos-ouwad-cfg",{}));const keepCfg=()=>write("judos-ouwad-cfg",cfg);
