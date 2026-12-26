@@ -4,7 +4,7 @@
 import {L as LAY,LN} from "./owgeo.js?v=1";
 const COMMON=`
 precision highp float;precision highp sampler2DArray;precision highp sampler2D;
-uniform sampler2DArray uSurf,uSteady,uFlick,uFix;uniform sampler2D uDyn,uShadow;uniform vec3 uDynO;uniform vec2 uInv;uniform float uT,uCalm,uDim[12],uPL,uAlarm,uExit,uAmb;uniform vec4 uFlP,uFlD;uniform vec3 uFlC;uniform mat4 uShM;uniform float uSh;uniform vec3 uFogC;uniform float uFogD;uniform vec2 uGrid;
+uniform sampler2DArray uSurf,uSteady,uFlick,uFix;uniform sampler2D uDyn,uShadow;uniform vec3 uDynO;uniform vec2 uInv;uniform float uT,uCalm,uDim[12],uPL,uAlarm,uExit,uAmb;uniform vec4 uFlP,uFlD;uniform vec3 uFlC;uniform mat4 uShM;uniform float uSh;uniform vec3 uFogC;uniform float uFogD;uniform vec2 uGrid;uniform float uDet,uFx,uPool;
 float hsh(float n){return fract(sin(n*91.345)*47453.5453);}
 float flk(float a){float p=floor(a*255.+.5);if(p<.5)return 1.;float t=uT*(1.+hsh(p)*.6)+p*3.7;if(uCalm>.5)return .72+.22*sin(t*.9);float k=floor(t*11.),s=floor(t*.45);float calm=step(.42,hsh(s+p));float n=hsh(k+p*1.3);return mix(n>.5?1.:n*.35,.96+.04*sin(t*60.),calm);}
 float dimAt(vec2 xz){vec2 c=floor((xz*.5-1.)/uPL);if(uPL>90.)return uDim[0];int i=int(clamp(c.y,0.,2.)*4.+clamp(c.x,0.,3.));return uDim[i];}
@@ -44,7 +44,12 @@ vec3 hitLamp(vec3 p,vec3 R,float s,float lod,out float t){t=(vY-p.y)/max(R.y,.01
 void main(){
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
  float lay=vM.x,gl=vM.y/255.,em=vM.z/63.,kind=vM.w;
- vec4 tx=texture(uSurf,vec3(vU,lay));vec3 alb=tx.rgb*tx.rgb;float hgt=tx.a;
+ vec4 tx=texture(uSurf,vec3(vU,lay));vec3 alb=tx.rgb*tx.rgb;float hgt=tx.a;vec2 ux=dFdx(vU),uy=dFdy(vU);float hx=texture(uSurf,vec3(vU+ux,lay)).a-hgt,hy=texture(uSurf,vec3(vU+uy,lay)).a-hgt;
+#if !defined(ACTOR) && !defined(WATER) && !defined(GLASSY)
+ if(uDet>.5&&kind<.5&&lay<29.5){float nr=1.-smoothstep(1.5,7.,dist);vec2 du=vU*(lay<1.5||lay>3.5&&lay<5.5?6.3:4.1);vec4 d0=texture(uSurf,vec3(du,31.));float dl=dot(d0.rgb,vec3(.33));alb*=mix(1.,clamp(.42+dl*dl*1.9,.55,1.5),nr*.62);
+  vec4 d1=texture(uSurf,vec3(du+ux*4.1,31.)),d2=texture(uSurf,vec3(du+uy*4.1,31.));float sm=gl>.6?.10:.22;hx+=(d1.a-d0.a)*sm*nr;hy+=(d2.a-d0.a)*sm*nr;
+  vec2 mq=abs(vN.y)>.5?vW.xz*.093:vec2((vW.x+vW.z)*.093,vW.y*.16);float big=dot(texture(uSurf,vec3(mq,29.)).rgb,vec3(.33));alb*=mix(1.,clamp(.35+big*1.35,.62,1.22),.7);}
+#endif
 #ifdef ACTOR
  alb=vec3(1.);hgt=.5;gl=.22;
  vec4 rt=texture(uSurf,vec3(vO.xy*1.1+vO.z*.5,31.));
@@ -54,7 +59,7 @@ void main(){
  if(kind>1.5&&kind<2.5){vec2 g=abs(fract(vU*14.)-.5);float w=fwidth(vU.x*14.)*.7;float m=max(g.x,g.y);if(m<.42-min(w,.3)&&dist<16.)discard;if(dist>=16.&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.5)<.5)discard;alb*=.55;}
  float s=clamp(floor((vW.y+N.y*.06)/4.+.004),0.,2.);
 #ifndef WATER
- {vec3 dx=dFdx(vW),dy=dFdy(vW);float k=(gl>.6?.004:.014)*(1.-smoothstep(3.,13.,dist));vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec2 dh=clamp(vec2(dFdx(hgt),dFdy(hgt))*k,-.02,.02);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);N=normalize(abs(det)*N-g+N*1e-9);}
+ {vec3 dx=dFdx(vW),dy=dFdy(vW);float k=(gl>.6?.004:.014)*(1.-smoothstep(3.,13.,dist));vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec2 dh=clamp(vec2(hx,hy)*k*mix(1.,gl>.3&&gl<.6?.7:1.35,uDet),-.012,.012);dh*=1.-smoothstep(.12,.5,max(length(ux),length(uy))*8.*uDet);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);N=normalize(abs(det)*N-g+N*1e-9);}
 #else
  {float t=uT*.55;vec2 q=vW.xz;float a=sin(q.x*2.3+t*2.1+sin(q.y*1.7-t))+sin(q.y*2.9-t*1.7+sin(q.x*2.1+t*1.3)),b=cos(q.y*2.5+t*1.9+cos(q.x*1.9+t))+cos(q.x*3.1-t*2.3);N=normalize(vec3(a*.021,1.,b*.021)+vec3(sin(q.x*11.+t*4.),0.,cos(q.y*12.-t*3.7))*.008);gl=1.;}
 #endif
@@ -69,6 +74,9 @@ void main(){
  if(vN.y<-.5){vec3 g=textureLod(uFix,vec3(vW.xz*uInv,s),3.2).rgb;li=li*.62+g*1.5*dimAt(vW.xz);}
 #endif
  vec3 c=alb*li;
+#if !defined(ACTOR) && !defined(WATER) && !defined(GLASSY)
+ if(uPool>.01&&vW.y<4.){vec2 q=(vW.xz+vec2(vW.y*.6,vW.y*.45))*1.35;float t=uT*.55;float w=0.,a=1.;for(int i=0;i<3;i++){q+=vec2(sin(q.y*1.7+t),cos(q.x*1.5-t*1.1))*.55;w+=a*(1.-abs(sin(q.x)*cos(q.y*.93)));a*=.5;q=q*1.6+t*.2;}w=pow(clamp(w/1.75,0.,1.),7.);float und=smoothstep(.02,-.12,vW.y);float ab=(1.-und)*(N.y<-.5?.75:.42*smoothstep(-.3,.6,vW.y))*step(vN.y,.5);c+=alb*(lt+.05)*w*uPool*(und*2.6+ab)*vec3(.72,1.,.94);}
+#endif
  /* lamps mirrored on what is wet or polished */
  float rough=1.-gl*(.55+.65*hgt);float F0=.045,nv=max(.02,dot(N,V));float fr=F0+(1.-F0)*pow(1.-nv,5.);
  if(gl>.28){vec3 R=reflect(-V,normalize(mix(normalize(vN)*(gl_FrontFacing?1.:-1.),N,.3)+vec3(hgt-.5,0.,.5-hgt)*.03));float t;float lod=clamp(rough*4.4,0.,4.5);vec3 h=hitLamp(vW,R,s,lod,t);float k=smoothstep(.95,.2,rough);c+=h*k*(fr*7.+.09)*3.2;float o;vec3 bn=lampAt(vW.xz+R.xz*min(3.,1.5/max(R.y,.2)),s,o);c+=bn*alb*0.+bn*fr*k*.55*vec3(.9,.95,1.);}
@@ -86,17 +94,20 @@ void main(){
  if(kind>3.5&&kind<4.5){float o=uExit;c=alb*li*.6+vC*tx.rgb*tx.rgb*em*(.03+4.2*o*(.82+.18*sin(uT*3.)));}
  if(kind>5.5)c+=vC*em*2.2*step(.4,fract(uT*.5+vC.r*7.));
  float al=uAlpha;
+#if !defined(ACTOR) && !defined(GLASSY) && !defined(WATER)
+ al=1.;if(uFx>.5&&gl>.28&&kind<.5){float k=smoothstep(.95,.25,rough);al=1.-clamp(k*(fr*2.1+(vN.y>.5?.26*smoothstep(.45,.75,hgt)+.05:.03))*(vN.y>.5?1.:vN.y<-.5?0.:.5),0.,.88)*(1.-smoothstep(14.,24.,dist));}
+#endif
 #ifdef GLASSY
  al=clamp(.14+fr*1.2+dot(c,vec3(.25))*.8,0.,.92);
 #endif
 #ifdef WATER
- float sh=clamp(1.-dist/26.,0.,1.);vec3 R=reflect(-V,N);float t;vec3 hl=hitLamp(vW,R,s,.6,t);float ca=pow(.5+.5*sin(vW.x*3.1+sin(vW.z*2.7+uT)*1.6+uT*.8)*sin(vW.z*3.7+sin(vW.x*2.1-uT*.7)*1.5),3.);c=uTint.rgb*(li*(.5+ca*.35)+.004)+hl*(fr*4.+.09)*3.+bnw(vW,R,s)*fr*.7;if(uFlC.r>0.)c+=uFlC*beam*.12;al=clamp(.62+fr*.6,0.,.97);
+ float sh=clamp(1.-dist/26.,0.,1.);vec3 R=reflect(-V,N);float t;vec3 hl=hitLamp(vW,R,s,.6,t);float ca=pow(.5+.5*sin(vW.x*3.1+sin(vW.z*2.7+uT)*1.6+uT*.8)*sin(vW.z*3.7+sin(vW.x*2.1-uT*.7)*1.5),3.);c=uTint.rgb*(li*(.5+ca*.35)+.004)+hl*(fr*4.+.09)*3.+bnw(vW,R,s)*fr*.7;if(uFlC.r>0.)c+=uFlC*beam*.12;al=uFx>.5?clamp(.40+fr*.55,0.,.95):clamp(.62+fr*.6,0.,.97);
 #endif
  c=fogged(c,vW,lt+dy2);gl_FragColor=vec4(max(c,vec3(0.)),al);}`.replace("void main(){",`vec3 bnw(vec3 p,vec3 R,float s){float o;return lampAt(p.xz+R.xz*min(4.,2./max(R.y,.15)),s,o);}\nvoid main(){`);
 
-export function makeMats(THREE){const U={uSurf:{value:null},uSteady:{value:null},uFlick:{value:null},uFix:{value:null},uDyn:{value:null},uShadow:{value:null},uDynO:{value:new THREE.Vector3(0,0,-9)},uInv:{value:new THREE.Vector2()},uGrid:{value:new THREE.Vector2()},uT:{value:0},uCalm:{value:0},uDim:{value:Array(12).fill(1)},uPL:{value:99},uAlarm:{value:0},uExit:{value:0},uAmb:{value:.06},uFlP:{value:new THREE.Vector4(0,0,0,1)},uFlD:{value:new THREE.Vector4(0,0,-1,0)},uFlC:{value:new THREE.Color(0,0,0)},uShM:{value:new THREE.Matrix4()},uSh:{value:0},uFogC:{value:new THREE.Color("#0c0d0c")},uFogD:{value:.045}};
+export function makeMats(THREE){const U={uSurf:{value:null},uSteady:{value:null},uFlick:{value:null},uFix:{value:null},uDyn:{value:null},uShadow:{value:null},uDynO:{value:new THREE.Vector3(0,0,-9)},uInv:{value:new THREE.Vector2()},uGrid:{value:new THREE.Vector2()},uT:{value:0},uCalm:{value:0},uDim:{value:Array(12).fill(1)},uPL:{value:99},uAlarm:{value:0},uExit:{value:0},uAmb:{value:.06},uFlP:{value:new THREE.Vector4(0,0,0,1)},uFlD:{value:new THREE.Vector4(0,0,-1,0)},uFlC:{value:new THREE.Color(0,0,0)},uShM:{value:new THREE.Matrix4()},uSh:{value:0},uFogC:{value:new THREE.Color("#0c0d0c")},uFogD:{value:.045},uDet:{value:0},uFx:{value:0},uPool:{value:0}};
   const mk=(defs={},o={},own={})=>new THREE.ShaderMaterial({uniforms:{...U,uTint:{value:new THREE.Vector4(1,1,1,1)},uCy:{value:2.8},uRot:{value:0},uAlpha:{value:1},uFlash:{value:0},...own},defines:defs,vertexShader:VERT,fragmentShader:COMMON+FRAG,extensions:{derivatives:true},...o});
-  const solid=mk(),both=mk({},{side:THREE.DoubleSide}),glass=mk({GLASSY:1},{transparent:true,depthWrite:false,side:THREE.DoubleSide}),water=(c)=>{const m=mk({WATER:1},{transparent:true,depthWrite:false});m.uniforms.uTint.value.set(...c,1);return m};
+  const solid=mk(),both=mk({},{side:THREE.DoubleSide}),glass=mk({GLASSY:1},{transparent:true,depthWrite:false,side:THREE.DoubleSide}),water=(c)=>{const m=mk({WATER:1},{transparent:true,depthWrite:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.ZeroFactor});m.uniforms.uTint.value.set(...c,1);return m};
   /* rooms use this one: the lamps' own shapes are lit by what the lamp is doing */
   const actor=(tint=[1,1,1],o={})=>{const m=mk({ACTOR:1},{side:THREE.DoubleSide,...o});m.uniforms.uTint.value.set(...tint,1);return m};
   return{U,solid,both,glass,pool:water([.05,.30,.31]),sewer:water([.045,.05,.03]),actor,mk}}
@@ -118,23 +129,44 @@ export function makePost(THREE,ren){const cam=new THREE.OrthographicCamera(-1,1,
   const mat=(f,u)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:FS,fragmentShader:"precision highp float;varying vec2 vU;"+f,depthTest:false,depthWrite:false});
   const down=mat(`uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,vU+o*px).rgb,vec3(12.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*mix(1.,smoothstep(.55,1.6,l),k),1.);}`,{t:{value:null},px:{value:new THREE.Vector2()},k:{value:1}});
   const up=mat(`uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float w=(x==0?2.:1.)*(y==0?2.:1.)/16.;c+=texture2D(t,vU+vec2(x,y)*px).rgb*w;}gl_FragColor=vec4(c+texture2D(b,vU).rgb,1.);}`,{t:{value:null},b:{value:null},px:{value:new THREE.Vector2()}});
-  const P={t:{value:null},b:{value:null},T:{value:0},vhs:{value:0},tape:{value:0},ab:{value:0},vig:{value:1},red:{value:0},fade:{value:1},warp:{value:0},gray:{value:0},expo:{value:1.4},cold:{value:0},res:{value:new THREE.Vector2()},calm:{value:0}};
-  const fin=mat(`uniform sampler2D t,b;uniform float T,vhs,tape,ab,vig,red,fade,warp,gray,expo,cold,calm;uniform vec2 res;
+  /* contact shadows and mirror images, at half size. The scene's fourth channel says how much a spot mirrors: 1 nothing, 0 open water */
+  const GEO=`uniform sampler2D t,z;uniform vec2 px,nf,tn,fs;vec2 sn(vec2 u){return (floor(u*fs+.25)+.5)/fs;}float lz(vec2 u){float d=texture2D(z,sn(u)).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float d=lz(u);return vec3((sn(u)*2.-1.)*tn*d,-d);}`;
+  const FXU=()=>({t:{value:null},z:{value:null},px:{value:new THREE.Vector2()},nf:{value:new THREE.Vector2(.05,90)},tn:{value:new THREE.Vector2()},fs:{value:new THREE.Vector2()}});
+  const mkFx=(na,ns)=>mat(GEO+`uniform mat4 iv,vw;uniform float T;const int NA=${na},NS=${ns};
+  float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+  void main(){vec3 p=vp(vU);float D=-p.z;if(D>45.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+   vec3 r=vp(vU+vec2(px.x,0.))-p,l=p-vp(vU-vec2(px.x,0.)),u=vp(vU+vec2(0.,px.y))-p,d=p-vp(vU-vec2(0.,px.y));vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));
+   float g=ign(gl_FragCoord.xy),o=0.;float R=min(.34,.9/(D*tn.y*2.));
+   for(int i=0;i<NA;i++){float k=(float(i)+g)/float(NA),a=(float(i)*2.399963)+g*6.2831853;vec2 q=vec2(cos(a),sin(a))*k*R;q.x*=tn.y/tn.x;vec3 v=vp(vU+q)-p;float vv=dot(v,v);o+=max(0.,dot(v,n)-.012-D*.0025)/(vv+.02)*max(0.,1.-vv/.9)*(.4+k);}
+   float ao=1./(1.+o*1.25/float(NA)*3.4);ao=mix(ao*ao*(1.5-.5*ao),1.,smoothstep(16.,30.,D));
+   vec3 re=vec3(0.);float m=clamp(1.-texture2D(t,vU).a,0.,1.);
+   if(m>.03){vec3 V=normalize(p);float wat=step(.95,m);
+    if(wat>.5){vec3 w=(iv*vec4(p,1.)).xyz;float t2=T*.55;vec3 wn=vec3(sin(w.x*2.3+t2*2.1+sin(w.z*1.7-t2))+sin(w.z*2.9-t2*1.7),0.,cos(w.z*2.5+t2*1.9)+cos(w.x*3.1-t2*2.3))*.013+vec3(sin(w.x*11.+T*2.2),0.,cos(w.z*12.-T*2.))*.006;n=normalize((vw*vec4(normalize(vec3(0.,1.,0.)+wn),0.)).xyz);float f=pow(1.-max(0.,dot(-V,n)),5.);m=clamp(.05+f*1.1,0.,.9);}
+    vec3 q=reflect(V,n);if(q.z<.35){float st=.10+D*.012,s=st*(.3+g*.9),ls=0.;bool hit=false;vec2 uv=vU;
+     for(int i=0;i<NS;i++){vec3 c=p+q*s;if(c.z>-.06)break;uv=c.xy/(-c.z*tn)*.5+.5;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)break;float dz=-c.z-lz(uv);if(dz>.02&&dz<(s-ls)*1.3+.18){hit=true;break;}ls=s;st*=1.34;s+=st;}
+     if(hit){float a=ls,b=s;for(int i=0;i<4;i++){float c=(a+b)*.5;vec3 w=p+q*c;uv=w.xy/(-w.z*tn)*.5+.5;if(-w.z-lz(uv)>.0)b=c;else a=c;}vec2 e=smoothstep(vec2(0.),vec2(.10),uv)*smoothstep(vec2(0.),vec2(.10),1.-uv);re=min(texture2D(t,uv).rgb,vec3(1.6))*m*e.x*e.y*(1.-smoothstep(9.,20.,b));}}}
+   gl_FragColor=vec4(re,ao);}`,{...FXU(),iv:{value:new THREE.Matrix4()},vw:{value:new THREE.Matrix4()},T:{value:0}});
+  const FXM=[null,mkFx(7,11),mkFx(12,20)],soft=mat(GEO+`uniform sampler2D s;void main(){float c=lz(vU),w=0.;vec4 a=vec4(0.);for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 u=vU+(vec2(x,y)-.5)*px;float k=1./(.02+abs(lz(u)-c)/c*4.);a+=texture2D(s,u)*k;w+=k;}gl_FragColor=a/w;}`,{...FXU(),s:{value:null}});let F=[];
+  const P={fx:{value:null},fxOn:{value:0},sharp:{value:0},sat:{value:.8},con:{value:0},lift:{value:0},tintS:{value:new THREE.Vector3(.92,.98,1.04)},tintH:{value:new THREE.Vector3(1.05,1,.94)},halo:{value:.10},t:{value:null},b:{value:null},T:{value:0},vhs:{value:0},tape:{value:0},ab:{value:0},vig:{value:1},red:{value:0},fade:{value:1},warp:{value:0},gray:{value:0},expo:{value:1.4},cold:{value:0},res:{value:new THREE.Vector2()},calm:{value:0}};
+  const fin=mat(`uniform sampler2D t,b;uniform sampler2D fx;uniform float T,vhs,tape,ab,vig,red,fade,warp,gray,expo,cold,calm,fxOn,sharp,sat,con,lift,halo;uniform vec3 tintS,tintH;uniform vec2 res;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(vec2(i,1.)),h(vec2(i+1.,1.)),f);}
   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){vec2 u=vU;vec2 c=u-.5;float r2=dot(c,c);
    if(warp>0.){float a=atan(c.y,c.x),r=length(c);r+=warp*.016*sin(r*17.-T*11.)+warp*.014*sin(a*3.+T*7.)*r;u=.5+vec2(cos(a),sin(a))*r;}
    if(vhs>0.){u=.5+c*(1.+r2*.10);float ln=floor(u.y*240.);u.x+=(h(vec2(ln,floor(T*24.)))-.5)*.0016+(n1(u.y*7.+T*1.7)-.5)*.0022;float tr=fract(T*.071);float band=smoothstep(.035,0.,abs(u.y-1.1+tr*1.25));u.x+=band*(.014+.02*tape)*(h(vec2(ln,floor(T*30.)))-.3);if(tape>1.)u.x+=(n1(T*3.)-.5)*.004;}
    float k=ab+vhs*.0019+r2*.0012;vec3 a=vec3(texture2D(t,u+c*k*2.+vec2(k,0.)).r,texture2D(t,u).g,texture2D(t,u-c*k*2.-vec2(k,0.)).b);
+   if(sharp>0.){vec2 e=1./res;vec3 m=(texture2D(t,u+vec2(e.x,0.)).rgb+texture2D(t,u-vec2(e.x,0.)).rgb+texture2D(t,u+vec2(0.,e.y)).rgb+texture2D(t,u-vec2(0.,e.y)).rgb)*.25;vec3 h=a-m;float am=max(a.r,max(a.g,a.b))+.03;a+=clamp(h*sharp,-am*.22,am*.22);}
    if(vhs>0.){vec3 m=texture2D(t,u+vec2(.0032,0.)).rgb+texture2D(t,u-vec2(.0032,0.)).rgb;float y=dot(a,vec3(.3,.59,.11));vec3 ch=mix(a,m*.5,.6);a=y+(ch-dot(ch,vec3(.3,.59,.11)))*.82;}
-   vec3 col=(a+texture2D(b,u).rgb*(.10+.05*vhs))*expo;col=aces(col*.82);
-   float y=dot(col,vec3(.3,.59,.11));col=mix(vec3(y),col,1.-.2-gray*.75-vhs*.16);col=mix(col,col*vec3(.93,1.0,1.05),cold);col=mix(col*vec3(.92,.98,1.04),col*vec3(1.05,1.,.94),smoothstep(0.,.6,y));
+   if(fxOn>.5){vec4 f=texture2D(fx,u);float l=max(a.r,max(a.g,a.b));a=a*mix(f.a,1.,smoothstep(.7,2.,l))+f.rgb;}
+   vec3 col=(a+texture2D(b,u).rgb*(halo+.05*vhs))*expo;col=aces(col*.82);
+   float y=dot(col,vec3(.3,.59,.11));col=mix(vec3(y),col,sat-gray*.75-vhs*.16);col=mix(col,col*col*(3.-2.*col),con)+lift*(1.-y)*(1.-y)*vec3(.8,1.,1.1);col=mix(col,col*vec3(.93,1.0,1.05),cold);col=mix(col*tintS,col*tintH,smoothstep(0.,.6,y));
    col*=1.-vig*smoothstep(.12,.72,r2*1.35);col=mix(col,vec3(y*1.3+.05,y*.08,y*.05),red);
    float g=h(floor(gl_FragCoord.xy)+fract(T)*vec2(37.,17.))-.5;col+=g*(.022+.06*vhs)*(.25+y)*(1.2-y);
    if(vhs>0.){col*=.965+.035*sin(vU.y*res.y*1.5708);col=mix(col,vec3(.5),.035);if(tape==2.)col*=vec3(1.05,.95,.86);if(tape==3.)col=mix(vec3(dot(col,vec3(.33))),col,.25)*vec3(.9,1.1,.9);float ds=step(.9993-.0006*tape,h(vec2(floor(vU.y*230.),floor(T*18.))))*step(.4,h(vec2(floor(vU.x*26.),floor(T*18.)+vU.y)));col+=ds*.35*(1.-calm);if(vU.x<.0||u.x<0.||u.x>1.||u.y<0.||u.y>1.)col=vec3(0.);}
    gl_FragColor=vec4(pow(max(col*fade,0.),vec3(1./2.2)),1.);}`,{...P});
   const pass=(m,to)=>{q.material=m;ren.setRenderTarget(to);ren.render(sc,cam)};
-  return{P,get target(){return A},size(W,Hh,s){if(W===w&&Hh===h&&s===smp&&A)return;w=W;h=Hh;smp=s;A&&A.dispose();B.forEach(b=>b.dispose());A=rt(w,h,{depthBuffer:true,samples:s});B=[4,8,16,32].map(k=>rt(Math.max(2,w/k|0),Math.max(2,h/k|0)));P.res.value.set(w,h)},
-    run(glow=true){if(glow){let src=A;B.forEach((b,i)=>{down.uniforms.t.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.k.value=i?0:1;pass(down,b);src=b});for(let i=B.length-1;i>0;i--){up.uniforms.t.value=B[i].texture;up.uniforms.b.value=B[i-1].texture;up.uniforms.px.value.set(1/B[i].width,1/B[i].height);const T=B[i-1].tmp||(B[i-1].tmp=rt(B[i-1].width,B[i-1].height));pass(up,T);const s=B[i-1];B[i-1]=T;T.tmp=s;s.tmp=null}}
+  return{P,get target(){return A},size(W,Hh,s){if(W===w&&Hh===h&&s===smp&&A)return;w=W;h=Hh;smp=s;if(A){A.depthTexture.dispose();A.dispose()}B.concat(F).forEach(b=>b.dispose());A=rt(w,h,{depthBuffer:true,samples:s,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});F=[0,1].map(()=>rt(Math.max(2,w>>1),Math.max(2,h>>1)));B=[4,8,16,32].map(k=>rt(Math.max(2,w/k|0),Math.max(2,h/k|0)));P.res.value.set(w,h)},
+    run(glow=true,o={}){const lv=o.cam?o.fx|0:0;P.fxOn.value=lv?1:0;if(lv){const c=o.cam,m=FXM[lv],ty=Math.tan(c.fov*Math.PI/360),U=m.uniforms;for(const u of [U,soft.uniforms]){u.t.value=A.texture;u.z.value=A.depthTexture;u.px.value.set(1/F[0].width,1/F[0].height);u.nf.value.set(c.near,c.far);u.fs.value.set(w,h);u.tn.value.set(ty*c.aspect,ty)}U.iv.value.copy(c.matrixWorld);U.vw.value.copy(c.matrixWorldInverse);U.T.value=o.T||0;pass(m,F[0]);soft.uniforms.s.value=F[0].texture;pass(soft,F[1]);P.fx.value=F[1].texture}
+      if(glow){let src=A;B.forEach((b,i)=>{down.uniforms.t.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.k.value=i?0:1;pass(down,b);src=b});for(let i=B.length-1;i>0;i--){up.uniforms.t.value=B[i].texture;up.uniforms.b.value=B[i-1].texture;up.uniforms.px.value.set(1/B[i].width,1/B[i].height);const T=B[i-1].tmp||(B[i-1].tmp=rt(B[i-1].width,B[i-1].height));pass(up,T);const s=B[i-1];B[i-1]=T;T.tmp=s;s.tmp=null}}
       P.t.value=A.texture;P.b.value=B[0].texture;pass(fin,null)},
-    dispose(){A&&A.dispose();B.forEach(b=>{b.tmp&&b.tmp.dispose();b.dispose()});tri.dispose();for(const m of [down,up,fin])m.dispose()}}}
+    dispose(){if(A){A.depthTexture.dispose();A.dispose()}F.forEach(b=>b.dispose());B.forEach(b=>{b.tmp&&b.tmp.dispose();b.dispose()});tri.dispose();for(const m of [down,up,fin,soft,FXM[1],FXM[2]])m.dispose()}}}
