@@ -442,6 +442,7 @@ body.v2:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:no
 @keyframes wal{50%{transform:translateX(-7px)}}@keyframes war{50%{transform:translateX(7px)}}
 #wmus{position:absolute;right:8px;top:-12px;width:36px;height:36px;border-radius:50%;border:3px solid #5ec3ec;background:#fff;color:#2aa3de;font:400 16px "Archivo Black",sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #b9b9b5;z-index:3}
 #wmus.off{color:#aaa;border-color:#ccc}
+.jfilm{position:fixed;inset:0;z-index:99990;overflow:hidden;cursor:pointer}.jfilm video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.jfilm i{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));font:700 14px Quicksand,sans-serif;color:#fff;background:#0008;border-radius:99px;padding:7px 14px}.jfilm.out{opacity:0;transition:opacity .3s;pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.v2:before,.gbl .gban.th,.gbl .gban.th:after,.gbl .gh,.wbar,.gi .ar svg{animation:none!important}}
 .gbl{display:grid;grid-template-columns:1fr;gap:10px;padding:12px;border-radius:18px;background:linear-gradient(#f4f4f2,#dcdcd8);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 6px 0 rgba(0,0,0,.16)}
 @media (orientation:landscape){.gbl{grid-template-columns:1fr 1fr}}
@@ -3773,6 +3774,14 @@ const GIL=["kart","floor","ouwad","ensan","run","brain","bouta","draw","meme","f
  yaard:["Ya Ard Nsha2e","A new random map every round. Last one left wins.","#8E85CB","img/thumbs/yaard.jpg?v=1",["rita","fares","bolt"]],
  feud:["Aayle aa Fared Mayle","Two teams. One survey.","#2a1f6e","img/thumbs/feud.jpg?v=4",["djeej","rita","bolt","krab","teta","sultan"]]};
 let GIBY=0;
+/* the opening film of a game: after Start, once each time Judos is opened. A tap skips it. Invites go straight to the friends. Yalla Kart brings its own */
+const FILMS={yaard:["#17253A",1],bouta:["#ff8a4a",1],ouwad:["#000",1],floor:["#060914",1],ensan:["#1f5a45",0],feud:["#2a0f5a",0],run:["#2a0a08",0],brain:["#7a2ae0",0],draw:["#fbf7ee",0],meme:["#0aa0e8",0]},FILMED=new Set();
+window.JFILM=(k,next)=>{const f=FILMS[k],J=window.JUDOS;if(!f||FILMED.has(k)||J.autoJoin||J.autoHost||matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData)return next();FILMED.add(k);
+  const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f[0];w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="img/films/${k}.mp4?v=1"></video><i>Tap to skip</i>`;document.body.appendChild(w);
+  const v=w.querySelector("video");let over=false,last=0,still=0;const fit=()=>{const a=innerWidth/innerHeight,b=f[1]?1108/512:640/1136;v.style.objectFit=Math.abs(Math.log(a/b))<.13?"cover":"contain"};fit();addEventListener("resize",fit);
+  const fin=()=>{if(over)return;over=true;clearInterval(wd);removeEventListener("resize",fit);removeEventListener("keydown",key);try{v.pause();v.removeAttribute("src");v.load()}catch(e){}next();w.classList.add("out");setTimeout(()=>w.remove(),320)},key=e=>{if(["Escape","Enter"," "].includes(e.key)){e.preventDefault();fin()}};
+  /* a slow or broken download never keeps anybody waiting */const wd=setInterval(()=>{if(v.currentTime>last+.05){last=v.currentTime;still=0}else if(++still>8)fin()},500);
+  v.onended=fin;v.onerror=fin;w.addEventListener("click",fin);addEventListener("keydown",key);const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{if(over)return;v.muted=true;const q=v.play();q&&q.catch&&q.catch(fin)})};
 function openGame(k){if(["kart","bouta","rkod","ensan","feud","yaard","ouwad","floor"].includes(k)){GIBY=1;try{$("go-"+k).click()}finally{GIBY=0}}else goTab(k==="run"?"friends":k)}
 function gameIntro(k,go){if(!GID[k]||document.querySelector(".gi")){go&&go();return}
   const o=document.createElement("div");o.className="gi";let cur=k;
@@ -3784,7 +3793,7 @@ function gameIntro(k,go){if(!GID[k]||document.querySelector(".gi")){go&&go();ret
   draw();addEventListener("resize",()=>{if(o.isConnected)fit()});
   o.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;const a=b.dataset.gi,i=GIL.indexOf(cur);
     if(a==="p"||a==="n"){cur=GIL[(i+(a==="n"?1:GIL.length-1))%GIL.length];draw();return}
-    o.remove();if(a==="go"){cur===k&&go?go():openGame(cur)}});
+    o.remove();if(a==="go"){const kk=cur;window.JFILM(kk,()=>{kk===k&&go?go():openGame(kk)})}});
   document.body.appendChild(o)}
 function v2Open(k){const run=()=>{if(k==="kart"||k==="bouta")$("go-"+k).click();else goTab(k==="run"?"friends":k)};gameIntro(k,run)}
 document.addEventListener("click",e=>{const b=e.target.closest(".gban[data-gk]");if(!b||GIBY)return;const k=b.dataset.gk;e.stopPropagation();e.preventDefault();gameIntro(k,()=>{GIBY=1;try{b.click()}finally{GIBY=0}})},true);
