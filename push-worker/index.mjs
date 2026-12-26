@@ -9,6 +9,7 @@ const GAME_NAMES = {
   feud: "Aayle aa Fared Mayle",
   kart: "Yalla Kart",
   meme: "Memesis",
+  ouwad: "Ouwad Khalfiye",
   party: "Judos Party",
   race: "Reel Duel Race",
   rkod: "Rkod Wle"

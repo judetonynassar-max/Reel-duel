@@ -7,7 +7,7 @@
 const W=window,D=document,root=D.documentElement,ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}},json=s=>{try{return JSON.parse(s)}catch(e){return null}};
 
 /* ---------- 1. the page stays still under a game ---------- */
-const GAMES=["avs","yk","bc","ehs","ff","rkw","ya","gnlive","yk-load","jrot"];
+const GAMES=["avs","yk","bc","ehs","ff","rkw","ya","ow","gnlive","yk-load","jrot"];
 const st=D.createElement("style");st.textContent="html{touch-action:manipulation;-webkit-text-size-adjust:100%}html.jgame,html.jgame body{overflow:hidden!important;overscroll-behavior:none;touch-action:pan-x pan-y}html.jgame body{position:fixed;left:0;right:0;width:100%}";(D.head||root).appendChild(st);
 let locked=false,keepY=0;
 const where=()=>{for(const id of GAMES){const e=D.getElementById(id);if(e&&e.parentNode===D.body&&id!=="yk-load"&&id!=="jrot")return id}return D.querySelector("body>.gi")?"intro":"home"};
@@ -36,7 +36,7 @@ let falls=(json(ss("judos-falls"))||[]).filter(t=>Date.now()-t<4*60000);if(died)
 const born=Date.now(),mark=bye=>ss("judos-live",JSON.stringify({w:where(),t:Date.now(),s:born,bye:bye===true?1:0}));mark();setInterval(()=>{if(!D.hidden)mark()},4000);
 W.addEventListener("pagehide",()=>mark(true));W.addEventListener("pageshow",()=>mark());D.addEventListener("visibilitychange",()=>mark(D.hidden));
 /* rooms: the last one I was in, so an accident does not cost the match */
-const ROOM={race:"Apocalypse Run",duel:"your duel",kart:"Yalla Kart",bouta:"Bouta Charbouta",ensan:"Ensan Hayawan Shay2",feud:"Aayle aa Fared Mayle",brain:"Mind Melt",draw:"Picass-Oh!",meme:"Memesis",jparty:"your party",gnight:"Game Night"},HASH={jparty:"party",gnight:"gn"};
+const ROOM={race:"Apocalypse Run",duel:"your duel",kart:"Yalla Kart",bouta:"Bouta Charbouta",ensan:"Ensan Hayawan Shay2",feud:"Aayle aa Fared Mayle",ouwad:"Ouwad Khalfiye",brain:"Mind Melt",draw:"Picass-Oh!",meme:"Memesis",jparty:"your party",gnight:"Game Night"},HASH={jparty:"party",gnight:"gn"};
 const parse=n=>{const m=/^([a-z]+)-([a-z0-9]{4})$/i.exec(n||"");return m&&ROOM[m[1]]?{g:m[1],c:m[2].toLowerCase()}:null};
 W.JGUARD={died,falls:falls.length,before,note,log:LOG,where,settle,
   joined(n){if(parse(n))ss("judos-room",JSON.stringify({n,t:Date.now()}))},left(n){const r=json(ss("judos-room"));if(r&&r.n===n)ss("judos-room",null)},

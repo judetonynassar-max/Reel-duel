@@ -17,6 +17,7 @@ const GAME_NAMES = {
   gn: "Judos Game Night",
   kart: "Yalla Kart",
   meme: "Memesis",
+  ouwad: "Ouwad Khalfiye",
   party: "Judos Party",
   race: "Reel Duel Race",
   rkod: "Rkod Wle"

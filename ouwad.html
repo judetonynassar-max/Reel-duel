@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ouwad Khalfiye · Judos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#050504">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png"><link rel="stylesheet" href="ouwad.css?v=1">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head><body style="margin:0;background:#050504"><div id="ow"></div><script type="module">import {start} from "./ouwad.js?v=1";const q=new URLSearchParams(location.search);start(document.getElementById("ow"),{room:q.get("room"),debug:q.has("debug"),fast:q.has("fast")&&q.has("debug")?{hideT:8,wakeT:3}:null,onBack:()=>{location.href="./"}})</script></body></html>
