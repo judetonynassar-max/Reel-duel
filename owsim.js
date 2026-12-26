@@ -1,8 +1,8 @@
 /* OUWAD KHALFIYE · the referee. Runs on the host's phone and decides everything that matters: who is what, every grab, doors, lamps, batteries,
    repairs, the exit and the end. Everybody else only asks. It also thinks for the computer players and for the things that live here.
    No screen and no network in this file, so whole matches can be played by the tests. */
-import {C,H,NS,E,Z,PT,DX,DZ,rng,route,sees,floorAt,flood} from "./owgen.js?v=1";
-import {CFG,makeBody,step,place,storey,cellOf,loud,surfOf} from "./owbody.js?v=1";
+import {C,H,NS,E,Z,PT,DX,DZ,rng,route,sees,floorAt,flood} from "./owgen.js?v=2";
+import {CFG,makeBody,step,place,storey,cellOf,loud,surfOf} from "./owbody.js?v=2";
 const {hypot,min,max,abs,sin,cos,PI,floor,atan2}=Math,ang=a=>{a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI},clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const HIDE_T=90,DIS_T=60,DIS_CD=45,WAKE_T=7,REACH=1.75,TORCH_T=170;
 export const MODES={classic:["Classic Infection","One seeker. Every capture joins the hunt."],nightmare:["Nightmare","The lights fail. Something else is walking here."],escape:["Escape","Repair the building together, then get out alone."]};
@@ -31,10 +31,10 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
   function unhide(p){if(p.hid<0)return;const q=W.props[p.hid];occ.delete(p.hid);p.hid=-1;if(q){place(p.b,W,q.sx,q.sz,q.s);p.b.st=0}p.fix=(p.fix||0)+1}
   function undis(p){if(!p.dis)return;p.dis=null;p.disCd=S.t+(o.disCd??DIS_CD);ev("undis",{who:p.id})}
   function doorOk(p,D){return D&&hypot(p.b.x-D.cx,p.b.z-D.cz)<2.3&&abs(p.b.y-D.s*H)<1.6}
-  function setDoor(D,open){if(D.open===open)return;D.open=open;D.tm=S.t;noise(D.cx,D.s*H+1,D.cz,D.style==="service"||D.style==="iron"?11:8,null,"door")}
+  function setDoor(D,open,who=null){if(D.open===open)return;D.open=open;D.tm=S.t;noise(D.cx,D.s*H+1,D.cz,D.style==="service"||D.style==="iron"?11:8,who,"door")}
   const lampsOf=s=>W.switches[s];
   function act(id,k,a,b){const p=by.get(id);if(!p||S.ph==="end"||S.t<p.lock)return false;const inPlay=S.ph==="hide"||S.ph==="hunt";if(!inPlay)return false;const hidden=p.hid>=0;
-    if(k==="door"){const D=W.doors[a];if(!doorOk(p,D)||hidden||D.kind===E.LIFT)return false;if(D.lock===1&&W.goalsOn){return false}if(D.lock)return false;if(D.perm&&D.open)return false;/* nobody is shut in a door */if(D.open&&P.some(q=>q.hid<0&&hypot(q.b.x-D.cx,q.b.z-D.cz)<.62&&storey(q.b)===D.s))return false;setDoor(D,D.open?0:1);return true}
+    if(k==="door"){const D=W.doors[a];if(!doorOk(p,D)||hidden||D.kind===E.LIFT)return false;if(D.lock===1&&W.goalsOn){return false}if(D.lock)return false;/* doors only open by hand. They close by themselves, see tick */if(D.open)return false;setDoor(D,1,p.id);return true}
     if(k==="switch"){const w=W.switches[a];if(!w||hidden||hypot(p.b.x-w.x,p.b.z-w.z)>2.2||abs(p.b.y-w.s*H)>1.6)return false;w.on=w.on?0:1;noise(w.x,w.s*H+1,w.z,4,p.id,"click");return true}
     if(k==="lamp"){const L=W.lights[a];if(!L||L.broken||hidden||hypot(p.b.x-L.x,p.b.z-L.z)>1.9||L.y-p.b.y>3.2||L.y<p.b.y)return false;L.broken=1;L.dead=1;S.brk=(S.brk||[]).concat(a);noise(L.x,L.y,L.z,13,p.id,"glass");ev("lamp",{i:a});return true}
     if(k==="lift"){const D=W.doors[a],L=D&&W.lifts[D.lift];if(!L||hidden)return false;if(hypot(p.b.x-(L.x+.5)*C,p.b.z-(L.z+.5)*C)>3.1||storey(p.b)!==L.s)return false;if(!S.ready&&!S.power)return ev("nopower",{who:p.id}),false;const M=W.lifts[L.to];if(L.go||M.go)return false;const inside=cellOf(p.b).join()===[L.x,L.z,L.s].join();if(!inside){setDoor(D,1);L.shut=S.t+7;return true}setDoor(D,0);let to=M.i,slow=0;if(night&&R.c(.35)){slow=4+R()*3;const others=W.lifts.filter(q=>q.i!==L.i&&!q.go);to=R.p(others).i}L.go={at:S.t+3.2+slow,to,slow:slow?1:0};W.lifts[to].go={at:S.t+3.2+slow,busy:1};ev("lift",{i:L.i,slow:slow?1:0});noise((L.x+.5)*C,1,(L.z+.5)*C,15,null,"lift");return true}
@@ -100,8 +100,8 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
     return I}
   /* the hunt closes in. The longer nobody is found, the nearer the computer seekers look: first the right part of the building, later the right rooms.
      They never know the exact hiding place, it is the same for people and computers, and every capture gives everybody some air again */
-  const press=()=>{if(S.ph!=="hunt")return 0;/* the exit is open: a fair chance to run for it first */if(S.exit&&S.t-(S.exT??=S.t)<70)return 0;const last=max(S.exT||0,S.caps.length?huntAt+S.caps[S.caps.length-1][2]:huntAt),q=clamp((S.t-last-10)/clamp(S.dur/P.length*1.3,25,S.dur*.26),0,1);return S.t>S.te?max(q,.8)+clamp((S.t-max(last,S.te)-12)/40,0,1):/* one against all: they search on their own until the time is up */S.last?0:q};
-  const scent=(p,L)=>{const w=press(),u=min(1,w),ov=max(0,w-1);if(!R.c(ov*.25+(.72*u)*(.7+.45*L[4])))return null;const h=hiders().filter(q=>!q.taken);if(!h.length)return null;const q=R.p(h),r=22-16*u-3*ov,s=storey(q.b);for(let k=0;k<60;k++){const c=R.p(walk);if(c[2]===s&&hypot((c[0]+.5)*C-q.b.x,(c[1]+.5)*C-q.b.z)<r+k*.12)return c}return null};
+  const PACE=.2,LAST=.5,press=()=>{if(S.ph!=="hunt")return 0;/* the exit is open: a fair chance to run for it first */if(S.exit&&S.t-(S.exT??=S.t)<70)return 0;const last=max(S.exT||0,S.caps.length?huntAt+S.caps[S.caps.length-1][2]:huntAt),q=clamp((S.t-last-4)/clamp(S.dur/P.length*PACE,14,S.dur*.12),0,1);return S.t>S.te?max(q,.8)+clamp((S.t-max(last,S.te)-12)/40,0,1):/* one against all: they search on their own until the time is up */S.last?q*LAST:q};
+  const scent=(p,L)=>{const w=press(),u=min(1,w),ov=max(0,w-1);if(!R.c(ov*.25+(.62+.36*u)*(.7+.45*L[4])))return null;const h=hiders().filter(q=>!q.taken);if(!h.length)return null;const q=R.p(h),r=10.5-7.5*u-.5*ov,s=storey(q.b);for(let k=0;k<60;k++){const c=R.p(walk);if(c[2]===s&&hypot((c[0]+.5)*C-q.b.x,(c[1]+.5)*C-q.b.z)<r+k*.12)return c}return null};
   function seekerMind(p,L,dt){const a=p.ai,b=p.b;let I={x:0,z:0,run:false,st:0};const foe=watch(p,L,dt),n=hear(p,L);const li=o.light?o.light(b.x,b.y,b.z):.5;p.torch=li<.2&&p.bat>2;
     if(foe){a.t=foe.id;a.mode="chase";teamSeen.set(foe.id,{x:foe.b.x,y:foe.b.y,z:foe.b.z,t:S.t})}
     if(a.mode==="chase"){const q=by.get(a.t),m=a.mem&&a.mem.get(a.t);if(!q||q.role!=="h"||!m||m.x==null){a.mode=null}else{const fresh=S.t-m.t<.35,d=hypot(m.x-b.x,m.z-b.z);if(fresh&&d<1.55&&abs(m.y-b.y)<1.2){b.yaw=atan2(-(m.x-b.x),-(m.z-b.z));if(S.t>=p.gcd&&S.t>(a.gt||0)){a.gt=S.t+.5+R()*.4*(1.4-L[4]);act(p.id,"grab",b.yaw)}}
@@ -112,7 +112,7 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
     if(a.mode==="room"){const q=a.list&&a.list[0];if(!q){a.mode=null}else if(W.gone[q.i]){a.list.shift()}else{if(hypot(q.sx-b.x,q.sz-b.z)<.8&&abs(b.y-q.y)<1.4){b.yaw=ang(b.yaw+ang(atan2(-(q.x-b.x),-(q.z-b.z))-b.yaw)*min(1,dt*10));if(!a.at)a.at=S.t+.35+R()*.5;if(S.t>a.at&&S.t>=p.gcd){a.at=0;act(p.id,"grab",atan2(-(q.x-b.x),-(q.z-b.z)),q.i);looked.set(q.i,S.t);a.list.shift()}return I}if(!go(p,[q.sx/C|0,q.sz/C|0,q.s],false,{noLift:true})){if(!(a.again>S.t))a.list.shift()}return follow(p,dt)}}
     /* where next? Not where the others are searching, not where somebody has just been */
     if(!a.mode||a.mode==="go"){if(a.mode!=="go"||!a.c){let b0=null,bs=-1e9;const hint=[...teamSeen.values()].filter(v=>S.t-v.t<14);for(let k=0;k<16;k++){const c=R.p(walk),i=W.i(...c),r=W.room[i],d=hypot((c[0]+.5)*C-b.x,(c[1]+.5)*C-b.z)+abs(c[2]*H-b.y)*3,cl=claimed.get(r);let s=-d*.55+R()*12-(cl?max(0,60-(S.t-cl))*.6:0);for(const h of hint)s+=max(0,24-hypot((c[0]+.5)*C-h.x,(c[1]+.5)*C-h.z))*.7;if(s>bs){bs=s;b0=c}}b0=scent(p,L)||b0;a.c=b0;a.mode="go";claimed.set(W.room[W.i(...b0)],S.t)}
-      if(a.there||!go(p,a.c,b.stam>70&&S.last)){if(a.there){const [x,z]=cellC(a.c);a.mode="room";a.list=spots(x,a.c[2]*H,z,6.5,R.c(.8+.2*press())?ceilN(L[2]+press()*2):0);a.there=false}else if(!(a.again>S.t))a.mode=null;a.c=null;return I}return follow(p,dt)}
+      if(a.there||!go(p,a.c,hypot(...cellC(a.c).map((v,i)=>v-(i?b.z:b.x)))>6&&(b.stam=max(b.stam,30)))){if(a.there){const [x,z]=cellC(a.c);a.mode="room";a.list=spots(x,a.c[2]*H,z,6.5,R.c(.8+.2*press())?ceilN(L[2]+1+press()*2):0);a.there=false}else if(!(a.again>S.t))a.mode=null;a.c=null;return I}if(a.path&&a.path.length-a.k<4)a.run=false;return follow(p,dt)}
     return I}
   const looked=new Map(),ceilN=v=>floor(v+R());
   const clear=(a,b)=>{const n=ceilN(hypot(b.x-a.x,b.z-a.z)/.5);for(let k=1;k<n;k++){const x=a.x+(b.x-a.x)*k/n,z=a.z+(b.z-a.z)*k/n,s=storey(a),i=W.i(x/C|0,z/C|0,s);if(!W.open[i]||W.voidc[i]||W.blk[i])return false;const L=W.pc[i];if(L)for(const p of L)if(!W.gone[p.i]&&abs(x-p.x)<p.hx+.3&&abs(z-p.z)<p.hz+.3)return false}return true};
@@ -144,7 +144,7 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
       if(S.exit&&S.t>(S.al||0)){S.al=S.t+2;noise((W.exit.x+.5)*C,1.5,(W.exit.z+.5)*C,70,null,"alarm")}
       for(const L of W.lifts){const D=W.doors[L.door];if(L.go&&S.t>=L.go.at){if(!L.go.busy){const M=W.lifts[L.go.to];for(const p of [...P,...S.things]){const c=cellOf(p.b);if(c[0]===L.x&&c[1]===L.z&&c[2]===L.s&&!(p.hid>=0)){const r=(M.d-L.d)*-PI/2;place(p.b,W,(M.x+.5)*C,(M.z+.5)*C,M.s,ang(p.b.yaw+r));p.fix=(p.fix||0)+1;p.lp=[p.b.x,p.b.z]}}M.go=null;setDoor(W.doors[M.door],1);M.shut=S.t+6;ev("ding",{i:M.i})}L.go=null}
         if(D.open&&S.t>(L.shut||0)&&!L.go&&!P.some(p=>hypot(p.b.x-D.cx,p.b.z-D.cz)<.8))setDoor(D,0)}
-      for(const D of W.doors){const w=D.open?1:0;if(D.a!==w){D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:4.5),0,1)}}
+      for(const D of W.doors){if(D.open&&!D.perm&&!D.lock&&D.kind!==E.LIFT&&S.t-(D.tm??-9)>2.2){/* closes behind you, never on somebody */if([...P,...S.things].some(q=>!(q.hid>=0)&&abs(q.b.x-D.cx)<1.7&&abs(q.b.z-D.cz)<1.7&&storey(q.b)===D.s))D.tm=S.t-1.2;else{D.open=0;D.tm=S.t}}const w=D.open?1:0;if(D.a!==w){D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:4.5),0,1)}}
       for(const q of W.bats)if(!q.on&&q.back&&S.t>q.back){q.back=0;const l=W.bats.filter(r=>!r.on&&!r.back&&r!==q&&P.every(p=>hypot(p.b.x-r.x,p.b.z-r.z)>12));if(l.length)R.p(l).on=1;else q.on=1}
       for(const p of P){const b=p.b;if(p.to&&S.t>=p.to[1]){const c=p.to[0];p.to=null;place(b,W,...cellC(c),c[2]);p.fix=(p.fix||0)+1;p.lp=[b.x,b.z]}if(p.dis&&S.t>=p.dis.end)undis(p);
         const auto=p.bot||p.away;if(auto){if(S.ph==="wake"||S.t<p.lock||p.orig&&S.ph==="hide"){b.vx=b.vz=0;b.ev.length=0}else if(p.hid>=0){hiderMind(p,LVH,dt)}else{const I=p.role==="h"?hiderMind(p,LVH,dt):seekerMind(p,LVS,dt);if(p.dis){I.x=I.z=0;I.slow=true}if(p.hid<0)step(b,I,W,dt)}

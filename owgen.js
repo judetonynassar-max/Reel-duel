@@ -40,6 +40,7 @@ function blank(nx,nz,seed,np){const n=nx*nz*NS,W={seed,np,nx,nz,n,cells:nx*nz,zo
   W.setE=(x,z,s,d,v)=>{if(d===0)W.ex[W.e(x+1,z,s)]=v;else if(d===2)W.ex[W.e(x,z,s)]=v;else if(d===1)W.ez[W.e(x,z+1,s)]=v;else W.ez[W.e(x,z,s)]=v};
   W.doorAt=(x,z,s,d)=>{const k=d===0?W.dx[W.e(x+1,z,s)]:d===2?W.dx[W.e(x,z,s)]:d===1?W.dz[W.e(x,z+1,s)]:W.dz[W.e(x,z,s)];return k<0?null:W.doors[k]};
   W.addDoor=(x,z,s,d,kind,o)=>{const D={i:W.doors.length,s,kind,open:0,lock:0,a:0,...o};if(d===0){D.ax=0;D.x=x+1;D.z=z}else if(d===2){D.ax=0;D.x=x;D.z=z}else if(d===1){D.ax=1;D.x=x;D.z=z+1}else{D.ax=1;D.x=x;D.z=z}
+    /* one doorway, one door: a second one on the same spot stayed shut behind the open one */const had=W.doors.find(q=>q.ax===D.ax&&q.x===D.x&&q.z===D.z&&q.s===s);if(had&&had.kind===kind)return had;
     D.cx=D.ax===0?D.x*C:(D.x+.5)*C;D.cz=D.ax===0?(D.z+.5)*C:D.z*C;W.setE(x,z,s,d,kind);(D.ax===0?W.dx:W.dz)[W.e(D.x,D.z,s)]=D.i;W.doors.push(D);W.keep[W.i(x,z,s)]=1;if(W.in(x+DX[d],z+DZ[d],s))W.keep[W.i(x+DX[d],z+DZ[d],s)]=1;return D};
   return W}
 

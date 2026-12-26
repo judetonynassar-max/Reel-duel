@@ -1,6 +1,6 @@
 /* OUWAD KHALFIYE · how a body moves: walking, running, crouching, crawling, jumping, breath, walls, doors, stairs, water and furniture.
    People, computer players and monsters all use this same file, with the same top speed. */
-import {C,H,NS,E,PT,floorAt,DX,DZ} from "./owgen.js?v=1";
+import {C,H,NS,E,PT,floorAt,DX,DZ} from "./owgen.js?v=2";
 export const CFG={walk:2.25,run:4.7,crouch:1.35,crawl:.95,jump:5,g:14.5,r:.29,tall:[1.72,1.15,.62],eye:[1.6,1.02,.42],drain:12,rest:9.5,back:28,disguised:1};
 const {abs,min,max,hypot,floor}=Math;
 export const surfOf=(W,x,z,y)=>{const s=max(0,min(NS-1,floor((y+.3)/H))),cx=x/C|0,cz=z/C|0;if(!W.in(cx,cz,s))return"concrete";let i=W.i(cx,cz,s);if(W.voidc[i]&&s>0)i=W.i(cx,cz,s-1);if(W.liq[i])return W.lk[i]===2?"balls":"water";if(W.sty[i]===2||W.sty[i]===4&&W.zone[i]===9)return"metal";return["carpet","carpet","tile","concrete","carpet","tile","metal","tile","carpet","concrete","tile","concrete","concrete","concrete"][W.zone[i]]||"concrete"};

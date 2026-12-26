@@ -2,21 +2,21 @@ import {own as ownGL} from "./judosfree.js?v=1";
 /* OUWAD KHALFIYE · the game itself: menu, reception, the match as one person lives it, endings, replays, results.
    The rules are in owsim.js (they run on the host's phone), the world in owgen.js, its look in owview.js. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import * as G from "./owgen.js?v=1";
-import * as B from "./owbody.js?v=1";
-import * as SIM from "./owsim.js?v=2";
+import * as G from "./owgen.js?v=2";
+import * as B from "./owbody.js?v=2";
+import * as SIM from "./owsim.js?v=3";
 import * as SND from "./owsound.js?v=1";
 import * as NET from "./ownet.js?v=1";
 import * as PR from "./owprog.js?v=1";
-import * as UI from "./owui.js?v=2";
-import {buildView} from "./owview.js?v=2";
+import * as UI from "./owui.js?v=3";
+import {buildView} from "./owview.js?v=3";
 import {loadSurf,makePost} from "./owmat.js?v=2";
 import {propGeo,freeGeo} from "./owgeo.js?v=1";
 import {makeDoll,makeThing,handView,hideView,TORCH} from "./owdoll.js?v=1";
 import {makeVoice} from "./owvoice.js?v=1";
 const {sin,cos,hypot,PI,min,max,abs,floor,atan2}=Math,{C,H,PT,E}=G,ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v,ang=a=>{a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI},mix=(a,b,k)=>a+(b-a)*k,r2=v=>Math.round(v*100)/100,smooth=k=>k*k*(3-2*k);
 const {esc,IC,mmss}=UI,read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const TIPS=["They can hear you run. They can't hear you wait.","A closed door hides you. An opened one tells on you.","Furniture never moves. Neither should you.","Your light shows you the way. It shows them the way too.","The exit is always reachable. Follow the red light and the alarm.","Water is loud. Carpet is kind."];
+const TIPS=["They can hear you run. They can't hear you wait.","Doors open when you walk into them and close behind you. Both can be heard.","Furniture never moves. Neither should you.","Your light shows you the way. It shows them the way too.","The exit is always reachable. Follow the red light and the alarm.","Water is loud. Carpet is kind."];
 
 export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse=matchMedia("(pointer: coarse)").matches;
   const set=Object.assign({tp:0,vhs:0,sens:1,vol:.9,mus:.8,voice:1,calm:matchMedia("(prefers-reduced-motion: reduce)").matches?1:0,q:"auto",fov:74,nm:""},read("judos-ouwad",{})),keep=()=>write("judos-ouwad",set);
@@ -189,7 +189,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   function toggleTorch(){if(mode==="lobby"){me.torch=!me.torch;SND.play("torch",null,.7);return}if(busy()||me.hid>=0||me.dis)return;if(!me.torch&&me.bat<=0){SND.play("torch",null,.5);say("The battery is empty","Look for a new one",1.8);return}me.torch=!me.torch;if(me.torch)me.torched=true;SND.play("torch",null,.8)}
   function doGrab(){if(busy()||me.role!=="s"||MC.ph!=="hunt"||T<me.gcd)return;me.gcd=T+.85;me.grabT=T;SND.play("grab",null,.6);ask("grab",r2(me.yaw))}
   function disguise(){if(busy()||me.role!=="h")return;if(me.dis){ask("undis");return}if(me.hid>=0)return;if(MC.t<me.disCd){say("Not yet",Math.ceil(me.disCd-MC.t)+" seconds until you can do that again",1.6);return}const l=SIM.disguises(W,me.b);if(!l.length){say("Nothing here to look like","Go near some furniture",1.8);return}const q=l[me.disI++%l.length];ask("dis",q.t,q.v)}
-  function useDown(){if(mode==="lobby"){const t=me.tgt;if(t){SND.play("click",undefined,.6);if(t.k==="board")pan("Notice board",UI.modes(cfg.mode)+UI.how());else if(t.k==="mirror")cosPanel("acc");else if(t.k==="sit"){me.sit=me.sit?0:T}}else lobEmote();return}if(busy())return;const t=me.tgt;if(!t)return;if(t.k==="locked"){SND.play("locked",{x:t.x,y:t.y,z:t.z},1,8);say(t.why,"",1.6);return}if(t.k==="work"){const g=W.goals[t.i];if(g.k==="console"&&!t.code)return keypad(g);me.work=t.i;ask("work",t.i,t.code);return}if(t.k==="door"&&W.doors[t.i].open){me.shutD=t.i;me.shutT=T+1.6}ask(t.k,t.i)}
+  function useDown(){if(mode==="lobby"){const t=me.tgt;if(t){SND.play("click",undefined,.6);if(t.k==="board")pan("Notice board",UI.modes(cfg.mode)+UI.how());else if(t.k==="mirror")cosPanel("acc");else if(t.k==="sit"){me.sit=me.sit?0:T}}else lobEmote();return}if(busy())return;const t=me.tgt;if(!t)return;if(t.k==="locked"){SND.play("locked",{x:t.x,y:t.y,z:t.z},1,8);say(t.why,"",1.6);return}if(t.k==="work"){const g=W.goals[t.i];if(g.k==="console"&&!t.code)return keypad(g);me.work=t.i;ask("work",t.i,t.code);return}ask(t.k,t.i)}
   function stopWork(){if(me.work!=null){me.work=null;ask("work",-1)}}
   function lobEmote(){const f=folk.get(selfId()),k=P.worn("lob");if(k!=="none"){f.act=k;f.actT=T+2.4;if(room)room.meta({em:[k,Math.round(NET.now())]})}}
   function keypad(g){const e=document.createElement("div");e.className="ow-pad";e.innerHTML=UI.keypad();let v="";const o=e.querySelector("output"),done=()=>{e.remove()};e.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{SND.play("beep",undefined,.5);const d=b.dataset.d;if(d==="x")v="";else if(d==="ok"){if(v.length===4){done();ask("work",g.i,v);me.work=g.i;MC.auto=g.i;me.workKeep=T+SIM.goalTime.console+1.5;return}}else if(v.length<4)v+=d;o.textContent=v});e.querySelector("[data-close]").onclick=done;$("over").append(e);endTouch();try{document.exitPointerLock()}catch(_){}}
@@ -199,7 +199,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
     if(mode==="lobby"){for(const p of W.props){if(p.lob)see(p.x,p.z,{k:p.lob==="board"?"board":"mirror",t:p.lob==="board"?"Read":"Change your look"},2.4);else if(p.use)see(p.x,p.z,{k:"sit",t:me.sit?"Stand up":"Sit"},1.7,.4)}return best}
     if(!MC||me.dis)return null;if(me.hid>=0)return{k:"unhide",t:"Get out",i:0};const hider=me.role==="h",play=MC.ph==="hide"||MC.ph==="hunt";if(!play)return null;const cell=B.cellOf(b);
     for(const L2 of W.lifts)if(L2.x===cell[0]&&L2.z===cell[1]&&L2.s===cell[2])return{k:"lift",i:L2.door,t:"Press the button",x:b.x,z:b.z,y:y+1};
-    for(const D of W.doors){if(D.s!==s||abs(D.cx-b.x)>2.2||abs(D.cz-b.z)>2.2)continue;const o=D.kind===E.LIFT?{k:"lift",i:D.i,t:"Call the lift"}:D.lock?{k:"locked",i:D.i,t:"Locked",why:D.style==="cell"?"It is locked from outside":D.style==="exit"||D.style==="final"?"The emergency exit is still locked":"Locked"}:D.perm&&D.open?null:D.kind===E.SECRET?(D.open?{k:"door",i:D.i,t:"Close"}:{k:"door",i:D.i,t:"Push the wall"}):{k:"door",i:D.i,t:D.open?"Close":"Open"};if(o){if(D.kind===E.SECRET&&!D.open&&hypot(D.cx-b.x,D.cz-b.z)>1.25)continue;const nd=hypot(D.cx-b.x,D.cz-b.z);see(D.cx,D.cz,o,2.25,D.open?.35:-.2,nd<1.4?.05:.3)}}
+    for(const D of W.doors){if(D.s!==s||abs(D.cx-b.x)>2.2||abs(D.cz-b.z)>2.2)continue;const o=D.kind===E.LIFT?{k:"lift",i:D.i,t:"Call the lift"}:D.lock?{k:"locked",i:D.i,t:"Locked",why:D.style==="cell"?"It is locked from outside":D.style==="exit"||D.style==="final"?"The emergency exit is still locked":"Locked"}:null;/* every other door opens by itself when you walk into it */if(o){const nd=hypot(D.cx-b.x,D.cz-b.z);see(D.cx,D.cz,o,2.25,D.open?.35:-.2,nd<1.4?.05:.3)}}
     for(const w of W.switches)if(w.s===s)see(w.x,w.z,{k:"switch",i:w.i,t:w.was===0?"Light on":"Light off"},1.5,.25,.6);
     for(const q of W.bats)if(q.on&&abs(q.y-y)<1.3)see(q.x,q.z,{k:"bat",i:q.i,t:"Take the battery"},1.8,-.7,.2);
     if(W.goalsOn&&hider)for(const g of W.goals){const p=W.props[g.p];if(p.s!==s)continue;if(!g.done&&SIM.goalOpen(W.goals,g))see(p.x,p.z,{k:"work",i:g.i,t:{fuse:"Take the fuse",panel:"Hold to put the fuses in",gen:"Hold to start it",card:"Take the card",code:"Read the note",console:"Type the code"}[g.k]},2.3,-.9,.2);else if(!g.done)see(p.x,p.z,{k:"locked",i:g.i,t:{panel:"Needs fuses",gen:"Needs the electrical panel",console:"Not ready"}[g.k],why:SIM.goalLine(W.goals)},2.1,.3)}
@@ -233,9 +233,9 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
     /* beams of the others */const l=[];for(const f of folk.values())if(f.torch&&f.hid<0&&!f.dis&&!(f.me&&(mode==="match"||mode==="lobby")&&!cine)&&hypot(f.x-cam.position.x,f.z-cam.position.z)<26)l.push({x:f.x-sin(f.yaw)*.4,y:f.y+1.1,z:f.z-cos(f.yaw)*.4,dx:-sin(f.yaw),dz:-cos(f.yaw),c:TORCH[f.cos.torch]?TORCH[f.cos.torch].c:[1,.95,.84],p:1.5});if(mode==="menu"){l.length=0;l.push({x:cam.position.x-.5,y:2,z:cam.position.z+1.1,dx:1,dz:0,all:1,r:7,c:[1,.86,.55],p:.62})}if((beamN=(beamN+1)%4)===0||l.length!==beamL){beamL=l.length;V.DY.update(W,cam.position.x,cam.position.z,clamp(floor((cam.position.y-.3)/H),0,2),l)}}let beamN=0,beamL=0;
 
   /* ---- you ---- */
-  /* walk into a closed door and it opens. In an open one you slide to the middle and don't hang on the frame */
-  function doors(I,dt){if(I.l<.45||me.dis||me.hid>=0)return;const b=me.b,s=B.storey(b);for(const D of W.doors){if(D.s!==s||D.kind!==E.DOOR||D.lock)continue;const nx=D.ax===0,n=nx?D.cx-b.x:D.cz-b.z,u=nx?D.cz-b.z:D.cx-b.x,go=(nx?I.x:I.z)*(n>0?1:-1)/I.l;if(abs(n)>.95||abs(u)>.95||go<.5)continue;
-      if(!D.open){if(abs(n)<.75&&T>(me.autoD||0)&&!(me.shutD===D.i&&T<me.shutT)){me.autoD=T+.5;ask("door",D.i)}}else if(abs(u)>.12&&D.a>.4){const m=clamp(u,-1,1)*min(1,dt*7);if(nx)b.z+=m;else b.x+=m}return}}
+  /* walk into a closed door (or a secret wall) and it opens. In an open one you slide to the middle and don't hang on the frame */
+  function doors(I,dt){if(I.l<.45||me.dis||me.hid>=0)return;const b=me.b,s=B.storey(b);for(const D of W.doors){if(D.s!==s||D.kind!==E.DOOR&&D.kind!==E.SECRET||D.lock)continue;const nx=D.ax===0,far=.85+hypot(b.vx,b.vz)*.24,n=nx?D.cx-b.x:D.cz-b.z,u=nx?D.cz-b.z:D.cx-b.x,go=(nx?I.x:I.z)*(n>0?1:-1)/I.l;if(abs(n)>max(.95,far)||abs(u)>.95||go<.5)continue;
+      if(!D.open){if(abs(n)<(D.kind===E.SECRET?.7:far)&&T>(me.autoD||0)){me.autoD=T+.5;ask("door",D.i)}}else if(abs(n)<.95&&abs(u)>.12&&D.a>.4){const m=clamp(u,-1,1)*min(1,dt*10);/* running in at an angle: the frame turns you straight */if(nx){b.z+=m;if(b.vz*u<0)b.vz=0}else{b.x+=m;if(b.vx*u<0)b.vx=0}}return}}
   function selfMove(dt){const f=folk.get(selfId());if(!f)return;const b=me.b,lock=busy()||(MC&&MC.ph==="hide"&&me.role==="s"&&false);me.hid=mode==="match"?me.hidS??-1:-1;const I=wish(dt);me.moving=I.l;
     if(mode==="match"&&(me.hid>=0)){const p=W.props[me.hid];if(me.wasHid!==me.hid){me.wasHid=me.hid;me.torch=false;me.run=false;p.off=1;V.pd=true;me.inP=p;me.hideYaw=p.r+PI;me.yaw=me.hideYaw;me.pitch=0;SND.play("door",null,.35);SND.play("cloth",null,.8);me.inT=T}b.x=p.x;b.z=p.z;b.y=p.y;b.vx=b.vz=0;const o=ang(me.yaw-me.hideYaw);me.yaw=me.hideYaw+clamp(o,-.95,.95);me.pitch=clamp(me.pitch,-.45,.4);if(I.l>.75){me.outT=(me.outT||0)+dt;if(me.outT>.55){me.outT=0;if(T-me.inT>.6)ask("unhide")}}else me.outT=0}
     else{if(me.wasHid>=0){me.wasHid=-1;if(me.inP){me.inP.off=0;me.inP=null;V.pd=true}SND.play("creak",null,.5);me.st=0}if(lock){b.vx=b.vz=0;b.ev.length=0}else{if(me.sit&&I.l>.2)me.sit=0;const inp={x:I.x,z:I.z,run:I.run&&!me.dis,st:me.dis?0:me.st,jump:!!me.jump&&!me.dis,slow:!!me.dis};me.jump=0;let q=min(dt,.1);while(q>0){const h=min(q,1/60);B.step(b,inp,W,h);inp.jump=false;q-=h}if(b.st!==me.st&&!me.dis&&me.st<b.st)me.tight=T;if(mode==="match")doors(I,dt)}

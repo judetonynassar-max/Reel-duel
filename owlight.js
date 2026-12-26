@@ -1,7 +1,7 @@
 /* OUWAD KHALFIYE · light. Every lamp is worked out once, square by square, with real walls and open doors in the way, and written into small pictures.
    The materials read those pictures, so hundreds of lamps with soft shadows cost a phone almost nothing.
    Three pictures for each floor: steady light, flickering light, and where the lamps hang (for reflections on wet floors). A fourth small one follows you with the flashlights of others. */
-import {C,H,NS,E,sees} from "./owgen.js?v=1";
+import {C,H,NS,E,sees} from "./owgen.js?v=2";
 export const LR=4,FR=8;
 const {min,max,sqrt,hypot,floor}=Math;
 export function makeLight(THREE,W){const w=W.nx*LR,h=W.nz*LR,n=w*h*NS,acc=new Float32Array(n*3),fac=new Float32Array(n*3),ph=new Uint8Array(n),fw=new Float32Array(n);
