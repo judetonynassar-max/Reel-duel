@@ -14,9 +14,11 @@ const GAME_NAMES = {
   draw: "Picass-Oh!",
   ensan: "Ensan Hayawan Shay2",
   feud: "Aayle aa Fared Mayle",
+  floor: "The Floor",
   gn: "Judos Game Night",
   kart: "Yalla Kart",
   meme: "Memesis",
+  ouwad: "Ouwad Khalfiye",
   party: "Judos Party",
   race: "Reel Duel Race",
   rkod: "Rkod Wle"

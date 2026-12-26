@@ -1,0 +1,26 @@
+/* OUWAD KHALFIYE · talking. Push to talk only. Sound goes straight from phone to phone (WebRTC), never through a server of ours, and nothing is recorded.
+   Who may hear you is decided on YOUR phone: on the team channel the microphone is only connected to other seekers, and near voice only to people within 24 metres. */
+export function makeVoice({room,ctx,out,who}){const peers=new Map();let mic=null,track=null,talking=false,chan="near",on=true,dead=false,vol=1;const muted=new Set();
+  const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};const can=typeof RTCPeerConnection!=="undefined";
+  const first=id=>room.id<id;
+  async function gather(pc){if(pc.iceGatheringState==="complete")return;await new Promise(r=>{const t=setTimeout(r,1500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
+  function open(id){let p=peers.get(id);if(p)return p;const pc=new RTCPeerConnection(ICE);p={id,pc,seq:0,got:0,send:null,gain:null,pan:null,lp:null,live:0};peers.set(id,p);
+    pc.ontrack=e=>{try{const st=new MediaStream([e.track]);/* Safari and Chrome only start a remote voice that also hangs on an audio element */const a=p.el=new Audio();a.srcObject=st;a.muted=true;a.play().catch(()=>{});const s=p.src=ctx.createMediaStreamSource(st);p.lp=ctx.createBiquadFilter();p.lp.type="lowpass";p.lp.frequency.value=9000;p.gain=ctx.createGain();p.gain.gain.value=0;p.pan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();p.an=ctx.createAnalyser();p.an.fftSize=256;s.connect(p.an);s.connect(p.lp);p.lp.connect(p.gain);p.gain.connect(p.pan);p.pan.connect(out)}catch(err){console.warn("voice",err)}};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed"||pc.connectionState==="closed")close(id)};return p}
+  function close(id){const p=peers.get(id);if(!p)return;peers.delete(id);try{p.pc.close()}catch(e){}if(p.el){p.el.srcObject=null}try{p.src&&p.src.disconnect();p.pan&&p.pan.disconnect()}catch(e){}}
+  async function call(id){const p=open(id);if(p.busy||p.seq)return;p.busy=1;try{p.send=p.pc.addTransceiver("audio",{direction:"sendrecv"}).sender;await p.pc.setLocalDescription(await p.pc.createOffer());await gather(p.pc);p.seq=Date.now();room.signal(id,{q:p.seq,k:"o",s:p.pc.localDescription.sdp})}catch(e){console.warn("voice call",e);close(id)}p.busy=0;aim()}
+  async function signal(id,o){if(dead||!on||!can||!o)return;try{if(o.k==="o"){let p=peers.get(id);if(p&&p.got===o.q)return;if(p)close(id);p=open(id);p.got=o.q;await p.pc.setRemoteDescription({type:"offer",sdp:o.s});const t=p.pc.getTransceivers()[0];t.direction="sendrecv";p.send=t.sender;await p.pc.setLocalDescription(await p.pc.createAnswer());await gather(p.pc);p.seq=o.q;room.signal(id,{q:o.q,k:"a",s:p.pc.localDescription.sdp});aim()}
+      else if(o.k==="a"){const p=peers.get(id);if(!p||p.seq!==o.q||p.pc.signalingState!=="have-local-offer")return;await p.pc.setRemoteDescription({type:"answer",sdp:o.s});aim()}}catch(e){console.warn("voice signal",e);close(id)}}
+  /* who gets my voice at this moment */
+  function aim(){for(const p of peers.values()){if(!p.send)continue;const w=who(p.id),go=!!(talking&&track&&w&&(chan==="team"?w.team:w.d<24));if(p.live===go)continue;p.live=go;p.send.replaceTrack(go?track:null).catch(()=>{})}}
+  return{can,get talking(){return talking},get chan(){return chan},get mic(){return !!mic},get on(){return on},muted,signal,
+    async allow(){if(mic)return true;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});track=mic.getAudioTracks()[0];track.enabled=false;room.meta({vo:2});return true}catch(e){return false}},
+    talk(v,c){if(c)chan=c;talking=!!v&&!!track;if(track)track.enabled=talking;aim()},
+    /* gives the microphone back to the phone */
+    drop(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=track=null;talking=false;aim();room.meta({vo:on?1:0})}},
+    set(v){on=v;if(!v){this.drop();for(const id of [...peers.keys()])close(id)}room.meta({vo:v?mic?2:1:0})},setVol(v){vol=v},
+    /* every few frames: connections, and how each voice sounds from here */
+    tick(){if(dead||!can||!on)return;for(const q of room.peers.values()){if(!q.m)continue;const both=q.m.vo&&(q.m.vo===2||mic);if(both&&first(q.id)&&!peers.has(q.id))call(q.id);if(!q.m.vo&&peers.has(q.id))close(q.id)}for(const id of [...peers.keys()])if(!room.peers.has(id))close(id);if(talking)aim();
+      for(const p of peers.values()){if(!p.gain)continue;const w=who(p.id);let g=0,f=9000,pan=0;if(w&&!muted.has(w.pid)){if(w.heardTeam)g=.9,f=2600;else if(w.d<24){g=Math.min(1,1.6/(1+w.d*.28))*(w.wall?.45:1);f=w.wall?900:9000;pan=w.pan||0}}const t=ctx.currentTime;p.gain.gain.setTargetAtTime(g*vol*1.4,t,.08);p.lp.frequency.setTargetAtTime(f,t,.1);if(p.pan.pan)p.pan.pan.setTargetAtTime(pan,t,.08)}},
+    level(id){const p=peers.get(id);if(!p||!p.an)return 0;const b=p.buf||(p.buf=new Uint8Array(128));p.an.getByteTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v-128));return m/128},
+    get peers(){return peers},dispose(){dead=true;for(const id of [...peers.keys()])close(id);if(mic)mic.getTracks().forEach(t=>t.stop());mic=track=null}}}
