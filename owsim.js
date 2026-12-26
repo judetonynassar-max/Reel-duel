@@ -129,7 +129,7 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
   let nextBlk=0,nextSc=0,nextSl=0;function horrors(){if(!night||S.ph!=="hunt"&&S.ph!=="hide")return;if(!nextBlk){nextBlk=S.t+R.r(20,45);nextSc=S.t+R.r(14,30);nextSl=S.t+R.r(10,25)}
     if(S.t>nextBlk){nextBlk=S.t+R.r(24,55);const n=1+R.i(4),l=[];const all=R.c(.18);for(let i=0;i<12;i++)if(all||l.length<n&&R.c(.35))l.push(i);const d=R.r(9,19);S.blk.push({z:l,a:S.t,b:S.t+d});ev("blackout",{z:l,d})}S.blk=S.blk.filter(q=>S.t<q.b+1);
     if(S.t>nextSc){nextSc=S.t+R.r(16,38);const p=R.p(P);ev("scare",{who:p.id,s:R.i(5)})}
-    if(S.t>nextSl){nextSl=S.t+R.r(12,34);const l=W.doors.filter(D=>D.kind===E.DOOR&&!D.lock&&!D.perm&&!P.some(p=>hypot(p.b.x-D.cx,p.b.z-D.cz)<1.4));if(l.length){const D=R.p(l);setDoor(D,D.open?0:1);noise(D.cx,D.s*H+1,D.cz,14,null,"slam");ev("slam",{i:D.i})}}}
+    if(S.t>nextSl){nextSl=S.t+R.r(12,34);const l=W.doors.filter(D=>D.kind===E.DOOR&&!D.lock&&!D.perm&&!P.some(p=>hypot(p.b.x-D.cx,p.b.z-D.cz)<2.6));if(l.length){const D=R.p(l);setDoor(D,D.open?0:1);noise(D.cx,D.s*H+1,D.cz,14,null,"slam");ev("slam",{i:D.i})}}}
 
   W.switches=W.switches||makeSwitches(W);
   const api={S,P,by,W,act,noise,ev,hiders,hunters,finish,occ,
@@ -144,7 +144,7 @@ export function makeMatch(W,o){const R=rng((o.seed||1)*31+7),S={mode:o.mode||"cl
       if(S.exit&&S.t>(S.al||0)){S.al=S.t+2;noise((W.exit.x+.5)*C,1.5,(W.exit.z+.5)*C,70,null,"alarm")}
       for(const L of W.lifts){const D=W.doors[L.door];if(L.go&&S.t>=L.go.at){if(!L.go.busy){const M=W.lifts[L.go.to];for(const p of [...P,...S.things]){const c=cellOf(p.b);if(c[0]===L.x&&c[1]===L.z&&c[2]===L.s&&!(p.hid>=0)){const r=(M.d-L.d)*-PI/2;place(p.b,W,(M.x+.5)*C,(M.z+.5)*C,M.s,ang(p.b.yaw+r));p.fix=(p.fix||0)+1;p.lp=[p.b.x,p.b.z]}}M.go=null;setDoor(W.doors[M.door],1);M.shut=S.t+6;ev("ding",{i:M.i})}L.go=null}
         if(D.open&&S.t>(L.shut||0)&&!L.go&&!P.some(p=>hypot(p.b.x-D.cx,p.b.z-D.cz)<.8))setDoor(D,0)}
-      for(const D of W.doors){if(D.open&&!D.perm&&!D.lock&&D.kind!==E.LIFT&&S.t-(D.tm??-9)>2.2){/* closes behind you, never on somebody */if([...P,...S.things].some(q=>!(q.hid>=0)&&abs(q.b.x-D.cx)<1.7&&abs(q.b.z-D.cz)<1.7&&storey(q.b)===D.s))D.tm=S.t-1.2;else{D.open=0;D.tm=S.t}}const w=D.open?1:0;if(D.a!==w){D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:4.5),0,1)}}
+      for(const D of W.doors){if(D.open&&!D.perm&&!D.lock&&D.kind!==E.LIFT&&S.t-(D.tm??-9)>2.2){/* closes behind you, never on somebody */if([...P,...S.things].some(q=>!(q.hid>=0)&&abs(q.b.x-D.cx)<2.6&&abs(q.b.z-D.cz)<2.6&&storey(q.b)===D.s))D.tm=S.t-1.2;else{D.open=0;D.tm=S.t}}const w=D.open?1:0;if(D.a!==w){D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:6),0,1)}}
       for(const q of W.bats)if(!q.on&&q.back&&S.t>q.back){q.back=0;const l=W.bats.filter(r=>!r.on&&!r.back&&r!==q&&P.every(p=>hypot(p.b.x-r.x,p.b.z-r.z)>12));if(l.length)R.p(l).on=1;else q.on=1}
       for(const p of P){const b=p.b;if(p.to&&S.t>=p.to[1]){const c=p.to[0];p.to=null;place(b,W,...cellC(c),c[2]);p.fix=(p.fix||0)+1;p.lp=[b.x,b.z]}if(p.dis&&S.t>=p.dis.end)undis(p);
         const auto=p.bot||p.away;if(auto){if(S.ph==="wake"||S.t<p.lock||p.orig&&S.ph==="hide"){b.vx=b.vz=0;b.ev.length=0}else if(p.hid>=0){hiderMind(p,LVH,dt)}else{const I=p.role==="h"?hiderMind(p,LVH,dt):seekerMind(p,LVS,dt);if(p.dis){I.x=I.z=0;I.slow=true}if(p.hid<0)step(b,I,W,dt)}

@@ -4,11 +4,11 @@ import {own as ownGL} from "./judosfree.js?v=1";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import * as G from "./owgen.js?v=2";
 import * as B from "./owbody.js?v=2";
-import * as SIM from "./owsim.js?v=3";
+import * as SIM from "./owsim.js?v=4";
 import * as SND from "./owsound.js?v=1";
 import * as NET from "./ownet.js?v=1";
 import * as PR from "./owprog.js?v=1";
-import * as UI from "./owui.js?v=4";
+import * as UI from "./owui.js?v=5";
 import {buildView} from "./owview.js?v=3";
 import {loadSurf,makePost} from "./owmat.js?v=2";
 import {propGeo,freeGeo} from "./owgeo.js?v=1";
@@ -17,7 +17,7 @@ import {makeMap,floorName} from "./owmap.js?v=1";
 import {makeVoice} from "./owvoice.js?v=1";
 const {sin,cos,hypot,PI,min,max,abs,floor,atan2}=Math,{C,H,PT,E}=G,ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v,ang=a=>{a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI},mix=(a,b,k)=>a+(b-a)*k,r2=v=>Math.round(v*100)/100,smooth=k=>k*k*(3-2*k);
 const {esc,IC,mmss}=UI,read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const TIPS=["They can hear you run. They can't hear you wait.","Doors open when you walk into them and close behind you. Both can be heard.","Furniture never moves. Neither should you.","Your light shows you the way. It shows them the way too.","The exit is always reachable. Follow the red light and the alarm.","Water is loud. Carpet is kind."];
+const TIPS=["They can hear you run. They can't hear you wait.","Doors open as you come up to them and close behind you. Both can be heard.","Furniture never moves. Neither should you.","Your light shows you the way. It shows them the way too.","The exit is always reachable. Follow the red light and the alarm.","Water is loud. Carpet is kind."];
 
 export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse=matchMedia("(pointer: coarse)").matches;
   const set=Object.assign({tp:0,vhs:0,sens:1,vol:.9,mus:.8,voice:1,calm:matchMedia("(prefers-reduced-motion: reduce)").matches?1:0,q:"auto",fov:74,nm:""},read("judos-ouwad",{})),keep=()=>write("judos-ouwad",set);
@@ -140,7 +140,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   function snap(o){const s=o.s,first=!MC.s;MC.s=s;MC.sc=o.c;if(!MC.ref)MC.t=s.t+max(0,NET.since(o.c));MC.orig=s.o;MC.blk=o.bl||[];
     if(first){for(const i of s.g)W.gone[i]=1;for(const D of W.doors){const op=s.d.includes(D.i)?1:0;if(op&&!MC.ref){D.open=1;D.a=1;V.door(D,1,1);V.doorDone(D)}}V.pd=true;V.dv++}
     s.p.forEach((q,i)=>{const r=MC.ros[i],f=r&&folk.get(r.id);if(!f)return;const role=q[0]?"s":"h";if(f.role!==role){f.role=role;f.capT=T;if(first||s.t-(s.cp.find(c=>c[1]===r.id)||[0,0,-99])[2]-s.ha>8)f.d.snap()}f.hid=q[2];const d=q[3]||null;if(!!d!==!!f.dis||d&&d[0]!==f.dis[0])setDis(f,d);f.stat=q;if(f.me){me.role=role;me.hidS=q[2];me.disCd=q[4];if(q[13]>me.gave){me.bat=min(100,me.bat+60*(q[13]-me.gave));SND.play("pick",undefined,.7)}me.gave=q[13]}});
-    const op=new Set(s.d);for(const D of W.doors){const w=op.has(D.i)?1:0;if(!MC.ref)D.open=w;if(D.was===undefined)D.was=w;if(w!==D.was){D.was=w;const p={x:D.cx,y:D.s*H+1,z:D.cz};if(w)D.dir=sideOf(D);SND.play(D.kind===E.LIFT?"liftgo":D.style==="iron"||D.style==="cell"||D.style==="exit"?"iron":"door",p,D.kind===E.LIFT?.5:.9,18)}}
+    const op=new Set(s.d);for(const D of W.doors){const w=op.has(D.i)?1:0;if(!MC.ref)D.open=w||D.pre>T?1:0;if(D.was===undefined)D.was=w;if(w!==D.was){D.was=w;const p={x:D.cx,y:D.s*H+1,z:D.cz};SND.play(D.kind===E.LIFT?"liftgo":D.style==="iron"||D.style==="cell"||D.style==="exit"?"iron":"door",p,D.kind===E.LIFT?.5:.9,18)}}
     if(s.ph!=="wake"&&s.ph!=="hide"){const D=W.doors[W.cell.door];D.lock=0;D.perm=1}if(s.x){const D=W.doors[W.exit.door];D.lock=0;D.perm=1}
     const off=new Set(s.sw);W.switches.forEach(w=>{const v=off.has(w.i)?0:1;if(!MC.ref)w.on=v;if(w.was===undefined)w.was=1;if(w.was!==v){w.was=v;SND.play("click",{x:w.x,y:w.s*H+1.2,z:w.z},1,9);for(const i of w.lamps)if(!W.lights[i].dead)V.LT.set(i,v);V.pd=true}});
     for(const i of s.bk||[]){const l=W.lights[i];if(l&&!l.offd){l.offd=1;l.dead=l.broken=1;V.LT.set(i,0);V.pd=true}}
@@ -152,7 +152,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
     if(first&&!MC.ref){const mine=s.p[MC.seat.get(selfId())],q=(o.f||[]).find(f=>f[0]===MC.seat.get(selfId()));if(s.ph==="wake"||!q){const own=SIM.makeMatch(W,{...refOpt(),things:0});/* everybody can work out the same first places */const p=own.by.get(selfId());if(s.ph==="wake"||s.ph==="hide"&&s.t<20)B.place(me.b,W,p.b.x,p.b.z,B.storey(p.b)),me.b.y=p.b.y,me.yaw=p.b.yaw}MC.evN=max(0,s.en-2);if(s.ph!=="wake"){lids(1);MC.wk=1}}
     for(const e of o.e||[])if(e.n>MC.evN){MC.evN=e.n;happened(e)}
     if(s.ph!==MC.ph){MC.ph=s.ph}if(s.ph==="end"&&!MC.ended)finale(s.w)}
-  const sideOf=D=>{/* away from whoever stands nearest */let b=null,bd=3;for(const f of folk.values()){const d=hypot(f.x-D.cx,f.z-D.cz);if(d<bd){bd=d;b=f}}if(!b)return 1;return(D.ax===0?b.x-D.cx:b.z-D.cz)>0?(D.ax===0?1:1):-1};
+  const sideOf=D=>{/* away from whoever stands nearest */let b=null,bd=3;for(const f of folk.values()){const d=hypot(f.x-D.cx,f.z-D.cz);if(d<bd){bd=d;b=f}}if(!b)return 1;return(D.ax===0?b.x-D.cx:b.z-D.cz)>0===(D.ax===0)?1:-1};
   const nmOf=id=>{const f=folk.get(id);return f?f.me?"You":f.nm:"Somebody"};
   function happened(e){const mine=e.who===selfId(),at=e.x!=null?{x:e.x,y:e.y+1,z:e.z}:null;
     if(e.k==="hide"){MC.wk=1;lids(1);if(me.role==="s")say("You are the first seeker","The door opens when the time is up",5);else say("Hide","One of you is locked in a room. The door opens in 90 seconds.",5)}
@@ -234,9 +234,9 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
     /* beams of the others */const l=[];for(const f of folk.values())if(f.torch&&f.hid<0&&!f.dis&&!(f.me&&(mode==="match"||mode==="lobby")&&!cine)&&hypot(f.x-cam.position.x,f.z-cam.position.z)<26)l.push({x:f.x-sin(f.yaw)*.4,y:f.y+1.1,z:f.z-cos(f.yaw)*.4,dx:-sin(f.yaw),dz:-cos(f.yaw),c:TORCH[f.cos.torch]?TORCH[f.cos.torch].c:[1,.95,.84],p:1.5});if(mode==="menu"){l.length=0;l.push({x:cam.position.x-.5,y:2,z:cam.position.z+1.1,dx:1,dz:0,all:1,r:7,c:[1,.86,.55],p:.62})}if((beamN=(beamN+1)%4)===0||l.length!==beamL){beamL=l.length;V.DY.update(W,cam.position.x,cam.position.z,clamp(floor((cam.position.y-.3)/H),0,2),l)}}let beamN=0,beamL=0;
 
   /* ---- you ---- */
-  /* walk into a closed door (or a secret wall) and it opens. In an open one you slide to the middle and don't hang on the frame */
-  function doors(I,dt){if(I.l<.45||me.dis||me.hid>=0)return;const b=me.b,s=B.storey(b);for(const D of W.doors){if(D.s!==s||D.kind!==E.DOOR&&D.kind!==E.SECRET||D.lock)continue;const nx=D.ax===0,far=.85+hypot(b.vx,b.vz)*.24,n=nx?D.cx-b.x:D.cz-b.z,u=nx?D.cz-b.z:D.cx-b.x,go=(nx?I.x:I.z)*(n>0?1:-1)/I.l;if(abs(n)>max(.95,far)||abs(u)>.95||go<.5)continue;
-      if(!D.open){if(abs(n)<(D.kind===E.SECRET?.7:far)&&T>(me.autoD||0)){me.autoD=T+.5;ask("door",D.i)}}else if(abs(n)<.95&&abs(u)>.12&&D.a>.4){const m=clamp(u,-1,1)*min(1,dt*10);/* running in at an angle: the frame turns you straight */if(nx){b.z+=m;if(b.vz*u<0)b.vz=0}else{b.x+=m;if(b.vx*u<0)b.vx=0}}return}}
+  /* a door opens as soon as you are in front of it: close, lined up and facing it (or heading for it). A secret wall still wants a push. In an open one you slide to the middle and don't hang on the frame */
+  function doors(I,dt){if(me.dis||me.hid>=0)return;const b=me.b,s=B.storey(b),push=I.l>=.45;for(const D of W.doors){if(D.s!==s||D.kind!==E.DOOR&&D.kind!==E.SECRET||D.lock)continue;const nx=D.ax===0,n=nx?D.cx-b.x:D.cz-b.z,u=nx?D.cz-b.z:D.cx-b.x;if(abs(n)>1.75||abs(u)>.95)continue;const to=n>0?1:-1,go=push?(nx?I.x:I.z)*to/I.l:0,face=(nx?-sin(me.yaw):-cos(me.yaw))*to,secret=D.kind===E.SECRET;
+      if(!D.open){if((secret?go>=.5&&abs(n)<.7:abs(n)<.45||face>.55||go>=.5)&&T>(D.askT||0)){D.askT=T+.35;ask("door",D.i);if(!MC.ref&&!secret){/* don't wait for the host to answer */D.pre=T+.9;D.open=1}}}else if(go>=.5&&abs(n)<.95&&abs(u)>.12&&D.a>.4){const m=clamp(u,-1,1)*min(1,dt*10);/* running in at an angle: the frame turns you straight */if(nx){b.z+=m;if(b.vz*u<0)b.vz=0}else{b.x+=m;if(b.vx*u<0)b.vx=0}}}}
   function selfMove(dt){const f=folk.get(selfId());if(!f)return;const b=me.b,lock=busy()||(MC&&MC.ph==="hide"&&me.role==="s"&&false);me.hid=mode==="match"?me.hidS??-1:-1;const I=wish(dt);me.moving=I.l;
     if(mode==="match"&&(me.hid>=0)){const p=W.props[me.hid];if(me.wasHid!==me.hid){me.wasHid=me.hid;me.torch=false;me.run=false;p.off=1;V.pd=true;me.inP=p;me.hideYaw=p.r+PI;me.yaw=me.hideYaw;me.pitch=0;SND.play("door",null,.35);SND.play("cloth",null,.8);me.inT=T}b.x=p.x;b.z=p.z;b.y=p.y;b.vx=b.vz=0;const o=ang(me.yaw-me.hideYaw);me.yaw=me.hideYaw+clamp(o,-.95,.95);me.pitch=clamp(me.pitch,-.45,.4);if(I.l>.75){me.outT=(me.outT||0)+dt;if(me.outT>.55){me.outT=0;if(T-me.inT>.6)ask("unhide")}}else me.outT=0}
     else{if(me.wasHid>=0){me.wasHid=-1;if(me.inP){me.inP.off=0;me.inP=null;V.pd=true}SND.play("creak",null,.5);me.st=0}if(lock){b.vx=b.vz=0;b.ev.length=0}else{if(me.sit&&I.l>.2)me.sit=0;const inp={x:I.x,z:I.z,run:I.run&&!me.dis,st:me.dis?0:me.st,jump:!!me.jump&&!me.dis,slow:!!me.dis};me.jump=0;let q=min(dt,.1);while(q>0){const h=min(q,1/60);B.step(b,inp,W,h);inp.jump=false;q-=h}if(b.st!==me.st&&!me.dis&&me.st<b.st)me.tight=T;if(mode==="match")doors(I,dt)}
@@ -298,7 +298,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
 
   /* =============== EVERY FRAME =============== */
   let raf=0,last=performance.now(),netT=0,vT=0,chaseL=0,seeT=0,zoneT=0;
-  function world(dt){/* doors, lamps, dark zones, small meshes */if(!MC)return;if(!W.gone2)W.gone2=new Set();for(const D of W.doors){if(!MC.ref&&MC.on){const w=D.open?1:0;if(D.a!==w)D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:4.5),0,1)}if(D.shown!==D.a){const d0=D.shown||0;D.shown=D.a;V.door(D,smooth(D.a));if(D.a===1||D.a===0||(d0<.03)!==(D.a<.03)||(d0<.45)!==(D.a<.45))V.doorDone(D)}}
+  function world(dt){/* doors, lamps, dark zones, small meshes */if(!MC)return;if(!W.gone2)W.gone2=new Set();for(const D of W.doors){if(!MC.ref&&MC.on){const w=D.open?1:0;if(D.a!==w)D.a=clamp(D.a+(w?1:-1)*dt*(D.kind===E.LIFT?1.6:6),0,1)}if(D.shown!==D.a){const d0=D.shown||0;if(!d0)D.dir=sideOf(D);D.shown=D.a;V.door(D,smooth(D.a));if(D.a===1||D.a===0||(d0<.03)!==(D.a<.03)||(d0<.45)!==(D.a<.45))V.doorDone(D)}}
     for(let i=0;i<12;i++){let v=1;for(const b of MC.blk||[])if(b[0].includes(i)&&MC.t>b[1]&&MC.t<b[2]){const a=MC.t-b[1],c=b[2]-MC.t;v=a<.7&&!set.calm?(sin(a*40)>0?.5:.05):c<.5?.5:.03}if(MC.mode==="nightmare")v*=.72;if(MC.power&&v>.9)v=1.12;V.dim(i,v)}
     const U=V.U;U.uExit.value+=((MC.s&&MC.s.x?1:0)-U.uExit.value)*ease(3,dt);U.uAlarm.value+=((MC.s&&MC.s.x&&mode!=="res"&&mode!=="replay"?(set.calm?.35:.75):mode!=="replay"&&MC.s&&MC.s.l&&MC.ph==="hunt"?.16:0)-U.uAlarm.value)*ease(1.2,dt);
     if(!W.batM&&MC.on){W.batM=1;for(const b of W.bats){b.mesh=new THREE.Mesh(propGeo(THREE,"battery"),V.M.solid);b.mesh.position.set(b.x,b.y+.005,b.z);b.mesh.visible=!!b.on;b.mesh.rotation.y=b.i;sc.add(b.mesh)}for(const w of W.switches){const m=new THREE.Mesh(propGeo(THREE,"lever"),V.M.solid);m.scale.setScalar(.5);m.position.set(w.x+(w.d===0?-.0:w.d===2?0:0),w.s*H+.62,w.z);m.rotation.y=[-PI/2,PI,PI/2,0][w.d];w.mesh=m;sc.add(m)}}if(T>seeT){seeT=T+.3;for(const b of W.bats)if(b.mesh)b.mesh.visible=!!b.on&&V.isSeen(b.x,b.z,b.s);for(const w of W.switches)if(w.mesh)w.mesh.visible=V.isSeen(w.x,w.z,w.s)}
