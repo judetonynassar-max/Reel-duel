@@ -44,7 +44,7 @@ export function makeBank(data,judos,o={}){const LANGS=data.langs||['en','ar','lb
     build,mine,stats(){const q=new Set(),f=new Set();for(const c of cats.values())for(const x of c.F){for(const l of x.L)q.add(x.f+"/"+x.dir+l);f.add(x.f)}return{cats:cats.size,questions:q.size,facts:f.size}}};return B}
 /* why a match cannot start yet, or "" */
 export function preflight(B,n){const c=B.all();if(!c.length)return"There is no category with enough questions. A category of your own needs "+MINE+" checked questions.";const thin=c.filter(x=>x.my&&x.F.length<MINE);if(thin.length)return thin[0].en+" needs "+MINE+" questions.";if(c.every(x=>x.my)&&c.reduce((a,x)=>a+x.F.length,0)<n*8)return`${n} contestants need at least ${n*8} questions of your own. You have ${c.reduce((a,x)=>a+x.F.length,0)}. Add more, or mix them with the Judos questions.`;return""}
-let RAW=null;export async function load(){if(RAW)return RAW;const g=async f=>{const r=await fetch(new URL(f,import.meta.url));if(!r.ok)throw new Error("Couldn't load the questions.");return r.json()};const[a,b]=await Promise.all([g("./floorbank.json?v=3"),g("./questions.json").catch(()=>null)]);return RAW=[a,b]}
+let RAW=null;export async function load(){if(RAW)return RAW;const g=async f=>{const r=await fetch(new URL(f,import.meta.url));if(!r.ok)throw new Error("Couldn't load the questions.");return r.json()};const[a,b]=await Promise.all([g("./floorbank.json?v=4"),g("./questions.json").catch(()=>null)]);return RAW=[a,b]}
 export const bankFrom=async o=>{const[a,b]=await load();return makeBank(a,b,o)};
 export const picUrl=i=>i?i.u||new URL("./img/floor/"+i.f+".webp",import.meta.url).href:"";
 /* own questions travel between two referees only in a scrambled form, so nobody reads the answers by accident */

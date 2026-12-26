@@ -23,3 +23,30 @@ El ered b 3ayn emmo>ghazal / Yalli bayto men 2zez>ma byerashe2 el nes bel 7jar /
 # arabwords
 > How do you say "{}" in Arabic, in English letters? | What does the Arabic word "{}" mean?
 sun>shams / book>kitab / water>maa / door>bab / sea>bahr / heart>qalb / moon>qamar / school>madrasa / snow>thalj / freedom>hurriya / kitchen>matbakh / dream>hulm / window>nafiza / bridge>jisr / forest>ghaba / neighbour>jar / key>miftah / soldier>jundi / justice>adala / shadow>zill / earthquake>zilzal / patience>sabr / wisdom>hikma / wheat>qamh / lightning>barq / harvest>hasad / island>jazira / nostalgia>hanin / conscience>damir / lion>asad / butterfly>farasha / elephant>fil / camel>jamal / giraffe>zarafa / apple>tuffah / grapes>inab / pomegranate>rumman / honey>asal
+
+# lebtv | Lebanese TV | - | Cinema & TV
+> Who hosted the show "{}"? | Which of these shows did {} host?
+Ahmar Bil Khat El 3arid>Malek Maktabi / Kalam El Nas>Marcel Ghanem / Hayda 7aki>Adel Karam / La Hon W Bass>Hicham Haddad / Talk of the Town>Mona Abou Hamze / Man Sayarba7 Al Malyoun>George Kordahi / Menna W Jerr>Pierre Rabbat / Heik Menghanni>Maya Diab / Hartakji>Hicham Haddad
+# lebtv
+> Who played {}? | Which role did {} play?
+Abou Salim>Salah Tizani / Jabal in Al Hayba>Taim Hassan / Abou Melhem>Adib Haddad / Fares in 3arous Beirut>Dhafer L'Abidine / Bayan in Khamsa W Nos>Nadine Nassib Njeim / Fehmen in Abou Salim>Mahmoud Mabsout / Sitt Zarifeh in Al M3allmeh Wal Oustaz>Layla Karam / Thurayya in 3arous Beirut>Carmen Bsaibes / the young woman teacher in Al M3allmeh Wal Oustaz>Hind Abi Lamaa / Barhoum in Al M3allmeh Wal Oustaz>Ibrahim Maraachli / Alia in Al Hayba>Nadine Nassib Njeim / Nour Rahme in Al Hayba, season 3>Cyrine Abdelnour / Maryam in Al Hayba, season 2>Valerie Abou Chacra / As3ad in Abou Salim>Abdallah Homsi / Ghimar in Khamsa W Nos>Kosai Khauli / Jad in Khamsa W Nos>Motasem Al Nahar / Shukri Shukrallah in Abou Salim>Salah Sobh / Yara in Khamsa W Nos>Cynthia Samuel / Suzane in Khamsa W Nos>Roula Hamadeh
+# lebtv
+> {}? | -
+Which channel showed Star Academy>LBCI / Which channel showed Abou Salim and Abou Melhem>Télé Liban / Which channel launched in 1985 as Lebanon's first private one>LBCI / Which channel made Superstar in 2003>Future TV / Which channel showed Talk of the Town>MTV / What does the channel name Al Jadeed mean>The New One / In which year did television start in Lebanon>1959 / Who won the first Superstar in 2003>Diana Karazon / What was the original foreign format of Superstar>Pop Idol / Who sat on the jury of Arabs Got Talent from its first season>Najwa Karam
+~ LBCI / MTV / Télé Liban / Future TV / OTV
+~ The New One / The News / The Best / The First
+~ 1959 / 1943 / 1975 / 1968
+~ Diana Karazon / Ruwaida Attieh / Melhem Zein / Ayman Al Aatar
+~ Pop Idol / The X Factor / The Voice / Star Search
+~ Najwa Karam / Elissa / Nancy Ajram / Haifa Wehbe
+
+# arabpop | 90s & 2000s Arabic pop | - | Music
+> Who sang "{}"? | Which of these songs is by {}?
+Akhasmak Ah>Nancy Ajram / Amarain>Amr Diab / Agoul Ahwak>Haifa Wehbe / 3ayshalak>Elissa / Arabiyon Ana>Yuri Mrakadi / El Tannoura>Fares Karam / Mandam 3aleik>Nawal Al Zoghbi / Leih Beydary Keda>Ruby / Lawn 3oyounak>Nancy Ajram / Bastanak>Elissa / Ma Bsma7lak>Najwa Karam / Nour El Shams>Pascale Machaalani / Inzil Ya Gamil>Walid Toufic / Nari Narain>Hisham Abbas / Kamannana>Mohamed Fouad / Ya 7ayat Albi>Haifa Wehbe / Wala 3ala Balo>Amr Diab / El Layali>Nawal Al Zoghbi / Moghram Ya Leil>Ragheb Alama / Zaman>Amal Hijazi / Baddy Doub>Elissa / 3awedony>Amr Diab / Youm Wara Youm>Samira Said / Maghroumeh>Najwa Karam / Baya3 El Ward>Amal Hijazi / Elaab>Maria / Mas W Louly>Diana Haddad / Allah 3aleik Ya Sidi>Ehab Tawfik / Meshkelni>Rashed Al Majed / 7abeit Ya Leil>Nawal Al Zoghbi / Ana Wel Shog>Myriam Fares / Albi Mal>Ramy Ayach / Sidi Wisalak>Angham / Al Sood 3oyouno>Moustafa Amar / Saharouni El Leil>Ragheb Alama / 3ayza El Radd>Nawal Al Zoghbi
+
+# lebhistory | Lebanese history | - | Lebanon
+> In which year: {}? | What happened in {}?
+the National Museum of Beirut opened>1942 / Georgina Rizk became Miss Universe>1971 / the first Baalbeck Festival>1956 / Casino du Liban opened>1959 / Lebanon hosted football's Asian Cup>2000 / Gibran published The Prophet>1923 / the American University of Beirut was founded>1866 / Middle East Airlines was founded>1945 / the Beirut-Damascus railway opened>1895 / Saint Joseph University was founded>1875 / Beirut was World Book Capital>2009 / Lebanon first took part in the Olympics>1948 / the Pan Arab Games came to Beirut>1957 / the Lebanese University was founded>1951 / Baalbek, Byblos, Tyre and Anjar joined the World Heritage List>1984 / the Qadisha Valley joined the World Heritage List>1998 / the carriage road from Beirut to Damascus was finished>1863 / the lower Jeita Grotto was discovered in modern times>1836 / a press at Qozhaya printed its famous psalter>1610 / a great earthquake destroyed Roman Beirut>551
+# lebhistory
+> What is {} known for in history or legend? | Who or what is known for {}?
+the murex sea snail>giving the Phoenicians their purple dye / Elissa of Tyre (Dido)>founding Carthage / Europa of Tyre>giving her name to a continent / Cadmus of Tyre>taking the alphabet to the Greeks / Ahiram's sarcophagus>its early Phoenician alphabet text / the cedar of Lebanon>its wood in ancient ships and temples / Roman Berytus>its famous law school / King Hiram of Tyre>sending cedar wood to King Solomon / Boutros Al Boustani>writing a great Arabic dictionary and encyclopedia / Porphyry of Tyre>being a philosopher / Rayak>its railway workshops / Melqart>being the chief god of Tyre / Egbert of Ksar Akil>being a prehistoric child's skeleton
