@@ -1,0 +1,9 @@
+/* how long does somebody who never moves survive? node hunt.cjs dir matches dur level mode */
+const fs=require("fs"),os=require("os"),path=require("path");const [,,root,n="40",dur="360",lv="adaptive",mode="classic",np0="8"]=process.argv,dir=fs.mkdtempSync(path.join(os.tmpdir(),"hu-"));
+for(const f of ["owgen","owbody","owsim"])fs.writeFileSync(path.join(dir,f+".mjs"),fs.readFileSync(path.join(root,f+".js"),"utf8").replace(/\.js\?v=\d+/g,".mjs"));
+(async()=>{const im=f=>import("file://"+path.join(dir,f+".mjs")),G=await im("owgen"),B=await im("owbody"),S=await im("owsim");const T=[],E=[],np=+np0;let last=0,never=0;
+for(let k=0;k<+n;k++){const W=B.solids(G.generate(k*131+5,np)),M=S.makeMatch(W,{mode,dur:+dur,level:lv==="adaptive"?lv:+lv,things:1,ros:Array.from({length:np},(_,i)=>({id:i?"b"+i:"me",nm:"x",bot:i?1:0})),seed:k*17+3});const me=M.by.get("me");if(me.role==="s")continue;let hid=0,hid2=0;const R=G.rng(k+9);
+ while(M.S.ph!=="end"&&M.S.t<4000){M.tick(1/30);if(!hid&&M.S.ph==="hide"&&M.S.t>40){/* a good player: picks any free hiding place in the building */for(let q=0;q<60&&!hid;q++){const h=R.p(W.hides);if(!W.gone[h.i]&&!M.occ.has(h.i)&&Math.hypot(h.x-me.b.x,h.z-me.b.z)<60){B.place(me.b,W,h.sx,h.sz,h.s);me.lp=[me.b.x,me.b.z];if(M.act("me","hide",h.i))hid=1}}}
+  if(me.role==="s")break;if(M.S.exit&&M.S.lastId==="me"&&!hid2){hid2=1;last++;E.push(M.S.t-M.S.huntAt)}}
+ if(me.role==="s")T.push(me.capAt-M.S.huntAt);else never++}
+const q=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a.length?Math.round(a[Math.min(a.length-1,a.length*p|0)]):"-"};console.log(root.split("/").pop(),"dur",dur,lv,mode,"players",np,"| found:",T.length,"seconds 10/50/90/max:",q(T,.1),q(T,.5),q(T,.9),q(T,1),"| became the last one:",last,"exit open at 50/90/max",q(E,.5),q(E,.9),q(E,1),"| still hidden after an hour:",never);fs.rmSync(dir,{recursive:true})})();

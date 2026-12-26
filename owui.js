@@ -1,5 +1,5 @@
 /* OUWAD KHALFIYE · the words and buttons. Only text and markup, no game logic. */
-import {MODES} from "./owsim.js?v=1";
+import {MODES} from "./owsim.js?v=2";
 export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const mmss=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+":"+String(t%60).padStart(2,"0")};
 const v=(d,x="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}${x}</svg>`;
