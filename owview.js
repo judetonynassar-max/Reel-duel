@@ -3,7 +3,7 @@
 import {C,H,NS,E,Z,PT,DX,DZ} from "./owgen.js?v=1";
 import {Geo,L as LY,KIND,propGeo,lampGeo,VAR} from "./owgeo.js?v=1";
 import {makeLight,makeDyn} from "./owlight.js?v=1";
-import {makeMats,SIGN} from "./owmat.js?v=1";
+import {makeMats,SIGN} from "./owmat.js?v=2";
 const {sin,cos,PI,abs,min,max,floor,hypot}=Math,T=.075,CH=4;
 const rnd=(a,b=0,c=0)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-floor(v)};
 /* walls, floor and ceiling of each environment. w: wall, d: lower part of the wall [height, surface, colour], s: stripes [from, to, surface, colour], b: skirting */
