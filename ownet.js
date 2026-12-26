@@ -24,7 +24,7 @@ export async function enter(code,meta,cb,check){const f=await init(),make=!code;
   const oops=e=>{console.error("ouwad room",e);if(alive&&++fails===3)cb.error&&cb.error("Your moves aren't reaching the room. Check your internet.")},fine=()=>{fails=0};
   const hook=()=>{for(const k of own)R(k).onDisconnect().remove().catch(()=>{})},put=()=>wr("_m",mine).then(fine);
   const host=()=>{let b=[mine.jt,id];for(const p of P.values())if(p.m&&(p.m.jt<b[0]||p.m.jt===b[0]&&p.id<b[1]))b=[p.m.jt,p.id];return b[1]};
-  const read=s=>{const v=s.val();if(!alive||!v||typeof v.p!=="string")return;const m=/^(k[a-z0-9]+?)(?:_([mbwv])(k[a-z0-9]+)?)?$/.exec(s.key);if(!m||m[1]===id)return;let o;try{o=JSON.parse(v.p)}catch(e){return}const pid=m[1],k=m[2];if(k==="v"){if(m[3]===id)cb.signal&&cb.signal(pid,o);return}
+  const read=s=>{const v=s.val();if(!alive||!v||typeof v.p!=="string")return;const m=/^(k[a-z0-9]+?)(?:_([mbwvx])(k[a-z0-9]+)?)?$/.exec(s.key);if(!m||m[1]===id)return;let o;try{o=JSON.parse(v.p)}catch(e){return}const pid=m[1],k=m[2];if(k==="v"){if(m[3]===id)cb.signal&&cb.signal(pid,o);return}if(k==="x"){if(m[3]===id)cb.note&&cb.note(pid,o);return}
     let p=P.get(pid);if(!p)P.set(pid,p={id:pid,m:null});if(k==="m"){if(typeof o!=="object"||!o)return;const fresh=!p.m;p.m=o;cb.meta&&cb.meta(p,fresh)}else if(k==="b"){Array.isArray(o)&&cb.crowd&&cb.crowd(p,o)}else if(k==="w"){o&&cb.world&&cb.world(p,o)}else if(Array.isArray(o))cb.state&&cb.state(p,o)};
   const gone=s=>{const m=/^(k[a-z0-9]+)_m$/.exec(s.key);if(!m)return;const p=P.get(m[1]);if(p){P.delete(m[1]);cb.left&&cb.left(p)}};
   const con=f.db.ref(".info/connected"),onCon=s=>{const v=s.val()===true;if(!alive)return;if(v&&!online){hook();put().catch(oops);lastTxt=""}if(v!==online){online=v;cb.online&&cb.online(v)}};
@@ -35,7 +35,8 @@ export async function enter(code,meta,cb,check){const f=await init(),make=!code;
     /* the referee's two messages: people it moves (often) and the state of the world (when it changes) */
     fast(a,ms=150){const n=performance.now();if(n-(T.b||0)<ms)return;T.b=n;wr("_b",a).catch(oops)},
     world(o,force){const n=performance.now();if(!force&&n-(T.w||0)<170)return false;T.w=n;wr("_w",o).then(fine).catch(oops);return true},
-    quiet(){for(const k of ["_b","_w"])if(own.has(k)){R(k).remove().catch(()=>{});own.delete(k)}},
+    quiet(){for(const k of ["_b","_w",...[...own].filter(k=>k.startsWith("_x"))])if(own.has(k)){R(k).remove().catch(()=>{});own.delete(k)}},
+    /* the referee tells one phone something the others must not show */note(to,o){wr("_x"+to,o).catch(oops)},
     signal(to,o){wr("_v"+to,o).catch(oops)},meta(o){Object.assign(mine,o);put().catch(oops)},get mine(){return mine},
     /* the public list */
     advertise(o){const r=f.db.ref(OPEN+"/"+code);if(!o){if(adv){adv=null;r.onDisconnect().cancel().catch(()=>{});r.remove().catch(()=>{})}return}const t=JSON.stringify(o);if(t===adv&&performance.now()-advT<15000)return;if(!adv)r.onDisconnect().remove().catch(()=>{});adv=t;advT=performance.now();r.set({by:f.uid,p:t,t:f.TS}).catch(oops)},

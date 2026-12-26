@@ -1,6 +1,6 @@
 /* Ouwad Khalfiye: buildings, movement and whole matches, played by the computer. Run: node tests/ouwad.cjs [worlds] [matches] */
 const assert=require("node:assert/strict"),fs=require("fs"),os=require("os"),path=require("path");const root=path.join(__dirname,".."),dir=fs.mkdtempSync(path.join(os.tmpdir(),"ow-"));
-for(const f of ["owgen","owbody","owsim"])fs.writeFileSync(path.join(dir,f+".mjs"),fs.readFileSync(path.join(root,f+".js"),"utf8").replace(/\.js\?v=\d+/g,".mjs"));
+for(const f of ["owgen","owbody","owsim","owzone"])fs.writeFileSync(path.join(dir,f+".mjs"),fs.readFileSync(path.join(root,f+".js"),"utf8").replace(/\.js\?v=\d+/g,".mjs"));
 (async()=>{const im=f=>import("file://"+path.join(dir,f+".mjs")),G=await im("owgen"),B=await im("owbody"),S=await im("owsim");const nW=+process.argv[2]||60,nM=+process.argv[3]||2;let worlds=0,routes=0;
 /* every building: twelve environments, one piece, reachable exit, hiding places, objectives */
 for(const np of [2,4,8,12,16])for(let k=0;k<nW;k++){const W=B.solids(G.generate(k*7919+np,np));worlds++;assert.equal(new Set(W.order).size,12);const seen=G.flood(W,...W.spawns[0],{noLift:1,locks:1});for(let z=0;z<12;z++)assert.ok(W.walk.some(c=>W.zone[W.i(...c)]===z&&seen[W.i(...c)]),"environment "+z+" reachable, seed "+k);

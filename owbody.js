@@ -1,6 +1,6 @@
 /* OUWAD KHALFIYE · how a body moves: walking, running, crouching, crawling, jumping, breath, walls, doors, stairs, water and furniture.
    People, computer players and monsters all use this same file, with the same top speed. */
-import {C,H,NS,E,PT,floorAt,DX,DZ} from "./owgen.js?v=2";
+import {C,H,NS,E,PT,floorAt,DX,DZ} from "./owgen.js?v=3";
 export const CFG={walk:2.25,run:4.7,crouch:1.35,crawl:.95,jump:5,g:14.5,r:.29,tall:[1.72,1.15,.62],eye:[1.6,1.02,.42],drain:12,rest:9.5,back:28,disguised:1};
 const {abs,min,max,hypot,floor}=Math;
 export const surfOf=(W,x,z,y)=>{const s=max(0,min(NS-1,floor((y+.3)/H))),cx=x/C|0,cz=z/C|0;if(!W.in(cx,cz,s))return"concrete";let i=W.i(cx,cz,s);if(W.voidc[i]&&s>0)i=W.i(cx,cz,s-1);if(W.liq[i])return W.lk[i]===2?"balls":"water";if(W.sty[i]===2||W.sty[i]===4&&W.zone[i]===9)return"metal";return["carpet","carpet","tile","concrete","carpet","tile","metal","tile","carpet","concrete","tile","concrete","concrete","concrete"][W.zone[i]]||"concrete"};
@@ -26,7 +26,7 @@ export function step(b,inp,W,dt){b.hit=0;const s=storey(b);if(inp.st!==b.st&&(in
   const l=hypot(inp.x,inp.z),moving=l>.08;let run=!!inp.run&&moving&&b.st===0&&!b.tired&&!inp.slow;
   if(run){b.stam=max(0,b.stam-CFG.drain*dt);b.rest=.8;if(b.stam<=0){b.tired=1;b.ev.push("tired")}}else{b.rest-=dt;if(b.rest<=0)b.stam=min(100,b.stam+CFG.rest*(moving?.75:1)*dt);if(b.tired&&b.stam>=CFG.back)b.tired=0}
   const cx=b.x/C|0,cz=b.z/C|0,i=W.in(cx,cz,s)?W.i(cx,cz,s):0,lq=W.voidc[i]&&s>0?0:W.liq[i];b.water=lq&&b.y-s*H<-.15?W.lk[i]||1:0;
-  let sp=inp.slow?CFG.disguised:b.st===2?CFG.crawl:b.st===1?CFG.crouch:run?CFG.run*(b.stam<22?.82+.18*b.stam/22:1):CFG.walk;if(b.water)sp*=.72;b.run=run?1:0;
+  let sp=inp.slow?CFG.disguised:b.st===2?CFG.crawl:b.st===1?CFG.crouch:run?CFG.run*(b.stam<22?.82+.18*b.stam/22:1):CFG.walk;if(b.water)sp*=.72;if(b.boost)sp*=b.boost;b.run=run?1:0;
   const k=l>1?1/l:1,wx=inp.x*k*sp,wz=inp.z*k*sp,ac=b.gnd?(moving?13:15):2.6,e=1-Math.exp(-ac*dt);b.vx+=(wx-b.vx)*e;b.vz+=(wz-b.vz)*e;
   if(inp.jump&&b.gnd&&b.st<2&&!inp.slow){b.vy=CFG.jump*(b.water?.85:1);b.gnd=false;b.air=0;if(b.st===1&&fits(W,b,0))b.st=0;b.ev.push("jump")}
   /* sideways, one axis at a time, so you slide along ledges */

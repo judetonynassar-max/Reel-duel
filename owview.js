@@ -1,9 +1,9 @@
 /* OUWAD KHALFIYE · the place you see. Turns the world of owgen.js into walls, rooms, stairs, pools and furniture.
    It is built in blocks of 4 x 4 squares, only when you come near, and only what can be seen from where you stand is drawn. */
-import {C,H,NS,E,Z,PT,DX,DZ} from "./owgen.js?v=2";
+import {C,H,NS,E,Z,PT,DX,DZ} from "./owgen.js?v=3";
 import {Geo,L as LY,KIND,propGeo,lampGeo,VAR} from "./owgeo.js?v=1";
-import {makeLight,makeDyn} from "./owlight.js?v=2";
-import {makeMats,SIGN} from "./owmat.js?v=2";
+import {makeLight,makeDyn} from "./owlight.js?v=3";
+import {makeMats,SIGN} from "./owmat.js?v=3";
 const {sin,cos,PI,abs,min,max,floor,hypot}=Math,T=.075,CH=4;
 const rnd=(a,b=0,c=0)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-floor(v)};
 /* walls, floor and ceiling of each environment. w: wall, d: lower part of the wall [height, surface, colour], s: stripes [from, to, surface, colour], b: skirting */
@@ -136,7 +136,7 @@ export function buildView(THREE,W,scene,surf,o={}){
   const h1=n=>{const v=sin(n*91.345)*47453.5453;return v-floor(v)};
   const flick=(p,t)=>{if(!p)return 1;const q=t*(1+h1(p)*.6)+p*3.7;if(U.uCalm.value)return .72+.22*sin(q*.9);const k=floor(q*11),s=floor(q*.45),n=h1(k+p*1.3);return h1(s+p)>.42?.96:n>.5?1:n*.35};
   const plot=(x,z)=>W.PL>90?0:max(0,min(2,floor((z/C-1)/W.PL)))*4+max(0,min(3,floor((x/C-1)/W.PL)));
-  function glow(all){const t=U.uT.value;for(const [m,n,L] of seenL){if(!all&&!L.fl&&!moving)continue;const v=L.on?flick(L.fl?1+L.fl%254:0,t)*U.uDim.value[plot(L.x,L.z)]:.012;m.setColorAt(n,col.setRGB(L.c[0]*v,L.c[1]*v,L.c[2]*v));m.instanceColor.needsUpdate=true}}
+  function glow(all){const t=U.uT.value;for(const [m,n,L] of seenL){if(!all&&!L.fl&&!moving)continue;const zn=U.uZon.value?U.uZn.value[L.s*12+plot(L.x,L.z)]:0;if(zn>1){/* closed: some of the lamps burn red, the others are dead */const k=min(1,zn-1),v=L.i%3!==1&&!L.exit?.95*k:.012;m.setColorAt(n,col.setRGB(v,v*.07,v*.05));m.instanceColor.needsUpdate=true;continue}const v=L.on?flick(L.fl?1+L.fl%254:0,t)*U.uDim.value[plot(L.x,L.z)]*(zn>0?U.uCalm.value?.8:h1(floor(t*9)+floor(L.x*.12))>.38?1:.42:1):.012;m.setColorAt(n,col.setRGB(L.c[0]*v,L.c[1]*v,L.c[2]*v));m.instanceColor.needsUpdate=true}}
   let moving=false;
 
   /* ---- doors: they turn on their hinge ---- */
@@ -174,6 +174,8 @@ export function buildView(THREE,W,scene,surf,o={}){
     /* a door finished moving: the light changes */
     doorDone(D){V.dv++;LT.door(D)},
     dim(i,v){if(U.uDim.value[i]!==v){U.uDim.value[i]=v;moving=true}},
+    /* 36 numbers, one for each environment on each floor: 0 safe, up to 1 closing soon, up to 2 closed */
+    zone(a){const Z2=U.uZn.value;let on=0;for(let i=0;i<36;i++){const v=a?a[i]:0;if(v!==Z2[i]||v>0&&v<2){Z2[i]=v;moving=true}if(v)on=1}U.uZon.value=on},
     tick(t,dt,cam,q={}){U.uT.value=t%5000;LT.flush();glow(moving);moving=false;const x=cam.position.x/C|0,z=cam.position.z/C|0,s=max(0,min(NS-1,floor((cam.position.y-.3)/H)));if(W.in(x,z,s)){const S=ST[min(13,W.zone[W.i(x,z,s)])]||ST[12];fogT.set(S.fog).multiplyScalar(q.dark?.5:1);const k=first?1:1-Math.exp(-dt*1.6);first=false;U.uFogC.value.lerp(fogT,k);U.uFogD.value+=((S.d0*(q.dark?1.35:1))-U.uFogD.value)*k;U.uPool.value+=((W.zone[W.i(x,z,s)]===Z.pools&&U.uDet.value?1:0)-U.uPool.value)*k;dust.material.uniforms.uL.value=LT.at(cam.position.x,cam.position.y-1.2,cam.position.z)*.5}
       dust.material.uniforms.uC.value.copy(cam.position);dust.material.uniforms.uPx.value=q.px||2;
       nearT-=dt;if(nearT<0){nearT=.7;near=steam.filter(p=>hypot(p.x-cam.position.x,p.z-cam.position.z)<17&&abs(p.y-cam.position.y)<5&&vis.has(ck(p.x,p.z,p.s)))}

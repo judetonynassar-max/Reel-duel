@@ -4,14 +4,17 @@
 import {L as LAY,LN} from "./owgeo.js?v=1";
 const COMMON=`
 precision highp float;precision highp sampler2DArray;precision highp sampler2D;
-uniform sampler2DArray uSurf,uSteady,uFlick,uFix;uniform sampler2D uDyn,uShadow;uniform vec3 uDynO;uniform vec2 uInv;uniform float uT,uCalm,uDim[12],uPL,uAlarm,uExit,uAmb;uniform vec4 uFlP,uFlD;uniform vec3 uFlC;uniform mat4 uShM;uniform float uSh;uniform vec3 uFogC;uniform float uFogD;uniform vec2 uGrid;uniform float uDet,uFx,uPool;
+uniform sampler2DArray uSurf,uSteady,uFlick,uFix;uniform sampler2D uDyn,uShadow;uniform vec3 uDynO;uniform vec2 uInv;uniform float uT,uCalm,uDim[12],uPL,uAlarm,uExit,uAmb;uniform vec4 uFlP,uFlD;uniform vec3 uFlC;uniform mat4 uShM;uniform float uSh;uniform vec3 uFogC;uniform float uFogD;uniform vec2 uGrid;uniform float uDet,uFx,uPool;uniform float uZn[36],uZon;float gW=0.,gK=0.,gL=1.;
 float hsh(float n){return fract(sin(n*91.345)*47453.5453);}
 float flk(float a){float p=floor(a*255.+.5);if(p<.5)return 1.;float t=uT*(1.+hsh(p)*.6)+p*3.7;if(uCalm>.5)return .72+.22*sin(t*.9);float k=floor(t*11.),s=floor(t*.45);float calm=step(.42,hsh(s+p));float n=hsh(k+p*1.3);return mix(n>.5?1.:n*.35,.96+.04*sin(t*60.),calm);}
 float dimAt(vec2 xz){vec2 c=floor((xz*.5-1.)/uPL);if(uPL>90.)return uDim[0];int i=int(clamp(c.y,0.,2.)*4.+clamp(c.x,0.,3.));return uDim[i];}
-vec3 lampAt(vec2 xz,float s,out float ao){vec3 q=vec3(xz*uInv,s);vec4 a=texture(uSteady,q),b=texture(uFlick,q);b.a=texelFetch(uFlick,ivec3(clamp(ivec2(xz*2.),ivec2(0),ivec2(uGrid*4.)-1),int(s)),0).a;ao=a.a;vec3 v=(a.rgb*a.rgb+b.rgb*b.rgb*flk(b.a))*4.*dimAt(xz);return v;}
+/* the shrinking building: gW it will close soon, gK it is closed */
+void zoneHere(vec2 xz,float s){if(uZon<.5||uPL>90.)return;vec2 c=floor((xz*.5-1.)/uPL);float v=uZn[int(clamp(s,0.,2.))*12+int(clamp(c.y,0.,2.)*4.+clamp(c.x,0.,3.))];gW=clamp(v,0.,1.);gK=clamp(v-1.,0.,1.);if(gW>0.){float w=uCalm>.5?.72+.12*sin(uT*1.3):(hsh(floor(uT*9.)+floor(xz.x*.12))>.38?1.:.42);gL=mix(mix(1.,w,gW),.08,gK);}}
+float zoneLamp(){return gL;}
+vec3 lampAt(vec2 xz,float s,out float ao){vec3 q=vec3(xz*uInv,s);vec4 a=texture(uSteady,q),b=texture(uFlick,q);b.a=texelFetch(uFlick,ivec3(clamp(ivec2(xz*2.),ivec2(0),ivec2(uGrid*4.)-1),int(s)),0).a;ao=a.a;vec3 v=(a.rgb*a.rgb+b.rgb*b.rgb*flk(b.a))*4.*dimAt(xz)*zoneLamp();return v;}
 vec3 dynAt(vec2 xz,float s){vec2 d=(xz-uDynO.xy)/32.;if(abs(s-uDynO.z)>.5||d.x<0.||d.y<0.||d.x>1.||d.y>1.)return vec3(0.);vec3 v=texture(uDyn,d).rgb;return v*v*4.;}
 float spotShade(vec3 p){if(uSh<.5)return 1.;vec4 c=uShM*vec4(p,1.);vec3 q=c.xyz/c.w*.5+.5;if(q.z>1.)return 1.;float r=0.;const float e=1./640.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*e;r+=step(q.z-.0022,texture(uShadow,q.xy+o).r);}return r*.25;}
-vec3 fogged(vec3 c,vec3 p,vec3 lt){float d=length(p-cameraPosition);float f=1.-exp(-pow(d*uFogD,1.5));vec3 fc=uFogC*(.25+min(vec3(1.4),lt)*.9);return mix(c,fc,f);}
+vec3 fogged(vec3 c,vec3 p,vec3 lt){float d=length(p-cameraPosition);float f=1.-exp(-pow(d*uFogD,1.5));vec3 fc=uFogC*(.25+min(vec3(1.4),lt)*.9);c=mix(c,fc,f);return gK>0.?mix(c,vec3(.013,.0018,.0014),gK*(1.-exp(-d*.15))):c;}
 `;
 const VERT=`
 #ifdef ACTOR
@@ -40,7 +43,7 @@ void main(){vec4 p=vec4(position,1.);vec3 n=normal;vC=vec3(1.);vO=position;
  gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FRAG=`
 varying vec3 vW,vN,vC,vO;varying vec2 vU;flat varying vec4 vM;varying float vY;uniform float uRot,uAlpha,uFlash;uniform vec4 uTint;
-vec3 hitLamp(vec3 p,vec3 R,float s,float lod,out float t){t=(vY-p.y)/max(R.y,.015);if(R.y<.015||t<0.||t>19.)return vec3(0.);vec2 h=p.xz+R.xz*t;vec2 uv=h*uInv;vec4 f=textureLod(uFix,vec3(uv,s),lod+log2(1.+t*.22));float ao;vec3 near=lampAt(mix(p.xz,h,.55),s,ao);float vis=smoothstep(.004,.05,dot(near,vec3(.33)));return f.rgb*dimAt(h)*vis*(1.-smoothstep(9.,19.,t));}
+vec3 hitLamp(vec3 p,vec3 R,float s,float lod,out float t){t=(vY-p.y)/max(R.y,.015);if(R.y<.015||t<0.||t>19.)return vec3(0.);vec2 h=p.xz+R.xz*t;vec2 uv=h*uInv;vec4 f=textureLod(uFix,vec3(uv,s),lod+log2(1.+t*.22));float ao;vec3 near=lampAt(mix(p.xz,h,.55),s,ao);float vis=smoothstep(.004,.05,dot(near,vec3(.33)));return f.rgb*dimAt(h)*zoneLamp()*vis*(1.-smoothstep(9.,19.,t));}
 void main(){
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
  float lay=vM.x,gl=vM.y/255.,em=vM.z/63.,kind=vM.w;
@@ -63,11 +66,12 @@ void main(){
 #else
  {float t=uT*.55;vec2 q=vW.xz;float a=sin(q.x*2.3+t*2.1+sin(q.y*1.7-t))+sin(q.y*2.9-t*1.7+sin(q.x*2.1+t*1.3)),b=cos(q.y*2.5+t*1.9+cos(q.x*1.9+t))+cos(q.x*3.1-t*2.3);N=normalize(vec3(a*.021,1.,b*.021)+vec3(sin(q.x*11.+t*4.),0.,cos(q.y*12.-t*3.7))*.008);gl=1.;}
 #endif
- vec2 xz=vW.xz+vN.xz*.24;float ao;vec3 lt=lampAt(xz,s,ao);float a2;vec2 e=vec2(.5,0.);vec3 lx=lampAt(xz+e.xy,s,a2)-lampAt(xz-e.xy,s,a2),lz=lampAt(xz+e.yx,s,a2)-lampAt(xz-e.yx,s,a2);
+ vec2 xz=vW.xz+vN.xz*.24;zoneHere(xz,s);float ao;vec3 lt=lampAt(xz,s,ao);float a2;vec2 e=vec2(.5,0.);vec3 lx=lampAt(xz+e.xy,s,a2)-lampAt(xz-e.xy,s,a2),lz=lampAt(xz+e.yx,s,a2)-lampAt(xz-e.yx,s,a2);
  float lum=dot(lt,vec3(.33))+.004;vec3 dir=normalize(vec3(dot(lx,vec3(.33))*2.2,lum*1.5,dot(lz,vec3(.33))*2.2));
  float df=.46+.7*max(0.,dot(N,dir));vec3 dy2=dynAt(xz,s);
  vec3 amb=uAmb*vec3(.8,.92,1.)*(.7+.3*N.y);vec3 li=lt*df+dy2*.85+amb;
  li+=uAlarm*vec3(.30,.012,.008)*(.55+.45*sin(uT*2.2));
+ li+=gK*vec3(.155,.009,.006)*(uCalm>.5?1.:.8+.2*sin(uT*1.7+vW.x*.2));
  float fy=vW.y-s*4.;
 #ifndef ACTOR
  if(abs(vN.y)<.5){float a=min(1.,.58+max(0.,fy)*1.6)*min(1.,.62+max(0.,vY-vW.y)*1.3);li*=a;}else li*=ao;
@@ -105,7 +109,7 @@ void main(){
 #endif
  c=fogged(c,vW,lt+dy2);gl_FragColor=vec4(max(c,vec3(0.)),al);}`.replace("void main(){",`vec3 bnw(vec3 p,vec3 R,float s){float o;return lampAt(p.xz+R.xz*min(4.,2./max(R.y,.15)),s,o);}\nvoid main(){`);
 
-export function makeMats(THREE){const U={uSurf:{value:null},uSteady:{value:null},uFlick:{value:null},uFix:{value:null},uDyn:{value:null},uShadow:{value:null},uDynO:{value:new THREE.Vector3(0,0,-9)},uInv:{value:new THREE.Vector2()},uGrid:{value:new THREE.Vector2()},uT:{value:0},uCalm:{value:0},uDim:{value:Array(12).fill(1)},uPL:{value:99},uAlarm:{value:0},uExit:{value:0},uAmb:{value:.06},uFlP:{value:new THREE.Vector4(0,0,0,1)},uFlD:{value:new THREE.Vector4(0,0,-1,0)},uFlC:{value:new THREE.Color(0,0,0)},uShM:{value:new THREE.Matrix4()},uSh:{value:0},uFogC:{value:new THREE.Color("#0c0d0c")},uFogD:{value:.045},uDet:{value:0},uFx:{value:0},uPool:{value:0}};
+export function makeMats(THREE){const U={uSurf:{value:null},uSteady:{value:null},uFlick:{value:null},uFix:{value:null},uDyn:{value:null},uShadow:{value:null},uDynO:{value:new THREE.Vector3(0,0,-9)},uInv:{value:new THREE.Vector2()},uGrid:{value:new THREE.Vector2()},uT:{value:0},uCalm:{value:0},uDim:{value:Array(12).fill(1)},uPL:{value:99},uAlarm:{value:0},uExit:{value:0},uAmb:{value:.06},uFlP:{value:new THREE.Vector4(0,0,0,1)},uFlD:{value:new THREE.Vector4(0,0,-1,0)},uFlC:{value:new THREE.Color(0,0,0)},uShM:{value:new THREE.Matrix4()},uSh:{value:0},uFogC:{value:new THREE.Color("#0c0d0c")},uFogD:{value:.045},uDet:{value:0},uFx:{value:0},uPool:{value:0},uZn:{value:Array(36).fill(0)},uZon:{value:0}};
   const mk=(defs={},o={},own={})=>new THREE.ShaderMaterial({uniforms:{...U,uTint:{value:new THREE.Vector4(1,1,1,1)},uCy:{value:2.8},uRot:{value:0},uAlpha:{value:1},uFlash:{value:0},...own},defines:defs,vertexShader:VERT,fragmentShader:COMMON+FRAG,extensions:{derivatives:true},...o});
   const solid=mk(),both=mk({},{side:THREE.DoubleSide}),glass=mk({GLASSY:1},{transparent:true,depthWrite:false,side:THREE.DoubleSide}),water=(c)=>{const m=mk({WATER:1},{transparent:true,depthWrite:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.ZeroFactor});m.uniforms.uTint.value.set(...c,1);return m};
   /* rooms use this one: the lamps' own shapes are lit by what the lamp is doing */

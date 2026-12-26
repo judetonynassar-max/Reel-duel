@@ -104,7 +104,15 @@ function make(seed,np){const R=rng(seed),N=planSize(np),PL=N+1,nx=4*PL+1,nz=3*PL
   W.nb=nb;goals(W,R,free.slice(nb*3));if(!W.goals)return null;
   /* hiders wake up scattered, far from the locked room */
   const cx=(W.cell.x+.5)*C,cz=(W.cell.z+.5)*C,sp=free.filter(c=>c[2]===0).sort((a,b)=>Math.hypot(b[0]*C-cx,b[1]*C-cz)-Math.hypot(a[0]*C-cx,a[1]*C-cz)).slice(0,free.length*.7|0);R.sh(sp);W.spawns=[];for(const c of sp){if(W.spawns.length>=16)break;if(W.spawns.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>(W.spawns.length<12?4:2)))W.spawns.push(c)}while(W.spawns.length<16)W.spawns.push(sp[W.spawns.length%sp.length]);
-  W.dims=Array(14).fill(1);return W}
+  W.dims=Array(14).fill(1);W.exit.i=0;W.exits=[W.exit];moreExits(W,wallCells);return W}
+
+/* more emergency exits of the same kind, cut into the solid walls after everything else is finished: not one room, door or chair moves for them.
+   They stay locked and dark. In a match that shrinks, one of them opens for the last hider */
+function moreExits(W,wallCells){const R=rng(W.seed*7+3331),busy=new Set();for(const p of W.props)if(p.s===0)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(!a&&!b)busy.add(W.i(p.x/C|0,p.z/C|0,0));for(const b of W.bats)if(b.s===0)busy.add(W.i(b.x/C|0,b.z/C|0,0));
+  const have=Array(12).fill(0);have[W.plotOf(...W.exit.from)]++;for(const len of [3,2]){let l=R.sh(wallCells(len,1).filter(q=>!busy.has(W.i(q.x2,q.z2,0))));for(const q of l){if(have[q.p]>=2||q.p<0)continue;/* the wall was taken a moment ago? */let ok=true;for(let k=-1;k<=len;k++){const x=q.x+(q.along===0?k:0),z=q.z+(q.along===0?0:k);if(W.in(x,z,0)&&(W.open[W.i(x,z,0)]&&k>=0&&k<len||W.zone[W.i(x,z,0)]===Z.service))ok=false}if(!ok||W.exits.some(e=>Math.abs(e.from[0]-q.x2)+Math.abs(e.from[1]-q.z2)<5))continue;
+      have[q.p]++;const id=W.rooms.push({zone:12,s:0,kind:"exit",x0:q.x,z0:q.z,w:q.along===0?len:1,d:q.along===0?1:len,hub:1,cells:[],extra:1})-1;for(let k=0;k<len;k++){const x=q.x+(q.along===0?k:0),z=q.z+(q.along===0?0:k),i=W.i(x,z,0);W.open[i]=1;W.zone[i]=Z.service;W.room[i]=id;W.ceil[i]=2.6;W.keep[i]=1;W.rooms[id].cells.push([x,z]);for(let d=0;d<4;d++)if(!(k>0&&d===(q.along===0?2:3))&&!(k<len-1&&d===(q.along===0?0:1)))W.setE(x,z,0,d,E.WALL)}
+      const cs=W.rooms[id].cells,last=cs[len-1],end=q.along===0?0:1,D=W.addDoor(q.x,q.z,0,q.d,E.DOOR,{style:"exit",lock:3,extra:1}),F=W.addDoor(last[0],last[1],0,end,E.DOOR,{style:"final",lock:4,extra:1}),e={i:W.exits.length,x:last[0],z:last[1],s:0,door:D.i,final:F.i,d:end,from:[q.x2,q.z2],cells:cs};W.exits.push(e);
+      cs.forEach(c=>{const t=lamp(W,c[0],c[1],0,"panel",[1,.12,.08],.85,R);t.exit=1;t.ex=e.i;t.on=0;t.fl=0;W.lights.push(t)})}}}
 
 export function generate(seed,np){np=Math.max(2,Math.min(16,np|0));for(let k=0;k<60;k++){const W=make((seed|0)+k*7919,np);if(W){W.asked=seed;W.tries=k+1;return W}}throw new Error("no world for seed "+seed)}
 
