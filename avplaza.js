@@ -14,7 +14,7 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=25";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=29";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=30";
 import {makeHall,HALL_CSS} from "./avhall.js?v=3";
 import {makeMuseum} from "./avmuseum.js?v=3";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";

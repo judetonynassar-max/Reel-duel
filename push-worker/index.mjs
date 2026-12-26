@@ -7,6 +7,7 @@ const GAME_NAMES = {
   draw: "Picass-Oh!",
   ensan: "Ensan Hayawan Shay2",
   feud: "Aayle aa Fared Mayle",
+  floor: "The Floor",
   kart: "Yalla Kart",
   meme: "Memesis",
   ouwad: "Ouwad Khalfiye",

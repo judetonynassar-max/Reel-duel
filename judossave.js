@@ -20,6 +20,8 @@ function merge(a,b){const o=copy(a);if(!obj(b))return o;o.town=town(o.town,b.tow
   if(Array.isArray(b.chars)&&b.chars.length&&!(o.chars&&o.chars.length))o.chars=copy(b.chars);if(!o.look&&b.look)o.look=copy(b.look);if(!o.avinf&&b.avinf)o.avinf=copy(b.avinf);if(!o.nick&&b.nick)o.nick=b.nick;if(!o.av&&b.av)o.av=copy(b.av);if(!o.pscene&&b.pscene)o.pscene=b.pscene;
   for(const k of["games","wins","xp","perfect","top","bestStreak"])if(num(b[k])>num(o[k]))o[k]=b[k];
   if(obj(b.ow)){const x=obj(o.ow)?o.ow:(o.ow=copy(b.ow));x.rp=Math.max(num(x.rp),num(b.ow.rp));x.a=Object.assign({},b.ow.a,x.a);x.c=x.c||{};for(const k in b.ow.c||{})x.c[k]=Math.max(num(x.c[k]),num(b.ow.c[k]));x.z=union(x.z,b.ow.z);x.e=Object.assign({},b.ow.e,x.e)}
+  /* The Floor: the higher rank, every counter and every trophy already given (so none is given twice) */
+  if(obj(b.fl)){const x=obj(o.fl)?o.fl:(o.fl=copy(b.fl));x.h=Math.max(num(x.h),num(b.fl.h));x.b=Math.max(num(x.b),num(b.fl.b));x.c=x.c||{};for(const k in b.fl.c||{})x.c[k]=Math.max(num(x.c[k]),num(b.fl.c[k]));x.e=Object.assign({},b.fl.e,x.e);for(const k in b.fl.tr||{})if(!(x.tr&&x.tr[k])){x.tr=x.tr||{};x.tr[k]=1;if(!obj(a.town)||!obj(a.town.inv)||!a.town.inv["fl_"+k]){if(!obj(o.town))o.town={p:{}};o.town.inv=o.town.inv||{};if(!o.town.inv["fl_"+k])o.town.inv["fl_"+k]=1}}}
   if(obj(b.ach))o.ach=Object.assign({},b.ach,o.ach);if(obj(b.lk)){o.lk=o.lk||{};for(const k in b.lk)if(!o.lk[k])o.lk[k]=copy(b.lk[k])}
   o.ut=Math.max(num(a.ut),num(b.ut));return o}
 /* phone: the copy on this device. cloud: the copy online. knows: this device has already been in step with that account */
