@@ -1,0 +1,25 @@
+The Floor: Arabic and Lebanese topics written in English letters (Jude, 26 Dec 2026: "Haifa Wehbe", "Wawa"). Same shape as floor-decks.txt, one language.
+
+# arabsongs
+> Who sang "{}"? | Which of these songs is by {}?
+Boos El Wawa>Haifa Wehbe / Nour El Ein>Amr Diab / Ah W Noss>Nancy Ajram / Enta Omri>Umm Kulthum / Nassam Alayna El Hawa>Fairuz / Didi>Khaled / Tamally Maak>Amr Diab / Ya Tabtab>Nancy Ajram / Lm3allem>Saad Lamjarred / Betmoun>Elissa / Kifak Enta>Fairuz / Aicha>Khaled / Ragab>Haifa Wehbe / Ana W Laila>Kadim Al Sahir / Ajmal Ehsas>Elissa / Zidini Eshqan>Kadim Al Sahir / Batwannes Beek>Warda / Qariat El Fingan>Abdel Halim Hafez / Ally Soutak>Mohamed Mounir / Kalam El Nas>George Wassouf / El Bint El Awiye>Wael Kfoury / Khallini Shoufak Bel Leil>Najwa Karam / Al Atlal>Umm Kulthum / Ghmorni>Myriam Fares / Ittalaa Fiyi>Carole Samaha / Ghibi Ya Shams>Melhem Zein / Nassini El Donya>Ragheb Alama / Wani Mareg Marreit>Assi El Hallani / Fasateen>Mashrou' Leila / Andak Bahriyeh>Wadih El Safi / Yana Yana>Sabah / Garh Tany>Sherine / Alf Leila W Leila>Umm Kulthum / Ahwak>Abdel Halim Hafez / Mountasib Al Qamati>Marcel Khalife / Layali El Ouns Fi Vienna>Asmahan / Cleopatra>Mohammed Abdel Wahab
+
+# lebcinema
+> What is the English title of the film "{}"? | Which film is known in English as "{}"?
+Sukkar Banat>Caramel / W Halla' La Wein>Where Do We Go Now? / Al Risala>The Message / Qadiyya Raqm 23>The Insult / Taht Al Qasf>Under the Bombs / Bab El Hadid>Cairo Station / Al Ard>The Land / Omaret Yacoubian>The Yacoubian Building / Al Nasser Salah Al Din>Saladin the Victorious / Al Mummia>The Night of Counting the Years / Samt Al Qusur>The Silences of the Palace / Iskandariyya Lih?>Alexandria... Why?
+
+# lebwords
+> What does the Lebanese expression "{}" mean? | Which Lebanese expression means "{}"?
+Yalla>let's go / Shu fi ma fi?>what's new? / Tekram aynak>with pleasure / Hala2>now / Bala ta3me>silly, out of place / Ya 3ayb el shoum>shame on you / Tol3et rou7i>I ran out of patience / 3al sakt>quietly, without telling anyone / Bil zor>barely, with difficulty / Dakhilak>I beg you / 3am ye3lok>he is talking nonsense / Mish far2a ma3i>I don't care / Tannesh>ignore it / 3a rasi>I will gladly do it for you / Kabber 3a2lak>be the bigger person / Fashet khele2>letting your anger out / Bi moun>he is close enough to ask me anything / Darbet m3allem>a masterstroke / Harbou2>clever and crafty / Sharshou7>untidy / Na22>constant complaining / Sahtein>enjoy your meal / Na3iman>said after a haircut or a shower / Ya3tik el 3afye>said to somebody who is working / Hamdella 3al salemeh>said to somebody back from a trip / Allah yer7amo>said about somebody who died / To2borni>you are so dear to me / 3o2belak>may you be next
+
+# lebarabic
+> What does the Lebanese word "{}" mean? | Which Lebanese word means "{}"?
+Baddi>I want / Hon>here / Ktir>a lot / Mbere7>yesterday / Bukra>tomorrow / Mnih>good / Shway>a little / Lesh>why / Banadoura>tomato / Bouza>ice cream / Shebbek>window / Takhet>bed / Sobbat>shoes / Zalameh>a man / Kanabeye>sofa / Berdeye>curtain / Kazdoura>a stroll or drive / Za3len>upset / M3ajja2>crowded / Anninet>bottle / Jezden>handbag or wallet / Frata>small change / Natar>he waited / She77ata>flip-flops / Mahdoum>funny and lovable / Mal3a2a>spoon / Shawke>fork / Battikh>watermelon / Farrouj>roast chicken / Khebez>bread
+
+# proverbs
+> How does this Lebanese proverb end: "{} ..."? | Which beginning goes with "... {}"?
+El ered b 3ayn emmo>ghazal / Yalli bayto men 2zez>ma byerashe2 el nes bel 7jar / 3asfour bel eed>wala 3ashra 3al shajra / Medd ejrek>3a add bsatak / El jar>abl el dar / Men barra rkham>w men jouwwa skham / Yalli sta7o>meto / 7abl el kezeb>assir / Darabni w baka>saba2ni w shtaka / El 3ayn bassira>w el eed assira / Ba3d ma shab>waddou 3al kettab / Ben 7ana w mana>dayya3na l7ana / Yalli bya3ref bya3ref>w yalli ma bya3ref bi oul kaff 3adas / Kel shi b waato>7elo / Yalli byekol el 3osi>mish metel yalli b 3eddon
+
+# arabwords
+> How do you say "{}" in Arabic, in English letters? | What does the Arabic word "{}" mean?
+sun>shams / book>kitab / water>maa / door>bab / sea>bahr / heart>qalb / moon>qamar / school>madrasa / snow>thalj / freedom>hurriya / kitchen>matbakh / dream>hulm / window>nafiza / bridge>jisr / forest>ghaba / neighbour>jar / key>miftah / soldier>jundi / justice>adala / shadow>zill / earthquake>zilzal / patience>sabr / wisdom>hikma / wheat>qamh / lightning>barq / harvest>hasad / island>jazira / nostalgia>hanin / conscience>damir / lion>asad / butterfly>farasha / elephant>fil / camel>jamal / giraffe>zarafa / apple>tuffah / grapes>inab / pomegranate>rumman / honey>asal

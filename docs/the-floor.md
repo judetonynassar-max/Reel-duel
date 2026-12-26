@@ -20,7 +20,7 @@ Tests: `node tests/floor.cjs`, `node tests/floor-bank.cjs`, `node tests/floor-pr
 ## Changed from the package, and why
 | Decision | Now | Why |
 |---|---|---|
-| Mix English, Arabic, Lebanese | English only | Jude asked on 26 December 2026. Arabic texts are still in the source tables (`FLOOR_LANGS=en,ar,lb` builds them) |
+| Mix English, Arabic, Lebanese | English only; Arabic topics are spelled in English letters ("Haifa Wehbe", `tools/floor-latin.txt`) | Jude asked on 26 December 2026. Arabic texts are still in the source tables (`FLOOR_LANGS=en,ar,lb` builds them) |
 | A match server | The phone that has been in the room longest is the referee; Firebase stamps the time of every message | Judos has no match server. If the referee leaves or sleeps, the next phone continues the same match |
 | Answers stay on the server | They are never sent to the other phones, but the question files are public, as in every Judos game | Same reason |
 | Host voice recorded, lip sync | The device's own English voice, with captions; the head moves, the mouth does not | No recordings exist; Judos avatars have no moving mouth |

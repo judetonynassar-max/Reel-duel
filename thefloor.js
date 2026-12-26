@@ -3,7 +3,7 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {Engine,COLS,PATS,TIERS,neighbours,cellsOf,alive,left,board,bonusOf,ladder,tierNow} from "./flcore.js?v=1";
-import * as BK from "./flbank.js?v=1";
+import * as BK from "./flbank.js?v=2";
 import {makeStudio,drawPic} from "./flstudio.js?v=1";
 import * as SND from "./flsound.js?v=1";
 import * as PR from "./flprog.js?v=1";
