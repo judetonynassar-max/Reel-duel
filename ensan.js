@@ -3,18 +3,19 @@ const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Da
 let J=null,ROOT=null,UI=null,R=null,WD=null,AC=null,HT=null,CT=null,TT=null;
 const ROUNDS=12,RN=()=>(S.st&&S.st.nr)||(S.hs&&S.hs.nr)||ROUNDS,ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const CATS=[
- {k:"person",n:"Person",c:"#E8457A",d:"#6e1532",tl:-3},
- {k:"animal",n:"Animal",c:"#1FA971",d:"#04342C",tl:2},
- {k:"object",n:"Object",c:"#3C8FE6",d:"#082E57",tl:-2},
- {k:"food",n:"Food",c:"#F5A524",d:"#4a2a02",tl:3},
- {k:"cities",n:"City or country",c:"#8C6CF0",d:"#26185e",tl:-2}];
+ {k:"person",n:"Person",c:"#ffa6c6",d:"#8d2c50",f:"p",tl:-1},
+ {k:"animal",n:"Animal",c:"#a6efb0",d:"#1c6a37",f:"g",tl:.6},
+ {k:"object",n:"Object",c:"#9ed6ff",d:"#1d5686",f:"b",tl:-.6},
+ {k:"food",n:"Food",c:"#ffc98a",d:"#8a5010",f:"o",tl:1},
+ {k:"cities",n:"City or country",c:"#d6c2ff",d:"#553a9c",f:"v",tl:-.8}];
 const ICON={
- person:'<circle cx="24" cy="16" r="9" fill="#fff"/><path d="M7 44c1-10 8-16 17-16s16 6 17 16z" fill="#fff"/><circle cx="21" cy="15" r="1.8" fill="#222"/><circle cx="27" cy="15" r="1.8" fill="#222"/><path d="M20.5 20q3.5 3 7 0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
- animal:'<ellipse cx="24" cy="31" rx="10" ry="8.5" fill="#fff"/><ellipse cx="11" cy="21" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="37" cy="21" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="18" cy="12" rx="4" ry="5.5" fill="#fff"/><ellipse cx="30" cy="12" rx="4" ry="5.5" fill="#fff"/>',
- object:'<path d="M8 17 24 9l16 8v18l-16 8-16-8z" fill="#fff"/><path d="M8 17l16 8 16-8M24 25v18" stroke="rgba(0,0,0,.28)" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M16 13l16 8" stroke="rgba(0,0,0,.18)" stroke-width="2.2"/>',
- food:'<path d="M8 22a16 12 0 0 1 32 0z" fill="#fff"/><rect x="7" y="25" width="34" height="5" rx="2.5" fill="#fff" opacity=".85"/><path d="M7 33h34a3 3 0 0 1-3 7H10a3 3 0 0 1-3-7z" fill="#fff"/><circle cx="17" cy="16" r="1.3" fill="#c98a1b"/><circle cx="25" cy="13" r="1.3" fill="#c98a1b"/><circle cx="31" cy="17" r="1.3" fill="#c98a1b"/>',
- cities:'<path d="M5 43V27h7v-9h8v-9h8v15h7v-6h8v25z" fill="#fff"/><g fill="rgba(0,0,0,.25)"><rect x="22" y="13" width="3" height="3"/><rect x="22" y="20" width="3" height="3"/><rect x="14" y="22" width="3" height="3"/><rect x="38" y="24" width="3" height="3"/><rect x="30" y="29" width="3" height="3"/></g>'};
-const icon=(k,s=30)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${ICON[k]}</svg>`;
+ person:'<circle cx="24" cy="15" r="9"/><path d="M7 43c1-10 8-15 17-15s16 5 17 15"/><path d="M20 17q4 4 8 0M20.500 12.500v.5M27.500 12.500v.5"/>',
+ animal:'<path d="M24 24c7 0 11 6 11 11 0 6-7 5-11 5s-11 1-11-5c0-5 4-11 11-11z"/><ellipse cx="10.500" cy="22" rx="3.800" ry="5"/><ellipse cx="37.500" cy="22" rx="3.800" ry="5"/><ellipse cx="18" cy="12" rx="4" ry="5.500"/><ellipse cx="30" cy="12" rx="4" ry="5.500"/>',
+ object:'<path d="M8 17 24 9l16 8v17l-16 8-16-8zM8 17l16 8 16-8M24 25v17M16 13l16 8"/>',
+ food:'<path d="M8 21a16 12 0 0 1 32 0zM7 34h34a4 4 0 0 1-4 6H11a4 4 0 0 1-4-6zM7 28c4-4 6 3 10 0s6 3 10 0 6 3 14 0M18 15v.5M25 13v.5M31 16v.5"/>',
+ cities:'<path d="M5 42V26h8v-9h8V8h9v15h6v-6h7v25zM25 14v.5M25 21v.5M17 24v.5M39 24v.5M20 42v-7h6v7"/>'};
+const icon=(k,s=30)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const pic=(n,c="")=>`<img class="eh-pic ${c}" src="img/ensan/${n}.webp?v=1" alt="" draggable="false">`,kids=(a,b)=>`<div class="eh-kids">${pic(a)}${pic(b)}</div>`;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S={view:"",code:"",host:false,off:0,lastClk:0,me:null,hs:null,st:null,rd:0,ans:{},full:null,locked:false,sent:0,paid:{},voted:{},spun:0,wheelRd:0,lastStage:""};
 
@@ -306,6 +307,33 @@ function lockNow(){
   const ov=UI.querySelector(".eh-lockov");if(ov)ov.classList.add("on")
 }
 
+/* ---------------- players on their podiums ---------------- */
+/* each player's own Judos character, drawn once per mood and kept as a small see-through picture */
+const FIG=new Map(),FIGQ=[];let FIGMOD=null,FIGBUSY=0;
+const MOOD={calm:[[0,0,-.2],[0,0,.2],[0,-.06,0],0],write:[[-1.05,0,.3],[-1.1,0,-.25],[.2,.05,.04],0],yay:[[0,0,-2.5],[0,0,2.5],[-.12,0,.05],.8],sad:[[-2.4,0,.55],[-2.4,0,-.55],[.1,0,-.06],.55]};
+const NOPIC="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAEAAQAAAgJEAQA7";
+function figLook(u){const i=pinfo(u);if(i.lk&&Object.keys(i.lk).length)return i.lk;const n=[...String(i.nm||"?")].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return{skin:n%6,hair:["short","b07","g20","afro"][n%4],top:"tee",tc:["#E63946","#1D9BFF","#FFD23F","#2FD46B","#FF4F8B","#FF8A3D"][(n>>3)%6]}}
+function fig(u,mood){const k=mood+"|"+JSON.stringify(figLook(u));if(!FIG.has(k)&&!FIGQ.includes(k)){FIGQ.push(k);figPump()}return `<img class="eh-fig" data-fk="${encodeURIComponent(k)}" src="${FIG.get(k)||NOPIC}" alt="" draggable="false">`}
+async function figPump(){if(FIGBUSY)return;FIGBUSY=1;let ren=null;
+  try{if(!FIGMOD)FIGMOD=await Promise.all([import("./avatar3d.js?v=8"),import("./judosfree.js?v=1"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")]);
+    const[A,F,T]=FIGMOD;ren=F.own(T,new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}));ren.setSize(250,300);ren.toneMapping=T.ACESFilmicToneMapping;
+    const sc=new T.Scene();sc.environment=A.makeEnv(T,ren);const dl=new T.DirectionalLight(0xfff4e0,1.7);dl.position.set(-2,4,5);sc.add(dl,new T.HemisphereLight(0xffffff,0xd9c8a0,.55));
+    const cam=new T.PerspectiveCamera(30,250/300,.1,50);cam.position.set(0,2.05,5.3);cam.lookAt(0,1.86,0);
+    while(FIGQ.length&&ROOT){const look=FIGQ[0].slice(FIGQ[0].indexOf("|")+1),mine=FIGQ.filter(k=>k.slice(k.indexOf("|")+1)===look);
+      try{const a=A.buildAvatar(T,A.clean(JSON.parse(look))),P=a.userData.P;sc.add(a);const m=new T.Group(),e=new T.SphereGeometry(1,24,18),put=(c,y,z,x,h,d)=>{const o=new T.Mesh(e,new T.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(0,y,z);o.scale.set(x,h,d);m.add(o)};
+        put("#3a0a12",0,0,.17,.2,.07);put("#e8546a",-.095,.03,.11,.075,.05);put("#ffffff",.125,.035,.115,.04,.04);m.position.set(0,-.245,.42);m.rotation.x=.12;P.head.add(m);
+        for(const k of mine){const q=MOOD[k.slice(0,k.indexOf("|"))]||MOOD.calm;P.arms[0].rotation.set(...q[0]);P.arms[1].rotation.set(...q[1]);P.head.rotation.set(...q[2]);m.visible=q[3]>0;m.scale.set(.6+.6*q[3],q[3]*1.2,1.1);ren.render(sc,cam);FIG.set(k,ren.domElement.toDataURL("image/webp",.85))}
+        sc.remove(a)}catch(err){mine.forEach(k=>FIG.set(k,NOPIC))}
+      mine.forEach(k=>{FIGQ.splice(FIGQ.indexOf(k),1);ROOT&&ROOT.querySelectorAll("img[data-fk]").forEach(im=>{if(im.dataset.fk===encodeURIComponent(k))im.src=FIG.get(k)})});
+      await new Promise(r=>setTimeout(r,20))}
+  }catch(e){FIGQ.length=0}
+  if(ren)ren.release();FIGBUSY=0;if(!ROOT)FIGQ.length=0;else if(FIGQ.length)figPump()}
+/* o: mood, top (what floats above), score, sub (small line), h (podium height 0..1), c (extra class), d (delay) */
+const pod=(u,o={})=>`<div class="eh-pod1 ${o.c||""} ${u===myId()?"me":""}" data-u="${esc(u)}" style="--h:${o.h||0};--dl:${o.d||0}s;${o.st||""}">${o.top||""}${fig(u,o.mood||"calm")}<div class="eh-lec"><b>${nmOf(u)}</b><strong>${o.score==null?0:o.score}</strong>${o.sub?`<i>${o.sub}</i>`:""}</div></div>`;
+/* how many podiums side by side: phone held up, phone on its side */
+const pods=(list,cls="")=>{const n=list.length;return `<div class="eh-pods ${cls} ${n>6?"many":""}" style="--p:${n<4?n:n===4?2:n<7?3:Math.ceil(n/2)};--l:${n<8?n:Math.ceil(n/2)};--n:${n}">${list.join("")}</div>`};
+function countUp(el,a,b){if(!el||a===b){if(el)el.textContent=b;return}const t0=Date.now(),f=()=>{const k=Math.min(1,(Date.now()-t0)/600);el.textContent=Math.round(a+(b-a)*k);if(k<1&&el.isConnected)requestAnimationFrame(f)};f()}
+
 /* ---------------- rendering ---------------- */
 function view(html,cls){UI.className="eh-ui "+(cls||"");UI.innerHTML=html}
 function render(){const st=S.st;
@@ -332,27 +360,28 @@ function menu(){S.view="menu";leave();view(`<div class="eh-mid">
   ${logo()}<p class="eh-s">Person · Animal · Object · Food · City or country. One letter. Twelve rounds. Shout STOP.</p>
   <div class="eh-row"><button class="eh-btn big" data-a="create">Create a room</button></div>
   <div class="eh-row"><input id="eh-code" class="eh-code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="eh-btn" data-a="join">Join</button></div>
-  <p class="eh-s sm">2 to 10 players. Group Code Friends: make a room and send the link.</p></div>`,"menu")}
-function logo(){const w=[["ENSAN",0],["HAYAWAN",1],["SHAY2",3]];return `<div class="eh-logo">${w.map(([t,i],k)=>`<span style="--c:${CATS[i].c};--d:${CATS[i].d};--r:${[-4,2,-2][k]}deg">${t}</span>`).join("")}</div>`}
+  <p class="eh-s sm">2 to 10 players. Group Code Friends: make a room and send the link.</p>${kids("k1","k2")}</div>`,"menu")}
+function logo(){return `<div class="eh-logo">${["ENSAN","HAYAWAN","SHAY2"].map((t,k)=>`<span style="--c:${CATS[[0,1,3][k]].c}">${t}</span>`).join("")}<i dir="rtl">إنسان حيوان شيء</i></div>`}
 function lobby(){const st=S.st||{cfg:{dur:60,classic:false}},cfg=st.cfg||{dur:60},ps=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)),me=meP(),host=S.host;
   const allR=S.connected!==false&&me&&ps.length<=(J.gameNight?12:10)&&ps.every(p=>p.sameTab||p.presence.rdy);
   view(`<div class="eh-lob">
    <div class="eh-lobl"><div class="eh-roomc"><span>Room code</span><b>${esc(S.code.toUpperCase())}</b><button class="eh-btn sm" data-a="invite">Invite friends</button></div>
     <div class="eh-set"><div class="eh-lbl">Round time ${host?"":"(host picks)"}</div><div class="eh-seg">${[30,60,90,120].map(d=>`<button ${host?"":"disabled"} class="${cfg.dur===d?"on":""}" data-a="dur" data-v="${d}">${d}s</button>`).join("")}</div>
      <div class="eh-lbl">STOP mode</div><div class="eh-seg"><button ${host?"":"disabled"} class="${!cfg.classic?"on":""}" data-a="classic" data-v="0">3 seconds to finish</button><button ${host?"":"disabled"} class="${cfg.classic?"on":""}" data-a="classic" data-v="1">Classic: instant lock</button></div>
-     <div class="eh-lbl">Categories · 12 rounds</div><div class="eh-chips">${CATS.map(c=>`<span style="background:${c.c}">${icon(c.k,18)}${c.n}</span>`).join("")}</div></div></div>
-   <div class="eh-lobr"><div class="eh-lbl">${S.connected===false?"Connecting…":!host&&!hostP()?"Waiting for host · Check code":"Players "+ps.length+"/"+(J.gameNight?12:10)}</div><div class="eh-pl">${ps.map(p=>`<div class="${p.sameTab?"me":""}">${J.avOf?J.avOf(p.presence.av,p.presence.nm,38,p.presence.lk):""}<b>${esc(p.presence.nm)}</b><i>${p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready"}</i></div>`).join("")}</div>
+     <div class="eh-lbl">Categories · 12 rounds</div><div class="eh-chips">${CATS.map(c=>`<span style="color:${c.c}">${icon(c.k,22)}${c.n}</span>`).join("")}</div></div></div>
+   <div class="eh-lobr"><div class="eh-lbl">${S.connected===false?"Connecting…":!host&&!hostP()?"Waiting for host · Check code":"Players "+ps.length+"/"+(J.gameNight?12:10)}</div>${pods(ps.map(p=>pod(p.by,{mood:p.presence.host||p.presence.rdy?"yay":"calm",score:p.presence.host?"★":p.presence.rdy?"✓":"…",sub:p.presence.host?"Host":p.presence.rdy?"Ready":"Not ready",c:p.sameTab?"mine":""})),"lobby")}
     ${host?`<button class="eh-btn big" data-a="start" ${allR?"":"disabled"}>${ps.length<2?"Practice alone":allR?"Start game":"Waiting for players"}</button>`:`<button class="eh-btn big ${me&&me.presence.rdy?"alt":""}" data-a="ready" ${S.connected===false||!hostP()?"disabled":""}>${me&&me.presence.rdy?"Not ready":"I'm ready"}</button>`}
     <button class="eh-btn alt" data-a="leave">Leave room</button></div></div>`,"lob")}
 
 function wheelSVG(st){const n=26,sg=360/n,r=150;let s="";ABC.forEach((l,i)=>{const a0=(i*sg-90)*Math.PI/180,a1=((i+1)*sg-90)*Math.PI/180;const used=st.used&&st.used.includes(l)&&!(st.ph==="wheel"&&st.L===l);
-  const c=used?"#3a3452":CATS[i%5].c;s+=`<path d="M0 0L${(r*Math.cos(a0)).toFixed(1)} ${(r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(r*Math.cos(a1)).toFixed(1)} ${(r*Math.sin(a1)).toFixed(1)}z" fill="${c}" stroke="#1b1538" stroke-width="2"/>`;
-  const am=((i+.5)*sg-90)*Math.PI/180;s+=`<text x="${(124*Math.cos(am)).toFixed(1)}" y="${(124*Math.sin(am)).toFixed(1)}" transform="rotate(${(i+.5)*sg} ${(124*Math.cos(am)).toFixed(1)} ${(124*Math.sin(am)).toFixed(1)})" fill="${used?"#6d6690":"#fff"}" font-size="19" font-family="Lilita One,sans-serif" text-anchor="middle" dominant-baseline="central">${l}</text>`});
-  return `<svg viewBox="-160 -160 320 320" class="eh-wsvg"><circle r="157" fill="#1b1538"/>${s}<circle r="40" fill="#FFD23F" stroke="#1b1538" stroke-width="5"/><text y="2" fill="#1b1538" font-size="17" font-family="Lilita One,sans-serif" text-anchor="middle" dominant-baseline="central">SPIN</text>
-   ${Array.from({length:n},(_,i)=>{const a=(i*sg-90)*Math.PI/180;return `<circle cx="${(150*Math.cos(a)).toFixed(1)}" cy="${(150*Math.sin(a)).toFixed(1)}" r="3.4" fill="#fff"/>`}).join("")}</svg>`}
+  const c=CATS[i%5].c;s+=`<path d="M0 0L${(r*Math.cos(a0)).toFixed(1)} ${(r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(r*Math.cos(a1)).toFixed(1)} ${(r*Math.sin(a1)).toFixed(1)}z" fill="${used?"#1d4a38":c}" fill-opacity="${used?.6:.24}" stroke="#f7f5ea" stroke-opacity=".8" stroke-width="1.6"/>`;
+  const am=((i+.5)*sg-90)*Math.PI/180;s+=`<text x="${(124*Math.cos(am)).toFixed(1)}" y="${(124*Math.sin(am)).toFixed(1)}" transform="rotate(${(i+.5)*sg} ${(124*Math.cos(am)).toFixed(1)} ${(124*Math.sin(am)).toFixed(1)})" fill="${used?"#7fa694":c}" ${used?'text-decoration="line-through"':""} font-size="24" font-family="Cabin Sketch,sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">${l}</text>`});
+  return `<svg viewBox="-160 -160 320 320" class="eh-wsvg"><circle r="157" fill="#235c45" stroke="#f7f5ea" stroke-width="4" stroke-dasharray="90 2 40 1.500"/>${s}<circle r="40" fill="#2a6d52" stroke="#ffe26e" stroke-width="4"/><circle r="35" fill="none" stroke="#ffe26e" stroke-opacity=".5" stroke-width="1.500" stroke-dasharray="30 3 12 2"/><text y="1" fill="#ffe26e" font-size="23" font-family="Cabin Sketch,sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">SPIN</text>
+   ${Array.from({length:n},(_,i)=>{const a=(i*sg-90)*Math.PI/180;return `<circle cx="${(150*Math.cos(a)).toFixed(1)}" cy="${(150*Math.sin(a)).toFixed(1)}" r="2.6" fill="#f7f5ea"/>`}).join("")}</svg>`}
 function wheelView(spinning){const st=S.st,me=myId(),mine=st.sp===me;
-  view(`<div class="eh-wv"><div class="eh-wl"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-spinner ${spinning?"go":"wait"}">${av(st.sp,74)}</div>
+  view(`<div class="eh-wv"><div class="eh-wl"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div>
    <p class="eh-big">${spinning?(st.auto?"The wheel spun itself!":`${mine?"You spun":nmOf(st.sp)+" spun"} the wheel!`):mine?"Your turn! Tap or drag the wheel":`${nmOf(st.sp)} is spinning`}</p>
+   ${pods(st.order.map(u=>pod(u,{mood:u===st.sp?"yay":"calm",score:st.tot[u]||0,c:u===st.sp?"eh-spinner turn "+(spinning?"go":"wait"):""})),"mini")}
    ${spinning?"":`<p class="eh-s">${mine?"Spins by itself in":"Auto spin in"} <b data-tm>10</b>s</p>`}
    <div class="eh-used">${ABC.map(l=>`<i class="${st.used&&st.used.includes(l)&&!(spinning&&st.L===l)?"x":""}">${l}</i>`).join("")}</div></div>
    <div class="eh-wr"><div class="eh-ptr"></div><div class="eh-wheel ${mine&&!spinning?"mine":""}" id="eh-wheel" ${mine&&!spinning?'data-a="spin" role="button" aria-label="Spin the wheel"':""}>${wheelSVG(st)}</div></div></div>`,"wv");
@@ -364,12 +393,12 @@ function wheelView(spinning){const st=S.st,me=myId(),mine=st.sp===me;
 function doSpin(){const st=S.st;if(!st||st.ph!=="spin"||st.sp!==myId()||S.spun===st.rd)return;S.spun=st.rd;snd("wob");const w=UI.querySelector("#eh-wheel");if(w){w.style.transition="transform .5s ease-in";w.style.transform="rotate(200deg)"}R.presence({spin:roundKey(st)}).catch(()=>{})}
 function landed(){const st=S.st;if(S.landRd===st.rd)return;S.landRd=st.rd;snd("land");const b=UI.querySelector(".eh-wl .eh-big");if(b)b.innerHTML=`It's <span class="eh-lt">${st.L}</span>!`;UI.querySelector(".eh-spinner")&&UI.querySelector(".eh-spinner").classList.add("cheer")}
 function countView(){const st=S.st;S.cnt=0;S.ans={};S.full=null;S.locked=0;S.lastBeep=0;
-  view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><div class="eh-bigL">${st.L}</div><p class="eh-big">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
-   <div class="eh-crowd">${(st.order||[]).map((u,i)=>`<span style="animation-delay:${i*.08}s">${av(u,40)}</span>`).join("")}</div></div>`,"cv")}
+  view(`<div class="eh-mid"><div class="eh-rd">ROUND ${st.rd}/${RN()}</div><p class="eh-big eh-the">The letter is</p><div class="eh-bigL">${st.L}</div><p class="eh-s">Everything starts with ${st.L}</p><div class="eh-cnt pop">3</div>
+   ${pods((st.order||[]).map(u=>pod(u,{score:(st.tot||{})[u]||0})),"mini")}</div>`,"cv")}
 function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;restoreDraft(st)}
   view(`<div class="eh-wbar"><div class="eh-rd sm">${st.rd}/${RN()}</div><div class="eh-lb">${st.L}</div><div class="eh-tm" data-tm>${fmt(Math.ceil((st.e-hnow())/1000))}</div><button class="eh-stop" data-a="stop" disabled>STOP</button></div>
-   <div class="eh-cards">${CATS.map((c,ci)=>`<label class="eh-card" style="--c:${c.c};--d:${c.d};--tl:${c.tl}deg"><span class="eh-ch">${icon(c.k,30)}<b>${c.n}</b></span>
-     <input class="eh-in" data-ci="${ci}" value="${esc(S.ans[ci]||"")}" placeholder="${st.L}…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${ci<CATS.length-1?"next":"done"}"></label>`).join("")}</div>
+   <div class="eh-cards">${CATS.map((c,ci)=>`<label class="eh-card" style="--c:${c.c}"><span class="eh-ch">${icon(c.k,30)}<b>${c.n}</b></span>
+     <input class="eh-in" data-ci="${ci}" value="${esc(S.ans[ci]||"")}" placeholder="${st.L}…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${ci<CATS.length-1?"next":"done"}"></label>`).join("")}${pods(st.order.map(u=>pod(u,{mood:"write",score:(st.tot||{})[u]||0})),"mini")}</div>
    <div class="eh-lockov"><b>Pens down!</b><span>Sending your answers…</span>${S.host?'<button hidden style="pointer-events:auto" class="eh-btn alt" data-a="skipMissing"></button>':""}</div><div class="eh-stopov"></div>`,"wr");
   UI.querySelectorAll(".eh-in").forEach(inp=>{inp.addEventListener("input",()=>{S.ans[inp.dataset.ci]=inp.value;const f=CATS.every((c,ci)=>(S.ans[ci]||"").trim());if(f&&S.full==null)S.full=Math.round(hnow()-S.st.t);if(!f)S.full=null;saveDraft(st);stopBtn()});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const nx=UI.querySelector(`.eh-in[data-ci="${+inp.dataset.ci+1}"]`);nx?nx.focus():inp.blur()}});
@@ -377,19 +406,22 @@ function writeView(){const st=S.st;if(S.ansRd!==st.rd){S.ansRd=st.rd;restoreDraf
   stopBtn();if(st.ph!=="write"){if(st.ph==="lock")lockNow()}else setTimeout(()=>{const f=UI.querySelector(".eh-in");f&&f.focus()},120)}
 function stopBtn(){const b=UI.querySelector(".eh-stop");if(!b)return;const f=CATS.every((c,ci)=>(S.ans[ci]||"").trim());b.disabled=!f||S.st.ph!=="write";b.classList.toggle("ready",f&&S.st.ph==="write")}
 function stopBanner(){const st=S.st,ov=UI.querySelector(".eh-stopov");if(!ov||ov.dataset.rd==st.rd)return;ov.dataset.rd=st.rd;snd("stop");
-  ov.innerHTML=`<div class="eh-stopc">${av(st.stopBy,70)}<b>${st.stopBy===myId()?"You":nmOf(st.stopBy)} shouted STOP!</b>${st.cfg.classic?"":`<span>Finish up! <i class="eh-stopn">3</i></span>`}</div>`;ov.classList.add("on");stopBtn();
+  ov.innerHTML=`<div class="eh-stopc"><strong>STOP!</strong><span class="eh-red">${fig(st.stopBy,"yay")}</span><b>${st.stopBy===myId()?"You":nmOf(st.stopBy)} shouted STOP!</b>${st.cfg.classic?"":`<span>Finish up! <i class="eh-stopn">3</i></span>`}</div>`;ov.classList.add("on");stopBtn();
   setTimeout(()=>ov.classList.add("small"),1400)}
 function voteView(){const st=S.st,me=myId(),res=st.res;
   view(`<div class="eh-vt"><div class="eh-hrow"><h2 class="eh-h2">Is this legit?</h2><span class="eh-pill">Letter ${st.L} · <b data-tm></b>s</span></div><p class="eh-s">Real words, but not in our list for that category. Accept only if it truly fits. A tie rejects it.</p>
    <div class="eh-vl">${res.q.map(id=>{const[u,ci]=id.split("|"),c=CATS[ci],x=res.cells[u][ci],own=u===me,v=S.voted[st.rd+":"+id];
-     return `<div class="eh-vc" style="--c:${c.c};--d:${c.d}"><span class="eh-ch">${icon(c.k,24)}<b>${c.n}</b></span><div class="eh-va">${av(u,34)}<b>${esc(x.a)}</b></div>
+     return `<div class="eh-vc eh-k${c.f}" style="--c:${c.c}"><span class="eh-ch">${icon(c.k,24)}<b>${c.n}</b></span><div class="eh-va">${av(u,34)}<b>${esc(x.a)}</b></div>
       ${own?`<i class="eh-s sm">Your answer: the others decide</i>`:`<div class="eh-vb"><button class="${v===1?"on":""}" data-a="vote" data-id="${id}" data-v="1">Accept</button><button class="${v===0?"on no":"no"}" data-a="vote" data-id="${id}" data-v="0">Reject</button></div>`}</div>`}).join("")}</div></div>`,"vtv");clock()}
-function revView(){const st=S.st,res=st.res,ci=st.ci,c=CATS[ci],ord=st.order;const groupsC=["#FFD23F","#7CF0FF","#FF9BD2","#B4FF7A","#FFB46B"];
-  view(`<div class="eh-rv"><div class="eh-rvh" style="--c:${c.c};--d:${c.d}">${icon(c.k,46)}<b>${c.n}</b><span class="eh-lb sm">${res.L}</span><i class="eh-s sm">${ci+1} of ${CATS.length}</i></div>
-   <div class="eh-rvl">${ord.map((u,k)=>{const x=res.cells[u][ci],ok=x.s==="ok"||x.s==="acc",cls=x.s==="empty"?"emp":!ok?"bad":x.g?"dup":"uni";
-     return `<div class="eh-rr ${cls}" style="animation-delay:${.25+k*.45}s;${x.g?`--g:${groupsC[(x.g-1)%5]}`:""}"><span class="eh-rra">${av(u,40)}</span><b class="eh-rrn">${nmOf(u)}</b><span class="eh-rrw">${x.a?esc(x.a):"—"}</span>
-      <span class="eh-tag">${ok?(x.g?"Same answer":x.s==="acc"?"Voted in":"Unique"):WHY[x.s]||""}</span><span class="eh-pts">${x.p?"+"+x.p:"0"}</span></div>`}).join("")}</div></div>`,"rvv");
-  ord.forEach((u,k)=>{const x=res.cells[u][ci];setTimeout(()=>{if(S.view!=="rev"+st.rd+"-"+ci)return;snd(x.s==="empty"?"ui":["ok","acc"].includes(x.s)?(x.g?"dup":"uni"):"bad")},250+k*450+300)})}
+function revView(){const st=S.st,res=st.res,ci=st.ci,c=CATS[ci],ord=st.order;const groupsC=["#ffe26e","#9ed6ff","#ffa6c6","#d6c2ff","#ffc98a"];
+  view(`<div class="eh-rv"><div class="eh-rvh" style="--c:${c.c}">${icon(c.k,46)}<b>${c.n}</b><span class="eh-lb sm">${res.L}</span><i class="eh-s sm">${ci+1} of ${CATS.length}</i></div>
+   ${pods(ord.map((u,k)=>{const x=res.cells[u][ci],ok=x.s==="ok"||x.s==="acc",cls=x.s==="empty"?"emp":!ok?"bad":x.g?"dup":"uni";
+     return pod(u,{c:cls,mood:ok?"yay":x.s==="empty"?"sad":"sad",d:.25+k*.45,st:x.g?`--g:${groupsC[(x.g-1)%5]}`:"",score:before(u,ci),
+      top:`<div class="eh-ans"><span>${x.a?esc(x.a):"—"}</span><em>${ok?(x.g?"Same answer":x.s==="acc"?"Voted in":"Unique"):WHY[x.s]||""}</em><u>${x.p?"+"+x.p:"0"}</u></div>`})}),"ehrev")}</div>`,"rvv");
+  ord.forEach((u,k)=>{const x=res.cells[u][ci];setTimeout(()=>{if(S.view!=="rev"+st.rd+"-"+ci)return;snd(x.s==="empty"?"ui":["ok","acc"].includes(x.s)?(x.g?"dup":"uni"):"bad");
+    const p=[...UI.querySelectorAll(".eh-pod1")].find(e=>e.dataset.u===u);if(p&&x.p){p.classList.add("got");countUp(p.querySelector(".eh-lec strong"),before(u,ci),before(u,ci+1))}},250+k*450+300)})}
+/* the score on the podium just before category ci was read out */
+function before(u,ci){const st=S.st;return (st.tot[u]||0)-(st.res.rp[u]||0)+st.res.cells[u].reduce((a,x,i)=>a+(i<ci?x.p:0),0)}
 function tableView(){const st=S.st,res=st.res;
   view(`<div class="eh-tb"><div class="eh-hrow"><h2 class="eh-h2">Round ${st.rd} · Letter ${res.L}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
    <div class="eh-tw"><table><thead><tr><th></th>${CATS.map(c=>`<th style="color:${c.c}">${c.n}</th>`).join("")}<th>Total</th></tr></thead><tbody>
@@ -399,16 +431,16 @@ function sorted(){const st=S.st;return st.order.slice().sort((a,b)=>st.tot[b]-st
 function boardHTML(full){const st=S.st;if(!st||!st.tot)return"";const rk=ranks(st.tot),pr=st.prev||{};
   return `<div class="eh-bd">${sorted().map(u=>{const d=(pr[u]||rk[u])-rk[u];const sx=st.stats?.[u];return `<div class="eh-br" data-u="${esc(u)}"><span class="eh-rk">${rk[u]}</span>${av(u,36)}<b>${nmOf(u)}</b>
     ${full?`<span class="eh-mv ${d>0?"up":d<0?"dn":""}">${d>0?"▲"+d:d<0?"▼"+(-d):"–"}</span><span class="eh-rp">+${st.res?st.res.rp[u]||0:0}</span><span class="eh-ud">${sx.u} unique · ${sx.d} shared</span>`:""}<span class="eh-tt">${st.tot[u]}</span></div>`}).join("")}</div>`}
-function boardView(){const st=S.st,next=st.rd<RN()?st.order[st.rd%st.order.length]:null;const pr=st.prev||{};
-  view(`<div class="eh-bv"><div class="eh-hrow"><h2 class="eh-h2">Leaderboard · after round ${st.rd}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
-   ${boardHTML(true)}<p class="eh-big sm">${next?`${next===myId()?"You spin":nmOf(next)+" spins"} the wheel next`:"Final results coming up!"}</p></div>`,"bvv");clock();
-  const rows=[...UI.querySelectorAll(".eh-br")],h=rows[0]?rows[0].getBoundingClientRect().height+6:50;const po=st.order.slice().sort((a,b)=>(pr[a]||1)-(pr[b]||1));
-  rows.forEach((r,i)=>{const was=st.prev?po.indexOf(r.dataset.u):i;if(was!==i){r.style.transform=`translateY(${(was-i)*h}px)`;r.style.transition="none";requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition="transform .9s cubic-bezier(.3,1.4,.5,1) .5s";r.style.transform=""}));if(i<was)setTimeout(()=>snd("rank"),600)}})}
+function boardView(){const st=S.st,next=st.rd<RN()?st.order[st.rd%st.order.length]:null;const pr=st.prev||{},rk=ranks(st.tot),so=sorted(),top=Math.max(1,...so.map(u=>st.tot[u])),was=u=>st.tot[u]-(st.res?st.res.rp[u]||0:0);
+  view(`<div class="eh-bv"><div class="eh-hrow"><h2 class="eh-h2">Leaderboard · round ${st.rd}</h2>${S.host?`<button class="eh-btn sm" data-a="next">Next</button>`:`<span class="eh-pill"><b data-tm></b>s</span>`}</div>
+   ${pods(so.map((u,i)=>{const d=(pr[u]||rk[u])-rk[u];return pod(u,{mood:rk[u]===1&&st.tot[u]>0?"yay":st.res&&!st.res.rp[u]?"sad":"calm",h:was(u)/top,score:was(u),c:rk[u]===1?"first":"",
+     top:`<div class="eh-plc">${rk[u]}${d?`<i class="${d>0?"up":"dn"}">${d>0?"▲"+d:"▼"+(-d)}</i>`:""}</div>`,sub:"+"+(st.res?st.res.rp[u]||0:0)})}),"tall")}<p class="eh-big sm">${next?`${next===myId()?"You spin":nmOf(next)+" spins"} the wheel next`:"Final results coming up!"}</p></div>`,"bvv");clock();
+  setTimeout(()=>{if(S.view!=="board"+st.rd)return;UI.querySelectorAll(".eh-pod1").forEach(p=>{const u=p.dataset.u;p.style.setProperty("--h",st.tot[u]/top);countUp(p.querySelector(".eh-lec strong"),was(u),st.tot[u])});snd("rank")},700)}
 function finalView(){const st=S.st,rk=ranks(st.tot),so=sorted(),me=myId(),n=st.order.length;
   const aw=(lab,desc,f,cmp)=>{let best=null,bv=null;st.order.forEach(u=>{const v=f(st.stats[u]);if(v==null)return;if(bv==null||cmp(v,bv)){bv=v;best=u}});return best&&bv?`<div class="eh-aw">${av(best,36)}<div><b>${lab}</b><span>${nmOf(best)} · ${desc(bv)}</span></div></div>`:""};
-  const pod=[so[1],so[0],so[2]].map((u,k)=>u?`<div class="eh-pd p${[2,1,3][k]}">${av(u,[60,78,54][k])}<b>${nmOf(u)}</b><span>${st.tot[u]}</span><div class="eh-blk">${rk[u]}</div></div>`:"<div></div>").join("");
-  view(`<div class="eh-fv"><div class="eh-fl"><h2 class="eh-h2">${rk[me]===1?"You win!":nmOf(so[0])+" wins!"}</h2><div class="eh-pod">${pod}</div>
-     <div class="eh-row">${S.host?`<button class="eh-btn" data-a="again">Play again</button>`:""}<button class="eh-btn alt" data-a="close">Return to Judos</button></div></div>
+  const top=Math.max(1,st.tot[so[0]]),one=u=>pod(u,{mood:rk[u]<4?"yay":"calm",h:st.tot[u]/top,score:st.tot[u],c:rk[u]===1?"first":"",top:`<div class="eh-plc">${rk[u]}</div>`});
+  const podium=pods([so[1],so[0],so[2]].filter(Boolean).map(one),"tall")+(n>3?pods(so.slice(3).map(one),"mini"):"");
+  view(`<div class="eh-fv"><div class="eh-fl"><h2 class="eh-h2">${rk[me]===1?"You win!":nmOf(so[0])+" wins!"}</h2>${podium}<div class="eh-row">${S.host?`<button class="eh-btn" data-a="again">Play again</button>`:""}<button class="eh-btn alt" data-a="close">Return to Judos</button></div></div>
     <div class="eh-fr"><div class="eh-tw"><table><thead><tr><th>#</th><th></th><th>Points</th><th>Unique</th><th>Shared</th><th>Correct</th><th>Invalid</th></tr></thead><tbody>
      ${so.map(u=>{const x=st.stats[u];return `<tr class="${u===me?"me":""}"><td>${rk[u]}</td><td class="who">${av(u,26)}<b>${nmOf(u)}</b></td><td class="tot">${st.tot[u]}</td><td>${x.u}</td><td>${x.d}</td><td>${x.v}</td><td>${x.x}</td></tr>`}).join("")}</tbody></table></div>
      <div class="eh-aws">${aw("The Original",v=>v+" unique",x=>x.u,(a,b)=>a>b)}${aw("The Copycat",v=>v+" shared",x=>x.d,(a,b)=>a>b)}${aw("The Speedster",v=>(v/1000).toFixed(1)+"s average fill",x=>x.sp.length?x.sp.reduce((a,b)=>a+b,0)/x.sp.length:null,(a,b)=>a<b)}${aw("The Dictionary",v=>v+" valid",x=>x.v,(a,b)=>a>b)}${aw("The Wildcard",v=>v+" voted out",x=>x.rj,(a,b)=>a>b)}</div></div></div>`,"fvv");
@@ -455,102 +487,129 @@ export const _test={S,judge,loadWords,get R(){return R},htick,hcompute};
 
 /* ---------------- style ---------------- */
 const CSS=`
-#ehs{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:2147480000;background:#221a4d;background-image:radial-gradient(circle at 20% 15%,#3a2c86 0,transparent 40%),radial-gradient(circle at 85% 80%,#5a2470 0,transparent 45%),radial-gradient(#ffffff14 1.5px,transparent 1.6px);background-size:auto,auto,22px 22px;color:#fff;font-family:"Lilita One",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:"Cabin Sketch";src:url(fonts/cabin-sketch.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Caveat Brush";src:url(fonts/caveat-brush.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Permanent Marker";src:url(fonts/permanent-marker.woff2) format("woff2");font-display:swap}
+#ehs{--ch:#f7f5ea;--ye:#ffe26e;--re:#ff8d8d;--gr:#a6efb0;--fr:10px;position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:2147480000;background:#2a6d52 url(img/ensan/board.webp?v=1) center/620px;color:var(--ch);font-family:"Caveat Brush","Noto Kufi Arabic",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#ehs::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border:var(--fr) solid #c98a4e;border-color:#d99c5d #b9793c #a4672f #c98a4e;box-shadow:inset 0 0 0 2px #6b3f1a,inset 0 7px 14px #0006,inset 0 0 90px #06281a66}
 #ehs *{box-sizing:border-box}#ehs button{font-family:inherit;cursor:pointer}
-.eh-x{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:5;background:#fff;color:#221a4d;border:0;border-radius:10px;padding:6px 12px;font-size:14px;box-shadow:0 3px 0 #0006}
-.eh-ui[data-waiting]::after{content:attr(data-waiting);position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#211744;color:white;padding:8px 14px;border-radius:16px;font:600 14px system-ui;z-index:9;pointer-events:none}
-.eh-ui{position:absolute;inset:0;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-.eh-mid{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding-top:30px}
-.eh-h{font-size:clamp(24px,5vw,38px);margin:0;font-weight:400}.eh-h2{font-size:clamp(20px,3.6vw,28px);margin:0;font-weight:400}
-.eh-s{margin:0;color:#d9d2ff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px}.eh-s.sm{font-size:12px;opacity:.85}
-.eh-big{font-size:clamp(20px,3.4vw,30px);margin:6px 0}.eh-big.sm{font-size:20px;text-align:center}
-.eh-logo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-bottom:4px}
-.eh-logo span{font-size:clamp(34px,8vw,64px);line-height:1;padding:4px 12px 8px;border-radius:16px;background:var(--c);transform:rotate(var(--r));box-shadow:0 6px 0 var(--d),0 10px 20px #0005;animation:ehbob 2.4s ease-in-out infinite}
-.eh-logo span:nth-child(2){animation-delay:.3s}.eh-logo span:nth-child(3){animation-delay:.6s}
-@keyframes ehbob{50%{translate:0 -5px}}
-.eh-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:4px}
-.eh-btn{background:#FFD23F;color:#2a1f00;border:0;border-radius:16px;padding:10px 20px;font-size:18px;box-shadow:0 5px 0 #b8860b;transition:transform .08s}
-.eh-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8860b}.eh-btn.big{font-size:22px;padding:12px 28px}.eh-btn.sm{font-size:14px;padding:6px 12px;box-shadow:0 3px 0 #b8860b}
-.eh-btn.alt{background:#ffffff1f;color:#fff;box-shadow:0 4px 0 #0005}.eh-btn:disabled{opacity:.5;filter:grayscale(.6)}
-.eh-code{width:140px;padding:11px;border-radius:14px;border:3px solid #fff;background:#140f30;color:#fff;font:400 22px "Lilita One",sans-serif;letter-spacing:6px;text-align:center;text-transform:uppercase}
-.eh-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#8C6CF0;color:#fff;font-size:18px;flex:none}
+.eh-x{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(17px + env(safe-area-inset-top));z-index:7;background:#f7f5ea;color:#235c45;border:0;border-radius:6px;padding:5px 12px;font-size:17px;transform:rotate(-2deg);box-shadow:2px 3px 0 #0005}
+.eh-ui[data-waiting]::after{content:attr(data-waiting);position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#f7f5ea;color:#235c45;padding:6px 14px;border-radius:6px;font-size:18px;z-index:9;pointer-events:none}
+.eh-ui{position:absolute;inset:0;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.eh-pic{display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
+.eh-kids{display:flex;justify-content:center;gap:0;pointer-events:none}.eh-kids .eh-pic{width:min(62%,300px);margin:0 -7%;height:auto;filter:drop-shadow(0 6px 8px #0005)}.eh-kids .eh-pic+.eh-pic{animation-delay:.5s}.eh-kids .eh-pic{animation:ehwob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes ehwob{50%{transform:scale(1.02,.98)}}
+.eh-mid{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding-top:34px}
+.eh-ui.menu .eh-mid,.eh-ui.cv .eh-mid{padding-bottom:0}.eh-ui.menu,.eh-ui.cv{padding-bottom:var(--fr)}
+.eh-ui.menu .eh-kids,.eh-ui.cv .eh-kids{width:100%;max-width:520px;margin-top:auto}
+.eh-h{font:700 clamp(28px,5.5vw,42px)/1.1 "Cabin Sketch",sans-serif;margin:0}.eh-h2{font:700 clamp(23px,4vw,32px)/1.1 "Cabin Sketch","Caveat Brush",sans-serif;margin:0}
+.eh-s{margin:0;color:#dcebe0;font-size:19px;line-height:1.2;max-width:640px}.eh-s.sm{font-size:16px;opacity:.9}
+.eh-big{font-size:clamp(25px,4vw,36px);line-height:1.1;margin:6px 0}.eh-big.sm{font-size:24px;text-align:center;color:var(--ye)}
+.eh-logo{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 18px;margin-bottom:4px}
+.eh-logo span{font:700 clamp(46px,9.5vw,84px)/1 "Cabin Sketch",sans-serif;color:var(--c);animation:ehbob 3s ease-in-out infinite}.eh-logo span:nth-child(2){animation-delay:.3s}.eh-logo span:nth-child(3){animation-delay:.6s}
+.eh-logo i{flex-basis:100%;font:700 clamp(19px,3.4vw,28px)/1.5 "Noto Kufi Arabic",system-ui,sans-serif;color:var(--ye);opacity:.95}
+@keyframes ehbob{50%{translate:0 -4px;rotate:-1deg}}
+.eh-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.eh-btn,#ehs .eh-code,.eh-roomc,.eh-seg button,.eh-vb button,.eh-vc,.eh-lb,.eh-pd .eh-blk{border-style:solid;border-width:7px;border-image:url(img/ensan/fw.webp?v=1) 30 / 14px / 3px stretch;border-radius:16px;background:none;color:var(--ch);background-clip:padding-box}
+.eh-btn{border-image-source:url(img/ensan/fy.webp?v=1);background-color:#ffe26e26;color:var(--ye);padding:3px 16px;font-size:24px;line-height:1.25;min-height:44px;transition:transform .08s}
+.eh-btn:active{transform:scale(.95)}.eh-btn.big{font-size:30px;padding:4px 26px;background-color:var(--ye);color:#1f4f3b}.eh-btn.sm{font-size:19px;padding:0 10px;min-height:38px}
+.eh-btn.alt{border-image-source:url(img/ensan/fw.webp?v=1);background-color:transparent;color:var(--ch)}.eh-btn:disabled{opacity:.5}
+#ehs .eh-code{box-shadow:none;width:150px;padding:2px 8px;height:50px;font:700 28px "Cabin Sketch",sans-serif;letter-spacing:6px;text-align:center;text-transform:uppercase;outline:0}#ehs .eh-code::placeholder{color:#f7f5ea70}#ehs .eh-code:focus{box-shadow:none;border-image-source:url(img/ensan/fy.webp?v=1)}
+.eh-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#f7f5ea;color:#235c45;font-size:18px;flex:none}
 #ehs .fav{flex:none}
-.eh-lob{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:980px;margin:34px auto 0}
-.eh-roomc{background:#140f30;border:3px dashed #FFD23F;border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}.eh-roomc span{color:#d9d2ff;font-size:13px}.eh-roomc b{font-size:46px;letter-spacing:8px;color:#FFD23F;line-height:1}
-.eh-set{margin-top:10px;display:flex;flex-direction:column;gap:6px}.eh-lbl{font-size:14px;color:#d9d2ff;margin-top:4px}
-.eh-seg{display:flex;gap:6px;flex-wrap:wrap}.eh-seg button{flex:1;background:#ffffff14;color:#fff;border:2px solid #ffffff30;border-radius:12px;padding:7px 8px;font-size:14px}.eh-seg button.on{background:#FFD23F;color:#2a1f00;border-color:#FFD23F}.eh-seg button:disabled{cursor:default}
-.eh-chips{display:flex;flex-wrap:wrap;gap:6px}.eh-chips span{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 6px;border-radius:999px;font-size:14px}
-.eh-pl{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.eh-pl>div{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:14px;padding:6px 10px}.eh-pl>div.me{outline:2px solid #FFD23F}.eh-pl b{flex:1;font-size:18px;font-weight:400}.eh-pl i{font-style:normal;font-size:13px;color:#d9d2ff}
+.eh-lob{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;max-width:980px;margin:38px auto 0}
+.eh-roomc{border-image-source:url(img/ensan/fy.webp?v=1);padding:4px 10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.eh-roomc span{font-size:18px;color:#dcebe0}.eh-roomc b{font:700 54px/1 "Cabin Sketch",sans-serif;letter-spacing:8px;color:var(--ye);margin-right:-8px}
+.eh-set{margin-top:10px;display:flex;flex-direction:column;gap:5px}.eh-lbl{font-size:20px;color:#dcebe0;margin-top:4px}
+.eh-seg{display:flex;gap:6px;flex-wrap:wrap}.eh-seg button{flex:1;padding:0 6px;font-size:18px;min-height:42px;opacity:.75}.eh-seg button.on{border-image-source:url(img/ensan/fy.webp?v=1);background-color:var(--ye);color:#1f4f3b;opacity:1}.eh-seg button:disabled{cursor:default}
+.eh-chips{display:flex;flex-wrap:wrap;gap:4px 14px}.eh-chips span{display:inline-flex;align-items:center;gap:5px;font-size:19px}
 .eh-lobr{display:flex;flex-direction:column;gap:8px}
-.eh-wv{display:grid;grid-template-columns:1fr minmax(260px,46%);gap:10px;align-items:center;min-height:100%}
+.eh-wv{display:grid;grid-template-columns:1fr minmax(260px,46%);gap:12px;align-items:center;min-height:100%}
 .eh-wl{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.eh-rd{background:#FFD23F;color:#2a1f00;border-radius:12px;padding:4px 14px;font-size:22px;box-shadow:0 4px 0 #b8860b;transform:rotate(-2deg)}.eh-rd.sm{font-size:15px;padding:3px 8px}
+.eh-rd{font:700 26px/1.1 "Cabin Sketch",sans-serif;color:var(--ye);border-bottom:3px solid #ffe26eb0;border-radius:0 0 50% 40%/0 0 5px 8px;padding:0 6px 3px;transform:rotate(-1.5deg)}.eh-rd.sm{font-size:22px}
 .eh-spinner.wait{animation:ehbob 1s ease-in-out infinite}.eh-spinner.go{animation:ehshake .25s linear infinite}.eh-spinner.cheer{animation:ehjump .5s ease-out 3}
 @keyframes ehshake{25%{rotate:-6deg}75%{rotate:6deg}}@keyframes ehjump{40%{translate:0 -24px;scale:1.1}}
-.eh-used{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:330px}.eh-used i{font-style:normal;width:22px;height:22px;border-radius:6px;background:#ffffff1c;font-size:13px;line-height:22px}.eh-used i.x{background:#e2475a;text-decoration:line-through}
+.eh-used{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 2px;max-width:340px}.eh-used i{font:700 20px/24px "Cabin Sketch",sans-serif;width:23px;height:24px}.eh-used i.x{color:var(--re);text-decoration:line-through;opacity:.75}
 .eh-wr{position:relative;display:flex;justify-content:center;align-items:center}
-.eh-wheel{width:min(84vmin,420px);max-width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 10px 0 #0006,0 0 0 6px #FFD23F;will-change:transform}.eh-wheel svg{width:100%;height:100%;display:block}
+.eh-wheel{width:min(80vmin,420px);max-width:100%;aspect-ratio:1;border-radius:50%;will-change:transform}.eh-wheel svg{width:100%;height:100%;display:block}
 .eh-wheel.mine{cursor:grab;animation:ehwig 1.2s ease-in-out infinite}@keyframes ehwig{50%{rotate:6deg}}
-.eh-ptr{position:absolute;top:-6px;left:50%;translate:-50% 0;z-index:2;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #fff;filter:drop-shadow(0 4px 0 #0007)}
-.eh-lt{display:inline-block;background:#FFD23F;color:#2a1f00;border-radius:12px;padding:0 12px;animation:ehjump .5s 2}
-.eh-bigL{font-size:clamp(120px,30vmin,220px);line-height:1;color:#FFD23F;text-shadow:0 10px 0 #b8860b,0 18px 30px #0008;animation:ehin .6s cubic-bezier(.2,1.6,.4,1)}
+.eh-ptr{position:absolute;top:-8px;left:50%;translate:-50% 0;z-index:2;width:24px;height:44px;background:linear-gradient(90deg,#d8d4c2,#fffef6 45%,#e6e2d2);clip-path:polygon(8% 0,92% 0,92% 66%,50% 100%,8% 66%);border-radius:5px 5px 0 0}
+.eh-lt{display:inline-block;font:700 1.5em/1 "Cabin Sketch",sans-serif;color:var(--ye);padding:0 4px;animation:ehjump .5s 2}
+.eh-the{margin:0}.eh-bigL{font:700 clamp(130px,34vmin,250px)/.95 "Cabin Sketch",sans-serif;color:var(--ch);animation:ehwrite .7s ease-out both}
+@keyframes ehwrite{from{clip-path:inset(0 0 100% 0);translate:0 -8px}to{clip-path:inset(-10%);translate:0 0}}
 @keyframes ehin{from{scale:.1;rotate:-30deg}}
-.eh-cnt{font-size:56px;width:84px;height:84px;border-radius:50%;background:#E8457A;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #6e1532}.eh-cnt.pop{animation:ehin .35s cubic-bezier(.2,1.6,.4,1)}
+.eh-cnt{font:700 52px/1 "Cabin Sketch",sans-serif;width:86px;height:86px;display:flex;align-items:center;justify-content:center;color:var(--re);border:solid 7px;border-image:url(img/ensan/fr.webp?v=1) 34 / 34px stretch}.eh-cnt.pop{animation:ehin .35s cubic-bezier(.2,1.6,.4,1)}
 .eh-crowd{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.eh-crowd span{animation:ehjump .6s ease-out infinite}
-.eh-ui.wr{padding-top:0;display:flex;flex-direction:column;overflow:hidden}
-.eh-wbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 8px 8px 86px;background:#140f30;margin:0 calc(-12px - env(safe-area-inset-right)) 0 calc(-12px - env(safe-area-inset-left));box-shadow:0 4px 0 #0005;z-index:3}
-.eh-lb{width:54px;height:54px;border-radius:14px;background:#FFD23F;color:#2a1f00;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #b8860b;transform:rotate(-4deg);flex:none}.eh-lb.sm{width:40px;height:40px;font-size:28px}
-.eh-tm{font-size:30px;min-width:70px;text-align:center}.eh-tm.hot{color:#ff6b7d;animation:ehshake .5s linear infinite}
-.eh-stop{margin-left:auto;width:clamp(86px,14vw,120px);height:clamp(56px,10vh,72px);border-radius:999px;border:5px solid #fff;background:#9b2232;color:#ffd0d6;font-size:clamp(22px,4vw,30px);box-shadow:0 6px 0 #4d0d16;letter-spacing:1px;flex:none}
-.eh-stop.ready{background:#e2223a;color:#fff;animation:ehpulse .8s ease-in-out infinite}.eh-stop:disabled{opacity:.55}.eh-stop.hit{animation:ehin .3s}
-@keyframes ehpulse{50%{scale:1.08;box-shadow:0 6px 0 #4d0d16,0 0 0 8px #e2223a55}}
-.eh-cards{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:16px 4px 40vh}
-.eh-card{background:var(--c);border-radius:20px;padding:10px 10px 12px;box-shadow:0 6px 0 var(--d);transform:rotate(var(--tl));display:flex;flex-direction:column;gap:8px;transition:transform .15s}
-.eh-card:focus-within{transform:rotate(0) scale(1.03);box-shadow:0 6px 0 var(--d),0 0 0 4px #fff}
-.eh-card:last-child .eh-ch b{font-size:16px;line-height:1.1}.eh-ch{display:flex;align-items:center;gap:6px}.eh-ch b{font-size:22px;font-weight:400;text-shadow:0 2px 0 var(--d)}
-.eh-in{width:100%;border:0;border-radius:12px;padding:10px 12px;font:400 22px "Lilita One",sans-serif;color:var(--d);background:#fff;box-shadow:inset 0 3px 0 #0002}.eh-in:disabled{background:#ffffffc0}
+.eh-ui.wr{padding-top:var(--fr);padding-bottom:var(--fr);display:flex;flex-direction:column;overflow:hidden}
+.eh-wbar{flex:none;display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 0 7px 86px;border-bottom:3px solid #f7f5eab0;border-radius:0 0 60% 40%/0 0 6px 4px;z-index:3}
+.eh-lb{width:58px;height:58px;font:700 42px/1 "Cabin Sketch",sans-serif;color:var(--ye);border-image-source:url(img/ensan/fy.webp?v=1);display:flex;align-items:center;justify-content:center;transform:rotate(-3deg);flex:none}.eh-lb.sm{width:46px;height:46px;font-size:29px;border-width:5px}
+.eh-tm{font:700 36px/1 "Cabin Sketch",sans-serif;min-width:76px;text-align:center}.eh-tm.hot{color:var(--re);animation:ehshake .5s linear infinite}
+.eh-stop{margin-left:auto;width:clamp(92px,15vw,130px);height:clamp(50px,10vh,66px);border-radius:50%;border:0;background:radial-gradient(ellipse at 50% 26%,#ff7180 0,#e8203a 55%,#c0142c);color:#fff;font:400 clamp(23px,4vw,29px) "Permanent Marker",sans-serif!important;box-shadow:0 5px 0 #7d0c1c,0 8px 0 3px #23233a;flex:none}
+.eh-stop.ready{animation:ehpulse .8s ease-in-out infinite}.eh-stop:active:not(:disabled){translate:0 4px}.eh-stop:disabled{opacity:.5;filter:saturate(.6)}.eh-stop.hit{animation:ehin .3s}
+@keyframes ehpulse{50%{scale:1.08}}
+.eh-cards{flex:1;overflow:auto;display:flex;flex-direction:column;padding:6px 0 0;width:100%;max-width:860px;margin:0 auto}
+.eh-card{flex:none;display:grid;grid-template-columns:minmax(118px,31%) 1fr;align-items:center;gap:10px;padding:7px 2px;color:var(--c)}
+.eh-ch{display:flex;align-items:center;gap:7px;color:var(--c);min-width:0}.eh-ch svg{flex:none}.eh-ch b{font:700 23px/1 "Cabin Sketch",sans-serif}.eh-card:nth-child(5) .eh-ch b{font-size:19px}
+#ehs .eh-in{width:100%;border:0;border-bottom:3px solid var(--c);border-radius:0 0 40% 60%/0 0 5px 7px;padding:5px 6px 3px;font:400 28px/1.2 "Caveat Brush","Noto Kufi Arabic",sans-serif;color:var(--ye);background:none;outline:0;caret-color:var(--ye)}#ehs .eh-in::placeholder{color:#f7f5ea55}#ehs .eh-in:focus{box-shadow:none;background:#f7f5ea17;border-bottom-color:var(--ye)}#ehs .eh-in:disabled{opacity:.75;-webkit-text-fill-color:var(--ye)}
+.eh-cards .eh-pods{margin-top:auto;padding-top:12px;flex:0 0 auto}.eh-ui.cv .eh-pods{margin-top:auto}
 .eh-lockov,.eh-stopov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:4;pointer-events:none}
-.eh-lockov.on{display:flex;background:#140f30cc}.eh-lockov b{font-size:46px;color:#FFD23F;animation:ehin .4s}.eh-lockov span{font-family:system-ui;font-weight:700;color:#d9d2ff}
-.eh-stopov.on{display:flex}.eh-stopc{background:#e2223a;border:5px solid #fff;border-radius:24px;padding:14px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 0 #4d0d16;animation:ehin .4s cubic-bezier(.2,1.6,.4,1);transition:all .4s}
-.eh-stopc b{font-size:clamp(24px,5vw,40px)}.eh-stopc span{font-size:20px}.eh-stopc i{font-style:normal;background:#fff;color:#e2223a;border-radius:8px;padding:0 8px}
-.eh-stopov.small{align-items:flex-start;justify-content:flex-start;padding:76px 0 0 10px}.eh-stopov.small .eh-stopc{scale:.55;transform-origin:top left;padding:8px 14px}
-.eh-hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:80px;margin-bottom:8px}
-.eh-pill{background:#ffffff1f;border-radius:999px;padding:4px 12px;font-size:16px}
-.eh-vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
-.eh-vc{background:var(--c);border-radius:18px;padding:10px;box-shadow:0 5px 0 var(--d);display:flex;flex-direction:column;gap:8px}
-.eh-va{display:flex;align-items:center;gap:8px;background:#fff;color:var(--d);border-radius:12px;padding:6px 10px}.eh-va b{font-size:24px;font-weight:400}
-.eh-vb{display:flex;gap:8px}.eh-vb button{flex:1;border:0;border-radius:12px;padding:8px;font-size:18px;background:#ffffffd0;color:#155c35;box-shadow:0 4px 0 #0004}.eh-vb button.no{color:#8a1426}.eh-vb button.on{background:#1FA971;color:#fff}.eh-vb button.no.on{background:#e2223a;color:#fff}
-.eh-rvh{display:flex;align-items:center;gap:10px;background:var(--c);box-shadow:0 6px 0 var(--d);border-radius:20px;padding:8px 14px;margin:0 0 12px 80px;transform:rotate(-1.5deg);animation:ehin .5s cubic-bezier(.2,1.6,.4,1)}.eh-rvh b{font-size:34px;font-weight:400;flex:1}
-.eh-rvl{display:flex;flex-direction:column;gap:8px}
-.eh-rr{display:grid;grid-template-columns:auto 110px 1fr auto 60px;align-items:center;gap:10px;background:#ffffff12;border-radius:16px;padding:6px 10px;opacity:0;animation:ehrow .45s cubic-bezier(.2,1.5,.4,1) forwards}
+.eh-lockov.on{display:flex;background:#1d4a38e0}.eh-lockov b{font:700 clamp(46px,11vw,76px)/1.1 "Cabin Sketch",sans-serif;color:var(--ye);animation:ehin .4s}.eh-lockov span{font-size:21px}
+.eh-stopov{overflow:hidden}.eh-stopov.on{display:flex;background:radial-gradient(circle at 50% 40%,#ffb03a 0,#f0483c 38%,#7a2ac8 90%);animation:ehfl .25s}@keyframes ehfl{from{background-color:#fff;opacity:0}}
+.eh-stopc{display:flex;flex-direction:column;align-items:center;gap:0;height:100%;justify-content:flex-end;padding:calc(18px + env(safe-area-inset-top)) 10px 22px;text-shadow:0 2px 0 #0006}
+.eh-stopc strong{font:400 clamp(44px,13vmin,96px)/1 "Permanent Marker",sans-serif;color:#e8203a;text-shadow:none;padding:.42em .62em .46em;margin-bottom:-.3em;z-index:1;background:#ffd93a;clip-path:polygon(50% 0,60% 18%,76% 5%,78% 22%,97% 20%,88% 38%,100% 52%,87% 62%,95% 82%,76% 79%,70% 97%,56% 83%,42% 100%,36% 82%,18% 94%,20% 76%,2% 78%,12% 60%,0 46%,14% 38%,6% 18%,26% 22%,30% 4%,42% 18%);animation:ehin .35s cubic-bezier(.2,1.6,.4,1)}
+.eh-red{position:relative;flex:0 1 auto;min-height:0;height:56vh;aspect-ratio:.83;display:flex;justify-content:center;margin-bottom:46px}.eh-stopc b,.eh-stopc span:not(.eh-red){position:relative;z-index:2}.eh-red .eh-fig{height:100%;width:auto;position:relative;z-index:1;animation:ehshake .3s linear infinite}.eh-red::before{content:"";position:absolute;left:-14%;right:-14%;bottom:-24px;height:26%;border-radius:50%/60% 60% 46% 46%;background:radial-gradient(ellipse at 50% 20%,#ff6a78,#f0263a 55%,#b80f26);box-shadow:0 9px 0 #7d0c1c,0 16px 0 9px #23233a}
+.eh-red .eh-fig{clip-path:inset(0 0 6% 0)}
+.eh-stopc b{font-size:clamp(27px,5vw,42px);font-weight:400;line-height:1.1}.eh-stopc span{font-size:24px}.eh-stopc i{font:700 1.2em "Cabin Sketch",sans-serif;color:var(--ye)}
+.eh-stopov.small{background:none;inset:auto var(--fr) var(--fr) auto;animation:none}.eh-stopov.small .eh-stopc{height:auto;flex-direction:row;flex-wrap:wrap;max-width:300px;gap:0 10px;background:#e8203a;border-radius:16px 0 0 0;padding:8px 16px}.eh-stopov.small .eh-stopc strong,.eh-stopov.small .eh-red{display:none}.eh-stopov.small .eh-stopc b{font-size:20px}.eh-stopov.small .eh-stopc span{font-size:19px}
+.eh-hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:84px;margin-bottom:10px;min-height:40px}
+.eh-pill{font-size:21px;color:var(--ye);white-space:nowrap}
+.eh-vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.eh-vc{padding:4px 8px 8px;display:flex;flex-direction:column;gap:6px}${CATS.map(c=>`.eh-k${c.f}{border-image-source:url(img/ensan/f${c.f}.webp?v=1)}`).join("")}
+.eh-va{display:flex;align-items:center;gap:10px}.eh-va b{font-size:30px;font-weight:400;color:var(--ye);line-height:1.1;overflow-wrap:anywhere}
+.eh-vb{display:flex;gap:8px}.eh-vb button{flex:1;padding:0;font-size:22px;min-height:44px;border-image-source:url(img/ensan/fg.webp?v=1);color:var(--gr)}.eh-vb button.no,.eh-vb button.on.no{border-image-source:url(img/ensan/fr.webp?v=1);color:var(--re)}.eh-vb button.on{background-color:var(--gr);color:#1f4f3b}.eh-vb button.no.on{background-color:var(--re);color:#4a0f16}
+.eh-rvh{display:flex;align-items:center;gap:10px;color:var(--c);border-bottom:4px solid var(--c);border-radius:0 0 40% 60%/0 0 6px 9px;padding:0 6px 6px;margin:0 0 10px 84px;animation:ehrow .4s ease-out}.eh-rvh b{font:700 38px/1 "Cabin Sketch",sans-serif;flex:1}
 @keyframes ehrow{from{opacity:0;translate:-40px 0}to{opacity:1;translate:0 0}}
-.eh-rrn{font-weight:400;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-rrw{font-size:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eh-tag{font-family:system-ui;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;background:#ffffff26}
-.eh-pts{font-size:30px;text-align:right}
-.eh-rr.uni{background:#1FA97155;box-shadow:inset 0 0 0 3px #1FA971}.eh-rr.uni .eh-pts{color:#B4FF7A;animation:ehin .5s cubic-bezier(.2,1.8,.4,1) both;animation-delay:inherit}
-.eh-rr.dup{background:#ffffff14;box-shadow:inset 0 0 0 3px var(--g)}.eh-rr.dup .eh-tag{background:var(--g);color:#221a4d}.eh-rr.dup .eh-pts{color:var(--g)}
-.eh-rr.bad .eh-rrw{text-decoration:line-through;color:#ff9aa6}.eh-rr.bad .eh-tag{background:#e2223a}.eh-rr.bad{animation:ehrow .45s forwards,ehshake .3s 2}.eh-rr.emp{opacity:.55}.eh-rr.emp{animation:ehrow .45s forwards}
-.eh-tw{overflow:auto;border-radius:16px;background:#140f30}
-.eh-tw table{border-collapse:collapse;width:100%;font-family:system-ui;font-weight:700;font-size:14px}
-.eh-tw th{font-family:"Lilita One",sans-serif;font-weight:400;font-size:16px;padding:8px;text-align:left;position:sticky;top:0;background:#140f30}
-.eh-tw td{padding:6px 8px;border-top:1px solid #ffffff18;white-space:nowrap}.eh-tw td i{font-style:normal;margin-left:6px;font-size:11px;background:#ffffff26;border-radius:6px;padding:1px 5px}
-.eh-tw td.uni i{background:#1FA971}.eh-tw td.dup i{background:#FFD23F;color:#221a4d}.eh-tw td.bad{color:#ff9aa6;text-decoration:line-through}.eh-tw td.emp{opacity:.5}
-.eh-tw td.who{display:flex;align-items:center;gap:6px}.eh-tw td.tot{font-family:"Lilita One";font-size:20px;color:#FFD23F}.eh-tw tr.me td{background:#ffffff10}
-.eh-bd{display:flex;flex-direction:column;gap:6px;max-width:760px;margin:0 auto}
-.eh-br{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:16px;padding:6px 12px;position:relative}
-.eh-br b{flex:1;font-weight:400;font-size:18px}.eh-rk{width:34px;height:34px;border-radius:50%;background:#FFD23F;color:#2a1f00;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-.eh-mv{font-family:system-ui;font-weight:800;font-size:13px;width:34px}.eh-mv.up{color:#B4FF7A}.eh-mv.dn{color:#ff9aa6}
-.eh-rp{color:#B4FF7A;font-size:18px}.eh-ud{font-family:system-ui;font-weight:700;font-size:12px;color:#d9d2ff}.eh-tt{font-size:26px;min-width:56px;text-align:right}
-.eh-fv{display:grid;grid-template-columns:minmax(260px,40%) 1fr;gap:14px;padding-top:30px}
-.eh-fl{display:flex;flex-direction:column;align-items:center;gap:10px}
-.eh-pod{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;width:100%;max-width:380px}
-.eh-pd{display:flex;flex-direction:column;align-items:center;gap:3px;animation:ehin .6s cubic-bezier(.2,1.6,.4,1) both}.eh-pd.p1{animation-delay:.6s}.eh-pd.p2{animation-delay:.3s}
-.eh-pd b{font-weight:400;font-size:15px}.eh-pd span{color:#FFD23F}.eh-blk{width:100%;border-radius:10px 10px 0 0;background:#8C6CF0;display:flex;justify-content:center;font-size:30px;padding-top:4px;box-shadow:inset 0 -6px 0 #0003}
-.eh-pd.p1 .eh-blk{height:96px;background:#FFD23F;color:#2a1f00}.eh-pd.p2 .eh-blk{height:70px;background:#c9d2e3;color:#2a3550}.eh-pd.p3 .eh-blk{height:52px;background:#e39a5c;color:#4a2208}
-.eh-pd.p1 .fav,.eh-pd.p1 .eh-av{animation:ehjump .7s ease-out infinite}
-.eh-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
-.eh-aw{display:flex;align-items:center;gap:8px;background:#ffffff14;border-radius:14px;padding:6px 10px}.eh-aw b{display:block;color:#FFD23F;font-weight:400;font-size:16px}.eh-aw span{font-family:system-ui;font-weight:700;font-size:12px;color:#d9d2ff}
-.eh-toast{position:absolute;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#221a4d;border-radius:12px;padding:8px 16px;z-index:9;font-size:16px;box-shadow:0 4px 0 #0005;pointer-events:none}
-@media (max-width:700px) and (orientation:portrait){.eh-lob,.eh-wv,.eh-fv{grid-template-columns:1fr}.eh-rr{grid-template-columns:auto minmax(0,1fr) auto 40px;gap:2px 6px}.eh-rrn{grid-column:2;grid-row:1;font-size:13px}.eh-rrw{grid-column:2;grid-row:2;font-size:19px}.eh-rra,.eh-rr .eh-tag,.eh-rr .eh-pts{grid-row:1/3}.eh-rra{grid-column:1}.eh-rr .eh-tag{grid-column:3}.eh-rr .eh-pts{grid-column:4}.eh-wbar{padding-left:84px;gap:6px}.eh-tm{font-size:24px;min-width:56px}.eh-cards{grid-template-columns:1fr 1fr;gap:10px}.eh-hrow,.eh-rvh{margin-left:0;padding-left:0;margin-top:34px}.eh-ud{display:none}}
-@media (max-height:440px){.eh-cards{padding-top:10px;gap:10px}.eh-card{padding:6px 8px 8px;gap:4px}.eh-ch b{font-size:18px}.eh-in{padding:6px 10px;font-size:19px}.eh-lob{margin-top:30px}.eh-roomc b{font-size:36px}.eh-mid{padding-top:34px}}
+.eh-tw{overflow:auto}
+.eh-tw table{border-collapse:collapse;width:100%;font-size:20px}
+.eh-tw th{font:700 21px/1.1 "Cabin Sketch",sans-serif;padding:6px 10px;text-align:left;border-bottom:4px solid #f7f5eac0}
+.eh-tw th+th,.eh-tw td+td{border-left:2px solid #f7f5ea70}
+.eh-tw td{padding:5px 10px;border-bottom:2px dashed #f7f5ea45;white-space:nowrap}.eh-tw td b{font-weight:400}.eh-tw td i{font:700 17px "Cabin Sketch",sans-serif;margin-left:7px;opacity:.9}
+.eh-tw td.uni i{color:var(--gr)}.eh-tw td.dup{color:var(--ye)}.eh-tw td.bad{color:var(--re);text-decoration:line-through}.eh-tw td.emp{opacity:.5}
+.eh-tw td.who{display:flex;align-items:center;gap:6px}.eh-tw td.tot{font:700 26px/1 "Cabin Sketch",sans-serif;color:var(--ye)}.eh-tw tr.me td{background:#ffe26e1c}
+.eh-bd{display:flex;flex-direction:column;gap:6px;max-width:760px;width:100%;margin:0 auto}
+.eh-br{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #f7f5ea55;padding:4px 6px;position:relative}
+.eh-br b{flex:1;font-weight:400;font-size:24px;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-rk{font:700 31px/1 "Cabin Sketch",sans-serif;width:32px;text-align:center;flex:none}.eh-br:first-child .eh-rk,.eh-br:first-child b,.eh-br:first-child .eh-tt{color:var(--ye)}
+.eh-mv{font-size:18px;width:38px}.eh-mv.up{color:var(--gr)}.eh-mv.dn{color:var(--re)}
+.eh-rp{color:var(--gr);font-size:22px}.eh-ud{font-size:17px;color:#dcebe0}.eh-tt{font:700 32px/1 "Cabin Sketch",sans-serif;min-width:60px;text-align:right}
+.eh-fv{display:grid;grid-template-columns:minmax(260px,42%) 1fr;gap:18px;padding-top:34px}
+.eh-fl{display:flex;flex-direction:column;align-items:center;gap:10px}.eh-fl .eh-h2{font-size:clamp(30px,5vw,44px);color:var(--ye)}
+.eh-fl .eh-pods{flex:0 0 auto}.eh-fl .eh-row{position:sticky;bottom:0;z-index:3}.eh-fl .eh-btn{background-color:#2a6d52}.eh-fl .eh-btn:not(.alt){background-color:var(--ye);color:#1f4f3b}
+.eh-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 16px;margin-top:14px}
+.eh-aw{display:flex;align-items:center;gap:10px}.eh-aw b{display:block;color:var(--ye);font-weight:400;font-size:21px;line-height:1.1}.eh-aw span{font-size:17px}
+/* podiums */
+.eh-pods{display:grid;grid-template-columns:repeat(var(--l),minmax(0,1fr));gap:6px 10px;width:100%;max-width:calc(var(--l)*210px);margin:0 auto;align-items:end;flex:1 1 auto;min-height:0}
+.eh-pod1{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%;min-height:0}
+.eh-fig{display:block;width:auto;max-width:100%;height:auto;min-height:0;flex:0 1 auto;aspect-ratio:250/300;object-fit:contain;object-position:50% 100%;margin-bottom:-9%;pointer-events:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 4px 5px #0004)}
+.eh-lec{position:relative;z-index:1;flex:none;width:100%;max-width:190px;min-height:calc(62px + var(--h)*var(--rise,0px));transition:min-height .9s cubic-bezier(.3,1.4,.5,1);display:flex;flex-direction:column;align-items:center;padding:13px 5px 6px;text-align:center;border-radius:5px 5px 3px 3px;background:linear-gradient(#0000 0 8px,#8a5426 8px 11px,#0000 11px),linear-gradient(90deg,#0002,#0000 12% 88%,#0003),repeating-linear-gradient(91deg,#d9a05e 0 22px,#d2985a 22px 24px,#dca565 24px 47px);box-shadow:0 5px 8px #0005}
+.eh-lec::before{content:"";position:absolute;left:-4px;right:-4px;top:-3px;height:11px;border-radius:4px;background:linear-gradient(#f3cd92,#d49a58)}
+.eh-lec b{font-weight:400;font-size:18px;line-height:1.05;color:#3a2008;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eh-lec strong{font:700 27px/1.1 "Cabin Sketch",sans-serif;color:#f7f5ea;background:#235c45;border:2px solid #7a4a1e;border-radius:5px;min-width:58px;padding:1px 8px 2px}
+.eh-lec i{font-style:normal;font-size:16px;line-height:1.1;color:#3a2008;margin-top:2px}
+.eh-pod1.me .eh-lec strong{color:var(--ye)}.eh-pod1.turn .eh-lec{outline:3px solid var(--ye);outline-offset:3px}.eh-pod1.first .eh-lec strong{background:var(--ye);color:#235c45!important}
+.eh-pods.mini{flex:0 1 auto;max-width:calc(var(--l)*130px)}.eh-pods.mini .eh-lec{min-height:0;padding:11px 3px 4px}.eh-pods.mini .eh-lec b{font-size:15px}.eh-pods.mini .eh-lec strong{font-size:20px;min-width:42px;padding:0 5px 1px}
+.eh-pods.lobby{grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto}.eh-pods.lobby .eh-lec i{font-size:14px}.eh-pods.lobby .eh-lec b{font-size:16px}
+.eh-ans{flex:none;position:relative;width:100%;text-align:center;opacity:0;animation:ehup .45s cubic-bezier(.2,1.5,.4,1) var(--dl) forwards;color:var(--gr);margin-bottom:2px}@keyframes ehup{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+.eh-ans span{display:block;font-size:clamp(20px,3.2vw,32px);line-height:1.05;color:var(--ye);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.eh-ans em{font-style:normal;font-size:16px;line-height:1.1}.eh-ans em::before{content:"✓ ";font-family:system-ui;font-weight:900}.eh-ans u{text-decoration:none;font:700 23px/1 "Cabin Sketch",sans-serif;margin-left:6px}
+.eh-pod1.dup .eh-ans,.eh-pod1.dup .eh-ans span{color:var(--g)}.eh-pod1.dup em::before{content:"= "}.eh-pod1.bad .eh-ans,.eh-pod1.bad .eh-ans span{color:var(--re)}.eh-pod1.bad .eh-ans span{text-decoration:line-through;text-decoration-thickness:3px}.eh-pod1.bad em::before{content:"✗ "}.eh-pod1.emp .eh-ans{color:#dcebe0}.eh-pod1.emp em::before{content:""}
+.eh-pod1.got .eh-lec strong{animation:ehjump .5s ease-out}.eh-pod1.got .eh-fig{animation:ehjump .5s ease-out}
+.eh-pods.tall{--rise:clamp(40px,18vh,150px);--fgap:0}.eh-plc{flex:none;font:700 30px/1 "Cabin Sketch",sans-serif;color:var(--ch)}.eh-pod1.first .eh-plc{color:var(--ye);font-size:38px}.eh-plc i{font:400 18px "Caveat Brush",sans-serif;margin-left:5px}.eh-plc .up{color:var(--gr)}.eh-plc .dn{color:var(--re)}
+.eh-rv,.eh-bv{height:100%;display:flex;flex-direction:column}.eh-rv>*,.eh-bv>*{flex-shrink:0}.eh-rv>.eh-pods,.eh-bv>.eh-pods{flex:1 1 0;grid-auto-rows:minmax(0,1fr)}
+.eh-pods.many .eh-lec{min-height:calc(46px + var(--h)*var(--rise,0px));padding:11px 2px 4px}.eh-pods.many .eh-lec b{font-size:15px}.eh-pods.many .eh-lec strong{font-size:20px;min-width:42px;padding:0 5px 1px}.eh-pods.many .eh-lec i{display:none}.eh-pods.many.lobby .eh-lec i{display:block}
+.eh-lobr .eh-btn.big{position:sticky;bottom:0;z-index:2}.eh-lobr .eh-btn.big:disabled{opacity:1;filter:none;background-color:#4b8a5b;color:#e9f0c4}.eh-lobr .eh-btn.big.alt{background-color:#2a6d52}
+.eh-toast{position:absolute;left:50%;bottom:30px;translate:-50% 0;background:#f7f5ea;color:#235c45;border-radius:6px;padding:6px 18px;z-index:9;font-size:20px;box-shadow:2px 4px 0 #0005;pointer-events:none}
+@media (min-width:900px) and (min-height:560px){.eh-card{padding:10px 2px}.eh-ch b{font-size:31px}.eh-card:nth-child(5) .eh-ch b{font-size:27px}#ehs .eh-in{font-size:36px}}
+@media (max-width:700px) and (orientation:portrait){.eh-lob,.eh-wv,.eh-fv{grid-template-columns:1fr}.eh-wv{align-content:center}.eh-pods{grid-template-columns:repeat(var(--p),minmax(0,1fr));max-width:calc(var(--p)*200px)}.eh-pods.mini{grid-template-columns:repeat(var(--l),minmax(0,1fr));gap:6px}.eh-pods.lobby{grid-template-columns:repeat(4,minmax(0,1fr))}.eh-pods.many{gap:6px 7px}.eh-pods.many .eh-ans{min-height:58px;display:flex;flex-direction:column;justify-content:flex-end}.eh-pods.many .eh-ans span{font-size:17px}.eh-pods.many .eh-ans em{font-size:13px}.eh-pods.many .eh-ans u{margin:0;font-size:19px}.eh-pods.many+.eh-s+.eh-used,.eh-pods.many+.eh-used{display:none}.eh-wheel{width:min(80vmin,50vh)}.eh-ui.lob .eh-chips,.eh-ui.lob .eh-lbl:has(+.eh-chips){display:none}.eh-lob{margin-top:32px;gap:12px}.eh-roomc b{font-size:42px}.eh-tw table{font-size:18px}.eh-tw th{font-size:18px}.eh-tw th,.eh-tw td{padding-left:6px;padding-right:6px}.eh-pods.tall{--rise:9vh}.eh-wbar{flex-wrap:nowrap;gap:8px;padding-left:80px}.eh-wbar .eh-rd{display:none}.eh-tm{font-size:31px;min-width:62px}.eh-lb{width:52px;height:52px;font-size:36px}.eh-stop{width:94px}.eh-hrow,.eh-rvh{margin-left:0;padding-left:0;margin-top:38px}.eh-ud{display:none}}
+@media (orientation:landscape) and (max-height:560px){.eh-ui.menu .eh-kids,.eh-ui.cv .eh-kids{position:absolute;inset:auto calc(12px + env(safe-area-inset-right)) var(--fr) calc(12px + env(safe-area-inset-left));width:auto;max-width:none;justify-content:space-between;z-index:0;margin:0}.eh-ui.menu .eh-kids .eh-pic{width:min(27%,52vh);margin:0 -2.5%}.eh-ui.menu{overflow-x:hidden}.eh-ui.cv .eh-mid{display:grid;grid:"r r r" auto "t l c" auto "s l c" auto "p p p" 1fr/1fr auto 1fr;gap:0 26px;padding-top:0;align-items:center;height:100%;min-height:0}.eh-ui.cv .eh-rd{grid-area:r;justify-self:center}.eh-ui.cv .eh-the{grid-area:t;align-self:end;justify-self:end}.eh-ui.cv .eh-bigL{grid-area:l;font-size:min(38vh,150px)}.eh-ui.cv .eh-s{grid-area:s;align-self:start;justify-self:end}.eh-ui.cv .eh-cnt{grid-area:c}.eh-ui.cv .eh-pods{grid-area:p;align-self:end;height:100%}.eh-ui.menu .eh-mid>:not(.eh-kids){position:relative;z-index:1;max-width:56%}.eh-ui.menu .eh-logo{max-width:100%!important}
+ .eh-cards{max-width:none;display:grid;grid-template-columns:repeat(4,1fr) 1.2fr;align-content:start;padding-top:8px}.eh-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:2px 9px 10px}.eh-card+.eh-card{border-left:2px solid #f7f5ea80}.eh-ch b{font-size:20px}.eh-card:nth-child(5) .eh-ch b{font-size:17px}#ehs .eh-in{font-size:24px;padding:3px 4px 2px}.eh-cards .eh-pods{grid-column:1/-1}.eh-pods.mini{max-width:calc(var(--l)*104px)}.eh-pods.many:not(.lobby){grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:none;gap:4px 7px}.eh-pods.many.lobby{grid-template-columns:repeat(var(--l),minmax(0,1fr))}.eh-wl .eh-pods.many{grid-template-columns:repeat(var(--l),minmax(0,1fr))}.eh-wl .eh-pods.many .eh-fig{height:64px}.eh-pods.many .eh-ans span{font-size:18px}.eh-pods.many .eh-ans em{display:block;font-size:13px}.eh-pods.many .eh-ans u{margin:0}.eh-pods.many+.eh-s+.eh-used,.eh-pods.many+.eh-used{display:none}.eh-pods.tall{--rise:42px}.eh-fl .eh-row{position:static;order:1}.eh-fl .eh-pods{order:2}.eh-pods.ehrev .eh-lec,.eh-pods.tall .eh-lec{min-height:calc(44px + var(--h)*var(--rise,0px));padding:11px 4px 4px;max-width:150px}.eh-pods.ehrev .eh-lec b,.eh-pods.tall .eh-lec b{font-size:16px}.eh-pods.tall .eh-lec i{display:none}.eh-ans em{font-size:14px}.eh-ui.cv .eh-pods{position:relative;margin:0 auto}.eh-red{height:50vh}.eh-stopc{padding-top:14px}}
+@media (max-height:440px){.eh-lob{margin-top:34px}.eh-roomc b{font-size:42px}.eh-mid{padding-top:22px;gap:6px}.eh-bigL{font-size:120px}.eh-cnt{width:66px;height:66px;font-size:38px;border-image-width:26px}.eh-s{font-size:17px}.eh-logo span{font-size:clamp(40px,7.5vw,58px)}}
+@media (prefers-reduced-motion:reduce){#ehs *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 `;

@@ -1,0 +1,117 @@
+/* Mind Melt: the look of its opening film. Melting rings, dripping title, thick dark outlines. Only the look lives here, no rules. */
+@font-face{font-family:"Rubik Wet Paint";src:url(fonts/rubik-wet-paint.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Titan One";src:url(fonts/titan-one.woff2) format("woff2");font-display:swap}
+#tvbg,#brain{--ink:#2a0a4a;--pk:#ff3d8b;--or:#ffb21a;--pu:#7a2ae0;--te:#18c8c0;--ye:#fff06a}
+/* rings */
+body #tvbg{background:#7a2ae0;animation:none}
+body.mm-live #tvbg,body:has(#brain:not(.hide)) #tvbg{display:block}body.v2.mm-live,body.v2.v2dark:has(#brain:not(.hide)),body.v2:has(#brain:not(.hide)){background:#7a2ae0!important}body:has(#brain:not(.hide)):before{opacity:0}
+.mm-rings{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:url(img/melt/rings.webp?v=1) center/100% 100%;animation:mmzoom 22s linear infinite;will-change:transform}
+/* each ring is 1.36 times the one inside it, and there are four colours: 1.36^4 brings the picture back to where it began */
+@keyframes mmzoom{from{transform:scale(1)}to{transform:scale(3.42102)}}
+#tvbg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0a4a33,#2a0a4a99);transition:background-color .5s}
+body:has(#brain .bz-pl) #tvbg::after{background-color:#2a0a4a73}body:has(#brain .bz-pl) .mm-rings{animation-duration:60s}
+/* words */
+#brain{font-family:"Titan One",Nunito,sans-serif;color:#fff;--dim:#f3e6ff}
+.mm-title{font:400 clamp(66px,20vmin,150px)/.86 "Rubik Wet Paint","Titan One",sans-serif;text-align:center;position:relative;color:#fff06a;filter:drop-shadow(0 6px 0 #2a0a4a)}
+.mm-title b{font-weight:400;display:block;position:relative;-webkit-text-stroke:.13em #2a0a4a}.mm-title b::after{content:attr(data-w);position:absolute;inset:0;-webkit-text-stroke:0;background:linear-gradient(#fff 18%,#fff06a 78%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mm-hero{display:flex;flex-direction:column;align-items:center;margin:0 0 16px}.mm-hero img{height:auto;width:min(58vw,250px);margin:-26px 0 -58px;animation:mmwob 2.4s ease-in-out infinite;transform-origin:50% 100%}.mm-hero .mm-title:last-child{z-index:1}
+@keyframes mmwob{0%,100%{transform:rotate(-2.5deg) scale(1.01,.99)}50%{transform:rotate(2.5deg) scale(.99,1.01)}}
+#brain .gtag,#brain .gms,#brain .ghow,#brain .sub,#brain .ost{font-family:Nunito,sans-serif;font-weight:800;color:#f3e6ff}
+#brain .gtag{background:#2a0a4ae6;border-radius:16px;padding:10px 14px;text-align:center}
+/* blocks */
+#brain .gcard,#brain .ghow{background:#2a0a4aeb;border:4px solid #2a0a4a;border-radius:22px;box-shadow:0 7px 0 #160428}
+#brain .gcard{position:relative;padding-top:18px}#brain .gcard:nth-of-type(odd){border-color:var(--te)}#brain .gcard{border-color:var(--pk)}
+#brain .gml{font-weight:400;font-size:22px;color:var(--ye)}#brain .gsub{font:400 22px "Titan One",sans-serif;text-shadow:0 3px 0 #2a0a4a,0 0 8px #2a0a4a}#brain .ghow{padding:14px 16px 14px 34px}#brain .ghow b{color:var(--ye)}
+#brain .btn{font-family:"Titan One",sans-serif;font-weight:400;font-size:19px;border:4px solid var(--ink);background:var(--or);color:var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px}
+#brain .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}#brain .btn.alt{background:var(--te);color:var(--ink)}
+#brain input{border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font-family:"Titan One",sans-serif}
+#brain .back{font-family:"Titan One",sans-serif;font-weight:400;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:14px}
+/* top bar: pink goo that drips */
+#brain .pr-top{position:relative;background:#ff80ae;border:4px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:6px 10px 4px;margin-bottom:44px;color:var(--ink)}
+#brain .pr-top::after{content:"";position:absolute;left:-4px;right:-4px;top:calc(100% - 5px);height:46px;background:url(img/melt/drip.webp?v=1) 0 0/240px 46px repeat-x;pointer-events:none;filter:none}
+#brain .pr-top>*{position:relative;z-index:1}#brain .pr-top .t{font:400 23px/1 "Rubik Wet Paint","Titan One",sans-serif;color:var(--ink)}#brain .pr-top .t small{font:800 13px Nunito,sans-serif;color:#5a1450;margin-top:2px}
+#brain .pr-clock{font-family:"Titan One",sans-serif;background:var(--ye);color:var(--ink);border:3px solid var(--ink);height:44px;line-height:38px;min-width:62px}
+/* the professor */
+#brain .ngfig{width:104px;height:127px;margin:-26px -8px 0 -10px;background:url(img/melt/prof0.webp?v=1) center/contain no-repeat;position:relative;filter:drop-shadow(0 4px 0 #2a0a4a88)}#brain .ngfig svg{display:none}
+#brain .ngfig::after{content:"";position:absolute;inset:0;background:url(img/melt/prof1.webp?v=1) center/contain no-repeat;opacity:0}
+#brain .ngwrap.talk .ngfig{animation:mmwob .5s ease-in-out infinite;background-image:none}#brain .ngwrap.talk .ngfig::before{content:"";position:absolute;inset:0;background:url(img/melt/prof0.webp?v=1) center/contain no-repeat;animation:mmtalk .3s steps(1) infinite}#brain .ngwrap.talk .ngfig::after{opacity:1;animation:mmtalk .3s steps(1) infinite -.15s}@keyframes mmtalk{0%{opacity:1}50%{opacity:0}}
+#brain .ngbub{font-family:Nunito,sans-serif;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink)}#brain .ngbub::before{border-right-color:var(--ink);left:-13px}#brain .ngwrap.big .ngbub::before{border-right-color:transparent;border-bottom-color:var(--ink);left:50%;top:-13px}
+#brain .ngwrap.big .ngfig{width:clamp(170px,42vmin,330px);height:clamp(200px,50vmin,400px);margin:0 0 -10px}#brain .ngwrap.mid .ngfig{width:128px;height:156px;margin:-10px 0 0}
+/* turn */
+#brain .bz-turn{font-weight:400;font-size:21px;width:max-content;max-width:100%;margin:0 auto 10px;background:var(--ink);border-radius:999px;padding:4px 18px 4px 5px;border:3px solid var(--ye)}#brain .bz-turn .av{width:38px;height:38px}
+#brain .pr-room .sub,#brain #brain-room>.sub{background:#2a0a4ad9;border-radius:12px;padding:6px 12px;font-size:15px}
+/* category blobs */
+#brain .bz-cats{gap:12px;margin:12px 0}#brain .bz-cats button{min-height:70px;background:var(--b);border:4px solid var(--ink);color:#fff;box-shadow:0 6px 0 var(--ink);text-align:center;align-items:center;justify-content:center;border-radius:26px 20px 28px 22px/22px 28px 20px 26px;transition:transform .12s}
+#brain .bz-cats button:nth-child(1){--b:#ff3d8b}#brain .bz-cats button:nth-child(2){--b:#f08a00}#brain .bz-cats button:nth-child(3){--b:#7a2ae0}#brain .bz-cats button:nth-child(4){--b:#0fa39c}#brain .bz-cats button:nth-child(5){--b:#1d8df0}#brain .bz-cats button:nth-child(6){--b:#e0322f}
+#brain .bz-cats button b{font-weight:400;font-size:19px;line-height:1.05;text-shadow:0 2px 0 var(--ink),0 0 3px var(--ink)}#brain .bz-cats button span{font-family:Nunito,sans-serif;color:#fff}
+#brain .bz-cats button:disabled{opacity:1;filter:saturate(.75) brightness(.8)}#brain .bz-cats button.sel,#brain .bz-cats button.land{background:var(--ye);color:var(--ink);outline:0;filter:none;transform:scale(1.05) rotate(-1.5deg)}#brain .bz-cats button.sel b,#brain .bz-cats button.land b{text-shadow:none}#brain .bz-cats button.sel span,#brain .bz-cats button.land span{color:var(--ink)}
+#brain .bz-sec{font:400 18px "Titan One",sans-serif;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink),0 0 2px var(--ink)}
+#brain .bz-chips button{height:50px;border:4px solid var(--ink);background:#fff;color:var(--ink);font-weight:400;font-family:"Titan One",sans-serif;box-shadow:0 5px 0 var(--ink);border-radius:18px;opacity:1}#brain .bz-chips button.sel,#brain .bz-chips button.land{background:var(--ye);transform:scale(1.05)}
+#brain .bz-step b{font-family:"Titan One",sans-serif;font-size:50px;text-shadow:0 4px 0 var(--ink),0 0 6px var(--ink)}#brain .bz-step button{width:56px;height:56px;background:var(--or);color:var(--ink);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-family:"Titan One",sans-serif;font-weight:400}
+#brain .bz-bet{background:var(--ink);border:4px solid var(--ye);border-radius:20px}#brain .bz-bet b{font-weight:400;font-size:21px;color:var(--ye)}#brain .bz-bet span{font-family:Nunito,sans-serif;color:#fff;font-size:14px}
+/* puzzle */
+#brain .bz-info{background:#2a0a4ae6;border-radius:14px;padding:6px 12px}#brain .bz-info b{font-weight:400;font-size:19px;color:var(--ye)}#brain .bz-info span{font-family:Nunito,sans-serif;color:#fff}#brain .bz-info #bz-cnt,#brain .bz-info #bz-live{font:400 18px "Titan One",sans-serif;color:#7dfff2!important}
+#brain .bz-stage{position:relative;background:#3b1272;border:5px solid var(--ink);border-radius:30px 24px 32px 26px/26px 32px 24px 30px;box-shadow:inset 0 0 0 4px var(--pk),0 7px 0 var(--ink)}
+#brain .bz-p{font-weight:400;font-size:19px;color:var(--ye)}#brain .bz-big,#brain .bz-res,#brain .bz-mnm,#brain .bz-rnd,#brain .bzn-t b,#brain .bzc-q{font-family:"Titan One",sans-serif}#brain .bz-big{font-size:48px;text-shadow:0 4px 0 var(--ink)}
+#brain .bz-opts{gap:12px}#brain .bz-opts button{font-family:"Titan One",sans-serif;font-size:27px;background:var(--pk);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:22px;text-shadow:0 2px 0 #2a0a4a}#brain .bz-opts button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#brain .bz-opts button:nth-child(4n+2){background:#f08a00}#brain .bz-opts button:nth-child(4n+3){background:#7a2ae0}#brain .bz-opts button:nth-child(4n+4){background:#0fa39c}
+#brain .bz-opts.jig button,#brain .bz-opts.grid9 button,#brain .bz-opts button:has(svg){background:#3b1272}#brain .bz-opts button.ok{background:#22b455!important}#brain .bz-opts button.no{background:#e0322f!important}
+#brain .bz-res{font-size:26px;color:#7dff9a}#brain .bz-res.bad{color:#ffb0b0}#brain .bz-stage:has(.bz-res){padding-top:0;overflow:visible}
+.melt-pic{height:190px;margin:-34px 0 -14px;animation:mmwob 1.2s ease-in-out infinite;filter:drop-shadow(0 5px 0 #2a0a4a88)}
+#brain .dr-msg{font:400 18px "Titan One",sans-serif;color:var(--ye);text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink),0 0 2px var(--ink)}
+/* scores */
+#brain .pr-sc>span,#brain .pr-pl>span{background:var(--ink);font-weight:400;border:3px solid #ffffff30;font-size:15px}#brain .pr-sc>span.now{outline:0;border-color:var(--ye)}
+#brain .bz-lb>div,#brain .pr-end li{background:var(--ink);font-weight:400;border:3px solid var(--pu);border-radius:18px}#brain .bz-lb b{font-weight:400}#brain .bz-lb>div:first-child,#brain .pr-end li:first-child{background:var(--ye);color:var(--ink);border-color:var(--ink);box-shadow:0 5px 0 var(--ink)}#brain .pr-end li b{font-weight:400;font-size:20px}
+#brain .pr-lob{background:#2a0a4ad9;border-radius:24px;padding:12px}#brain .pr-code{font-family:"Titan One",sans-serif;color:var(--ye);text-shadow:0 5px 0 #160428}#brain .pr-pl>span{border-color:var(--te)}#brain .pr-st{color:var(--ye);font-weight:400}
+#brain .pr-end h2{font:400 clamp(38px,11vmin,70px)/1 "Rubik Wet Paint","Titan One",sans-serif!important;color:var(--ye);text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),0 0 10px var(--ink)}
+#brain .tvs-brk{background:var(--pk);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-family:"Titan One",sans-serif;text-shadow:none}
+/* the show's opening: the rings, big names, no curtains */
+#brain .tvs{background:#7a2ae0;box-shadow:none}#brain .tvs-cur,#brain .tvs-beams,#brain .tvs-aud,#brain .tvs-cone{display:none}
+#brain .tvs::before{content:"";position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:url(img/melt/rings.webp?v=1) center/100% 100%;animation:mmzoom 14s linear infinite}
+#brain .tvs-main{width:88%;gap:12px}#brain .tvs-t1{font:400 clamp(17px,4.4vmin,30px) "Titan One",sans-serif;letter-spacing:.12em;color:#fff;background:var(--ink);border-radius:12px;padding:6px 18px;text-shadow:none}
+#brain .tvs-t2{font:400 clamp(17px,4vmin,28px) "Titan One",sans-serif;color:#fff;background:var(--ink);border-radius:12px;padding:6px 18px}
+#brain .tvs-logo{font:400 clamp(84px,27vmin,210px)/.88 "Rubik Wet Paint","Titan One",sans-serif}#brain .tvs-logo i{color:var(--ye);text-shadow:0 7px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink),-4px 4px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink)}
+#brain .tvs-av .av{width:clamp(150px,42vmin,320px);height:clamp(150px,42vmin,320px);border:7px solid var(--ink);box-shadow:0 0 0 6px var(--ye),0 14px 0 4px var(--ink);filter:none}
+#brain .tvs-nm{font-family:"Titan One",sans-serif;-webkit-text-stroke:0;margin-top:14px;text-shadow:0 6px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink)}
+#brain .tvs-lt{background:var(--ink);border:4px solid var(--pk);width:auto;align-items:center;border-radius:18px;padding:6px 22px}#brain .tvs-lt b{font-family:"Titan One",sans-serif;font-weight:400}#brain .tvs-rec{font-family:"Titan One",sans-serif;background:var(--ink)}
+#brain .tvs-host{max-width:min(520px,86vw)}#brain .tvs-host .ngwrap.big .ngbub{font-size:clamp(14px,3.6vmin,20px)}
+/* phone on its side: the show uses the width */
+@media (orientation:landscape) and (max-height:560px){
+.mm-hero{flex-direction:row;justify-content:center;gap:0}.mm-hero img{height:210px;width:auto;margin:-10px -26px -10px}.mm-title{font-size:min(15vw,130px)}
+#brain-land:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}#brain-land>.ghd,#brain-land>.mm-hero,#brain-land>.gtag,#brain-land>.gsub,#brain-land>.ghow{grid-column:1/-1;margin-bottom:0}#brain-land .gcard{margin:0;height:100%}
+#brain .pr-top{margin-bottom:30px;padding:3px 10px 2px}#brain .pr-top::after{height:32px;background-size:167px 32px}
+#brain .ngfig{width:76px;height:93px;margin-top:-24px}#brain .ngwrap{margin-bottom:6px}#brain .ngbub{min-height:0;padding:6px 10px;font-size:13px}
+#brain .bz-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#brain .bz-cats button{min-height:56px;padding:6px}#brain .bz-turn{font-size:17px;padding-block:2px}#brain .bz-turn .av{width:28px;height:28px}
+#brain .tvs-host .ngwrap.big{flex-direction:row;align-items:center}#brain .tvs-host .ngwrap.big .ngfig{width:170px;height:207px}#brain .tvs-host .ngwrap.big .ngbub::before{display:none}#brain .tvs-main{gap:6px}#brain .tvs-av .av{width:38vmin;height:38vmin}
+#brain .bz-pl .bz-opts button{min-height:56px}.melt-pic{height:150px}}
+/* start page: rings instead of the yellow sheet, the old banner makes room for the title */
+#brain #brain-land{background:none;color:#fff}#brain-land .ghero2{display:none}#brain-land .mm-hero{margin-top:-26px}
+#brain #brain-land .gtag,#brain #brain-land .gms,#brain #brain-land .ghow{color:#f3e6ff!important}#brain #brain-land .gcard{background:#2a0a4aeb!important;color:#fff;box-shadow:0 7px 0 #160428}#brain #brain-land .gml{color:var(--ye);font-family:"Titan One",sans-serif}#brain #brain-land .gsub{color:#fff}#brain #brain-land .btn{background:var(--or);color:var(--ink);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px;font-family:"Titan One",sans-serif}#brain #brain-land .btn.alt{background:var(--te)}#brain #brain-land input{border:4px solid var(--ink)}
+/* phone on its side: host, turn and scores on the left, the game on the right, nothing to scroll */
+@media (orientation:landscape) and (max-height:560px){
+body.v2:has(#brain:not(.hide)) .wrap{max-width:none;padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right));padding-bottom:0}#brain.gsec{padding-bottom:6px}
+#brain-land:not(.hide){max-width:900px;margin:-6px auto 0!important;padding:4px 4px 24px!important}#brain-land .mm-hero{margin-top:-56px}#brain .mm-title{font-size:min(15.500vw,116px)}#brain .mm-hero img{height:176px;margin:0 -20px}#brain-land .gtag{display:none}
+#brain-room:has(>.bz-turn),#brain-room:has(>.tvs-brk){position:relative;min-height:calc(100dvh - 14px);padding-left:calc(34% + 14px)}
+#brain-room:has(>.bz-turn)>.pr-top,#brain-room:has(>.tvs-brk)>.pr-top{position:absolute;left:0;top:0;width:34%;margin:0}
+#brain-room>.bz-turn{position:absolute;left:0;top:78px;max-width:34%}#brain-room>.bz-turn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#brain-room:has(>.bz-turn)>.ngwrap{position:absolute;left:0;top:140px;width:34%}#brain-room:has(>.bz-turn) .ngbub{font-size:12px;line-height:1.25;padding:6px 8px;padding-right:22px!important}
+#brain-room>#bz-sc{position:absolute;left:0;bottom:0;width:34%}#brain-room>#bz-sc .pr-sc{margin:0;gap:4px}#brain-room>#bz-sc .pr-sc>span{font-size:12px;padding:1px 8px 1px 2px;border-width:2px;max-width:100%}#brain-room>#bz-sc .av{width:22px;height:22px}
+#brain-room>.sub{font-size:13px!important;padding:4px 10px!important;margin:0 0 4px!important}#brain .bz-sec{margin:4px 0 3px;font-size:15px}#brain .bz-chips{grid-template-columns:repeat(6,minmax(0,1fr))}#brain .bz-chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}#brain .bz-chips button{height:36px;border-width:3px;font-size:14px;box-shadow:0 3px 0 var(--ink);padding:0}
+#brain-room .bz-cats button{min-height:80px}#brain-room .bz-cats button b{font-size:20px}
+#brain-room:has(>.bz-sec) .bz-cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:4px 0 2px}#brain-room:has(>.bz-sec) .bz-cats button{min-height:46px;border-width:3px;box-shadow:0 4px 0 var(--ink);padding:3px}#brain-room:has(>.bz-sec) .bz-cats button b{font-size:15px}#brain-room:has(>.bz-sec) .bz-cats button span{font-size:11px;line-height:1}
+#brain .bz-step button{width:42px;height:42px;font-size:22px;line-height:1}#brain .bz-step b{font-size:36px}#brain .bz-bet{margin:4px 0;padding:4px 10px;border-width:3px}#brain .bz-bet b{font-size:17px}#brain .bz-bet span{font-size:12px}#brain-room:has(>.bz-sec) .pr-btns .btn{min-height:42px;padding:4px 22px}#brain-room:has(#bz-go) .dr-msg{display:none}
+#brain .bz-info{padding:4px 12px;margin-bottom:6px}#brain-room>.dr-msg{margin:4px 0 0}
+#brain .bz-pl{align-items:stretch}#brain .bz-pl .bz-stage{min-height:270px}#brain .bz-pl .bz-opts{height:100%;align-content:center}#brain .bz-pl .bz-opts button{min-height:70px}#brain .bz-pl .bz-opts.jig button,#brain .bz-pl .bz-opts.grid9 button{min-height:0}
+#brain-room>.bz-stage{min-height:calc(100dvh - 24px)}
+#brain-room:has(>.tvs-brk)>.bz-show{position:absolute;left:0;top:80px;width:34%;margin:0}#brain-room:has(>.tvs-brk)>.bz-show .ngbub{font-size:12px;padding:6px 8px}#brain-room:has(>.tvs-brk)>.bz-show .ngfig{width:80px;height:98px}#brain-room .tvs-brk{margin-top:0;padding:4px}#brain-room .bz-lb{gap:5px}#brain-room .bz-lb>div{padding:3px 12px}
+#brain .pr-end{position:relative;padding-left:0}#brain .pr-end h2{margin:-44px 0 0!important;font-size:42px!important}#brain .pr-end ol{margin:8px auto;max-width:640px;grid-template-columns:1fr 1fr;gap:7px}#brain .pr-end li{padding:4px 12px}}
+@media (orientation:landscape) and (max-height:560px){#brain .pr-top{padding:3px 6px 2px;gap:7px;min-height:56px}#brain .pr-top .t{font-size:18px;white-space:nowrap;min-width:0}#brain .pr-top .t small{font-size:11px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}#brain .pr-top .back{padding:6px 9px;min-width:0}#brain .pr-clock{min-width:48px;font-size:19px}#brain-room>.bz-turn{top:92px}#brain-room:has(>.bz-turn)>.ngwrap{top:152px}#brain-room:has(#bz-go)>.sub{display:none}#brain-room:has(#bz-go) .bz-cats button{min-height:52px}}
+/* the three newer categories */
+#brain .bz-cats button:nth-child(9){--b:#ff6a00}#brain .bz-cats button:nth-child(10){--b:#2f56e0}#brain .bz-cats button:nth-child(11){--b:#00875a}
+#brain .bz-trap{font-size:clamp(52px,15vmin,84px)}#brain .bz-opts.trap button,#brain .bz-opts.trap button:has(span){background:#3b1272;font-size:22px}
+.bz-who{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;max-width:290px}.bz-who i{font-style:normal;font-size:46px;line-height:1.15;animation:bzin .3s ease-out}#brain .bz-opts.who button{font-size:38px;line-height:1}
+#brain [lang=ar]{font-family:"Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;line-height:1.4}
+@media (orientation:portrait){#brain .bz-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#brain .bz-cats button{min-height:64px;padding:5px 3px}#brain .bz-cats button b{font-size:clamp(12px,3.6vw,20px)}#brain .bz-cats button span{font-size:11px;line-height:1.1}}
+@media (orientation:landscape) and (max-height:560px){#brain-room .bz-cats{grid-template-columns:repeat(4,minmax(0,1fr))}#brain-room .bz-cats button b{font-size:15px}#brain-room:has(>.bz-sec) .bz-cats{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#brain-room:has(>.bz-sec) .bz-cats button b{font-size:11px}.bz-who i{font-size:38px}}
+@media (prefers-reduced-motion:reduce){.mm-rings,#brain .tvs::before,.mm-hero img,.melt-pic{animation:none}}
+#brain .bz-cats button:nth-child(7){--b:#c026b8}#brain .bz-cats button:nth-child(8){--b:#3a9a1e}
