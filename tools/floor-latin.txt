@@ -50,3 +50,43 @@ the National Museum of Beirut opened>1942 / Georgina Rizk became Miss Universe>1
 # lebhistory
 > What is {} known for in history or legend? | Who or what is known for {}?
 the murex sea snail>giving the Phoenicians their purple dye / Elissa of Tyre (Dido)>founding Carthage / Europa of Tyre>giving her name to a continent / Cadmus of Tyre>taking the alphabet to the Greeks / Ahiram's sarcophagus>its early Phoenician alphabet text / the cedar of Lebanon>its wood in ancient ships and temples / Roman Berytus>its famous law school / King Hiram of Tyre>sending cedar wood to King Solomon / Boutros Al Boustani>writing a great Arabic dictionary and encyclopedia / Porphyry of Tyre>being a philosopher / Rayak>its railway workshops / Melqart>being the chief god of Tyre / Egbert of Ksar Akil>being a prehistoric child's skeleton
+
+# lebregions | Lebanese food by region | - | Lebanon
+> Which place in Lebanon is best known for {}? | What is {} best known for at the table?
+kebbeh stuffed with fat and grilled>Zgharta / mfatta2a, the yellow rice pudding>Beirut / 7alawet el jeben>Tripoli / moghrabieh in a sandwich>Tripoli / Hallab, the sweet shop from 1881>Tripoli / frakeh>Nabatieh / makhlouta>Baskinta / a white bean mjaddara>Hammana / laban emmo>Douma / rice with chicken, its village dish>Beit Chabab / ghammeh>Ehmej / ma3karoun b toum>Batroun / kebbet el 7ileh>Batroun / the largest cup of lemonade, a 2008 record>Batroun / kebbeh with kishk>Kfar Mishki / its UNESCO title, City of Gastronomy>Zahle / senioura, the crumbly sweet>Saida / rice with green foul>Saida / sayadieh>Tyre / labneh sandwiches on the Damascus road>Chtaura / trout by the Assi river>Hermel / kebbeh with sumac>Hermel / 2orban, the holy bread>Khenchara / pine nuts>Bkassine
+# lebregions
+> What is {}? | What do you call this: {}?
+7alawet el jeben>sweet cheese dough rolled around ashta / mfatta2a>rice pudding with turmeric and tahini / frakeh>raw meat and burghul shaped in the hand / awwamet>fried dough balls in syrup / ka3ket el 3asrouniye>sesame bread shaped like a handbag / freekeh>green wheat roasted over fire / shish barak>small meat dumplings in yoghurt / daoud basha>meatballs in tomato sauce / 3aysh el saraya>syrup-soaked bread topped with ashta / sa7lab>a hot, thick milk drink with cinnamon / znoud el sitt>crispy rolls filled with cream / ghammeh>stuffed tripe / laban emmo>lamb cooked in yoghurt / kammouneh>a southern mix of cumin, herbs and burghul / snayniyeh>boiled wheat for a baby's first tooth / fatteh>toasted bread, chickpeas and yoghurt / debs el remmen>pomegranate molasses / kebbet el 7ileh>kebbeh without any meat / ma3karoun b toum>boiled dough with garlic sauce
+
+# lebsport | Lebanese football & basketball | - | Sport
+> In which year: {}? | What happened in Lebanese sport in {}?
+Sagesse won its first Asian basketball title>1999 / Sagesse won its third Asian basketball title>2004 / Riyadi won its first Asian basketball title>2011 / Riyadi won its second Asian basketball title>2017 / Riyadi won its third Asian basketball title>2024 / Ahed won football's AFC Cup>2019 / Nejmeh reached the AFC Cup final>2005 / Lebanon played its first Basketball World Cup>2002 / Lebanon beat France at the Basketball World Cup>2006 / Lebanon beat Canada at the Basketball World Cup>2010 / Wael Arakji was named MVP of the Asia Cup>2022 / Lebanon went back to the Basketball World Cup after 13 years>2023 / Lebanon reached its first basketball Asia Cup final>2001 / Lebanon lost the basketball Asia Cup final to Iran>2007 / Lebanon's football league was founded>1934
+# lebsport
+> Which Lebanese club {}? | Which of these is true of {}?
+has won the most football league titles>Ansar / won 11 football league titles in a row>Ansar / was the first from Lebanon to win the AFC Cup>Ahed / lost the 2005 AFC Cup final>Nejmeh / meets Ansar in the Beirut derby>Nejmeh / is nicknamed the Yellow Castle>Riyadi / plays basketball in Manara>Riyadi / has won the most basketball league titles>Riyadi / is nicknamed the Green Castle>Sagesse / was the first Arab club to be basketball champion of Asia>Sagesse / won seven basketball leagues in a row from 1998>Sagesse / won the football league in 2012 and 2013>Safa / plays basketball in Dik El Mehdi>Champville
+# lebsport
+> Who {}? | Which of these is true of {}?
+has the most caps and goals for Lebanon's football team>Hassan Maatouk / was MVP of the 2022 basketball Asia Cup>Wael Arakji / is the basketball star nicknamed the Tiger>Fadi El Khatib / captained Lebanon and played for Freiburg and Cologne>Roda Antar / was the Miami Heat's first ever draft pick>Rony Seikaly / is the top scorer in Lebanese football league history>Fadi Alloush / was the president behind Sagesse's golden years>Antoine Choueiri / coached Riyadi to the 2024 Asian title>Ahmad Farran / coached Sagesse to its first Asian title>Ghassan Sarkis / was the American-born centre of Lebanon's 2000s team>Joe Vogel
+
+# ziad | Ziad Rahbani | - | Music
+> Which play or album by Ziad Rahbani is "{}" from? | Which of these songs is from {}?
+Ya Zaman El Ta2ifiyeh>Film Ameriki Tawil / Raj3a Bi Izn Allah>Film Ameriki Tawil / 3aysheh Wa7da Balak>Bennesbeh La Boukra Chou / 3a Hadir El Bosta>Bennesbeh La Boukra Chou / Isma3 Ya Rida>Bennesbeh La Boukra Chou / El 7aleh Ta3baneh>Sahriyeh / Ba3tilak Ya 7abib El Rou7>Nazl El Sourour / Jeyi Ma3 El Sha3b El Maskin>Nazl El Sourour / Bala Wala Chi>Houdou Nisbi / Khalas>Houdou Nisbi / Talfan 3ayyash>Bema Enno / Un verre chez nous>Monodose
+# ziad
+> What does Ziad Rahbani's title "{}" mean? | Which Ziad Rahbani title means "{}"?
+Sahriyeh>An evening gathering / Nazl El Sourour>Happiness Hotel / Bennesbeh La Boukra Chou>What about tomorrow? / Film Ameriki Tawil>A long American film / Shi Feshil>What a failure / Bi Khsous El Karameh Wel Sha3b El 3anid>About dignity and the stubborn people / Houdou Nisbi>Relative calm / Ana Mouch Kafer>I am not an infidel / Kifak Inta>How are you? / Eh Fi Amal>Yes, there is hope / Bala Wala Chi>Without anything at all / Sa2alouni El Nas>People asked me / Bema Enno>Considering that
+# ziad
+> In which year did {} come out? | Which of these by Ziad Rahbani came out in {}?
+the play Sahriyeh>1973 / the play Nazl El Sourour>1974 / the play Bennesbeh La Boukra Chou>1978 / the play Film Ameriki Tawil>1980 / the play Shi Feshil>1983 / Fairuz's album Wahdon>1979 / Fairuz's album Kifak Inta>1991 / Fairuz's album Eh Fi Amal>2010 / the album Monodose with Salma Mosfi>2001
+# ziad
+> {}? | -
+Where does Bennesbeh La Boukra Chou take place>a bar in Hamra / Where does Film Ameriki Tawil take place>a psychiatric hospital / Where does Nazl El Sourour take place>a cheap hotel / Which character does Ziad play in Nazl El Sourour and Bennesbeh La Boukra Chou>Zakaria / Who played Zakaria's wife Thurayya in Bennesbeh La Boukra Chou>Nabila Zeitouni / Which singer was the voice of Ziad Rahbani's plays>Joseph Sakr / Who is Ziad Rahbani's mother>Fairuz / Who was Ziad Rahbani's father>Assi Rahbani / In which town was Ziad Rahbani born>Antelias / In which 2003 film by Randa Chahal did Ziad Rahbani act>The Kite / Which instrument was Ziad Rahbani known for playing>the piano / Who wrote the words of Sa2alouni El Nas>Mansour Rahbani / In which year was Ziad Rahbani born>1956
+~ a bar in Hamra / a psychiatric hospital / a cheap hotel / a village square / a train station
+~ Zakaria / Ramez / Rida / Abou Ali
+~ Nabila Zeitouni / Carmen Lebbos / Salma Mosfi / Latifa
+~ Joseph Sakr / Wadih El Safi / Melhem Barakat / Nasri Shamseddine
+~ Fairuz / Sabah / Majida El Roumi / Samira Toufic
+~ Assi Rahbani / Mansour Rahbani / Elias Rahbani / Philemon Wehbe
+~ Antelias / Zahle / Bsharri / Batroun
+~ The Kite / Caramel / West Beirut / Bosta
+~ the piano / the oud / the violin / the qanun
+~ 1956 / 1943 / 1965 / 1949
