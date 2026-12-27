@@ -2,7 +2,7 @@
 .mzm{position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;border-radius:14px;background:#2a1450;container-type:inline-size}
 .mzm img,.mzm svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .mzm .mz-cp{position:absolute;left:3%;right:3%;top:2.5%;text-align:center;color:#fff;font:400 calc(var(--f,9)*1cqw)/1.12 Anton,Impact,"Noto Kufi Arabic",sans-serif;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance;-webkit-text-stroke:calc(var(--f,9)*.16cqw) #000;paint-order:stroke fill;pointer-events:none}
-.mzm .mz-cp.b{top:auto;bottom:2.5%}.mzm.mz-old i{position:absolute;inset:auto 0 12px;text-align:center;font:700 13px Nunito;color:#cbb8ff}
+.mzm .mz-cp.mz-b{top:auto;bottom:2.5%}.mzm.mz-old i{position:absolute;inset:auto 0 12px;text-align:center;font:700 13px Nunito;color:#cbb8ff}
 #mz{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100dvh);z-index:60;overflow:hidden;color:#fff;font:700 16px/1.3 "Baloo 2",Nunito,sans-serif;background:radial-gradient(ellipse at 50% -10%,#6a2cc0,#3a1470 40%,#1b0a38 80%);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #mz,#mz-in{display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #mz.mz-make{padding:0}#mz-in{flex:1;min-height:0}#mz *{box-sizing:border-box}
