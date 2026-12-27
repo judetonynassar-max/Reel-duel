@@ -1,0 +1,29 @@
+/* node tests/sports-games.cjs [matches] : whole matches of all eight sports, played by bots and by pretend phones, and what happens to wrong messages */
+const A=require("node:assert/strict"),path=require("path"),url=require("url"),N=+process.argv[2]||3;
+(async()=>{const G=await import(url.pathToFileURL(path.join(__dirname,"..","spgames.js")).href),{makeGame,SPORTS,ORDER,Sword}=G;const men=(n,bot=true,lv=1)=>Array.from({length:n},(_,i)=>({id:"p"+i,nm:"P"+i,bot,lv,hand:i%3===2?-1:1}));
+const fin=o=>{const w=(x,p)=>{if(typeof x==="number")A(Number.isFinite(x),"not a number at "+p);else if(x&&typeof x==="object")for(const k in x)w(x[k],p+"."+k)};w(o,"")};
+const run=(g,max=3600,each)=>{let k=0;for(;k<max*60&&!g.done;k++){g.step(1/60);if(each)each(g,k);if(k%23===0){fin(g.frame());JSON.stringify(g.hud())}}A(g.done,"the match ends");return k/60};
+for(const s of ORDER)for(const n of[SPORTS[s].min,3,4,8])for(let m=0;m<(n===SPORTS[s].min?N:1);m++){const g=makeGame(s,{players:men(n,true,m%3),seed:11+m*7+n,len:SPORTS[s].len[0][1]});const cnt={};const t=run(g,5400,q=>{for(const e of q.ev.splice(0))cnt[e.k]=(cnt[e.k]||0)+1});A.equal(g.pl.length,n);A(g.pl.includes(1),"somebody wins");A(g.pl.every(p=>p>=1&&p<=n));A.equal(g.sc.length,n);if(!m)console.log(s.padEnd(9),n+" players",(t/60).toFixed(1)+" min","score",g.sc.join("/"),"places",g.pl.join(" "),JSON.stringify(cnt).slice(0,170))}
+/* a full 10 frames, 3 holes, best of 3 */
+{const g=makeGame("bowling",{players:men(2,true,2),seed:3,len:10});run(g,5400);A(g.sc.every(x=>x>=40&&x<=300),"bowling "+g.sc);const h=makeGame("golf",{players:men(2,true,2),seed:3,len:3});run(h,5400);A(h.sc.every(x=>x>=6&&x<=26),"golf "+h.sc);console.log("10 frames:",g.sc.join("/"),"· 3 holes (par 11):",h.sc.join("/"))}
+/* messages that must never do anything */
+for(const s of ORDER){const n=2,g=makeGame(s,{players:men(n,false),seed:5});for(let k=0;k<90;k++)g.step(1/60);const before=JSON.stringify([g.hud(),g.tk]);for(const a of[null,1,"x",{},{k:5},{k:"point",tk:g.tk},{k:"bowl"},{k:"score",v:99,tk:1e9},{k:"loose",tk:"b0"},{k:"swing",pw:NaN,tk:-1},{k:"golf",pw:1e99,tk:0}])for(const id of["p0","p1","nobody"]){const r=g.act(id,a);A(r!=="ok"||a&&a.tk===g.tk,s+" accepted "+JSON.stringify(a)+" "+r)}g.pose("p0",{x:NaN,y:1e99,g:"a",d:[NaN,1,2]});g.pose("p0",null);A.equal(JSON.stringify([g.hud(),g.tk]),before,s+": nothing changed");for(let k=0;k<600;k++)g.step(1/60);fin(g.frame())}
+/* the same action twice counts once */
+{const g=makeGame("bowling",{players:men(2,false),seed:5,len:3});g.step(1/60);const a={k:"bowl",pw:.7,sp:0,tm:0,sd:0,tk:g.ctl(0).tk};A.equal(g.act("p1",a),"not your turn");A.equal(g.act("p0",a),"ok");A.equal(g.act("p0",a),"not your turn");let n=0;for(let k=0;k<900&&!n;k++){g.step(1/60);n+=g.ev.splice(0).filter(e=>e.k==="pins").length}A.equal(n,1)}
+/* pretend phones that swing at the right moment can play every sport to the end */
+const hand=(g,s,err)=>{for(const p of g.P){if(p.bot)continue;const c=g.ctl(p.i),k=p.id+c.tk+c.m;if(c.m==="wait")continue;const once=f=>{g.seen=g.seen||{};if(!g.seen[k]){g.seen[k]=1;f()}};const act=a=>g.act(p.id,{tk:c.tk,...a});
+  if(c.m==="bowl")once(()=>{act({k:"aim",ax:.21,off:.3});act({k:"bowl",pw:.7,tm:0,sp:0,sd:0})});if(c.m==="golf")once(()=>act({k:"golf",pw:c.need,sp:0}));if(c.m==="serve"){if(!c.up)act({k:"toss"});else{const q=g.g||g;if(q.t>=q.best0)act({k:"swing",pw:.6,sd:1,lag:0})}}if(c.m==="rally"){if(c.dt<=err)act({k:"swing",pw:.6,sd:c.exp,lag:0})}if(c.m==="pitch")once(()=>act({k:"pitch",ty:"curve",ax:.2,ay:-.3,pw:.6,tm:.01}));if(c.m==="bat"&&c.live){if(g.t>=g.at+err)act({k:"swing",pw:.7,sp:0,lag:0})}
+  if(c.m==="sword"&&c.on&&c.st==="free"&&Math.random()<.04)act({k:"slash",an:Math.random()*360,pw:.6});if(c.m==="bow"){if(!g.drawing)act({k:"draw"});else if(g.dr>=1){const[x,y]=g.want();act({k:"loose",ax:x-g.ox,ay:y-g.oy})}}if(c.m==="hoop")once(()=>act({k:"hoop",pw:.72,tm:.01,sd:0}))}};
+for(const s of ORDER){const g=makeGame(s,{players:[...men(1,false),{id:"b",nm:"B",bot:true,lv:0}],seed:9,len:SPORTS[s].len[0][1]});const c={};run(g,2400,q=>{hand(q,s,.01);for(const e of q.ev.splice(0))c[e.k]=(c[e.k]||0)+1});console.log("a good hand in",s+":",g.sc.join("/"),"places",g.pl.join(" "));if(s==="hoops")A(g.sc[0]>=11,"perfect shots go in "+g.sc[0]);if(s==="archery")A(g.sc[0]>=50,"perfect aim "+g.sc[0])}
+/* somebody leaves in the middle: a bot goes on */
+for(const s of ORDER){const g=makeGame(s,{players:men(3,false),seed:4,len:SPORTS[s].len[0][1]});for(let k=0;k<200;k++)g.step(1/60);for(const p of["p0","p1","p2"])g.bot(p);run(g,5400)}
+/* and when a phone comes back, its owner plays on and the match still ends */
+for(const s of ORDER){const g=makeGame(s,{players:men(3,false),seed:9,len:SPORTS[s].len[0][1]});for(let k=0;k<150;k++)g.step(1/60);for(const p of["p0","p1","p2"])g.bot(p);for(let k=0;k<200&&!g.done;k++)g.step(1/60);g.back("p0");A(!g.P[0].bot&&g.P[1].bot,s+" seat back");let on=false;for(let k=0;k<60*400&&!g.done&&!on;k++){g.step(1/60);on=g.ctl(0).m!=="wait"}A(on||g.done,s+" the turn comes again");g.bot("p0");run(g,5400)}
+console.log("seats go to a bot and back in all sports");
+/* blocking */
+A(Sword.stops(0,90),"an upright baton stops a cut from the side");A(!Sword.stops(0,180),"but not one from above");A(Sword.stops(90,180));A(!Sword.stops(90,-90));A(Sword.stops(45,45)!==Sword.stops(45,-45),"mirrored");
+/* practice never ends and never scores */
+for(const s of ORDER){const g=makeGame(s,{players:men(2),seed:4,practice:true});for(let k=0;k<60*90;k++){g.step(1/60);if(k%50===0)fin(g.frame());for(const e of g.ev.splice(0))A(e.k!=="end")}A(!g.done)}
+/* the same start gives the same match */
+for(const s of ORDER){const go=()=>{const g=makeGame(s,{players:men(2),seed:77,len:SPORTS[s].len[0][1]});run(g,5400);return JSON.stringify([g.sc,g.t])};A.equal(go(),go(),s+" repeats exactly")}
+console.log("sports games ok")})().catch(e=>{console.error(e);process.exit(1)});

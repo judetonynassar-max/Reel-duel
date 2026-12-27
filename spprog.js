@@ -1,0 +1,26 @@
+/* JUDOS SPORTS · what stays after a match: history, medals of the sport, equipment, coins. Inside the normal Judos profile (me.sp, me.gs.sports, me.own) and the normal
+   Judos coins. A match is paid once, however often its result arrives. Practice is never paid. */
+export const TIERS=[[1,"Bronze","#C9844A"],[5,"Silver","#B8C2CC"],[15,"Gold","#FFC21F"],[40,"Diamond","#57D6FF"]];
+export const tierOf=w=>{let t=-1;TIERS.forEach((x,i)=>{if(w>=x[0])t=i});return t};
+/* what: [id, name, how, test(result, state)] */
+export const ACH=[["first","First Medal","Win a match",(r,o)=>r.pl===1&&r.n>1],["turkey","Three In A Row","3 strikes in one match",r=>r.k==="bowling"&&(r.st.strikes||0)>=3],["birdie","Under Par","Finish a golf round under par",r=>r.k==="golf"&&r.st.under],["ace","Untouchable","Win a point with your serve",r=>(r.st.aces||0)>0],["homer","Over The Wall","Hit a home run",r=>(r.st.homers||0)>0],["blocks","Nobody Passes","5 blocks in one duel",r=>(r.st.blocks||0)>=5],["tens","Middle Of The Middle","3 tens in one match",r=>(r.st.tens||0)>=3],["hot","Hot Hand","6 baskets in a row",r=>(r.st.streak||0)>=6],["rally","Long Conversation","A rally of 12 hits",r=>(r.st.rally||0)>=12],["club","Club Member","Play all eight sports",(r,o)=>Object.keys(o.s).length>=8]];
+export const SHOP=[["racket","coral","Coral grip",0],["racket","teal","Teal grip",400],["racket","night","Night grip",700],["racket","gold","Golden grip",1500],["ball","coral","Coral bowling ball",0],["ball","teal","Teal bowling ball",400],["ball","cedar","Cedar bowling ball",700],["ball","galaxy","Galaxy bowling ball",1200]];
+const CAP=3000,DUE="judos-sports-due",today=()=>new Date().toLocaleDateString("en-CA"),LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+/* the place prizes are the ones Judos already uses for games without their own table: 300 for the winner, 50 less for each place, never under 50 */
+export const prize=(pl,n,hum)=>Math.round(Math.max(50,300-(Math.max(1,pl)-1)*50)*(hum>1?1:.5));
+const fix=m=>{if(!m.sp||typeof m.sp!=="object")m.sp={};const o=m.sp;o.s=o.s&&typeof o.s==="object"?o.s:{};o.h=Array.isArray(o.h)?o.h:[];o.a=o.a&&typeof o.a==="object"?o.a:{};o.e=o.e&&typeof o.e==="object"?o.e:{};o.l=Array.isArray(o.l)?o.l:[];return o};
+export const okResult=r=>r&&/^[a-z0-9]{4,20}$/.test(r.mid)&&/^[a-z]{3,10}$/.test(r.k)&&Number.isInteger(r.pl)&&Number.isInteger(r.n)&&r.pl>=1&&r.pl<=r.n&&r.n<=8&&Number.isFinite(r.sc)&&!r.pr;
+/* J: the open Judos app */
+export function prog(J){const peek=()=>LS("reelduel-profile")||{},me=()=>J?J.me:peek();
+  return{get o(){return J?fix(J.me):fix({...me(),sp:JSON.parse(JSON.stringify(me().sp||{}))})},coins:()=>J?J.coins():me().jc||0,can:!!J,
+    worn(){const e=this.o.e,own=me().own||[],f=s=>{const q=SHOP.find(x=>x[0]===s&&x[1]===e[s]);return q&&(!q[3]||own.includes("sp:"+s+q[1]))?q[1]:"coral"};return{racket:f("racket"),ball:f("ball")}},
+    has(s,i){const q=SHOP.find(x=>x[0]===s&&x[1]===i);return!!q&&(!q[3]||(me().own||[]).includes("sp:"+s+i))},
+    buy(s,i){if(!J||this.has(s,i))return false;const q=SHOP.find(x=>x[0]===s&&x[1]===i);if(!q||!J.spend(q[3],"sports:"+s+i))return false;const m=J.me;m.own=Array.isArray(m.own)?m.own:[];m.own.push("sp:"+s+i);fix(m).e[s]=i;J.save();return true},
+    wear(s,i){if(!J||!this.has(s,i))return false;fix(J.me).e[s]=i;J.save();return true},
+    /* a finished match. Without the Judos app open it is written down and paid the next time Judos opens on this phone */
+    finish(r){if(!okResult(r))return null;r={mid:r.mid,k:r.k,pl:r.pl,n:r.n,sc:Math.round(r.sc),hum:Math.max(1,Math.min(8,r.hum|0)),tch:r.tch?1:0,st:Object.fromEntries(Object.entries(r.st||{}).filter(([k,v])=>/^[a-z]{1,10}$/.test(k)&&Number.isFinite(v)).slice(0,20)),t:Date.now()};if(J)return pay(J,r);const d=LS(DUE)||[];if(d.some(x=>x.mid===r.mid))return{coins:prize(r.pl,r.n,r.hum),later:true,again:true};d.push(r);LS(DUE,d.slice(-20));return{coins:prize(r.pl,r.n,r.hum),later:true}}}}
+function pay(J,r){const m=J.me,o=fix(m);if(o.l.includes(r.mid))return null;if(o.day!==today()){o.day=today();o.dc=0}const c=Math.max(0,Math.min(prize(r.pl,r.n,r.hum),CAP-(o.dc||0)));const g=J.grant("sports:"+r.mid,c);o.l=[r.mid,...o.l].slice(0,12);if(!g){J.save();return null}o.dc=(o.dc||0)+c;
+  const low=r.k==="golf",s=o.s[r.k]=o.s[r.k]||{p:0,w:0,b:0,g:0};s.p++;const won=r.pl===1&&r.n>1;if(won)s.w++;if(low?!s.b||r.sc<s.b:r.sc>s.b)s.b=r.sc;s.g+=r.pl===1?3:r.pl===2?2:r.pl===3?1:0;o.h.unshift([r.k,r.pl,r.n,r.sc,r.t||Date.now(),r.tch?1:0]);o.h=o.h.slice(0,20);const fresh=[];for(const a of ACH)if(!o.a[a[0]]&&a[3](r,o)){o.a[a[0]]=1;fresh.push(a[1])}
+  m.gs=m.gs&&typeof m.gs==="object"?m.gs:{};const q=m.gs.sports=m.gs.sports||{p:0,w:0,b:0,t:0};q.p++;if(won)q.w++;q.b=Object.values(o.s).reduce((a,x)=>a+x.g,0);m.xp=(m.xp||0)+20+Math.max(0,r.n-r.pl)*6+(won?25:0);J.save();return{coins:c,total:J.coins(),medals:fresh,tier:won&&tierOf(s.w)!==tierOf(s.w-1)?TIERS[tierOf(s.w)][1]:"",cap:c===0}}
+/* called when Judos opens: matches played with the controller page */
+export function claim(J){const d=LS(DUE);if(!Array.isArray(d)||!d.length)return 0;LS(DUE,null);let c=0;for(const r of d)if(okResult(r)){const p=pay(J,r);if(p)c+=p.coins}return c}
