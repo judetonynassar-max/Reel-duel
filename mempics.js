@@ -47,7 +47,7 @@ export const PICS=[
 ["waiting","An old man sleeps at the bus stop under cobwebs","The bus is on its way","I came here when I was 20"],
 ["groceries","A man carries all the shopping bags in one go","Two trips are for the weak","The keys are in my pocket, right?"],
 ["husbands","Four men sit outside a shop and hold handbags","She said two minutes","The waiting room of love"],
-["generator","A burnt man next to a smoking generator","I know what I'm doing","The electricity is back. In me."],
+["generator","His hair stands up next to a smoking generator","I know what I'm doing","The electricity is back. In me."],
 ["antenna","A man gets hit by lightning while he holds an antenna","Is the picture good now?","Don't move! It works like this!"],
 ["umbrellafly","The wind lifts a woman into the air by her umbrella","A little breeze, said the weather man","I'm leaving this family"],
 ["sunburn","A man as red as a tomato on the beach","Sun cream is for tourists","I will turn brown later"],

@@ -55,7 +55,7 @@ export default function(c){
     onEnd(st,me){const H=c.gx().hof;st.hof.filter(h=>me&&h.p===me.peer).forEach(h=>H.unshift({t:h.t,s:h.s<0?-1:1000+h.s}));c.gx().hof=H.slice(0,12);c.save()},
     bots(st,bots,act,fire,n){const rk=key(st),d=b=>b.done;
       if(st.ph==="make")bots.forEach((b,i)=>{if(d(b).mw!==rk){d(b).mw=rk;d(b).mt=n+6000+i*4000+Math.random()*9000;return}
-        if(d(b).mt&&n>d(b).mt){d(b).mt=0;const s=(st.deal[b.peer]||[0])[Math.random()*2|0]||0;b.pres.mk={r:rk,s,t:PICS[s][2+(Math.random()*2|0)],b:0};fire()}});
+        if(d(b).mt&&n>d(b).mt){d(b).mt=0;const s=(st.deal[b.peer]||[0])[Math.random()*2|0]||0;b.pres.mk={r:rk,s,t:PICS[s][2+(Math.random()*2|0)],b:1};fire()}});
       if(st.ph==="vote")bots.forEach(b=>{if(d(b).mv!==rk){d(b).mv=rk;d(b).vt=n+3000+Math.random()*7000;return}
         if(d(b).vt&&n>d(b).vt){d(b).vt=0;const o=st.mm.filter(x=>x.p!==b.peer);if(o.length){b.pres.vt={r:rk,v:o[Math.random()*o.length|0].p,w:1+(Math.random()*3|0)};fire()}}})}
   };
@@ -103,7 +103,7 @@ export default function(c){
   const top=(st,t)=>`<div class="mz-tp"><button class="mz-x" data-pl aria-label="Leave game">✕</button><span class="mz-rd">Round ${st.round+1} of ${st.nr||5}</span><h1>${t}</h1><b class="mz-tm" id="mz-t"></b></div>`;
   const wrap=(cls,h)=>`<div id="mz" class="${cls}">${h}</div>`;
   const lights=st=>`<div class="mz-pp" id="mz-p">${st.order.map(k=>`<span data-k="${esc(k)}">${c.avHTML(st.avs[k],st.names[k])}</span>`).join("")}</div>`;
-  function local(st){const k=key(st);if(!L||L.k!==k)L={k,s:null,t:"",b:0,ph:null,sent:"",step:"pick"};return L}
+  function local(st){const k=key(st);if(!L||L.k!==k)L={k,s:null,t:"",b:1,ph:null,sent:"",step:"pick"};return L}
   G.html=st=>{const me=c.me(),mine=me&&me.peer in st.scores,r=key(st);
     if(st.ph==="make"){if(!mine)return wrap("mz-wait",top(st,"Memesis")+`<div class="mz-md"><h2>They are making memes</h2><p>You watch and vote from this round. You play in the next game.</p></div>`+lights(st));local(st);return wrap("mz-make",`<div id="mz-in"></div>`)}
     if(st.ph==="show"){const m=st.mm[st.show];return wrap("mz-show",top(st,"")+`<div class="mz-sg">${memeH(m,r,"mz-pop")}</div><div class="mz-dots">${st.mm.map((_,i)=>`<i class="${i<=st.show?"mz-d":""}"></i>`).join("")}</div>`)}
@@ -138,7 +138,7 @@ export default function(c){
   G.endExtra=st=>{setTimeout(()=>document.querySelectorAll("#meme-room [data-h]").forEach(b=>b.onclick=()=>saveMeme(st.hof[+b.dataset.h],st.hof[+b.dataset.h].r)),0);
     return st.hof.length?`<h3 class="gsub">The best memes of this game</h3><p class="sub">Tap one to save it.</p><div class="mzh">${st.hof.map((h,i)=>`<button data-h="${i}" aria-label="Save this meme">${memeH(h,h.r)}<span>${esc(h.n)}</span></button>`).join("")}</div>`:""};
   /* my Hall of Fame on the start page */
-  G.wall=()=>{const H=c.gx().hof;return H.length?`<div class="mzh">${H.map(h=>h.s>=1000&&PICS[h.s-1000]?`<div>${memeH({s:h.s-1000,t:h.t,b:0})}</div>`:`<div><div class="mzm mz-old">${h.s>=0&&h.s<10?memeSVG(h.s):"<i>Made with a photo</i>"}${capH(h.t,0)}</div></div>`).join("")}</div>`:`<p class="gnote">Win a round and your meme lands here.</p>`};
+  G.wall=()=>{const H=c.gx().hof;return H.length?`<div class="mzh">${H.map(h=>h.s>=1000&&PICS[h.s-1000]?`<div>${memeH({s:h.s-1000,t:h.t,b:1})}</div>`:`<div><div class="mzm mz-old">${h.s>=0&&h.s<10?memeSVG(h.s):"<i>Made with a photo</i>"}${capH(h.t,0)}</div></div>`).join("")}</div>`:`<p class="gnote">Win a round and your meme lands here.</p>`};
   /* the keyboard covers half the phone: the game always fits in the half you can see */
   let vv=0;function watch(){if(vv||!window.visualViewport)return;vv=1;const V=visualViewport,f=()=>{const z=document.getElementById("meme-room");if(!z)return;z.style.setProperty("--vh",V.height+"px");z.style.setProperty("--vt",Math.max(0,V.offsetTop)+"px");z.classList.toggle("mz-kb",innerHeight-V.height>120||V.height<330)};V.addEventListener("resize",f);V.addEventListener("scroll",f);f()}
   /* leaving the game closes the side rooms */
