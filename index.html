@@ -1428,7 +1428,10 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
       if(!FB_CONFIG||!window.firebase)return null;
       if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
       const cred=await firebase.auth().signInAnonymously();
-      return{uid:cred.user.uid,db:firebase.database()};
+      const db=firebase.database();
+      /* one clock for every phone in every game */
+      await Promise.race([new Promise(ok=>{try{db.ref(".info/serverTimeOffset").on("value",s=>{const v=+s.val();if(!Number.isFinite(v))return ok();const far=window.JOFF==null||Math.abs(v-window.JOFF)>40;window.JOFF=v;if(far)OFFS.forEach(f=>f());ok()})}catch(e){ok()}}),new Promise(ok=>setTimeout(ok,3000))]);
+      return{uid:cred.user.uid,db};
     })().catch(e=>{console.error("server",e);ready=null;return null});
     return ready;
   }
@@ -1495,32 +1498,51 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
     isEnabled:enabled
   };
   init().then(refreshPushToken).catch(err=>console.error("push token refresh",err));
+  /* how far this phone's clock is from the server's. Rooms pass theirs on, so a countdown ends at the same moment for everybody, however slow the line is */
+  const OFFS=window.JOFFS=new Set();window.JOFF=null;window.JCLOCK=()=>Date.now()+(window.JOFF||0);
+  /* the difference between my clock and the host's. P: what the host shares, old: the guess from the last message */
+  window.JHOST=(P,old)=>P&&typeof P._o==="number"&&window.JOFF!=null?window.JOFF-P._o:old;
   const PEER="k"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+  /* Every player owns two small records in a room: "<seat>" for what rarely changes (name, look, settings, the round) and "<seat>_f" for what changes many times
+     a second (where I am). So a kart that moves does not send its driver's clothes and the whole race plan again ten times a second. */
   function namedRoom(F,name,realConnect){
-    const ref=F.db.ref("rooms/"+name),meRef=ref.child(PEER);
+    const ref=F.db.ref("rooms/"+name),meRef=ref.child(PEER),fRef=ref.child(PEER+"_f"),split=name!=="plaza",FASTK=new Set(["s","ev","gi","hp","clk","hb"]);
     let mine={},remote=new Map(),snap=[],subs=[],tmr=null,localTimer=null,retryTmr=null,retryCount=0,alive=true;
-    let writeError=null,lastWrite=-Infinity;
+    let writeError=null,lastWrite=-Infinity,lastFire=-Infinity,stale=true;
+    let slowDue=true,fastDue=false,fastOn=false,flying=0;
     const reportWriteError=err=>{
       if(writeError){try{writeError(err)}catch(handlerError){console.error("room error handler",handlerError)}}
       else console.error("room write",err);
     };
-    try{const dp=meRef.onDisconnect().remove();dp&&dp.catch&&dp.catch(err=>{if(alive)reportWriteError(err)})}catch(err){if(alive)reportWriteError(err)}
+    const hook=r=>{try{const dp=r.onDisconnect().remove();dp&&dp.catch&&dp.catch(err=>{if(alive)reportWriteError(err)})}catch(err){if(alive)reportWriteError(err)}};
+    hook(meRef);
     const status=realConnect||name.startsWith("ensan-")?F.db.ref(".info/connected"):null;
     let online=!status,connectionListener=null,readFailed=false;
+    const isFast=k=>split&&FASTK.has(k);
+    const part=fast=>{const o={};for(const k in mine)if(isFast(k)===fast)o[k]=mine[k];if(!fast&&split&&window.JOFF!=null)o._o=Math.round(window.JOFF);return o};
+    const failed=err=>{if(!alive)return;reportWriteError(err);
+      if(online&&retryCount<3&&!retryTmr){const wait=1000*Math.pow(2,retryCount++);retryTmr=setTimeout(()=>{retryTmr=null;if(alive&&online){slowDue=true;fastDue=fastDue||fastOn;push()}},wait)}};
     const push=()=>{tmr=null;if(retryTmr){clearTimeout(retryTmr);retryTmr=null}lastWrite=performance.now();if(!alive)return;
-      meRef.set({by:F.uid,p:JSON.stringify(mine),t:TS()}).then(()=>{retryCount=0}).catch(err=>{
-        if(!alive)return;
-        reportWriteError(err);
-        if(online&&retryCount<3&&!retryTmr){const wait=1000*Math.pow(2,retryCount++);retryTmr=setTimeout(()=>{retryTmr=null;if(alive&&online)push()},wait)}
-      })};
+      if(slowDue){slowDue=false;meRef.set({by:F.uid,p:JSON.stringify(part(false)),t:TS()}).then(()=>{retryCount=0}).catch(failed)}
+      if(fastDue){
+        /* a weak line: never pile up old positions. Wait for an answer, then send only the newest */
+        if(online&&flying>=10)return;
+        fastDue=false;if(!fastOn){fastOn=true;hook(fRef)}flying++;
+        fRef.set({by:F.uid,p:JSON.stringify(part(true)),t:TS()}).then(()=>{retryCount=0;flying--;if(fastDue&&alive&&!tmr)plan()}).catch(e=>{flying--;failed(e)});
+      }};
+    const plan=()=>{if(!tmr)tmr=setTimeout(push,Math.max(0,80-(performance.now()-lastWrite)))};
     const build=()=>{
-      const out=Array.from(remote.values(),entry=>entry.player);
+      stale=false;
+      const out=[];for(const e of remote.values())out.push(e.player);
       out.push({peer:PEER,by:F.uid,isMe:true,sameTab:true,kind:"viewer",guest:false,presence:{...mine},updatedAt:Date.now()});
       snap=out;
       try{const W=window.JROOMSEEN=window.JROOMSEEN||{};const e=W[name]=W[name]||{p:{},t:0};out.forEach(o=>{if(o.by&&o.by!==F.uid){const q=o.presence||{};const nm=String(q.nm||q.name||q.nick||q.n||"").trim().slice(0,16);if(nm&&nm!=="Player")e.p[o.by]=nm;else if(!e.p[o.by])e.p[o.by]="Player";e.t=Date.now()}})}catch(e){}
     };
-    const fire=()=>{if(!alive)return;clearTimeout(localTimer);localTimer=null;build();const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
+    const fire=()=>{if(!alive)return;clearTimeout(localTimer);localTimer=null;lastFire=performance.now();build();const ch={peers:snap,joined:[],left:[],updated:[]};subs.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
+    /* eight friends send about eighty messages a second. The game looks at them together, at most forty times a second */
+    const soon=()=>{stale=true;if(!localTimer)localTimer=setTimeout(fire,Math.max(0,25-(performance.now()-lastFire)))};
+    const parse=x=>{try{const o=typeof x.p==="string"?JSON.parse(x.p||"{}"):{};return o&&typeof o==="object"?o:{}}catch{return{}}};
     // Preserve each remote player's packet identity until that player sends a new one.
     // Firebase echoes our own writes too. Local patches already notify subscribers.
     const onVal=s=>{
@@ -1528,20 +1550,20 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
       if(readFailed){readFailed=false;connectionListener?.(online)}
       const next=new Map();
       let changed=false;
-      const raw=s.val();
-      for(const [peer,x] of Object.entries(raw&&typeof raw==="object"?raw:{})){
-        if(peer===PEER||!x||typeof x!=="object")continue;
-        const old=remote.get(peer);
-        if(old&&old.by===x.by&&old.p===x.p&&old.t===x.t){next.set(peer,old);continue}
-        let presence={};
-        try{const parsed=typeof x.p==="string"?JSON.parse(x.p||"{}"):{};presence=parsed&&typeof parsed==="object"?parsed:{}}catch{}
+      const raw=s.val(),all=raw&&typeof raw==="object"?raw:{};
+      for(const [peer,x] of Object.entries(all)){
+        if(peer===PEER||peer.endsWith("_f")||!x||typeof x!=="object")continue;
+        const fx=all[peer+"_f"],f=fx&&typeof fx==="object"&&fx.by===x.by?fx:null,old=remote.get(peer);
+        const same=old&&old.by===x.by&&old.p===x.p&&old.t===x.t,fsame=old&&(f?old.fp===f.p&&old.ft===f.t:old.fp===undefined);
+        if(same&&fsame){next.set(peer,old);continue}
+        const slow=same?old.slow:parse(x),fast=fsame?old.fast:f?parse(f):null,presence=fast?{...slow,...fast}:slow;
         const player={peer,by:x.by||null,isMe:x.by===F.uid,sameTab:false,kind:"viewer",guest:false,presence,updatedAt:Date.now()};
-        next.set(peer,{by:x.by,p:x.p,t:x.t,player});
+        next.set(peer,{by:x.by,p:x.p,t:x.t,fp:f?f.p:undefined,ft:f?f.t:undefined,slow,fast,player});
         changed=true;
       }
       if(!changed&&next.size===remote.size)return;
       remote=next;
-      fire();
+      soon();
     };
     // Re-register presence after a mobile browser drops its Firebase connection.
     const onStatus=s=>{
@@ -1550,27 +1572,29 @@ const PUSH_WORKER="https://judos-notifications.judos-notifications.workers.dev";
       online=next;
       if(online){
         retryCount=0;
-        try{const dp=meRef.onDisconnect().remove();dp&&dp.catch&&dp.catch(err=>{if(alive)reportWriteError(err)})}catch(err){if(alive)reportWriteError(err)}
+        hook(meRef);if(fastOn)hook(fRef);
+        slowDue=true;fastDue=fastDue||fastOn;flying=0;
         clearTimeout(tmr);push();
       } else if(retryTmr){clearTimeout(retryTmr);retryTmr=null}
       connectionListener?.(online&&!readFailed);
     };
+    const OFFS=window.JOFFS||(window.JOFFS=new Set()),onOff=()=>{if(alive&&split){slowDue=true;plan()}};OFFS.add(onOff);
     status?.on("value",onStatus);
     ref.on("value",onVal,()=>{readFailed=true;connectionListener?.(false)});
     push();
     return{
       name,
       onWriteError(fn){writeError=fn},
-      presence(patch){if(!alive)return Promise.reject(new Error("left"));for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}
+      presence(patch){if(!alive)return Promise.reject(new Error("left"));for(const k in patch){const v=patch[k];if(v===null){if(!(k in mine))continue;delete mine[k]}else{if(v===undefined&&!(k in mine)||typeof v!=="object"&&mine[k]===v)continue;mine[k]=v}isFast(k)?fastDue=true:slowDue=true}
         // Cap writes at the old rate, but do not delay an update after an idle gap.
-        if(!tmr)tmr=setTimeout(push,Math.max(0,80-(performance.now()-lastWrite)));
-        if(!localTimer)localTimer=setTimeout(fire,0);
+        if(slowDue||fastDue)plan();
+        stale=true;if(!localTimer)localTimer=setTimeout(fire,0);
         return Promise.resolve()},
-      peers(){return snap},
+      peers(){if(stale&&alive)build();return snap},
       onPeers(fn){subs.push(fn);setTimeout(()=>{if(!alive||!subs.includes(fn))return;build();try{fn({peers:snap,joined:snap,left:[],updated:[]})}catch(e){console.error(e)}},0);return()=>{subs=subs.filter(x=>x!==fn)}},
       emit(){return Promise.resolve()},on(){return()=>{}},
       connected(){return online&&!readFailed},onConnection(f){connectionListener=f;f(online&&!readFailed);return()=>{if(connectionListener===f)connectionListener=null}},
-      leave(){if(!alive)return Promise.resolve();alive=false;status?.off("value",onStatus);clearTimeout(tmr);clearTimeout(localTimer);clearTimeout(retryTmr);retryTmr=null;ref.off("value",onVal);try{const cp=meRef.onDisconnect().cancel();cp&&cp.catch&&cp.catch(()=>{})}catch(e){}subs=[];return meRef.remove().catch(()=>{})}
+      leave(){if(!alive)return Promise.resolve();alive=false;OFFS.delete(onOff);status?.off("value",onStatus);clearTimeout(tmr);clearTimeout(localTimer);clearTimeout(retryTmr);retryTmr=null;ref.off("value",onVal);const bye=r=>{try{const cp=r.onDisconnect().cancel();cp&&cp.catch&&cp.catch(()=>{})}catch(e){}return r.remove().catch(()=>{})};subs=[];if(fastOn)bye(fRef);return bye(meRef)}
     };
   }
   async function use(nm){
@@ -1795,7 +1819,7 @@ const CH="abcdefghjkmnpqrstuvwxyz23456789";
 const newCode=()=>Array.from({length:4},()=>CH[Math.random()*CH.length|0]).join("");
 function opp(){if(!R)return null;return R.peers().find(p=>!p.sameTab&&p.kind==="viewer"&&p.presence&&typeof p.presence.nm==="string")||null}
 const oname=o=>String(o.presence.nm).slice(0,16)||"Friend";
-const off=()=>O&&!O.host&&O.offs.length?Math.max(...O.offs):0;
+const off=()=>O&&!O.host?O.ho!=null?O.ho:O.offs.length?Math.max(...O.offs):0:0;
 const now=()=>Date.now()+off();
 
 async function enter(code,host,topic){
@@ -1822,7 +1846,7 @@ function onPeers(){
   const o=opp();
   if(!O.host&&o&&o.presence.host){
     const P=o.presence;
-    if(typeof P.clk==="number"&&P.clk!==O.lastClk){O.lastClk=P.clk;O.offs.push(P.clk-Date.now());if(O.offs.length>6)O.offs.shift()}
+    O.ho=window.JHOST(P,null);if(typeof P.clk==="number"&&P.clk!==O.lastClk){O.lastClk=P.clk;O.offs.push(P.clk-Date.now());if(O.offs.length>6)O.offs.shift()}
     if(typeof P.topic==="string"&&isTopic(P.topic))O.topic=P.topic;
     const g=P.game;O.stale=!!(g&&g.id&&g.id!==O.lastGid&&!valid(g));if(g&&g.id&&g.id!==O.lastGid&&valid(g))begin(g);
   }
@@ -2340,7 +2364,7 @@ $("mquit").addEventListener("click",()=>{if(M){cancelAnimationFrame(M.raf);M.ove
 let RC=null,RM=null;
 const RQ=6000,RREV=1800,RSLOT=RQ+RREV,RCINE=3600,FIN=210,RMAX=30,RCAP=20,WAVE_FROM=4,WAVE_STEP=10;
 const rst=t=>$("rst").textContent=t;
-const rnow=()=>Date.now()+(RC&&!RC.host&&RC.offs.length?Math.max(...RC.offs):0);
+const rnow=()=>Date.now()+(RC&&!RC.host?RC.ho!=null?RC.ho:RC.offs.length?Math.max(...RC.offs):0:0);
 function rall(){return RM?RM.peers().filter(p=>p.kind==="viewer"&&p.presence&&typeof p.presence.nm==="string").sort((a,b)=>a.peer<b.peer?-1:1):[]}
 function rpeers(){return rall().slice(0,RCAP)}
 /* a round in which somebody is caught lasts longer, so that everybody sees the slow motion replay. The host says which rounds (RC.px); every phone counts from that list */
@@ -2475,7 +2499,7 @@ function rOnPeers(){
   if(!RC.host){
     const h=rhost();
     if(h){const P=h.presence;
-      if(typeof P.clk==="number"&&P.clk!==RC.lastClk){RC.lastClk=P.clk;RC.offs.push(P.clk-Date.now());if(RC.offs.length>6)RC.offs.shift()}
+      RC.ho=window.JHOST(P,null);if(typeof P.clk==="number"&&P.clk!==RC.lastClk){RC.lastClk=P.clk;RC.offs.push(P.clk-Date.now());if(RC.offs.length>6)RC.offs.shift()}
       if(P.rset&&isTopic(P.rset.topic)&&MODES[P.rset.mode])RC.rset=P.rset;
       const r=P.race;
       if(P.rpz&&RC.race&&P.rpz.id===RC.race.id&&Array.isArray(P.rpz.a))RC.px=P.rpz.a.filter(k=>Number.isInteger(k)&&k>=0&&k<RMAX);
@@ -2981,7 +3005,7 @@ function prOnPeers(){
   const h=prHostPeer(true);
   /* the first host came back while somebody else took over: the newer host keeps the game */
   if(PR.host&&h&&(h.presence.st.hn||0)>(PR.st.hn||0)){PR.host=false;clearInterval(PR.tick);PR.R.presence({host:false,st:null}).catch(()=>{});PR.key="";PR.lastHc=0}
-  if(!PR.host){if(h&&h.presence.st.hc!==PR.lastHc){PR.lastHc=h.presence.st.hc;PR.off=h.presence.st.hc-Date.now();PR.last=h.presence.st;PR.noHost=0}}
+  if(!PR.host){if(h&&h.presence.st.hc!==PR.lastHc){PR.lastHc=h.presence.st.hc;PR.off=window.JHOST(h.presence,h.presence.st.hc-Date.now());PR.last=h.presence.st;PR.noHost=0}}
   else prHandleActs();
   prRender();
 }

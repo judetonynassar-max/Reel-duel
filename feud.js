@@ -46,7 +46,7 @@ async function enter(code,host,mode){if(R)leave();S.code=code;S.host=host;S.host
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
 function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;S.hostMissAt=0;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
-function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}if(P.st)S.st=P.st}
+function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=window.JHOST?window.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
   if(S.host){S.st=S.hs;hostInbox()}render()}
 function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="lobby"&&S.st.ph!=="gone"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>8000){S.st={ph:"gone"};render()}}}
 

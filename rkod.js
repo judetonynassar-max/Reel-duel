@@ -637,7 +637,7 @@ function settingsView(){stopLoop();SCN=null;const g=P();
 /* ---------------- Group Code Friends (2–10 players) ---------------- */
 const NT={R:null,code:null,host:false,view:null,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},cfg:{races:1,teams:false},g:null,sig:"",series:null,bt:null,clkT:null,me:null};
 const NCH="abcdefghjkmnpqrstuvwxyz23456789",NMAX=10;
-const nNow=()=>Date.now()+(!NT.host&&NT.offs.length?NT.offs.slice().sort((a,b)=>a-b)[NT.offs.length>>1]:0);
+const nNow=()=>Date.now()+(!NT.host&&NT.ho!=null?NT.ho:!NT.host&&NT.offs.length?NT.offs.slice().sort((a,b)=>a-b)[NT.offs.length>>1]:0);
 const nPeers=()=>NT.R?NT.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string").sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)):[];
 const nMe=()=>nPeers().find(p=>p.sameTab),nHost=()=>nPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 const SPTS=[10,8,6,5,4,3,2,1,0,0];
@@ -658,7 +658,7 @@ async function nEnter(code,host){if(NT.R)nLeave();NT.view="joining";view(`<div c
 function nFail(t){NT.view="menu";view(`<div class="rk-panel"><button class="rk-back" data-a="friends">‹</button><h2>Group Code Friends</h2><p class="rk-sub">${esc(t)}</p></div>`,"pan")}
 function nLeave(){clearInterval(NT.clkT);clearInterval(NT.bt);if(NT.R)try{NT.R.leave()}catch(e){}NT.R=null;NT.view=null;NT.series=null}
 function nOnPeers(){if(!NT.R)return;const h=nHost();
-  if(!NT.host&&h){const Pp=h.presence;if(typeof Pp.clk==="number"&&Pp.clk!==NT.lastClk){NT.lastClk=Pp.clk;NT.offs.push(Pp.clk-Date.now());if(NT.offs.length>7)NT.offs.shift()}
+  if(!NT.host&&h){const Pp=h.presence;NT.ho=window.JHOST?window.JHOST(Pp,null):null;if(typeof Pp.clk==="number"&&Pp.clk!==NT.lastClk){NT.lastClk=Pp.clk;NT.offs.push(Pp.clk-Date.now());if(NT.offs.length>7)NT.offs.shift()}
     if(Pp.cfg)NT.cfg=Pp.cfg;if(Pp.sr!==undefined&&!NT.host)NT.series=Pp.sr;
     if(Pp.g&&Pp.g.id!==NT.gid&&Array.isArray(Pp.g.order)&&NT.view==="lobby"){const me=nMe();if(me&&Pp.g.order.includes(me.peer)&&Pp.g.t0>nNow()-10000)return nStart(Pp.g)}}
   if(R&&R.net){nApply();return}
