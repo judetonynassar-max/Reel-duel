@@ -1,7 +1,7 @@
 /* JUDOS SPORTS · Cedar Coast Sports Club: eight original places on one invented Lebanese coast. Limestone arches, umbrella pines, cypresses, bougainvillea,
    red roofs on the hills, and the sea. Everything that stands still is poured into a few big shapes, so a whole stadium costs about as much as one house. */
 import {LANE,HOLES,Course,HOOP,clamp,lerp,rng} from "./spphys.js?v=1";
-import {FIELD,TARGET} from "./spgames.js?v=3";
+import {FIELD,TARGET} from "./spgames.js?v=4";
 const PI=Math.PI;
 export const COL={navy:"#102634",teal:"#1D6268",teal2:"#2f8f8f",coral:"#FF6D56",cream:"#F5E8CB",gold:"#E8B447",stone:"#e2c99c",stone2:"#cdb283",stoneD:"#b0946a",roof:"#c9573d",wood:"#a86a3a",woodD:"#6f4324",leaf:"#4d8a3c",leaf2:"#6aa544",leafD:"#2f6438",bark:"#7a563a",bloom:"#e0398c",bloom2:"#f268ab",grass:"#6fb04a",grass2:"#7fbf55",sand:"#ecd8a4",clay:"#c4794a",sea:"#1f8fb0",white:"#fbf6ea",iron:"#3a4650"};
 const ss=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k)};

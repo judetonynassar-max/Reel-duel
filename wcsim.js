@@ -109,7 +109,9 @@ export function makeMatch(o){const V=plan(o.venue),P=V,dur=o.dur||CFG.dur,seed=o
   const NOTR={warn:1,eject:1,det:1,out:1};
   /* ================= what a phone asks for. Returns "" or a short reason. Everything is checked against what the referee itself knows ================= */
   const lim={};
-  function ask(i,a){const s=seat(i);if(!s||!Array.isArray(a))return"NO";const q=lim[i]=lim[i]||{t:X.t,n:0};if(X.t-q.t>1){q.t=X.t;q.n=0}if(++q.n>14)return"Slow down.";if(!live())return"The wedding is over.";const k0=a[0];
+  /* a person who pressed something always hears why it did not work */
+  function ask(i,a){const r=ask0(i,a),s=seat(i);if(r&&s&&s.hum&&Array.isArray(a)&&!["res","stop","let","puz"].includes(a[0]))say(s,r==="NO"||r==="No."?"That doesn't work here.":r,"no");return r}
+  function ask0(i,a){const s=seat(i);if(!s||!Array.isArray(a))return"NO";const q=lim[i]=lim[i]||{t:X.t,n:0};if(X.t-q.t>1){q.t=X.t;q.n=0}if(++q.n>14)return"Slow down.";if(!live())return"The wedding is over.";const k0=a[0];
     if(s.st==="det"){if(k0==="puz"&&s.det&&X.t>s.det.t+1.5&&a[1]===s.det.seed){s.det.c++;if(s.det.c>=3)release(s,"puzzle");else s.det.seed=(s.det.seed*17+s.det.c*7)%997;return""}return"You're in time-out."}
     if(s.st!=="ok"&&k0!=="emo")return"Not now.";
     if(s.push&&!["let","load","res","stop","emo","use","gad"].includes(k0))letGo();

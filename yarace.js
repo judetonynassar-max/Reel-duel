@@ -1,10 +1,10 @@
 /* Ya Ard Nsha2e · one round of a show: who plays, who goes through, who is out, and which round comes next. No drawing in here.
    The host's phone runs this for the whole room. Alone, your own phone is the host. */
 import {makeBody,makeWorld,step,place,bump,heldBy} from "./yaphys.js?v=4";
-import {guide,rng,reached} from "./yamaps.js?v=4";
+import {guide,rng,reached} from "./yamaps.js?v=5";
 import {passed,clamp} from "./yakit.js?v=1";
 import {walk,racer} from "./yabots.js?v=1";
-import {RULE,BRAIN,safest} from "./yarules.js?v=1";
+import {RULE,BRAIN,safest} from "./yarules.js?v=2";
 export const NAMES=["Abou Ali","Im Tony","Zouzou","Kaaké","Labneh","Toufic","Hamoudi","Nannous","Fattoush","Zaatar","Bou Fares","Lulu","Shoushou","Kibbeh","Rambo","Tabboush","Mansaf","Joujou","Karim FM","Nescafé","Abou Shanab","Toto","Falafel","Mhalabiye","Dodo","Batata","Knefe","Sousou","Hommos","Ziko","Malfouf","Ghassoub","Riri","Bamia","Loubieh","Koussa","Sahlab","Jallab","Nammoura","Arnabeet"];
 export const quota=n=>n<=2?1:n<=4?n-1:Math.max(2,Math.round(n*.7));
 export const LIMIT=150;

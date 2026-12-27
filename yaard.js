@@ -4,14 +4,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=8";
 import {paint} from "./judoslook.js?v=11";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
-import {MAPS,LIST,reached,course} from "./yamaps.js?v=4";
-import {buildWorld,COL} from "./yaworld.js?v=5";
+import {MAPS,LIST,reached,course} from "./yamaps.js?v=5";
+import {buildWorld,COL} from "./yaworld.js?v=6";
 import {bake,makeCrowd,faces,castLook,single} from "./yacrowd.js?v=5";
-import {NAMES,LIMIT,quota,dressWorld,makeBots,makeReferee,respawn,nextRound,isFinal,outRule,tooLow} from "./yarace.js?v=5";
+import {NAMES,LIMIT,quota,dressWorld,makeBots,makeReferee,respawn,nextRound,isFinal,outRule,tooLow} from "./yarace.js?v=6";
 import {passed} from "./yakit.js?v=1";
-import {makeRules} from "./yarules.js?v=1";
-import {SYM,SYC,TOYS} from "./yaarena.js?v=1";
-import {shape} from "./yadraw.js?v=2";
+import {makeRules} from "./yarules.js?v=2";
+import {SYM,SYC,TOYS} from "./yaarena.js?v=2";
+import {shape} from "./yadraw.js?v=3";
 import {theme} from "./yapop.js?v=1";
 import * as NET from "./yanet.js?v=4";
 import {Lag} from "./jnet.js?v=1";
@@ -61,7 +61,7 @@ export function start(root,ctx={}){
     <div class="ya-msg" role="alert" data-msg></div><div class="ya-st" data-stats></div></div><button class="ya-pill ya-out" data-out>Judos</button>
   <div class="hide" data-hud><div class="ya-top"><div class="ya-pill"><span class="ya-time" data-time>0.00</span><span class="ya-flags" data-flags></span></div><div class="ya-sp"></div><button class="ya-pill hide" data-room aria-label="Copy the room link"></button><button class="ya-ic" data-menu aria-label="Menu">${IC.menu}</button></div>
     <div class="ya-tip" data-tip></div><div class="ya-q hide" data-q></div><div class="ya-start hide" data-begin><button class="ya-b go" data-beginshow>Start the show</button></div><div class="ya-ask hide" data-ask></div><div class="ya-spec hide" data-spec><button data-prev aria-label="Previous contestant">&lsaquo;</button><b data-who></b><button data-next aria-label="Next contestant">&rsaquo;</button></div><div class="ya-board hide" data-board></div><div class="ya-stick hide" data-stick><i></i></div>
-    <div class="ya-btns hide" data-btns><button class="j" data-k="jump">Jump</button><button class="d" data-k="dive">Dive</button><button class="g" data-k="grab">Grab</button></div>
+    <div class="ya-btns hide" data-btns><button class="j" data-k="jump">Jump</button><button class="d" data-k="dive">Dive</button><button class="g" data-k="grab" data-gb>Grab</button></div>
     <div class="ya-keys hide" data-keys>WASD to run, Space to jump, Shift to dive, hold E to grab, drag to look around</div></div>
   <div class="ya-big" role="status" data-big></div><div class="ya-card0 hide" data-title></div><div class="ya-boardx hide" data-results></div><div class="ya-maps hide" data-maplist></div><div class="ya-reel hide" data-reel role="status"></div>
   <div class="ya-menu hide" data-menubox><div class="ya-card" role="dialog" aria-label="Menu"><h2 data-mt>Menu</h2><button class="ya-b go" data-back>Keep playing</button><button class="ya-b" data-again>Start the lap again</button>
@@ -97,9 +97,9 @@ export function start(root,ctx={}){
   on(cv,"pointermove",e=>{if(e.pointerId===stick.id)moveStick(e);else if(e.pointerId===look.id){const k=(e.pointerType==="touch"?.0062:.0045)*set.cam;camS.yaw-=(e.clientX-look.x)*k;camS.pitch=clamp(camS.pitch+(e.clientY-look.y)*k*.75,-.35,1.15);camS.idle=0;look.x=e.clientX;look.y=e.clientY}});
   for(const n of ["pointerup","pointercancel","lostpointercapture"])on(cv,n,e=>{if(e.pointerId===stick.id)endStick();if(e.pointerId===look.id)look.id=null});
   on(root,"contextmenu",e=>e.preventDefault());on(root,"touchmove",e=>{if(!e.target.closest(".ya-menu,.ya-maps"))e.preventDefault()},{passive:false});
-  root.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k;on(b,"pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("dn");if(k==="grab")inp.grab=true;else inp[k]=1;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});for(const n of ["pointerup","pointercancel","lostpointercapture"])on(b,n,()=>{b.classList.remove("dn");if(k==="grab")inp.grab=false})});
+  root.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k;on(b,"pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("dn");if(k==="grab"){inp.grab=true;inp.gt=performance.now()+240/* a quick tap has to reach the other phones too */}else inp[k]=1;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});for(const n of ["pointerup","pointercancel","lostpointercapture"])on(b,n,()=>{b.classList.remove("dn");if(k==="grab")inp.grab=false})});
   const controls=()=>{$("btns").classList.toggle("hide",!touch);$("keys").classList.toggle("hide",touch)};
-  function wish(dt){let x=stick.x,y=stick.y;const k=c=>keys.has(c)?1:0;x+=k("KeyD")+k("ArrowRight")-k("KeyA")-k("ArrowLeft");y+=k("KeyS")+k("ArrowDown")-k("KeyW")-k("ArrowUp");let grab=inp.grab||keys.has("KeyE");
+  function wish(dt){let x=stick.x,y=stick.y;const k=c=>keys.has(c)?1:0;x+=k("KeyD")+k("ArrowRight")-k("KeyA")-k("ArrowLeft");y+=k("KeyS")+k("ArrowDown")-k("KeyW")-k("ArrowUp");let grab=inp.grab||performance.now()<(inp.gt||0)||keys.has("KeyE");
     const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(gp){const dz=v=>abs(v)<.18?0:v;x+=dz(gp.axes[0]||0);y+=dz(gp.axes[1]||0);camS.yaw-=dz(gp.axes[2]||0)*2.8*set.cam*dt;camS.pitch=clamp(camS.pitch+dz(gp.axes[3]||0)*1.8*set.cam*dt,-.35,1.15);const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);if(b(0)&&!padWas.a)inp.jump=1;if((b(2)||b(1))&&!padWas.x)inp.dive=1;grab=grab||b(5)||b(7);padWas={a:b(0),x:b(2)||b(1)}}
     const l=hypot(x,y);if(l>1){x/=l;y/=l}if(set.help&&look.id===null&&l>.2&&y<.75&&me.st<3)camS.yaw-=x*1.15*dt;
     const s=sin(camS.yaw),c=cos(camS.yaw);return {x:x*c+y*s,z:-x*s+y*c,grab}}
@@ -181,6 +181,13 @@ export function start(root,ctx={}){
   function endRace(soft){if(!RC)return;if(RC.bots&&room)room.noCrowd();RC.crowd.dispose();if(RC.mk){RC.mk.removeFromParent();RC.mk.geometry.dispose();RC.mk.material.dispose()}clearTimeout(RC.tm);RC=null;me.id="me";me.slow=1;for(const k of ["title","results","q","spec","ask"])$(k).classList.add("hide");for(const o of others.values())o.gone=0;doll.g.visible=true;if(!soft)setCourse(0)}
   /* a coloured ring under everybody in a team round */
   function markTeams(ids){const g=new THREE.TorusGeometry(.52,.09,6,24);g.rotateX(PI/2);const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:"#ffffff"}),ids.length);m.frustumCulled=false;const c=new THREE.Color();ids.forEach((id,i)=>m.setColorAt(i,c.set(TC[i%2])));sc.add(m);RC.mk=m;RC.mkIds=ids}
+  /* Bayd W Bayd: the egg I carry, where my nest is, and an arrow that shows the way */
+  const myEgg=()=>RC&&map.id===21&&RC.go>0&&!RC.fin&&RC.G.ob.find(o=>o.s===1&&o.by===RC.meId)||null;
+  let gd=null;function guide(rt){const R=RC,ok=R&&map.id===21&&!R.guest&&!R.over&&R.go>-3.3&&R.G.team.get(R.meId)!=null;if(!ok){if(gd){gd.removeFromParent();gd.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});gd=null}return}
+    const t=R.G.team.get(R.meId),nx=(t?1:-1)*17.4;if(!gd||gd.t!==t){if(gd)gd.removeFromParent();gd=new THREE.Group();gd.t=t;const m=()=>new THREE.MeshBasicMaterial({color:TC[t],transparent:true,opacity:.95,depthWrite:false}),dn=new THREE.Mesh(new THREE.ConeGeometry(1.1,1.7,4),m());dn.rotation.x=PI;const ring=new THREE.Mesh(new THREE.TorusGeometry(4.5,.16,8,48),m());ring.rotation.x=PI/2;const s=new THREE.Shape();for(const [i,p] of [[0,1.15],[.62,.1],[.24,.1],[.24,-.7],[-.24,-.7],[-.24,.1],[-.62,.1]].entries())i?s.lineTo(...p):s.moveTo(...p);const ar=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:TC[t],side:2,depthTest:false,transparent:true}));ar.renderOrder=9;const holder=new THREE.Group();ar.rotation.x=PI/2;holder.add(ar);gd.add(dn,ring,holder);gd.dn=dn;gd.ring=ring;gd.ar=holder;sc.add(gd)}
+    const e=myEgg(),d=hypot(me.x-nx,me.z);gd.dn.position.set(nx,4.2+sin(rt*4)*.35,0);gd.dn.rotation.y=rt*1.5;gd.dn.visible=!e||d>4;gd.ring.position.set(nx,.36,0);const q=e?1+(rt*1.2%1)*.12:1;gd.ring.scale.set(q,q,1);gd.ar.visible=!!e&&d>4.6;if(gd.ar.visible){const a=Math.atan2(nx-me.x,-me.z),p=doll.g.position;gd.ar.position.set(p.x+sin(a)*1.7,p.y+.12,p.z+cos(a)*1.7);gd.ar.rotation.y=a}}
+  function eggHud(){const R=RC,b=$("gb"),e=myEgg(),L=e?"Drop":"Grab";if(b.textContent!==L){b.textContent=L;b.classList.toggle("hot",!!e)}if(map.id!==21||R.fin||R.guest||R.over||R.go<0)return null;const t=R.G.team.get(R.meId),s=t?1:-1,mine=hypot(me.x-s*17.4,me.z),other=hypot(me.x+s*17.4,me.z),N=TN[t],O=TN[1-t];
+    if(e)return mine<4?{x:"Press Drop"}:other<4.6?{x:`This is the ${O} nest. Yours is ${N}, on the other side`}:{x:`Take it to the ${N} nest`,m:Math.round(mine)+" m"};return {x:"Walk into an egg"}}
   const mk4=new THREE.Matrix4();function teamMarks(){const R=RC;if(!R.mk)return;R.mkIds.forEach((id,i)=>{let p=null,v=false;if(id===R.meId){p=doll.g.position;v=!R.hideMe}else{const c=R.runners.get(id),o=c?c.d.g:others.get(id)?.d?.g;if(o){p=o.position;v=o.visible}}if(p&&v)mk4.makeTranslation(p.x,p.y+.06,p.z);else mk4.makeScale(0,0,0);R.mk.setMatrixAt(i,mk4)});R.mk.instanceMatrix.needsUpdate=true}
   function flyOver(){const V3=(a,i)=>new THREE.Vector3(...map.view[i].slice(a,a+3)),A=new THREE.CatmullRomCurve3(map.view.map((_,i)=>V3(0,i))),B=new THREE.CatmullRomCurve3(map.view.map((_,i)=>V3(3,i))),v=new THREE.Vector3();
     return ()=>{const left=RC.r.t0-3.3-simT;if(left<=0){if(!RC.landed){RC.landed=1;camS.cut=1;$("title").classList.add("hide")}return false}const k=clamp(1-left/5.8,0,1),e=set.calm?1:k*k*(3-2*k),n=map.start0&&map.id!==1?1-e:e;/* new courses are filmed from the finish back to the start */A.getPoint(n,cam.position);B.getPoint(n,v);cam.lookAt(v);RC.focus.copy(v);return true}}
@@ -201,7 +208,7 @@ export function start(root,ctx={}){
     if(R.ref&&!R.r.lk&&run>0&&R.ref.tick(run,simT,R.G,farOf)){R.r.lk=r2(simT);results(1)}
     if(R.r.lk&&!R.over)finishRace()}
   /* moments worth a sound or a word */
-  function fxOf(R){const G=R.G;for(const e of G.fx.splice(0)){const [k,t,a,b,c]=e;if(G.g-t>1.5)continue;const mineT=G.team.get(R.meId);if(k==="g"){big("GOAL!",TN[a]+" "+G.sc.join(" : "));SND.play("cheer")}else if(k==="b"){SND.play("flag",a===mineT?1:.4);if(b>1)big("Golden egg!",TN[a]+" team")}else if(k==="gold")big("The golden egg is out","Worth three, in the middle");else if(k==="k"){if(a===R.meId)SND.play("grab")}else if(k==="h"){const h=map.hoops[a];SND.play("flag",b===mineT?.9:.35);V.pop(h.x,h.y,h.z,TC[b],1.2)}else if(k==="o"){if(a===mineT)big("The gate is open");SND.play("door",.7)}else if(k==="p"){V.pop(a,c,b,"#C9C3F3",1.8);SND.play("thud",clamp(1-hypot(a-me.x,b-me.z)/22,.1,1))}else if(k==="t"&&a===R.meId)SND.play("grab");else if(k==="c"){const p=map.plates24[b??a];if(p&&hypot(p.x-me.x,p.z-me.z)<4)SND.play("drop",.8)}}
+  function fxOf(R){const G=R.G;for(const e of G.fx.splice(0)){const [k,t,a,b,c]=e;if(G.g-t>1.5)continue;const mineT=G.team.get(R.meId);if(k==="g"){big("GOAL!",TN[a]+" "+G.sc.join(" : "));SND.play("cheer")}else if(k==="b"){SND.play("flag",a===mineT?1:.4);V.pop((a?1:-1)*17.4,1,0,TC[a],1.6);if(b>1)big("Golden egg!",TN[a]+" team")}else if(k==="gold")big("The golden egg is out","Worth three, in the middle");else if(k==="k"){if(a===R.meId)SND.play("grab")}else if(k==="h"){const h=map.hoops[a];SND.play("flag",b===mineT?.9:.35);V.pop(h.x,h.y,h.z,TC[b],1.2)}else if(k==="o"){if(a===mineT)big("The gate is open");SND.play("door",.7)}else if(k==="p"){V.pop(a,c,b,"#C9C3F3",1.8);SND.play("thud",clamp(1-hypot(a-me.x,b-me.z)/22,.1,1))}else if(k==="t"&&a===R.meId)SND.play("grab");else if(k==="d"){if(a===R.meId)SND.play("letgo")}else if(k==="c"){const p=map.plates24[b??a];if(p&&hypot(p.x-me.x,p.z-me.z)<4)SND.play("drop",.8)}}
     if(G.gold&&!R.goldT){R.goldT=1;big("Golden point","The next one wins")}
     if(R.ref&&R.ref.extra&&!R.xt||!R.ref&&!R.xt&&R.go>(map.limit||LIMIT)+1&&!R.elim&&!map.teams){R.xt=1;big("Thirty more seconds","Nobody arrived yet")}}
   let resT=0;function results(now){RC.r.rs=RC.ref.list;RC.r.xs=RC.ref.outs;if(!room)return;clearTimeout(resT);const f=()=>{if(RC&&RC.ref)room.meta({race:{...RC.r,rs:RC.ref.list,xs:RC.ref.outs}})};now?f():resT=setTimeout(f,220)}
@@ -231,7 +238,7 @@ export function start(root,ctx={}){
     else if(R.elim){const n=R.r.n-(R.r.xs||[]).length;h=`<b class="${n-R.cap<4?"bad":"ok"}">${n}</b><span>still in, ${R.cap} ${R.cap===1?"wins":"go through"}</span>`}
     else{h=`<b>${R.r.rs.length}<small>/${R.cap}</small></b><span>${R.cap===1?"finished":"qualified"}</span>`;if(play){let ahead=R.r.rs.length;const a=along(ck,me);if(map.id===1){for(const b of raceFolk())if(b.z<me.z-.1)ahead++}else{for(const c of R.runners.values())if(!(c.o?c.o.done||c.o.out:c.gone||!c.buf.length)&&farOf(c.id)>a+.005)ahead++;for(const o of others.values())if(!o.gone&&o.buf.length&&(o.buf.at(-1)[14]<90)&&along(o.buf.at(-1)[14],o.b)>a+.005)ahead++}h+=`<b class="${ahead+1>R.cap?"bad":"ok"}">${ahead+1}<small>/${R.r.n}</small></b><span>your place</span>`}}
     if(h!==R.qh){R.qh=h;$("q").innerHTML=h}
-    const q=map.hud&&R.go>-1&&!R.over?map.hud(G):null,e=$("ask");e.classList.toggle("hide",!q);if(q){const t=`${q.sym!=null?`<img src="${symUrl(SYM[q.sym],SYC[q.sym])}" alt="${SYM[q.sym]}">`:""}<span>${esc(q.x)}</span>${q.t!=null?`<b>${Math.ceil(q.t)}</b>`:""}`;if(t!==R.ah){R.ah=t;e.innerHTML=t}}
+    const eg=eggHud(),q=eg||(map.hud&&R.go>-1&&!R.over?map.hud(G):null),e=$("ask");e.classList.toggle("hide",!q);if(q){const t=`${q.sym!=null?`<img src="${symUrl(SYM[q.sym],SYC[q.sym])}" alt="${SYM[q.sym]}">`:""}<span>${esc(q.x)}</span>${q.t!=null?`<b>${Math.ceil(q.t)}</b>`:""}${q.m?`<b>${q.m}</b>`:""}`;if(t!==R.ah){R.ah=t;e.innerHTML=t}}
     if(R.hold>0)$("ask").classList.remove("hide"),$("ask").innerHTML=`<span>Hold the beacon</span><b>${(2-R.hold).toFixed(1)}</b>`,R.ah="";
     $("tip").style.opacity=0;tip=""}
   function finishRace(){const R=RC;R.over=simT;const mine=R.r.rs.findIndex(q=>q[0]===R.meId);$("spec").classList.add("hide");$("ask").classList.add("hide");if(!R.guest&&mine<0){const lost=R.lost;R.fin=R.fin||-1;R.lost=1;if(!lost){big("Eliminated",map.teams?TN[R.G.win]+" team goes through":R.r.rs.length+" others got through first");SND.play("out");try{navigator.vibrate&&navigator.vibrate([60,60,120])}catch(e){}}else big("Round over")}else if(R.guest)big("Round over");else if(!R.told){R.told=true;big(R.r.fin?"You won!":map.teams?"Your team wins!":"You're through!");SND.play("win");SND.play("cheer")}setTimeout(()=>{if(RC===R)boardShow()},2300)}
@@ -295,7 +302,7 @@ export function start(root,ctx={}){
   function frame(dt,rt){const T=NET.clock();let gap=T-simT-acc;/* follow the shared clock smoothly, jump only when far off */if(abs(gap)>.3){simT=T;acc=0;gap=0}acc+=dt*(1+clamp(gap*2,-.04,.04));if(crowdLg)crowdLag=crowdLg.read(dt);
     const alone=!room||!others.size,racing=mode==="race"&&RC.go>=0&&!RC.fin&&!RC.guest&&!RC.over,w=racing&&window.YA&&YA.auto?YA.auto(dt):(mode==="play"||racing)&&!menuOn?wish(dt):{x:0,z:0,grab:false},folk=mode==="race"?raceFolk():alone?buddies.map(o=>o.b):[...others.values()].filter(o=>o.d&&o.buf.length).map(o=>o.b);let n=0;
     while(acc>=DT&&n++<60){acc-=DT;simT+=DT;if(RC)raceTick();W.move(simT,DT);
-      if(mode==="play"||racing&&!RC.fin){if(RC&&map.feel)map.feel(me,W.g,me);if(RC)RC.want=w.grab;step(me,{x:w.x,z:w.z,jump:inp.jump,dive:inp.dive},W,DT);inp.jump=inp.dive=0;for(const p of folk)bump(me,p,DT);grabbing(me,w.grab,folk,DT);me.reach=w.grab&&me.gcd<=0&&me.st===0;heldBy(me,folk.find(p=>p.grab===(room&&(RC||!alone)?room.id:"me"))||null,DT);progress()}
+      if(mode==="play"||racing&&!RC.fin){if(RC&&map.feel)map.feel(me,W.g,me);if(RC)RC.want=w.grab;step(me,{x:w.x,z:w.z,jump:inp.jump,dive:inp.dive},W,DT);inp.jump=inp.dive=0;for(const p of folk)bump(me,p,DT);const egg=myEgg();grabbing(me,w.grab&&!egg,folk,DT);me.reach=w.grab&&!egg&&me.gcd<=0&&me.st===0;heldBy(me,folk.find(p=>p.grab===(room&&(RC||!alone)?room.id:"me"))||null,DT);progress()}
       if(alone&&!RC)for(const o of buddies)buddy(o,DT)}
     if(n>=60)acc=0;
     /* draw a hair behind the last step so movement is smooth on every screen */const k=acc/DT,lerp=(b,o)=>{o.x=b.px+(b.x-b.px)*k;o.y=b.py+(b.y-b.py)*k;o.z=b.pz+(b.z-b.pz)*k;if(hypot(b.x-b.px,b.y-b.py,b.z-b.pz)>1){o.x=b.x;o.y=b.y;o.z=b.z}return o};
@@ -304,7 +311,7 @@ export function start(root,ctx={}){
     for(const o of others.values()){follow(o,dt);if(o.d&&o.buf.length)o.d.draw(o.b,rt,dt)}
     if(RC)raceDraw(dt,rt,k);if(room&&mode!=="home")share();V.tick(dt,RC&&RC.G);if(V.lights&&map.id)V.lights(simT);camera(dt,rt);
     const g=mode==="play"||racing&&!RC.fin?ray(W,me.x,me.y+.6,me.z,0,-1,0,16):null;spot.visible=!!g&&!me.gnd;if(g){spot.position.set(draw.x,me.y+.6-g.d+.03,draw.z);spot.quaternion.setFromUnitVectors(tg.set(0,0,1),pv.set(...g.n));spot.scale.setScalar(clamp(1.15-g.d*.05,.5,1.1))}
-    if(RC)teamMarks();if(mode!=="home"){const W2=root.clientWidth,H2=root.clientHeight;if(alone&&!RC)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d){if(o.gone||!o.buf.length)o.tag.style.visibility="hidden";else label(o.tag,o.b,W2,H2)}if(RC)raceTag(W2,H2)}
+    guide(rt);if(RC)teamMarks();if(mode!=="home"){const W2=root.clientWidth,H2=root.clientHeight;if(alone&&!RC)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d){if(o.gone||!o.buf.length)o.tag.style.visibility="hidden";else label(o.tag,o.b,W2,H2)}if(RC)raceTag(W2,H2)}
     hud();shoot()}
   function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",from:2,focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
@@ -317,7 +324,7 @@ export function start(root,ctx={}){
 
 /* opened from the Judos home page, on top of everything, like the other games */
 export async function open(J){if(document.getElementById("ya"))return;
-  if(!document.getElementById("ya-css")){await new Promise(r=>{const l=document.createElement("link");l.id="ya-css";l.rel="stylesheet";l.href=new URL("./yaard.css?v=6",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap";document.head.append(f)}
+  if(!document.getElementById("ya-css")){await new Promise(r=>{const l=document.createElement("link");l.id="ya-css";l.rel="stylesheet";l.href=new URL("./yaard.css?v=7",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap";document.head.append(f)}
   const el=document.createElement("div");el.id="ya";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");let g=null;
   const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{g&&g.stop();back()};J.closeMe=close;
   try{g=start(el,{me:{...J.me,nick:J.me.nick||""},grant:J.grant,onBack:back})}catch(e){back();throw e}if(!g)setTimeout(back,3500)}

@@ -62,3 +62,6 @@ Existing files changed, additions only: `index.html`, `judosguard.js`, `judossav
 
 ## Going live and going back
 Merge `wedding-crashers` into `main`; GitHub Pages publishes it. To go back, revert that merge. A saved `wc` field in a profile does no harm without the game.
+
+## 28 December 2026: why the buttons were dead
+Judos' home page and the games share one page. Home page styles named `.wd`, `.ac`, `.tr`, `.sheet`, `.mg` and others also fitted elements here: `.wd` laid a full-screen sheet over the clothes page, `.ac` and `.tr` put grey boxes over the controls. The game's own names now start with `w-` (Odd One Out: `o-`, Inside Job: `i-`), and `tests/style-clash.cjs` fails if it ever happens again. Also: windows no longer close with the same touch that opened them (`armed`), the task cards no longer block the steering thumb, and a press that can't work says why.
