@@ -1,7 +1,7 @@
 /* WEDDING CRASHERS · eight places, built from the plan in wcplan.js. What you see is what the referee knows: same rooms, same tables, same doors.
    Every venue has its own ground, sky, walls, roofs, gate, arch, lamps and flowers. Only the furniture's position is shared. */
 import {Geo,Many,MATS,pools,sky,hills,mixc} from "./wckit.js?v=1";
-import {dress} from "./judoslook.js?v=10";
+import {dress} from "./judoslook.js?v=11";
 import {rng,hash} from "./wcplan.js?v=1";
 const PI=Math.PI,{sin,cos,max,min,hypot,floor,abs,atan2,round}=Math;
 const FL={ROYAL:["#fff6f0","#f7c6d9","#c9a2e8","#fbe3ee"],ISLAND:["#ff4fa0","#ff86b8","#e8308a","#ffd0e2"],FROZEN:["#ffffff","#cfe4ff","#a9c8f5","#eef6ff"],VILLAGE:["#e0349a","#f05aa8","#ff8cc0","#fff0d0"],NEON:["#d48cff","#ff9ae6","#b06cff","#ffd8f6"],FAIRYTALE:["#ff5f8f","#ff8fb0","#e8406f","#ffd0dc"],GALACTIC:["#f29cf5","#c59cff","#ffc4f0","#9fe8ff"],HAUNTED:["#ff7a2a","#c23a1e","#8f4fd0","#ffb050"]};

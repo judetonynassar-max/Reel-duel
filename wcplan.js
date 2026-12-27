@@ -33,7 +33,7 @@ export const venue=id=>VEN.find(v=>v.id===id)||VEN[0];
 const cache=new Map();
 export function plan(id){let P=cache.get(id);if(!P){P=make(venue(id));cache.set(id,P)}return P}
 
-function make(V){const z={},Y=V.y||{};for(const k in V.z){const[a,b,c,d]=V.z[k];z[k]={k,nm:V.n[k],x0:a*U-W/2,z0:b*U-D/2,x1:c*U-W/2,z1:d*U-D/2,y:Y[k]||0,doors:[],room:(V.room||[]).includes(k)};const q=z[k];q.cx=(q.x0+q.x1)/2;q.cz=(q.z0+q.z1)/2;q.w=q.x1-q.x0;q.d=q.z1-q.z0}
+function make(V){const z={},Y=V.y||{};for(const k in V.z){const[a,b,c,d]=V.z[k];z[k]={k,nm:V.n[k][0].toUpperCase()+V.n[k].slice(1),x0:a*U-W/2,z0:b*U-D/2,x1:c*U-W/2,z1:d*U-D/2,y:Y[k]||0,doors:[],room:(V.room||[]).includes(k)};const q=z[k];q.cx=(q.x0+q.x1)/2;q.cz=(q.z0+q.z1)/2;q.w=q.x1-q.x0;q.d=q.z1-q.z0}
   /* ---- the paths between rooms ---- */
   const S=[],hits=(r,k)=>{const q=z[k];return r[0]<q.x1&&r[2]>q.x0&&r[1]<q.z1&&r[3]>q.z0};
   const strip=(a,b,ax,p,lo,hi,ya,yb,w)=>{const h=w/2,s=ax==="z"?{ax,x0:p-h,x1:p+h,z0:lo-.9,z1:hi+.9,lo,hi}:{ax,z0:p-h,z1:p+h,x0:lo-.9,x1:hi+.9,lo,hi};s.ya=ya;s.yb=yb;s.a=a;s.b=b;s.p=p;s.w=w;S.push(s)};

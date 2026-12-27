@@ -2,11 +2,12 @@
    Playing alone goes the same way, only without the internet. No screen here. */
 import {makeMatch,CFG} from "./wcsim.js?v=1";
 import {VEN,plan,rng} from "./wcplan.js?v=1";
+import {Lag} from "./jnet.js?v=1";
 const {min,max,round,floor,hypot,PI}=Math;
 export const SET0={mode:"UNDERCOVER",venue:"RANDOM",seats:8,dif:"adaptive",guests:75,dur:1800,open:0};
 const fixSet=s=>({mode:["UNDERCOVER","MAYHEM","MASTER"].includes(s.mode)?s.mode:"UNDERCOVER",venue:s.venue==="RANDOM"||VEN.some(v=>v.id===s.venue)?s.venue:"RANDOM",seats:max(4,min(16,s.seats|0||8)),dif:["easy","medium","hard","adaptive"].includes(s.dif)?s.dif:"adaptive",guests:[50,75,100].includes(s.guests)?s.guests:75,dur:s.dur===720?720:1800,open:s.open?1:0,cap:16});
 export class Live{
-  constructor(o){Object.assign(this,o);/* net, me():{nm,look,fit,dress,ti,ab}, on:{lobby,start,state,priv,over,say,online} */this.set={...SET0};this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P=new Map();this.tm=null;this.acts=[];this.an=0;this.log=[];this.ln=-1;this.rec=null;this.go=0;this.last=0;this.off=0;this.my=null;this.ready=0;this.vote={};this.solo=false;this.TV=false;this.loaded="";this.ackd=[];this.lastPub=0;this.bk=0;this.nt=new Map();this.bots=new Map()}
+  constructor(o){Object.assign(this,o);/* net, me():{nm,look,fit,dress,ti,ab}, on:{lobby,start,state,priv,over,say,online} */this.set={...SET0};this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P=new Map();this.L=new Map();this.tm=null;this.acts=[];this.an=0;this.log=[];this.ln=-1;this.rec=null;this.go=0;this.last=0;this.off=0;this.my=null;this.ready=0;this.vote={};this.solo=false;this.TV=false;this.loaded="";this.ackd=[];this.lastPub=0;this.bk=0;this.nt=new Map();this.bots=new Map()}
   clock(){return this.solo||!this.r?performance.now()/1000:this.net.clock()}
   since(a,b=this.clock()){return this.solo||!this.r?b-a:this.net.since(a,b)}
   get host(){return this.solo||!this.r||this.r.isHost}get code(){return this.r?this.r.code:""}
@@ -32,7 +33,7 @@ export class Live{
   ready4(){if(this.solo)return this.loaded===this.M.X.mid;const L=this.men().filter(p=>this.M.X.ids?1:this.M.X.seats.some(s=>s.id===p.pid));return L.every(p=>(p.me?this.loaded:p.m.ld)===this.M.X.mid)&&![...this.r.peers.values()].some(p=>p.m&&p.m.tv&&p.m.ld!==this.M.X.mid)||this.since(this.t0)>40}
   beat(){const c=this.clock(),M=this.M;let dt=this.since(this.last,c);this.last=c;if(M&&this.host){if(!this.go){if(this.ready4()){this.go=(c+(this.intro??12))%36000;this.push(true)}}
       else if(!M.X.end){const T=this.since(this.go,c);if(T>0){if(T-M.X.t>90)this.go=(c-M.X.t+36000)%36000;let n=0;while(M.X.t<T&&n++<1200)M.tick(min(.1,max(.02,T-M.X.t)))}}
-      if(!this.solo){const b=[];M.X.seats.forEach(s=>{if(s.bot||s.st!=="ok")b.push([s.i,...M.pos()[s.i]])});if(b.length)this.r.fast(b,150);if(this.since(this.bk,c)>4){this.bk=c;this.r.backup({j:M.dump(),go:this.go,lk:this.looks})}
+      if(!this.solo){const b=[[-1,round(c*1000)/1000]];M.X.seats.forEach(s=>{if(s.bot||s.st!=="ok")b.push([s.i,...M.pos()[s.i]])});if(b.length>1)this.r.fast(b,150);if(this.since(this.bk,c)>4){this.bk=c;this.r.backup({j:M.dump(),go:this.go,lk:this.looks})}
         const st=fixSet(this.set);if(st.open)this.r.advertise({n:this.men().length,cap:16,mode:st.mode,venue:st.venue,play:1})}this.push()}
     else if(this.r&&this.host&&!this.TV){const st=fixSet(this.set),n=this.men().length;this.r.advertise(st.open?{n,cap:16,mode:st.mode,venue:st.venue,play:0}:null)}
     this.record();this.send()}
@@ -41,9 +42,9 @@ export class Live{
   /* the host left and this phone is next */
   takeOver(){if(!this.r||!this.r.isHost||this.M||this.TV||!this.pub||this.pub.end)return;const k=this.r.kept;if(!k)return;try{const X=JSON.parse(k.j);const M=makeMatch({venue:X.venue,mode:X.mode,seed:X.seed,dur:X.dur,guests:X.gn,dif:X.dif,seats:X.seats.length,players:X.seats.map(s=>({id:s.id,nm:s.nm,bot:!s.hum}))});M.load(k.j);this.M=M;this.go=k.go;this.looks=k.lk;this.last=this.clock();const on=new Set(this.men().map(p=>p.pid));for(const s of M.X.seats)if(s.hum&&!on.has(s.id))M.away(s.id);this.ackd=this.ackd.slice();this.on.say("The host left. The wedding goes on.")}catch(e){console.error(e)}}
   /* ---- what comes in ---- */
-  gotState(p,a){const pid=p.m&&p.m.pid;if(!pid||!Array.isArray(a))return;const[x,z,y,yw,m,cr,va,tp,ac]=a.slice(-9);const i=this.pub?this.pub.ids.indexOf(pid):-1;if(i<0)return;this.see(i,[x,z,y,yw,m,cr]);if(this.M&&this.host){this.M.moved(i,{x,z,y,a:yw,m,cr,va,tp});for(const q of ac||[]){if(q[0]>(this.ackd[i]||0)){this.ackd[i]=q[0];this.M.ask(i,q.slice(1))}}}}
-  gotBots(b){for(const q of b)this.see(q[0],q.slice(1))}
-  see(i,a){let l=this.P.get(i);if(!l)this.P.set(i,l=[]);const c=this.clock();const b=l[l.length-1];if(b&&hypot(b[1][0]-a[0],b[1][1]-a[1])>7)l.length=0;l.push([c,a]);if(l.length>6)l.shift()}
+  gotState(p,a){const pid=p.m&&p.m.pid;if(!pid||!Array.isArray(a))return;const[x,z,y,yw,m,cr,va,tp,ac]=a.slice(-9),at=a.length>9?a[a.length-10]:null;const i=this.pub?this.pub.ids.indexOf(pid):-1;if(i<0)return;this.see(i,[x,z,y,yw,m,cr],at);if(this.M&&this.host){this.M.moved(i,{x,z,y,a:yw,m,cr,va,tp});for(const q of ac||[]){if(q[0]>(this.ackd[i]||0)){this.ackd[i]=q[0];this.M.ask(i,q.slice(1))}}}}
+  gotBots(b){const at=b[0]&&b[0][0]===-1?b[0][1]:null;for(const q of b)if(q[0]>=0)this.see(q[0],q.slice(1),at)}
+  /* every message says when it was true, and each friend is shown as late as their own internet needs, no later */see(i,a,at){let l=this.P.get(i);if(!l)this.P.set(i,l=[]);const n=this.clock();let c=n;if(typeof at==="number"){const d=this.since(at,n);if(d>-2&&d<5){c=at;this.lag(i).got(d)}if(l.length&&this.since(l[l.length-1][0],c)<=0)return}const b=l[l.length-1];if(b&&hypot(b[1][0]-a[0],b[1][1]-a[1])>7)l.length=0;l.push([c,a]);if(l.length>12)l.shift()}
   gotWorld(w){if(!w||!w.mid)return;const fresh=!this.pub||this.pub.mid!==w.mid;if(!fresh&&w.v<this.pub.v)return;if(fresh){this.log=[];this.ln=-1;this.P.clear();this.pv=null;this.rec=null;this.acts=[];this.ackAt=0;this.over=false;this.loaded="";this.ready=0}
     const ev=w.ev.filter(e=>e.n>this.ln);for(const e of ev){this.ln=e.n;this.log.push(e)}this.pub=w;this.seat=this.TV?-1:w.ids.indexOf(this.solo?"me":this.r?this.r.pid:"");this.go=w.go;if(this.seat>=0){const k=w.ak[this.seat]||0;this.acts=this.acts.filter(a=>a[0]>k);if(this.an<k)this.an=k}
     if(fresh){this.rec={mid:w.mid,venue:w.venue,mode:w.mode,seed:w.seed,gn:w.gn,dur:w.dur,ids:w.ids,nms:w.nms,dr:w.dr,lk:w.lk,at:Date.now(),t:[],s:[],v:[],me:this.seat};this.on.start(w)}
@@ -52,12 +53,13 @@ export class Live{
   /* ---- what goes out ---- */
   do(...a){if(this.seat<0||!this.pub)return;if(this.M&&this.host){const r=this.M.ask(this.seat,a);this.push();return r}this.acts.push([++this.an,...a]);if(this.acts.length>10)this.acts.shift();this.send(true)}
   /* my: {x,z,y,a,m,cr,va,tp} */
-  send(now){const b=this.my;if(this.seat<0||!b||!this.pub||this.pub.end)return;const r=v=>round(v*100)/100;if(this.M&&this.host){this.M.moved(this.seat,b)}if(!this.solo&&this.r)this.r.send([this.an+performance.now()%1e6/1e6,r(b.x),r(b.z),r(b.y),r(b.a),b.m|0,b.cr?1:0,r(b.va||0),b.tp|0,this.host?[]:this.acts],now?60:120)}
+  send(now){const b=this.my;if(this.seat<0||!b||!this.pub||this.pub.end)return;const r=v=>round(v*100)/100;if(this.M&&this.host){this.M.moved(this.seat,b)}if(!this.solo&&this.r)this.r.send([round(this.clock()*1000)/1000,r(b.x),r(b.z),r(b.y),r(b.a),b.m|0,b.cr?1:0,r(b.va||0),b.tp|0,this.host?[]:this.acts],now?60:120)}
   /* ---- the evening as this screen should show it now ---- */
   time(){if(!this.pub||!this.go)return-99;return min(this.pub.end?this.pub.t+max(0,this.since(this.pub.c)):1e9,this.since(this.go))}
   scene(){const w=this.pub;if(!w)return null;const c=this.clock(),T=this.time(),seats=w.st.map((s,i)=>{let x,z,y=0,a=0,m=0,cr=0;if(i===this.seat&&this.my){({x,z,y,a,m,cr}=this.my)}else if(this.M&&this.host){const q=this.M.X.seats[i];if(q.bot||q.st!=="ok"||!this.P.get(i)){x=q.x;z=q.z;y=q.y;a=q.a;m=q.m;cr=q.cr}else[x,z,y,a,m,cr]=this.lerp(i,c)}else{const q=this.lerp(i,c);if(q)[x,z,y,a,m,cr]=q}if(x==null){x=0;z=0;y=-50}return{x,z,y,a,m,cr,st:s[0],cos:s[1],carry:s[2],veh:s[3],pas:s[4],emo:s[6],et:0,r:w.dr[i]==="G"?"C":w.dr[i],i}});
     const veh=w.veh.map(v=>({x:v[0],z:v[1],a:v[2],d:v[3],p:v[4]}));veh.forEach(v=>{if(v.d>=0&&seats[v.d]){const s=seats[v.d];if(s.y>-20){v.x=s.x;v.z=s.z;v.a=v.d===this.seat&&this.my?this.my.va||s.a:s.a;v.own=v.d===this.seat}}});return{seats,veh,t:T}}
-  lerp(i,c){const l=this.P.get(i);if(!l||!l.length)return null;const T=c-.2;let a=l[0],b=l[l.length-1];for(let k=1;k<l.length;k++)if(l[k][0]>=T){a=l[k-1];b=l[k];break}else a=l[k];const d=b[0]-a[0],f=d>0?max(0,min(1.4,(T-a[0])/d)):1;let da=(b[1][3]-a[1][3])%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;return[a[1][0]+(b[1][0]-a[1][0])*f,a[1][1]+(b[1][1]-a[1][1])*f,a[1][2]+(b[1][2]-a[1][2])*f,a[1][3]+da*min(1,f),b[1][4],b[1][5]]}
+  lag(i){let g=this.L.get(i);if(!g)this.L.set(i,g=new Lag({start:.22,step:.13}));return g}
+  lerp(i,c){const l=this.P.get(i);if(!l||!l.length)return null;const g=this.lag(i),T=c-g.read(max(0,min(.2,c-(g.T||c))));g.T=c;let a=l[0],b=l[l.length-1];for(let k=1;k<l.length;k++)if(l[k][0]>=T){a=l[k-1];b=l[k];break}else a=l[k];const d=b[0]-a[0],f=d>0?max(0,min(1.4,(T-a[0])/d)):1;let da=(b[1][3]-a[1][3])%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;return[a[1][0]+(b[1][0]-a[1][0])*f,a[1][1]+(b[1][1]-a[1][1])*f,a[1][2]+(b[1][2]-a[1][2])*f,a[1][3]+da*min(1,f),b[1][4],b[1][5]]}
   /* ---- the recording: 4 times a second where everybody is. The guests need none, they are the same every time ---- */
   record(){const R=this.rec,w=this.pub;if(!R||!w||!this.go||w.end&&R.done)return;const T=this.time();if(T<0||R.t.length&&T-R.t[R.t.length-1]<.25)return;const s=this.scene();R.t.push(round(T*100)/100);R.s.push(s.seats.map(q=>[round(q.x*50),round(q.z*50),round(q.y*50),round(q.a*50),q.m*2+(q.cr?1:0),q.st+"|"+q.cos+"|"+q.carry+"|"+q.veh+"|"+q.pas+"|"+q.emo]));R.v.push(s.veh.map(v=>[round(v.x*50),round(v.z*50),round(v.a*50)]));if(w.end&&T>w.dur+8)R.done=1}}
 /* any second of a finished wedding */
