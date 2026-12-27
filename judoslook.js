@@ -183,7 +183,7 @@ const BY=new WeakMap(),get=k=>{try{return localStorage.getItem(k)}catch(e){retur
 export function paint(T,ren,sc,cam,o){if(globalThis.JUDOS_LOOK_OFF)return ren.render(sc,cam);
   try{const now=performance.now(),d=sc.userData.jk||(sc.userData.jk={at:-1e9,n:0});
     let q=BY.get(ren);if(!q||q.name!==o.name){if(q)q.L.dispose();const gfx=get("judos-gfx")||"auto",mem=+(get("judos-lw-"+o.name)??NaN);
-      const set={...o,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:Number.isFinite(mem)?mem:o.own?START():1;q.L.onLevel=l=>put("judos-lw-"+o.name,l);if(o.expo){ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
+      const set={...o,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:Number.isFinite(mem)?mem:o.own?START():1;q.L.onLevel=l=>put("judos-lw-"+o.name,l);if(o.expo){ren.toneMapping=o.tone||T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
     const L=q.L;q.focus=o.focus;
     if(now-d.at>900){d.at=now;if(!d.n&&!o.own){sc.traverse(x=>{if(x.isDirectionalLight&&!d.sun)d.sun=x;if(x.isHemisphereLight&&!d.hemi)d.hemi=x})}
       const plain=o.kind;(o.soft?o.soft():[]).forEach(g=>g&&dress(g,1));/* things that arrive later move, so they get the calm version */dress(sc,plain!=null?plain:d.n?1:0);if(d.sun)L.cast(sc);d.n++}

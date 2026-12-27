@@ -2,16 +2,17 @@ import {own as ownGL} from "./judosfree.js?v=1";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=8";
-import {paint} from "./judoslook.js?v=8";
+import {paint} from "./judoslook.js?v=9";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
 import {MAPS,LIST,reached,course} from "./yamaps.js?v=4";
-import {buildWorld,COL} from "./yaworld.js?v=4";
+import {buildWorld,COL} from "./yaworld.js?v=5";
 import {bake,makeCrowd,faces,castLook,single} from "./yacrowd.js?v=5";
 import {NAMES,LIMIT,quota,dressWorld,makeBots,makeReferee,respawn,nextRound,isFinal,outRule,tooLow} from "./yarace.js?v=5";
 import {passed} from "./yakit.js?v=1";
 import {makeRules} from "./yarules.js?v=1";
 import {SYM,SYC,TOYS} from "./yaarena.js?v=1";
-import {shape} from "./yadraw.js?v=1";
+import {shape} from "./yadraw.js?v=2";
+import {theme} from "./yapop.js?v=1";
 import * as NET from "./yanet.js?v=3";
 import * as SND from "./yasound.js?v=3";
 const DT=1/120,{sin,cos,hypot,PI,min,max,abs}=Math,TAU=PI*2,ang=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI},ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -52,7 +53,7 @@ export function start(root,ctx={}){
   const KITS=[LK[1],LK[2],{skin:0,hair:"straight",hc:"#F2D383",top:"hoodie",tc:"#F7C65F",pc:"#2B2D42",ey:17,mt:9},{skin:5,hair:"afro",hc:"#C0392B",top:"track",tc:"#1D9BFF",glasses:"round",ey:3,mt:10},{skin:1,hair:"none",hat:"tarboush",hatc:"#E63946",top:"track",tc:"#2B2D42",fh:"handlebar",ey:2,mt:4},{skin:6,hair:"pigtails",hc:"#141414",top:"tee",tc:"#FF4F8B",pc:"#FFFFFF",ey:12,mt:2},{skin:3,hair:"mohawk",hc:"#6B4EF0",top:"jersey",tc:"#FF8A3D",ey:9,mt:7},{skin:2,hair:"buzz",hc:"#3B2A20",top:"hoodie",tc:"#2FD46B",fh:"stubble",ey:6,mt:3},{skin:1,hair:"g07",hc:"#C0392B",top:"tee",tc:"#5CC4AE",ey:12,mt:2},{skin:4,hair:"flattop",hc:"#141414",top:"jersey",tc:"#E63946",ey:9,mt:4}];
   const myLook=prof.look&&typeof prof.look==="object"&&Object.keys(prof.look).length?prof.look:LK[0];
   root.innerHTML=`<canvas class="gl"></canvas><div class="ya-names" aria-hidden="true"></div><div class="ya-fade"></div>
-  <div class="ya-home hide" data-home><h1 class="ya-logo">YA ARD<span>NSHA2E</span><small lang="ar">يا أرض انشقي</small></h1>
+  <div class="ya-home hide" data-home><h1 class="ya-logo">Ya Ard<span>Nsha2e</span><small lang="ar">يا أرض انشقي</small></h1>
     ${hasName?"":`<input type="text" maxlength="14" placeholder="Your name" aria-label="Your name" data-nm value="${esc(set.nm)}">`}
     <button class="ya-b go" data-race>Play a show</button><div class="ya-row"><button class="ya-b" data-maps>Practise a map</button><button class="ya-b" data-solo>Free run</button></div><button class="ya-b" data-make>Create a room</button>
     <div class="ya-row"><input type="text" class="code" maxlength="4" placeholder="Friend's code" aria-label="Friend's room code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-code><button class="ya-b" data-join>Join</button></div>
@@ -69,11 +70,11 @@ export function start(root,ctx={}){
   const say=m=>{$("msg").textContent=m||""};
   let ren;try{ren=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}))}catch(e){$("load").textContent="This phone's browser can't show 3D. Try Chrome or Safari.";return}
   ren.setPixelRatio(min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.75:2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-  const sc=new THREE.Scene();sc.fog=new THREE.Fog("#F3B79C",60,230);const cam=new THREE.PerspectiveCamera(58,1,.15,950),sun=new THREE.DirectionalLight("#FFE2B8",2.3);sun.position.set(14,26,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});const hemi=new THREE.HemisphereLight("#DCE6FF","#C99A8E",1.25);sc.add(sun,sun.target,hemi);
+  const sc=new THREE.Scene();sc.fog=new THREE.Fog("#A9E2FF",60,230);const cam=new THREE.PerspectiveCamera(58,1,.15,950),sun=new THREE.DirectionalLight("#FFF7E6",2.3);sun.position.set(14,26,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});const hemi=new THREE.HemisphereLight("#FFFFFF","#FFC4F0",1.5);sc.add(sun,sun.target,hemi);
   let map=MAPS[0],W=dressWorld(makeWorld(map.pieces)),V=buildWorld(THREE,W,map);sc.add(V.root);
   $("flags").innerHTML=map.checks.map(()=>"<i></i>").join("");
   const fog0=sc.fog.color.clone(),sun0=sun.color.clone();
-  function setCourse(id,seed){if(map.id===id&&map.seed===seed&&!W.used)return;V.dispose();map=course(id,seed);W=dressWorld(makeWorld(map.pieces));W.used=id>0;{const t=map.th;sc.fog.color.set(t?t.fog:fog0);sc.fog.near=t?100:60;sc.fog.far=t?.inside?420:t?340:230;sun.color.set(t?t.sun:sun0);sun.intensity=t?.night?1.5:t?1.85:2.3;hemi.intensity=t?.night?1.05:t?.98:1.25}V=buildWorld(THREE,W,map);sc.add(V.root);sc.userData.jk=null;W.move(simT,DT)}
+  function setCourse(id,seed){if(map.id===id&&map.seed===seed&&!W.used)return;V.dispose();map=course(id,seed);if(map.th)map.th=theme(map);W=dressWorld(makeWorld(map.pieces));W.used=id>0;{const t=map.th;sc.fog.color.set(t?t.fog:fog0);sc.fog.near=t?100:60;sc.fog.far=t?.inside?420:t?340:230;sun.color.set(t?t.sun:sun0);sun.intensity=t?.night?1.8:2.25;hemi.intensity=t?.night?1.35:1.5}V=buildWorld(THREE,W,map);sc.add(V.root);sc.userData.jk=null;W.move(simT,DT)}
   /* round shadow straight under you, so you always know where you will land */
   const spot=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({color:COL.ink,transparent:true,opacity:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sc.add(spot);
   const podium=new THREE.Group();{const a=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.5,.5,44),new THREE.MeshStandardMaterial({color:COL.a,roughness:.5})),b=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.9,.35,44),new THREE.MeshStandardMaterial({color:COL.n,roughness:.6}));a.position.y=.55;b.position.y=.17;for(const m of [a,b]){m.castShadow=m.receiveShadow=true;podium.add(m)}podium.position.set(3,0,1);sc.add(podium)}
@@ -255,7 +256,7 @@ export function start(root,ctx={}){
     if(auto){let n=6;const tick=()=>{if(RC!==R)return;n--;const c=acts.querySelector("[data-cnt]");if(c)c.textContent=n>0?"Next map in "+n:"Here we go";if(n<=0){if(host||room&&room.host===room.id)onward();return}R.tm=setTimeout(tick,1000)};R.tm=setTimeout(tick,1000)}}
   /* every map, to practise one on its own. Rooms always play whole shows */
   setTimeout(()=>{for(const [i] of LIST)new Image().src=mapPic(i)},1500);
-  const mapPic=i=>new URL("./img/ya/"+String(i).padStart(2,"0")+".jpg?v=1",import.meta.url).href;
+  const mapPic=i=>new URL("./img/ya/"+String(i).padStart(2,"0")+".jpg?v=2",import.meta.url).href;
   function mapList(v){const e=$("maplist");if(!v){e.classList.add("hide");return}if(!e.firstChild){e.innerHTML=`<div class="ya-mh"><h2>Practise a map</h2><button class="ya-b" data-mx>Back</button></div><div class="ya-mg">${LIST.map(([i,n,c])=>`<button data-m="${i}"><img src="${mapPic(i)}" alt="" loading="lazy"><span><b>${esc(n)}</b><small class="${c}">${c}</small></span></button>`).join("")}</div>`;on(e,"click",x=>{const b=x.target.closest("button");if(!b)return;SND.wake();SND.play("tap");if(b.dataset.m){if(busy)return;if(!room)beginSolo(+b.dataset.m)}else mapList(false)})}e.classList.remove("hide");e.scrollTop=0}
   const stats=()=>{const e=$("stats");if(e)e.textContent=set.shows?`${set.crowns||0} ${set.crowns===1?"crown":"crowns"} in ${set.shows} ${set.shows===1?"show":"shows"}`:""};
 
@@ -304,7 +305,7 @@ export function start(root,ctx={}){
     const g=mode==="play"||racing&&!RC.fin?ray(W,me.x,me.y+.6,me.z,0,-1,0,16):null;spot.visible=!!g&&!me.gnd;if(g){spot.position.set(draw.x,me.y+.6-g.d+.03,draw.z);spot.quaternion.setFromUnitVectors(tg.set(0,0,1),pv.set(...g.n));spot.scale.setScalar(clamp(1.15-g.d*.05,.5,1.1))}
     if(RC)teamMarks();if(mode!=="home"){const W2=root.clientWidth,H2=root.clientHeight;if(alone&&!RC)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d){if(o.gone||!o.buf.length)o.tag.style.visibility="hidden";else label(o.tag,o.b,W2,H2)}if(RC)raceTag(W2,H2)}
     hud();shoot()}
-  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,expo:map.th?.97:1.02,vivid:map.th?1.34:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#F6C8A6",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
+  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
   const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;
@@ -315,7 +316,7 @@ export function start(root,ctx={}){
 
 /* opened from the Judos home page, on top of everything, like the other games */
 export async function open(J){if(document.getElementById("ya"))return;
-  if(!document.getElementById("ya-css")){await new Promise(r=>{const l=document.createElement("link");l.id="ya-css";l.rel="stylesheet";l.href=new URL("./yaard.css?v=5",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap";document.head.append(f)}
+  if(!document.getElementById("ya-css")){await new Promise(r=>{const l=document.createElement("link");l.id="ya-css";l.rel="stylesheet";l.href=new URL("./yaard.css?v=6",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap";document.head.append(f)}
   const el=document.createElement("div");el.id="ya";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");let g=null;
   const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{g&&g.stop();back()};J.closeMe=close;
   try{g=start(el,{me:{...J.me,nick:J.me.nick||""},grant:J.grant,onBack:back})}catch(e){back();throw e}if(!g)setTimeout(back,3500)}
