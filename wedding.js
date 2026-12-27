@@ -2,12 +2,12 @@
    The rules live in wcsim.js, the room in wclive.js, the picture in wcview.js, playing in wcplay.js, sound in wcsound.js, progress in wcprog.js. */
 import {VEN,PHN,venue} from "./wcplan.js?v=1";
 import {load as loadMissions,all as MISS,stepText} from "./wcmiss.js?v=1";
-import {MODES,ROLE,ABIL} from "./wcsim.js?v=1";
-import {Live,sceneAt,highlights} from "./wclive.js?v=1";
+import {MODES,ROLE,ABIL} from "./wcsim.js?v=2";
+import {Live,sceneAt,highlights} from "./wclive.js?v=2";
 import * as net from "./wcnet.js?v=1";
-import {makePlay,ico,RC,DID} from "./wcplay.js?v=1";
+import {makePlay,ico,RC,DID} from "./wcplay.js?v=2";
 import {orchestra,GAGSND} from "./wcsound.js?v=1";
-import * as PR from "./wcprog.js?v=1";
+import * as PR from "./wcprog.js?v=2";
 const {min,max,floor,ceil,round,hypot,sin,cos,PI,abs}=Math,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null},mm=s=>{s=max(0,floor(s));return floor(s/60)+":"+String(s%60).padStart(2,"0")},here=f=>new URL(f,import.meta.url).href;
 export const LOGO=`<span class="lg" role="img" aria-label="Wedding Crashers"><i>Wedding</i><b>Crashers</b></span>`;
 const VT={ROYAL:"Fountain, ballroom, carriages",ISLAND:"Beach, deck, buggies",FROZEN:"Snow, sleds, a warm lodge",VILLAGE:"Stone square, dabke, goats",NEON:"Rooftop, lifts, a tiny limousine",FAIRYTALE:"Roses, lanterns, a castle",GALACTIC:"Low gravity, hover carts",HAUNTED:"Friendly ghosts, pumpkins"};
@@ -118,6 +118,6 @@ export async function start(root,ctx={}){const J=ctx.J||null,TV=!!ctx.tv;let dea
   try{await Promise.all([loadMissions(),document.fonts.load('400 40px "Wc"').catch(()=>{}),document.fonts.load('800 20px "Baloo 2"').catch(()=>{})])}catch(e){go("home",`<div class="wch">${LOGO}<p>Couldn't load the missions. Check your internet and try again.</p></div><nav>${bt("exit","Back","p")}</nav>`,{exit});return api}
   if(dead)return api;/* flowers of the host */Object.defineProperty(L.set,"dec",{get:()=>P.dec,enumerable:false});if(TV)tvHome();else if(ctx.room){home();enter(()=>L.enter(ctx.room))}else home();if(TV&&typeof ctx.tv==="string"&&ctx.tv.length===4)tvIn(ctx.tv);return api}
 /* from inside Judos */
-export async function open(J){if(document.getElementById("wcx"))return;if(!document.getElementById("wc-css"))await new Promise(r=>{const l=document.createElement("link");l.id="wc-css";l.rel="stylesheet";l.href=new URL("./wedding.css?v=1",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});
+export async function open(J){if(document.getElementById("wcx"))return;if(!document.getElementById("wc-css"))await new Promise(r=>{const l=document.createElement("link");l.id="wc-css";l.rel="stylesheet";l.href=new URL("./wedding.css?v=2",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});
   const e=document.createElement("div");e.id="wcx";e.style.zIndex=9000;document.body.append(e);document.body.classList.add("yk-open");let g=null;const back=()=>{if(J.closeMe===close)J.closeMe=null;e.remove();document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{g&&g.stop();back()};J.closeMe=close;const aj=J.autoJoin&&J.autoJoin.g==="wedding"?J.autoJoin.c:"";if(aj)J.autoJoin=null;const dbg=/[?&#]weddingdebug/.test(location.href);
   try{g=await start(e,{J,room:aj,keep:dbg,onBack:back});if(dbg)window.WC=g}catch(x){back();throw x}}

@@ -1,7 +1,7 @@
 /* WEDDING CRASHERS · what stays after a wedding: numbers, the clothes, titles, abilities and flowers they open, and coins. Everything sits in the normal Judos profile
    (me.wc and me.gs.wedding) and uses the normal Judos coins. No rank ladder: Jude has not decided on one. */
 import {FORMAL} from "./wcpeople.js?v=1";
-import {ABIL} from "./wcsim.js?v=1";
+import {ABIL} from "./wcsim.js?v=2";
 /* coins only for the team that won. Short weddings pay less, playing alone against the house pays half, and there is a limit for one day */
 export const PAY={win:500,short:200,alone:.5,day:3000};
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null},today=()=>new Date().toLocaleDateString("en-CA");

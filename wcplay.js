@@ -3,7 +3,7 @@
 import {play as mini,HOW} from "./wcmini.js?v=1";
 import {all as MISS,stepText,MINIS,COST,COSTN,GADS,GADN} from "./wcmiss.js?v=1";
 import * as TK from "./wctalk.js?v=1";
-import {ABIL,CFG,KIND,ROLE,HELPS} from "./wcsim.js?v=1";
+import {ABIL,CFG,KIND,ROLE,HELPS} from "./wcsim.js?v=2";
 import {PHN} from "./wcplan.js?v=1";
 const {sin,cos,PI,abs,min,max,atan2,hypot,ceil,floor}=Math;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},mm=s=>{s=max(0,ceil(s));return floor(s/60)+":"+String(s%60).padStart(2,"0")};
 export const RC={C:"#ff9ac0",S:"#8fc7ff",W:"#ffd27a"};
