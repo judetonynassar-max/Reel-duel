@@ -49,7 +49,7 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 @keyframes jccf{from{opacity:0}}@keyframes jccp{from{transform:scale(.4);opacity:0}}@keyframes jccs{to{transform:translateY(-4px) rotate(8deg)}}
 @keyframes jccx{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 </style>
-<link rel="stylesheet" href="picass.css?v=1"><link rel="stylesheet" href="mindmelt.css?v=1">
+<link rel="stylesheet" href="picass.css?v=1"><link rel="stylesheet" href="memesis.css?v=1"><link rel="stylesheet" href="mindmelt.css?v=1">
 <link rel="stylesheet" href="apocalypse.css?v=1">
 <style>
 @font-face{font-family:"Shrikhand";src:url(fonts/shrikhand.woff2) format("woff2");font-display:swap}@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}@font-face{font-family:"Baloo 2";src:url(fonts/baloo-2.woff2) format("woff2");font-weight:800;font-display:swap}@font-face{font-family:"Cabin Sketch";src:url(fonts/cabin-sketch.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -698,19 +698,7 @@ body.mm-live{background:#0a0414}body.mm-live:before{opacity:.0}
 .studio .it b{flex:1;font-size:14px}
 .studio .it span{font-size:12px;font-weight:900;color:#2fd46b}
 .studio .it.lock{opacity:.6}.studio .it.lock span{color:var(--dim)}
-/* meme */
 .mm-pic{position:relative;border-radius:14px;overflow:hidden;background:#2a2140;aspect-ratio:4/3}
-.mm-pic svg,.mm-pic img{width:100%;height:100%;display:block;object-fit:cover}
-.mm-pic .cap{position:absolute;left:8px;right:8px;top:8px;text-align:center;font:400 24px/1.1 Anton,Impact,sans-serif;color:#fff;-webkit-text-stroke:1.5px #000;text-transform:uppercase;overflow-wrap:anywhere}
-.mm-in{width:100%;min-height:80px;border-radius:14px;border:3px solid #2E2640;background:#17121F;color:#fff;font:800 16px Nunito,sans-serif;padding:10px 12px;margin-top:12px;resize:none}
-.mm-c{display:grid;gap:8px;margin-top:12px}
-.mm-c>button,.mm-c>div{text-align:left;background:#1D1726;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#fff;display:flex;gap:10px;align-items:center}
-.mm-c button[aria-pressed=true]{outline:3px solid #FF2E88}
-.mm-c .mine{opacity:.6}
-.mm-c .win{outline:3px solid #FFE600}
-.mm-c .v{margin-left:auto;color:#FF5D8F;font-weight:900;white-space:nowrap}
-.hof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.hof .mm-pic .cap{font-size:13px}
 
 .avmk{display:flex;gap:14px;align-items:flex-start;background:#1D1726;border-radius:20px;padding:12px;margin:0 0 14px;flex-wrap:wrap}
 .avbig{width:120px;height:120px;border-radius:26px;background:#241c33;display:grid;place-items:center;flex:none}.avbig svg{width:100px;height:100px}
@@ -846,14 +834,14 @@ label[for=pfile],#pdel{display:none!important}
   <div id="meme-land">
     <div class="ghd"><button class="back" data-go="home">‹ Judos</button></div>
     <div class="glogo">MEMESIS</div>
-    <p class="gtag">Everyone captions the same picture. The room votes the funniest. 2 to 10 players, 5 rounds.</p>
+    <p class="gtag">Choose a picture or use one of your own, write on it, and the room votes for the funniest. 2 to 10 players, 5 rounds.</p>
     <div class="gcard">
       <div class="gtwo"><button class="btn" id="meme-create">Create room</button><button class="btn alt" data-jt="meme">Join with code</button></div>
       <div class="jr hide" id="meme-jr"><input id="meme-code" placeholder="Room code" autocapitalize="characters" autocomplete="off" aria-label="Room code"><button class="btn alt" id="meme-join">Join</button></div>
       <div class="ost" id="meme-st"></div>
     </div>
     <div class="gcard">
-      <b class="gml">Vs 3 robots</b><span class="gms">The robots write captions too, and everyone votes for the funniest.</span>
+      <b class="gml">Vs 3 robots</b><span class="gms">The robots make memes too, and everyone votes for the funniest.</span>
       <button class="btn" id="meme-solo" style="width:100%">Play vs robots</button>
     </div>
     <h3 class="gsub">Your Hall of Fame</h3>
@@ -1363,13 +1351,6 @@ h3.sec{font-size:24px;margin:18px 0 10px}
 
 /* phone on its side: the picture on the left, everything you tap on the right, so nobody scrolls while the clock runs */
 @media (orientation:landscape) and (max-height:520px){
-#meme-room:has(>.mm-pic){display:grid;column-gap:16px;align-items:start;grid-template-rows:auto repeat(7,auto) 1fr}
-#meme-room:has(>.mm-pic){grid-template-columns:min(52%,calc((100vh - 78px)*1.333)) minmax(0,1fr);grid-template-columns:min(52%,calc((100dvh - 78px)*1.333)) minmax(0,1fr)}
-#meme-room:has(>.mm-pic)>*{grid-column:2;min-width:0}
-#meme-room:has(>.mm-pic)>.pr-top{grid-column:1/-1;margin-bottom:8px}
-#meme-room>.mm-pic{grid-column:1;grid-row:2/-1;width:100%}
-#meme-room .dr-msg{margin-top:4px}
-#meme-room .mm-in{margin-top:0}#meme-room .mm-c{margin-top:6px}#meme-room>.sub{margin:0!important}
 #race .rwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;height:calc(100svh - 20px);min-height:0;gap:8px 14px}
 #race .rwrap .rt b,#race .rwrap .rt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#race .rwrap>*{grid-column:1}#race .rwrap>.ntrack{grid-column:2;grid-row:1/-1}#race .rwrap>.ans2{height:auto;align-content:start}
 }
@@ -1961,7 +1942,7 @@ function clean(d){
   {const g=d.gx&&typeof d.gx==="object"?d.gx:{},gg=k=>({p:n((g[k]||{}).p),w:n((g[k]||{}).w)});
    {const dg=g.draw||{};m.gx={draw:Object.assign(gg("draw"),{coins:dg.coins==null?0:Math.min(1e6,n(dg.coins)),bombs:dg.bombs==null?3:Math.min(999,n(dg.bombs)),cv:Math.min(9,n(dg.cv)),own:Array.isArray(dg.own)?dg.own.filter(x=>typeof x==="string"&&/^[pbc]\d$/.test(x)).slice(0,30):[]}),dangle:Object.assign(gg("dangle"),{daily:null}),meme:Object.assign(gg("meme"),{hof:[]}),brain:Object.assign(gg("brain"),{best:Math.min(5000,n((g.brain||{}).best))})}};
    const dl=(g.dangle||{}).daily;if(dl&&typeof dl.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(dl.d))m.gx.dangle.daily={d:dl.d,w:Math.min(6,n(dl.w)),ok:!!dl.ok};
-   const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&h.s>=-1&&h.s<10?h.s:-1}));}
+   const hf=(g.meme||{}).hof;if(Array.isArray(hf))m.gx.meme.hof=hf.slice(0,12).filter(h=>h&&typeof h.t==="string").map(h=>({t:h.t.slice(0,80),s:Number.isInteger(h.s)&&(h.s>=-1&&h.s<10||h.s>=1000&&h.s<2000)?h.s:-1}));}
   m.pic=picOk(d.pic)?d.pic:"";["kart","bouta","hunt"].forEach(key=>{const k=d.gx&&d.gx[key];if(k&&typeof k==="object"){try{const j=JSON.stringify(k);if(j.length<60000)m.gx[key]=JSON.parse(j)}catch(e){}}});m.sx=d.sx==="f"?"f":d.sx==="m"?"m":"";
   if(Array.isArray(d.paid))m.paid=window.JPAIDTRIM(d.paid.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].length<80).map(x=>[x[0],n(x[1]),n(x[2])]));m.picAv=d.picAv?1:0;m.jc=d.jc==null?150:Math.min(1e7,n(d.jc));m.lvc=Math.min(99,n(d.lvc));
   if(d.look&&typeof d.look==="object")m.look=lookSan(d.look);
@@ -2973,7 +2954,7 @@ async function prEnter(game,code,host,opts,localR){
   if(!room&&!localR){gst(game,"Can't reach the game server. Check your internet and reload.");return}
   if(PR)prLeave(true);
   gst(game,host?"Opening a room…":"Joining…");
-  if(game==="draw")try{await loadDraw()}catch(e){gst(game,"Couldn't load the game. Check your internet and try again.");return}
+  if(game==="draw"||game==="meme")try{await(game==="draw"?loadDraw:loadMeme)()}catch(e){gst(game,"Couldn't load the game. Check your internet and try again.");return}
   let R;if(localR)R=localR;else try{R=await joinT(game+"-"+code)}catch(e){gst(game,"Couldn't open that room. Try again.");return}
   PR={game,code,R,host,acts:[],seq:0,seen:{},off:0,st:null,lastHc:0,key:"",loc:{}};
   if(host)PR.st=GAMES[game].init(opts||{});
@@ -3070,89 +3051,11 @@ let DRAWL=null;const loadDraw=()=>DRAWL||(DRAWL=import("./picass.js?v=1").then(m
 function landDraw(){const g=gx("draw"),old=g&&typeof g.coins==="number"?Math.max(0,Math.floor(g.coins)):0;if(old>0){me.jc=(me.jc||0)+old;g.coins=0;save();renderChip&&renderChip()}loadDraw().catch(()=>{})}
 
 /* ================= MEMESIS ================= */
-const MS=(w,h,b)=>`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
-const MC=(x,y,s,c,b,a)=>`<g transform="translate(${x} ${y}) scale(${s})">${CHARX(c,b,a).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g>`;
-const MEMES=[
- ()=>MS(0,0,`<rect width="400" height="300" fill="#2a2140"/><rect y="200" width="400" height="100" fill="#3d2f5c"/><rect x="40" y="60" width="70" height="110" rx="6" fill="#47396a"/><circle cx="330" cy="60" r="18" fill="#ffe08a"/>${MC(120,100,1.7,"#B98CFF",1,0)}<rect x="250" y="170" width="70" height="44" rx="5" fill="#5fb5ff"/><text x="200" y="40" text-anchor="middle" font-family="Anton,Impact" font-size="26" fill="#fff">3:04 AM</text>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#ffd9a8"/><rect y="210" width="400" height="90" fill="#b07a4a"/><rect x="240" y="150" width="110" height="70" rx="12" fill="#c9c9c9" stroke="#333" stroke-width="4"/><path d="M265 150q-10-40 10-60q-20 30 15 50M300 150q-6-50 20-70q-16 40 5 70" fill="#ff6b1a"/><rect x="262" y="140" width="22" height="14" fill="#3b2412"/><rect x="300" y="140" width="22" height="14" fill="#3b2412"/>${MC(60,120,1.5,"#FFE600",4,0)}`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#9fd3ff"/><rect y="220" width="400" height="80" fill="#4c9a4c"/>${MC(40,120,1.5,"#FF2E88",3,3)}<path d="M150 170h70" stroke="#1a0b30" stroke-width="8" stroke-linecap="round"/>${MC(250,118,1.5,"#4FB0FF",2,0)}<text x="300" y="100" font-family="Anton,Impact" font-size="34" fill="#1a0b30">!?</text>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#e9e3d4"/><rect x="60" y="190" width="280" height="20" fill="#7a5130"/><rect x="160" y="160" width="90" height="34" fill="#fff" stroke="#333" stroke-width="2"/><text x="226" y="188" font-family="Anton,Impact" font-size="28" fill="#E63946">F</text>${MC(150,60,1.5,"#00B3A4",0,0)}<path d="M248 70q6 10 0 14q-6-4 0-14z" fill="#5fb5ff"/>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#2d2d2d"/><rect y="230" width="400" height="70" fill="#555"/>${MC(140,110,1.7,"#FF7A59",5,2)}<rect x="110" y="96" width="180" height="8" rx="4" fill="#999"/><rect x="100" y="84" width="14" height="32" rx="3" fill="#E63946"/><rect x="286" y="84" width="14" height="32" rx="3" fill="#E63946"/><path d="M300 150q8 12 0 18q-8-6 0-18z" fill="#5fb5ff"/>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#ffb3c7"/><rect y="210" width="400" height="90" fill="#d97a96"/>${MC(120,70,2.4,"#F6F1E7",3,1)}`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#bfe8ff"/><circle cx="330" cy="60" r="34" fill="#FFE600"/><rect y="230" width="400" height="70" fill="#9bd17a"/><ellipse cx="150" cy="70" rx="70" ry="30" fill="#666"/>${[110,135,160,185].map(x=>`<path d="M${x} 100l-6 18" stroke="#4FB0FF" stroke-width="4" stroke-linecap="round"/>`).join("")}${MC(100,120,1.5,"#B98CFF",0,0)}`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#2b1d4a"/><rect y="220" width="400" height="80" fill="#3d2f5c"/>${MC(150,100,1.6,"#B6FF3B",0,0)}<path d="M195 90h30v30a15 15 0 0 1-30 0z" fill="#D4AF37"/><rect x="204" y="120" width="12" height="16" fill="#D4AF37"/>${MC(30,170,.9,"#FF2E88",3,0)}${MC(310,170,.9,"#4FB0FF",1,0)}<text x="60" y="160" font-family="Anton" font-size="20" fill="#fff">zzz</text><text x="330" y="160" font-family="Anton" font-size="20" fill="#fff">zzz</text>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#1a1230"/>${MC(60,110,1.6,"#FF2E88",2,0)}<rect x="230" y="70" width="110" height="170" rx="16" fill="#333" stroke="#ccc" stroke-width="4"/><rect x="250" y="160" width="70" height="40" rx="6" fill="none" stroke="#E63946" stroke-width="5"/><rect x="256" y="166" width="8" height="28" fill="#E63946"/><text x="285" y="230" text-anchor="middle" font-family="Anton" font-size="22" fill="#E63946">1%</text>`),
- ()=>MS(0,0,`<rect width="400" height="300" fill="#1d1640"/><rect x="40" y="150" width="320" height="60" rx="10" fill="#7a5cff"/><rect x="40" y="206" width="320" height="10" fill="#4a3aa8"/>${MC(80,74,1.3,"#FFE600",0,0)}<rect x="40" y="216" width="320" height="50" fill="#0b0820"/>${MC(230,212,1,"#00B3A4",4,0)}`)
-];
-const memeSVG=i=>MEMES[(i%MEMES.length+MEMES.length)%MEMES.length]();
-let MEMEPIC=null;
-const MEME={min:2,
-  init:o=>({g:"meme",ph:"lobby",mode:o.mode||"classic",order:[],names:{},avs:{},scores:{},round:0,scene:0,photo:false,end:0,cord:[],tally:{},hof:[],usedS:[],id:""}),
-  settings:st=>`<label>Version<select data-set="mode"><option value="classic"${st.mode==="classic"?" selected":""}>Classic · Judos cartoons</option><option value="photo"${st.mode==="photo"?" selected":""}>Your photo · host uploads a picture each round</option></select></label>`,
-  summary:st=>st.mode==="photo"?"Your photo · host picks a picture each round":"Classic · Judos cartoons",
-  newRound(st){let s;do{s=Math.random()*MEMES.length|0}while(st.usedS.includes(s)&&st.usedS.length<MEMES.length);st.usedS.push(s);st.scene=s;st.photo=false;st.tally={};st.cord=[];
-    if(st.mode==="photo"){st.ph="pick";st.end=Date.now()+40000}else{st.ph="write";st.end=Date.now()+60000}},
-  act(st,p,x){
-    const isHost=p.presence.host&&p.sameTab;
-    if(x.k==="start"&&isHost&&st.ph==="lobby"){roster(st,prPeers(),10);st.nr=gnOne()?1:window.GN_ON?4:5;st.round=0;st.usedS=[];st.hof=[];this.newRound(st);return true}
-    if(x.k==="pic"&&isHost&&st.ph==="pick"&&x.r===st.round){st.photo=!!x.v;st.ph="write";st.end=Date.now()+60000;return true}
-    return false},
-  caps(st){const m={};prPeers().forEach(p=>{const c=p.presence.cap;if(c&&c.r===st.id+st.round&&typeof c.t==="string"&&c.t.trim()&&p.peer in st.scores)m[p.peer]=c.t.trim().slice(0,80)});return m},
-  votes(st){const m={};prPeers().forEach(p=>{const v=p.presence.vote;if(v&&v.r===st.id+st.round&&typeof v.v==="string"&&v.v!==p.peer&&st.cord.includes(v.v))m[p.peer]=v.v});return m},
-  tick(st,ps){const n=Date.now(),here=ps.filter(p=>p.peer in st.scores);
-    if(st.ph==="pick"&&n>st.end){st.photo=false;st.ph="write";st.end=n+60000;return true}
-    if(st.ph==="write"){const c=this.caps(st);if(n>st.end||here.every(p=>p.peer in c)){st.cord=sshuf(Object.keys(c),st.id+st.round);st.ctext=c;if(st.cord.length<2){st.ph="result";st.end=n+5000}else{st.ph="vote";st.end=n+25000}return true}}
-    if(st.ph==="vote"){const v=this.votes(st);if(n>st.end||here.every(p=>p.peer in v||(st.cord.length===1&&st.cord[0]===p.peer))){const t={};st.cord.forEach(k=>t[k]=0);Object.values(v).forEach(k=>t[k]++);st.tally=t;const mx=Math.max(0,...Object.values(t));
-      Object.entries(t).forEach(([k,c])=>{st.scores[k]+=c*100+(c===mx&&mx>0?200:0)});const w=st.cord.find(k=>t[k]===mx&&mx>0);if(w)st.hof.push({t:st.ctext[w],s:st.photo?-1:st.scene,n:st.names[w]});st.ph="result";st.end=n+7000;return true}}
-    if(st.ph==="result"&&n>st.end){st.round++;if(st.round>=(st.nr||5)){st.ph="end";return true}this.newRound(st);return true}
-    return false},
-  key:st=>st.ph+st.round,
-  pic(st){if(st.photo){const h=prHostPeer()||(PR.host?prMe():null),src=h&&h.presence.pic;if(typeof src==="string"&&/^data:image\/jpeg;base64,/.test(src))return `<img src="${src}" alt="Photo picked by the host">`}return memeSVG(st.scene)},
-  html(st){const head=topBar("MEMESIS",`Round ${st.round+1} of ${st.nr||5}`);
-    if(st.ph==="pick")return head+(PR.host?`<div class="gcard"><b class="gml">Pick a photo for this round</b><span class="gms">A friend, a pet, a moment from tonight. Everyone captions it.</span><label class="btn" for="mm-file" style="text-align:center">Choose photo</label><input type="file" id="mm-file" accept="image/*" class="hide"><button class="btn alt" id="mm-cart">Use a cartoon instead</button><div class="pr-st" id="mm-pst"></div></div>`:`<p class="pr-st" style="text-align:center">The host is picking a photo…</p>`);
-    if(st.ph==="write")return head+`<div class="mm-pic" id="mm-pic">${this.pic(st)}<div class="cap" id="mm-prev"></div></div><textarea class="mm-in" id="mm-in" maxlength="80" placeholder="Write your caption…" aria-label="Your caption"></textarea><div class="pr-btns" style="margin-top:10px"><button class="btn" id="mm-send">Submit caption</button></div><div class="dr-msg" id="mm-msg"></div><div id="mm-sc"></div>`;
-    if(st.ph==="vote")return head+`<div class="mm-pic">${this.pic(st)}</div><p class="sub" style="margin:12px 0 0">Vote for the funniest. You can't vote for your own.</p><div class="mm-c" id="mm-c"></div><div class="dr-msg" id="mm-msg"></div>`;
-    return head+`<div class="mm-pic" id="mm-rp">${this.pic(st)}<div class="cap" id="mm-wcap"></div></div><div class="mm-c" id="mm-c"></div><div class="pr-btns" style="margin-top:10px"><button class="btn alt" id="mm-save">Save meme image</button></div><div id="mm-sc"></div>`},
-  mount(st){
-    if(st.ph==="pick"&&PR.host){
-      $("mm-cart").onclick=()=>prAct({k:"pic",v:0,r:st.round});
-      $("mm-file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$("mm-pst").textContent="Preparing photo…";try{const d=await shrinkPhoto(f);await PR.R.presence({pic:d});prAct({k:"pic",v:1,r:st.round})}catch(err){$("mm-pst").textContent="Couldn't use that photo. Try another one."}}}
-    if(st.ph==="write"){const i=$("mm-in");i.oninput=()=>$("mm-prev").textContent=i.value;
-      $("mm-send").onclick=()=>{const t=i.value.trim();if(!t){$("mm-msg").textContent="Write something funny first!";return}PR.R.presence({cap:{r:st.id+st.round,t:t.slice(0,80)}}).catch(()=>{});$("mm-msg").textContent="Sent! You can still edit and resubmit."}}
-    if(st.ph==="vote"){const meP=prMe(),c=st.ctext||{};
-      $("mm-c").innerHTML=st.cord.map(k=>meP&&k===meP.peer?`<div class="mine">${esc(c[k])}<span class="v">yours</span></div>`:`<button data-v="${esc(k)}" aria-pressed="false">${esc(c[k])}</button>`).join("");
-      $("mm-c").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;[...$("mm-c").querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b));PR.R.presence({vote:{r:st.id+st.round,v:b.dataset.v}}).catch(()=>{});$("mm-msg").textContent="Vote in! You can change it until time runs out."}}
-    if(st.ph==="result"){const c=st.ctext||{},t=st.tally||{},mx=Math.max(0,...Object.values(t)),w=st.cord.find(k=>t[k]===mx&&mx>0);
-      $("mm-wcap").textContent=w?c[w]:"";
-      $("mm-c").innerHTML=st.cord.slice().sort((a,b)=>(t[b]||0)-(t[a]||0)).map(k=>`<div class="${k===w?"win":""}">${avHTML(st.avs[k],st.names[k])}<span><b>${esc(st.names[k])}</b><br>${esc(c[k])}</span><span class="v">♥ ${t[k]||0}</span></div>`).join("")||`<div>Not enough captions this round.</div>`;
-      $("mm-save").onclick=()=>memeCard($("mm-rp"),w?c[w]:"");if(!w)$("mm-save").classList.add("hide")}
-  },
-  update(st){setClock(["write","vote","pick"].includes(st.ph)?st.end-prNow():null);
-    if(st.ph==="write"&&$("mm-sc")){const c=this.caps(st);$("mm-sc").innerHTML=scoreChips(st,k=>k in c?"ok":"")}
-    if(st.ph==="result"&&$("mm-sc"))$("mm-sc").innerHTML=scoreChips(st)},
-  endExtra:st=>st.hof.length?`<h3 class="gsub">This game's best captions</h3><div class="hof">${st.hof.map(h=>`<div class="mm-pic">${h.s>=0?memeSVG(h.s):'<div style="display:grid;place-items:center;height:100%;color:#B9AFCC;font-weight:800">Photo round</div>'}<div class="cap">${esc(h.t)}</div></div>`).join("")}</div>`:"",
-  onEnd(st){const H=gx("meme").hof;st.hof.forEach(h=>H.unshift({t:String(h.t).slice(0,80),s:h.s}));gx("meme").hof=H.slice(0,12);save()}
-};
-async function shrinkPhoto(f){
-  const url=URL.createObjectURL(f),img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
-  let side=300,q=.6,d="";for(let t=0;t<8;t++){const s=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<=4600)break;side*=.82;q=Math.max(.35,q-.06)}
-  URL.revokeObjectURL(url);if(d.length>4600)throw new Error("big");return d;
-}
-async function memeCard(box,cap){
-  try{const c=document.createElement("canvas");c.width=800;c.height=600;const x=c.getContext("2d");x.fillStyle="#2a2140";x.fillRect(0,0,800,600);
-    const im=box.querySelector("img"),sv=box.querySelector("svg");let src=im?im.src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv.outerHTML.replace("<svg ",'<svg width="800" height="600" '));
-    const i=await new Promise((ok,no)=>{const g=new Image();g.onload=()=>ok(g);g.onerror=no;g.src=src});x.drawImage(i,0,0,800,600);
-    x.font="56px Anton, Impact, sans-serif";x.textAlign="center";x.lineWidth=8;x.strokeStyle="#000";x.fillStyle="#fff";
-    const words=cap.toUpperCase().split(" "),lines=[];let l="";words.forEach(w=>{if(x.measureText(l+" "+w).width>740&&l){lines.push(l);l=w}else l=l?l+" "+w:w});lines.push(l);
-    lines.forEach((t,k)=>{x.strokeText(t,400,70+k*62);x.fillText(t,400,70+k*62)});x.font="24px Unbounded, sans-serif";x.fillStyle="#FFE600";x.textAlign="right";x.fillText("JUDOS",780,585);
-    const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],"judos-meme.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="judos-meme.png";document.body.appendChild(a);a.click();a.remove();
-  }catch(e){}
-}
-function landMeme(){const H=gx("meme").hof;$("meme-hof").innerHTML=H.length?`<div class="hof">${H.map(h=>`<div class="mm-pic">${h.s>=0?memeSVG(h.s):'<div style="display:grid;place-items:center;height:100%;color:#B9AFCC;font-weight:800">Photo round</div>'}<div class="cap">${esc(h.t)}</div></div>`).join("")}</div>`:`<p class="gnote">Win a round and your caption lands here.</p>`}
+/* the game lives in memesis.js, the 100 pictures and the robots' captions in mempics.js, img/memes */
+let MEMEL=null;const loadMeme=()=>MEMEL||(MEMEL=import("./memesis.js?v=1").then(m=>{GAMES.meme=m.default({$,esc,srand,sshuf,avHTML,roster,save,char:CHARX,peers:prPeers,me:prMe,now:prNow,one:gnOne,sfx:k=>{try{sfx(k)}catch(e){}},gx:()=>gx("meme"),toast:t=>{try{toastJ(t)}catch(e){}},join:n=>PR&&PR.code!=="solo"&&room?joinT(n):Promise.reject(new Error("local")),code:()=>PR?PR.code:"",alive:()=>!!PR&&PR.game==="meme",presence:x=>{try{PR&&PR.R.presence(x).catch(()=>{})}catch(e){}}})}).catch(e=>{MEMEL=null;throw e}));
+function landMeme(){loadMeme().then(()=>{$("meme-hof").innerHTML=GAMES.meme.wall()}).catch(()=>{})}
 
-const GAMES={meme:MEME};
+const GAMES={};
 const LAND={draw:landDraw,meme:landMeme};
 $("draw-create").addEventListener("click",()=>prEnter("draw",newCode(),true));
 $("meme-create").addEventListener("click",()=>prEnter("meme",newCode(),true));
@@ -3386,15 +3289,6 @@ function brainBots(st,bots,act,fire,n){const who=st.order[st.turn],b=bots.find(x
     if(st.ph==="bet"&&!b.done[key+"b"]){b.done[key+"b"]=1;const d=BZTIMES[Math.floor(Math.random()*BZTIMES.length)],cb=BZK[Math.floor(Math.random()*BZK.length)];setTimeout(()=>act(b,{k:"bet",c:cb,d,t:Math.max(bzLo(cb,d),Math.min(bzHi(cb,d),Math.round(d*b.rate*(.75+Math.random()*.45)/bzW(cb))))}),1800)}
     if(st.ph==="play"&&n>=st.start){const el=Math.min(n,st.end)-st.start,c=Math.floor(el/1000*b.rate*(st.round===1?.9:1)/bzW(st.cat));if(!b.pres.prog||b.pres.prog.k!==key||b.pres.prog.c!==c){b.pres.prog={k:key,c,w:0};fire()}}
 }
-/* ---------- robots for Picass-Oh! and Memesis ---------- */
-const MBCAPS=["When the generator cuts right before the goal","Me pretending to understand the group chat","My last brain cell at 3 AM","When mom says we have food at home","Ya mastoul, it's a Tuesday","When someone says just one more round","POV: you said you'd be there in 5 minutes","Me after one gym session","When the teacher says it's an easy test","My wallet after the weekend","When the Wi-Fi drops mid-game","Me explaining my plans for 2027","When your teta finds out you skipped lunch","The face I make when the bill arrives","When you hear your full name from the kitchen","Me waiting for the electricity to come back","When you open the fridge for the 9th time","Nobody: Me at a wedding dabke","When the group project is due tomorrow","Me after saying 'I'll sleep early tonight'"];
-function memeBots(st,bots,act,fire,n){
-  const rk=st.id+st.round;
-  if(st.ph==="write")bots.forEach((b,i)=>{if(b.done.mw!==rk){b.done.mw=rk;b.done.mt=n+4000+Math.random()*14000;return}
-    if(b.done.mt&&n>b.done.mt){b.done.mt=0;const L=sshuf(MBCAPS,rk);b.pres.cap={r:rk,t:L[i%L.length]};fire()}});
-  if(st.ph==="vote")bots.forEach(b=>{if(b.done.mv!==rk){b.done.mv=rk;b.done.vt=n+3000+Math.random()*8000;return}
-    if(b.done.vt&&n>b.done.vt){b.done.vt=0;const c=st.cord.filter(k=>k!==b.peer);if(c.length){b.pres.vote={r:rk,v:c[Math.random()*c.length|0]};fire()}}});
-}
 function landBrain(){const g=gx("brain");$("brain-best").textContent=g.p?`${g.p} played · ${g.w} wins · best ${g.best}`:"Play all three rounds against three robots."}
 
 /* ---------- Professor Mikel, the host ---------- */
@@ -3448,7 +3342,7 @@ $("brain-create").addEventListener("click",()=>prEnter("brain",newCode(),true));
 $("brain-solo").addEventListener("click",()=>prEnter("brain","solo",true,{},bzBotRoom()));
 $("draw-solo").addEventListener("click",()=>prEnter("draw","solo",true,{},botRoom((...a)=>GAMES.draw.bots(...a))));
 
-$("meme-solo").addEventListener("click",()=>prEnter("meme","solo",true,{},botRoom(memeBots)));
+$("meme-solo").addEventListener("click",()=>prEnter("meme","solo",true,{},botRoom((...a)=>GAMES.meme.bots(...a))));
 joinFlow("brain");
 
 
