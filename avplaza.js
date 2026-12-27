@@ -1,6 +1,6 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=7";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=9";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=10";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=8";
@@ -506,7 +506,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const CITY=makeCity({T,A,sc,TW,actors,add,remove:removeActor,M0,say,box,toast:t=>C.toast(t),task:k=>tasks.add(k),sound:()=>AC&&!muted?{ac:AC,out:MG}:null,drive:()=>DRIVE,startDrive:c=>startDrive(c),stopDrive:()=>stopDrive(1),extent:()=>ROAD.x1,active:()=>scene==="beach"&&!visit&&!inRoom,away:()=>out(M0.g.position),hidden:()=>!!inRoom,world:()=>world,night:()=>day.night,hour:()=>day.now().h,inside:()=>!!inRoom&&!inRoom.hall,leaveHouse:()=>leaveHouse(),bed:bedSpot,garage:keepCar,menu:npcMenu,jailed(v){resetInput();cancelAct();if(v){yaw=-Math.PI/2;dist=9;pitch=.34;camP.set(M0.g.position.x-9,5,M0.g.position.z)}box.classList.toggle("jailed",v)}});
   setTimeout(loadWorld,2500);
   /* the cast of all games is a big file: it comes after the town is standing */
-  setTimeout(async()=>{try{const m=await import("./bouta.js?v=55");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
+  setTimeout(async()=>{try{const m=await import("./bouta.js?v=56");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
   /* ---------------- loop ---------------- */
   const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance()});ro.observe(box);
   const PROBE=new T.Object3D();let RTRIP=0,camK=1,camE=0;

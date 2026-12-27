@@ -50,6 +50,10 @@ Touched outside: `index.html` (tile, start screen, invite link, film, leaderboar
 
 **Limits.** Judos has no game server. Someone who changes the page on their own TV can invent results, as in the other Judos games. There is no TURN relay: on strict networks play goes through Firebase and is slower.
 
+## Picture quality
+`judoslook.js` with `smart: true` times the first pictures of each sport for real (it waits for the graphics chip) and takes the best of six steps that fits in 11 ms: the full look of the thumbnail at full sharpness, down to the simple look at 1.32 pixels per point. Never lower. Later it goes down one step if pictures take over 21 ms, and back up if that did not help (battery saver limits a phone to 30 pictures a second; that is no reason for a blurry picture). *Settings › Picture*: Auto, Fast, Best.
+Balls keep a least size on the screen (`LEAST` in `spview.js`).
+
 ## Going live and going back
 1. The branch is `judos-sports`. Merging it into `main` publishes it. No database rule or key changes.
 2. After later changes: `node tools/bump.cjs <old commit>`, then `node tests/versions.cjs`.
