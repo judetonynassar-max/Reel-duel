@@ -30,10 +30,10 @@ export async function enter(code,meta,cb){const f=await init(),make=!code;let re
   const read=s=>{const k=s.key,v=s.val();if(!alive||!v||typeof v.p!=="string")return;const isM=k.endsWith("_m"),isB=k.endsWith("_b"),pid=isM||isB?k.slice(0,-2):k;if(pid===id)return;let o;try{o=JSON.parse(v.p)}catch(e){return}
     let p=P.get(pid);if(!p)P.set(pid,p={id:pid,m:null});if(isB){if(Array.isArray(o))cb.crowd&&cb.crowd(p,o)}else if(isM){const fresh=!p.m;p.m=o;cb.meta&&cb.meta(p,fresh)}else if(Array.isArray(o)&&o.every(n=>n===null||typeof n==="string"||Number.isFinite(n)))cb.state&&cb.state(p,o)};
   const gone=s=>{const k=s.key,pid=k.slice(0,-2),p=P.get(pid);if(p&&k.endsWith("_m")){P.delete(pid);cb.left&&cb.left(p)}};
-  const con=f.db.ref(".info/connected"),onCon=s=>{const v=s.val()===true;if(!alive)return;if(v&&!online){hook();put().catch(oops);lastTxt=""}if(v!==online){online=v;cb.online&&cb.online(v)}};
+  const con=f.db.ref(".info/connected"),onCon=s=>{const v=s.val()===true;if(!alive)return;if(v&&!online){flying=0;hook();put().catch(oops);lastTxt=""}if(v!==online){online=v;cb.online&&cb.online(v)}};
   hook();await late(put(),10000,"The server is not answering. Try again.");
   ref.on("child_added",read);ref.on("child_changed",read);ref.on("child_removed",gone);con.on("value",onCon);
-  const flush=()=>{wait=null;if(!alive||!pend)return;const t=JSON.stringify(pend.slice(1));/* standing still costs almost nothing */if(t===lastTxt&&performance.now()-lastS<1000)return;lastTxt=t;lastS=performance.now();wr(sR,pend).then(()=>{fails=0}).catch(oops);pend=null};
+  let flying=0;const flush=()=>{wait=null;if(!alive||!pend)return;/* a weak line: do not pile up old places, wait and send only the newest */if(online&&flying>=10){wait=setTimeout(flush,60);return}const t=JSON.stringify(pend.slice(1));/* standing still costs almost nothing */if(t===lastTxt&&performance.now()-lastS<1000)return;lastTxt=t;lastS=performance.now();flying++;wr(sR,pend).then(()=>{fails=0;flying--},e=>{flying--;oops(e)});pend=null};
   return {code,id,uid:f.uid,seat:make?0:here.length,peers:P,get host(){return host()},get online(){return online},
     send(a){pend=a;if(!wait)wait=setTimeout(flush,Math.max(0,88-(performance.now()-lastS)))},
     crowd(a){if(performance.now()-lastB<195)return;lastB=performance.now();wr(bR,a).catch(oops)},noCrowd(){bR.remove().catch(()=>{})},

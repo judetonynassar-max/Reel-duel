@@ -1,7 +1,9 @@
 import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
+import {now as netNow,Track} from "./jnet.js?v=1";
+import {fuse,fuseWorld} from "./jfuse.js?v=1";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
@@ -576,7 +578,7 @@ function propMesh(k,R,W){const g=new THREE.Group(),S=(c,geo,y)=>{const m=new THR
 
 /* ================= ARENA ================= */
 const S=100; // arena half-size
-function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map),sc=M.scene;
+function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map),sc=M.scene;/* every choice comes from the map's own number, so all friends get exactly the same map */const pick=l=>l[Math.floor(R()*l.length)];
   sc.background=new THREE.Color(W.fog);sc.fog=new THREE.Fog(W.fog,70,190);sc.add(new THREE.HemisphereLight(0xffffff,0x556655,M.world>=5&&M.world!==7?.7:.9));const dl=new THREE.DirectionalLight(0xffffff,M.world>=5?.6:.85);dl.position.set(40,80,30);sc.add(dl);
   const gnd=new THREE.Mesh(new THREE.PlaneGeometry(2*S+8,2*S+8),new THREE.MeshLambertMaterial({map:checkTex(W.gnd,26)}));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
   {const L0=LMK[M.world]||LMK[0];const base=new THREE.Mesh(new THREE.BoxGeometry(2*S+8,10,2*S+8),lam(L0.cliff));base.position.y=-5.02;sc.add(base);const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),lam(L0.lava?0x3a1a10:0x2f9ee8));sea.rotation.x=-Math.PI/2;sea.position.y=-4;sc.add(sea);
@@ -587,7 +589,7 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   // centre gem mine
   const mine=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(7,8,1.4,10),lam(0x6b5a4a));base.position.y=.7;mine.add(base);
   for(let k=0;k<7;k++){const cr=new THREE.Mesh(new THREE.OctahedronGeometry(1.4+R()*1.4,0),lam(0xb98cff,{emissive:0x401080}));const a=k/7*TAU;cr.position.set(Math.cos(a)*3.2,2.4+R()*1.5,Math.sin(a)*3.2);cr.rotation.set(R(),R(),R());mine.add(cr)}
-  const big=new THREE.Mesh(new THREE.OctahedronGeometry(3,0),lam(0xff2e88,{emissive:0x600030}));big.position.y=5;mine.add(big);M.mineCrystal=big;sc.add(mine);
+  const big=new THREE.Mesh(new THREE.OctahedronGeometry(3,0),lam(0xff2e88,{emissive:0x600030}));big.position.y=5;mine.add(big);M.mineCrystal=big;fuse(THREE,mine,{keep:[big]});sc.add(mine);
   M.obst=[{x:0,z:0,r:7.5}];
   // central fortress: walled courtyard around the gem mine, 4 gates, ring road
   {const HS=22,wc=[0x9a8f80,0xb8a77a,0x9a8f80,0xbcd8ee,0x4a3a35,0x4a4458,0x6a6070][M.world]||0x9a8f80,wt=new THREE.MeshLambertMaterial({color:wc}),tp=new THREE.MeshLambertMaterial({color:0xd9d0bf});
@@ -607,6 +609,8 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
   place(18,20,92,(x,z)=>{const t=pick(W.props.filter(p=>["rock","castlewall","iceblock","pillar","spike","hedge","dune"].includes(p)).concat(["rock"]));const m=propMesh(t,R);if(m){m.position.set(x,0,z);m.rotation.y=R()*TAU;m.scale.setScalar(1.3);sc.add(m)}M.obst.push({x,z,r:t==="castlewall"||t==="hedge"?3.5:2.4})});
   // decorations (no collision)
   for(let k=0;k<70;k++){const a=R()*TAU,r=10+R()*(S+30),x=Math.cos(a)*r,z=Math.sin(a)*r;if(r<S-2&&!free(x,z,1))continue;const m=propMesh(pick(W.props.concat(M.world===0||M.world===2||M.world===3?["barrel","planter","stump","fence"]:[])),R);if(m){m.position.set(x,0,z);m.rotation.y=Math.floor(R()*4)*Math.PI/2;m.scale.multiplyScalar(.8);sc.add(m)}}
+  /* everything so far stands still for ever: a few big blocks instead of two thousand pieces */
+  fuseWorld(THREE,sc,sc.children.filter(o=>!o.isLight&&o!==mine&&o!==gnd&&(o.isMesh||o.isGroup)));
   // chests
   const addObj=(o)=>{M.objs.push(o);if(o.mesh){o.mesh.position.set(o.x,0,o.z);sc.add(o.mesh)}return o};
   M.spawns.forEach((s,k)=>{const a=s.a+TAU/20,x=Math.cos(a)*72,z=Math.sin(a)*72;addObj({k:"chest",x,z,r:1.6,cd:0,imp:false,mesh:chestMesh()})});
@@ -645,6 +649,7 @@ function buildArena(M){const W=WORLDS[M.world],R=rng("bc-map-"+M.world+"-"+M.map
    const NB=520,bg=new THREE.IcosahedronGeometry(1.5,1),sg=new THREE.ConeGeometry(.28,1.5,5),fg=new THREE.SphereGeometry(.55,8,6);
    const bush=new THREE.InstancedMesh(bg,new THREE.MeshLambertMaterial({color:0xffffff}),NB),spk=new THREE.InstancedMesh(sg,new THREE.MeshLambertMaterial({color:0xf4f0d0}),NB*2),flw=new THREE.InstancedMesh(fg,new THREE.MeshLambertMaterial({color:0xff8a1f,emissive:0x552200}),NB);
    [bush,spk,flw].forEach(m=>{m.frustumCulled=false;m.count=0;sc.add(m)});M.vineInst={bush,spk,flw,last:-1,NB}}
+  M.objs.forEach(o=>{if(!o.mesh||o.k==="grass")return;fuse(THREE,o.mesh,{byColor:o.k==="chest"})});fuseWorld(THREE,sc,M.objs.filter(o=>o.k==="grass").map(o=>o.mesh));
   // pickup spots meshes
   M.objs.filter(o=>o.k==="spot").forEach(o=>{o.mesh=spotMesh(o.sub);o.mesh.position.set(o.x,0,o.z);sc.add(o.mesh)});
 }
@@ -653,7 +658,7 @@ function bushMesh(){const g=new THREE.Group();[[0,1,0,1.3],[.9,.8,.3,1],[-.9,.8,
 
 function checkTex(hex,rep){const c0=new THREE.Color(hex).offsetHSL(0,.08,.04),c1=c0.clone().offsetHSL(0,0,.05),cv=document.createElement("canvas");cv.width=cv.height=64;const x=cv.getContext("2d");x.fillStyle="#"+c0.getHexString();x.fillRect(0,0,64,64);x.fillStyle="#"+c1.getHexString();x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep||36,rep||36);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;return t}
 const LMK={0:{water:0x3fb6ff,cliff:0x8a6a4a,top:0x7fd05a,deco:"windmill"},1:{water:0x3fc8d8,cliff:0xc8955a,top:0xe8c27a,deco:"pyramid"},2:{water:0x3fa6ff,cliff:0x8a8a96,top:0x6cc04a,deco:"castle"},3:{water:0x2fc8ff,cliff:0xd8b070,top:0xf0d890,deco:"hut"},4:{water:0x9fe0ff,cliff:0xb8c8d8,top:0xf4f8ff,deco:"igloo",ice:1},5:{water:0xff6a1a,cliff:0x4a3a3a,top:0x5a4a4a,deco:"volcano",lava:1},6:{water:0x5a3a8a,cliff:0x3a3a4a,top:0x3a4a3a,deco:"graves"},7:{water:0xffc21f,cliff:0x8a6a2a,top:0xffd86a,deco:"castle"}};
-function buildLandmarks(M,W,R,sc){const L=LMK[M.world]||LMK[0];M.bridges=[];
+function buildLandmarks(M,W,R,sc){const pick=l=>l[Math.floor(R()*l.length)],L=LMK[M.world]||LMK[0];M.bridges=[];
   // river: crosses the whole map, curving, avoiding the centre
   const ang=R()*Math.PI,off=(R()<.5?-1:1)*(28+R()*10),dx=Math.cos(ang),dz=Math.sin(ang),nx=-dz,nz=dx,pts=[];
   {const z0=Math.round(off/4)*4,x1=Math.round((-24+R()*48)/4)*4,z1=z0+(R()<.5?-1:1)*Math.round((18+R()*10)/4)*4,sw=R()<.5;const P0=[];for(let x=-112;x<x1;x+=3)P0.push([x,z0]);for(let z=z0;Math.abs(z-z1)>1.5;z+=Math.sign(z1-z0)*3)P0.push([x1,z]);for(let x=x1;x<=112;x+=3)P0.push([x,z1]);P0.forEach(([x,z])=>pts.push(sw?{x:z,z:x}:{x,z}))}
@@ -1157,7 +1162,7 @@ function unitStats(ch,fused,mega,sto){const st=sto!=null?sto:stageOf(ch),k=1+.12
 function addUnit(sq,ch,o={}){const s=unitStats(ch,o.fused,o.mega,o.st);const u={sq,ch,fused:!!o.fused,mega:o.mega||null,hp:s.hp,max:s.hp,dmg:s.d,rate:ch.s,rg:ch.rg,st:s.st,cd:Math.random(),x:sq.x+rnd(-2,2),z:sq.z+rnd(-2,2),tgt:null,kills:0,abT:rnd(0,3),first:true,minion:!!o.minion,life:o.life||0,slow:0,stun:0,shrinkT:0,charged:0};
   if(sq.units.some(x=>x.ch.ab==="maxHp")&&!u.minion){u.max*=1.2;u.hp*=1.2}
   const skin=sq.isPlayer?BP().skin[ch.id]:null,sk=skin&&SKINS.find(k=>k.id===skin);const fig=figure(o.fig||ch.id,sk?sk.c:null);const fs=(o.fscale||(u.mega?1.8:u.fused?1.55:1))*1.3*EVS[Math.min(3,u.st||0)];fig.scale.setScalar(fs);try{evolveFig(fig,Math.min(3,u.st||0),o.fig||ch.id)}catch(e){}const sz=2.3*fs;u.sz=sz;u.fs=fs;
-  const g=new THREE.Group();g.add(fig);u.fig=fig;if(u.fused||u.mega){const aura=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,24),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:0xffd700,transparent:true,opacity:.7,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.1;g.add(aura);u.aura=aura}const foot=new THREE.Mesh(new THREE.CircleGeometry(u.fused||u.mega?1.3:.8,16),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:u.fused?0xffd700:sq.col,transparent:true,opacity:.75}));foot.rotation.x=-Math.PI/2;foot.position.y=.06;g.add(foot);
+  if(!fig.userData.av3)fuse(THREE,fig,{soft:"s"});const g=new THREE.Group();g.add(fig);u.fig=fig;if(u.fused||u.mega){const aura=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,24),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:0xffd700,transparent:true,opacity:.7,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.1;g.add(aura);u.aura=aura}const foot=new THREE.Mesh(new THREE.CircleGeometry(u.fused||u.mega?1.3:.8,16),new THREE.MeshBasicMaterial({color:u.mega?0xff2e88:u.fused?0xffd700:sq.col,transparent:true,opacity:.75}));foot.rotation.x=-Math.PI/2;foot.position.y=.06;g.add(foot);
   const b=bar();b.position.y=sz+.35;g.add(b);u.bar=b;u.g=g;g.position.set(u.x,0,u.z);M.scene.add(g);
   if(o.minion){sq.minions.push(u)}else if(o.net){sq.units.push(u)}else{sq.units.push(u);onJoin(sq,u);checkFusion(sq,ch)}
   return u}
@@ -1182,7 +1187,7 @@ function emojiTex(e){if(TEX["e"+e])return TEX["e"+e];const cv=document.createEle
 /* ---------- monsters ---------- */
 function spawnCamp(c){c.alive=c.list.map((t,i)=>{const a=i/c.list.length*TAU;return spawnMon(t,c.x+Math.cos(a)*2.5,c.z+Math.sin(a)*2.5,c)})}
 function spawnMon(type,x,z,camp,extra){const D=MON[type],sc=1+M.t/400;const m={type,D,camp,x,z,hx:x,hz:z,hp:D.hp*sc,max:D.hp*sc,cd:0,tgt:null,slow:0,stun:0,shrinkT:0,lastHit:null,owner:null};Object.assign(m,extra||{});
-  m.g=monMesh(type);m.g.position.set(x,0,z);const b=bar();b.position.y=D.sz*(D.t===0&&type!=="imp"?2.9:D.t===1&&type!=="mimic"?3.2:2.4)+.6;m.g.add(b);b.scale.setScalar(.85+D.sz*.2);m.bar=b;setBar(b,1,0xff4d4d);M.scene.add(m.g);M.mons.push(m);return m}
+  m.g=fuse(THREE,monMesh(type),{soft:"s"});m.g.position.set(x,0,z);const b=bar();b.position.y=D.sz*(D.t===0&&type!=="imp"?2.9:D.t===1&&type!=="mimic"?3.2:2.4)+.6;m.g.add(b);b.scale.setScalar(.85+D.sz*.2);m.bar=b;setBar(b,1,0xff4d4d);M.scene.add(m.g);M.mons.push(m);return m}
 function killMon(m,by){if(by&&by.sq&&by.sq.isPlayer&&m.D.t>=1)sqCheer(by.sq,Math.random()<.5?"yay":"yoohoo");M.scene.remove(m.g);M.mons=M.mons.filter(x=>x!==m);const sq=by&&by.sq;const t=m.D.t;let c=MREW[t].c,g=MREW[t].g;if(m.D.loot){c=10;g=3}if(m.type==="mimic"){c=12;g=4}if(m.type==="megaboss"){c=30;g=40}if(M.mods.gemOver)g=Math.ceil(g*2+1);if(M.mods.superIce&&m.type==="icespirit"&&m.D.sz)g+=2;
   if(m.gemCoated)g+=15;drop(m.x,m.z,c,g);fx("poof",m.x,m.z);
   if(sq){sq.st.monsters++;if(t===3)sq.st.bosses++;if(m.type==="icespirit")sq.st.icespirits++;if(M.bounty&&m.type===M.bounty)sq.st.bounty++;
@@ -1376,8 +1381,10 @@ function stepSquad(sq,dt){const sp=sqSpeed(sq)*(sq.units.some(u=>u.slow>0)?.6:1)
   if(sq.turboOn&&sq.turbo>0&&sq.moving){sq.turbo-=dt*28}else sq.turbo=Math.min(tmax,sq.turbo+dt*(sqHas(sq,"turboPlus")?9:6)*(sqHas(sq,"speedAura")?1.3:1));if(sq.turbo<=0){sq.turbo=0;sq.turboOn=false}
   sq.invis=sq.turboOn&&sqHas(sq,"invis");if(sq.rageT>0)sq.rageT-=dt;
   // move centre
-  if(sq.remote){if(sq.nx!=null){const dx=sq.nx-sq.x,dz=sq.nz-sq.z,d=Math.hypot(dx,dz);if(d>14){sq.x=sq.nx;sq.z=sq.nz}else{const k=Math.min(1,dt*7);sq.x+=dx*k;sq.z+=dz*k}sq.moving=d>.35;if(sq.moving){sq.dirx=dx/d;sq.dirz=dz/d;sq.stillT=0}else sq.stillT+=dt}}
-  else if(sq.moving){sq.x+=sq.dirx*sp*dt;sq.z+=sq.dirz*sp*dt;sq.stillT=0}else sq.stillT+=dt;
+  /* a friend: where he is now, worked out from his last news. sq.nx: that news is there */
+  if(sq.remote){if(sq.nx!=null&&sq.trk&&sq.trk.s){const p=sq.trk.at(netNow()),v=sq.trk.s,l=Math.hypot(v.vx,v.vz);sq.x=p.x;sq.z=p.z;sq.moving=l>.4&&p.late<1.2;if(sq.moving){sq.dirx=v.vx/l;sq.dirz=v.vz/l;sq.stillT=0}else sq.stillT+=dt}}
+  else{sq.mvx=sq.moving?sq.dirx*sp:0;sq.mvz=sq.moving?sq.dirz*sp:0}
+  if(sq.remote);else if(sq.moving){sq.x+=sq.dirx*sp*dt;sq.z+=sq.dirz*sp*dt;sq.stillT=0}else sq.stillT+=dt;
   for(const o of M.obst){const d=Math.hypot(sq.x-o.x,sq.z-o.z);if(d<o.r+1.2){const a=Math.atan2(sq.z-o.z,sq.x-o.x);sq.x=o.x+Math.cos(a)*(o.r+1.2);sq.z=o.z+Math.sin(a)*(o.r+1.2)}}
   sq.x=clamp(sq.x,2-S,S-2);sq.z=clamp(sq.z,2-S,S-2);
   const R=combatR(sq);sq.ring.scale.set(R,R,1);sq.ring.position.set(sq.x,.08,sq.z);sq.ring.material.opacity=sq.isPlayer?(sq.moving?.25:.6):.2;
@@ -1537,14 +1544,14 @@ function musicStop(){if(AU.seq){clearInterval(AU.seq.timer);AU.seq=null}}
 const R3={};let ROOT=null,UI=null,HUD=null,LOOP=null,SCN=null;
 /* picture settings of the match: see judoslook.js */
 let BFOC=null;
-const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
+const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",from:2,careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
 function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));R3.root=root;
   ren.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();R3.lost=1},false);ren.domElement.addEventListener("webglcontextrestored",()=>{R3.lost=0;R3.rs&&R3.rs()},false);
   R3.vis=()=>{if(!document.hidden&&R3.rs)setTimeout(()=>R3.rs&&R3.rs(),100)};document.addEventListener("visibilitychange",R3.vis);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
   R3.cam=new THREE.PerspectiveCamera(50,1,.5,600);const rs=()=>{const rt=R3.root||root,w=rt.clientWidth||innerWidth,h2=rt.clientHeight||innerHeight;ren.setSize(w,h2,false);R3.cam.aspect=w/h2;R3.cam.updateProjectionMatrix()};rs();addEventListener("resize",rs);R3.rs=rs}
 /* leaving the game gives its 3D memory back. Opening it again starts clean */
 function r3free(){if(R3.rs)removeEventListener("resize",R3.rs);if(R3.vis)document.removeEventListener("visibilitychange",R3.vis);R3.rs=R3.vis=null;try{R3.ren&&R3.ren.release()}catch(e){console.error(e)}R3.ren=null;R3.root=null;R3.lost=0}
-function loop(fn){cancelAnimationFrame(LOOP);let last=performance.now();const f=t=>{LOOP=requestAnimationFrame(f);const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt,t/1000)};LOOP=requestAnimationFrame(f)}
+function loop(fn){cancelAnimationFrame(LOOP);let last=performance.now();const f=t=>{LOOP=requestAnimationFrame(f);const dt=Math.min(M&&M.net?.1:.05,(t-last)/1000);last=t;fn(dt,t/1000)};LOOP=requestAnimationFrame(f)}
 let SHK=0;const shake=s=>SHK=Math.max(SHK,s);
 
 /* ================= INPUT ================= */
@@ -1674,10 +1681,10 @@ function plaza(){ACT={};disposeM();if(HUD){HUD.remove();HUD=null}const news=sync
   b.placed.forEach((id,k)=>{const D=DECOS.find(d=>d.id===id);if(!D||!slots[k])return;const s=textSprite(D.ic,"#fff","rgba(0,0,0,0)",96);s.scale.set(4,4,1);s.material.depthTest=true;s.center.set(.5,0);s.position.set(slots[k][0],0,slots[k][1]);sc.add(s)});
   const R=rng("plaza");for(let k=0;k<44;k++){const a=R()*TAU,r=34+R()*30,m=propMesh(pick(["tree","bush","flower","rock","tree"]),R);m.position.set(Math.cos(a)*r,0,-2+Math.sin(a)*r);sc.add(m)}
   const castle=new THREE.Group();box(34,9,7,"#9b8ce0",0,4.5,0,castle);[-17,17].forEach(x=>{cyl(3.4,3.4,16,"#8a7ad0",x,8,0,castle,12);cone(4,6,"#ff5fb0",x,19,0,castle,12)});[-8,8].forEach(x=>{cyl(2.6,2.6,12,"#8a7ad0",x,6,-2,castle,10);cone(3.1,5,"#ff5fb0",x,14.5,-2,castle,10)});cyl(4.4,4.4,20,"#8a7ad0",0,10,-4,castle,12);cone(5,7,"#ff5fb0",0,23.5,-4,castle,12);box(6,7,1,"#5a3a7a",0,3.5,3.6,castle);
-  for(let k=0;k<5;k++)box(10-k*1.4,.5,2,"#cfc8ba",0,.25+k*.5,6+ (4-k)*1.1,castle);castle.position.set(0,0,-40);sc.add(castle);
-  const UNL=CH.filter(charUnlocked),SQD=UNL.slice(0,5),SQP=[[0,6.2],[-4.6,5.2],[4.6,5.2],[-8.4,3],[8.4,3]];const squadF=SQD.map((c,k)=>{const sk=b.skin[c.id]&&SKINS.find(x=>x.id===b.skin[c.id]);const f=figure(c.id,sk?sk.c:null);f.scale.setScalar(k?1.9:2.2);f.position.set(SQP[k][0],0,SQP[k][1]);f.rotation.y=-SQP[k][0]*.04;sc.add(f);return f});
+  for(let k=0;k<5;k++)box(10-k*1.4,.5,2,"#cfc8ba",0,.25+k*.5,6+ (4-k)*1.1,castle);castle.position.set(0,0,-40);sc.add(castle);{const alive=[g,portal,isl,pglow,pad];fuse(THREE,isl);fuseWorld(THREE,sc,sc.children.filter(o=>(o.isMesh||o.isGroup)&&!alive.includes(o)))}
+  const UNL=CH.filter(charUnlocked),SQD=UNL.slice(0,5),SQP=[[0,6.2],[-4.6,5.2],[4.6,5.2],[-8.4,3],[8.4,3]];const squadF=SQD.map((c,k)=>{const sk=b.skin[c.id]&&SKINS.find(x=>x.id===b.skin[c.id]);const f=fuse(THREE,figure(c.id,sk?sk.c:null),{soft:"s"});f.scale.setScalar(k?1.9:2.2);f.position.set(SQP[k][0],0,SQP[k][1]);f.rotation.y=-SQP[k][0]*.04;sc.add(f);return f});
   const wpt=()=>{const a=Math.random()*TAU,r=9+Math.random()*10;return[Math.cos(a)*r,-2+Math.sin(a)*r]};
-  const walkers=UNL.slice(5,21).map((c,k)=>{const sk=b.skin[c.id]&&SKINS.find(x=>x.id===b.skin[c.id]);const f=figure(c.id,sk?sk.c:null);f.scale.setScalar(1.6);const p=wpt();const w={f,x:p[0],z:p[1],tx:p[0],tz:p[1],t:Math.random()*3,emo:null,ch:c,ph:k};sc.add(f);return w});
+  const walkers=UNL.slice(5,21).map((c,k)=>{const sk=b.skin[c.id]&&SKINS.find(x=>x.id===b.skin[c.id]);const f=fuse(THREE,figure(c.id,sk?sk.c:null),{soft:"s"});f.scale.setScalar(1.6);const p=wpt();const w={f,x:p[0],z:p[1],tx:p[0],tz:p[1],t:Math.random()*3,emo:null,ch:c,ph:k};sc.add(f);return w});
   const emos=["❤️","😂","👋","🎉","😎","💪","🥳","⭐"];
   SCN=sc;loop((dt,t)=>{portal.rotation.z+=dt;isl.position.y=7.4+Math.sin(t*1.4)*.35;isl.rotation.y+=dt*.3;pglow.material.opacity=.45+Math.sin(t*3)*.2;pad.material.opacity=.75+Math.sin(t*2)*.1;walkers.forEach(w=>{w.t-=dt;if(w.t<=0){w.t=rnd(2,5);const p=wpt();w.tx=p[0];w.tz=p[1];if(Math.random()<.35){if(w.emo)sc.remove(w.emo);w.emo=textSprite(pick(emos),"#fff","rgba(255,255,255,.95)",96);w.emo.scale.set(1.8,1.8,1);sc.add(w.emo);setTimeout(()=>{if(w.emo){sc.remove(w.emo);w.emo=null}},1800)}}
     const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);const mv=d>.3;if(mv){w.x+=dx/d*dt*3;w.z+=dz/d*dt*3;w.f.rotation.y=Math.atan2(dx,dz)}else w.f.rotation.y+=Math.sin(t+w.ph)*dt;w.f.position.set(w.x,0,w.z);animFig(w.f,t,mv?1:(Math.sin(t*.7+w.ph)>.8?2:0),w.ph);if(w.emo)w.emo.position.set(w.x,4.6,w.z)});
@@ -2154,7 +2161,7 @@ export const _test={bodyImg,shop,charDetails,afterMatch,choiceUI,chestChoices,an
 
 /* ---------- online party rooms (friends + robots) ---------- */
 let NET=null;const NCH="abcdefghjkmnpqrstuvwxyz23456789";
-const netNow=()=>Date.now()+(NET&&NET.base!=null?NET.base:NET&&!NET.host&&NET.offs.length?NET.offs.slice().sort((a,b)=>a-b)[NET.offs.length>>1]:0);
+/* netNow: the server's clock, the same on every phone, whoever hosts */
 function netPeers(){return NET&&NET.R?NET.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[]}
 const netMe=()=>netPeers().find(p=>p.sameTab);
 const netHost=()=>netPeers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
@@ -2171,8 +2178,8 @@ async function netEnter(code,host){if(NET)netLeave();screen(`<h2>${host?"Opening
   if(!RM){screen(`<h2>Can't reach the game server</h2><p class="bc-sub">Check your internet and try again. You can still play against robots.</p>${bk(netMenu)}`);return}
   let R;try{R=await Promise.race([RM.join("bouta-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2><p class="bc-sub">Try again in a moment.</p>${bk(netMenu)}`);return}
   NET={R,code,host,offs:[],lastClk:0,gid:null,cfg:{mode:"gem",world:0,mins:4},seq:0,evs:[],seen:{},view:"lobby",bt:null};
-  const b=BP();R.presence({nm:(J.me.nick||"Player").slice(0,16),av:J.me.av||0,host,jt:Date.now(),cfg:host?NET.cfg:null,g:null,clk:host?Date.now():null,fav:Object.keys(b.col)[0]||"fares"}).catch(()=>{});
-  if(host)NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:Date.now()}).catch(()=>{})},1500);
+  const b=BP();R.presence({nm:(J.me.nick||"Player").slice(0,16),av:J.me.av||0,host,jt:Date.now(),cfg:host?NET.cfg:null,g:null,clk:host?netNow():null,fav:Object.keys(b.col)[0]||"fares"}).catch(()=>{});
+  if(host)NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:netNow()}).catch(()=>{})},1500);
   NET.watch=setInterval(netWatch,1000);R.onPeers(netOnPeers);netLobby()}
 function netLeave(){if(!NET)return;clearInterval(NET.watch);clearInterval(NET.clkT);clearInterval(NET.bt);try{NET.R.leave()}catch(e){}NET=null}
 function netQuitMatch(){if(HUD){HUD.remove();HUD=null}clearInterval(NET&&NET.bt);netLobby()}
@@ -2182,7 +2189,7 @@ function netWatch(){if(!NET||!NET.R||J.gameNight)return;const h=netHost(),me=net
   if(NET.host){if(h&&!h.sameTab){NET.host=false;clearInterval(NET.clkT);NET.R.presence({host:false,cfg:null,g:null,clk:null}).catch(()=>{});toast(h.presence.nm+" is back and hosts again");netWatch.paint()}return}
   if(h){NET.hadHost=1;NET.noHost=0;return}if(!NET.hadHost)return;if(!NET.noHost){NET.noHost=now;return}if(now-NET.noHost<7000)return;
   const first=netPeers().slice().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];if(!first||!first.sameTab)return;
-  /* the room keeps the first host's clock */NET.base=netNow()-Date.now();NET.host=true;NET.noHost=0;NET.R.presence({host:true,rdy:false,cfg:NET.cfg,clk:netNow()}).catch(()=>{});NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:netNow()}).catch(()=>{})},1500);toast("The host left. You are the host now");netWatch.paint()}
+  /* the room keeps the first host's clock */NET.host=true;NET.noHost=0;NET.R.presence({host:true,rdy:false,cfg:NET.cfg,clk:netNow()}).catch(()=>{});NET.clkT=setInterval(()=>{NET&&NET.R&&NET.R.presence({clk:netNow()}).catch(()=>{})},1500);toast("The host left. You are the host now");netWatch.paint()}
 netWatch.paint=()=>{if(NET&&NET.view==="lobby")netLobby()};
 function netOnPeers(){if(!NET)return;const h=netHost();
   if(!NET.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==NET.lastClk){NET.lastClk=P.clk;NET.offs.push(P.clk-Date.now());if(NET.offs.length>7)NET.offs.shift()}
@@ -2231,13 +2238,13 @@ function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.se
       if(left<=0){if(!picked){const box=ROOT.querySelector(".bc-over.choice");if(box)box.remove();M.choice=0;takeChoice(M.player,M.netOpts[0]);picked=true}cd.remove();sfx("go");M.phase="play";M.t=0}
       M.squads.forEach(sq=>{sq.tag.position.set(sq.x,5,sq.z);sq.ring.position.set(sq.x,.08,sq.z)})}
     else if(M.phase==="play"){const i=readInput(),p=M.player;if(p.alive&&!M.spectator){p.moving=i.mag>.15;if(p.moving){p.dirx=i.x;p.dirz=i.z}p.turboOn=i.turbo&&p.turbo>0}
-      const tt=(now-g.t0)/1000;stepMatch(Math.max(0,Math.min(.1,tt-M.t)));if(!M||M.phase==="end")return;
+      const tt=(now-g.t0)/1000;/* a phone that draws slowly takes several small steps, so its match runs as fast as everybody else's */let left=Math.max(0,Math.min(.6,tt-M.t));do{const d=Math.min(.05,left);stepMatch(d);left-=d}while(left>.002&&M&&M.phase==="play");if(!M||M.phase==="end")return;
       if(AU.seq&&M.dur-M.t<60&&!AU.seq.hot){AU.seq.hot=1;AU.seq.fast=1.15;toast("⏰ Final minute!")}}
     if(!M||M.phase==="end")return;camFollow(dt);hudUpdate();paint(THREE,R3.ren,M.scene,R3.cam,BLOOK())})}
 function netEv(e){if(!NET)return;e.s=++NET.seq;NET.evs=NET.evs.concat([e]).slice(-8)}
 function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}try{netOwners()}catch(e){console.error("room hand over",e)}const s={};
   M.squads.forEach((sq,i)=>{if(sq.remote)return;const u=[];sq.units.forEach(x=>{if(x.minion)return;u.push(CH.indexOf(x.ch),x.mega?2+MEGA.indexOf(x.mega):x.fused?1:0,Math.max(1,Math.round(x.hp/x.max*99)))});
-    s[i]=[Math.round(sq.x*10),Math.round(sq.z*10),sq.alive?1:0,sq.gems,sq.coins,sq.hatch,sq.turboOn?1:0,u]});
+    s[i]=[Math.round(sq.x*10),Math.round(sq.z*10),sq.alive?1:0,sq.gems,sq.coins,sq.hatch,sq.turboOn?1:0,u,Math.round((sq.mvx||0)*10),Math.round((sq.mvz||0)*10),Math.round(NET.g?NET.g.t0+M.t*1000:netNow())]});
   NET.R.presence({s,ev:NET.evs,gi:NET.gid}).catch(()=>{})}
 /* who drives which squad. When a phone is gone for 6 seconds, the next phone in the room drives its robots, and its own squad too, so nobody plays against statues.
    Every phone works it out the same way from who is in the room, and it goes back when the phone returns */
@@ -2247,7 +2254,7 @@ function netOwners(){const g=NET&&NET.g;if(!g||!M||!M.net||M.phase!=="play")retu
 function netApply(){const g=NET.g;if(!g)return;
   netPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;if(NET.applied.has(p))return;NET.applied.add(p);
     if(P.s)for(const k in P.s){const sq=M.squads[+k];if(!sq||!sq.remote||sq.owner!==p.peer)continue;const a=P.s[k];if(!Array.isArray(a))continue;
-      sq.nx=a[0]/10;sq.nz=a[1]/10;
+      if(!sq.trk)sq.trk=new Track({max:.45,tau:.26,snap:16});if(!sq.trk.push({t:a[10]||netNow(),x:a[0]/10,z:a[1]/10,y:0,h:0,vx:(a[8]||0)/10,vz:(a[9]||0)/10,w:0},netNow()))continue;sq.nx=a[0]/10;sq.nz=a[1]/10;
       if(!a[2]&&sq.alive){sq.alive=false;sq.bustT=M.t;sq.units.slice().forEach(u=>{fx("poof",u.x,u.z);removeUnit(u)});sq.minions.slice().forEach(removeUnit);drop(sq.x,sq.z,Math.min(20,sq.coins),sq.gems);M.busted.push(sq);feed(`💥 ${sq.name} got BUSTED!`);sq.tag.visible=false;sq.ring.visible=false;continue}
       if(!sq.alive)continue;sq.gems=a[3];sq.coins=a[4];sq.hatch=a[5];sq.turboOn=!!a[6];netUnits(sq,a[7]||[])}
     if(Array.isArray(P.ev))P.ev.forEach(e=>{if(!e||typeof e.s!=="number"||e.s<=(NET.seen[p.peer]||0))return;NET.seen[p.peer]=e.s;const sq=M.squads[e.i];if(e.k==="sp"&&sq&&sq.remote&&sq.alive&&SPK.includes(e.sp)){sq.spells.push(e.sp);castSpell(sq,e.sp)}})})}

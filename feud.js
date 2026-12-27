@@ -1,7 +1,7 @@
 import {own as ownGL} from "./judosfree.js?v=1";
 /* Judos · Aayle aa Fared Mayle — team survey game show (inspired by the classic family survey show format).
    The room creator's phone referees everything (scores, timers, turns, buzzers), like the other Judos games. */
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
 import * as FC from "./feudcore.js?v=1";
 import * as FS from "./feudshow.js?v=1";
 let J=null,ROOT=null,R=null,HT=null,CT=null,AC=null,THREE=null,CAST=null,AV3=null,S3=null;
@@ -46,7 +46,7 @@ async function enter(code,host,mode){if(R)leave();S.code=code;S.host=host;S.host
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
 function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;S.hostMissAt=0;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
-function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}if(P.st)S.st=P.st}
+function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
   if(S.host){S.st=S.hs;hostInbox()}render()}
 function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="lobby"&&S.st.ph!=="gone"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>8000){S.st={ph:"gone"};render()}}}
 
@@ -265,7 +265,7 @@ function render(){if(!ROOT)return;const s=st();
 function renderTimer(){const s=st();if(!s||!ROOT)return;if(s.ph==="buzz"){const bz=$(".ff-buzz");if(bz&&bz.disabled&&S.buzzed!==s.tk&&hnow()>=s.armed){bz.disabled=false;bz.textContent="BUZZ!"}}const b=$("#ff-bar"),l=$("#ff-tl");if(!b)return;const tot={foans:10,sdans:10,play:15,steal:20,choose:10,fm1:20,fm2:25,fmpick:20,buzz:12}[s.ph]||10;const t=tleft();b.style.width=Math.min(100,t/tot*100)+"%";if(l)l.textContent=Math.ceil(t)+"s";
 }
 function showX(n){const o=document.createElement("div");o.className="ff-x";o.innerHTML="X".repeat(Math.max(1,Math.min(3,n))).split("").map(()=>"<i>X</i>").join("");ROOT.appendChild(o);setTimeout(()=>o.remove(),1500)}
-function menuHTML(){return `<div class="ff-menu"><button class="ff-btn w sm ff-back" data-a="close">‹ Judos</button><div class="ff-logo">AAYLE AA<br>FARED MAYLE</div><p class="ff-dim">Two teams. One survey. Guess what most people said.</p>
+function menuHTML(){return `<div class="ff-menu"><button class="ff-btn w sm ff-back" data-a="close">‹ Judos</button><div class="ff-logo">AAYLE AA <br>FARED MAYLE</div><p class="ff-dim">Two teams. One survey. Guess what most people said.</p>
   <div class="ff-card"><b>Friends Only</b><span>2-10 real players, no bots ever.</span><button class="ff-btn" data-a="cfr">Create room</button></div>
   <div class="ff-card"><b>Friends + Bots</b><span>Add bots to any team, pick Easy, Normal or Hard.</span><button class="ff-btn k" data-a="cbo">Create room</button></div>
   <form class="ff-in" data-form="join"><input id="ff-code" maxlength="4" placeholder="Room code" aria-label="Room code" autocapitalize="characters"><button class="ff-btn w">Join</button></form>
@@ -312,8 +312,8 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=8");CAST=CAST||(await import("./bouta.js?v=56")).CAST}catch(e){S.loading3D=false;return}
-  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=8");CAST=CAST||(await import("./bouta.js?v=57")).CAST}catch(e){S.loading3D=false;return}
+  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
   const M=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)}),B=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c)});
@@ -414,7 +414,8 @@ const CSS=`
 #ff .ff-dim{color:#c9b8ea;font-size:13px;font-weight:700;text-align:center;margin:4px 0}
 #ff .ff-mid,.ff-menu{margin:auto;text-align:center;max-width:420px;width:100%}#ff h1{font:900 22px Unbounded,sans-serif}
 #ff .ff-logo{font:900 34px/1.05 Unbounded,sans-serif;color:#F5C542;text-shadow:0 4px 0 #6B4EF0;margin:8px 0}
-#ff .ff-back{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top))}
+@media (orientation:landscape) and (max-height:520px){#ff .ff-menu{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#ff .ff-menu>*{grid-column:1/-1}#ff .ff-menu .ff-card{grid-column:auto;margin:6px 0}#ff .ff-menu .ff-logo{font-size:28px;margin:0}#ff .ff-menu .ff-logo br{display:none}#ff .ff-menu .ff-in{max-width:420px;width:100%;margin:4px auto 0}}
+#ff:has(.ff-menu) .ff-mute{top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));bottom:auto;transform:none}#ff .ff-back{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top))}
 #ff .ff-card{background:#221a52;border:3px solid #F5C542;border-radius:18px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;text-align:left}#ff .ff-card span{color:#c9b8ea;font-weight:700;font-size:13px}
 #ff .ff-in{display:flex;gap:8px}#ff .ff-in input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:3px solid #141414;padding:0 12px;font:900 17px Nunito,sans-serif;color:#141414}
 #ff .ff-lob{max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:8px}#ff .ff-lob h3{font:20px "Lilita One",sans-serif;margin:6px 0 0}
@@ -472,7 +473,7 @@ export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEve
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
   ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-  try{CAST=CAST||(await import("./bouta.js?v=56")).CAST}catch(e){}
+  try{CAST=CAST||(await import("./bouta.js?v=57")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
 export const _test={S,G,FC,get st(){return S.st},hset,onAct};

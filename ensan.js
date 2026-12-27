@@ -136,7 +136,7 @@ function hset(p){S.retryAt=Date.now()+1300;S.hs=Object.assign({},S.hs,p);
   S.hs.syncing=needsAck(S.hs);
   pub();S.st=S.hs;render();syncControls(S.hs)}
 
-function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=P.clk-Date.now()}
+function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}
     // Other players can vote without changing the host snapshot.
     if(P.st!==S.lastSnapshot||!S.st){S.st=readState(P.st)||null;S.lastSnapshot=P.st}}
   if(S.host){

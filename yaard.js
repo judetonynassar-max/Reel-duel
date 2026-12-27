@@ -2,7 +2,7 @@ import {own as ownGL} from "./judosfree.js?v=1";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=8";
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
 import {MAPS,LIST,reached,course} from "./yamaps.js?v=4";
 import {buildWorld,COL} from "./yaworld.js?v=5";
@@ -13,7 +13,8 @@ import {makeRules} from "./yarules.js?v=1";
 import {SYM,SYC,TOYS} from "./yaarena.js?v=1";
 import {shape} from "./yadraw.js?v=2";
 import {theme} from "./yapop.js?v=1";
-import * as NET from "./yanet.js?v=3";
+import * as NET from "./yanet.js?v=4";
+import {Lag} from "./jnet.js?v=1";
 import * as SND from "./yasound.js?v=3";
 const DT=1/120,{sin,cos,hypot,PI,min,max,abs}=Math,TAU=PI*2,ang=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI},ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -69,7 +70,7 @@ export function start(root,ctx={}){
   const $=k=>root.querySelector("[data-"+k+"]"),cv=root.querySelector("canvas"),names=root.querySelector(".ya-names"),fade=root.querySelector(".ya-fade");
   const say=m=>{$("msg").textContent=m||""};
   let ren;try{ren=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}))}catch(e){$("load").textContent="This phone's browser can't show 3D. Try Chrome or Safari.";return}
-  ren.setPixelRatio(min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.75:2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  ren.setPixelRatio(min(devicePixelRatio||1,2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene();sc.fog=new THREE.Fog("#A9E2FF",60,230);const cam=new THREE.PerspectiveCamera(58,1,.15,950),sun=new THREE.DirectionalLight("#FFF7E6",2.3);sun.position.set(14,26,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});const hemi=new THREE.HemisphereLight("#FFFFFF","#FFC4F0",1.5);sc.add(sun,sun.target,hemi);
   let map=MAPS[0],W=dressWorld(makeWorld(map.pieces)),V=buildWorld(THREE,W,map);sc.add(V.root);
   $("flags").innerHTML=map.checks.map(()=>"<i></i>").join("");
@@ -115,18 +116,18 @@ export function start(root,ctx={}){
     if(me.y<map.kill){SND.play("fall");fade.style.opacity=1;setTimeout(()=>fade.style.opacity=0,190);place(me,...safeAt);me.ev.length=0;camS.yaw=0;camS.pitch=.3;camS.cut=1}}
 
   /* ---- friends ---- */
-  const LAG=.17;
+  const LAG=.17;let crowdLg=null,crowdLag=.36,crowdF=0;
   function addOther(p){let o=others.get(p.id);if(!o){const tag=document.createElement("b");names.append(tag);o={id:p.id,buf:[],d:null,tag,b:{id:p.id,x:0,y:-99,z:0,vx:0,vy:0,vz:0,yaw:0,st:0,gnd:null,air:0,tm:0,byT:0,ev:[]},seen:0,ref:{ck:0,t0:0,n:null}};others.set(p.id,o)}
     if(p.m){const lk=JSON.stringify(p.m.lk||{});o.nm=String(p.m.nm||"Player").slice(0,14);o.tag.textContent=o.nm;if(o.lk!==lk){o.lk=lk;o.d&&o.d.dispose();let l={};try{l=JSON.parse(lk)}catch(e){}o.d=makeDoll(l,.5);sc.add(o.d.g)}}return o}
   const cb={meta(p,fresh){const had=others.has(p.id);addOther(p);if(p.id===room?.host&&p.m.bd)board=p.m.bd;if(room&&p.id===room.host&&p.m.race)raceNews(p.m.race);if(!had&&room&&mode==="play")big(p.m.nm||"A friend","joined");roomUi()},
-    state(p,a){const o=addOther(p);const last=o.buf.at(-1);if(last&&a[0]<=last[0]&&last[0]-a[0]<30000)return;o.buf.push(a);if(o.buf.length>14)o.buf.shift();o.seen=performance.now()},
+    state(p,a){const o=addOther(p);const last=o.buf.at(-1);if(last&&a[0]<=last[0]&&last[0]-a[0]<30000)return;(o.lg||(o.lg=new Lag({start:LAG,step:.09}))).got(NET.clock()-a[0]);o.buf.push(a);if(o.buf.length>20)o.buf.shift();o.seen=performance.now()},
     crowd(p,a){if(RC&&!RC.bots&&p.id===room?.host)crowdNews(a)},
     left(p){const o=others.get(p.id);if(o){o.d&&o.d.dispose();o.tag.remove();others.delete(p.id);roomUi()}},
     online(v){if(!v)big("Connection lost","Trying to get back in");else big("You're back");roomUi()},error(m){big("Weak connection",m)}};
   /* packet: time, x y z, speed, yaw, state, piece stood on, place on that piece, who I hold, flags, laps, last lap, unsafe-to-grab, yaw on that piece */
   const r2=v=>Math.round(v*100)/100;
   function share(){const g=me.gnd&&me.gnd.live?me.gnd:me.edge&&me.edge.c.live?me.edge.c:null,l=g?toLocal(g,me.x,me.y,me.z):[0,0,0];room.send([Math.round(simT*1000)/1000,r2(me.x),r2(me.y),r2(me.z),r2(me.vx),r2(me.vy),r2(me.vz),r2(ang(me.yaw)),me.st,g?g.i:-1,r2(l[0]),r2(l[1]),r2(l[2]),me.grab,RC?(RC.fin?(RC.lost?98:99):ck):ck,laps,RC?r2(abs(RC.fin||0)):r2(lastLap),me.safe>0?1:0,g?r2(ang(me.yaw-g.yaw)):0,me.gnd?1:0,RC?RC.broke.join("."):"",RC&&RC.want?1:0])}
-  function follow(o,dt){const B=o.buf,b=o.b;if(!B.length||!o.d){if(o.d)o.d.g.visible=false;return}const t=simT-(o.lag||LAG);let i=B.length-1;while(i>0&&B[i][0]>t)i--;const p=B[i],n=B[i+1]||p,k=n===p?0:clamp((t-p[0])/(n[0]-p[0]||1),0,1),mixv=j=>p[j]+(n[j]-p[j])*k;
+  function follow(o,dt){const B=o.buf,b=o.b;if(!B.length||!o.d){if(o.d)o.d.g.visible=false;return}/* just as far behind as this friend's internet needs */const t=simT-(o.lg?o.lg.read(dt):o.crowd?crowdLag:o.lag||LAG);let i=B.length-1;while(i>0&&B[i][0]>t)i--;const p=B[i],n=B[i+1]||p,k=n===p?0:clamp((t-p[0])/(n[0]-p[0]||1),0,1),mixv=j=>p[j]+(n[j]-p[j])*k;
     let x,y,z,yaw;const jump=hypot(n[1]-p[1],n[2]-p[2],n[3]-p[3])>6;
     if(p[9]>=0&&n[9]===p[9]&&W.cs[p[9]]){const c=W.cs[p[9]];[x,y,z]=toWorld(c,mixv(10),mixv(11),mixv(12));yaw=c.yaw+p[18]+ang(n[18]-p[18])*k}
     else if(jump){const q=k<.5?p:n;x=q[1];y=q[2];z=q[3];yaw=q[7]}
@@ -211,8 +212,8 @@ export function start(root,ctx={}){
   function arrive(){const R=RC;R.fin=R.go;R.outAt=simT;if(R.ref)R.ref.finish(R.meId,R.go)&&results();SND.play("flag");V.pop(me.x,me.y+1,me.z,"#F7C65F",1.4)}
   /* the host's phone follows friends through the course before it believes a finish */
   function judgeRun(o,b,a){const u=o.run||(o.run={ck:0}),C=map.checks||[],c=C[u.ck];if(u.done)return;if(a[14]===98){if(RC.elim||map.water){u.done=1;RC.ref.fall(o.id,a[16])&&results()}return}if(!C.length)return;if(c){if(map.id===1?b.z<c.z+c.hz+1&&b.y>c.y-2:[c,...(c.also||[])].some(q=>hypot(b.x-q.x,b.z-q.z)<max(q.hx,q.hz)+2.5&&b.y>q.y-2.5))u.ck++}if(a[14]===99&&a[16]>(map.id===1?22:12)&&(u.ck>=C.length-1)&&abs(RC.go-a[16])<6){u.done=1;RC.ref.finish(o.id,a[16])&&results()}}
-  function crowdNews(a){const T=a[0],R=RC;if(a[1])for(const q of String(a[1]).split("."))if(q)openDoor(+q,null);R.G.load(a[2]);const seen=new Set();for(let i=3;i+6<a.length;i+=7){const c=R.runners.get("b"+a[i]);if(!c)continue;seen.add(c.id);const f=a[i+5],g=a[i+6],x=a[i+1]/100,y=a[i+2]/100,z=a[i+3]/100,yaw=a[i+4]/100,L=c.buf.at(-1);let w=[x,y,z];if(g>=0&&W.cs[g])w=toWorld(W.cs[g],x,y,z);const h=L?max(.05,T-L[0]):1,vx=L?(w[0]-L[1])/h:0,vy=L?(w[1]-L[2])/h:0,vz=L?(w[2]-L[3])/h:0;if(L&&T<=L[0])continue;
-      c.buf.push([T,...w,vx,vy,vz,g>=0?yaw+W.cs[g].yaw:yaw,f&7,g,g>=0?x:0,g>=0?y:0,g>=0?z:0,null,0,0,0,f&16?1:0,g>=0?yaw:0,f&8?1:0]);if(c.buf.length>8)c.buf.shift()}for(const c of R.runners.values())c.gone=!seen.has(c.id)}
+  function crowdNews(a){const T=a[0],R=RC;(crowdLg||(crowdLg=new Lag({start:.36,step:.2,max:.95}))).got(NET.clock()-T);if(a[1])for(const q of String(a[1]).split("."))if(q)openDoor(+q,null);R.G.load(a[2]);const seen=new Set();for(let i=3;i+6<a.length;i+=7){const c=R.runners.get("b"+a[i]);if(!c)continue;seen.add(c.id);const f=a[i+5],g=a[i+6],x=a[i+1]/100,y=a[i+2]/100,z=a[i+3]/100,yaw=a[i+4]/100,L=c.buf.at(-1);let w=[x,y,z];if(g>=0&&W.cs[g])w=toWorld(W.cs[g],x,y,z);const h=L?max(.05,T-L[0]):1,vx=L?(w[0]-L[1])/h:0,vy=L?(w[1]-L[2])/h:0,vz=L?(w[2]-L[3])/h:0;if(L&&T<=L[0])continue;
+      c.buf.push([T,...w,vx,vy,vz,g>=0?yaw+W.cs[g].yaw:yaw,f&7,g,g>=0?x:0,g>=0?y:0,g>=0?z:0,null,0,0,0,f&16?1:0,g>=0?yaw:0,f&8?1:0]);c.crowd=1;if(c.buf.length>10)c.buf.shift()}for(const c of R.runners.values())c.gone=!seen.has(c.id)}
   function sendCrowd(){const a=[r2(simT),RC.broke.join("."),RC.G.pack()];for(const o of RC.bots.all){if(o.done||o.out)continue;const b=o.b,g=b.gnd&&b.gnd.live&&!b.gnd.roll&&b.gnd.kind!=="log"&&!b.gnd.dyn?b.gnd:null,p=g?toLocal(g,b.x,b.y,b.z):[b.x,b.y,b.z],n=v=>Math.round(v*100);a.push(o.seat,n(p[0]),n(p[1]),n(p[2]),n(ang(g?b.yaw-g.yaw:b.yaw)),b.st|(b.gnd?8:0)|(b.safe>0?16:0),g?g.i:-1)}room.crowd(a)}
   function raceDraw(dt,rt,k){const R=RC;if(room&&!R.ref&&room.host===room.id){const from=new Map(),X=new Set((R.r.xs||[]).map(q=>q[0])),D=new Set((R.r.rs||[]).map(q=>q[0]));for(const c of R.runners.values())from.set(c.id,D.has(c.id)?{done:1}:X.has(c.id)||c.gone&&R.elim?{out:1}:c.gone||!c.buf.length?{done:1}:{x:c.b.x,y:c.b.y,z:c.b.z,yaw:c.b.yaw,ck:c.pk});takeOver(from)}
     for(const c of R.runners.values()){if(c.o){const b=c.b;if(c.o.done||c.o.out){c.d.g.visible=false;c.gone=1;b.ev.length=0}else{events(b,c.d,false);c.d.g.visible=true;c.d.draw(b,rt,dt)}}else{follow(c,dt);if(c.gone||!c.buf.length)c.d.g.visible=false;else{c.d.draw(c.b,rt,dt);const q=map.checks&&map.checks[c.pk];if(q&&passed(q,c.b))c.pk++}}}
@@ -291,7 +292,7 @@ export function start(root,ctx={}){
 
   /* ---- every frame ---- */
   let last=performance.now(),raf=0;const draw={x:0,y:0,z:0};
-  function frame(dt,rt){const T=NET.clock();let gap=T-simT-acc;/* follow the shared clock smoothly, jump only when far off */if(abs(gap)>.3){simT=T;acc=0;gap=0}acc+=dt*(1+clamp(gap*2,-.04,.04));
+  function frame(dt,rt){const T=NET.clock();let gap=T-simT-acc;/* follow the shared clock smoothly, jump only when far off */if(abs(gap)>.3){simT=T;acc=0;gap=0}acc+=dt*(1+clamp(gap*2,-.04,.04));if(crowdLg)crowdLag=crowdLg.read(dt);
     const alone=!room||!others.size,racing=mode==="race"&&RC.go>=0&&!RC.fin&&!RC.guest&&!RC.over,w=racing&&window.YA&&YA.auto?YA.auto(dt):(mode==="play"||racing)&&!menuOn?wish(dt):{x:0,z:0,grab:false},folk=mode==="race"?raceFolk():alone?buddies.map(o=>o.b):[...others.values()].filter(o=>o.d&&o.buf.length).map(o=>o.b);let n=0;
     while(acc>=DT&&n++<60){acc-=DT;simT+=DT;if(RC)raceTick();W.move(simT,DT);
       if(mode==="play"||racing&&!RC.fin){if(RC&&map.feel)map.feel(me,W.g,me);if(RC)RC.want=w.grab;step(me,{x:w.x,z:w.z,jump:inp.jump,dive:inp.dive},W,DT);inp.jump=inp.dive=0;for(const p of folk)bump(me,p,DT);grabbing(me,w.grab,folk,DT);me.reach=w.grab&&me.gcd<=0&&me.st===0;heldBy(me,folk.find(p=>p.grab===(room&&(RC||!alone)?room.id:"me"))||null,DT);progress()}
@@ -305,7 +306,7 @@ export function start(root,ctx={}){
     const g=mode==="play"||racing&&!RC.fin?ray(W,me.x,me.y+.6,me.z,0,-1,0,16):null;spot.visible=!!g&&!me.gnd;if(g){spot.position.set(draw.x,me.y+.6-g.d+.03,draw.z);spot.quaternion.setFromUnitVectors(tg.set(0,0,1),pv.set(...g.n));spot.scale.setScalar(clamp(1.15-g.d*.05,.5,1.1))}
     if(RC)teamMarks();if(mode!=="home"){const W2=root.clientWidth,H2=root.clientHeight;if(alone&&!RC)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d){if(o.gone||!o.buf.length)o.tag.style.visibility="hidden";else label(o.tag,o.b,W2,H2)}if(RC)raceTag(W2,H2)}
     hud();shoot()}
-  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
+  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",from:2,focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
   const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;
