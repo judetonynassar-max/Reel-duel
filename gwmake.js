@@ -48,7 +48,7 @@ export class Pen{
   /* ---------- things ---------- */
   mover(m){if(m.k==="loop"){let d=0;m.L=m.pts.map((p,i)=>{const q=m.pts[i+1]||m.pts[0],r=[p[0],p[1],p[2],d];d+=sqrt((q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2);return r});m.len=d;delete m.pts}m.cx=m.cx||0;m.cz=m.cz||0;m.dx=m.dx||0;m.dy=m.dy||0;m.dz=m.dz||0;this.M.push(m);return this.M.length-1}
   mv(o,x,z){if(o.m!=null)return o.m;if(!o.mv)return-1;const m={...o.mv};if(m.rel){/* forward and sideways instead of x and z */const c=cos(rad(this.a)),n=sin(rad(this.a)),f=m.df||0,s=m.ds||0;m.dx=n*f+c*s;m.dz=-c*f+n*s;delete m.rel}if(m.cx==null){m.cx=x;m.cz=z}return this.mover(m)}
-  solid(o,s){const y=o.y??this.y;this.S.push({m:-1,e:.62,y0:y-(o.deep??.05),y1:y+(o.h||.5),skin:"block",...s,...(o.e!=null?{e:o.e}:{}),...(o.kick?{kick:o.kick}:{}),...(o.skin?{skin:o.skin}:{}),...(o.hard?{hard:1}:{}),...(o.c?{c:o.c}:{}),rot:o.rot||0,k:o.k||0});return this}
+  solid(o,s){const y=o.y??this.y;this.S.push({m:-1,e:.62,by:y,h:o.h||.5,y0:y-(o.deep??.05),y1:y+(o.h||.5),skin:"block",...s,...(o.e!=null?{e:o.e}:{}),...(o.kick?{kick:o.kick}:{}),...(o.skin?{skin:o.skin}:{}),...(o.hard?{hard:1}:{}),...(o.c?{c:o.c}:{}),rot:o.rot||0,k:o.k||0});return this}
   post(f,s,r,o={}){const c=this.at(f,s);return this.solid(o,{x:c[0],z:c[1],r,m:this.mv(o,c[0],c[1])})}
   bump(f,s,r=.3,o={}){return this.post(f,s,r,{skin:"bumper",e:.9,kick:3.1,h:.45,...o})}
   block(f,s,w,d,o={}){const c=this.at(f,s),p=poly(rectP(c[0],c[1],w,d,this.a+(o.rot||0)));return this.solid({...o,rot:this.a+(o.rot||0)},{p,x:c[0],z:c[1],w,d,bb:box(p),m:this.mv(o,c[0],c[1])})}
