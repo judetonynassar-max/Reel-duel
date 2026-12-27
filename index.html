@@ -3469,7 +3469,7 @@ const GIL=["kart","floor","ouwad","sports","inside","ensan","run","brain","bouta
 let GIBY=0;
 /* the opening film of a game: after Start, once each time Judos is opened. A tap skips it. Invites go straight to the friends. Yalla Kart brings its own */
 /* every film exists twice: KEY-w (phone on its side, computer) and KEY-v (phone held up). Same length, same sound */
-const FILMS={sports:"#F47B50",yaard:"#1E9BFF",bouta:"#ff8a4a",ouwad:"#000",floor:"#060914",ensan:"#1f5a45",feud:"#2a0f5a",run:"#2a0a08",brain:"#7a2ae0",draw:"#fbf7ee",meme:"#0aa0e8"},FILMED=new Set();
+const FILMS={inside:"#0a0e0b",sports:"#F47B50",yaard:"#1E9BFF",bouta:"#ff8a4a",ouwad:"#000",floor:"#060914",ensan:"#1f5a45",feud:"#2a0f5a",run:"#2a0a08",brain:"#7a2ae0",draw:"#fbf7ee",meme:"#0aa0e8"},FILMED=new Set();
 window.JFILM=(k,next)=>{const f=FILMS[k],J=window.JUDOS;if(!f||FILMED.has(k)||J.autoJoin||J.autoHost||matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData)return next();FILMED.add(k);
   const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f;const up=()=>innerHeight>innerWidth,src=()=>`img/films/${k}-${up()?"v":"w"}.mp4?v=${k==="yaard"?2:1}`;let isUp=up();w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="${src()}"></video><i>Tap to skip</i>`;document.body.appendChild(w);
   const v=w.querySelector("video");let over=false,last=0,still=0;const fit=()=>{if(over)return;
