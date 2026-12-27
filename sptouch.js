@@ -1,7 +1,7 @@
 /* JUDOS SPORTS · one phone, no TV: the whole screen is the control. The finger does on the picture what the ball should do.
    The same door as makePad(), so the match does not know which of the two is there. One gesture, one short message */
 import {clamp} from "./spmotion.js?v=1";
-import {icon} from "./sppad.js?v=2";
+import {icon} from "./sppad.js?v=3";
 const now=()=>performance.now(),{abs,hypot,atan2,sign,min,max,round,PI}=Math;
 const W={bowl:["Your turn","Slide the ball left or right, then flick it up the lane","up"],golf:["Your shot","Pull down for power, slide to aim, let go","down"],serve:["Your serve","Swipe up to serve","up"],rally:["","Swipe when the ring closes","up"],pitch:["You pitch","Swipe up to throw. Sideways aims, longer is higher","up"],bat:["You bat","Swipe when the ring closes","side"],sword:["Fight","Swipe to cut. Hold still to guard","side"],bow:["Your arrow","Hold, drag to aim, let go","hold"],hoop:["Your ball","Swipe up, let go in the gold part","up"]};
 export function makeSwipe(root,o){
@@ -42,7 +42,7 @@ export function makeSwipe(root,o){
     if(fired)return;
     if(m==="rally"||m==="bat"||m==="serve"){const d=hypot(X,Y);hit(d>20?{x:X,y:Y,d,s:r.s}:null);return}
     if(m==="golf"){aim();if(v<.06){power(null);return}fired=true;buzz(25);send({k:"golf",pw:v,sp:0},fb);setTimeout(()=>power(null),500);return}
-    if(m==="hoop"){if(v<.18){power(null);say("Swipe up, further","bad");return}fired=true;buzz(25);ax=clamp((abs(X)<w*.05?0:X-sign(X)*w*.05)/(w*.45),-1,1);aim();const d=v-.72,tm=sign(d)*max(0,abs(d)-.1)*.42;send({k:"hoop",ax,pw:.72,tm,sd:0},fb);setTimeout(()=>power(null),500);return}
+    if(m==="hoop"){if(v<.18){power(null);say("Swipe up, further","bad");return}fired=true;buzz(25);ax=clamp((abs(X)<w*.05?0:X-sign(X)*w*.05)/(w*.45),-1,1);aim();send({k:"hoop",ax,pw:v,tm:0,sd:0},fb);setTimeout(()=>power(null),500);return}
     if(m==="pitch"){if(Y>-40){say("Swipe up to throw","bad");return}fired=true;buzz(25);send({k:"pitch",ty,ax:clamp(X/(w*.32),-1,1),ay:clamp((-Y/(h*.3)-1)*.9,-1,1),pw:speed(r.s),tm:0},fb);return}
     if(m==="bowl"){if(q.y0==null||Y>-44){if(abs(X)<10&&abs(Y)<10)say("Flick up to throw","bad");return}/* the first part of the flick is the line, the bend at its end is the curve */const L=q.L.slice(max(0,q.i0-1)),a=L[0],z=L[L.length-1],k=L[L.length>>1],g=(s,t)=>atan2(t[0]-s[0],max(1,s[1]-t[1])),a1=g(a,k),a2=g(k,z),bend=L.length>5?a2-a1:0,line=abs(bend)>.16?a1:g(a,z);fired=true;buzz(25);ax=clamp(off*.857+line/.3,-1,1);aim();send({k:"bowl",pw:speed(r.s),tm:0,sp:clamp(bend/.6,-1,1),sd:0},fb)}}
   Z.addEventListener("pointerup",e=>end(e));Z.addEventListener("pointercancel",e=>end(e,1));Z.addEventListener("contextmenu",e=>e.preventDefault());/* iPhone: no page bounce, no magnifier, no text menu under the thumb */for(const t of["touchstart","touchmove"])Z.addEventListener(t,e=>e.cancelable&&e.preventDefault(),{passive:false});

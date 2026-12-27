@@ -1,7 +1,7 @@
 /* Ya Ard Nsha2e · maps, written as lists of pieces. z runs forward as minus. y is the middle of a piece; top(...) sets it by its upper face.
    Colours: a amber, c coral, t teal, v violet, w cream, n navy, p pink */
 import {RACES} from "./yaraces.js?v=1";
-import {ARENAS} from "./yaarena.js?v=1";
+import {ARENAS} from "./yaarena.js?v=2";
 const ALL={...RACES,...ARENAS};
 const top=(x,y,z,w,d,h,col,o)=>({x,y:y-h/2,z,hx:w/2,hy:h/2,hz:d/2,col,...o});
 const ramp=(x,y0,z0,y1,z1,w,h,col,o)=>{/* a leaning floor from (y0,z0) to (y1,z1) */if(z0<z1){[y0,z0,y1,z1]=[y1,z1,y0,z0]}const len=Math.hypot(y1-y0,z1-z0),p=Math.atan2(y1-y0,z0-z1),c=Math.cos(p),s=Math.sin(p);return {x,y:(y0+y1)/2-c*h/2,z:(z0+z1)/2-s*h/2,hx:w/2,hy:h/2,hz:len/2,pitch:p,col,...o}};

@@ -1,0 +1,3 @@
+/* GOLF GONE WILD · bots think here, beside the picture, so nobody's phone stutters */
+import {Field} from "./gwphys.js?v=1";import {think,now} from "./gwbots.js?v=1";import {hole} from "./gwholes.js?v=1";
+const F=new Map();self.onmessage=e=>{const{id,j}=e.data;try{const H=hole(j.hole),k=JSON.stringify([H.id==="custom"?0:H.id,j.opt]);let f=H.id==="custom"?null:F.get(k);if(!f){f=new Field(H,1,{...j.opt,bare:1,quiet:1});if(H.id!=="custom"){F.set(k,f);if(F.size>4)F.delete(F.keys().next().value)}}self.postMessage({id,r:now(think(H,{...j.q,F:f},j.opt))})}catch(x){self.postMessage({id,e:String(x&&x.message||x)})}};

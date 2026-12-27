@@ -1,6 +1,6 @@
 /* Ya Ard Nsha2e · turns a map's list of pieces into the festival you see. The solid shapes come from yamaps.js; nothing here changes how it plays */
 import {COL,shade,moodOf} from "./yapop.js?v=1";export {COL};
-import {buildArena} from "./yadraw.js?v=2";
+import {buildArena} from "./yadraw.js?v=3";
 const TAU=Math.PI*2;
 export function rbox(T,w,h,d,r){r=Math.min(r,w/2,h/2,d/2);const g=new T.BoxGeometry(1,1,1,5,5,5).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,v=new T.Vector3(),s=new T.Vector3(w/2-r,h/2-r,d/2-r),e=.5/5;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const q=new T.Vector3(Math.sign(v.x)*s.x,Math.sign(v.y)*s.y,Math.sign(v.z)*s.z),fx=n.getX(i),fy=n.getY(i);

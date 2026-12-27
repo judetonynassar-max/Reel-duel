@@ -1,0 +1,2738 @@
+{
+ "bedroom-1": {
+  "title": "Desk Putt",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   3,
+   1
+  ],
+  "recovery": 8
+ },
+ "bedroom-2": {
+  "title": "Block Castle",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "bedroom-3": {
+  "title": "Train Set",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   3,
+   3,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "bedroom-4": {
+  "title": "Pillow Bounce",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "bedroom-5": {
+  "title": "Bookshelf Ramp",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "bedroom-6": {
+  "title": "Toy Car Circuit",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   3,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "bedroom-7": {
+  "title": "Marble Tower",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   1,
+   4,
+   1,
+   1,
+   1
+  ],
+  "beginner": [
+   16,
+   3,
+   10,
+   3
+  ],
+  "recovery": 8
+ },
+ "bedroom-8": {
+  "title": "Under the Bed",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   4,
+   5,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "bedroom-9": {
+  "title": "Playroom Odyssey",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   4,
+   4,
+   7,
+   4,
+   5
+  ],
+  "beginner": [
+   4,
+   5,
+   6,
+   4
+  ],
+  "recovery": 8
+ },
+ "candy-1": {
+  "title": "Sprinkle Strip",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "candy-2": {
+  "title": "Marshmallow Bend",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   4,
+   5,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "candy-3": {
+  "title": "Chocolate River",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   4,
+   12,
+   26
+  ],
+  "recovery": 8
+ },
+ "candy-4": {
+  "title": "Jelly Jump",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "candy-5": {
+  "title": "Gummy Maze",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   4,
+   4,
+   3,
+   6,
+   3
+  ],
+  "beginner": [
+   5,
+   7,
+   10,
+   4
+  ],
+  "recovery": 8
+ },
+ "candy-6": {
+  "title": "Licorice Twister",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   5,
+   3,
+   4
+  ],
+  "beginner": [
+   4,
+   3,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "candy-7": {
+  "title": "Cookie Crumbs",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   4,
+   3
+  ],
+  "recovery": 8
+ },
+ "candy-8": {
+  "title": "Ice Cream Tower",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   4,
+   3,
+   4
+  ],
+  "beginner": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "candy-9": {
+  "title": "Candy Carousel",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   4,
+   4,
+   4
+  ],
+  "beginner": [
+   3,
+   8,
+   6,
+   3
+  ],
+  "recovery": 8
+ },
+ "castle-1": {
+  "title": "Castle Lawn",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   3,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "castle-2": {
+  "title": "Knight's Turn",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   3,
+   4,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "castle-3": {
+  "title": "Drawbridge",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   5,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   6,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "castle-4": {
+  "title": "Courtyard",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "castle-5": {
+  "title": "Portcullis",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   1,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   3,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "castle-6": {
+  "title": "Siege Training",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   4,
+   3,
+   3,
+   4,
+   2
+  ],
+  "beginner": [
+   7,
+   4,
+   11,
+   4
+  ],
+  "recovery": 8
+ },
+ "castle-7": {
+  "title": "Tower Spiral",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   6,
+   4,
+   4,
+   6,
+   4
+  ],
+  "beginner": [
+   6,
+   5,
+   6,
+   5
+  ],
+  "recovery": 8
+ },
+ "castle-8": {
+  "title": "Secret Dungeon",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   4,
+   4
+  ],
+  "beginner": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "castle-9": {
+  "title": "Royal Keep",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "beginner": [
+   4,
+   8,
+   7,
+   6
+  ],
+  "recovery": 8
+ },
+ "dream-1": {
+  "title": "Cloud Garden",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "dream-2": {
+  "title": "Impossible Corner",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   1
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "dream-3": {
+  "title": "Upside Down",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   5,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "dream-4": {
+  "title": "Sleeping Stairs",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   8,
+   5,
+   4,
+   2
+  ],
+  "recovery": 8
+ },
+ "dream-5": {
+  "title": "Door to Nowhere",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   5,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "dream-6": {
+  "title": "Floating Islands",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   7,
+   6,
+   4,
+   5,
+   5
+  ],
+  "beginner": [
+   8,
+   13,
+   10,
+   12
+  ],
+  "recovery": 8
+ },
+ "dream-7": {
+  "title": "Mirror Lake",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   4,
+   3,
+   5,
+   4,
+   4
+  ],
+  "beginner": [
+   5,
+   7,
+   5,
+   4
+  ],
+  "recovery": 8
+ },
+ "dream-8": {
+  "title": "Looping Horizon",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "dream-9": {
+  "title": "Wake Up",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   6,
+   5,
+   3,
+   4
+  ],
+  "beginner": [
+   6,
+   5,
+   7,
+   5
+  ],
+  "recovery": 8
+ },
+ "egypt-1": {
+  "title": "Oasis Entry",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   4,
+   2,
+   6,
+   2
+  ],
+  "recovery": 8
+ },
+ "egypt-2": {
+  "title": "Sphinx Curve",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   5,
+   3,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "egypt-3": {
+  "title": "Dune Run",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "egypt-4": {
+  "title": "Pyramid Steps",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   1,
+   4,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "egypt-5": {
+  "title": "Obelisk Alley",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   2,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   6,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "egypt-6": {
+  "title": "Tomb Door",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   4,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   3,
+   4,
+   3
+  ],
+  "recovery": 8
+ },
+ "egypt-7": {
+  "title": "Sun Temple",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   4,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "egypt-8": {
+  "title": "Buried Passage",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "beginner": [
+   4,
+   5,
+   5,
+   4
+  ],
+  "recovery": 8
+ },
+ "egypt-9": {
+  "title": "Pharaoh's Courtyard",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   6,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "factory-1": {
+  "title": "Loading Bay",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   1,
+   3,
+   1
+  ],
+  "recovery": 8
+ },
+ "factory-2": {
+  "title": "Conveyor Bend",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "factory-3": {
+  "title": "Magnet Station",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   1,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   4,
+   7,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "factory-4": {
+  "title": "Packing Line",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "factory-5": {
+  "title": "Gear Junction",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   1,
+   2
+  ],
+  "recovery": 8
+ },
+ "factory-6": {
+  "title": "Elevator Shaft",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   7,
+   3,
+   5,
+   3,
+   4
+  ],
+  "beginner": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "factory-7": {
+  "title": "Sorting Robot",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   4,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   3,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "factory-8": {
+  "title": "Assembly Maze",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   5,
+   4,
+   4,
+   5,
+   4
+  ],
+  "beginner": [
+   5,
+   6,
+   6,
+   6
+  ],
+  "recovery": 8
+ },
+ "factory-9": {
+  "title": "Factory Shutdown",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   5,
+   5,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   6,
+   6,
+   3
+  ],
+  "recovery": 8
+ },
+ "hasroun-1": {
+  "title": "Village Arrival",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "hasroun-2": {
+  "title": "Red Roof Bend",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "hasroun-3": {
+  "title": "Cedar Terrace",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   1,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "hasroun-4": {
+  "title": "Stone Stairway",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "hasroun-5": {
+  "title": "Orchard Lane",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   4
+  ],
+  "beginner": [
+   3,
+   4,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "hasroun-6": {
+  "title": "Mountain Road",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   4,
+   4,
+   4
+  ],
+  "beginner": [
+   4,
+   5,
+   5,
+   4
+  ],
+  "recovery": 8
+ },
+ "hasroun-7": {
+  "title": "Village Square",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   4,
+   4,
+   4,
+   3,
+   3
+  ],
+  "beginner": [
+   4,
+   9,
+   5,
+   5
+  ],
+  "recovery": 8
+ },
+ "hasroun-8": {
+  "title": "Valley Bridge",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   5,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "hasroun-9": {
+  "title": "Sunset Panorama",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   2,
+   3
+  ],
+  "beginner": [
+   5,
+   4,
+   7,
+   3
+  ],
+  "recovery": 8
+ },
+ "haunted-1": {
+  "title": "Front Steps",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "haunted-2": {
+  "title": "Portrait Hall",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "haunted-3": {
+  "title": "Ballroom",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "haunted-4": {
+  "title": "Library Secret",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   4,
+   3,
+   1,
+   5,
+   2
+  ],
+  "beginner": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "haunted-5": {
+  "title": "Ghost Garden",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   4,
+   3,
+   3
+  ],
+  "beginner": [
+   2,
+   3,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "haunted-6": {
+  "title": "Attic Traps",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   6,
+   3,
+   4,
+   3
+  ],
+  "beginner": [
+   4,
+   7,
+   6,
+   3
+  ],
+  "recovery": 8
+ },
+ "haunted-7": {
+  "title": "Mirror Corridor",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   4,
+   3,
+   3
+  ],
+  "beginner": [
+   4,
+   7,
+   7,
+   4
+  ],
+  "recovery": 8
+ },
+ "haunted-8": {
+  "title": "Clock Tower",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   3,
+   4,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   8,
+   4
+  ],
+  "recovery": 8
+ },
+ "haunted-9": {
+  "title": "Midnight Escape",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   4,
+   4,
+   4,
+   6,
+   4
+  ],
+  "beginner": [
+   3,
+   5,
+   6,
+   4
+  ],
+  "recovery": 8
+ },
+ "jungle-1": {
+  "title": "Fern Path",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "jungle-2": {
+  "title": "Bamboo Banks",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   1
+  ],
+  "beginner": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "recovery": 8
+ },
+ "jungle-3": {
+  "title": "Vine Swing",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   1,
+   4
+  ],
+  "beginner": [
+   2,
+   8,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "jungle-4": {
+  "title": "River Rapids",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   3,
+   5,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "jungle-5": {
+  "title": "Temple Steps",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   3,
+   5,
+   4,
+   2
+  ],
+  "recovery": 8
+ },
+ "jungle-6": {
+  "title": "Monkey Bridge",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "jungle-7": {
+  "title": "Hidden Idol",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   1,
+   3,
+   1,
+   4,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "jungle-8": {
+  "title": "Waterfall Cave",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   3,
+   5
+  ],
+  "beginner": [
+   3,
+   6,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "jungle-9": {
+  "title": "Canopy Temple",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   2,
+   4,
+   3,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "neon-1": {
+  "title": "Neon Alley",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "neon-2": {
+  "title": "Rooftop Corner",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "neon-3": {
+  "title": "Traffic Grid",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "neon-4": {
+  "title": "Subway Loop",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "neon-5": {
+  "title": "Hologram Plaza",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   3,
+   4
+  ],
+  "beginner": [
+   3,
+   4,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "neon-6": {
+  "title": "Sky Elevator",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   5,
+   3,
+   4,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "neon-7": {
+  "title": "Billboard Bridge",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   2
+  ],
+  "beginner": [
+   3,
+   6,
+   5,
+   3
+  ],
+  "recovery": 8
+ },
+ "neon-8": {
+  "title": "Metro Terminal",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   6,
+   3,
+   4,
+   3,
+   4
+  ],
+  "beginner": [
+   6,
+   5,
+   7,
+   4
+  ],
+  "recovery": 8
+ },
+ "neon-9": {
+  "title": "Downtown Rush",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   5,
+   6,
+   5,
+   5,
+   5
+  ],
+  "beginner": [
+   6,
+   6,
+   6,
+   5
+  ],
+  "recovery": 8
+ },
+ "park-1": {
+  "title": "Ticket Booth",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-2": {
+  "title": "Teacup Turn",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   1
+  ],
+  "beginner": [
+   4,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-3": {
+  "title": "Bumper Cars",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   4,
+   3,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-4": {
+  "title": "Ferris Wheel",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   9,
+   3,
+   4,
+   4,
+   2
+  ],
+  "beginner": [
+   3,
+   9,
+   8,
+   16
+  ],
+  "recovery": 8
+ },
+ "park-5": {
+  "title": "Funhouse Ramp",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   4
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-6": {
+  "title": "Carousel Challenge",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   5,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-7": {
+  "title": "Waterslide",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   4,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "park-8": {
+  "title": "Coaster Crossing",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   2,
+   1,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "park-9": {
+  "title": "Grand Finale",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   5,
+   4,
+   5,
+   7,
+   9
+  ],
+  "beginner": [
+   11,
+   17,
+   9,
+   6
+  ],
+  "recovery": 7
+ },
+ "pirate-1": {
+  "title": "Sandy Start",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "pirate-2": {
+  "title": "Plank Practice",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   1,
+   2,
+   1,
+   1
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "pirate-3": {
+  "title": "Barrel Row",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   1,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   4,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "pirate-4": {
+  "title": "Captain's Cabin",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   3,
+   4,
+   6,
+   3
+  ],
+  "recovery": 8
+ },
+ "pirate-5": {
+  "title": "Tidepool Turn",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "pirate-6": {
+  "title": "Cannon Cove",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   2,
+   5
+  ],
+  "beginner": [
+   3,
+   3,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "pirate-7": {
+  "title": "Broken Mast",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   4,
+   2,
+   3
+  ],
+  "beginner": [
+   5,
+   7,
+   9,
+   10
+  ],
+  "recovery": 8
+ },
+ "pirate-8": {
+  "title": "Treasure Tunnel",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   2,
+   5,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "pirate-9": {
+  "title": "Stormy Ship",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   6,
+   7,
+   4,
+   4,
+   4
+  ],
+  "beginner": [
+   10,
+   6,
+   11,
+   9
+  ],
+  "recovery": 8
+ },
+ "sea-1": {
+  "title": "Coral Lane",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "sea-2": {
+  "title": "Clamshell",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "sea-3": {
+  "title": "Bubble Lift",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "sea-4": {
+  "title": "Current Curve",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "sea-5": {
+  "title": "Kelp Forest",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "beginner": [
+   5,
+   5,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "sea-6": {
+  "title": "Sunken Ship",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   2,
+   3
+  ],
+  "beginner": [
+   2,
+   4,
+   5,
+   3
+  ],
+  "recovery": 8
+ },
+ "sea-7": {
+  "title": "Jellyfish Drift",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   3,
+   3,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "sea-8": {
+  "title": "Trench Bridge",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   10,
+   4,
+   7,
+   5,
+   4
+  ],
+  "beginner": [
+   9,
+   4,
+   14,
+   19
+  ],
+  "recovery": 8
+ },
+ "sea-9": {
+  "title": "Palace of Pearls",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   4,
+   6,
+   6,
+   5,
+   5
+  ],
+  "beginner": [
+   7,
+   7,
+   6,
+   5
+  ],
+  "recovery": 8
+ },
+ "snow-1": {
+  "title": "Snow Chalet",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "beginner": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "recovery": 8
+ },
+ "snow-2": {
+  "title": "Ice Bank",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   1,
+   1,
+   2
+  ],
+  "recovery": 8
+ },
+ "snow-3": {
+  "title": "Ski Slalom",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "snow-4": {
+  "title": "Frozen Lake",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   2,
+   1,
+   1
+  ],
+  "beginner": [
+   3,
+   3,
+   4,
+   2
+  ],
+  "recovery": 8
+ },
+ "snow-5": {
+  "title": "Chairlift",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   6,
+   3,
+   4,
+   3,
+   3
+  ],
+  "beginner": [
+   13,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "snow-6": {
+  "title": "Avalanche Alley",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   8,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "snow-7": {
+  "title": "Glacier Drop",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   6,
+   2,
+   2,
+   1
+  ],
+  "beginner": [
+   3,
+   6,
+   6,
+   6
+  ],
+  "recovery": 8
+ },
+ "snow-8": {
+  "title": "Ice Cave",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   3
+  ],
+  "recovery": 8
+ },
+ "snow-9": {
+  "title": "Summit Descent",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   4,
+   4,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   10,
+   10,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "space-1": {
+  "title": "Moon Putt",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   1
+  ],
+  "beginner": [
+   2,
+   4,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "space-2": {
+  "title": "Satellite Arc",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "space-3": {
+  "title": "Comet Gate",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   2,
+   2,
+   4,
+   1
+  ],
+  "beginner": [
+   4,
+   4,
+   3,
+   2
+  ],
+  "recovery": 8
+ },
+ "space-4": {
+  "title": "Orbit Rings",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   3,
+   4,
+   4,
+   3
+  ],
+  "recovery": 8
+ },
+ "space-5": {
+  "title": "Mars Canyon",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   4,
+   2,
+   2,
+   8,
+   3
+  ],
+  "beginner": [
+   6,
+   3,
+   5,
+   8
+  ],
+  "recovery": 8
+ },
+ "space-6": {
+  "title": "Asteroid Belt",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   3
+  ],
+  "beginner": [
+   3,
+   6,
+   3,
+   4
+  ],
+  "recovery": 8
+ },
+ "space-7": {
+  "title": "Portal Lab",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   4,
+   5,
+   5,
+   4,
+   4
+  ],
+  "beginner": [
+   4,
+   5,
+   6,
+   4
+  ],
+  "recovery": 8
+ },
+ "space-8": {
+  "title": "Solar Sail",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   4,
+   2,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "space-9": {
+  "title": "Gravity Station",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   3,
+   5,
+   4,
+   4,
+   4
+  ],
+  "beginner": [
+   3,
+   6,
+   4,
+   5
+  ],
+  "recovery": 8
+ },
+ "volcano-1": {
+  "title": "Warm Rocks",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   1,
+   2,
+   3,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   1
+  ],
+  "recovery": 8
+ },
+ "volcano-2": {
+  "title": "Ember Bend",
+  "par": 2,
+  "status": "playable",
+  "careful": [
+   2,
+   1,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "recovery": 8
+ },
+ "volcano-3": {
+  "title": "Steam Vent",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   2,
+   2,
+   4
+  ],
+  "recovery": 8
+ },
+ "volcano-4": {
+  "title": "Crater Bridge",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   1,
+   2,
+   2,
+   1,
+   2
+  ],
+  "beginner": [
+   3,
+   10,
+   5,
+   2
+  ],
+  "recovery": 8
+ },
+ "volcano-5": {
+  "title": "Ash Drift",
+  "par": 3,
+  "status": "playable",
+  "careful": [
+   3,
+   6,
+   3,
+   4,
+   3
+  ],
+  "beginner": [
+   5,
+   10,
+   8,
+   3
+  ],
+  "recovery": 8
+ },
+ "volcano-6": {
+  "title": "Lava Lift",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   4,
+   3,
+   3,
+   3
+  ],
+  "beginner": [
+   3,
+   5,
+   5,
+   4
+  ],
+  "recovery": 8
+ },
+ "volcano-7": {
+  "title": "Falling Stone",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   2,
+   3,
+   2,
+   2,
+   2
+  ],
+  "beginner": [
+   2,
+   6,
+   3,
+   3
+  ],
+  "recovery": 8
+ },
+ "volcano-8": {
+  "title": "Caldera Loop",
+  "par": 4,
+  "status": "playable",
+  "careful": [
+   3,
+   3,
+   3,
+   3,
+   4
+  ],
+  "beginner": [
+   3,
+   4,
+   4,
+   4
+  ],
+  "recovery": 8
+ },
+ "volcano-9": {
+  "title": "Eruption Run",
+  "par": 5,
+  "status": "playable",
+  "careful": [
+   11,
+   7,
+   5,
+   7,
+   8
+  ],
+  "beginner": [
+   17,
+   7,
+   8,
+   7
+  ],
+  "recovery": 7
+ }
+}

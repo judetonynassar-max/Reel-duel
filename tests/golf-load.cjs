@@ -1,0 +1,3 @@
+// loads the browser modules of Golf Gone Wild in Node: copies them without ?v= numbers
+const fs=require("fs"),path=require("path"),os=require("os");const root=path.join(__dirname,"..");
+module.exports=async(...names)=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),"golf-"));fs.writeFileSync(path.join(d,"package.json"),'{"type":"module"}');for(const f of fs.readdirSync(root).filter(f=>/^gw.*\.js$/.test(f)))fs.writeFileSync(path.join(d,f),fs.readFileSync(path.join(root,f),"utf8").replace(/\?v=\d+/g,"").replace(/^import \{([^}]*)\} from "\.\/(?!gw)[^"]*";/gm,(a,l)=>l.split(",").map(x=>"const "+x.split(" as ").pop().trim()+"=()=>{};").join("")));const o={};for(const n of names)Object.assign(o,await import(path.join(d,n+".js")));return o};
