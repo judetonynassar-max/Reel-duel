@@ -43,7 +43,8 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   /* close-up surfaces, contact shadows and mirror images. The first thing to go when a phone gets slow */
   function finery(){const U=V.U;U.uDet.value=Q.lv?1:0;U.uFx.value=Q.lv&&Q.fx?1:0;post.P.sharp.value=Q.lv?.45:0}
   function size(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight,d=min(devicePixelRatio||1,[1,1.6,1.8,2][Q.lv])*[.8,.9,1,1][Q.lv]*Q.sc,W2=max(2,Math.round(w*d)),H2=max(2,Math.round(h*d));ren.setPixelRatio(1);ren.setSize(W2,H2,false);post.size(W2,H2,Q.lv>1?4:Q.lv?2:0);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  function pace(dt){if(dt>.25)return;Q.avg+=(dt*1000-Q.avg)*.05;if(++Q.n<90||set.q!=="auto")return;Q.n=0;if(Q.avg>25){if(Q.lv&&Q.fx){if(++Q.sl>1){Q.fx--;Q.sl=0}}else if(Q.sc>.62)Q.sc*=.86;else if(Q.lv>0)Q.lv--;size()}else{Q.sl=0;if(Q.avg<17.6&&Q.sc<1){Q.sc=min(1,Q.sc*1.07);size()}}}
+  /* a phone in battery saver shows 30 pictures a second whatever we do. When a step down did not make it faster, the step is taken back and the picture stays good */
+  function pace(dt){if(dt>.25)return;Q.avg+=(dt*1000-Q.avg)*.05;if(++Q.n<90||set.q!=="auto"||Q.fixed)return;Q.n=0;if(Q.try){const b=Q.try;Q.try=null;if(Q.avg>b[0]*.9){Q.fixed=1;Q.lv=b[1];Q.fx=b[2];Q.sc=b[3];size();return}}if(Q.avg>25&&!(Q.lv&&Q.fx&&Q.sl<1))Q.try=[Q.avg,Q.lv,Q.fx,Q.sc];if(Q.avg>25){if(Q.lv&&Q.fx){if(++Q.sl>1){Q.fx--;Q.sl=0}}else if(Q.sc>.62)Q.sc*=.86;else if(Q.lv>0)Q.lv--;size()}else{Q.sl=0;if(Q.avg<17.6&&Q.sc<1){Q.sc=min(1,Q.sc*1.07);size()}}}
   const L=[],on=(t,n,f,o)=>{t.addEventListener(n,f,o);L.push(()=>t.removeEventListener(n,f,o))};const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>size()):null;ro&&ro.observe(root);on(window,"resize",()=>{size();endTouch()});on(window,"orientationchange",()=>{for(const t of [80,400,900])setTimeout(()=>{if(alive){size();endTouch()}},t)});
 
   /* ---- hands on the glass ---- */

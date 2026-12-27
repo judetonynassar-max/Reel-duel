@@ -167,7 +167,7 @@ export function makeLook(o){const {T,renderer:R}=o;GRT=T;let was=null;U.uJPat.va
   /* ---- smart quality ---- */
   let step=-1,win=[],before=0,rest=0,fixed=CAPPED;const px=new Uint8Array(4),go=k=>{step=k;KNOWN.set(o.name,k);L.level=STEPS[k][0];sharp=STEPS[k][1];setSharp(R,sharp);win=[];rest=25};
   /* draw a few pictures and wait until they are really finished. Returns milliseconds for one */
-  const cost=(sc,cam)=>{const gl=R.getContext(),one=()=>{L.raw(sc,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};one();one();const t=performance.now();for(let i=0;i<4;i++)one();return(performance.now()-t)/4};
+  const cost=(sc,cam)=>{const gl=R.getContext(),one=()=>{L.raw(sc,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};one();one();const t=performance.now();one();const a=performance.now()-t;/* far too slow: no need to be exact */if(a>30)return a;for(let i=0;i<3;i++)one();return(performance.now()-t)/4};
   function trial(sc,cam){const k=KNOWN.get(o.name);if(k!=null){go(k);return}for(let i=o.from||0;i<STEPS.length;i++){go(i);if(i===STEPS.length-1||cost(sc,cam)<=(o.budget||11))return}}
   /* later: warm phones slow down. One step lower, and back up again when that did not help, because then something else is the limit */
   function smart(dt){if(fixed||rest-->0||win.push(dt)<80)return;const m=win.slice().sort((a,b)=>a-b)[40];win=[];if(before){const b=before;before=0;if(m>b*.9){go(step-1);fixed=CAPPED=true;return}}if(m>21&&step<STEPS.length-1){before=m;go(step+1)}}
@@ -195,8 +195,8 @@ export function makeLook(o){const {T,renderer:R}=o;GRT=T;let was=null;U.uJPat.va
 const BY=new WeakMap(),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 export function paint(T,ren,sc,cam,o){if(globalThis.JUDOS_LOOK_OFF)return ren.render(sc,cam);
   try{const now=performance.now(),d=sc.userData.jk||(sc.userData.jk={at:-1e9,n:0});
-    let q=BY.get(ren);if(!q||q.name!==o.name){if(q)q.L.dispose();const gfx=o.q||get("judos-gfx")||"auto",mem=+(get("judos-lw-"+o.name)??NaN);
-      const set={...o,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:!o.smart&&Number.isFinite(mem)?mem:o.own?START():1;if(o.smart)setSharp(ren,gfx==="fast"?.75:1);q.L.onLevel=l=>{if(!o.smart)put("judos-lw-"+o.name,l)};if(o.expo){ren.toneMapping=o.tone||T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
+    /* every game picks its own best picture (smart), unless it says no */const SM=o.smart??o.post!==false;let q=BY.get(ren);if(!q||q.name!==o.name){if(q)q.L.dispose();const gfx=o.q||get("judos-gfx")||"auto",mem=+(get("judos-lw-"+o.name)??NaN);
+      const set={...o,smart:SM,T,renderer:ren,focus:()=>q.focus||new T.Vector3()};q={name:o.name,set,L:makeLook(set)};BY.set(ren,q);q.L.auto=gfx==="auto";q.L.level=gfx==="fast"?0:gfx==="best"?2:!SM&&Number.isFinite(mem)?mem:o.own?START():1;if(SM)setSharp(ren,gfx==="fast"?.75:1);q.L.onLevel=l=>{if(!SM)put("judos-lw-"+o.name,l)};if(o.expo){ren.toneMapping=o.tone||T.ACESFilmicToneMapping;ren.toneMappingExposure=o.expo}}
     const L=q.L;q.focus=o.focus;
     if(now-d.at>900){d.at=now;if(!d.n&&!o.own){sc.traverse(x=>{if(x.isDirectionalLight&&!d.sun)d.sun=x;if(x.isHemisphereLight&&!d.hemi)d.hemi=x})}
       const plain=o.kind;(o.soft?o.soft():[]).forEach(g=>g&&dress(g,1));/* things that arrive later move, so they get the calm version */dress(sc,plain!=null?plain:d.n?1:0);if(d.sun)L.cast(sc);d.n++}

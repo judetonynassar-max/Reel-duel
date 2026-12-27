@@ -70,7 +70,7 @@ export function start(root,ctx={}){
   const $=k=>root.querySelector("[data-"+k+"]"),cv=root.querySelector("canvas"),names=root.querySelector(".ya-names"),fade=root.querySelector(".ya-fade");
   const say=m=>{$("msg").textContent=m||""};
   let ren;try{ren=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}))}catch(e){$("load").textContent="This phone's browser can't show 3D. Try Chrome or Safari.";return}
-  ren.setPixelRatio(min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.75:2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  ren.setPixelRatio(min(devicePixelRatio||1,2));ren.outputColorSpace=THREE.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene();sc.fog=new THREE.Fog("#A9E2FF",60,230);const cam=new THREE.PerspectiveCamera(58,1,.15,950),sun=new THREE.DirectionalLight("#FFF7E6",2.3);sun.position.set(14,26,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:90});const hemi=new THREE.HemisphereLight("#FFFFFF","#FFC4F0",1.5);sc.add(sun,sun.target,hemi);
   let map=MAPS[0],W=dressWorld(makeWorld(map.pieces)),V=buildWorld(THREE,W,map);sc.add(V.root);
   $("flags").innerHTML=map.checks.map(()=>"<i></i>").join("");
@@ -306,7 +306,7 @@ export function start(root,ctx={}){
     const g=mode==="play"||racing&&!RC.fin?ray(W,me.x,me.y+.6,me.z,0,-1,0,16):null;spot.visible=!!g&&!me.gnd;if(g){spot.position.set(draw.x,me.y+.6-g.d+.03,draw.z);spot.quaternion.setFromUnitVectors(tg.set(0,0,1),pv.set(...g.n));spot.scale.setScalar(clamp(1.15-g.d*.05,.5,1.1))}
     if(RC)teamMarks();if(mode!=="home"){const W2=root.clientWidth,H2=root.clientHeight;if(alone&&!RC)for(const o of buddies)label(o.tag,o.b,W2,H2);for(const o of others.values())if(o.d){if(o.gone||!o.buf.length)o.tag.style.visibility="hidden";else label(o.tag,o.b,W2,H2)}if(RC)raceTag(W2,H2)}
     hud();shoot()}
-  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
+  function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",from:2,focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
   const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;

@@ -26,7 +26,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,TV=ctx.tv!=null,P=P
   const low=()=>set.gfx==="low"||set.gfx==="auto"&&coarse&&!TV;let ren;try{ren=ownGL(THREE,new THREE.WebGLRenderer({canvas:cv,antialias:!low(),powerPreference:"high-performance",stencil:false}))}catch(e){loadMsg("This browser can't show 3D. Try Chrome or Safari.");return{stop(){root.innerHTML=""}}}
   ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
   const O={low:low(),n:16,picUrl:BK.picUrl,ui:!TV,reduced:!!set.red,me:"",hover:null};const ST=makeStudio(THREE,ren,O);ST.names=(id,L)=>catName(id,L==="lb"?"ar":L);
-  const size=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,set.gfx==="high"||TV?2:low()?1.35:1.75));ren.setSize(w,h,false);ST.size(w,h)};size();const ro=new ResizeObserver(size);ro.observe(root);
+  const size=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(w,h,false);ST.size(w,h)};size();const ro=new ResizeObserver(size);ro.observe(root);
 
   /* ================= state ================= */
   let S=null,E=null,room=null,me="me",solo=null,view="menu",cfg=Object.assign({n:16,mode:"solo",bots:"adaptive",judos:1,data:1,ai:1,mine:0,tv:1,qb:-1},LS("floor-cfg")||{}),myCol=LS("floor-col")??0,seq=Date.now(),sent=null,paid={},result=null,lastState=0,dead2=new Set(),hold=0,lastTick=performance.now(),castKey="",away=0;

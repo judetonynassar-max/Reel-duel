@@ -1544,7 +1544,7 @@ function musicStop(){if(AU.seq){clearInterval(AU.seq.timer);AU.seq=null}}
 const R3={};let ROOT=null,UI=null,HUD=null,LOOP=null,SCN=null;
 /* picture settings of the match: see judoslook.js */
 let BFOC=null;
-const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
+const BLOOK=hub=>{BFOC=BFOC||new THREE.Vector3();const p=!hub&&M?(M.player.alive?M.player:M.spec||M.player):null;p?BFOC.set(p.x,0,p.z):BFOC.set(0,0,0);return{name:"bouta",from:2,careful:1,focus:BFOC,reach:hub?24:34,scale:.7,ao:1.1,pattern:[0,.5,0,1],soft:()=>!hub&&M?M.squads.flatMap(s=>s.units.map(u=>u.g)):[],cartoon:1.04,vignette:.2,vivid:1.08,bloom:.28,glowFrom:1.1,air:.74,sunUp:1.7,mist:0}};
 function r3init(root){if(R3.ren){if(R3.ren.domElement.parentNode!==root)root.prepend(R3.ren.domElement);R3.root=root;R3.rs&&R3.rs();return}const ren=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));R3.root=root;
   ren.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();R3.lost=1},false);ren.domElement.addEventListener("webglcontextrestored",()=>{R3.lost=0;R3.rs&&R3.rs()},false);
   R3.vis=()=>{if(!document.hidden&&R3.rs)setTimeout(()=>R3.rs&&R3.rs(),100)};document.addEventListener("visibilitychange",R3.vis);ren.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));ren.outputColorSpace=THREE.SRGBColorSpace;R3.ren=ren;ren.domElement.className="bc-cv";root.appendChild(ren.domElement);
@@ -2254,7 +2254,7 @@ function netOwners(){const g=NET&&NET.g;if(!g||!M||!M.net||M.phase!=="play")retu
 function netApply(){const g=NET.g;if(!g)return;
   netPeers().forEach(p=>{const P=p.presence;if(p.sameTab||P.gi!==g.id)return;if(NET.applied.has(p))return;NET.applied.add(p);
     if(P.s)for(const k in P.s){const sq=M.squads[+k];if(!sq||!sq.remote||sq.owner!==p.peer)continue;const a=P.s[k];if(!Array.isArray(a))continue;
-      if(!sq.trk)sq.trk=new Track({max:.2,tau:.26,snap:16});if(!sq.trk.push({t:a[10]||netNow(),x:a[0]/10,z:a[1]/10,y:0,h:0,vx:(a[8]||0)/10,vz:(a[9]||0)/10,w:0},netNow()))continue;sq.nx=a[0]/10;sq.nz=a[1]/10;
+      if(!sq.trk)sq.trk=new Track({max:.45,tau:.26,snap:16});if(!sq.trk.push({t:a[10]||netNow(),x:a[0]/10,z:a[1]/10,y:0,h:0,vx:(a[8]||0)/10,vz:(a[9]||0)/10,w:0},netNow()))continue;sq.nx=a[0]/10;sq.nz=a[1]/10;
       if(!a[2]&&sq.alive){sq.alive=false;sq.bustT=M.t;sq.units.slice().forEach(u=>{fx("poof",u.x,u.z);removeUnit(u)});sq.minions.slice().forEach(removeUnit);drop(sq.x,sq.z,Math.min(20,sq.coins),sq.gems);M.busted.push(sq);feed(`💥 ${sq.name} got BUSTED!`);sq.tag.visible=false;sq.ring.visible=false;continue}
       if(!sq.alive)continue;sq.gems=a[3];sq.coins=a[4];sq.hatch=a[5];sq.turboOn=!!a[6];netUnits(sq,a[7]||[])}
     if(Array.isArray(P.ev))P.ev.forEach(e=>{if(!e||typeof e.s!=="number"||e.s<=(NET.seen[p.peer]||0))return;NET.seen[p.peer]=e.s;const sq=M.squads[e.i];if(e.k==="sp"&&sq&&sq.remote&&sq.alive&&SPK.includes(e.sp)){sq.spells.push(e.sp);castSpell(sq,e.sp)}})})}

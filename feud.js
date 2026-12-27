@@ -46,7 +46,7 @@ async function enter(code,host,mode){if(R)leave();S.code=code;S.host=host;S.host
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
 function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;S.hostMissAt=0;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
-function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=window.JHOST?window.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
+function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
   if(S.host){S.st=S.hs;hostInbox()}render()}
 function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="lobby"&&S.st.ph!=="gone"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>8000){S.st={ph:"gone"};render()}}}
 
@@ -313,7 +313,7 @@ setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),m
 
 /* ================= 3D STUDIO (Night lights) ================= */
 async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=8");CAST=CAST||(await import("./bouta.js?v=56")).CAST}catch(e){S.loading3D=false;return}
-  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));box.appendChild(r.domElement);
+  S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
   const M=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)}),B=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c)});
