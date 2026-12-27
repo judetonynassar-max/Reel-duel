@@ -4,16 +4,17 @@ import {makeMatch,CFG} from "./wcsim.js?v=1";
 import {VEN,plan,rng} from "./wcplan.js?v=1";
 import {Lag} from "./jnet.js?v=1";
 const {min,max,round,floor,hypot,PI}=Math;
-export const SET0={mode:"UNDERCOVER",venue:"RANDOM",seats:8,dif:"adaptive",guests:75,dur:1800,open:0};
-const fixSet=s=>({mode:["UNDERCOVER","MAYHEM","MASTER"].includes(s.mode)?s.mode:"UNDERCOVER",venue:s.venue==="RANDOM"||VEN.some(v=>v.id===s.venue)?s.venue:"RANDOM",seats:max(4,min(16,s.seats|0||8)),dif:["easy","medium","hard","adaptive"].includes(s.dif)?s.dif:"adaptive",guests:[50,75,100].includes(s.guests)?s.guests:75,dur:s.dur===720?720:1800,open:s.open?1:0,cap:16});
+export const SET0={mode:"CAKE",venue:"RANDOM",seats:8,dif:"adaptive",guests:50,open:0};
+/* one game for everybody. The host only chooses the place */
+const fixSet=s=>({mode:"CAKE",venue:s.venue==="RANDOM"||VEN.some(v=>v.id===s.venue)?s.venue:"RANDOM",seats:8,dif:"adaptive",guests:50,open:s.open?1:0,cap:14});
 export class Live{
-  constructor(o){Object.assign(this,o);/* net, me():{nm,look,fit,dress,ti,ab}, on:{lobby,start,state,priv,over,say,online} */this.set={...SET0};this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P=new Map();this.L=new Map();this.tm=null;this.acts=[];this.an=0;this.log=[];this.ln=-1;this.rec=null;this.go=0;this.last=0;this.off=0;this.my=null;this.ready=0;this.vote={};this.solo=false;this.TV=false;this.loaded="";this.ackd=[];this.lastPub=0;this.bk=0;this.nt=new Map();this.bots=new Map()}
+  constructor(o){Object.assign(this,o);/* net, me():{nm,look,fit,dress,ti,ab}, on:{lobby,start,state,priv,over,say,online} */this.set={...SET0};this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P=new Map();this.L=new Map();this.tm=null;this.acts=[];this.an=0;this.log=[];this.ln=-1;this.rec=null;this.go=0;this.last=0;this.off=0;this.my=null;this.ready=0;this.want="";this.solo=false;this.TV=false;this.loaded="";this.ackd=[];this.lastPub=0;this.bk=0;this.nt=new Map();this.bots=new Map()}
   clock(){return this.solo||!this.r?performance.now()/1000:this.net.clock()}
   since(a,b=this.clock()){return this.solo||!this.r?b-a:this.net.since(a,b)}
   /* has it been this long? A clock that says "in the future" means: never sent */due(a,sec,c=this.clock()){const d=this.since(a,c);return a===0||d<0||d>sec}
   get host(){return this.solo||!this.r||this.r.isHost}get code(){return this.r?this.r.code:""}
   settings(){if(this.solo||!this.r||this.r.isHost)return this.set;const h=this.r.peers.get(this.r.host);return h&&h.m&&h.m.set||this.set}
-  meta(){const m=this.me();return{nm:m.nm,lk:m.look,fit:m.fit,dr:m.dress?1:0,ti:m.ti||"",ab:m.ab||{},rd:this.ready,ld:this.loaded,v:this.vote,...(this.TV?{tv:1}:{}),set:fixSet(this.set)}}
+  meta(){const m=this.me();return{nm:m.nm,lk:m.look,fit:m.fit,dr:m.dress?1:0,ti:m.ti||"",ab:m.ab||{},rd:this.ready,ld:this.loaded,w:this.want,...(this.TV?{tv:1}:{}),set:fixSet(this.set)}}
   men(){if(this.solo)return[{pid:"me",m:this.meta(),me:1}];if(!this.r)return[];const l=[{pid:this.r.pid,m:this.r.mine,me:1,id:this.r.id},...[...this.r.peers.values()].filter(p=>p.m).map(p=>({pid:p.m.pid,m:p.m,id:p.id}))];return l.filter(x=>x.m&&!x.m.tv).sort((a,b)=>a.m.jt-b.m.jt)}
   tvs(){return this.r?[...this.r.peers.values()].filter(p=>p.m&&p.m.tv).length:0}
   /* ---- in and out ---- */
@@ -21,22 +22,22 @@ export class Live{
   async enter(code,tv){this.leave();this.TV=!!tv;const cb={meta:()=>{this.on.lobby();if(this.M)for(const p of this.r.peers.values())p.m&&this.M.back(p.m.pid)},left:p=>{if(this.M&&p.m)this.M.away(p.m.pid);this.takeOver();this.on.lobby()},state:(p,a)=>this.gotState(p,a),crowd:(p,b)=>{if(p.id===this.r.host)this.gotBots(b)},world:(p,w)=>{if(p.id===this.r.host||!this.pub)this.gotWorld(w)},note:(p,o)=>{if(o&&(p===this.r.host||!this.pv))this.gotNote(o)},online:v=>this.on.online&&this.on.online(v),error:s=>this.on.say(s)};
     this.r=await this.net.enter(code?this.net.cleanCode(code):"",this.meta(),cb,(h,mine)=>"");this.start();this.on.lobby();return this.r.code}
   /* anybody may play: join the fullest open wedding, or open one */
-  async quick(set){const l=(await this.net.findOpen()).filter(o=>!set||o.mode===set.mode);for(const o of l){try{await this.enter(o.code);return"join"}catch(e){}}Object.assign(this.set,set||{},{open:1});await this.enter("");return"new"}
-  leave(){clearInterval(this.tm);this.tm=null;if(this.r){try{this.r.leave()}catch(e){}}this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P.clear();this.bots.clear();this.solo=false;this.TV=false;this.ready=0;this.vote={};this.loaded="";this.log=[];this.ln=-1;this.rec=null;this.go=0;this.acts=[];this.nt.clear();this.ackd=[]}
+  async quick(set){const l=(await this.net.findOpen()).filter(o=>o.mode==="CAKE");for(const o of l){try{await this.enter(o.code);return"join"}catch(e){}}Object.assign(this.set,set||{},{open:1});await this.enter("");return"new"}
+  leave(){clearInterval(this.tm);this.tm=null;if(this.r){try{this.r.leave()}catch(e){}}this.r=null;this.M=null;this.pub=null;this.pv=null;this.seat=-1;this.P.clear();this.bots.clear();this.solo=false;this.TV=false;this.ready=0;this.loaded="";this.log=[];this.ln=-1;this.rec=null;this.go=0;this.acts=[];this.nt.clear();this.ackd=[]}
   sync(){if(this.r)this.r.meta(this.meta());this.on.lobby()}
   start(){clearInterval(this.tm);this.last=this.clock();this.tm=setInterval(()=>this.beat(),100)}
   /* ---- the referee ---- */
-  begin(){if(!this.host)return"Only the host can start.";const L=this.men(),st=fixSet(this.settings());if(!this.solo&&L.some(p=>!p.me&&!p.m.rd))return"Somebody isn't ready yet.";const R=rng(Date.now()>>>0),top=k=>{const c={};for(const p of L)if(p.m.v&&p.m.v[k])c[p.m.v[k]]=(c[p.m.v[k]]||0)+1;const e=Object.entries(c),m=max(0,...e.map(x=>x[1]));return m?R.of(e.filter(x=>x[1]===m))[0]:null};
-    const mode=top("mode")||st.mode;let venue=top("venue")||st.venue;if(!VEN.some(v=>v.id===venue)){const l=VEN.filter(v=>v.id!==this.lastV);venue=R.of(l).id}this.lastV=venue;const seed=(R()*4e9)>>>0;
-    this.M=makeMatch({venue,mode,seed,dur:st.dur,seats:max(L.length,st.seats),guests:st.guests,dif:st.dif,mid:"wc"+Date.now().toString(36)+(seed%1296).toString(36),players:L.map(p=>({id:p.pid,nm:p.m.nm,ab:p.m.ab})),hist:this.hist&&this.hist()});
-    this.dec=this.set.dec||null;this.looks={};for(const p of L)this.looks[p.pid]={lk:p.m.lk,fit:p.m.fit,dr:p.m.dr,ti:p.m.ti};this.go=0;this.t0=this.clock();this.nt.clear();this.vote={};this.wt=this.clock();this.last=this.clock();if(this.solo)this.start();this.push(true);return""}
+  begin(){if(!this.host)return"Only the host can start.";const L=this.men(),st=fixSet(this.settings());if(!this.solo&&L.some(p=>!p.me&&!p.m.rd))return"Somebody isn't ready yet.";const R=rng(Date.now()>>>0);
+    const mode="CAKE";let venue=st.venue;if(!VEN.some(v=>v.id===venue)){const l=VEN.filter(v=>v.id!==this.lastV);venue=R.of(l).id}this.lastV=venue;const seed=(R()*4e9)>>>0;
+    this.M=makeMatch({venue,mode,seed,seats:st.seats,guests:st.guests,dif:st.dif,mid:"wc"+Date.now().toString(36)+(seed%1296).toString(36),players:L.map(p=>({id:p.pid,nm:p.m.nm,want:p.m.w})),hist:this.hist&&this.hist()});
+    this.dec=this.set.dec||null;this.looks={};for(const p of L)this.looks[p.pid]={lk:p.m.lk,fit:p.m.fit,dr:p.m.dr,ti:p.m.ti};this.go=0;this.t0=this.clock();this.nt.clear();this.wt=this.clock();this.last=this.clock();if(this.solo)this.start();this.push(true);return""}
   /* everybody has built the place, or enough time went by */
   ready4(){if(this.solo)return this.loaded===this.M.X.mid;const L=this.men().filter(p=>this.M.X.ids?1:this.M.X.seats.some(s=>s.id===p.pid));return L.every(p=>(p.me?this.loaded:p.m.ld)===this.M.X.mid)&&![...this.r.peers.values()].some(p=>p.m&&p.m.tv&&p.m.ld!==this.M.X.mid)||this.since(this.t0)>40}
   beat(){const c=this.clock(),M=this.M;let dt=this.since(this.last,c);this.last=c;if(M&&this.host){if(!this.go){if(this.ready4()){this.go=(c+(this.intro??12))%36000;this.push(true)}}
       else if(!M.X.end){const T=this.since(this.go,c);if(T>0){if(T-M.X.t>90)this.go=(c-M.X.t+36000)%36000;let n=0;while(M.X.t<T&&n++<1200)M.tick(min(.1,max(.02,T-M.X.t)))}}
       if(!this.solo){const b=[[-1,round(c*1000)/1000]];M.X.seats.forEach(s=>{if(s.bot||s.st!=="ok")b.push([s.i,...M.pos()[s.i]])});if(b.length>1)this.r.fast(b,150);if(this.due(this.bk,4,c)){this.bk=c;this.r.backup({j:M.dump(),go:this.go,lk:this.looks})}
-        const st=fixSet(this.set);if(st.open)this.r.advertise({n:this.men().length,cap:16,mode:st.mode,venue:st.venue,play:1})}this.push()}
-    else if(this.r&&this.host&&!this.TV){const st=fixSet(this.set),n=this.men().length;this.r.advertise(st.open?{n,cap:16,mode:st.mode,venue:st.venue,play:0}:null)}
+        const st=fixSet(this.set);if(st.open)this.r.advertise({n:this.men().length,cap:14,mode:st.mode,venue:st.venue,play:1})}this.push()}
+    else if(this.r&&this.host&&!this.TV){const st=fixSet(this.set),n=this.men().length;this.r.advertise(st.open?{n,cap:14,mode:st.mode,venue:st.venue,play:0}:null)}
     this.record();this.send()}
   push(force){const M=this.M,c=this.clock();if(!M)return;if(force||this.due(this.lastPub,this.solo?.1:.45,c)){this.lastPub=c;const w={...M.pub(),go:this.go,lk:this.looks,ak:this.ackd,c,...(this.dec?{dec:this.dec}:{})};if(this.solo)this.gotWorld(w);else{this.r.world(w,true);this.gotWorld(w)}}
     for(const s of M.X.seats){if(!s.hum)continue;const o=M.priv(s.i),j=JSON.stringify(o);o.i=s.i;o.mid=M.X.mid;if(this.solo||s.id===this.r.pid){if(j!==this.nt.get(s.id)){this.nt.set(s.id,j);this.gotNote(o)}continue}const p=[...this.r.peers.values()].find(p=>p.m&&p.m.pid===s.id&&!p.m.tv);if(!p)continue;const q=this.nt.get(s.id)||["",0];if(j!==q[0]&&this.due(q[1],.12,c)||this.due(q[1],5,c)){this.nt.set(s.id,[j,c]);this.r.note(p.id,o)}}}
