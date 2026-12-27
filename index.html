@@ -104,6 +104,23 @@ body.v2.v2dark:has(section:not(.hide)>.gland:not(.hide)),body.v2.v2dark:has(sect
 .gland .studio .it span{color:#6d6656}
 .gland .dr-buy{background:#141414!important;color:#fff!important}
 
+/* ---- Picass-Oh! and Memesis: the page you land on looks like the game ---- */
+body.v2.v2dark:has(#draw:not(.hide)>#draw-land:not(.hide)){background:#1d6b4f!important}body.v2.v2dark:has(#meme:not(.hide)>#meme-land:not(.hide)){background:#6b2bd9!important}
+.gland.gsl{background:var(--gb);padding-top:0;--ga:#ff8a2b;--gt:#a84d0c;--gb:#1d6b4f}.gland.gsl-meme{--ga:#ff3f8f;--gt:#a01456;--gb:#6b2bd9}
+.gshero{position:relative;height:min(50vh,420px);margin:0 -16px;overflow:hidden;border-radius:0 0 34px 34px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.gshero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;animation:gsz 14s ease-in-out infinite alternate}@keyframes gsz{from{transform:scale(1.01)}to{transform:scale(1.07)}}
+.gsl-meme .gshero img{object-position:50% 12%}.gshero i{position:absolute;inset:52% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.62))}
+.gshero b{position:absolute;left:14px;right:14px;bottom:34px;text-align:center;font:400 clamp(38px,11.5vw,58px)/.95 "Archivo Black",sans-serif;color:#fff;text-shadow:0 5px 0 var(--ga),0 9px 14px rgba(0,0,0,.35)}.gsl-meme .gshero b{font-family:"Bagel Fat One",sans-serif;text-transform:uppercase;text-shadow:0 5px 0 #141414,3px 0 0 #141414,-3px 0 0 #141414,0 -3px 0 #141414,3px 3px 0 #141414,-3px 3px 0 #141414}
+.gsl .ghd{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:0}section:has(>.gsl){position:relative}
+.gland.gsl .gtag{color:#fff!important;font-weight:800;margin:18px 2px 12px}.gland.gsl .gsub{color:#fff}.gsl .gcard{border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.18)}.gsl .btn:not(.alt){background:var(--ga);color:#fff;box-shadow:0 5px 0 var(--gt)}.gsl .ghow{background:rgba(255,255,255,.94);border-radius:22px;padding:14px 14px 14px 34px}
+.gland .gtwo .btn{font-size:14.5px;white-space:nowrap;padding-left:8px;padding-right:8px}.gland .ost:empty{display:none}
+@media(prefers-reduced-motion:reduce){.gshero img{animation:none}}
+/* a phone held sideways is only a hand high: the game page gets all of it. "‹ Judos" goes back */
+@media(orientation:landscape) and (max-height:520px){
+body.v2:has(#friends:not(.hide)) #topbar,body.v2:has(#friends:not(.hide)) .tabs-nav,body.v2:has(section.gsec:not(.hide)>.gland:not(.hide)) #topbar,body.v2:has(section.gsec:not(.hide)>.gland:not(.hide)) .tabs-nav{display:none}
+.gland.gsl{position:fixed;inset:0;z-index:20;margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block;padding:14px max(16px,env(safe-area-inset-right)) 24px calc(46% + 18px)}
+.gsl .gshero{position:fixed;left:0;top:0;bottom:0;width:46%;height:auto;margin:0;border-radius:0 30px 30px 0}.gsl .gshero b{font-size:clamp(30px,5.4vw,50px);bottom:22px}.gsl .ghd{position:fixed;left:max(10px,env(safe-area-inset-left));top:10px}.gsl .gtag{margin:0 2px 10px;font-size:14px}.gsl .gcard{margin:0 0 12px;padding:12px}}
+
 /* game landings in Cream Clay */
 .gland{background:#FFD93D;color:#141414;margin:-12px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 40px;min-height:100vh;min-height:100dvh}
 .gland .glogo{display:none}
@@ -923,7 +940,7 @@ label[for=pfile],#pdel{display:none!important}
   <div class="nban" id="nban">
     <div class="fin"></div><div class="fire"></div><div class="fedge"></div>
     <h2>APOCALYPSE RUN</h2>
-    <p class="s">Answer fast. Outrun the meteor.<br>Up to 20 players.</p>
+    <p class="s">Answer fast. Outrun the meteor. <br>Up to 20 players.</p>
     <div id="bcars"></div>
     <div class="pn">
       <p class="lab">How do you want to race?</p>
@@ -3526,7 +3543,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".gban[data-gk]")
 function v2DayPick(){if(window.__pick)return window.__pick;const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);const n=V2K.length;return sshuf(V2K,"pick"+Math.floor(d/n))[d%n]}
 const im=(k,st,cl)=>`<img src="img/3d/${k}.png" alt="" class="${cl||""}" style="${st||""}">`;
 /* these cards show the game itself: three scenes from its own film, in the shape the phone is held */
-const SRF=["ensan","feud","run","brain","meme","yaard","draw"];
+const SRF=["ensan","feud","run","brain","meme","yaard","draw","bouta"];
 function srHTML(k){
   if(SRF.includes(k))return `<div class="sr sr-film">${[1,2,3].map(i=>`<picture style="--i:${i-1}"><source media="(orientation:landscape)" srcset="img/cards/${k}${i}-w.jpg?v=${k==="yaard"?2:1}"><img src="img/cards/${k}${i}-v.jpg?v=${k==="yaard"?2:1}" alt=""></picture>`).join("")}</div>`;
   if(k==="floor")return `<div class="sr" style="background:#060914"><style>@keyframes flA{0%,100%{transform:scale(1.03)}50%{transform:scale(1.09) translateX(1.2%)}}@keyframes flB{0%,100%{opacity:.1;transform:rotate(-16deg)}50%{opacity:.4;transform:rotate(10deg)}}@keyframes flC{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.sr-fl *{animation:none!important}}</style><div class="sr-fl" style="position:absolute;inset:0;overflow:hidden"><img src="img/floor-start.jpg?v=1" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;animation:flA 16s ease-in-out infinite"><div style="position:absolute;inset:0;background:linear-gradient(#050816f2 8%,#050816c0 30%,transparent 52%)"></div>${[[18,"#4ac6ff",0],[50,"#aa79ff",1.4],[80,"#4ac6ff",2.6]].map(([x,c,d])=>`<i style="position:absolute;left:${x}%;top:-10%;width:70px;height:95%;margin-left:-35px;background:linear-gradient(${c},transparent);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;animation:flB 7s ${d}s ease-in-out infinite"></i>`).join("")}<img src="img/floor-logo.webp?v=1" alt="The Floor" style="position:absolute;left:50%;top:7%;width:min(66%,300px);margin-left:calc(min(66%,300px)/-2);animation:flC 5s ease-in-out infinite"></div></div>`;
@@ -3873,7 +3890,7 @@ window.GN_ON=false;
 (()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();
 
 /* landing heroes */
-$("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
+$("friends").classList.add("gland");[["draw-land","draw"],["brain-land","brain"],["meme-land","meme"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.classList.add("gland");const g=V2G[k],h=document.createElement("div");if(k==="draw"||k==="meme"){/* the same world as the start screen */el.classList.add("gsl","gsl-"+k);h.className="gshero";h.innerHTML=`<img src="img/cards/${k}1-v.jpg?v=1" alt=""><i></i><b>${esc(g[0])}</b>`;el.querySelector(".glogo")?.remove();el.prepend(h);return}h.className="ghero2 burst";h.style.setProperty("--c",g[4]);h.style.setProperty("--d",g[5]);h.innerHTML=`<span class="who">${esc(g[1])}</span><span class="nm">${esc(g[0])}</span><img src="img/3d/${GIMG[k]}.png" alt="">`;const lg=el.querySelector(".glogo");if(lg)lg.after(h);else el.prepend(h)});
 
 renderJHome();
 

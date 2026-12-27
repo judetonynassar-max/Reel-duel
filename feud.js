@@ -265,7 +265,7 @@ function render(){if(!ROOT)return;const s=st();
 function renderTimer(){const s=st();if(!s||!ROOT)return;if(s.ph==="buzz"){const bz=$(".ff-buzz");if(bz&&bz.disabled&&S.buzzed!==s.tk&&hnow()>=s.armed){bz.disabled=false;bz.textContent="BUZZ!"}}const b=$("#ff-bar"),l=$("#ff-tl");if(!b)return;const tot={foans:10,sdans:10,play:15,steal:20,choose:10,fm1:20,fm2:25,fmpick:20,buzz:12}[s.ph]||10;const t=tleft();b.style.width=Math.min(100,t/tot*100)+"%";if(l)l.textContent=Math.ceil(t)+"s";
 }
 function showX(n){const o=document.createElement("div");o.className="ff-x";o.innerHTML="X".repeat(Math.max(1,Math.min(3,n))).split("").map(()=>"<i>X</i>").join("");ROOT.appendChild(o);setTimeout(()=>o.remove(),1500)}
-function menuHTML(){return `<div class="ff-menu"><button class="ff-btn w sm ff-back" data-a="close">‹ Judos</button><div class="ff-logo">AAYLE AA<br>FARED MAYLE</div><p class="ff-dim">Two teams. One survey. Guess what most people said.</p>
+function menuHTML(){return `<div class="ff-menu"><button class="ff-btn w sm ff-back" data-a="close">‹ Judos</button><div class="ff-logo">AAYLE AA <br>FARED MAYLE</div><p class="ff-dim">Two teams. One survey. Guess what most people said.</p>
   <div class="ff-card"><b>Friends Only</b><span>2-10 real players, no bots ever.</span><button class="ff-btn" data-a="cfr">Create room</button></div>
   <div class="ff-card"><b>Friends + Bots</b><span>Add bots to any team, pick Easy, Normal or Hard.</span><button class="ff-btn k" data-a="cbo">Create room</button></div>
   <form class="ff-in" data-form="join"><input id="ff-code" maxlength="4" placeholder="Room code" aria-label="Room code" autocapitalize="characters"><button class="ff-btn w">Join</button></form>
@@ -414,7 +414,8 @@ const CSS=`
 #ff .ff-dim{color:#c9b8ea;font-size:13px;font-weight:700;text-align:center;margin:4px 0}
 #ff .ff-mid,.ff-menu{margin:auto;text-align:center;max-width:420px;width:100%}#ff h1{font:900 22px Unbounded,sans-serif}
 #ff .ff-logo{font:900 34px/1.05 Unbounded,sans-serif;color:#F5C542;text-shadow:0 4px 0 #6B4EF0;margin:8px 0}
-#ff .ff-back{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top))}
+@media (orientation:landscape) and (max-height:520px){#ff .ff-menu{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#ff .ff-menu>*{grid-column:1/-1}#ff .ff-menu .ff-card{grid-column:auto;margin:6px 0}#ff .ff-menu .ff-logo{font-size:28px;margin:0}#ff .ff-menu .ff-logo br{display:none}#ff .ff-menu .ff-in{max-width:420px;width:100%;margin:4px auto 0}}
+#ff:has(.ff-menu) .ff-mute{top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));bottom:auto;transform:none}#ff .ff-back{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top))}
 #ff .ff-card{background:#221a52;border:3px solid #F5C542;border-radius:18px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;text-align:left}#ff .ff-card span{color:#c9b8ea;font-weight:700;font-size:13px}
 #ff .ff-in{display:flex;gap:8px}#ff .ff-in input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:3px solid #141414;padding:0 12px;font:900 17px Nunito,sans-serif;color:#141414}
 #ff .ff-lob{max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:8px}#ff .ff-lob h3{font:20px "Lilita One",sans-serif;margin:6px 0 0}
