@@ -106,3 +106,4 @@
 #ya .ya-big{-webkit-text-stroke:.2em #5A28E0;paint-order:stroke fill;text-shadow:0 .08em 0 #2A0F8A}#ya .ya-big small{-webkit-text-stroke:.16em #5A28E0}
 #ya .ya-b.go{font-size:19px}#ya .ya-time{font-size:19px;min-width:92px}#ya .ya-btns button{font-size:14px}#ya .ya-btns .j{font-size:17px}#ya .ya-q b{font-size:20px}
 @media (orientation:portrait){#ya .ya-logo{font-size:14.5vw}}@media (max-height:430px) and (orientation:landscape){#ya .ya-logo{font-size:36px}#ya .ya-b.go{font-size:17px}}
+#ya .ya-btns button.hot{background:#FF4F9A;color:#fff;border-color:#fff;animation:yaHot .55s infinite alternate}@keyframes yaHot{to{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){#ya .ya-btns button.hot{animation:none}}

@@ -96,3 +96,6 @@ Do this on one iPhone and one Android at least, over HTTPS, phone held firmly, r
 | Phone | System | Sport | Swings counted /30 | Twice | Others counted /30 | Feels late? |
 |---|---|---|---|---|---|---|
 | | | | | | | |
+
+## The range (28 December 2026)
+While the button is held, the phone sends how much power there is (`mv`, 0 to 1) and where the good part is (`z`) with its pose. The TV draws it (`range()` in `sports.js`) for bowling, golf, pitching, basketball and the bow. By touch, how long you hold is now really how hard it goes. In basketball too soft falls short and too hard goes over.

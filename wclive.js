@@ -1,6 +1,6 @@
 /* WEDDING CRASHERS · the room. Lobby, the referee's phone, everybody else's phones, the TV, somebody coming back, the host leaving, and the recording for the replay.
    Playing alone goes the same way, only without the internet. No screen here. */
-import {makeMatch,CFG} from "./wcsim.js?v=2";
+import {makeMatch,CFG} from "./wcsim.js?v=3";
 import {VEN,plan,rng} from "./wcplan.js?v=1";
 import {Lag} from "./jnet.js?v=1";
 const {min,max,round,floor,hypot,PI}=Math;

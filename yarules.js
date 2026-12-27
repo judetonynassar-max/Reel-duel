@@ -2,7 +2,7 @@
    ev  short events that never change again: [what, when, …]      ob  things that move freely: balls, eggs, orbs, carts      sc  the two teams' points */
 import {knock,later,toLocal} from "./yaphys.js?v=4";
 import {mod,clamp,inside,TAU} from "./yakit.js?v=1";
-import {unsafe,CART} from "./yaarena.js?v=1";
+import {unsafe,CART} from "./yaarena.js?v=2";
 const {sin,cos,abs,min,max,hypot,PI,round,floor,atan2}=Math,r1=v=>round(v*10)/10,r2=v=>round(v*100)/100;
 export function makeRules(map,W,r){const G={map,W,g:-9,ev:[],ob:[],sc:[0,0],team:new Map(),tb:0,gold:0,win:-1,x:{},host:false,mine:[],fx:[],last:0,W0:0};
   W.plates=W.cs.filter(c=>c.plate);G.dy=[];for(const c of W.cs)if(c.dyn)G.dy[c.obj]=c;
@@ -17,6 +17,7 @@ export function makeRules(map,W,r){const G={map,W,g:-9,ev:[],ob:[],sc:[0,0],team
   G.load=(p,first)=>{if(!p||!Array.isArray(p[0]))return;for(let i=G.ev.length;i<p[0].length;i++){G.ev.push(p[0][i]);G.apply(p[0][i])}p[1].forEach((a,i)=>{const o=G.ob[i];if(!o||!a)return;if(K.loadOb)return K.loadOb(o,a);const far=hypot(a[0]-o.x,a[1]-o.y,a[2]-o.z)>4,k=far?1:.35;o.x+=(a[0]-o.x)*k;o.y+=(a[1]-o.y)*k;o.z+=(a[2]-o.z)*k;o.vx=a[3];o.vz=a[4];o.s=a[5];o.by=a[6]});G.sc=p[2];G.tb=p[3];G.gold=p[4];G.win=p[5]};
   return G}
 const ownHead=(G,o,F,h=2.15)=>{const f=F.find(q=>q.id===o.by);if(!f)return false;o.x=f.b.x;o.y=f.b.y+h;o.z=f.b.z;return f};
+/* Bayd W Bayd: how far from its middle a nest still counts */export const NEST=3.9;
 export const RULE={
   18:{on(G,e){G.map.S.fall[e[2]]=e[1]},tick(G,dt,F){const S=G.map.S.fall,g=G.g;for(const f of F){const c=f.b.gnd;if(!c||c.col0==null)continue;const k=c.col0*4+c.row,t=S[k];if(t!=null&&g<t+3.4)continue;if(!c.ok)G.emit("f",g+.32,k);else if(c.slow&&(f.sl=f.sl===k?k:(f.sl=k,k))===k){const x=G.x;x["s"+k]=(x["s"+k]||0)+dt;if(x["s"+k]>.25){x["s"+k]=0;G.emit("f",g+1.5,k)}}}}},
   20:{init(G){G.ob=[{x:0,y:1.5,z:0,vx:0,vy:0,vz:0,s:1,sp:-9},{x:0,y:-60,z:0,vx:0,vy:0,vz:0,s:0,sp:0}]},on(G,e){if(e[0]==="g")G.sc[e[2]]++},
@@ -34,10 +35,13 @@ export const RULE={
     all(G,dt,F){for(const f of F)f.b.slow=1;G.ob.forEach((o,i)=>{if(o.s===1){const f=ownHead(G,o,F,i===10?2.35:2.1);if(f)f.b.slow=.86}})},
     tick(G,dt,F){const g=G.g,held=new Set(G.ob.filter(o=>o.s===1).map(o=>o.by));G.ob.forEach((o,i)=>{const gold=i===10,home=()=>{const s=gold?[0,0]:G.map.spots[o.hm];Object.assign(o,{x:s[0],y:gold?.9:.5,z:s[1],s:0,by:0,h:0,lay:0})};
         if(o.s===3){if(gold?g>45&&!G.x.gold:g>o.back){if(gold){G.x.gold=1;G.emit("gold",g)}home()}return}
-        if(o.s===0){o.lay=(o.lay||0)+dt;const s=gold?[0,0]:G.map.spots[o.hm];if(hypot(o.x-s[0],o.z-s[1])>.3&&o.lay>5)home();for(const f of F){if(held.has(f.id)||f.b.st===2||(f.no||0)>g)continue;if(hypot(f.b.x-o.x,f.b.z-o.z)<1.05&&abs(f.b.y-o.y+.5)<1.4){o.s=1;o.by=f.id;o.h=0;held.add(f.id);G.emit("k",g,f.id);break}}return}
+        if(o.s===0){o.lay=(o.lay||0)+dt;const s=gold?[0,0]:G.map.spots[o.hm];if(hypot(o.x-s[0],o.z-s[1])>.3&&o.lay>5)home();for(const f of F){if(held.has(f.id)||f.b.st===2||(f.no||0)>g)continue;if(hypot(f.b.x-o.x,f.b.z-o.z)<1.05&&abs(f.b.y-o.y+.5)<1.4){o.s=1;o.by=f.id;o.h=0;o.rel=f.grab?0:1;held.add(f.id);G.emit("k",g,f.id);break}}return}
         const f=F.find(q=>q.id===o.by);let drop=!f||f.b.st===2||f.b.y<-1.5;if(f&&!drop)for(const q of F)if(q.t!==f.t&&(q.b.grab===f.id||q.b.st===1&&hypot(q.b.x-f.b.x,q.b.z-f.b.z)<1.15)){drop=true;break}
         if(drop){if(f){f.no=g+1.2;o.x=f.b.x;o.z=f.b.z}held.delete(o.by);if(!f||f.b.y<-.5||abs(o.x)>23||abs(o.z)>17)home();else{o.y=max(.5,f.b.y+.5);o.s=0;o.by=0;o.lay=0}return}
-        const e=f.t?1:-1;if(hypot(f.b.x-e*17.4,f.b.z)<3.5){o.h+=dt;if(o.h>1.5){o.s=3;o.by=0;o.y=-60;o.back=g+4;G.emit("b",g,f.t,gold?3:1);if(G.gold)G.win=f.t}}else o.h=0;G.tb+=(f.t?-1:1)*dt*.01})},
+        /* Drop puts the egg down in front of you. In your own nest it counts at once, and standing in the nest for a moment is enough too */
+        const e=f.t?1:-1,nest=(x,z)=>hypot(x-e*17.4,z)<NEST,score=()=>{held.delete(o.by);o.s=3;o.by=0;o.y=-60;o.back=g+4;G.emit("b",g,f.t,gold?3:1);if(G.gold)G.win=f.t};if(!f.grab)o.rel=1;const put=f.grab&&o.rel,inn=nest(f.b.x,f.b.z);o.h=inn?o.h+dt:0;
+        if(put||o.h>.7){const x=clamp(f.b.x+sin(f.b.yaw)*2.3,-22.4,22.4),z=clamp(f.b.z+cos(f.b.yaw)*2.3,-14.3,14.3);if(inn||nest(x,z)){score();return}held.delete(o.by);f.no=g+1;Object.assign(o,{x,y:gold?.9:.5,z,s:0,by:0,h:0,lay:0});G.emit("d",g,f.id);return}
+        G.tb+=(f.t?-1:1)*dt*.01})},
     brain(o,G,F,rnd){const b=o.b,t=G.team.get(b.id),e=t?1:-1,mine=G.ob.find(q=>q.s===1&&q.by===b.id);if(mine)return {x:e*17.4+o.m.off,y:.1,z:o.m.off*1.4,fast:1};const m=o.m;if(m.egg&&m.egg.s===0&&rnd()<.97)return {x:m.egg.x,y:0,z:m.egg.z,fast:1};m.egg=null;
       if(m.off>.15){let c=null,cd=13;for(const q of G.ob)if(q.s===1){const f=F.find(v=>v.id===q.by);if(!f||f.t===t)continue;const d=hypot(f.b.x-b.x,f.b.z-b.z);if(d<cd){cd=d;c=f}}if(c)return {x:c.b.x+c.b.vx*.25,y:0,z:c.b.z+c.b.vz*.25,fast:1,dive:cd<3&&rnd()<.12}}
       let bd=1e9;for(const q of G.ob)if(q.s===0){const d=hypot(q.x-b.x,q.z-b.z)*(1+rnd()*.7)-(q.hm===10?8:0);if(d<bd){bd=d;m.egg=q}}return m.egg?{x:m.egg.x,y:0,z:m.egg.z,fast:1}:{x:m.off*4,y:0,z:m.off*9}}},

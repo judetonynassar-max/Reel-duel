@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./judosguard.js?v=8"></script><script src="./karttitle.js?v=2" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=8"></script><script src="./karttitle.js?v=2" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-of
 @keyframes jccf{from{opacity:0}}@keyframes jccp{from{transform:scale(.4);opacity:0}}@keyframes jccs{to{transform:translateY(-4px) rotate(8deg)}}
 @keyframes jccx{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 </style>
-<link rel="stylesheet" href="picass.css?v=1"><link rel="stylesheet" href="memesis.css?v=1"><link rel="stylesheet" href="mindmelt.css?v=1">
+<link rel="stylesheet" href="picass.css?v=1"><link rel="stylesheet" href="memesis.css?v=2"><link rel="stylesheet" href="mindmelt.css?v=1">
 <link rel="stylesheet" href="apocalypse.css?v=1">
 <style>
 @font-face{font-family:"Shrikhand";src:url(fonts/shrikhand.woff2) format("woff2");font-display:swap}@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}@font-face{font-family:"Baloo 2";src:url(fonts/baloo-2.woff2) format("woff2");font-weight:800;font-display:swap}@font-face{font-family:"Cabin Sketch";src:url(fonts/cabin-sketch.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -3108,7 +3108,7 @@ function landDraw(){const g=gx("draw"),old=g&&typeof g.coins==="number"?Math.max
 
 /* ================= MEMESIS ================= */
 /* the game lives in memesis.js, the 100 pictures and the robots' captions in mempics.js, img/memes */
-let MEMEL=null;const loadMeme=()=>MEMEL||(MEMEL=import("./memesis.js?v=1").then(m=>{GAMES.meme=m.default({$,esc,srand,sshuf,avHTML,roster,save,char:CHARX,peers:prPeers,me:prMe,now:prNow,one:gnOne,sfx:k=>{try{sfx(k)}catch(e){}},gx:()=>gx("meme"),toast:t=>{try{toastJ(t)}catch(e){}},join:n=>PR&&PR.code!=="solo"&&room?joinT(n):Promise.reject(new Error("local")),code:()=>PR?PR.code:"",alive:()=>!!PR&&PR.game==="meme",presence:x=>{try{PR&&PR.R.presence(x).catch(()=>{})}catch(e){}}})}).catch(e=>{MEMEL=null;throw e}));
+let MEMEL=null;const loadMeme=()=>MEMEL||(MEMEL=import("./memesis.js?v=2").then(m=>{GAMES.meme=m.default({$,esc,srand,sshuf,avHTML,roster,save,char:CHARX,peers:prPeers,me:prMe,now:prNow,one:gnOne,sfx:k=>{try{sfx(k)}catch(e){}},gx:()=>gx("meme"),toast:t=>{try{toastJ(t)}catch(e){}},join:n=>PR&&PR.code!=="solo"&&room?joinT(n):Promise.reject(new Error("local")),code:()=>PR?PR.code:"",alive:()=>!!PR&&PR.game==="meme",presence:x=>{try{PR&&PR.R.presence(x).catch(()=>{})}catch(e){}}})}).catch(e=>{MEMEL=null;throw e}));
 function landMeme(){loadMeme().then(()=>{$("meme-hof").innerHTML=GAMES.meme.wall()}).catch(()=>{})}
 
 const GAMES={};
@@ -3483,21 +3483,21 @@ window.JUDOS_AVSAVED=()=>{menuOld=false;try{if(STG)STG.sig=null;renderChip();if(
 $("go-feud").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Aayle aa Fared Mayle…";document.body.appendChild(l);
   try{const m=await jload("./feud.js?v=19");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-yaard").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ya Ard Nsha2e…";document.body.appendChild(l);
-  try{const m=await jload("./yaard.js?v=10");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./yaard.js?v=11");window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS);l.remove()}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-floor").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading The Floor…";document.body.appendChild(l);
   try{const m=await jload("./thefloor.js?v=9");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-sports").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Judos Sports…";document.body.appendChild(l);
-  try{const m=await jload("./sports.js?v=6");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./sports.js?v=7");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 /* matches played with the phone as a controller wait here for their coins */
 setTimeout(()=>{try{if(localStorage.getItem("judos-sports-due"))jload("./spprog.js?v=1").then(m=>{const c=m.claim(window.JUDOS);if(c)toastJ("+"+c+" coins from Judos Sports")}).catch(()=>{})}catch(e){}},7000);
 $("go-inside").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Inside Job…";document.body.appendChild(l);
-  try{const m=await jload("./insidejob.js?v=2");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./insidejob.js?v=3");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-golf").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Golf Gone Wild…";document.body.appendChild(l);
-  try{const m=await jload("./golf.js?v=1");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);await g;l.remove()}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./golf.js?v=2");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);await g;l.remove()}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-wedding").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Wedding Crashers…";document.body.appendChild(l);
-  try{const m=await jload("./wedding.js?v=2");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./wedding.js?v=3");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-oddone").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Odd One Out…";document.body.appendChild(l);
-  try{const m=await jload("./oddone.js?v=1");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./oddone.js?v=2");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ouwad").addEventListener("click",async()=>{await window.JROT("ouwad");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ouwad Khalfiye…";document.body.appendChild(l);
   try{const m=await jload("./ouwad.js?v=8");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-ensan").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Ensan Hayawan Shay2…";document.body.appendChild(l);
