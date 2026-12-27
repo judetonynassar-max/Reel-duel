@@ -2,7 +2,7 @@ import {own as ownGL} from "./judosfree.js?v=1";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=8";
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
 import {MAPS,LIST,reached,course} from "./yamaps.js?v=4";
 import {buildWorld,COL} from "./yaworld.js?v=5";
@@ -13,7 +13,7 @@ import {makeRules} from "./yarules.js?v=1";
 import {SYM,SYC,TOYS} from "./yaarena.js?v=1";
 import {shape} from "./yadraw.js?v=2";
 import {theme} from "./yapop.js?v=1";
-import * as NET from "./yanet.js?v=3";
+import * as NET from "./yanet.js?v=4";
 import {Lag} from "./jnet.js?v=1";
 import * as SND from "./yasound.js?v=3";
 const DT=1/120,{sin,cos,hypot,PI,min,max,abs}=Math,TAU=PI*2,ang=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI},ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v;

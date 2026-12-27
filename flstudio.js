@@ -2,7 +2,7 @@
    a lit bridge between them, a five-sided screen wall, one tall gallery and one short one, a gold winner's platform and an exit.
    It only shows what the rules decided (flcore.js). Nothing here can change a match, and if a picture fails the match goes on. */
 import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=8";
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
 import {bake,faces} from "./yacrowd.js?v=5";
 import {layout,cellsOf,COLS,neighbours,left,edges} from "./flcore.js?v=1";
 const PI=Math.PI,K=.74,EL="#4ac6ff",VI="#aa79ff",GR="#0b1022",ST="#3d587e",GO="#f7cb72";

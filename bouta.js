@@ -1,7 +1,7 @@
 import {own as ownGL,freeScene} from "./judosfree.js?v=1";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {paint} from "./judoslook.js?v=10";
+import {paint} from "./judoslook.js?v=11";
 import {now as netNow,Track} from "./jnet.js?v=1";
 import {fuse,fuseWorld} from "./jfuse.js?v=1";
 import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";

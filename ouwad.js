@@ -6,7 +6,7 @@ import * as G from "./owgen.js?v=3";
 import * as B from "./owbody.js?v=3";
 import * as SIM from "./owsim.js?v=5";
 import * as SND from "./owsound.js?v=1";
-import * as NET from "./ownet.js?v=2";
+import * as NET from "./ownet.js?v=3";
 import {Lag} from "./jnet.js?v=1";
 import * as PR from "./owprog.js?v=1";
 import * as UI from "./owui.js?v=6";
@@ -377,6 +377,6 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   return api}
 
 /* opened from the Judos home page, on top of everything, like the other games */
-export async function open(J){if(document.getElementById("ow"))return;if(!document.getElementById("ow-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ow-css";l.rel="stylesheet";l.href=new URL("./ouwad.css?v=3",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});
+export async function open(J){if(document.getElementById("ow"))return;if(!document.getElementById("ow-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ow-css";l.rel="stylesheet";l.href=new URL("./ouwad.css?v=4",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});
   const el=document.createElement("div");el.id="ow";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");let g=null;const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{g&&g.stop();back()};J.closeMe=close;const aj=J.autoJoin&&J.autoJoin.g==="ouwad"?J.autoJoin.c:"";if(aj)J.autoJoin=null;
   try{g=await start(el,{J,room:aj,onBack:back})}catch(e){back();throw e}if(!g)setTimeout(back,3500)}
