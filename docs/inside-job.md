@@ -13,6 +13,8 @@ A standalone Judos game for exactly 6 detectives, one shared screen and a phone 
 | `ijtv.js`, `ijphone.js`, `ijpuz.js`, `ijsound.js`, `ijui.js`, `ijprog.js` | Shared screen, phone terminal, 11 puzzles, sound, shared bits, progress and coins |
 | `insidejob.js`, `inside.css`, `insidejob.html` | Menu and door. `insidejob.html?tv=new` opens a shared screen directly, `?room=CODE` joins, `&reh` is a rehearsal |
 
+**Test alone with bots, no TV** (menu): `solo()` in `insidejob.js` opens the real shared screen (`insidejob.html?tv=new&reh&solo`) in a scaled frame, and joins it with the real phone page underneath. Always a rehearsal: nothing is counted, paid or kept for a reload. Leaving the app pauses the case.
+
 Tests: `node tests/inside.cjs [matches]`, `node tests/inside-cases.cjs`.
 
 ## Changed from the bible, and why

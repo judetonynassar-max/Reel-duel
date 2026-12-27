@@ -20,6 +20,9 @@ for(const s of ORDER){const g=makeGame(s,{players:men(3,false),seed:4,len:SPORTS
 /* and when a phone comes back, its owner plays on and the match still ends */
 for(const s of ORDER){const g=makeGame(s,{players:men(3,false),seed:9,len:SPORTS[s].len[0][1]});for(let k=0;k<150;k++)g.step(1/60);for(const p of["p0","p1","p2"])g.bot(p);for(let k=0;k<200&&!g.done;k++)g.step(1/60);g.back("p0");A(!g.P[0].bot&&g.P[1].bot,s+" seat back");let on=false;for(let k=0;k<60*400&&!g.done&&!on;k++){g.step(1/60);on=g.ctl(0).m!=="wait"}A(on||g.done,s+" the turn comes again");g.bot("p0");run(g,5400)}
 console.log("seats go to a bot and back in all sports");
+/* a match keeps its numbers in the same object as its methods: no number may hide a method (this froze archery and tennis once) */
+for(const s of ORDER)for(const n of[2,5]){const g=makeGame(s,{players:men(n,true),seed:3,len:SPORTS[s].len[0][1]});for(let k=0;k<60*90&&!g.done;k++)g.step(1/60);for(const o of[g,g.g].filter(Boolean)){const M=new Set();for(let p=Object.getPrototypeOf(o);p&&p!==Object.prototype;p=Object.getPrototypeOf(p))for(const k of Object.getOwnPropertyNames(p))M.add(k);for(const k of Object.keys(o))A(!M.has(k),s+": "+k+" hides a method")}for(const p of g.P){g.unhold(p.id);g.bot(p.id);g.back(p.id)}}
+console.log("no hidden methods");
 /* blocking */
 A(Sword.stops(0,90),"an upright baton stops a cut from the side");A(!Sword.stops(0,180),"but not one from above");A(Sword.stops(90,180));A(!Sword.stops(90,-90));A(Sword.stops(45,45)!==Sword.stops(45,-45),"mirrored");
 /* practice never ends and never scores */

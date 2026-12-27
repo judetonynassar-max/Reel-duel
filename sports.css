@@ -61,3 +61,5 @@
 .sp h2{font-family:inherit;line-height:1.15}.sp .big1,.sp .sp-big span{font-family:"Sport Text","Arial Narrow",sans-serif}.sp input[type=range]{min-height:0;padding:0;border:0;background:none}.sp .sg{flex:none}.sp .bt,.sp .sg button{font-family:inherit}
 @media(max-width:760px){.sp .sg button{padding:0 .55em}.sp .rws{gap:.7em}}
 .sp.tv .ros.two{display:grid;grid-template-columns:1fr 1fr;gap:.4em}.sp.tv .ros.two .sp-pl{min-width:0;padding:.3em .4em}.sp.tv .ros.two .sp-pl span{min-width:0;overflow:hidden}.sp.tv .ros.two .sp-pl b,.sp.tv .ros.two .sp-pl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(orientation:portrait){.sp.tv .ros.two{grid-template-columns:1fr}}
+
+.sp .sp-ring{flex:none}@media(max-height:480px){.sp .sp-ring{width:7.5em;height:7.5em;margin-bottom:.6em}.sp .sp-ring svg{height:3.4em}}

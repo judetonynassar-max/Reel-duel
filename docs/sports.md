@@ -10,6 +10,8 @@ Home › **Judos Sports** › Start. The TV page alone: `sports.html?tv`. A phon
 - **HTTPS.** Phones give their motion sensors to secure pages only. GitHub Pages is secure. `http://192.168.…` is not, and will only show the touch controls.
 - No phones around? *Play here* runs a match on one device with touch or the keyboard.
 
+**No TV: test alone.** On a phone, *Test alone with bots, no TV* shows the match on the phone itself, against bots. *Swing the phone* uses the real movement controls and calibration, *Play with touch* does not need them.
+
 ## Controls
 | Sport | Motion | Touch | Rules here |
 |---|---|---|---|

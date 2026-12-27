@@ -18,7 +18,7 @@ class Sport{
     const o={k:a.k,pw:num(a.pw,0,1,.5),sp:num(a.sp,-1,1),ax:num(a.ax,-1,1),ay:num(a.ay,-1,1),off:num(a.off,-1,1),tm:num(a.tm,-.6,.6),sd:num(a.sd,-1,1),an:num(a.an,-360,360),i:num(a.i,0,20)|0,ty:typeof a.ty==="string"?a.ty.slice(0,8):"",lag:num(a.lag,0,.25),tch:a.tch?1:0};return this.on(p.i,o,c)||"ok"}
   pose(id,p){const q=this.P.find(p=>p.id===id);if(!q||!p)return;const L=this.L[q.i];L.x=num(p.x,-1,1,L.x);L.y=num(p.y,-1,1,L.y);L.g=num(p.g,-360,360,L.g);L.v=num(p.v,0,3000,0);if(p.h!=null)L.h=p.h?1:0;if(Array.isArray(p.d)&&p.d.length===3&&p.d.every(Number.isFinite))L.d=p.d.map(x=>clamp(x,-1,1));L.t=this.t}
   /* a phone went away or took a call: nothing stays pressed */
-  let(id){const q=this.P.find(p=>p.id===id);if(q){this.L[q.i].h=0;this.drop&&this.drop(q.i)}}
+  unhold(id){const q=this.P.find(p=>p.id===id);if(q){this.L[q.i].h=0;this.drop&&this.drop(q.i)}}
   step(dt){if(this.done)return;this.t+=dt;if(this.q.length){const due=this.q.filter(x=>x[0]<=this.t);if(due.length){this.q=this.q.filter(x=>x[0]>this.t);due.forEach(x=>x[1]())}}this.tick(dt)}
   /* replace somebody by a bot, for good */
   bot(id){const p=this.P.find(p=>p.id===id);if(p&&!p.bot){p.bot=true;p.off=true;this.L[p.i].h=0;/* it may be this very player's turn */this.wait(.6,()=>this.go&&this.go(p.i))}}
@@ -270,7 +270,7 @@ class CupSim extends Sport{
   bot(id){super.bot(id);this.g.bot(id)}
   back(id){super.back(id);const p=this.g&&this.g.P.find(p=>p.id===id);if(p&&!this.P.find(p=>p.id===id).bot){p.off=true;this.g.back(id)}}
   ctl(i){const k=this.m.indexOf(i);if(k<0||this.g.done)return{m:"wait",tk:"c",now:this.who(this.m[0])+" vs "+this.who(this.m[1])};return this.g.ctl(k)}
-  act(id,a){return this.g.act(id,a)}pose(id,p){this.g.pose(id,p)}let(id){this.g.let(id)}
+  act(id,a){return this.g.act(id,a)}pose(id,p){this.g.pose(id,p)}unhold(id){this.g.unhold(id)}
   tick(dt){this.g.step(dt);for(const e of this.g.ev.splice(0)){if(e.k==="end")continue;const o={...e};for(const f of["i"])if(typeof o[f]==="number")o[f]=this.m[o[f]];this.ev.push(o)}if(this.g.done&&!this.wt){this.wt=1;const w=this.g.pl.indexOf(1);this.g.sc.forEach((s,k)=>this.tot[this.m[k]]+=s);this.g.P.forEach((p,k)=>{const st=this.P[this.m[k]].st;for(const q in p.st)st[q]=(st[q]||0)+p.st[q]});this.cup.win(this.m[w]);this.wait(1.2,()=>{this.wt=0;this.next()})}}
   hud(){const h=this.g.hud();h.chips=[[this.cup.w>=0?"Final":this.cup.name,""],...h.chips];return h}
   frame(){const f=this.g.frame();f.a=f.a.map(a=>({...a,i:this.m[a.i]}));for(const k of["held"])if(f[k]>=0)f[k]=this.m[f[k]];if(f.ring)f.ring.i=this.m[f.ring.i];f.duo=this.m.slice();return f}

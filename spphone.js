@@ -1,7 +1,7 @@
 /* JUDOS SPORTS · the phone as a controller. A light page without any 3D: who I am, how I hold it, permission, calibration, then the controls of the sport.
    It only reports what the hand does. The TV decides what that means. */
 import {Motion,Calibration,askPermission,listen,verify,clamp} from "./spmotion.js?v=1";
-import {makePad,icon} from "./sppad.js?v=1";
+import {makePad,icon} from "./sppad.js?v=2";
 import {join,cleanCode} from "./spnet.js?v=1";
 import {prog,okResult} from "./spprog.js?v=1";
 import {SPORTS,ORDER} from "./spinfo.js?v=1";

@@ -15,7 +15,7 @@ export function makePad(root,o){
   const send=(a,ok)=>o.send({tk:c.tk,...a,...(touch()?{tch:1}:{})},ok),say=(t,cls="")=>{const e=$(".say");if(e){e.textContent=t;e.className="say "+cls}};
   const row=(k,lab,v,x="")=>`<div class="rw" data-k="${k}"><button data-d="-1" aria-label="${lab} left">◀</button><div class="trk" role="slider" tabindex="0" aria-label="${lab}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="${Math.round(v*100)}"><b>${lab}</b><i style="left:${50+v*44}%"></i></div><button data-d="1" aria-label="${lab} right">▶</button></div>`;
   /* ---------------- the page for one kind of turn ---------------- */
-  function draw(){const w=W[c.m],T=touch();meter=null;held=0;fired=false;trail=[];root.dataset.m=c.m;if(!w){root.innerHTML=o.waiting?o.waiting(c):`<div class="hold0">${icon("wait")}<b>${c.now?esc(c.now)+" is playing":c.soon?"Get ready":"Wait"}</b></div>`;return}
+  function draw(){const w=W[c.m],T=touch();meter=null;held=0;fired=false;trail=[];root.dataset.m=c.m;if(!w){root.innerHTML=o.waiting?o.waiting(c):`<div class="hold0">${icon("wait")}<b>${c.now?esc(c.now)+(c.now==="You"?" are playing":" is playing"):c.soon?"Get ready":"Wait"}</b></div>`;return}
     let mid="";if(c.m==="bowl")mid=row("off","Stand",sel.off)+row("ax","Aim",sel.ax)+(T?row("sp","Curve",sel.sp):"");
     if(c.m==="golf")mid=`${c.putt?"":`<div class="rw" data-k="club"><button data-d="1" aria-label="Shorter club">◀</button><div class="clb"><b>${esc(c.clubs[c.club])}</b><small>${c.dist} m to the flag${c.wind?" · wind "+c.wind:""}</small></div><button data-d="-1" aria-label="Longer club">▶</button></div>`}${row("ax","Aim",sel.ax)}`;
     if(c.m==="hoop")mid=row("ax","Aim",sel.ax);
