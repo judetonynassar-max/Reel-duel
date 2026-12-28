@@ -1,8 +1,8 @@
-# The Judos home trailer: list E is the edit (beat, length, game, second in its film). python3 cut.py v|w|h draws it, score.py makes the music.
+# Trailer 1: list E is the edit. python3 cut.py v|w|h draws it, score.py makes the music. Trailers 2 and 3: python3 alt.py 2|3 v|w|h, with s2.py and s3.py
 import cv2,numpy as np,cairocffi as C,math,sys,subprocess,os
 fmt=sys.argv[1]; stills=[float(x) for x in sys.argv[2:]]
 W,H={'v':(640,1136),'w':(1108,512),'h':(640,900)}[fmt]
-R='/home/claude/reel-duel/img/';FB=15
+KO=0;R='/home/claude/reel-duel/img/';FB=15
 YEL=(0x3D,0xD9,0xFF) # bgr
 INK=(0x14,0x14,0x14)
 s='w' if fmt=='w' else 'v'
@@ -144,7 +144,7 @@ def raw(e,t):
     b,n,k,a,o,lg=e
     if k=='kart':
         if a=='LOGO':
-            f=src(k).at(20.9+t)
+            f=src(k).at(20.9+KO+t)
             return cover(f,W,H) if fmt=='w' else slant(f[:,:585],f[:,520:],0,1)
         return cover(src(k).at(a[0]+t),W,H) if fmt=='w' else slant(src(k,'a').at(a[0]+t),src(k,'b').at(a[1]+t),.5,.5)
     if k=='town':
