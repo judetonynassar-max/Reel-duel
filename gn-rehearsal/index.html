@@ -12,15 +12,15 @@ button,select{font:900 15px Nunito,sans-serif;min-height:46px;border:2px solid #
 @media(orientation:landscape){#fly{display:block}#pn{top:0;left:auto;width:min(420px,60vw);display:none}.open #pn{display:grid}#pv{top:0;left:50%;transform:translateX(-50%);width:min(430px,100vw);height:100%}.ph::before{content:"";position:fixed;inset:0;background:#000d;z-index:19}.open.ph #pv{left:max(0px,calc((100vw - 420px)/2))}.open #fly{right:auto;left:max(8px,env(safe-area-inset-left))}}
 </style></head><body><section id="gamenight"></section>
 <div id="home"><div><h1>Game Night rehearsal</h1><p>Your phone becomes the TV, and 8 simulated friends play. No real coins, scores or rooms are touched. Turn your sound on.</p>
-<button class="go" data-s="full" disabled>Full rehearsal<small>The whole night in order. It runs by itself, commercials included.</small></button><button data-s="quick" disabled>Quick test<small>Jump to any round, vote, elimination or commercial break.</small></button><p id="save" role="status"></p><progress id="bar" value="0" max="37" style="width:100%;height:14px;accent-color:#FFD23F"></progress><p id="msg">Loading the studio</p><button onclick="location.href='../'">Back to JUDOS</button></div></div>
+<button class="go" data-s="full" disabled>Full rehearsal<small>The whole night in order. It runs by itself, commercials included.</small></button><button data-s="quick" disabled>Quick test<small>Jump to any round, vote, elimination or commercial break.</small></button><button data-s="tv" disabled>TV only test<small>No phones. You type the scores, count the hands and tap who shouted first.</small></button><p id="save" role="status"></p><progress id="bar" value="0" max="37" style="width:100%;height:14px;accent-color:#FFD23F"></progress><p id="msg">Loading the studio</p><button onclick="location.href='../'">Back to JUDOS</button></div></div>
 <button id="fly">Controls</button><iframe id="pv" title="Player phone"></iframe>
 <div id="pn" hidden><div id="now" aria-live="polite"></div>
 <div class="r"><button data-v="tv" aria-pressed="true">TV preview</button><button data-v="ph" aria-pressed="false">Player preview</button><select id="who" aria-label="Which player"></select></div>
-<div class="r"><button class="go" data-c="next">Next</button><button data-c="auto">Run by itself</button><button data-c="short">Short timers</button></div>
+<div class="r"><button class="go" data-c="next">Next</button><button data-c="auto">Run by itself</button><button data-c="short">Short timers</button><button data-c="solo">TV only</button></div>
 <div class="r" id="adc"></div>
 <h2>Jump to</h2><div class="r"><button data-c="finish">Finish this round</button><button data-c="ads">Next commercial break</button><button data-c="malek">Replay Malek's announcement</button><button data-c="round">Next round</button><button data-c="vote">Vote result</button><button data-c="elim">Elimination</button><button data-c="scores">Send everyone's scores</button><button data-c="timer">Skip the timer</button><button data-c="finale">Grand finale</button><button data-c="champ">Champion</button></div>
 <div class="r"><select id="jump" aria-label="Jump to any screen"></select></div>
 <h2>Watch one commercial</h2><div class="r"><select id="ad" aria-label="Commercial"></select><button data-c="clip" style="flex:0 0 auto">Play</button></div>
 <div class="r"><button data-c="restart">Restart the test</button></div></div>
 <div id="clip"><video playsinline controls></video><div><b></b><button>Close</button></div></div>
-<script type="module" src="test.js?r=my7q0gng"></script></body></html>
+<script type="module" src="test.js?r=my7sx6i2"></script></body></html>
