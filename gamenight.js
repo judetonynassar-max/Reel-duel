@@ -5,13 +5,15 @@ import {createStage,portraits,LOOKS} from "./gnstage.js?v=12";
 import {episode} from "./gnflow.js?v=1";
 import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
+import {ADS,length as adsLength} from "./gnadlist.js";
+import * as AD from "./gnads.js";
 import {cupPicture} from "./gncup.js?v=3";
 import {look as lookTurn,warmLook,tabView,lobbyView,poser} from "./gnlooks.js?v=3";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
 let I=null,G=null,THREE=null,AV3=null,pic=null,pose=null,TV=null;
 const $=id=>document.getElementById(id),now=()=>Date.now();
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ns=k=>(I&&I.ns||"")+k,/* a rehearsal keeps its own notes */store={get(k){try{return JSON.parse(localStorage.getItem(ns(k)))}catch(e){return null}},set(k,v){try{localStorage.setItem(ns(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(ns(k))}catch(e){}}};
 /* ---------- pure helpers (tested) ---------- */
 export function gameNightJoinUrl(code,href=location.href){const c=String(code||"").toLowerCase();if(!/^[a-z0-9]{4}$/.test(c))throw new Error("Invalid Game Night room code");const u=new URL(href);if(!/^https?:$/.test(u.protocol))throw new Error("Game Night QR joining requires the hosted Judos URL");u.hash="gn="+c;return u.href}
 export const eligible=s=>s.tpl==="judge"?s.judges:s.tpl==="scores"?s.who:s.tpl==="vote"||s.tpl==="fvote"?s.voters:s.tpl==="race"?s.fin:null;
@@ -36,10 +38,11 @@ const busy=t=>{const el=$("gamenight");if(el&&(!TV||!el.querySelector(".gl")))ho
 async function open(code){if(!I.room())throw new Error("Can't reach the game server. Check your internet.");return I.joinT("gnight-"+code)}
 function shell(cls){let o=$("gnlive");if(o)o.remove();o=document.createElement("div");o.id="gnlive";o.innerHTML=cls==="tv"?`<div class="gtv dk" id="gntv"><div id="gnbg" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"></div><div class="ui" id="gnui"></div><div id="hc"></div></div>`:`<div class="gph dk" id="gnph"></div>`;document.body.appendChild(o);return o}
 /* ---------- host: create or resume ---------- */
-async function host(saved){SH.audioUnlock();busy(saved?"Resuming your show":"Opening your room");const code=saved?saved.code:I.newCode();let R;try{R=await open(code);await loadArt()}catch(e){console.error("Game Night host",e);return home("Couldn't open a room. Check your internet and try again.")}
+async function host(saved){SH.audioUnlock();if(I.breaks)AD.unlock();busy(saved?"Resuming your show":"Opening your room");const code=saved?saved.code:I.newCode();let R;try{R=await open(code);await loadArt()}catch(e){console.error("Game Night host",e);return home("Couldn't open a room. Check your internet and try again.")}
   G={tv:true,R,code,S:saved?saved.S:{gid:now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],inp:{},remote:null,lk:lookTurn()},H:saved?saved.H:{pend:{},qs:null},T:[],sig:"",ui:null,hc:"",cmd:{},cache:{},stage:null,acts:{}};
   G.jt=now();G.L=fresh();shell("tv");R.presence({nm:"Game Night TV",host:true,tv:true,jt:G.jt,hb:now(),st:pubState()}).catch(()=>{});R.onPeers(()=>{collect();draw()});G.beat=setInterval(()=>{pub({hb:now()});G.sig="";draw()},4000);
   try{const q=qrcode(0,"M");q.addData(gameNightJoinUrl(code),"Byte");q.make();G.qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){console.error("Game Night QR",e);G.qr=null}
+  if(I.breaks||G.S.inp.ads)try{G.ads=AD.player($("gntv"),{logo:LOGO,muted:SH.isMuted})}catch(e){console.error("Game Night commercials",e)}
   bind();awake();if(!SH.isMuted())SH.bedStart();if(saved){startStage();enter(G.S.sid,G.S.k||0,true)}else draw(true)}
 const fresh=()=>({subs:new Set(),closed:false,landed:false,front:false,full:false,lit:false,spin:null,beat:0,counted:false,talk:false,cut:false,confirm:null,timer:null,race:[],paused:false});
 const ids=()=>G.S.roster.map(r=>r.id);
@@ -49,7 +52,7 @@ const at=(S=G.S)=>{const e=eps(S),i=e.findIndex(s=>s.id===S.sid);return i<0?0:i}
 const later=(f,ms)=>G.T.push(setTimeout(()=>{if(G){f();draw()}},ms)),every=(f,ms)=>G.T.push(setInterval(()=>{if(G){f();draw()}},ms)),clearT=()=>{G.T.forEach(t=>{clearTimeout(t);clearInterval(t)});G.T=[]};
 const fx=k=>SH.fx(k),akey=(S,s)=>S.gid+":"+s.id+(s.tpl==="race"?":"+(S.q?S.q.i:0):"");
 function save(){store.set("gn-host",{t:now(),code:G.code,S:G.S,H:G.H})}
-function pubState(){const S=G.S,L=G.L,t=L.timer;return{gid:S.gid,ph:S.ph,lk:S.lk||null,roster:S.roster,inp:S.inp,remote:S.remote,sid:S.sid||null,k:S.k||0,end:S.end||null,q:S.q?{i:S.q.i,ph:S.q.ph,c:S.q.c,q:S.q.q,o:S.q.o,a:S.q.ph>=2?S.q.a:null,p:S.q.ph>=2?S.q.p:null}:null,ps:L.paused?1:0,sb:[...L.subs],cl:L.closed?1:0,ld:L.landed?1:0,fr:L.front?1:0,fu:L.full?1:0,sp:L.spin?1:0,cu:L.cut?1:0,tm:t?[t.left,t.run?1:0,t.started?1:0,t.done?1:0]:null,cf:L.confirm?{t:L.confirm.t,x:L.confirm.x,y:L.confirm.y}:null,off:offline()}}
+function pubState(){const S=G.S,L=G.L,t=L.timer;return{gid:S.gid,ph:S.ph,ad:S.ad||null,lk:S.lk||null,roster:S.roster,inp:S.inp,remote:S.remote,sid:S.sid||null,k:S.k||0,end:S.end||null,q:S.q?{i:S.q.i,ph:S.q.ph,c:S.q.c,q:S.q.q,o:S.q.o,a:S.q.ph>=2?S.q.a:null,p:S.q.ph>=2?S.q.p:null}:null,ps:L.paused?1:0,sb:[...L.subs],cl:L.closed?1:0,ld:L.landed?1:0,fr:L.front?1:0,fu:L.full?1:0,sp:L.spin?1:0,cu:L.cut?1:0,tm:t?[t.left,t.run?1:0,t.started?1:0,t.done?1:0]:null,cf:L.confirm?{t:L.confirm.t,x:L.confirm.x,y:L.confirm.y}:null,off:offline()}}
 const offline=()=>{if(G.S.ph!=="show")return[];const m=seatPeers();return ids().filter(p=>!m.has(p))};
 /* ---------- host: what the phones sent ---------- */
 function collect(){if(!G||!G.tv)return;const S=G.S,L=G.L,m=seatPeers();
@@ -58,11 +61,11 @@ function collect(){if(!G||!G.tv)return;const S=G.S,L=G.L,m=seatPeers();
   if(S.ph==="show"){const s=step();if(s.tpl==="loser"&&!L.spin){const p=m.get(s.lose),a=p&&p.presence.act;if(a&&a.v==="spin"&&a.key===akey(S,s))ORG.spin()}}
   const r=S.remote&&m.get(S.remote),c=r&&r.presence.cmd;if(c&&c.n&&c.n!==G.cmd.n){const first=G.cmd.n===undefined&&now()-c.n>8000;G.cmd.n=c.n;if(!first&&c.sid===(S.sid||null)&&ORG[c.a]&&!["closeRoom","quit","sound","full"].includes(c.a))ORG[c.a](c.v)}}
 /* ---------- host: moving through the show ---------- */
-function startShow(){const S=G.S;if(S.roster.length<MINP)return;const go=()=>{S.ph="show";S.inp={};window.GN_ON=true;startStage();enter("title",0)};const wait=S.roster.filter(r=>!G.ready.has(r.id));
+function startShow(){const S=G.S;if(S.roster.length<MINP)return;const go=()=>{S.ph="show";S.inp=G.ads?{ads:1}:{};window.GN_ON=true;startStage();enter("title",0)};const wait=S.roster.filter(r=>!G.ready.has(r.id));
   wait.length?ask(wait.length===1?"One player isn't ready":wait.length+" players aren't ready",wait.map(r=>r.nm).join(", ")+". Nobody can join after the show starts.","Start anyway",go):go()}
 function startStage(){window.GN_ON=true;if(G.stage)return;try{G.stage=createStage({THREE,AV3,SH,el:$("gntv"),people:G.S.roster.map(r=>({id:r.id,nm:r.nm,look:r.look||{}}))});G.stage.snap=true;G.stage.play()}catch(e){console.error("Game Night stage",e);I.toast("This screen can't show the 3D studio. The show still works.")}}
 function talk(line){if(!line)return;const L=G.L;L.talk=true;SH.speak(LINES[line].en,()=>{if(G&&G.L===L){L.talk=false;draw()}})}
-function enter(sid,k=0,resumed){clearT();SH.hush();const S=G.S;S.sid=sid;S.k=k;const L=G.L=fresh();if(!resumed)G.H.pend={};let s=step();
+function enter(sid,k=0,resumed){clearT();SH.hush();if(G.ads){G.ads.stop();if(G.stage)G.stage.play()}const S=G.S;S.sid=sid;S.k=k;const L=G.L=fresh();if(!resumed)G.H.pend={};let s=step();
   if(s.tpl==="draw"&&k===0&&!resumed){const o=ids();for(let a=o.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[o[a],o[b]]=[o[b],o[a]]}S.inp=Object.assign({},S.inp,{order:o});s=step()}
   Object.keys(G.H.pend).forEach(p=>L.subs.add(p));
   if(s.line&&!resumed){if(!s.hold){L.cut=true;later(()=>{L.cut=false;L.talk=false;SH.hush()},5600)}talk(s.line)}
@@ -71,12 +74,23 @@ function enter(sid,k=0,resumed){clearT();SH.hush();const S=G.S;S.sid=sid;S.k=k;c
   if(["play","prep","duel"].includes(s.tpl)||SH.isMuted())SH.bedStop();else SH.bedStart();
   if(s.tpl==="suspense"){every(()=>L.beat++,4000);every(()=>fx("heart"),1300);later(()=>next(),60000)}
   if(s.tpl==="award")later(()=>{L.counted=true;fx("ding")},1100);
-  if(s.tpl==="race")startRace(resumed);cueFx(s);collect();save();draw(true)}
+  if(G.ads){const e=eps(),n=e.slice(at(),at()+(I.adsAhead||e.length)).filter(x=>x.tpl==="ads");n.forEach(x=>AD.keep(x.vids))}
+  if(s.tpl==="ads")startAds(s,resumed);else if(!resumed)G.S.ad=null;if(s.tpl==="race")startRace(resumed);cueFx(s);collect();save();draw(true)}
 function runTimer(){const L=G.L,t=L.timer;every(()=>{if(!t.run)return;t.left=Math.max(0,t.left-1);G.H.tm=t;if(t.left%10===0)save();if(t.left<=10&&t.left)fx("tick");if(!t.left){t.run=false;t.done=true;fx("drum");if(step().tpl==="prep")later(()=>next(),500)}},1000)}
 function cueFx(s){const L=G.L;if(s.tpl==="draw")return drawTeams(s);if(s.tpl==="intro"){L.lit=false;return later(()=>{L.lit=true;fx("lamp");fx("cheer")},1100)}
   if(["judgeReveal","reveal"].includes(s.tpl)){[0,620,1240].forEach(t=>later(()=>fx("heart"),t));later(()=>fx("ding"),1950)}else if(["studio","judgeTotal","champ","finaleIntro"].includes(s.tpl))fx("cheer");else if(s.tpl==="title"||s.tpl==="teams")fx("drum");else if(s.tpl==="result")later(()=>fx("ooh"),2200)}
 function drawTeams(s){const L=G.L,left=s.teams.slice(G.S.k).flatMap(t=>t.m);L.landed=L.front=false;let t=0,d=95,last="";while(t<3300){later(()=>{let a,b,n=0;do{a=left[Math.floor(Math.random()*left.length)];b=left[Math.floor(Math.random()*left.length)]}while(left.length>2&&(a===b||a+b===last)&&n++<20);last=a+b;L.race=[a,b];fx("tick")},t);t+=d;d*=1.1}later(()=>{L.landed=true;fx("lamp")},t+150);later(()=>{L.front=true;fx("cheer")},t+1500)}
 function next(){const s=step(),S=G.S;G.L.confirm=null;if(s.n>1&&S.k+1<s.n){clearT();S.k++;cueFx(s);save();return draw()}const e=eps(),n=e[at()+1];if(n&&n.tpl!=="ended")enter(n.id,0)}
+/* ---------- commercial break: studio, Malek, 3-2-1, the videos in order, welcome back ---------- */
+const adTime=(s,i)=>adsLength(s.vids.slice(i)),onAir=L=>()=>G&&G.L===L;
+function startAds(s,resumed){const S=G.S,L=G.L,ok=onAir(L),i=resumed&&S.ad&&S.ad.sid===s.id&&S.ad.ph!=="back"?S.ad.i:0;L.timer={left:adTime(s,i),run:false,started:true,done:false};if(!G.ads)return later(()=>next(),1500);
+  G.ads.prepare(s.vids[i]);if(resumed&&S.ad&&S.ad.sid===s.id&&["play","back"].includes(S.ad.ph))return S.ad.ph==="back"?adBack(s):playAd(s,i);
+  S.ad={sid:s.id,i:0,ph:"wide"};fx("cheer");later(()=>{S.ad={sid:s.id,i:0,ph:"say"};L.talk=true;let went=0;const go=()=>{if(went++||!ok()||S.ad.ph!=="say")return;L.talk=false;adCount(s)};SH.speak(LINES["ad"+s.slot].en,()=>setTimeout(go,500));later(go,17000)},2000)}
+function adCount(s){clearT();SH.hush();SH.bedStop();const S=G.S,L=G.L,say=(t,ms)=>later(()=>{if(t.length>1)SH.speak(t);else{G.ads.number(t);fx("tick");SH.speak({3:"Three",2:"Two",1:"One"}[t])}},ms);S.ad={sid:s.id,i:0,ph:"count"};G.ads.count();fx("drum");say("Commercial break in",150);say("3",1900);say("2",2900);say("1",3900);later(()=>playAd(s,0),4900);draw()}
+function playAd(s,i){clearT();SH.hush();SH.bedStop();const S=G.S,L=G.L,ok=onAir(L);L.paused=L.talk=false;S.ad={sid:s.id,i,ph:"play"};L.timer.run=true;L.timer.left=adTime(s,i);G.ads.play(s.vids[i],s.vids[i+1],why=>{if(!ok())return;if(why!=="ok")console.warn("Commercial "+s.vids[i]+" skipped: "+why);i+1<s.vids.length?playAd(s,i+1):adBack(s)});G.ads.open();later(()=>{if(G.stage)G.stage.stop()},900);
+  every(()=>{const l=G.ads.left();if(l!=null)L.timer.left=Math.round(l)+adTime(s,i+1)},1000);save();draw()}
+function adBack(s){clearT();SH.hush();const S=G.S,L=G.L,ok=onAir(L);L.paused=false;L.timer.run=false;L.timer.left=0;S.ad={sid:s.id,i:s.vids.length-1,ph:"back"};if(G.stage)G.stage.play();G.ads.back();SH.audioUnlock();fx("drum");save();
+  later(()=>{G.ads.off();fx("cheer")},900);later(()=>{G.ads.open();if(!SH.isMuted())SH.bedStart();S.ad=Object.assign({},S.ad,{sub:1});L.talk=true;let went=0;const go=()=>{if(went++||!ok())return;L.talk=false;next()};SH.speak(LINES["back"+s.slot%3].en,()=>setTimeout(go,900));later(go,13000)},3000);draw()}
 function put(key,val){G.S.inp=Object.assign({},G.S.inp,{[key]:val})}
 /* closing a form is the moment the values count */
 function close(){const s=step(),L=G.L,o={};(eligible(s)||[]).forEach(p=>{if(L.subs.has(p)&&valid(s,G.H.pend[p]))o[p]=G.H.pend[p]});put(s.key,o);L.closed=true;save()}
@@ -90,17 +104,19 @@ export function raceWinner(fin,c,order=[]){const top=Math.max(...c),t=fin.filter
 function moveOn(){const S=G.S,s=step();if(G.L.paused)return later(moveOn,500);const won=s.goal&&Math.max(...S.q.c)>=s.goal;if(!won&&S.q.i+1<G.H.qs.length){S.q={i:S.q.i+1,c:S.q.c};return ask1()}if(s.goal)put("cb",{w:raceWinner(s.fin,S.q.c,G.L.order),c:S.q.c});else put("race",S.q.c);enter(eps()[at()+1].id)}
 /* ---------- host controls: the TV itself, or the phone that holds the remote ---------- */
 const ask=(t,x,y,f)=>{G.L.confirm={t,x,y,f};draw()};
-const ORG={start:()=>startShow(),next(){const s=step(),L=G.L,T=L.timer;if(L.cut||s.tpl==="race"||s.tpl==="suspense"&&false)return;if(s.tpl==="draw"&&!L.front||["wheel","loser"].includes(s.tpl)&&!L.full||["play","duel"].includes(s.tpl)&&T&&!T.done||eligible(s)&&eligible(s).length&&!L.closed)return;next()},
+const ORG={start:()=>startShow(),next(){const s=step(),L=G.L,T=L.timer;if(L.cut||s.tpl==="ads"||s.tpl==="race"||s.tpl==="suspense"&&false)return;if(s.tpl==="draw"&&!L.front||["wheel","loser"].includes(s.tpl)&&!L.full||["play","duel"].includes(s.tpl)&&T&&!T.done||eligible(s)&&eligible(s).length&&!L.closed)return;next()},
   skipstep(){const n=eps()[at()+1];if(n)enter(n.id)},skipcut(){G.L.cut=false;G.L.talk=false;SH.hush();draw()},
   name(v){const s=step();if(!s.nk)return;put("names",Object.assign({},G.S.inp.names,{[s.nk]:String(v||"").trim().slice(0,22)}));save();draw()},
   tstart(v){if(typeof v==="string")ORG.name(v);const t=G.L.timer;if(!t||t.started)return;t.started=t.run=true;SH.bedStop();runTimer();draw()},tpause(){const t=G.L.timer;if(t&&!t.done){t.run=!t.run;save();draw()}},
   tstop(){if(step().scn||!G.L.timer)return;ask("Stop the timer?","The countdown ends now for everyone.","Stop the timer",()=>{const t=G.L.timer;t.run=false;t.done=true;fx("drum")})},tadd(){G.L.timer={left:1800,run:false,started:false,done:false};draw()},
   close(){const s=step(),L=G.L,m=(eligible(s)||[]).filter(p=>!L.subs.has(p));m.length?ask(m.length===1?"One player hasn't sent yet":m.length+" players haven't sent yet",m.map(nameOf).join(", ")+". "+(s.tpl==="judge"?"They'll count as the average of the other judges.":s.tpl==="scores"?"They'll get 0 for this chapter.":"Their vote won't count."),"Close anyway",close):(close(),draw())},
   reopen(){G.L.closed=false;draw()},rpause(){G.L.paused=!G.L.paused;if(G.H.qid!==step().id){G.L.paused=false;startRace()}draw()},
+  adpause(){const L=G.L,s=step();if(s.tpl!=="ads"||!G.ads||G.S.ad.ph!=="play")return;L.paused=!L.paused;L.timer.run=!L.paused;L.paused?G.ads.pause():G.ads.resume();draw()},
+  adskip(){const s=step(),a=G.S.ad;if(s.tpl!=="ads"||!G.ads||a.ph==="back")return;a.ph!=="play"?playAd(s,0):a.i+1<s.vids.length?playAd(s,a.i+1):adBack(s)},adskipall(){const s=step();if(s.tpl==="ads"&&G.ads&&G.S.ad.ph!=="back")adBack(s)},adresume(){if(step().tpl==="ads")next()},
   spin(){const L=G.L,s=step();if(L.spin||!["wheel","loser"].includes(s.tpl))return;if(s.tpl==="loser")put("pun",Object.assign({},G.S.inp.pun,{[s.pkey]:s.pool[Math.floor(Math.random()*s.pool.length)]}));if(s.tpl==="wheel")put("scn",Object.assign({},G.S.inp.scn,{[s.ti]:s.pool[Math.floor(Math.random()*s.pool.length)]}));L.spin="s"+now();fx("drum");later(()=>{L.landed=true;fx("ooh")},4700);later(()=>{L.full=true},6700);save();draw()},
   end(){ask("End the show?","Everyone stops here, nobody is champion and no coins are given.","End the show",()=>{G.S.end=G.S.sid;setTimeout(()=>G&&enter("ended"),0)})},
   yes(){const c=G.L.confirm;if(!c)return;G.L.confirm=null;c.f();draw()},no(){G.L.confirm=null;draw()},
-  sound(){SH.setMuted(!SH.isMuted());if(SH.isMuted()){SH.hush();SH.bedStop()}else{SH.audioUnlock();SH.bedStart()}G.hc="";draw()},full(){const d=document;if(d.fullscreenElement)d.exitFullscreen();else $("gnlive").requestFullscreen?.().catch(()=>{})},
+  sound(){SH.setMuted(!SH.isMuted());if(SH.isMuted()){SH.hush();SH.bedStop()}else{SH.audioUnlock();if(!G.S.ad||G.S.ad.ph!=="play")SH.bedStart()}if(G.ads)G.ads.mute(SH.isMuted());G.hc="";draw()},full(){const d=document;if(d.fullscreenElement)d.exitFullscreen();else $("gnlive").requestFullscreen?.().catch(()=>{})},
   quit(){leaveAsk()}};
 /* "Close the room" ends it for everyone, so only the TV can press it */
 ORG.closeRoom=()=>leave();
@@ -110,7 +126,7 @@ function facts(R,S){R.name=nameOf;R.face=p=>pic?pic(rosterOf(p).look):"";R.color
 function raceView(s,q,R){if(s.tpl!=="race")return{s,k:null};const z=s.fin.map(()=>0);if(!q||!q.o||q.c.length!==s.fin.length)return{s:Object.assign({},s,{c0:z,c1:z,ok:[],pick:[]}),k:0};R.question={q:q.q,o:q.o,a:q.a};R.qn=q.i+1;return{s:Object.assign({},s,{c0:q.c,c1:q.c,ok:(q.p||[]).map(x=>x!=null&&x===q.a),pick:q.p||[]}),k:q.ph||0}}
 /* ---------- drawing ---------- */
 function draw(force){if(!G)return;G.tv?drawTv(force):drawPhone(force)}
-function drawTv(force){const S=G.S,L=G.L,R=facts(Object.assign({},L),S);R.qr=G.qr;R.ready=G.ready||new Set();R.offline=offline();R.left=L.left;let s=S.ph==="lobby"?{tpl:"lobby",active:ids(),out:[],tot:{},n:1,name:"Lobby",group:"",live:true}:step(),k=S.k||0;R.question=R.question||{q:"Getting the questions ready",o:["","","",""],a:-1};
+function drawTv(force){const S=G.S,L=G.L,R=facts(Object.assign({},L),S);R.qr=G.qr;R.ready=G.ready||new Set();R.offline=offline();R.ad=S.ad;R.left=L.left;let s=S.ph==="lobby"?{tpl:"lobby",active:ids(),out:[],tot:{},n:1,name:"Lobby",group:"",live:true}:step(),k=S.k||0;R.question=R.question||{q:"Getting the questions ready",o:["","","",""],a:-1};
   if(s.tpl==="ended"&&S.end){const e=eps().find(x=>x.id===S.end);R.endTot=e?e.tot:s.tot}
   if(S.ph==="lobby"){if(!G.lob)G.lob=lobbyView($("gnlive"),{k:S.lk||lookTurn(),code:G.code.toUpperCase(),poses:pose,joined:()=>fx(S.lk==="hole"?"ooh":"ding")});G.lob.draw({players:S.roster.map(r=>({id:r.id,nm:r.nm,look:r.look||{},rdy:R.ready.has(r.id),remote:S.remote===r.id})),qr:G.qr,sound:!SH.isMuted(),min:MINP,ask:L.confirm});return publish()}
   if(G.lob){G.lob.stop();G.lob=null}
@@ -141,7 +157,7 @@ function drawPhone(force){const S=G.S,h=hostPeer(),el=$("gnph");if(!el)return;le
   else if(lost)o={tone:"",html:`<header>${LOGO}</header><main><div class="big"><div class="spin"></div><h2>Waiting for the TV</h2><p>Your seat and score are saved. Keep this screen open.</p></div></main>`};
   else if(S.ph==="lobby"){const inn=S.roster.some(r=>r.id===G.seat);o=inn||S.roster.length<MAXP?phone({tpl:"lobby",active:S.roster.map(r=>r.id),out:[],n:1},0,G.seat,Object.assign(R,inn?{}:{name:()=>mePres().nm||"Player",face:()=>pic(mePres().look)})):wrap("This room is full","Game Night has room for 10 players.")}
   else if(!S.roster.some(r=>r.id===G.seat))o=wrap("The show already started","Ask the host to open a new room for the next one.");
-  else{let s=step(S),k=S.k||0;const key=akey(S,s);if(G.mkey!==key){G.mkey=key;G.mine=null;G.sent=null}const t=S.tm;Object.assign(R,{subs:new Set(S.sb||[]),closed:!!S.cl,landed:!!S.ld,front:!!S.fr,full:!!S.fu,spin:S.sp?"x":null,cut:!!S.cu,confirm:S.cf,paused:!!S.ps,offline:S.off||[],eligible:eligible(s),mine:G.sent!=null?G.sent:G.mine,timer:t?{left:t[1]?Math.max(0,t[0]-Math.floor((now()-G.tmAt)/1000)):t[0],run:!!t[1],started:!!t[2],done:!!t[3]}:null});
+  else{let s=step(S),k=S.k||0;const key=akey(S,s);if(G.mkey!==key){G.mkey=key;G.mine=null;G.sent=null}const t=S.tm;Object.assign(R,{ad:S.ad,subs:new Set(S.sb||[]),closed:!!S.cl,landed:!!S.ld,front:!!S.fr,full:!!S.fu,spin:S.sp?"x":null,cut:!!S.cu,confirm:S.cf,paused:!!S.ps,offline:S.off||[],eligible:eligible(s),mine:G.sent!=null?G.sent:G.mine,timer:t?{left:t[1]?Math.max(0,t[0]-Math.floor((now()-G.tmAt)/1000)):t[0],run:!!t[1],started:!!t[2],done:!!t[3]}:null});
     if(G.sent!=null)R.subs.add(G.seat);R.question={q:"Get ready",o:["","","",""],a:-1};const rv=raceView(s,S.q,R);s=rv.s;if(rv.k!=null)k=rv.k;
     remote=S.remote===G.seat;o=remote&&G.mode?{tone:"org",html:organizer(s,k,R).replace('data-o="closeRoom" >Close the room','disabled>Close the room on the TV')}:phone(s,k,G.seat,R);if(s.tpl==="race"&&k===0&&!(S.q&&S.q.o)&&!(remote&&G.mode))o=phone(Object.assign({},s,{tpl:"finaleIntro"}),0,G.seat,R)}
   const bar=`<div class="bar2">${remote?`<button class="on" data-m="1">${G.mode?"Back to my phone":"Open the host remote"}</button>`:"<span></span>"}<button data-m="leave">Leave</button></div>`,html=o.html.replace("</header>","</header>"+bar),sig=o.tone+html;
@@ -160,5 +176,5 @@ function bind(){const o=$("gnlive");if(G.tv){const t=$("gntv");let h;const wake=
 const keys=e=>{if(!G||!G.tv||e.target.matches("input"))return;if(e.key==="m")ORG.sound();if(e.key==="f")ORG.full()};
 document.addEventListener("visibilitychange",awake);
 function leaveAsk(){const live=G.S&&G.S.ph==="show"&&!["closing","ended"].includes((step(G.S)||{}).tpl);if(live&&!confirm(G.tv?"Close the show on this TV? You can resume it from the Game Night tab for 6 hours.":"Leave the show? You can come back with the same code on this phone."))return;leave()}
-function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
-export const _test={get G(){return G},ORG,draw,enter};
+function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.ads)g.ads.destroy();if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
+export const _test={get G(){return G},ORG,draw,enter,step,eps,put,start:startShow};

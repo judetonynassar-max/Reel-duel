@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Game Night rehearsal</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+<style>[hidden]{display:none!important}*{box-sizing:border-box}html{color-scheme:dark}html,body{margin:0;height:100%;background:#0D0B12;color:#F6EEDC;font:800 16px/1.4 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overflow:hidden}
+button,select{font:900 15px Nunito,sans-serif;min-height:46px;border:2px solid #4A455A;border-radius:13px;background:#24212F;color:#F6EEDC;padding:0 12px;cursor:pointer}button:disabled{opacity:.4}[aria-pressed=true]{background:#FFD23F;color:#141414;border-color:#FFD23F}.go{background:#6B4EF0;border-color:#6B4EF0;color:#fff}button:focus-visible,select:focus-visible{outline:3px solid #FFD23F}
+#home{position:fixed;inset:0;overflow:auto;padding:max(26px,env(safe-area-inset-top)) 20px 40px}#home>div{max-width:520px;margin:0 auto;display:grid;gap:14px}h1{font:400 34px/1.05 "Lilita One",sans-serif;color:#FFD23F;margin:0}#home button{min-height:64px;text-align:left;font-size:18px;padding:10px 16px}#home small,p{display:block;font-size:15px;font-weight:800;color:#C9C2D8;margin:0}.go small{color:#fff!important}
+#gamenight{display:none}#gnlive{z-index:10!important}
+#pn{position:fixed;z-index:30;left:0;right:0;bottom:0;background:#15131C;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto;-webkit-overflow-scrolling:touch;display:grid;gap:10px;align-content:start}#pn h2{font-size:13px;color:#B9A6FF;margin:4px 0 -4px}.r{display:flex;flex-wrap:wrap;gap:8px}.r>*{flex:1 1 auto}#now{font-size:15px;color:#FFD23F;font-weight:900}
+#fly{position:fixed;z-index:40;right:max(8px,env(safe-area-inset-right));bottom:8px;display:none;background:#000c;font-size:14px;min-height:44px}
+#pv{position:fixed;z-index:20;border:0;background:#0D0B12;visibility:hidden}.ph #pv{visibility:visible}
+#clip{position:fixed;inset:0;z-index:50;background:#000;display:none;grid-template-rows:1fr auto}#clip.on{display:grid}#clip video{width:100%;height:100%;min-height:0;object-fit:contain}#clip div{display:flex;gap:8px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#clip b{flex:1}
+@media(orientation:portrait){.run #gnlive{bottom:auto!important;height:56.25vw;top:env(safe-area-inset-top)}.run #pn{top:calc(56.25vw + env(safe-area-inset-top))}#pv{inset:0;width:100%;height:58%}.run.ph #pn{top:58%}}
+@media(orientation:landscape){#fly{display:block}#pn{top:0;left:auto;width:min(420px,60vw);display:none}.open #pn{display:grid}#pv{top:0;left:50%;transform:translateX(-50%);width:min(430px,100vw);height:100%}.ph::before{content:"";position:fixed;inset:0;background:#000d;z-index:19}.open.ph #pv{left:max(0px,calc((100vw - 420px)/2))}.open #fly{right:auto;left:max(8px,env(safe-area-inset-left))}}
+</style></head><body><section id="gamenight"></section>
+<div id="home"><div><h1>Game Night rehearsal</h1><p>Your phone becomes the TV, and 8 simulated friends play. No real coins, scores or rooms are touched. Turn your sound on.</p>
+<button class="go" data-s="full" disabled>Full rehearsal<small>The whole night in order. It runs by itself, commercials included.</small></button><button data-s="quick" disabled>Quick test<small>Jump to any round, vote, elimination or commercial break.</small></button><p id="msg">Loading the studio</p></div></div>
+<button id="fly">Controls</button><iframe id="pv" title="Player phone"></iframe>
+<div id="pn" hidden><div id="now" aria-live="polite"></div>
+<div class="r"><button data-v="tv" aria-pressed="true">TV preview</button><button data-v="ph" aria-pressed="false">Player preview</button><select id="who" aria-label="Which player"></select></div>
+<div class="r"><button class="go" data-c="next">Next</button><button data-c="auto">Run by itself</button><button data-c="short">Short timers</button></div>
+<div class="r" id="adc"></div>
+<h2>Jump to</h2><div class="r"><button data-c="finish">Finish this round</button><button data-c="ads">Next commercial break</button><button data-c="malek">Replay Malek's announcement</button><button data-c="round">Next round</button><button data-c="vote">Vote result</button><button data-c="elim">Elimination</button><button data-c="scores">Send everyone's scores</button><button data-c="timer">Skip the timer</button><button data-c="finale">Grand finale</button><button data-c="champ">Champion</button></div>
+<div class="r"><select id="jump" aria-label="Jump to any screen"></select></div>
+<h2>Watch one commercial</h2><div class="r"><select id="ad" aria-label="Commercial"></select><button data-c="clip" style="flex:0 0 auto">Play</button></div>
+<div class="r"><button data-c="restart">Restart the test</button></div></div>
+<div id="clip"><video playsinline controls></video><div><b></b><button>Close</button></div></div>
+<script type="module" src="test.js?r=my7myqrk"></script></body></html>
