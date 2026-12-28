@@ -1,4 +1,5 @@
 import {clip} from "./gnscenarios.js";
+import {ADS} from "./gnadlist.js?v=1";
 /* GAME NIGHT SCREENS: TV graphics, phone screens and the organizer panel. Pure functions of the shared state: they return markup and
    a stage view, keep no scores, and never put a hidden result into the TV or phone markup before its reveal. */
 export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,7 +20,18 @@ export const LINES={
   danger2:{en:"Red light means trouble. Audience, choose who suffers.",ar:"L daw l a7mar ya3ne mashkal. Ya jamhour, na2o min byet3azzab."},
   danger3:{en:"Say goodbye to your friends. One of you is done.",ar:"Wadd3o ba3d. Wa7ad menkon khalas."},
   finale:{en:"The finale! Only two left. Everyone else, sit down and suffer.",ar:"L FINALE! Tnen bas. L ba2ye… ya 7aram, rou7o 2a3do."},
-  fvote:{en:"Audience, this is your revenge. Pick my champion.",ar:"Ya jamhour, hayda wa2t l intikam. Na2o l btal."}};
+  fvote:{en:"Audience, this is your revenge. Pick my champion.",ar:"Ya jamhour, hayda wa2t l intikam. Na2o l btal."},
+  ad1:{en:"We'll be right back after a short commercial break. Don't go anywhere! After that acting, the commercials are the real talent.",ar:"Fasel w rej3in, ma t7arrako! Ba3d hal tamsil, l di3aye hiye l mawhebe l 7a2i2iye."},
+  ad2:{en:"We'll be right back after a short commercial break. Don't go anywhere! One loser down. The rest of you, enjoy your last snack.",ar:"Fasel w rej3in, ma t7arrako! Khaser wa7ad. L ba2ye, sa7ten 3a ekher snack."},
+  ad3:{en:"We'll be right back after a short commercial break. Don't go anywhere! After that presenting, even I want to change the channel.",ar:"Fasel w rej3in, ma t7arrako! Ba3d hal ta2dim, 7atta ana baddi ghayyir l ma7atta."},
+  ad4:{en:"We'll be right back after a short commercial break. Don't go anywhere! Go fix your faces. The cameras saw everything.",ar:"Fasel w rej3in, ma t7arrako! Rou7o zabbto wjoukon. L camera chefet kel chi."},
+  ad5:{en:"We'll be right back after a short commercial break. Don't go anywhere! Use this time to practice your goodbye speech.",ar:"Fasel w rej3in, ma t7arrako! Stafido mn l wa2et, 7addro kelmet l wada3."},
+  ad6:{en:"We'll be right back after a short commercial break. Don't go anywhere! Somebody call your mothers. They should not watch what comes next.",ar:"Fasel w rej3in, ma t7arrako! 7ada ydo2 la emmetkon. Ma lezem ychoufo chou jeye."},
+  ad7:{en:"We'll be right back after a short commercial break. Don't go anywhere! Losers, stretch. One of you is about to embarrass yourself twice.",ar:"Fasel w rej3in, ma t7arrako! Ya khesrin, 7ammo. Wa7ad menkon ra7 yetbahdal marten."},
+  ad8:{en:"We'll be right back after a short commercial break. Don't go anywhere! When we return, one of you becomes a champion. The other, a story I tell at parties.",ar:"Fasel w rej3in, ma t7arrako! Bas nerja3, wa7ad biseer batal. W l tene, 2ossa bkhabbera bel sahrat."},
+  back0:{en:"Welcome back to Judos Game Night! You are all still here? Brave.",ar:"Ahla w sahla mn jdid! Ba3dkon hon? Jari2in."},
+  back1:{en:"Welcome back to Judos Game Night! I missed nobody.",ar:"Rje3na 3a Judos Game Night! Ma shta2et la 7ada."},
+  back2:{en:"Welcome back to Judos Game Night! Wipe the crumbs. We continue.",ar:"Rje3na! Nadfo l fatafit, w mnkammil."}};
 export const LOGO=`<span class="jw" role="img" aria-label="Judos">JUD<i></i>S</span>`;
 const eyeQR=()=>{let s="";for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(!f&&((x*7+y*13+x*y)%5<2))s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}[[0,0],[14,0],[0,14]].forEach(([x,y])=>s+=`<path d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5z" fill-rule="evenodd"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`);return `<svg viewBox="-1 -1 23 23" aria-hidden="true">${s}</svg>`};
 const and=a=>a.length>2?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join(" and ");
@@ -73,6 +85,7 @@ export function tv(s,k,R){const nm=p=>esc(R.name(p)),im=p=>`<img src="${R.face(p
   case "champ":{view.mood="finale";view.noHost=true;view.stand={[s.win]:[0,3.2,1.42,0],[s.second]:[3.9,2.4,1.05,-.25]};view.led={title:""};view.mode[s.win]=2;view.cup=s.win;view.mode[s.second]=3;view.shot={k:"danger"};view.podsOff=true;view.confetti=true;view.cheer=true;h=`<div class="top v champ"><small>Game Night champion</small><h2>${nm(s.win)}</h2></div><div class="wide"><b>The Judos Cup + 1,000,000 coins</b></div><div class="samp">${s.pct[0].toFixed(2)}% to ${s.pct[1].toFixed(2)}%<br>50% votes, 50% points</div>`;break}
   case "closing":{view.shot={k:"leaderboard"};view.led={title:""};view.mood="finale";const rest=s.out.slice().reverse();h=`<div class="pan"><small class="ov">Ranked by who lasted longest</small><h2>Good night!</h2>${list([{p:s.win,t:s.tot[s.win],c:"win",r:1},{p:s.second,t:s.tot[s.second],r:2}].concat(rest.map((p,i)=>({p,t:s.tot[p],c:"ou",r:i+3}))))}</div>`;break}
   case "ended":{const t=R.endTot||s.tot,a=Object.keys(t).sort((x,y)=>t[y]-t[x]);view.shot={k:"leaderboard"};view.led={title:""};h=`<div class="pan"><small class="ov">The show ended early</small><h2>Scores tonight</h2>${list(a.map(p=>({p,t:t[p]})))}</div>`;break}
+  case "ads":{const a=R.ad||{ph:"play"};view.shot={k:a.ph==="say"||a.ph==="back"?"host":"wide"};view.cheer=a.ph==="wide"||a.ph==="back"&&!R.talk;if(a.ph==="wide")mode(s.active,3);if(a.ph==="say")h=sub("ad"+s.slot);if(a.ph==="back"&&a.sub)h=sub("back"+s.slot%3);break}
   case "sysCode":case "sysDrop":view.led={title:"GAME NIGHT",sub:"The show goes on"};break;
   case "sysLeft":view.led={title:"ONE MOMENT",sub:"A player lost connection"};light([s.active[s.active.length-1]],"dim");break}
   if(R.cut){view.shot={k:"host"};view.stand=null;view.race=null;view.wheel=null;h=sub(s.line)}
@@ -110,6 +123,7 @@ export function phone(s,k,me,R){const nm=p=>esc(R.name(p)),im=p=>`<img src="${R.
   case "loser":b=me===s.lose?(R.full?`<p>Your punishment</p><h2>${esc(s.pun.k)}</h2><p class="scx">${esc(s.pun.x)}</p><p class="scx">You still vote, judge and pick the champion.</p>`:`<div class="big">${im(me)}<h2>Loser Wheel</h2><p>Your turn. The wheel is on TV.</p></div>${btn("spin",R.spin?"Spinning":"Spin the wheel",R.spin?"wait":"")}`):watch();if(me===s.lose)tone="aud";break;
   case "finaleIntro":b=fin?watch("You made the finale","You're one of the final two"):watch();break;
   case "race":{const q=R.question;if(!fin){b=watch("Watch the race");break}const i=s.fin.indexOf(me),chosen=mine!=null?mine:k?s.pick[i]:null;b=`<p>${s.goal?`Question ${R.qn||9} · you have ${s.c0[i]} of ${s.goal}`:`Question ${R.qn||18} of 30`}</p><h2 class="qq">${esc(q.q)}</h2><div class="ops" role="radiogroup" aria-label="Answers">${q.o.map((o,j)=>`<button role="radio" aria-checked="${chosen===j}" data-pick="${j}" ${k||sent?"disabled":""} class="${k>=2?j===q.a?"ok":chosen===j?"no":"":""}">${esc(o)}</button>`).join("")}</div>${k===0?sent?`<p class="lk">Answer locked. Watch the TV.</p>`:btn("submit","Submit answer",mine==null?"wait":""):`<p class="lk">${k===1?"Answers locked":chosen===q.a?"Correct":"Not this time"}</p>`}<p class="err" aria-live="polite"></p>`;break}
+  case "ads":b=`${watch("COMMERCIAL BREAK","Game Night will resume shortly. Please look at the TV.")}${R.timer&&R.timer.left?`<div class="tm ${R.paused?"ps":""}">${mmss(R.timer.left)}</div>`:""}`;break;
   case "raceEnd":b=fin?watch("Race over",s.c1[s.fin.indexOf(me)]+" correct answers"):watch();break;
   case "champ":b=me===s.win?`<div class="big">${R.cup?`<img class="cup" src="${R.cup}" alt="The Judos Cup">`:im(me)}<h2>The cup is yours!</h2><p>Judos champion. You won 1,000,000 coins.</p></div>`:me===s.second?watch("Runner-up","You won 6,000 Judos coins"):watch("Good night!",me===s.out[s.out.length-1]?"You won 4,000 Judos coins":"You won 1,000 Judos coins");break;
   case "closing":b=`${watch("Thanks for playing","Final scores are on the TV")}${btn("go","Back to Judos","w")}`;break;
@@ -124,6 +138,7 @@ export function phone(s,k,me,R){const nm=p=>esc(R.name(p)),im=p=>`<img src="${R.
 export function organizer(s,k,R){const B=(a,t,on=true,c="")=>`<button class="ob ${c}" data-o="${a}" ${on?"":"disabled"}>${t}</button>`,L={landing:"Create the episode",lobby:"Start the show",title:"Start entrances",studio:"Bring out Malek",host:"Start the show",teams:"Continue",judgeTotal:"Add the points",award:"Continue",board:"Continue",dangerSafe:"Release and continue",suspense:"Reveal the result",result:"Continue",finaleIntro:"Start the race",cbIntro:"Start the race",cbWin:"Continue",raceEnd:"Continue",champ:"Show final leaderboard",closing:"Start again from the lobby",sysCode:"Continue",sysDrop:"Continue",sysLeft:"Continue without them"};
   let main="",info=[];const el=R.eligible,miss=el?el.length-el.filter(p=>R.subs.has(p)).length:0;
   if(R.cut)main=B("skipcut","Skip Malek's line");
+  else if(s.tpl==="ads"){const a=R.ad||{ph:"wide",i:0},on=a.ph==="play",v=ADS[s.vids[a.i||0]];info.push([on?"On air":"Next",`${(a.i||0)+1} of ${s.vids.length}: ${esc(v.t)}`]);if(R.timer)info.push(["Break ends in",mmss(R.timer.left)]);main=a.ph==="back"?B("adresume","Resume Game Night"):(on?B("adpause",R.paused?"Resume commercials":"Pause commercials"):"")+B("adskip",on?"Skip this one":"Start the commercials",true,on?"w":"")+B("adskipall","Skip the break",true,"w")+B("adresume","Resume Game Night",true,"w")}
   else if(s.tpl==="draw"){info.push(["Teams drawn",(k+(R.front?1:0))+" of "+s.n]);main=B("next",!R.front?"Drawing":k+1<s.n?"Draw the next team":"Show all teams",R.front)}
   else if(s.tpl==="prep"){info.push(["Prepare",mmss(R.timer.left)]);main=B("tpause",R.timer.run?"Pause":"Resume")}
   else if(s.tpl==="play"||s.tpl==="duel"){const T=R.timer;

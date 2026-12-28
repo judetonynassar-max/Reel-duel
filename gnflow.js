@@ -3,6 +3,7 @@
    scores add up over the night, and the Danger Zone is 50% votes + 50% points. Everything else is marked as a sample. */
 import {SCENARIOS} from "./gnscenarios.js";
 import {PUNISHMENTS} from "./gnpunish.js";
+import {BREAKS} from "./gnadlist.js?v=1";
 /* 50% share of the votes + 50% share of the points, for two or more players in danger */
 export const share=(votes,pts)=>{const n=votes.length,V=votes.reduce((a,b)=>a+b,0),Q=pts.reduce((a,b)=>a+b,0);return votes.map((v,i)=>50*(V?v/V:1/n)+50*(Q?pts[i]/Q:1/n))};
 /* the lowest two, plus everyone tied with the second lowest */
@@ -19,6 +20,8 @@ export const QUIZ={pts:2,at:18,of:30,base:[11,9]};
 export function episode(ids,inp={},live=false){
   const N=ids.length,steps=[],tot={},I=(k,p)=>inp[k]&&inp[k][p];ids.forEach(p=>tot[p]=0);let active=ids.slice(),out=[];const punished=[];
   const S=(id,tpl,group,name,o={})=>steps.push(Object.assign({id,tpl,group,name,active:active.slice(),out:out.slice(),tot:Object.assign({},tot),n:1,live},o));
+  /* commercials, only when the TV turned them on. Two breaks never sit side by side: with fewer players they join into one */
+  const brk=n=>{const l=steps[steps.length-1];if(!inp.ads)return;if(l.tpl==="ads"){l.vids=l.vids.concat(BREAKS[n]);return}S("ad-"+n,"ads","Commercials "+n,"Commercial break",{slot:n,vids:BREAKS[n].slice()})};
   const G0="Arrivals",G1="Opening";
   if(!live){S("landing","landing",G0,"Start or join");S("lobby","lobby",G0,"Lobby")}
   S("title","title",G1,"Show title");S("intro","intro",G1,"Player entrances",{n:N});S("studio","studio",G1,"Everyone on stage");S("host","host",G1,"Malek arrives",{line:"intro",hold:true});
@@ -45,21 +48,22 @@ export function episode(ids,inp={},live=false){
     T.teams.forEach((m,i)=>{const g="Team "+(i+1),key="a"+(i+1),pool=SCENARIOS.map((x,q)=>q).filter(q=>!used.includes(q)),want=(inp.scn||{})[i],pick=pool.includes(want)?want:[4,1,10,15].find(q=>pool.includes(q))??pool[0],scn=SCENARIOS[pick];used.push(pick);
       const b={title:t,chn:1,team:m,tname:g,ti:i,scn};S(key+"-wheel","wheel",g,"Scenario wheel",Object.assign({labels:pool.map(q=>SCENARIOS[q].k),pool,at:pool.indexOf(pick)},b));S(key+"-prep","prep",g,"1 minute to prepare",Object.assign({secs:60},b));
       const sum=perform(key,g,t,m,g,ids.filter(p=>!m.includes(p)),JS[i%JS.length],1,{secs:300,scn});m.forEach(p=>gain[p]=sum)});
-    const H="1 Results";S("a-board","board",H,"Leaderboard",{title:t,chn:1,gain,two:lowestTwo(active,tot)});S("a-safe","dangerSafe",H,"Danger, no exit",{title:t,chn:1,two:lowestTwo(active,tot),line:"safe"})}
+    const H="1 Results";S("a-board","board",H,"Leaderboard",{title:t,chn:1,gain,two:lowestTwo(active,tot)});S("a-safe","dangerSafe",H,"Danger, no exit",{title:t,chn:1,two:lowestTwo(active,tot),line:"safe"});brk(1)}
   /* chapters 2, 4, 5, 6, 7: played in the room, named by the host on the night, one player out each time */
   const title=(k,n)=>((inp.names||{})[k]||"").trim().toUpperCase()||"CHAPTER "+n,open=(k,n,sm,ln)=>{const G=n+" Your game",g=physical(k,G,title(k,n),sm,n,ln);if(N>2)danger(k,G,title(k,n),n,g)};
-  open("mem",2,SC.mem);
+  open("mem",2,SC.mem);if(out.length)brk(2);
   /* chapter 3: two equal teams. With an odd number, the top scorer is safe, sits out and judges both teams */
   if(active.length>2){const G="3 TV Presenter",t="TV PRESENTER",safe=active.length%2?active.slice().sort((a,b)=>tot[b]-tot[a])[0]:null,pl=active.filter(p=>p!==safe),A=pl.filter((p,i)=>i%2===0),B=pl.filter((p,i)=>i%2),rest=(safe?[safe]:[]).concat(out);
     S("tv-teams","teams",G,"Two teams",{title:t,chn:3,teams:[{n:"Team A",m:A},{n:"Team B",m:B}],left:null,safe,line:"tv"});const gain={};
     const a=perform("tva",G,t,A,"Team A",B.concat(rest),JS[1],3,{secs:300,prompt:true,safe}),b=perform("tvb",G,t,B,"Team B",A.concat(rest),JS[2],3,{secs:300,prompt:true,safe});A.forEach(p=>gain[p]=a);B.forEach(p=>gain[p]=b);if(safe)gain[safe]=0;
-    S("tv-board","board",G,"Leaderboard",{title:t,chn:3,gain,two:lowestTwo(pl,tot),safe});danger("tv",G,t,3,gain,safe)}
-  for(let n=4;active.length>2;n++)open("c"+n,n,[SC.c3,SC.x,SC.mem][n%3]);
+    S("tv-board","board",G,"Leaderboard",{title:t,chn:3,gain,two:lowestTwo(pl,tot),safe});danger("tv",G,t,3,gain,safe);brk(3)}
+  for(let n=4;active.length>2;n++){open("c"+n,n,[SC.c3,SC.x,SC.mem][n%3]);if(n<7)brk(n)}
   /* comeback: with two players left, every loser races. The winner rejoins level with the lower of the two, then one extra chapter sends one home again */
-  if(N>3&&out.length>1){const G="Comeback",rc=out.slice(),q=inp.cbq||{},c0=rc.map((p,i)=>[7,5,9,6,3,8,4,2][i%8]),ok=rc.map((p,i)=>q[p]==null?i%3!==1:q[p]===2),c1=c0.map((x,i)=>x+(ok[i]?1:0)),top=live?(rc.includes((inp.cb||{}).w)?inp.cb.w:rc[0]):rc[c1.indexOf(Math.max(...c1))];
+  if(N>3&&out.length>1){brk(7);const G="Comeback",rc=out.slice(),q=inp.cbq||{},c0=rc.map((p,i)=>[7,5,9,6,3,8,4,2][i%8]),ok=rc.map((p,i)=>q[p]==null?i%3!==1:q[p]===2),c1=c0.map((x,i)=>x+(ok[i]?1:0)),top=live?(rc.includes((inp.cb||{}).w)?inp.cb.w:rc[0]):rc[c1.indexOf(Math.max(...c1))];
     S("cb-intro","cbIntro",G,"The losers' last chance",{fin:rc,line:"cb"});S("cb-race","race",G,"Lebanon quiz race",{fin:rc,goal:GOAL,qk:"cbq",n:live?1:4,c0,c1,ok,pick:rc.map((p,i)=>q[p]??(ok[i]?2:0))});
     const low=Math.min(...active.map(p=>tot[p]));active=ids.filter(p=>active.includes(p)||p===top);out=out.filter(p=>p!==top);tot[top]=low;S("cb-win","cbWin",G,"Back in the game",{who:top,low});
     let n=8;while(steps.some(s=>s.id==="c"+n+"-play"))n++;open("c"+n,n,SC.x,"last")}
+  brk(8);
   const fin=active.slice(),G="Finale",q=I("quiz",fin[0]),r=I("quiz",fin[1]),ok=[q==null?true:q===2,r==null?false:r===2],c0=QUIZ.base,c1=c0.map((x,i)=>x+(ok[i]?1:0)),gain={};fin.forEach((p,i)=>{const x=I("fin",p);gain[p]=x==null?live?0:SC.fin[i]:x});
   S("f-intro","finaleIntro",G,"The final two",{fin,line:"finale"});S("f-race","race",G,"Question 18 of 30",{fin,n:live?1:4,c0,c1,ok,pick:[q==null?2:q,r==null?0:r]});const c30=live?inp.race||[0,0]:[c1[0]+8,c1[1]+9];S("f-raceend","raceEnd",G,"Race result",{fin,c1:c30,pts:c30.map(x=>x*QUIZ.pts)});fin.forEach((p,i)=>tot[p]+=c30[i]*QUIZ.pts);
   S("f-play","play",G,"Final challenge",{fin,title:"FINAL CHALLENGE",final:true,secs:null});S("f-scores","scores",G,"Phones: own score",{fin,title:"FINAL CHALLENGE",key:"fin",who:fin,final:true});

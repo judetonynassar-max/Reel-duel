@@ -7,3 +7,6 @@ const now={};const old=f=>{try{return execSync("git show "+base+":"+f,{stdio:["i
 const next={};for(let more=true;more;){more=false;for(const f of files)for(const m of txt[f].matchAll(RE)){if(changed.has(m[1])&&!changed.has(f)){changed.add(f);more=true}}}
 for(const f of files){const t=txt[f].replace(RE,(a,n,v)=>{const w=changed.has(n)?(now[n]||0)+1:Math.max(now[n]||0,+v);next[n]=w;return n+"?v="+w});if(t!==txt[f])fs.writeFileSync(f,t)}
 console.log(Object.entries(next).filter(([n])=>changed.has(n)).map(([n,v])=>n+" v"+v).join(", "));
+
+// the Game Night rehearsal lives in its own folder and must load the same numbers as the live game
+const latest={};for(const f of files)for(const m of txt[f].replace(RE,(a,n)=>n+"?v="+(next[n]||0)).matchAll(RE))latest[m[1]]=Math.max(latest[m[1]]||0,+m[2]);for(const f of ["test.js","phone.html","index.html"]){const p="gn-rehearsal/"+f;if(!fs.existsSync(p))continue;const t=fs.readFileSync(p,"utf8"),u=t.replace(RE,(a,n,v)=>n+"?v="+(latest[n]||v)).replace(/\?r=\w*/g,"?r="+Date.now().toString(36));if(u!==t)fs.writeFileSync(p,u)}
