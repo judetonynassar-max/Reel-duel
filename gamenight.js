@@ -2,11 +2,11 @@
    the same episode from it and sends back only its own score, vote or answer. Rules: gnflow.js. Screens: gnscreens.js. Studio: gnstage.js. */
 import * as SH from "./gnshow.js?v=6";
 import {createStage,portraits,LOOKS} from "./gnstage.js?v=12";
-import {episode} from "./gnflow.js?v=1";
-import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
+import {episode} from "./gnflow.js?v=2";
+import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=4";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
-import {ADS,length as adsLength} from "./gnadlist.js";
-import * as AD from "./gnads.js";
+import {ADS,length as adsLength} from "./gnadlist.js?v=1";
+import * as AD from "./gnads.js?v=1";
 import {cupPicture} from "./gncup.js?v=3";
 import {look as lookTurn,warmLook,tabView,lobbyView,poser} from "./gnlooks.js?v=3";
 import qrcode from "./qrcode.mjs";
@@ -33,6 +33,7 @@ let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidd
 export async function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};await css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
 function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show",cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
   TV=tabView(el,{msg,code:old,cups:cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}!`:"",resume:ok?h.code.toUpperCase():"",/* your own avatar arrives a moment later; without 3D the tab still works */own:(p,f)=>loadArt().then(()=>pose(I.look(),p,1,f)).catch(e=>console.error("Game Night tab picture",e))});
+  if(I.test&&!$("gntest")){const b=document.createElement("button");b.id="gntest";b.type="button";b.textContent="Test Game Night";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#141414;color:#FFD23F;font:900 16px Nunito,sans-serif;cursor:pointer;z-index:5";b.onclick=e=>{e.stopPropagation();I.test()};el.append(b)}
   el.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=b.dataset.h;if(a==="host")host();else if(a==="resume")host(store.get("gn-host"));else{const c=TV.code.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){TV.err("Type the 4-letter code from the TV");$("gncode").focus();return}join(c)}}}
 const busy=t=>{const el=$("gamenight");if(el&&(!TV||!el.querySelector(".gl")))home();if(TV)TV.busy(t)};
 async function open(code){if(!I.room())throw new Error("Can't reach the game server. Check your internet.");return I.joinT("gnight-"+code)}
@@ -43,6 +44,7 @@ async function host(saved){SH.audioUnlock();if(I.breaks)AD.unlock();busy(saved?"
   G.jt=now();G.L=fresh();shell("tv");R.presence({nm:"Game Night TV",host:true,tv:true,jt:G.jt,hb:now(),st:pubState()}).catch(()=>{});R.onPeers(()=>{collect();draw()});G.beat=setInterval(()=>{pub({hb:now()});G.sig="";draw()},4000);
   try{const q=qrcode(0,"M");q.addData(gameNightJoinUrl(code),"Byte");q.make();G.qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){console.error("Game Night QR",e);G.qr=null}
   if(I.breaks||G.S.inp.ads)try{G.ads=AD.player($("gntv"),{logo:LOGO,muted:SH.isMuted})}catch(e){console.error("Game Night commercials",e)}
+  if(G.ads){const c=document.createElement("div");c.id="gnsave";c.setAttribute("role","status");c.style.cssText="position:absolute;left:12px;bottom:12px;z-index:30;background:#000c;color:#F6EEDC;border-radius:99px;padding:7px 14px;font:900 14px Nunito,sans-serif;pointer-events:none";$("gnlive").appendChild(c);const say=()=>{const q=AD.status();c.hidden=!G||G.S.ph!=="lobby"||!q.ok;c.style.display=c.hidden?"none":"";c.textContent=q.done<q.all?`Saving commercials on this TV: ${q.done} of ${q.all}`:"Commercials saved on this TV"};G.offSave=AD.onSave(say);G.saySave=say;say()}
   bind();awake();if(!SH.isMuted())SH.bedStart();if(saved){startStage();enter(G.S.sid,G.S.k||0,true)}else draw(true)}
 const fresh=()=>({subs:new Set(),closed:false,landed:false,front:false,full:false,lit:false,spin:null,beat:0,counted:false,talk:false,cut:false,confirm:null,timer:null,race:[],paused:false});
 const ids=()=>G.S.roster.map(r=>r.id);
@@ -61,7 +63,7 @@ function collect(){if(!G||!G.tv)return;const S=G.S,L=G.L,m=seatPeers();
   if(S.ph==="show"){const s=step();if(s.tpl==="loser"&&!L.spin){const p=m.get(s.lose),a=p&&p.presence.act;if(a&&a.v==="spin"&&a.key===akey(S,s))ORG.spin()}}
   const r=S.remote&&m.get(S.remote),c=r&&r.presence.cmd;if(c&&c.n&&c.n!==G.cmd.n){const first=G.cmd.n===undefined&&now()-c.n>8000;G.cmd.n=c.n;if(!first&&c.sid===(S.sid||null)&&ORG[c.a]&&!["closeRoom","quit","sound","full"].includes(c.a))ORG[c.a](c.v)}}
 /* ---------- host: moving through the show ---------- */
-function startShow(){const S=G.S;if(S.roster.length<MINP)return;const go=()=>{S.ph="show";S.inp=G.ads?{ads:1}:{};window.GN_ON=true;startStage();enter("title",0)};const wait=S.roster.filter(r=>!G.ready.has(r.id));
+function startShow(){const S=G.S;if(S.roster.length<MINP)return;const go=()=>{S.ph="show";if(G.saySave)G.saySave();S.inp=G.ads?{ads:1}:{};window.GN_ON=true;startStage();enter("title",0)};const wait=S.roster.filter(r=>!G.ready.has(r.id)),q=AD.status();if(G.ads&&q.ok&&q.done<q.all&&!G.early)return ask("The commercials are still being saved",`${q.done} of ${q.all} are on this TV. Wait for all of them, or start now and the rest keep saving.`,"Start now",()=>{G.early=true;setTimeout(()=>G&&startShow(),0)});
   wait.length?ask(wait.length===1?"One player isn't ready":wait.length+" players aren't ready",wait.map(r=>r.nm).join(", ")+". Nobody can join after the show starts.","Start anyway",go):go()}
 function startStage(){window.GN_ON=true;if(G.stage)return;try{G.stage=createStage({THREE,AV3,SH,el:$("gntv"),people:G.S.roster.map(r=>({id:r.id,nm:r.nm,look:r.look||{}}))});G.stage.snap=true;G.stage.play()}catch(e){console.error("Game Night stage",e);I.toast("This screen can't show the 3D studio. The show still works.")}}
 function talk(line){if(!line)return;const L=G.L;L.talk=true;SH.speak(LINES[line].en,()=>{if(G&&G.L===L){L.talk=false;draw()}})}
@@ -74,7 +76,7 @@ function enter(sid,k=0,resumed){clearT();SH.hush();if(G.ads){G.ads.stop();if(G.s
   if(["play","prep","duel"].includes(s.tpl)||SH.isMuted())SH.bedStop();else SH.bedStart();
   if(s.tpl==="suspense"){every(()=>L.beat++,4000);every(()=>fx("heart"),1300);later(()=>next(),60000)}
   if(s.tpl==="award")later(()=>{L.counted=true;fx("ding")},1100);
-  if(G.ads){const e=eps(),n=e.slice(at(),at()+(I.adsAhead||e.length)).filter(x=>x.tpl==="ads");n.forEach(x=>AD.keep(x.vids))}
+  if(G.ads){const n=eps().slice(at()).find(x=>x.tpl==="ads");if(n)AD.first(n.vids)}
   if(s.tpl==="ads")startAds(s,resumed);else if(!resumed)G.S.ad=null;if(s.tpl==="race")startRace(resumed);cueFx(s);collect();save();draw(true)}
 function runTimer(){const L=G.L,t=L.timer;every(()=>{if(!t.run)return;t.left=Math.max(0,t.left-1);G.H.tm=t;if(t.left%10===0)save();if(t.left<=10&&t.left)fx("tick");if(!t.left){t.run=false;t.done=true;fx("drum");if(step().tpl==="prep")later(()=>next(),500)}},1000)}
 function cueFx(s){const L=G.L;if(s.tpl==="draw")return drawTeams(s);if(s.tpl==="intro"){L.lit=false;return later(()=>{L.lit=true;fx("lamp");fx("cheer")},1100)}
@@ -87,7 +89,7 @@ function startAds(s,resumed){const S=G.S,L=G.L,ok=onAir(L),i=resumed&&S.ad&&S.ad
   G.ads.prepare(s.vids[i]);if(resumed&&S.ad&&S.ad.sid===s.id&&["play","back"].includes(S.ad.ph))return S.ad.ph==="back"?adBack(s):playAd(s,i);
   S.ad={sid:s.id,i:0,ph:"wide"};fx("cheer");later(()=>{S.ad={sid:s.id,i:0,ph:"say"};L.talk=true;let went=0;const go=()=>{if(went++||!ok()||S.ad.ph!=="say")return;L.talk=false;adCount(s)};SH.speak(LINES["ad"+s.slot].en,()=>setTimeout(go,500));later(go,17000)},2000)}
 function adCount(s){clearT();SH.hush();SH.bedStop();const S=G.S,L=G.L,say=(t,ms)=>later(()=>{if(t.length>1)SH.speak(t);else{G.ads.number(t);fx("tick");SH.speak({3:"Three",2:"Two",1:"One"}[t])}},ms);S.ad={sid:s.id,i:0,ph:"count"};G.ads.count();fx("drum");say("Commercial break in",150);say("3",1900);say("2",2900);say("1",3900);later(()=>playAd(s,0),4900);draw()}
-function playAd(s,i){clearT();SH.hush();SH.bedStop();const S=G.S,L=G.L,ok=onAir(L);L.paused=L.talk=false;S.ad={sid:s.id,i,ph:"play"};L.timer.run=true;L.timer.left=adTime(s,i);G.ads.play(s.vids[i],s.vids[i+1],why=>{if(!ok())return;if(why!=="ok")console.warn("Commercial "+s.vids[i]+" skipped: "+why);i+1<s.vids.length?playAd(s,i+1):adBack(s)});G.ads.open();later(()=>{if(G.stage)G.stage.stop()},900);
+function playAd(s,i){clearT();SH.hush();SH.bedStop();const S=G.S,L=G.L,ok=onAir(L);L.paused=L.talk=false;S.ad={sid:s.id,i,ph:"play"};L.timer.run=true;L.timer.left=adTime(s,i);G.ads.play(s.vids[i],s.vids[i+1],why=>{if(!ok())return;if(why!=="ok")console.warn("Commercial "+s.vids[i]+" skipped: "+why);i+1<s.vids.length?playAd(s,i+1):adBack(s)});later(()=>{if(G.stage)G.stage.stop()},900);
   every(()=>{const l=G.ads.left();if(l!=null)L.timer.left=Math.round(l)+adTime(s,i+1)},1000);save();draw()}
 function adBack(s){clearT();SH.hush();const S=G.S,L=G.L,ok=onAir(L);L.paused=false;L.timer.run=false;L.timer.left=0;S.ad={sid:s.id,i:s.vids.length-1,ph:"back"};if(G.stage)G.stage.play();G.ads.back();SH.audioUnlock();fx("drum");save();
   later(()=>{G.ads.off();fx("cheer")},900);later(()=>{G.ads.open();if(!SH.isMuted())SH.bedStart();S.ad=Object.assign({},S.ad,{sub:1});L.talk=true;let went=0;const go=()=>{if(went++||!ok())return;L.talk=false;next()};SH.speak(LINES["back"+s.slot%3].en,()=>setTimeout(go,900));later(go,13000)},3000);draw()}
@@ -176,5 +178,5 @@ function bind(){const o=$("gnlive");if(G.tv){const t=$("gntv");let h;const wake=
 const keys=e=>{if(!G||!G.tv||e.target.matches("input"))return;if(e.key==="m")ORG.sound();if(e.key==="f")ORG.full()};
 document.addEventListener("visibilitychange",awake);
 function leaveAsk(){const live=G.S&&G.S.ph==="show"&&!["closing","ended"].includes((step(G.S)||{}).tpl);if(live&&!confirm(G.tv?"Close the show on this TV? You can resume it from the Game Night tab for 6 hours.":"Leave the show? You can come back with the same code on this phone."))return;leave()}
-function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.ads)g.ads.destroy();if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
+function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.offSave)g.offSave();if(g.ads)g.ads.destroy();if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
 export const _test={get G(){return G},ORG,draw,enter,step,eps,put,start:startShow};

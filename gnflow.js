@@ -3,7 +3,7 @@
    scores add up over the night, and the Danger Zone is 50% votes + 50% points. Everything else is marked as a sample. */
 import {SCENARIOS} from "./gnscenarios.js";
 import {PUNISHMENTS} from "./gnpunish.js";
-import {BREAKS} from "./gnadlist.js";
+import {BREAKS} from "./gnadlist.js?v=1";
 /* 50% share of the votes + 50% share of the points, for two or more players in danger */
 export const share=(votes,pts)=>{const n=votes.length,V=votes.reduce((a,b)=>a+b,0),Q=pts.reduce((a,b)=>a+b,0);return votes.map((v,i)=>50*(V?v/V:1/n)+50*(Q?pts[i]/Q:1/n))};
 /* the lowest two, plus everyone tied with the second lowest */
