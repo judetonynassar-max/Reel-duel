@@ -5,6 +5,17 @@ Built from Jude's package (master PDF, 60 decisions, 500 missions, 27 December 2
 
 **Main goal (Jude, 27 December 2026): steal the cake.** It replaces the points the package asked for.
 
+## The game since 28 December 2026: one mode, five minutes
+Jude found the first version too complicated. The menu now has one game (`mode: "CAKE"` in `wcsim.js`):
+- Two teams: crashers steal the cake, guards stop them. Everybody picks a side, the house fills up to six. The couple is always played by the house.
+- Three steps for crashers: trolley, cake, gate. Guards catch whoever moves the cake or makes trouble. Caught means seven seconds out, then back.
+- Five minutes until the couple cuts the cake. No side tasks, abilities, gadgets, talking, costumes, votes or lengths to choose.
+- Home, side, game: two taps. A room shows two teams, the place and Start.
+- The winning team gets 200 coins each, half against the house, like the former short wedding. Titles and clothes that needed the couple or side tasks can now be earned in this mode. Leaderboards count wins.
+- In 48 test weddings between bots the crashers won 27.
+
+The older rules below are still in the code and tested, for old replays, but no menu leads there.
+
 ## The heist
 1. The cake is on its table from the ceremony on. The trolley stands in the kitchen.
 2. A crasher takes the trolley, rolls it to the cake and loads it (a balance game).
