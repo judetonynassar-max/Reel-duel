@@ -1,7 +1,7 @@
 /* ODD ONE OUT · the television studio. Six original sets (and two that are earned) on the same floor plan, the players' own Judos avatars on their marks,
    two wings of seats for those who are out, and a director who cuts between cameras.
    It is given only the public state, so it cannot hint at anything: not with a camera, a light or a gesture. If a picture fails, the match goes on. */
-import {buildAvatar,clean} from "./avatar3d.js?v=8";
+import {buildAvatar,clean} from "./avatar3d.js?v=9";
 import {bake,faces} from "./yacrowd.js?v=5";
 import {speaker,defender,introAt} from "./oocore.js?v=1";
 const PI=Math.PI,K=.74,mix=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ease=k=>(k=cl(k))*k*(3-2*k),hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},turn=(a,b,k)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return a+d*k};

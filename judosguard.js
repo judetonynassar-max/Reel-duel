@@ -26,7 +26,7 @@ W.addEventListener("orientationchange",()=>{for(const t of[60,400,1000])setTimeo
 
 /* ---------- 2. errors ---------- */
 const LOG=json(ls("judos-log"))||[];let lastMsg="",same=0;
-function note(kind,msg){msg=String(msg||"").slice(0,300);if(msg===lastMsg){if(++same>3)return}else{lastMsg=msg;same=0}LOG.push([Date.now(),kind,where(),msg]);while(LOG.length>40)LOG.shift();ls("judos-log",JSON.stringify(LOG))}
+function note(kind,msg){msg=String(msg||"").slice(0,300);if(msg===lastMsg){if(++same>3)return}else{lastMsg=msg;same=0}LOG.push([Date.now(),kind,where(),msg]);while(LOG.length>40)LOG.shift();ls("judos-log",JSON.stringify(LOG));if(kind==="error"||kind==="promise"||kind==="game")try{W.JGUARD&&W.JGUARD.send&&W.JGUARD.send(kind,msg)}catch(e){}}
 W.addEventListener("error",e=>{if(e.target&&e.target!==W&&e.target.tagName){note("file",e.target.src||e.target.href||e.target.tagName);return}note("error",(e.message||"")+" @"+String(e.filename||"").split("/").pop()+":"+(e.lineno||0)+" "+String(e.error&&e.error.stack||"").split("\n").slice(1,3).join(" "))},true);
 W.addEventListener("unhandledrejection",e=>{const r=e.reason;note("promise",r&&(r.stack||r.message)||r)});
 
@@ -36,7 +36,7 @@ let falls=(json(ss("judos-falls"))||[]).filter(t=>Date.now()-t<4*60000);if(died)
 const born=Date.now(),mark=bye=>ss("judos-live",JSON.stringify({w:where(),t:Date.now(),s:born,bye:bye===true?1:0}));mark();setInterval(()=>{if(!D.hidden)mark()},4000);
 W.addEventListener("pagehide",()=>mark(true));W.addEventListener("pageshow",()=>mark());D.addEventListener("visibilitychange",()=>mark(D.hidden));
 /* rooms: the last one I was in, so an accident does not cost the match */
-const ROOM={race:"Apocalypse Run",duel:"your duel",kart:"Yalla Kart",bouta:"Bouta Charbouta",ensan:"Ensan Hayawan Shay2",feud:"Aayle aa Fared Mayle",ouwad:"Ouwad Khalfiye",floor:"The Floor",sports:"Judos Sports",inside:"Inside Job",oddone:"Odd One Out",wedding:"Wedding Crashers",golf:"Golf Gone Wild",brain:"Mind Melt",draw:"Picass-Oh!",meme:"Memesis",jparty:"your party",gnight:"Game Night"},HASH={jparty:"party",gnight:"gn"};
+const ROOM={race:"Apocalypse Run",duel:"your duel",kart:"Yalla Kart",bouta:"Bouta Charbouta",ensan:"Ensan Hayawan Shay2",feud:"Aayle aa Fared Mayle",ouwad:"Ouwad Khalfiye",floor:"The Floor",sports:"Judos Sports",inside:"Inside Job",oddone:"Odd One Out",wedding:"Wedding Crashers",golf:"Golf Gone Wild",yaard:"Ya Ard Nsha2e",brain:"Mind Melt",draw:"Picass-Oh!",meme:"Memesis",jparty:"your party",gnight:"Game Night"},HASH={jparty:"party",gnight:"gn"};
 const parse=n=>{const m=/^([a-z]+)-([a-z0-9]{4})$/i.exec(n||"");return m&&ROOM[m[1]]?{g:m[1],c:m[2].toLowerCase()}:null};
 W.JGUARD={died,falls:falls.length,before,note,log:LOG,where,settle,
   joined(n){if(parse(n))ss("judos-room",JSON.stringify({n,t:Date.now()}))},left(n){const r=json(ss("judos-room"));if(r&&r.n===n)ss("judos-room",null)},
@@ -44,7 +44,53 @@ W.JGUARD={died,falls:falls.length,before,note,log:LOG,where,settle,
   town(){const q=json(ss("judos-here"));return q&&Date.now()-q.t<15*60000?q:null},
   askRoom(){const r=json(ss("judos-room"));ss("judos-room",null);const q=r&&Date.now()-r.t<30*60000&&parse(r.n);if(!q||location.hash.length>1)return false;const b=D.createElement("div");b.id="jback";b.setAttribute("role","dialog");b.style.cssText="position:fixed;z-index:9990;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:420px;padding:14px 16px;border-radius:18px;background:#141414;color:#fff;font:800 15px Nunito,system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 rgba(0,0,0,.35)";
     b.innerHTML='<span style="flex:1">You were in '+ROOM[q.g]+", room "+q.c.toUpperCase()+'</span><button style="min-height:44px;padding:0 16px;border-radius:12px;background:#FFD93D;color:#141414;font-weight:900">Go back</button><button aria-label="Close" style="min-width:44px;min-height:44px;border-radius:12px;background:#333;color:#fff;font-weight:900">×</button>';
-    const [go,no]=b.querySelectorAll("button");go.onclick=()=>{location.hash="#"+(HASH[q.g]||q.g)+"="+q.c;location.reload()};no.onclick=()=>b.remove();setTimeout(()=>b.remove(),25000);D.body.appendChild(b);return true}};
+    const [go,no]=b.querySelectorAll("button");go.onclick=()=>{if(q.g==="yaard"){location.href="yaard.html?room="+q.c.toUpperCase();return}location.hash="#"+(HASH[q.g]||q.g)+"="+q.c;location.reload()};no.onclick=()=>b.remove();setTimeout(()=>b.remove(),25000);D.body.appendChild(b);return true}};
+
+/* ---------- 5. a player is never left in front of a black screen ----------
+   The picture can disappear on one phone while the others go on: the phone takes the graphics away (low memory, a call, a long pause), or a match could not be built.
+   recover() brings that phone back into the same room by itself, with a lighter picture. After two tries it stops and says so, with buttons. */
+const page=()=>location.pathname.split("/").pop(),home=()=>!page()||page()==="index.html";
+function roomNow(){const r=json(ss("judos-room")),q=r&&Date.now()-r.t<4*3600000&&parse(r.n);return q||null}
+function sheet(id,text,btns){let b=D.getElementById(id);if(b)b.remove();b=D.createElement("div");b.id=id;b.setAttribute("role","alertdialog");b.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(20,20,20,.86);padding:20px;touch-action:manipulation";
+  const c=D.createElement("div");c.style.cssText="max-width:360px;text-align:center;color:#fff;font:800 18px/1.35 Nunito,system-ui,sans-serif";const p=D.createElement("p");p.style.margin="0 0 14px";p.textContent=text;c.appendChild(p);
+  for(const [t,f,main] of btns||[]){const x=D.createElement("button");x.textContent=t;x.style.cssText="display:block;width:100%;min-height:50px;margin:8px 0 0;border:0;border-radius:14px;font:900 17px Nunito,system-ui,sans-serif;color:"+(main?"#141414;background:#FFD93D":"#fff;background:#3a3a3a");x.onclick=f;c.appendChild(x)}
+  b.appendChild(c);(D.body||root).appendChild(b);return b}
+const again=()=>{const q=roomNow(),room=new URLSearchParams(location.search).get("room");ss("judos-live",JSON.stringify({w:where(),t:Date.now(),s:born,bye:1}));
+  if(!home()){/* a page of its own. A room link opens the same room again */if(q&&!room){location.href=q.g==="yaard"?"yaard.html?room="+q.c.toUpperCase():"./#"+(HASH[q.g]||q.g)+"="+q.c;return}location.reload();return}
+  if(q&&q.g==="yaard"){location.href="yaard.html?back=1&room="+q.c.toUpperCase();return}
+  if(q){const g=HASH[q.g]||q.g;try{history.replaceState(null,"",location.pathname+location.search+"#"+g+"="+q.c)}catch(e){location.hash=g+"="+q.c}}location.reload()};
+let going=false;
+function recover(why,text){if(going)return;going=true;note("recover",why);send("recover",why);
+  const l=(json(ss("judos-again"))||[]).filter(t=>Date.now()-t<5*60000),q=roomNow();try{ss("judos-lite","1")}catch(e){}
+  const out=()=>{ss("judos-room",null);location.href="./"};
+  if(l.length<2){l.push(Date.now());ss("judos-again",JSON.stringify(l));sheet("jpic",(text||"The picture was lost on this phone.")+(q?" Taking you back to room "+q.c.toUpperCase()+"…":" Starting again…"));setTimeout(again,1400)}
+  else sheet("jpic","This phone keeps losing the picture. Close other apps and tabs, then try again. Your friends can go on playing.",[["Try again",()=>{ss("judos-again",null);again()},1],["Back to Judos",out]])}
+/* the graphics of one game. Most phones give them back in a moment, and then the game simply goes on */
+function picture(ren){const c=ren.domElement;if(!c||!c.addEventListener)return;let t=0,lost=false,n=0;const live=()=>c.isConnected&&c.clientWidth>120&&c.clientHeight>90;
+  c.addEventListener("webglcontextlost",e=>{if(ren.jgone)return;e.preventDefault();if(!live())return;lost=true;n=0;note("picture","graphics lost");send("picture","graphics lost");clearInterval(t);
+    t=setInterval(()=>{if(!lost||ren.jgone||!c.isConnected){clearInterval(t);const s=D.getElementById("jwait");if(s)s.remove();return}/* a phone in a pocket has time */if(D.hidden)return;n++;if(n===2)sheet("jwait","Getting the picture back…");if(n>=10){clearInterval(t);const s=D.getElementById("jwait");if(s)s.remove();recover("graphics did not come back")}},500)});
+  c.addEventListener("webglcontextrestored",()=>{lost=false;clearInterval(t);const s=D.getElementById("jwait");if(s)s.remove();note("picture","graphics back")})}
+
+/* ---------- 6. problems reach the developer without anybody describing them ----------
+   Only the game, the room, what went wrong and what kind of phone it is. No names. Read it at judos/#log */
+let sent=0;const lately={};const phone=()=>{const u=navigator.userAgent,o=/iPhone|iPad/.exec(u)||/Android [\d.]+/.exec(u)||/Windows|Mac OS X|Linux/.exec(u),v=/OS (\d+_\d+)/.exec(u),b=/CriOS|FxiOS|EdgiOS|SamsungBrowser|Edg|Chrome|Firefox|Safari/.exec(u);return(o?o[0]:"?")+(v?" "+v[1].replace("_","."):"")+" "+(b?b[0]:"")+" "+innerWidth+"x"+innerHeight+"@"+devicePixelRatio+" "+(navigator.deviceMemory||"?")+"GB"};
+function send(kind,msg){const k=kind+String(msg).slice(0,60);if(sent>=25||lately[k]&&Date.now()-lately[k]<60000)return;lately[k]=Date.now();sent++;
+  try{const F=W.firebase,u=F&&F.apps&&F.apps.length&&F.auth().currentUser;if(!u)return;const q=roomNow(),id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    F.database().ref("rooms/log-"+new Date().toISOString().slice(0,10)+"/"+id).set({by:u.uid,p:JSON.stringify({k:kind,m:String(msg||"").slice(0,300),w:where(),r:q?q.g+"-"+q.c:"",d:phone(),v:W.JVER||"",s:Math.round((Date.now()-born)/1000)}),t:F.database.ServerValue.TIMESTAMP}).catch(()=>{})}catch(e){}}
+Object.assign(W.JGUARD,{recover,picture,send,sheet,room:roomNow,lite:()=>ss("judos-lite")==="1",
+  /* a game could not open at all: take away what is left of it */
+  failed(id,e){note("open",(e&&(e.stack||e.message))||e);send("open",id+" "+(e&&e.message||e));const x=D.getElementById(id);if(x)x.remove();D.body.classList.remove("yk-open")}});
+
+/* ---------- 7. everybody on the same version ----------
+   A phone can keep an old Judos for minutes after an update, and old and new phones do not understand each other in a room. Asked on opening and on coming back, never during a game */
+async function fresh(){if(!W.JVER||where()!=="home"&&home()||roomNow()&&locked)return;try{const v=(await(await fetch("version.json?t="+Date.now(),{cache:"no-store"})).json()).v;if(!v||v===W.JVER||ss("judos-newer")===v)return;if(where()!=="home"&&home())return;ss("judos-newer",v);note("version",W.JVER+" to "+v);mark(true);location.reload()}catch(e){}}
+D.addEventListener("DOMContentLoaded",()=>setTimeout(fresh,50));D.addEventListener("visibilitychange",()=>{if(!D.hidden&&home())fresh()});
+
+/* ---------- 8. judos/#log : what went wrong, on whose kind of phone, in the last three days ---------- */
+if(/(^|[#&])log\b/.test(location.hash))D.addEventListener("DOMContentLoaded",()=>{const el=D.createElement("div");el.id="jlog";el.style.cssText="position:fixed;inset:0;z-index:2147483600;overflow:auto;background:#111;color:#eee;padding:14px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text";el.textContent="Reading the problem log…";D.body.appendChild(el);let n=0;
+  const read=async()=>{const F=W.firebase,u=F&&F.apps&&F.apps.length&&F.auth().currentUser;if(!u){if(n++<40)return setTimeout(read,500);el.textContent="Can't reach the server.";return}
+    const out=[];try{for(let d=0;d<3;d++){const v=(await F.database().ref("rooms/log-"+new Date(Date.now()-d*864e5).toISOString().slice(0,10)).once("value")).val()||{};for(const k in v){const p=json(v[k].p);if(p)out.push([+v[k].t||0,p])}}}catch(e){el.textContent="The server refused: "+e.message;return}
+    out.sort((a,b)=>b[0]-a[0]);el.textContent="JUDOS PROBLEM LOG · version "+W.JVER+" · "+out.length+" in three days\n\n"+(out.map(([t,p])=>new Date(t).toLocaleString()+"  "+p.k.toUpperCase()+"  "+(p.r||p.w)+"\n   "+p.m+"\n   "+p.d+" · Judos "+p.v+" · open for "+p.s+" s").join("\n\n")||"Nothing went wrong.")};read()});
 
 /* ---------- sound: quiet while Judos is in the background, and back after a call, an alarm or a locked screen ---------- */
 const AC=W.AudioContext||W.webkitAudioContext;if(AC){let all=[];const live=()=>all=all.map(r=>r[0].deref&&r[0].deref()?r:null).filter(r=>r&&r[0].deref().state!=="closed");

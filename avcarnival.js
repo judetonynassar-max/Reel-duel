@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* DREAM CARNIVAL: neon night in the valley, on the flat field across the road. Every stand is a real game.
    This file: the place (gate, stands, prize house, lights, visitors), playing (touch, camera, score, tickets), the best score of the day, the prize shop, and the walk-in places (mirror maze, funhouse, little wheel).
    The eleven games themselves: avcarnivalgames.js. The prizes: avprizes.js. */

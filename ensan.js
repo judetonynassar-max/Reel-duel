@@ -66,7 +66,8 @@ const peers=()=>R?R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string
 }):[];
 const meP=()=>peers().find(p=>p.sameTab);
 const myId=()=>{const m=meP();return m&&m.by||"me"};
-const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0))[0];
+/* hn: how often the game changed hands. The newest host is the host, also when the first one comes back */const hnOf=p=>p.presence.st&&p.presence.st.hn||0;
+const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>hnOf(b)-hnOf(a)||(a.presence.jt||0)-(b.presence.jt||0))[0];
 const byU=u=>peers().find(p=>p.by===u);
 const hnow=()=>Date.now()+S.off;
 const pinfo=u=>{const st=S.st,pp=byU(u);return(st&&st.pl&&st.pl[u])||(pp?{nm:pp.presence.nm,av:pp.presence.av,lk:pp.presence.lk}:{nm:"?",av:null})};
@@ -91,7 +92,7 @@ async function enter(code,host){code=String(code).trim().toLowerCase();S.code=co
     if(ok&&S.host)pub();
     if(S.st?.ph==="lobby"||!S.st)render();
   });
-  R.onPeers(onPeers);let lone=0;CT=setInterval(()=>{clock();if(!S.host&&S.st&&++lone%10===0){if(hostP())S.goneAt=0;else if(S.goneAt)onPeers()}},200)}
+  R.onPeers(onPeers);let lone=0;CT=setInterval(()=>{clock();if(!S.host&&S.st&&++lone%10===0){if(hostP()){S.goneAt=0;S.missAt=0}else{S.missAt=S.missAt||Date.now();if(S.connected!==false&&Date.now()-S.missAt>7000&&takeOver())return;if(S.goneAt)onPeers()}}},200)}
 function leave(){clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=S.lastSnapshot=S.packet=S.receipts=S.votes=null;S.view=""}
 // Keep the referee's full answer records local. Send only what this screen needs.
 function roomState(st){
@@ -136,7 +137,14 @@ function hset(p){S.retryAt=Date.now()+1300;S.hs=Object.assign({},S.hs,p);
   S.hs.syncing=needsAck(S.hs);
   pub();S.st=S.hs;render();syncControls(S.hs)}
 
-function onPeers(){const h=hostP();if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}
+const shiftT=(o,d)=>typeof o==="number"?(o>1.6e12&&o<4e12?o+d:o):Array.isArray(o)?o.map(x=>shiftT(x,d)):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,shiftT(v,d)])):o;
+/* the host is gone for good: the friend who has been here longest goes on with the same points. A round that was being counted is counted again from the answers, which every phone still has */
+function takeOver(){const st=S.st,first=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];if(S.host||!R||!st||st.ph==="final"||!first||!first.sameTab||J.gameNight)return false;
+  const h=shiftT(st,-S.off),now=Date.now();S.off=0;S.host=true;S.goneAt=0;S.missAt=0;h.hn=(h.hn||0)+1;if(h.order){h.hist=[];h.stats=Object.fromEntries(h.order.map(u=>[u,{u:0,d:0,v:0,x:0,rj:0,sp:[]}]))}
+  S.hs=h;S.st=h;S.view="";clearInterval(HT);HT=setInterval(htick,200);R.presence({host:true}).catch(()=>{});toast("The host left. You keep the game going");
+  if(["stop","lock","vote"].includes(h.ph))hset({ph:"lock",t:now,e:now+6000,received:"",res:null});else if(["rev","table","board"].includes(h.ph)){if(h.rd>=RN())hset({ph:"final",t:now,res:null});else nextSpin(h.rd+1)}else{if(h.e&&h.e<now+2000)h.e=now+2000;hset({})}return true}
+function onPeers(){const h=hostP();if(S.host&&h&&!h.sameTab&&hnOf(h)>(S.hs&&S.hs.hn||0)){S.host=false;clearInterval(HT);HT=null;S.hs=null;S.lastClk=0;S.lastSnapshot=null;R.presence({host:false,st:null}).catch(()=>{})}
+  if(!S.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}
     // Other players can vote without changing the host snapshot.
     if(P.st!==S.lastSnapshot||!S.st){S.st=readState(P.st)||null;S.lastSnapshot=P.st}}
   if(S.host){
@@ -210,6 +218,8 @@ function tickLock(st,now){
   collect(st);
   const received=st.order.map(u=>S.receipts.has(u)?"1":"0").join("");
   if(!received.includes("0")){hcompute();return}
+  /* somebody who left the room, or a phone that stays silent, does not stop the game for the others */
+  const here=new Set(peers().map(p=>p.by)),gone=st.order.every((u,i)=>received[i]==="1"||!here.has(u));if(now>st.e+(gone?4000:20000)){hcompute();return}
   if(st.received!==received||now>=S.retryAt){st.received=received;S.retryAt=now+1300;pub()}
 }
 function htick(){if(!S.host||!R||!S.hs||S.connected===false)return;const st=S.hs,now=Date.now();
@@ -315,7 +325,7 @@ const NOPIC="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAEAAQAAAgJEA
 function figLook(u){const i=pinfo(u);if(i.lk&&Object.keys(i.lk).length)return i.lk;const n=[...String(i.nm||"?")].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return{skin:n%6,hair:["short","b07","g20","afro"][n%4],top:"tee",tc:["#E63946","#1D9BFF","#FFD23F","#2FD46B","#FF4F8B","#FF8A3D"][(n>>3)%6]}}
 function fig(u,mood){const k=mood+"|"+JSON.stringify(figLook(u));if(!FIG.has(k)&&!FIGQ.includes(k)){FIGQ.push(k);figPump()}return `<img class="eh-fig" data-fk="${encodeURIComponent(k)}" src="${FIG.get(k)||NOPIC}" alt="" draggable="false">`}
 async function figPump(){if(FIGBUSY)return;FIGBUSY=1;let ren=null;
-  try{if(!FIGMOD)FIGMOD=await Promise.all([import("./avatar3d.js?v=8"),import("./judosfree.js?v=1"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")]);
+  try{if(!FIGMOD)FIGMOD=await Promise.all([import("./avatar3d.js?v=9"),import("./judosfree.js?v=2"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")]);
     const[A,F,T]=FIGMOD;ren=F.own(T,new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true}));ren.setSize(250,300);ren.toneMapping=T.ACESFilmicToneMapping;
     const sc=new T.Scene();sc.environment=A.makeEnv(T,ren);const dl=new T.DirectionalLight(0xfff4e0,1.7);dl.position.set(-2,4,5);sc.add(dl,new T.HemisphereLight(0xffffff,0xd9c8a0,.55));
     const cam=new T.PerspectiveCamera(30,250/300,.1,50);cam.position.set(0,2.05,5.3);cam.lookAt(0,1.86,0);

@@ -2,7 +2,7 @@
    Only draws. Who stands where, who is caught and how long a round lasts is decided in index.html.
    createRun({THREE,A,el,onBoom}) -> {people(list), apply(list,wave), fx(list), replay(ids,ms), win(id), step, dispose} */
 import {bake} from "./yacrowd.js?v=5";
-import {own} from "./judosfree.js?v=1";
+import {own} from "./judosfree.js?v=2";
 const {sin,cos,PI,abs,min,max,floor,random,exp,hypot}=Math,FIN=210,cl=(v,a=0,b=1)=>min(b,max(a,v)),sm=k=>{k=cl(k);return k*k*(3-2*k)};
 const KITS=new Map();/* a character once flattened to seven pieces is kept for the next race */
 export function createRun({THREE:T,A,el,onBoom,hall=0}){/* hall: the start page and the room. Everybody jogs along spread out, the meteor close behind, room for buttons below */

@@ -3,7 +3,7 @@
    win   = faces behind shutters, one opens for each friend
    mouth = the code goes on Malek's teeth and every player becomes a tooth
    Everything is laid out on a fixed drawing board (upright or sideways) and scaled to the screen, so it fits any phone, tablet or TV. */
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 export const KEYS=["hole","win","mouth"];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* whose turn is it: the next look every time Judos is opened, and after every show */

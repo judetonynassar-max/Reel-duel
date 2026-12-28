@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* THE JUDOS CUP: gold, two big handles, the Judos eye on the front. buildCup(THREE) -> group about 1.5 high standing on y=0. cupPicture gives a PNG for phones. */
 export function buildCup(THREE){const g=new THREE.Group(),gold=new THREE.MeshPhysicalMaterial({color:"#FFC21A",metalness:.55,roughness:.24,clearcoat:.6,emissive:"#8a5200",emissiveIntensity:.42}),ink=new THREE.MeshPhysicalMaterial({color:"#17141f",roughness:.4,clearcoat:.5}),flat=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
   const add=(geo,m,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q},v=(a,b)=>new THREE.Vector2(a,b);

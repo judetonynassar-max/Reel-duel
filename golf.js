@@ -1,7 +1,7 @@
 /* GOLF GONE WILD · screens, controls, the TV and the phone. The rules are in gwcore.js, the ball in gwphys.js, the picture in gwview.js, rooms in gwnet.js and gwlive.js. */
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {own as ownGL} from "./judosfree.js?v=1";
-import {makeView,PCOL,BALLS,TRAILS,PUTTERS} from "./gwview.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
+import {makeView,PCOL,BALLS,TRAILS,PUTTERS} from "./gwview.js?v=2";
 import {MODES,MODEK,LENS,WORLDS,hole,holeOf,trickOf,ballOf,chaos,shared,rank,did,cleanSet,ITEMS,HARD} from "./gwcore.js?v=1";
 import {HZ,R} from "./gwphys.js?v=1";
 import {nav} from "./gwmake.js?v=1";
@@ -9,8 +9,8 @@ import {TRICKS} from "./gwtricks.js?v=1";
 import * as SND from "./gwsound.js?v=1";
 import * as LIVE from "./gwlive.js?v=1";
 import {make as makeNet,cleanCode} from "./gwnet.js?v=1";
-import {prog,SHOP,LADDER,rungOf,season,seasonName,daily,today} from "./gwprog.js?v=1";
-import {makePad} from "./gwpad.js?v=1";
+import {prog,SHOP,LADDER,rungOf,season,seasonName,daily,today} from "./gwprog.js?v=2";
+import {makePad} from "./gwpad.js?v=2";
 import {studio} from "./gwedit.js?v=1";
 export const NAME="Golf Gone Wild";
 const PI=Math.PI,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]),pl=(n,w)=>n+" "+w+(n===1?"":"s"),sg=n=>n===0?"E":n>0?"+"+n:String(n),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -102,7 +102,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=prog(J),coarse=ma
   function pOpts(){return[`<section class="cd one">${optRows()}</section>`,optAct(()=>{const s=pg.querySelector("main").scrollTop;hub();pg.querySelector("main").scrollTop=s})]}
 
   /* ================= starting something ================= */
-  function guard(f){try{return f()}catch(e){console.error("golf",e);toast(e.message||"That didn't work.");L=null;hub()}}
+  function guard(f){try{return f()}catch(e){console.error("golf",e);if(L&&L.kind==="room"&&!TV&&window.JGUARD&&JGUARD.recover)return JGUARD.recover("golf: "+(e&&e.message),"The match could not open on this phone.");toast(e.message||"That didn't work.");L=null;hub()}}
   function playBots(){guard(()=>{SND.unlock();const m=me(),n=set.mode==="team"&&set.bots%2===0?set.bots+1>9?set.bots-1:set.bots+1:set.bots,used=new Set([m.nm]),B=[];for(const x of LIVE.BOTN.slice().sort(()=>Math.random()-.5)){if(B.length>=n)break;if(!used.has(x))B.push({id:"bot"+B.length,nm:x,b:set.lv,eq:botq(B.length)})}L=LIVE.solo([{id:"me",...m},...B],matchSet(),event);enter()})}
   function practise(H,o){guard(()=>{SND.unlock();const T0=o.trick!=null?TRICKS[o.trick]:null;L=LIVE.practice(o.course||H.id,event,T0?{rings:T0.rings,trick:T0}:{});L.x=o;L.S.P[0]={id:"me",...me()};enter()})}
   function dayRound(k,o){const D=daily();if(k>=3){const got=P.daily(o);L=null;hub("daily");SND.sfx(got.length?"win":"clap");sheet(`<h2>Round finished: ${o.n} strokes</h2><p>${o.over===0?"Exactly par":o.over>0?o.over+" over par":-o.over+" under par"} · ${pl(o.ace,"hole")} in one · ${pl(o.pen,"penalty stroke")}</p>${got.map(g=>`<p class="gt">${ic("tick",20)}${esc(g[0])} <b>+${g[1]} coins</b></p>`).join("")||"<p>No new task today. Try the round again.</p>"}<div class="ft"><button type="button" class="bt p" data-a="ok">Done</button></div>`,{ok:unsheet});return}practise(hole(D.holes[k]),{key:D.holes[k],day:k,sum:o})}

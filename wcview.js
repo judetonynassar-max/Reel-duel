@@ -1,14 +1,14 @@
 /* WEDDING CRASHERS · the picture. Draws one second of the evening: where everybody is, what they do, everything that went wrong in the last moments, and from where we look at it.
    It is a pure function of time and of the list of events, so the same code shows the live game, the TV, the intro film and a replay that jumps around. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {own as ownGL,freeScene} from "./judosfree.js?v=1";
+import {own as ownGL,freeScene} from "./judosfree.js?v=2";
 import {paint} from "./judoslook.js?v=11";
 import {faces} from "./yacrowd.js?v=5";
 import {plan,rng,hash} from "./wcplan.js?v=2";
 import {guests} from "./wcguests.js?v=2";
 import {Geo,MATS} from "./wckit.js?v=1";
 import {buildVenue,LOOK} from "./wcvenues.js?v=2";
-import * as W from "./wcpeople.js?v=2";
+import * as W from "./wcpeople.js?v=3";
 const {sin,cos,PI,abs,min,max,floor,atan2,hypot,exp,sqrt}=Math,T=THREE,ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},angle=(a,b,k)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return a+d*k};
 /* what each piece of trouble looks like: [what comes out, how many, how it moves, how long, who falls over (radius), how hard] */
 export const GFX={cake:["frost",9,"splat",9,3.4,.9],dj:[null,0,"",8,0,0],chairs:["chair",12,"pop",7,4.6,.7],balloon:["balloon",34,"rise",12,0,0],confetti:["",0,"",8,3.2,.8],frosting:["frost",12,"splat",12,2.6,.6],micro:[null,0,"",7,0,0],gifts:["box",11,"pop",7,0,0],geyser:["",0,"",9,5.2,1.1],swing:[null,0,"",9,5.5,1],horse:["horse",2,"run",15,1.5,1.3],throne:[null,0,"",5,4.8,.8],flamingo:["flamingo",10,"hop",15,1.1,.9],wave:["",0,"",8,9,1.2],coco:["coco",12,"fall",7,3.6,.6],sprink:["",0,"",9,4,.5],avalanche:["snow",80,"dump",11,6.5,1],snowball:["snow",44,"throw",9,3,.5],penguin:["penguin",9,"slide",15,.95,.7],icefloor:["",0,"",12,4,.8],goat:["goat",9,"run",17,1.2,1.1],chicken:["chicken",16,"run",16,.6,.5],fireworks:["star",130,"fire",10,3,.6],tabouleh:["petal",120,"green",9,3.4,.8],bassdrop:["",0,"",7,7.5,.9],robots:["robot",5,"run",15,.9,.7],liftparty:[null,0,"",9,0,0],foam:["foam",46,"foam",13,3.4,.4],frog:["frog",15,"hop",15,.6,.6],petals:["petal",150,"petal",11,0,0],pixie:["star",120,"glow",10,0,0],beanstalk:["",0,"",13,3.8,1],zerog:[null,0,"",12,0,0],alien:["alien",6,"run",15,.8,.6],meteor:["star",60,"meteor",7,4.5,1],ghosts:["ghost",10,"float",15,0,0],pumpkin:["pumpkin",10,"roll",12,1,1],organ:[null,0,"",8,0,0],bats:["bat",26,"bats",11,2.5,.4]};

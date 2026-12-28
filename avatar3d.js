@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* Judos 3D avatar: catalog + builder. Pass THREE in; this file imports nothing.
    Look B "Big-Head Buddy": every face part is a separate choice with its own sliders (Avatar Studio). Old saved looks still load. */
 import {hairGeo,STYLES} from "./avhair.js?v=1";

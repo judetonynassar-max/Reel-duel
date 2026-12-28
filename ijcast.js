@@ -1,6 +1,6 @@
 /* INSIDE JOB · the people. The face and hair come from each player's own Judos avatar; the body is a restrained low-poly one with a painted uniform.
    Everybody shares one skeleton and one set of poses, so no movement can ever give a role away. The masked figure has no features at all. */
-import {buildAvatar} from "./avatar3d.js?v=8";
+import {buildAvatar} from "./avatar3d.js?v=9";
 import {tex} from "./ijset.js?v=1";
 const P=Math.PI,{sin,cos,max,min,abs}=Math,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
 /* rings of points joined into a tube. [height, half width, half depth, forward] */

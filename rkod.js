@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* Judos · Rkod Wle — side-scrolling platform racer (phase 1: core racing on Judos Playground) */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let J=null,C=null,ROOT=null,UI=null,CV=null,RN=null,LOOP=0,AC=null,SCN=null,CAM=null,TICK=null;
@@ -759,7 +759,7 @@ export async function open(judos){J=judos;if(document.getElementById("rkw"))retu
   ROOT=document.createElement("div");ROOT.id="rkw";ROOT.innerHTML=`<style>${CSS}</style><canvas class="rk-cv"></canvas>`;document.body.appendChild(ROOT);document.body.classList.add("yk-open");
   UI=document.createElement("div");UI.className="rk-ui";ROOT.appendChild(UI);ROOT.addEventListener("click",onAct);
   view(`<div class="rk-load">Loading Rkod Wle…</div>`);
-  try{const m=await import("./bouta.js?v=57");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
+  try{const m=await import("./bouta.js?v=58");C=m.CAST}catch(e){view(`<div class="rk-load">Couldn't load the racers. Check your internet.</div>`);return}
   CV=ROOT.querySelector(".rk-cv");RN=ownGL(THREE,new THREE.WebGLRenderer({canvas:CV,antialias:true}));RN.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia("(pointer: coarse)").matches?1.5:2));RN.setSize(innerWidth,innerHeight);RN.shadowMap.enabled=true;
   addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",resize);J.closeMe=close;P();save();
   if(J.autoHost&&J.autoHost.g==="rkod"){const c=J.autoHost.c;J.autoHost=null;return nEnter(c,true)}

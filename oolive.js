@@ -31,7 +31,7 @@ export class Live{constructor({net,on,me,hist,packs,studios,clock,solo}){Object.
   ready(v){if(this.room)this.room.meta({rd:v?1:0});this.on.lobby&&this.on.lobby()}
   refresh(){if(this.room&&!this.tv){const{rd,...m}=this.meta();this.room.meta(m)}}
   /* who would sit down now: people first, then bots up to the number the host chose */
-  roster(){const s=this.settings(),M=this.men(),L=M.slice(0,16).slice(0,Math.max(4,s.n)).map(p=>({id:p.pid,key:p.id,nm:p.m.nm,lk:p.m.lk||{},x:p.m.x||{},tr:p.m.tr|0,sk:+p.m.sk||.5,rd:p.m.rd,me:p.me}));const seen={};for(const p of L){const k=p.nm.toLowerCase();if(seen[k])p.nm=p.nm.slice(0,12)+" "+(++seen[k]);else seen[k]=1}
+  roster(){const s=this.settings(),M=this.men(),L=/* every friend in the room plays. The number the host chose is only filled up with bots */M.slice(0,16).map(p=>({id:p.pid,key:p.id,nm:p.m.nm,lk:p.m.lk||{},x:p.m.x||{},tr:p.m.tr|0,sk:+p.m.sk||.5,rd:p.m.rd,me:p.me}));const seen={};for(const p of L){const k=p.nm.toLowerCase();if(seen[k])p.nm=p.nm.slice(0,12)+" "+(++seen[k]);else seen[k]=1}
     if(s.bots){const free=NAMES.filter(n=>!seen[n.toLowerCase()]);for(let i=0;L.length<s.n;i++)L.push({id:"b"+i,nm:free[i%free.length],bot:1,rd:1,n:i})}return L}
   hists(){return[...this.H.values()].map(BK.bits.from)}
   /* why START is grey. "" when everything is right */

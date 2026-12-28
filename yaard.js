@@ -1,7 +1,7 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=8";
+import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=9";
 import {paint} from "./judoslook.js?v=11";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
 import {MAPS,LIST,reached,course} from "./yamaps.js?v=5";
@@ -277,8 +277,8 @@ export function start(root,ctx={}){
   let menuOn=false;function menu(v){menuOn=v;$("menubox").classList.toggle("hide",!v);if(v){$("mt").textContent=room?"Room "+room.code:"Menu";keys.clear();endStick();inp.grab=false;$("back").focus({preventScroll:true})}else root.focus?.()}
   function go(m){mode=m;$("home").classList.toggle("hide",m!=="home");$("out").classList.toggle("hide",m!=="home");$("hud").classList.toggle("hide",m==="home");if(m!=="race"&&RC)endRace();for(const k of ["q"])$(k).classList.toggle("hide",m!=="race");$("ask").classList.add("hide");stats();$("spec").classList.add("hide");$("flags").classList.toggle("hide",m==="race");$("again").classList.toggle("hide",m==="race");podium.visible=m==="home";names.classList.toggle("hide",m==="home");menu(false);if(m==="race"){controls();SND.startMusic()}else if(m==="play"){toStart();controls();SND.startMusic()}else{place(me,3,.8,1,0);me.st=0;me.gnd=null}roomUi()}
   function readName(){const e=$("nm");if(!e)return true;set.nm=e.value.trim().slice(0,14);keep();if(!set.nm){say("Type your name first.");e.focus();return false}return true}
-  async function online(code){if(busy||!readName())return;busy=true;say(code?"Looking for the room":"Opening a room");try{const r=await NET.enter(code,{nm:myName(),lk:myLook,uid:null},cb);if(!alive)return r.leave();room=r;board={};let nw=null;for(const p of r.peers.values())if(p.id===r.host&&p.m){if(p.m.bd)board=p.m.bd;nw=p.m.race}simT=NET.clock();say("");go("play");big("Room "+r.code,code?"You're in":"Send this code to your friend");if(nw)raceNews(nw)}catch(e){say(e.message||"That didn't work. Try again.")}busy=false}
-  function leave(){if(RC)endRace();room&&room.leave();room=null;for(const o of others.values()){o.d&&o.d.dispose();o.tag.remove()}others.clear();go("home")}
+  async function online(code){if(busy||!readName())return;busy=true;say(code?"Looking for the room":"Opening a room");try{const r=await NET.enter(code,{nm:myName(),lk:myLook,uid:null},cb);if(!alive)return r.leave();room=r;window.JGUARD&&JGUARD.joined("yaard-"+r.code.toLowerCase());board={};let nw=null;for(const p of r.peers.values())if(p.id===r.host&&p.m){if(p.m.bd)board=p.m.bd;nw=p.m.race}simT=NET.clock();say("");go("play");big("Room "+r.code,code?"You're in":"Send this code to your friend");if(nw)raceNews(nw)}catch(e){say(e.message||"That didn't work. Try again.")}busy=false}
+  function leave(){if(RC)endRace();if(room&&window.JGUARD)JGUARD.left("yaard-"+room.code.toLowerCase());room&&room.leave();room=null;for(const o of others.values()){o.d&&o.d.dispose();o.tag.remove()}others.clear();go("home")}
   const tap=(k,f)=>on($(k),"click",()=>{SND.wake();SND.play("tap");f()});
   tap("solo",()=>{if(!busy)go("play")});tap("make",()=>online(""));tap("join",()=>{const c=NET.cleanCode($("code").value);if(c.length<4)return say("The code has 4 letters.");online(c)});
   on($("code"),"input",e=>{e.target.value=NET.cleanCode(e.target.value);say("")});on($("code"),"keydown",e=>{if(e.key==="Enter")$("join").click()});
@@ -316,7 +316,7 @@ export function start(root,ctx={}){
   function shoot(v){if(window.YA&&YA.blind)return;if(v){tg.set(v[3],v[4],v[5]);podium.visible=doll.g.visible=false;for(const o of buddies)o.d.g.visible=false}paint(THREE,ren,sc,cam,{name:"yaard",from:2,focus:v?tg:RC?RC.focus:doll.g.position,reach:RC?24:20,tone:THREE.LinearToneMapping,expo:.95,vivid:1.12,bloom:.35,mist:map.th?.03:.12,pattern:[0,0,0,0],sky:map.th?map.th.fog:"#A9E2FF",soft:()=>[doll.g,...buddies.map(o=>o.d.g),...[...others.values()].filter(o=>o.d).map(o=>o.d.g)]})}
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));last=t;if(document.hidden)return;frame(dt,t/1000)};
   on(document,"visibilitychange",()=>{last=performance.now();if(!document.hidden)SND.wake()});on(window,"pagehide",()=>room&&room.leave());
-  const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4)$("code").value=link;
+  const link=NET.cleanCode(ctx.room||new URLSearchParams(location.search).get("room"));if(link.length===4){$("code").value=link;if(/[?&]back=1/.test(location.search)&&(hasName||set.nm))setTimeout(()=>alive&&!room&&online(link),300)}
   stats();go("home");W.move(simT,DT);$("load").classList.add("hide");raf=requestAnimationFrame(loop);
   const api={stop(){if(!alive)return;alive=false;cancelAnimationFrame(raf);room&&room.leave();SND.stopMusic();L.forEach(f=>f());ren.release();root.innerHTML=""}};
   if(/[?&]debug/.test(location.search))window.YA={me,camS,others,buddies,ren,sc,cam,set,frame,place,get RC(){return RC},go,beginSolo,onward,setCourse,startRace,cards:()=>cardsOf(),brain:()=>makeBots(map,W,5,[],null,RC.G),shot(v){ren.info.autoReset=false;ren.info.reset();shoot(v);this.calls={calls:ren.info.render.calls,tris:ren.info.render.triangles}},calls:null,mapList,get V(){return V},get W(){return W},get map(){return map},get room(){return room},get mode(){return mode},get ck(){return ck},get simT(){return simT},get board(){return board},halt(){cancelAnimationFrame(raf)},put(n){const c=map.checks[n-1];ck=n;lap=lap??simT;V.flag(n);safeAt=[c.x+(c.side||0),c.y,c.z,PI];place(me,...safeAt)}};

@@ -1,6 +1,6 @@
 /* YALLA KART MENUS: the 3D stage behind the choosing screens (the Judos Cup turning in the dark, the chosen racer or ride in front) and their look.
    One canvas draws everything: the cup fills it, the racer is drawn inside the box of the element with class km-hero, so it slides with the page. */
-import {buildCup} from "./gncup.js?v=2";
+import {buildCup} from "./gncup.js?v=3";
 export function makeStage(T){
   const S1=new T.Scene();S1.background=new T.Color(0x050505);const cup=buildCup(T);cup.position.y=-.86;S1.add(cup);S1.add(new T.HemisphereLight(0xffe7b0,0x1a1204,.2));const l1=new T.DirectionalLight(0xffdf90,.5);l1.position.set(3,4,4);S1.add(l1);const l1b=new T.DirectionalLight(0xffb030,.35);l1b.position.set(-4,1,-2);S1.add(l1b);
   cup.traverse(o=>{if(o.material){o.material=o.material.clone();if(o.material.emissive)o.material.emissiveIntensity*=.1;if(o.material.isMeshBasicMaterial)o.material.color.multiplyScalar(.13)}});

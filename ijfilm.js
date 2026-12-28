@@ -1,10 +1,10 @@
 /* INSIDE JOB · the director. Plays a list of shots by the clock of the room, so a screen that joins late or reloads shows the same second of the same film.
    Only the shared screen loads this file. Between scenes it keeps a quiet live picture behind the board. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 import {CAMS,MARKS,WALK} from "./ijplan.js?v=1";
 import {buildSet,setKey,freeTextures} from "./ijset.js?v=1";
-import {makePerson,pose} from "./ijcast.js?v=1";
+import {makePerson,pose} from "./ijcast.js?v=2";
 import {shotMs} from "./ijcases.js?v=1";
 const {sin,cos,min,max,floor,PI,abs}=Math,hash=n=>{const x=sin(n*127.1+3.7)*43758.5453;return x-floor(x)};
 export const MENU_MOOD={k:"menu",wall:"#b1a98d",dado:"#566048",light:"#ffeccb",alt:"#5d7fa8",amb:.13};

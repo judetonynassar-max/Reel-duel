@@ -1,6 +1,6 @@
 /* GOLF GONE WILD · what stays: rating, seasons, records, unlocked things, daily challenge, coins. In the normal Judos profile (me.gg, me.gs.golf, me.own) with the normal Judos coins.
    A match is paid once, however often its result arrives. Practice is never paid. Nothing that can be bought changes how a ball rolls. */
-import {BALLS,TRAILS,PUTTERS,DANCES,CUPS} from "./gwview.js?v=1";
+import {BALLS,TRAILS,PUTTERS,DANCES,CUPS} from "./gwview.js?v=2";
 import {MODEK,WORLDS,rank} from "./gwcore.js?v=1";
 import {rnd} from "./gwphys.js?v=1";
 export const SHOP={ball:["Balls",BALLS],trail:["Trails",TRAILS],putter:["Putters",PUTTERS],dance:["Celebrations",DANCES],cup:["Cup effects",CUPS]};

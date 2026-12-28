@@ -1,7 +1,7 @@
 /* the picture on the Yalla Kart start screen: the player's own avatar in the blue kart, drawn once and kept until the avatar changes */
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {buildAvatar,makeEnv} from "./avatar3d.js?v=8";
-import {own as ownGL} from "./judosfree.js?v=1";
+import {buildAvatar,makeEnv} from "./avatar3d.js?v=9";
+import {own as ownGL} from "./judosfree.js?v=2";
 const V3=T.Vector3;
 function box(w,h,d,r){const g=new T.BoxGeometry(w,h,d,8,8,8),p=g.attributes.position,n=g.attributes.normal,a=new V3(),c=new V3(),hx=w/2-r,hy=h/2-r,hz=d/2-r,cl=(v,m)=>Math.max(-m,Math.min(m,v));
   /* the points of the box are pulled together near its edges, so the rounding is smooth */

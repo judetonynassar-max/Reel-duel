@@ -1,15 +1,15 @@
 /* ODD ONE OUT · a Judos original from Jude Nassar's 60 decisions. Every screen, on phones and on the TV. The rules are in oocore.js, the room in oolive.js, the studio in
    oostudio.js, sound in oosound.js, ranks and coins in ooprog.js, the words in oobank.js.
    A role or a word is written into the page only while its owner has uncovered it, and never on a TV. */
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {MODES,MODEK,PRESETS,maxImp,sugImp,speaker,defender,introAt,tally,T as TM} from "./oocore.js?v=1";
 import * as BK from "./oobank.js?v=1";
 import {make as makeNet,cleanCode} from "./oonet.js?v=1";
-import {Live} from "./oolive.js?v=1";
-import {makeStage,STUDIOS,BASE,extra} from "./oostudio.js?v=1";
+import {Live} from "./oolive.js?v=2";
+import {makeStage,STUDIOS,BASE,extra} from "./oostudio.js?v=2";
 import * as SND from "./oosound.js?v=1";
-import * as PR from "./ooprog.js?v=1";
+import * as PR from "./ooprog.js?v=2";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null},mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+":"+String(s%60).padStart(2,"0")},pl=(n,a,b=a+"s")=>n+" "+(n===1?a:b);
 const IC={back:'<path d="M15 5l-7 7 7 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',eye:'<path d="M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',lock:'<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>',tv:'<path d="M3 5h18v12H3zM8 21h8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5l11 7-11 7z"/>'},ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 export const logo=(odd=4)=>`<span class="ool" role="img" aria-label="Odd One Out">${[..."ODDONEOUT"].map((c,i)=>`<i${i===odd?' class="o"':""} aria-hidden="true">${c}</i>`).join("")}</span>`;

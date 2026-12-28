@@ -1,6 +1,6 @@
 /* JUDOS SPORTS · the TV page. It opens the room, runs the match (spgames.js), draws it (spview.js) and tells every phone what is wanted from it.
    #sports in the Judos app and sports.html both start here. sports.html?room=ABCD is the phone (spphone.js). */
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 import {SPORTS,ORDER} from "./spinfo.js?v=1";
 import {startPhone} from "./spphone.js?v=3";
 import {makePad,icon} from "./sppad.js?v=3";
@@ -21,7 +21,7 @@ export async function start(root,ctx={}){
   const set=Object.assign({all:.9,music:.45,sfx:.9,crowd:.6,red:matchMedia("(prefers-reduced-motion: reduce)").matches?1:0,con:0,safe:3,rep:1,lag:40,gfx:"auto"},LS("sports-tv")||{}),keep=()=>LS("sports-tv",set);SND.setVolumes(set);
   root.className="sp tv"+(set.con?" con":"");root.style.setProperty("--safe",set.safe+"%");root.innerHTML=`<canvas class="gl"></canvas><div class="hud"></div><div class="pgs"></div><div class="lpad" hidden></div><div class="load"><div>${wordmark}<b>SPORTS</b><span>Opening the club…</span></div></div>`;
   const cv=root.querySelector("canvas"),hud=root.querySelector(".hud"),pgs=root.querySelector(".pgs"),lp=root.querySelector(".lpad"),load=root.querySelector(".load"),loading=t=>{load.hidden=!t;if(t)load.querySelector("span").textContent=t};
-  let T,makeView,G;try{[T,{makeView},G]=await Promise.all([import(THREEURL),import("./spview.js?v=7"),import("./spgames.js?v=4")]);document.fonts&&await Promise.race([Promise.all([document.fonts.load('40px "Sport"'),document.fonts.load('700 20px "Sport Text"')]),new Promise(r=>setTimeout(r,1800))]).catch(()=>{})}catch(e){console.error(e);loading("Couldn't load the game. Check your internet and reload.");return{stop(){root.innerHTML=""}}}if(dead)return{stop(){}};
+  let T,makeView,G;try{[T,{makeView},G]=await Promise.all([import(THREEURL),import("./spview.js?v=8"),import("./spgames.js?v=4")]);document.fonts&&await Promise.race([Promise.all([document.fonts.load('40px "Sport"'),document.fonts.load('700 20px "Sport Text"')]),new Promise(r=>setTimeout(r,1800))]).catch(()=>{})}catch(e){console.error(e);loading("Couldn't load the game. Check your internet and reload.");return{stop(){root.innerHTML=""}}}if(dead)return{stop(){}};
   let ren;const low=()=>set.gfx==="low";try{ren=ownGL(T,new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}))}catch(e){loading("This browser can't show 3D. Try Chrome, Edge or Safari.");return{stop(){root.innerHTML=""}}}
   ren.toneMapping=T.ACESFilmicToneMapping;ren.outputColorSpace=T.SRGBColorSpace;const VO={low:low(),phone:coarse,q:{low:"fast",high:"best"}[set.gfx]||"",reduced:!!set.red},V=makeView(T,ren,VO);const size=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(w,h,false);V.size(w,h)};size();const ro=new ResizeObserver(size);ro.observe(root);
 

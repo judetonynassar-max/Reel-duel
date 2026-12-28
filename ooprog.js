@@ -1,7 +1,7 @@
 /* ODD ONE OUT · ranks, seasons, statistics, coins and what can be earned. Inside the normal Judos profile (me.oo, me.gs.oddone, me.own) and the normal Judos coins. */
 import {reward,tally,MODEK} from "./oocore.js?v=1";
 import {bits} from "./oobank.js?v=1";
-import {BASE} from "./oostudio.js?v=1";
+import {BASE} from "./oostudio.js?v=2";
 export const RANKS=[["Bronze",0,"#c98b5a","#6e3f20"],["Silver",250,"#d9dee6","#7d8794"],["Gold",600,"#f2cb62","#a0701a"],["Platinum",1100,"#a8ece2","#3f8f8a"],["Diamond",1800,"#a9d2ff","#3b63d6"],["Master",2800,"#d3b5ff","#6a35c8"],["Legendary",4500,"#ff9c8a","#c2263b"]];
 export const rankOf=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[1])i=k});const a=RANKS[i][1],n=RANKS[i+1];return{i,name:RANKS[i][0],f:n?(x-a)/(n[1]-a):1,need:n?n[1]-x:0,next:n?n[0]:""}};
 /* our emblem: three rows of three people seen from above, and one of them stands out. More of the plate lights up with every rank */

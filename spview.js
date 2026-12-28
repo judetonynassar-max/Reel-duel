@@ -1,10 +1,10 @@
 /* JUDOS SPORTS · what you see. It draws the description that a match gives (spgames.js frame()) and can never change the match.
    The players are the real Judos avatars (avatar3d.js) with everything they wear. Because a picture is only a function of that description,
    an instant replay is simply the last descriptions drawn again from another place. */
-import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=8";
+import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=9";
 import {paint} from "./judoslook.js?v=11";
 import {faces} from "./yacrowd.js?v=5";
-import {freeScene} from "./judosfree.js?v=1";
+import {freeScene} from "./judosfree.js?v=2";
 import {clamp,lerp,LANE,HOOP} from "./spphys.js?v=1";
 import {CUT,TARGET} from "./spgames.js?v=4";
 import {makeVenue,pinGeo,COL} from "./spvenues.js?v=5";

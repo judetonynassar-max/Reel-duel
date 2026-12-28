@@ -1,7 +1,7 @@
 /* THE FLOOR · the Electric Arena. An original Judos studio: a framed modular floor, a duel stage that stands off to one side on its own level,
    a lit bridge between them, a five-sided screen wall, one tall gallery and one short one, a gold winner's platform and an exit.
    It only shows what the rules decided (flcore.js). Nothing here can change a match, and if a picture fails the match goes on. */
-import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=8";
+import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=9";
 import {paint} from "./judoslook.js?v=11";
 import {bake,faces} from "./yacrowd.js?v=5";
 import {layout,cellsOf,COLS,neighbours,left,edges} from "./flcore.js?v=1";

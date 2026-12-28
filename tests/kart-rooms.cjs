@@ -7,8 +7,8 @@ for(const count of [2,8,12]){
   const peers=Array.from({length:count},(_,i)=>({peer:"p"+i,presence:{nm:"Driver "+i,ch:"a",veh:"v"}}));
   let packet;
   function client(index){
-    const KN={host:index===0,cfg:{cls:1,items:"normal"},pick:{},R:{async presence({g}){packet=JSON.parse(JSON.stringify(g))}}};
-    const context={KN,J:{},kPeers:()=>peers,kMe:()=>peers[index],CUPS:[{}],
+    const KN={host:index===0,cfg:{cls:1,items:"normal"},pick:{},R:{async presence({g}){if(g)packet=JSON.parse(JSON.stringify(g))}}};
+    const context={KN,J:{},G:null,HUD:null,RUN:null,window:{},console,stopLoop(){},UI:{classList:{remove(){}}},toast(){},kPeers:()=>peers,kMe:()=>peers[index],CUPS:[{}],
       TRACKS:[0,1,2,3].map(i=>({i,cup:0})),CHARS:[{id:"a"}],VEH:[{id:"v"}],
       kNow:()=>Date.now(),clearInterval(){},setInterval(){},kSend(){},goRace(){},KP:()=>({set:{}}),
       setupRace({racers}){context.G={karts:racers.map(()=>({})),player:{}}}};

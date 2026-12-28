@@ -1,7 +1,7 @@
 /* INSIDE JOB · QUICK CASE · the shared screen. Three places in one round: the camera room while everybody plays, the line-up when the clue arrives, the evidence board to argue.
    Everything drawn here comes from pub(), never from the dealer's own notes. */
 import {Quick,FACTS,TALES,CFG} from "./ijqcore.js?v=1";
-import {PHQ} from "./ijqphone.js?v=1";
+import {PHQ} from "./ijqphone.js?v=2";
 import {NAMES} from "./ijqgame.js?v=1";
 import * as NET from "./ijnet.js?v=2";
 import * as SND from "./ijsound.js?v=1";
@@ -11,7 +11,7 @@ export async function screen(root,o){const{set,saveSet}=o;let alive=true,room=nu
   root.classList.add("ijtv","ijqt");root.innerHTML=`<canvas class="gl"></canvas><div class="grain" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div><div class="qv"></div><svg class="q-str" aria-hidden="true"></svg><div class="q-tags" aria-hidden="true"></div><div class="ctl"></div><div class="veil"><b>INSIDE JOB</b><span>Opening the station</span></div>`;
   const $=s=>root.querySelector(s),ui=$(".qv"),ctl=$(".ctl"),str=$(".q-str"),tags=$(".q-tags"),veil=$(".veil"),L=[],on=(t,e,f)=>{t.addEventListener(e,f);L.push(()=>t.removeEventListener(e,f))},now=NET.now,S=()=>E&&E.S;
   await Promise.all(['700 20px "Ij"','400 20px "Ij Mono"','400 20px "Ij Note"'].map(f=>document.fonts.load(f))).catch(()=>{});
-  try{const F=await import("./ijfilm.js?v=2");film=F.makeFilm($("canvas"),{low:o.low,reduced:set.calm});film.setCase(null)}catch(e){console.warn("quick case: no 3D here",e);film=null;root.classList.add("flat")}
+  try{const F=await import("./ijfilm.js?v=3");film=F.makeFilm($("canvas"),{low:o.low,reduced:set.calm});film.setCase(null)}catch(e){console.warn("quick case: no 3D here",e);film=null;root.classList.add("flat")}
   const size=()=>{film&&film.size(root.clientWidth||innerWidth,root.clientHeight||innerHeight);if(E)scene();strings()};
   const up=()=>(root.clientHeight||innerHeight)>(root.clientWidth||innerWidth);
   /* ---------- people ---------- */
@@ -72,7 +72,7 @@ export async function screen(root,o){const{set,saveSet}=o;let alive=true,room=nu
   on(root,"click",e=>{const b=e.target.closest("[data-a]");SND.wake();if(b&&!b.disabled)host(b.dataset.a)});on(root,"pointermove",()=>{root.classList.add("mv");clearTimeout(on.t);on.t=setTimeout(()=>root.classList.remove("mv"),2600)});on(root,"pointerdown",()=>root.classList.add("mv"));
   on(document,"keydown",e=>{SND.wake();const k=e.key.toLowerCase();if(k==="p")host("pause");else if(k==="n")host("skip");else if(k==="f")host("big");else if(k==="tab"||k.startsWith("arrow"))root.classList.add("mv")});
   const cb={meta(p,fresh){if(!alive)return;if(E){const i=seatOf(p);if(i>=0)E.seen(i,true)}else{if(fresh)SND.play("door");walk()}changed()},left(p){if(!alive)return;if(E){const i=seatOf(p);if(i>=0&&!peerOf(i))E.seen(i,false)}else walk();changed()},online(){paint()},error(m){note=m;paint()},
-    act(p,m){if(!alive||!m||typeof m!=="object")return;const l=p.pid===lead();if(!E){if(l&&m.k==="start")return begin();if(l&&m.k==="talk"&&[45000,60000,90000].includes(m.v)){talk=set.talk=m.v;saveSet();return changed()}return push()}if(l&&m.k==="again"&&S().ph==="out")return begin();if(l&&m.k==="host"&&["pause","resume","skip"].includes(m.a)&&m.q===S().seq)return host(m.a);const i=seatOf(p);if(i<0||peerOf(i)!==p)return push();const r=E.act(i,m,now());if(r.ok&&m.k==="game")SND.play(m.ok?"ok":"file");if(r.ok&&m.k==="vote")SND.play("file");changed()}};
+    act(p,m){if(!alive||!m||typeof m!=="object")return;const l=p.pid===lead();if(!E){if(l&&m.k==="start"){/* whoever starts the case plays in it */p.m.rd=1;return begin()}if(l&&m.k==="talk"&&[45000,60000,90000].includes(m.v)){talk=set.talk=m.v;saveSet();return changed()}return push()}if(l&&m.k==="again"&&S().ph==="out")return begin();if(l&&m.k==="host"&&["pause","resume","skip"].includes(m.a)&&m.q===S().seq)return host(m.a);const i=seatOf(p);if(i<0||peerOf(i)!==p)return push();const r=E.act(i,m,now());if(r.ok&&m.k==="game")SND.play(m.ok?"ok":"file");if(r.ok&&m.k==="vote")SND.play("file");changed()}};
   const beat=setInterval(()=>{if(alive&&E&&!o.halt&&E.tick(now()))changed()},120);
   const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now();if(t-ft<(o.low?31:15))return;ft=t;if(film){const s=S();film.tick(s?(s.pz||now())-s.t0:t);names()}clock()};
   function stop(){if(!alive)return;alive=false;clearInterval(beat);clearTimeout(keepT);cancelAnimationFrame(raf);L.forEach(f=>f());ro.disconnect();room&&room.leave();try{film&&film.stop()}catch(e){}SND.close();root.classList.remove("ijtv","ijqt","mv","flat");root.innerHTML="";delete root.dataset.ph;delete root.dataset.fx}

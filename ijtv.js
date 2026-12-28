@@ -13,7 +13,7 @@ export async function screen(root,o){const {J,set,saveSet}=o;let alive=true,room
   root.classList.add("ijtv");root.innerHTML=`<canvas class="gl"></canvas><div class="grain" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div><div class="ui"></div><div class="ctl"></div><div class="veil"><b>INSIDE JOB</b><span>Opening the station</span></div>`;
   const ui=root.querySelector(".ui"),ctl=root.querySelector(".ctl"),veil=root.querySelector(".veil"),L=[],on=(t,e,f,q)=>{t.addEventListener(e,f,q);L.push(()=>t.removeEventListener(e,f,q))};
   await Promise.all(['700 20px "Ij"','400 20px "Ij"','700 20px "Ij Cond"','400 20px "Ij Mono"'].map(f=>document.fonts.load(f))).catch(()=>{});
-  try{const F=await import("./ijfilm.js?v=2");film=F.makeFilm(root.querySelector("canvas"),{low:o.low,reduced:set.calm})}catch(e){console.warn("inside: no 3D, still pictures instead",e);film=stillFilm(root)}
+  try{const F=await import("./ijfilm.js?v=3");film=F.makeFilm(root.querySelector("canvas"),{low:o.low,reduced:set.calm})}catch(e){console.warn("inside: no 3D, still pictures instead",e);film=stillFilm(root)}
   const size=()=>film.size(root.clientWidth||innerWidth,root.clientHeight||innerHeight);size();const ro=new ResizeObserver(size);ro.observe(root);
   const now=NET.now,S=()=>E&&E.S,pub=()=>E.pub(),done=()=>phones().map(p=>p.m.done||{});
   /* ---------- the people ---------- */
@@ -101,7 +101,7 @@ export async function screen(root,o){const {J,set,saveSet}=o;let alive=true,room
   on(document,"keydown",e=>{SND.wake();if(e.target.closest&&e.target.closest("input,.ij-over"))return;const k=e.key.toLowerCase();if(k==="p")host("pause");else if(k==="n")S()&&(S().ph==="out"?host("next"):host("skip"));else if(k==="f")host("big");else if(k==="arrowright"&&S()&&S().ph==="out")host("pgn");else if(k==="arrowleft"&&S()&&S().ph==="out")host("pgp");else if(k==="tab"||k.startsWith("arrow"))root.classList.add("mv")});
   const err=(p,n,w)=>{errs[p.pid]=w?{n,why:w}:null};
   const cb={meta(p,fresh){if(!alive)return;const i=seatOf(p);if(E&&i>=0&&(fresh||!S().P[i].on)){E.seen(i,true,now())}if(!E&&fresh){auto();SND.play("door");walkIn()}changed()},left(p){if(!alive)return;const i=seatOf(p);if(claimq&&claimq.p===p)claimq=null;if(E&&i>=0&&!peerOf(i))E.seen(i,false,now());if(!E){auto();walkIn()}changed()},online(){paint()},error(m){note=m;paint()},
-    act(p,m,n){if(!alive||!m||typeof m!=="object")return;const lead=p.pid===leadPid();err(p,n,"");if(!E){if(lead){if(m.k==="start")return void begin();if(m.k==="case"&&caseOf(m.ep))return host("case",m.ep);if(m.k==="reh")return host("reh")}return push()}
+    act(p,m,n){if(!alive||!m||typeof m!=="object")return;const lead=p.pid===leadPid();err(p,n,"");if(!E){if(lead){if(m.k==="start"){p.m.rd=1;return void begin()}if(m.k==="case"&&caseOf(m.ep))return host("case",m.ep);if(m.k==="reh")return host("reh")}return push()}
       if(lead&&m.k==="host"&&["pause","resume","skip","next","yes","no"].includes(m.a)){host(m.a);return push()}const i=seatOf(p);if(m.k==="claim"&&i<0&&S().P[m.i]&&!S().P[m.i].on&&!S().P[m.i].bot){claimq={p,i:m.i};SND.play("chime");return changed()}
       if(i<0||peerOf(i)!==p)return push();const r=E.act(i,m,now());if(!r.ok)err(p,n,r.why);else if(m.k==="vote"&&m.lock||m.k==="rep")SND.play("file");changed()}};
   const walkIn=()=>{if(E)return;const F=lobbyFolk();film.setCast(F.map((p,i)=>({look:p.m.look,d:i})));film.loop("lobby"+F.map(p=>p.id).join(),[[["reception.wide","",{n:["C.party"]}],60]])};

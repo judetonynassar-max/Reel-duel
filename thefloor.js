@@ -1,10 +1,10 @@
 /* THE FLOOR · a Judos original. Screens, input, and who runs the match. The rules are in flcore.js, the questions in flbank.js, the arena in flstudio.js,
    rooms in flnet.js, ranks and rewards in flprog.js, sound in flsound.js. */
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {Engine,COLS,PATS,TIERS,neighbours,cellsOf,alive,left,board,bonusOf,ladder,tierNow} from "./flcore.js?v=1";
 import * as BK from "./flbank.js?v=4";
-import {makeStudio,drawPic} from "./flstudio.js?v=6";
+import {makeStudio,drawPic} from "./flstudio.js?v=7";
 import * as SND from "./flsound.js?v=1";
 import * as PR from "./flprog.js?v=1";
 import * as NET from "./flnet.js?v=1";

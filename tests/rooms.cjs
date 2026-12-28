@@ -57,7 +57,7 @@ assert.equal(writes.length,2);advance(1);assert.equal(writes.length,3);
 const kart=fs.readFileSync(require.resolve("../kart.js"),"utf8");
 const karts=Array.from({length:8},(_,i)=>({owner:String(i),remote:true}));
 const apply=vm.runInNewContext(kart.slice(kart.indexOf("function kApply()"),kart.indexOf("function kPuppet("))+";kApply",{
-  KN:{g:{id:"race"},applied:new WeakSet()},G:{karts},KFL:[],
+  KN:{g:{id:"race"},applied:new WeakSet()},G:{karts},KFL:[],kSeats(){},
   performance:{now:()=>now},kPeers:()=>room.peers(),kNow:()=>now,Track,kRoad:null,clamp:(v,a,b)=>Math.max(a,Math.min(b,v))
 });
 apply();const packet=karts[1].net;

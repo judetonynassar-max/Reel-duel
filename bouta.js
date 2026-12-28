@@ -1,10 +1,10 @@
-import {own as ownGL,freeScene} from "./judosfree.js?v=1";
+import {own as ownGL,freeScene} from "./judosfree.js?v=2";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {paint} from "./judoslook.js?v=11";
 import {now as netNow,Track} from "./jnet.js?v=1";
 import {fuse,fuseWorld} from "./jfuse.js?v=1";
-import {buildAvatar,animAvatar} from "./avatar3d.js?v=8";
+import {buildAvatar,animAvatar} from "./avatar3d.js?v=9";
 import {say,bubble,tears,lineText,useCtx} from "./voice.js?v=1";
 /* candy-pop colour: boost saturation of every THREE colour while Bouta is open (module is shared with other games, so it is flag-guarded) */
 let SATON=false;const _setHex=THREE.Color.prototype.setHex,_hsl={h:0,s:0,l:0};
@@ -1363,7 +1363,7 @@ function stepMatch(dt){M.t+=dt;const t=M.t;if(M.player&&(!M.hintT||t>M.hintT)){M
   if(M.mods.timeout)M.squads.forEach(sq=>{if(!sq.alive||sq.remote)return;sq.clock-=dt;if(sq.clock<=0){sq.units.slice().forEach(u=>{u.dead=true;removeUnit(u)});checkBust(sq,null)}});
   // end conditions
   const alive=M.squads.filter(s=>s.alive);const teams=new Set(alive.map(s=>s.team));
-  if(t>=M.dur||teams.size<=1)endMatch()}
+  if(t>=M.dur||teams.size<=1)M.net?netEnd():endMatch()}
 function collect(sq,p){if(M.phase==="end")return;M.scene.remove(p.m);M.pick=M.pick.filter(x=>x!==p);if(sq.remote)return;
   if(p.k==="coin"){const c=1+(sqHas(sq,"coinsJoin")?1:0);sq.coins+=c;sq.st.coins+=c;if(sqHas(sq,"trader")){sq.coinAcc+=c;while(sq.coinAcc>=7){sq.coinAcc-=7;sq.gems+=3;sq.st.gems+=3}}if(sq.isPlayer)sfx("coin")}
   else if(p.k==="gem"){sq.gems++;sq.st.gems++;if(sq.isPlayer)sfx("gem")}
@@ -1505,7 +1505,8 @@ function moveTo(sq,x,z){const dx=x-sq.x,dz=z-sq.z,d=Math.hypot(dx,dz);if(d<1.5){
   for(const o of M.obst){const ox=o.x-sq.x,oz=o.z-sq.z,f=ox*sq.dirx+oz*sq.dirz;if(f>0&&f<o.r+6){const side=ox*sq.dirz-oz*sq.dirx;if(Math.abs(side)<o.r+2){const s=side>0?-1:1;const nx=sq.dirx+s*sq.dirz*1.2,nz=sq.dirz-s*sq.dirx*1.2,l=Math.hypot(nx,nz);sq.dirx=nx/l;sq.dirz=nz/l}}}}
 
 /* ---------- end ---------- */
-function rankSquads(){const alive=M.squads.filter(s=>s.alive),dead=M.squads.filter(s=>!s.alive).sort((a,b)=>b.bustT-a.bustT);const score=s=>M.mode==="showdown"?s.units.length*1000+hpFrac(s)*100+s.gems*.01:s.gems+s.hatch*5;
+const netScore=s=>M.mode==="showdown"?s.units.length*1000+hpFrac(s)*100+s.gems*.01:s.gems+s.hatch*5;
+function rankSquads(){const alive=M.squads.filter(s=>s.alive),dead=M.squads.filter(s=>!s.alive).sort((a,b)=>b.bustT-a.bustT);const score=s=>s.fin!=null?s.fin:netScore(s);
   if(M.mode==="duo"){const tg={};M.squads.forEach(s=>tg[s.team]=(tg[s.team]||0)+(s.alive?score(s):0));const ta={};M.squads.forEach(s=>{if(s.alive)ta[s.team]=1});const teams=Object.keys(tg).map(Number).sort((a,b)=>(ta[b]?1:0)-(ta[a]?1:0)||tg[b]-tg[a]);
     const out=[];teams.forEach(t=>M.squads.filter(s=>s.team===t).forEach(s=>out.push(s)));out.forEach((s,i)=>{s.place=teams.indexOf(s.team)+1;s.teamGems=tg[s.team]});return out}
   const out=alive.sort((a,b)=>score(b)-score(a)).concat(dead);out.forEach((s,i)=>s.place=i+1);return out}
@@ -2193,7 +2194,7 @@ function netWatch(){if(!NET||!NET.R||J.gameNight)return;const h=netHost(),me=net
 netWatch.paint=()=>{if(NET&&NET.view==="lobby")netLobby()};
 function netOnPeers(){if(!NET)return;const h=netHost();
   if(!NET.host&&h){const P=h.presence;if(typeof P.clk==="number"&&P.clk!==NET.lastClk){NET.lastClk=P.clk;NET.offs.push(P.clk-Date.now());if(NET.offs.length>7)NET.offs.shift()}
-    if(P.cfg)NET.cfg=P.cfg;if(P.g&&P.g.id!==NET.gid&&(!M||M.phase==="end"||!M.net)){netStart(P.g);return}}
+    if(P.cfg)NET.cfg=P.cfg;/* who comes in after a match waits for the next one */if(P.g&&P.g.id!==NET.gid&&(!M||M.phase==="end"||M.phase==="fin"||!M.net)&&netNow()<P.g.t0+P.g.dur*1000-8000&&!(P.fin&&P.fin.gid===P.g.id)){netOpen(P.g);return}}
   if(M&&M.net){if(M.phase!=="end")netApply()}
   else if(NET.view==="lobby"){if(nSig()!==NET.sig)netLobby()}}
 const nSig=()=>JSON.stringify([netPeers().map(p=>[p.peer,p.presence.nm,p.presence.host,p.presence.fav,!!p.presence.rdy,p.presence.vote||""]),NET.cfg]);
@@ -2215,9 +2216,20 @@ function netLobby(){if(!NET)return plaza();const wasM=NET.view==="match";if(wasM
    </div></div></div>`,"pick")}
 function netGo(){if(!NET||!NET.host)return;const ps=netPeers().slice(0,10),c={...NET.cfg};{const V=netVotes(),mx=Math.max(...Object.values(V));if(mx>0){const top=Object.keys(V).filter(k=>V[k]===mx);c.mode=top[Math.floor(Math.random()*top.length)]}}const lucky=c.mode==="lucky";if(lucky)c.mode="gem";const mods=rollMods(curEvent().mod&&Math.random()<.35?curEvent().mod:null);
   const lineup=makeLineup(c.world).map(ch=>ch.id);
-  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:netNow()+9000,dur:c.mins*60};
-  NET.R.presence({g}).catch(()=>{});netStart(g)}
-function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};NET.gone={};NET.applied=new WeakSet();ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
+  const g={id:Math.random().toString(36).slice(2,8),mode:c.mode,lucky:lucky?1:0,world:c.world,map:Math.floor(Math.random()*3),mods,lineup,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),uids:ps.map(p=>p.by),bn:shuffle(BOTN).slice(0,10),host:netMe().peer,t0:netNow()+9000,dur:c.mins*60};
+  NET.R.presence({g}).catch(()=>{});netOpen(g)}
+/* one phone that cannot build the match must not sit in front of an empty screen while the others play: try once more, then come back into the room by itself */
+function netOpen(g){for(let i=0;;i++)try{return netStart(g)}catch(e){console.error("match start",e);clearInterval(NET&&NET.bt);cancelAnimationFrame(LOOP);if(HUD){HUD.remove();HUD=null}if(!NET||i<1)continue;
+  const T="The match could not open on this phone.";if(window.JGUARD&&JGUARD.recover)return JGUARD.recover("bouta build: "+(e&&e.message),T);disposeM();UI.classList.remove("hide");toast(T);return netLobby()}}
+/* the end: every phone says how its own squads finished, then all of them count the same numbers. So everybody sees the same winner */
+function netEnd(){if(M.phase==="end"||M.phase==="fin")return;M.phase="fin";const m=M,f={};M.squads.forEach((q,i)=>{if(!q.remote)f[i]=[q.alive?1:0,Math.round(netScore(q)*100),Math.round((q.bustT||0)*10),q.gems,q.hatch]});NET.R.presence({fin:{gid:NET.gid,f}}).catch(()=>{});toast("Counting the gems…");
+  const done=()=>{if(M!==m||M.phase!=="fin")return;const ps=netPeers();M.squads.forEach((q,i)=>{const own=ps.find(p=>p.presence.fin&&p.presence.fin.gid===NET.gid&&p.presence.fin.f&&p.presence.fin.f[i]&&(p.peer===q.owner||p.sameTab&&!q.remote)),a=own&&own.presence.fin.f[i];if(a){q.fin=a[1]/100;q.alive=!!a[0];q.bustT=a[2]/10;q.gems=a[3];q.hatch=a[4]}else q.fin=netScore(q)});M.phase="play";endMatch()};
+  const t0=performance.now(),iv=setInterval(()=>{if(M!==m||M.phase!=="fin")return clearInterval(iv);const here=netPeers(),all=here.every(p=>p.presence.gi!==NET.gid||p.presence.fin&&p.presence.fin.gid===NET.gid);if(all&&performance.now()-t0>500||performance.now()-t0>3500){clearInterval(iv);done()}},100)}
+/* my page was closed or loaded again in the middle of a match: my squad is still mine, as it was a moment ago */
+const netKept=g=>{try{const q=JSON.parse(sessionStorage.getItem("judos-bouta"));return q&&q.g===g.id&&netNow()-q.t<150000?q:null}catch(e){return null}};
+function netSeats(){const g=NET.g;if(!g||!Array.isArray(g.uids))return;netPeers().forEach(p=>{const P=p.presence,j=P.seat;if(P.gi===g.id&&typeof j==="number"&&g.order[j]!==p.peer&&g.uids[j]===p.by&&M.squads[j]){g.order[j]=p.peer;M.squads[j].trk=null;NET.seen[p.peer]=0;NET.applied.delete(p)}})}
+function netStart(g){if(!NET)return;let kept=null;{const m=netMe();if(m&&!g.order.includes(m.peer)&&Array.isArray(g.uids)){const q=netKept(g);if(q&&(!q.s||q.s[2])&&g.uids[q.j]===m.by){kept=q;g={...g,order:g.order.slice()};g.order[q.j]=m.peer}}if(kept||NET.seat!=null){NET.seat=kept?kept.j:null;NET.R.presence({seat:NET.seat}).catch(()=>{})}}if(!kept&&Array.isArray(g.uids))try{const j=g.order.indexOf(netMe().peer);if(j>=0)sessionStorage.setItem("judos-bouta",JSON.stringify({g:g.id,j,t:netNow(),s:null}))}catch(e){}
+  NET.gid=g.id;NET.g=g;NET.view="match";NET.seen={};NET.gone={};NET.applied=new WeakSet();ROOT.querySelectorAll(".bc-over").forEach(e=>e.remove());
   const me=netMe();const k=g.order.indexOf(me&&me.peer);const nh=g.order.length;
   auInit();disposeM();UI.classList.add("hide");UI.innerHTML="";
   const o={mode:g.mode,lucky:g.lucky,world:g.world,map:g.map,mods:g.mods,lineup:g.lineup.map(id=>CHI[id]).filter(Boolean),bots:9,dur:g.dur,net:1};
@@ -2230,12 +2242,13 @@ function netStart(g){if(!NET)return;NET.gid=g.id;NET.g=g;NET.view="match";NET.se
   hudBuild();music("w"+g.world,"play");M.phase="pick";
   const keys=Object.keys(M.mods);
   const cd=h("div",{class:"bc-over",style:"pointer-events:none;background:none;align-items:flex-start;padding-top:12px"},`<div class="bc-card" style="text-align:center;pointer-events:none;max-width:420px;margin:0 auto"><b>${esc(WORLDS[g.world].ic+" "+WORLDS[g.world].n)}</b> · ${keys.length?keys.map(k=>MODS[k].ic+" "+esc(MODS[k].n)).join(" · "):"No modifier"}<div id="bc-ncd" style="font:400 30px 'Bowlby One',sans-serif;color:#FFE600"></div></div>`);ROOT.appendChild(cd);
-  let picked=k<0;if(!picked){const opts=shuffle(M.lineup.filter(c=>c.r===0)).slice(0,3).map(ch=>({ch}));M.netOpts=opts;choiceUI(M.player,opts,false,()=>{picked=true})}
+  let picked=k<0||!!(kept&&kept.s);if(kept&&kept.s){const q=M.player,a=kept.s;q.x=a[0]/10;q.z=a[1]/10;q.gems=a[3];q.coins=a[4];q.hatch=a[5];netUnits(q,a[7]||[]);M.t=Math.max(0,(netNow()-g.t0)/1000);toast("You are back in the match")}
+  if(!picked){const opts=shuffle(M.lineup.filter(c=>c.r===0)).slice(0,3).map(ch=>({ch}));M.netOpts=opts;choiceUI(M.player,opts,false,()=>{picked=true})}
   NET.bt=setInterval(netSend,130);
   loop(dt=>{if(!M)return;const now=netNow();
     if(M.phase==="pick"){const left=(g.t0-now)/1000;const el=ROOT.querySelector("#bc-ncd");if(el)el.textContent=left>3?`Starting in ${Math.ceil(left)}…`:left>0?String(Math.ceil(left)):"GO!";
       if(left<=3&&!M.cntS){M.cntS=Math.ceil(left);sfx("count")}else if(M.cntS&&Math.ceil(left)<M.cntS&&left>0){M.cntS=Math.ceil(left);sfx("count")}
-      if(left<=0){if(!picked){const box=ROOT.querySelector(".bc-over.choice");if(box)box.remove();M.choice=0;takeChoice(M.player,M.netOpts[0]);picked=true}cd.remove();sfx("go");M.phase="play";M.t=0}
+      if(left<=0){if(!picked){const box=ROOT.querySelector(".bc-over.choice");if(box)box.remove();M.choice=0;takeChoice(M.player,M.netOpts[0]);picked=true}cd.remove();sfx("go");M.phase="play";if(!kept)M.t=0}
       M.squads.forEach(sq=>{sq.tag.position.set(sq.x,5,sq.z);sq.ring.position.set(sq.x,.08,sq.z)})}
     else if(M.phase==="play"){const i=readInput(),p=M.player;if(p.alive&&!M.spectator){p.moving=i.mag>.15;if(p.moving){p.dirx=i.x;p.dirz=i.z}p.turboOn=i.turbo&&p.turbo>0}
       const tt=(now-g.t0)/1000;/* a phone that draws slowly takes several small steps, so its match runs as fast as everybody else's */let left=Math.max(0,Math.min(.6,tt-M.t));do{const d=Math.min(.05,left);stepMatch(d);left-=d}while(left>.002&&M&&M.phase==="play");if(!M||M.phase==="end")return;
@@ -2245,10 +2258,11 @@ function netEv(e){if(!NET)return;e.s=++NET.seq;NET.evs=NET.evs.concat([e]).slice
 function netSend(){if(!NET||!M||!M.net){clearInterval(NET&&NET.bt);return}try{netOwners()}catch(e){console.error("room hand over",e)}const s={};
   M.squads.forEach((sq,i)=>{if(sq.remote)return;const u=[];sq.units.forEach(x=>{if(x.minion)return;u.push(CH.indexOf(x.ch),x.mega?2+MEGA.indexOf(x.mega):x.fused?1:0,Math.max(1,Math.round(x.hp/x.max*99)))});
     s[i]=[Math.round(sq.x*10),Math.round(sq.z*10),sq.alive?1:0,sq.gems,sq.coins,sq.hatch,sq.turboOn?1:0,u,Math.round((sq.mvx||0)*10),Math.round((sq.mvz||0)*10),Math.round(NET.g?NET.g.t0+M.t*1000:netNow())]});
+  const kp=M.squads.indexOf(M.player);if(!M.spectator&&s[kp]&&M.phase==="play"&&!(NET.keepN=((NET.keepN||0)+1)%6))try{sessionStorage.setItem("judos-bouta",JSON.stringify({g:NET.gid,j:kp,t:netNow(),s:s[kp]}))}catch(e){}
   NET.R.presence({s,ev:NET.evs,gi:NET.gid}).catch(()=>{})}
 /* who drives which squad. When a phone is gone for 6 seconds, the next phone in the room drives its robots, and its own squad too, so nobody plays against statues.
    Every phone works it out the same way from who is in the room, and it goes back when the phone returns */
-function netOwners(){const g=NET&&NET.g;if(!g||!M||!M.net||M.phase!=="play")return;const now=performance.now();if(now-(NET.ownT||0)<500)return;NET.ownT=now;const m=netMe();if(!m)return;const here=new Set(netPeers().map(p=>p.peer)),G=NET.gone=NET.gone||{};
+function netOwners(){const g=NET&&NET.g;if(!g||!M||!M.net||M.phase!=="play")return;const now=performance.now();if(now-(NET.ownT||0)<500)return;NET.ownT=now;const m=netMe();if(!m)return;netSeats();const here=new Set(netPeers().map(p=>p.peer)),G=NET.gone=NET.gone||{};
   const gone=id=>{if(here.has(id)){delete G[id];return false}if(!G[id])G[id]=now;return now-G[id]>6000},act=[g.host,...g.order].find(id=>!gone(id));if(!act)return;
   M.squads.forEach((sq,i)=>{if(sq.isPlayer)return;const base=i<g.order.length?g.order[i]:g.host,o=gone(base)?act:base;if(sq.owner===o)return;sq.owner=o;sq.remote=o!==m.peer;if(!sq.remote){sq.pers=sq.pers||pick(PERS);sq.nx=sq.nz=null;if(sq.alive&&!sq.units.length)addUnit(sq,pick(M.lineup.filter(c=>c.r===0))||M.lineup[0])}})}
 function netApply(){const g=NET.g;if(!g)return;

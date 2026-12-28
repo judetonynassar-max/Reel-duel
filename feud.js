@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* Judos · Aayle aa Fared Mayle — team survey game show (inspired by the classic family survey show format).
    The room creator's phone referees everything (scores, timers, turns, buzzers), like the other Judos games. */
 import {paint} from "./judoslook.js?v=11";
@@ -26,14 +26,21 @@ function snd(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()
 const peers=()=>R?R.peers().filter(p=>p.presence&&typeof p.presence.nm==="string"):[];
 const meP=()=>peers().find(p=>p.sameTab);
 const myId=()=>{const m=meP();return m&&m.by||"me"};
-const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
+/* hn: how often the show changed hands. The newest host is the host, also when the first one comes back */const hnOf=p=>p.presence.st&&p.presence.st.hn||0;
+const hostP=()=>peers().filter(p=>p.presence.host).sort((a,b)=>hnOf(b)-hnOf(a)||(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];
 const byU=u=>peers().find(p=>p.by===u);
 const hnow=()=>Date.now()+S.off;
 const st=()=>S.st;
 const pl=u=>{const s=st();return s&&s.pl?s.pl.find(p=>p.u===u):null};
 const nm=u=>{const p=pl(u);if(p)return p.nm;const q=byU(u);return q?q.presence.nm:"?"};
 const team=t=>(st()&&st().pl||[]).filter(p=>p.team===t);
-function pub(){if(R&&S.host)R.presence({st:S.hs,clk:Date.now()}).catch(()=>{})}
+/* the answers that are not on the board yet travel folded, only so that another phone can go on when the host is gone */
+const fold=o=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){return null}},unfold=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}};
+function pub(){if(R&&S.host)R.presence({st:S.hs,clk:Date.now(),bk:fold({q:G.q,fm:G.fm,fo:G.fo,stats:G.stats,mid:G.mid,done:G.done,used:[...G.used]})}).catch(()=>{})}
+const shiftT=(o,d)=>typeof o==="number"?(o>1.6e12&&o<4e12?o+d:o):Array.isArray(o)?o.map(x=>shiftT(x,d)):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,shiftT(v,d)])):o;
+function takeOver(){const first=peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)||String(a.peer).localeCompare(String(b.peer)))[0];if(!first||!first.sameTab||!S.st||S.st.ph==="gone")return;const b=unfold(S.bk)||{};
+  Object.assign(G,{q:b.q||null,fm:b.fm||null,fo:b.fo||[0,0],stats:b.stats||{},mid:b.mid||"",done:b.done||{},used:new Set(b.used||[]),bots:{},buzz:[],buzzT:null,stealT:null});
+  S.hs=shiftT(S.st,-S.off);S.hs.hn=(S.hs.hn||0)+1;S.off=0;S.host=true;S.hostMissAt=0;const now=Date.now();if(S.hs.e&&S.hs.e<now+2500)S.hs.e=now+2500;S.st=S.hs;clearInterval(HT);HT=setInterval(htick,150);R.presence({host:true}).catch(()=>{});pub();toast("The host left. The show goes on from your phone");render()}
 function snap(x){return x?{ph:x.ph,rev:(x.rev||[]).slice(),strikes:x.strikes||0,last:x.last,active:x.active,round:x.round}:null}
 function hset(p){S.hs=Object.assign({},S.hs,p);if(S.hs.ph!=="lobby"){let y=null;try{y=FS.direct(S.snap,S.hs,nm)}catch(e){}if(y)S.hs.say=y}S.snap=snap(S.hs);pub();S.st=S.hs;render()}
 function act(type,v){S.actN++;R&&R.presence({act:{n:S.actN,tk:st()?st().tk:0,type,v,t:hnow()}}).catch(()=>{})}
@@ -46,9 +53,10 @@ async function enter(code,host,mode){if(R)leave();S.code=code;S.host=host;S.host
   if(host){S.hs={ph:"lobby",mode:mode||"friends",tn:TNAME.slice(),bots:[],gid:Date.now().toString(36),tk:0};pub();S.st=S.hs;HT=setInterval(htick,150)}
   FC.loadBank().catch(()=>{});R.onPeers(onPeers);CT=setInterval(clock,250);render()}
 function leave(){try{FS.music(null);FS.hush()}catch(e){}S.snap=null;S.say=null;S.hostMissAt=0;clearInterval(HT);clearInterval(CT);HT=CT=null;if(R)try{R.leave()}catch(e){}R=null;S.st=S.hs=null;S.view="";stop3D()}
-function onPeers(){if(!R)return;const h=hostP();if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
+function onPeers(){if(!R)return;const h=hostP();if(S.host&&h&&!h.sameTab&&hnOf(h)>(S.hs&&S.hs.hn||0)){S.host=false;clearInterval(HT);HT=null;S.hs=null;S.lastClk=0;R.presence({host:false,st:null,bk:null}).catch(()=>{})}
+  if(!S.host&&h){S.hostMissAt=0;const P=h.presence;if(P.bk)S.bk=P.bk;if(typeof P.clk==="number"&&P.clk!==S.lastClk){S.lastClk=P.clk;S.off=globalThis.JHOST?globalThis.JHOST(P,P.clk-Date.now()):P.clk-Date.now()}if(P.st)S.st=P.st}
   if(S.host){S.st=S.hs;hostInbox()}render()}
-function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="lobby"&&S.st.ph!=="gone"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>8000){S.st={ph:"gone"};render()}}}
+function clock(){if(!S.st)return;renderTimer();if(!S.host&&R&&S.st.ph!=="gone"&&S.st.ph!=="end"){if(hostP()){S.hostMissAt=0}else if(!S.hostMissAt){S.hostMissAt=Date.now()}else if(Date.now()-S.hostMissAt>6000){takeOver();if(!S.host&&S.st.ph!=="lobby"&&Date.now()-S.hostMissAt>45000){S.st={ph:"gone"};render()}}}}
 
 /* ================= LOBBY ================= */
 const humans=()=>peers().sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).slice(0,MAXP);
@@ -312,7 +320,7 @@ setInterval(()=>{if(!S.host||!S.hs||S.hs.ph!=="lobby"||!R)return;const me=meP();
 setInterval(()=>{if(S.host||!R||!S.st||S.st.ph!=="lobby")return;const me=meP(),mv=(S.st.moves||{})[me&&me.by];if(me&&mv&&mv.n!==S.mvN){S.mvN=mv.n;R.presence({team:mv.t,rdy:false}).catch(()=>{})}},400);
 
 /* ================= 3D STUDIO (Night lights) ================= */
-async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=8");CAST=CAST||(await import("./bouta.js?v=57")).CAST}catch(e){S.loading3D=false;return}
+async function start3D(){if(S3||S.loading3D)return;S.loading3D=true;try{THREE=THREE||await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");AV3=AV3||await import("./avatar3d.js?v=9");CAST=CAST||(await import("./bouta.js?v=58")).CAST}catch(e){S.loading3D=false;return}
   S.loading3D=false;if(!ROOT||!st()||st().ph==="lobby")return;const box=ROOT.querySelector(".ff-3d"),r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true}));r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color("#0b0820");const cam=new THREE.PerspectiveCamera(44,1,.1,100);
   sc.add(new THREE.HemisphereLight(0xb9a8ff,0x1a1240,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,8,7);sc.add(dl);
@@ -473,7 +481,7 @@ export function close(){leave();if(J&&J.closeMe===close)J.closeMe=null;removeEve
 export async function open(judos){J=judos;if(ROOT)close();J=judos;if(!document.getElementById("ff-css")){const s=document.createElement("style");s.id="ff-css";s.textContent=CSS;document.head.appendChild(s)}
   ROOT=document.createElement("div");ROOT.id="ff";ROOT.innerHTML=`<div class="ff-3d"></div><div class="ff-ui"></div><div class="ff-cap"></div><button class="ff-mute" data-a="mute" aria-label="Sound on or off">${FS.isMuted()?"🔇":"🔊"}</button>`;document.body.appendChild(ROOT);J.closeMe=close;
   ROOT.addEventListener("click",onClick);ROOT.addEventListener("submit",onSubmit);ROOT.addEventListener("input",onInput);ROOT.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))typing(true)});ROOT.addEventListener("focusout",()=>typing(false));addEventListener("resize",fit);if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-  try{CAST=CAST||(await import("./bouta.js?v=57")).CAST}catch(e){}
+  try{CAST=CAST||(await import("./bouta.js?v=58")).CAST}catch(e){}
   const a=J.autoJoin&&J.autoJoin.g==="feud"?J.autoJoin:null;if(a){J.autoJoin=null;return enter(a.c,false)}
   render()}
 export const _test={S,G,FC,get st(){return S.st},hset,onAct};

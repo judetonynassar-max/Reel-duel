@@ -1,5 +1,5 @@
 /* OUWAD KHALFIYE · everybody you can see: your own Judos avatar, what it turns into after a capture, the things that were always here, and the hand that holds the flashlight. */
-import {buildAvatar,clean,SKIN} from "./avatar3d.js?v=8";
+import {buildAvatar,clean,SKIN} from "./avatar3d.js?v=9";
 import {Geo,KIND,propGeo} from "./owgeo.js?v=1";
 const {sin,cos,PI,abs,min,max,hypot}=Math,ease=(r,dt)=>1-Math.exp(-r*dt),ang=a=>{a=(a+PI)%(2*PI);if(a<0)a+=2*PI;return a-PI},clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const h1=n=>{const v=sin(n*91.7+3.1)*43758.5453;return v-Math.floor(v)};export const hash=s=>{let h=7;for(const c of String(s))h=h*31+c.charCodeAt(0)|0;return abs(h)%997/997};

@@ -10,7 +10,8 @@ function book(){let l=[],at=4000;const seen=new WeakSet();return{has:o=>seen.has
 export function own(T,r){if(r.release)return r;const has=typeof WeakRef!=="undefined",B=has?book():null;if(has)watch(T);
   for(const k of["render","initTexture","compile","setRenderTarget"]){const f=r[k];if(typeof f!=="function"||!has)continue;r[k]=function(...a){const was=CUR;CUR=B;try{return f.apply(r,a)}finally{CUR=was}}}
   const G=globalThis.JUDOS_GL||(globalThis.JUDOS_GL=new Set());G.add(r);/* asking the chip after every shader whether it compiled makes phones wait. Only the developer screen asks */try{r.debug.checkShaderErrors=localStorage.getItem("judos-diag")==="1"}catch(e){}
-  let gone=false;r.release=()=>{if(gone)return;gone=true;G.delete(r);const was=CUR;CUR=null;if(B)for(const o of B.all())try{o.dispose&&o.dispose()}catch(e){}CUR=was;
+  /* a phone that lost its picture before draws a little less sharp */if(globalThis.JGUARD){if(JGUARD.lite&&JGUARD.lite()){const pr=r.setPixelRatio.bind(r);r.setPixelRatio=v=>pr(Math.min(v||1,1))}if(JGUARD.picture)JGUARD.picture(r)}
+  let gone=false;r.release=()=>{if(gone)return;gone=true;r.jgone=true;G.delete(r);const was=CUR;CUR=null;if(B)for(const o of B.all())try{o.dispose&&o.dispose()}catch(e){}CUR=was;
     try{r.setAnimationLoop(null)}catch(e){}try{r.renderLists.dispose()}catch(e){}try{r.dispose()}catch(e){}/* phones allow only a few contexts, so it goes back at once */try{r.forceContextLoss()}catch(e){}
     const c=r.domElement;if(c){try{c.width=c.height=1}catch(e){}c.remove&&c.remove()}};
   return r}

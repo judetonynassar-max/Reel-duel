@@ -1,6 +1,6 @@
 /* WEDDING CRASHERS · everybody and everything that moves: guests, the players' own Judos people in wedding clothes, costumes, how they move and how they fall,
    carriages and carts, goats, chickens, penguins and ghosts. The Judos person of a player is never changed, only dressed. */
-import {buildAvatar,clean} from "./avatar3d.js?v=8";
+import {buildAvatar,clean} from "./avatar3d.js?v=9";
 import {bake,makeCrowd} from "./yacrowd.js?v=5";
 import {Geo} from "./wckit.js?v=1";
 import {ghost} from "./wcvenues.js?v=2";

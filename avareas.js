@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* Judos · Plaza Town step 4: new areas along the road, shops that earn coins, and gardens.
    Original designs built from simple shapes. Nothing here changes any game. */
 /* [id, name, unlock price, plot prefix]; beach is the start, the rest unlock one after another */

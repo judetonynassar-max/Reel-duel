@@ -1,4 +1,4 @@
-import {own as ownGL} from "./judosfree.js?v=1";
+import {own as ownGL} from "./judosfree.js?v=2";
 /* OUWAD KHALFIYE · the game itself: menu, reception, the match as one person lives it, endings, replays, results.
    The rules are in owsim.js (they run on the host's phone), the world in owgen.js, its look in owview.js. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
@@ -13,7 +13,7 @@ import * as UI from "./owui.js?v=6";
 import {buildView} from "./owview.js?v=4";
 import {loadSurf,makePost} from "./owmat.js?v=3";
 import {propGeo,freeGeo} from "./owgeo.js?v=1";
-import {makeDoll,makeThing,handView,hideView,TORCH} from "./owdoll.js?v=1";
+import {makeDoll,makeThing,handView,hideView,TORCH} from "./owdoll.js?v=2";
 import {makeMap,floorName} from "./owmap.js?v=2";
 import {makeZone,field,lengthOf,TUNE} from "./owzone.js?v=1";
 import {makeVoice} from "./owvoice.js?v=1";
@@ -80,7 +80,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   let T0=0;const fogReset=()=>{V.U.uAlarm.value=0;V.U.uExit.value=0;post.P.warp.value=post.P.red.value=post.P.gray.value=post.P.ab.value=0;post.P.expo.value=1.5};
   function show(w){if(w!=="hud"&&w!=="lob"){sayT=0;$("say").classList.remove("on")}for(const k of ["menu","hud","lob","res","bars"])$(k).classList.toggle("hide",!(k===w||w==="lob"&&k==="hud"));$("cap").innerHTML="";stEl.classList.toggle("hide",w!=="hud"&&w!=="lob");if(w!=="hud"&&w!=="lob"){try{document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock()}catch(e){}}$("btn").classList.toggle("lobby",w==="lob");hudSig=""}
   function drawMenu(){const r=P.rank(),e=$("menu");e.innerHTML=UI.menu({nm:name(),coins:P.coins(),rank:r,badge:PR.badge(r.i,46),banner:P.worn("banner")});e.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{SND.wake();SND.play("click",undefined,.7);menuGo(b.dataset.m)})}
-  const cfg=Object.assign({mode:"classic",cap:8,dur:360,len:600,bots:6,lv:"adaptive",things:1,open:0,fr:0,vo:1},read("judos-ouwad-cfg",{}));cfg.len=lengthOf(cfg.len);/* the hunt and Nightmare shrink and last 6, 10 or 20 minutes. Escape keeps its own rules and its own setting */const zoned=m=>m!=="escape",durOf=m=>zoned(m)?lengthOf(cfg.len):cfg.dur;const keepCfg=()=>write("judos-ouwad-cfg",cfg);
+  const cfg=Object.assign({mode:"classic",cap:12,dur:360,len:600,bots:6,lv:"adaptive",things:1,open:0,fr:0,vo:1},read("judos-ouwad-cfg",{}));cfg.len=lengthOf(cfg.len);if(cfg.cap===8&&!cfg.cap2)cfg.cap=12;cfg.cap2=1;/* eight was the number a room started with, and the ninth friend stood outside *//* the hunt and Nightmare shrink and last 6, 10 or 20 minutes. Escape keeps its own rules and its own setting */const zoned=m=>m!=="escape",durOf=m=>zoned(m)?lengthOf(cfg.len):cfg.dur;const keepCfg=()=>write("judos-ouwad-cfg",cfg);
   function pan(title,html,wire,o={}){const e=document.createElement("div");e.className="ow-pan";e.setAttribute("role","dialog");e.setAttribute("aria-label",title);e.innerHTML=`<div class="ow-hd"><h2>${esc(title)}</h2>${o.head||""}<button class="ow-x" data-close>Close</button></div><div class="ow-bd">${html}</div>${o.foot?`<div class="ow-row" style="padding-top:10px">${o.foot}</div>`:""}`;const close=()=>{e.remove();o.onClose&&o.onClose()};e.querySelector("[data-close]").onclick=close;$("over").append(e);try{document.pointerLockElement&&document.exitPointerLock()}catch(_){}endTouch();wire&&wire(e,close);return{e,close}}
   const segs=(e,f)=>e.querySelectorAll("[data-seg]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(q=>q.setAttribute("aria-pressed",q===b));SND.play("click",undefined,.5);f(s.dataset.seg,b.dataset.v)}));
   function menuGo(k){if(k==="back"){stop();ctx.onBack&&ctx.onBack();return}
@@ -135,7 +135,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
       MC={mid:go.mid,go,mode:go.mode,dur:go.dur,ros,seat:new Map(ros.map((r,i)=>[r.id,i])),ref:null,on:true,q:[],qn:0,ackMe:0,ack:{},evN:0,s:null,ph:"wake",acc:0,ph0:T,t:0,orig:null,cap:0,lastS:0,xt:null,told:{}};if(go.z&&zoned(go.mode)){MC.zone=makeZone(W,go.seed,go.dur);MC.dur=MC.zone.dur}rec={f:[],m:[],t:0,mid:go.mid};
       me.role="h";Object.assign(me,{st:0,run:false,torch:false,bat:100,fix:0,lockT:0,torched:false,chan:"near",grabT:-9,gcd:0,noT:0,dis:null,hid:-1,taken:0,near:0,longDis:0,victims:[],lastCap:0,gave:0,pitch:0,wasHid:-1,inP:null});for(let i=0;i<ros.length;i++){const r=ros[i];addFolk(r.id,r.nm,r.lk,r.cos,{me:r.me?1:0,bot:r.bot});if(i%3===2)await new Promise(q=>setTimeout(q,0))}if(!alive||!MC||MC.mid!==go.mid)return;
       hand=handView(THREE,V.M,lookSelf(),P.worn("torch"));cam.add(hand.g);if(host)newRef();else{MC.wait=T+12}V.see(cam,1);mode="match";show("hud");load("");lids(0);T0=T;SND.play("rev",null,.5)}
-    catch(e){console.error(e);endMatch();load("");room?goLobby():goMenu();pan("That world didn't open","<p>Something went wrong while building it. Start again: the next one is different.</p>")}}
+    catch(e){console.error(e);endMatch();load("");if(room&&window.JGUARD&&JGUARD.recover)return JGUARD.recover("ouwad build: "+(e&&e.message),"The match could not open on this phone.");room?goLobby():goMenu();pan("That world didn't open","<p>Something went wrong while building it. Start again: the next one is different.</p>")}}
   const refOpt=()=>({mode:MC.mode,zone:MC.zone||null,dur:MC.dur,level:MC.go.lv,things:MC.mode==="classic"?0:MC.go.th,seed:MC.go.seed,ros:MC.ros,light:(x,y,z)=>V.LT.at(x,y,z)*V.U.uDim.value[max(0,W.plotOf(x/C|0,z/C|0))]*(MC.zone&&V.U.uZn.value[clamp(floor((y+.3)/H),0,2)*12+max(0,W.plotOf(x/C|0,z/C|0))]>1?.3:1),...(ctx.fast||{})});
   function newRef(){MC.ref=SIM.makeMatch(W,refOpt());const p=MC.ref.by.get(selfId());B.place(me.b,W,p.b.x,p.b.z,B.storey(p.b));me.b.y=p.b.y;me.yaw=p.b.yaw;for(const f of folk.values()){const q=MC.ref.by.get(f.id);f.x=q.b.x;f.y=q.b.y;f.z=q.b.z}snap(pack())}
   /* the host left: this phone goes on with exactly the same match */
@@ -367,7 +367,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,P=PR.prog(J),coarse
   const loop=t=>{raf=requestAnimationFrame(loop);const dt=min(.1,max(0,(t-last)/1000));const raw=(t-last)/1000;last=t;if(document.hidden){/* the referee keeps working in the background as well as the phone allows */return}pace(raw);try{frame(dt)}catch(e){if(!loop.err||performance.now()-loop.err>4000){loop.err=performance.now();console.error("ouwad frame",e)}}};
   /* a hidden page gets no frames: a slow timer keeps a host's match going for the others */
   const bg=setInterval(()=>{if(!alive||!document.hidden||!MC||!MC.ref||!MC.on||!room)return;const n=performance.now(),d=min(1.2,(n-(bg.t||n-250))/1000);bg.t=n;try{let q=d;while(q>0){const h=min(q,.1);T+=h;matchTick(h);q-=h}}catch(e){}},250);
-  on(document,"visibilitychange",()=>{last=performance.now();if(document.hidden)endTouch();else SND.wake()});on(window,"pagehide",()=>room&&room.leave());on(window,"beforeunload",()=>room&&room.leave());on(cv,"webglcontextlost",e=>{e.preventDefault();load("The picture was lost. Going back.");setTimeout(()=>{if(alive){stop();ctx.onBack&&ctx.onBack()}},1200)});
+  on(document,"visibilitychange",()=>{last=performance.now();if(document.hidden)endTouch();else SND.wake()});on(window,"pagehide",()=>room&&room.leave());on(window,"beforeunload",()=>room&&room.leave());/* judosguard.js looks after a lost picture. The walls here are drawn once into the graphics memory, so they have to be made again */on(cv,"webglcontextrestored",()=>{if(!alive)return;if(window.JGUARD&&JGUARD.recover)JGUARD.recover("ouwad picture came back empty");else{stop();ctx.onBack&&ctx.onBack()}});
   root.querySelector("[data-pause]").onclick=()=>pause();root.querySelector("[data-cam]").onclick=()=>press.cam();
   SND.setVol({all:set.vol,mus:set.mus,voice:set.voice});size();
   function stop(){if(!alive)return;alive=false;clearInterval(bg);cancelAnimationFrame(raf);leaveRoom();endMatch();clearFolk();L.forEach(f=>f());ro&&ro.disconnect();try{V&&V.dispose();hand&&hand.dispose();hideV&&hideV.dispose();post.dispose();surf&&surf.dispose();freeGeo()}catch(e){console.warn(e)}SND.close();ren.release();root.innerHTML=""}
