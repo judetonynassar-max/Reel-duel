@@ -6,10 +6,10 @@ import {episode} from "./gnflow.js?v=1";
 import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {cupPicture} from "./gncup.js?v=2";
-import {tabStage} from "./gntab.js?v=10";
+import {look as lookTurn,tabView,lobbyView,poser} from "./gnlooks.js?v=1";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
-let I=null,G=null,THREE=null,AV3=null,pic=null;
+let I=null,G=null,THREE=null,AV3=null,pic=null,pose=null,TV=null;
 const $=id=>document.getElementById(id),now=()=>Date.now();
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* ---------- pure helpers (tested) ---------- */
@@ -22,24 +22,20 @@ const peers=()=>G?G.R.peers().filter(p=>p.presence&&typeof p.presence.nm==="stri
 const hostPeer=()=>peers().filter(p=>p.presence.host&&p.presence.st).sort((a,b)=>(b.presence.jt||0)-(a.presence.jt||0))[0];
 const pub=p=>{if(G)G.R.presence(p).catch(()=>{})};
 const seatPeers=()=>{const m=new Map();peers().filter(p=>!p.presence.host&&p.presence.seat).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).forEach(p=>{const s=p.presence.seat,o=m.get(s);if(!o||(p.presence.hb||0)>=(o.presence.hb||0))m.set(s,p)});return m};
-async function loadArt(){if(!THREE){AV3=await I.av3();THREE=I.three();pic=portraits({THREE,AV3})}}
-function css(){if($("gn-css"))return;const l=document.createElement("link");l.id="gn-css";l.rel="stylesheet";l.href=new URL("./gnscreens.css?v=4",import.meta.url).href;document.head.appendChild(l)}
+async function loadArt(){if(!THREE){AV3=await I.av3();THREE=I.three();pic=portraits({THREE,AV3});pose=poser({THREE,AV3})}}
+function css(){for(const[id,f]of[["gn-css","./gnscreens.css?v=5"],["gl-css","./gnlooks.css?v=1"]]){if($(id))continue;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href=new URL(f,import.meta.url).href;document.head.appendChild(l)}}
 let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
 /* ---------- landing ---------- */
 export function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
-function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show";
-  const cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
-  el.innerHTML=`<div class="gnhome"><div class="gph dk gntab"><div class="gnst" id="gnst"></div><main class="gtp"><div class="gnhd"><h1>Game Night</h1><p class="pz">${cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}`:"Win the Judos Cup <br>and 1,000,000 coins"}</p></div>${ok?`<button class="pb k" data-h="resume">Resume your show (${esc(h.code.toUpperCase())})</button>`:""}<div class="gnjn"><label class="cds" for="gncode"><span></span><span></span><span></span><span></span><input id="gncode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="4-letter code from the TV"></label><button class="pb" data-h="join">Join the show</button><p class="err" aria-live="polite">${esc(msg)}</p></div><div class="gnho"><button class="pb w" data-h="host">Host on this screen</button><p class="fine">2 to 10 players. Host on a TV or computer, it runs the show and doesn't play.</p></div></main></div></div>`;
-  el.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=b.dataset.h;if(a==="host")host();else if(a==="resume")host(store.get("gn-host"));else{const c=$("gncode").value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){el.querySelector(".err").textContent="Type the 4-letter code from the TV";return}join(c)}};
-  const inp=$("gncode"),boxes=()=>{inp.value=inp.value.replace(/[^a-z0-9]/gi,"");el.querySelectorAll(".cds span").forEach((b,i)=>{b.textContent=(inp.value[i]||"").toUpperCase();b.className=i===inp.value.length?"cur":""})};inp.value=old;inp.oninput=()=>{boxes();el.querySelector(".err").textContent=""};inp.onkeydown=e=>{if(e.key==="Enter")el.querySelector("[data-h=join]").click()};boxes();
-  /* the stage arrives a moment later; without 3D the tab still works */
-  loadArt().then(()=>{const st=$("gnst");if(st&&!st.firstChild){const t=tabStage({THREE,AV3,SH,el:st,look:I.look()});if(window.GN_STILL)window.GNTAB=t}}).catch(e=>console.error("Game Night tab stage",e))}
-const busy=t=>{const el=$("gamenight");if(el)el.innerHTML=`<div class="gnhome"><div class="gph dk"><main><div class="big"><div class="spin"></div><h2>${esc(t)}</h2></div></main></div></div>`};
+function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show",cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
+  TV=tabView(el,{msg,code:old,cups:cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}!`:"",resume:ok?h.code.toUpperCase():"",/* your own avatar arrives a moment later; without 3D the tab still works */own:(p,f)=>loadArt().then(()=>pose(I.look(),p,1,f)).catch(e=>console.error("Game Night tab picture",e))});
+  el.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=b.dataset.h;if(a==="host")host();else if(a==="resume")host(store.get("gn-host"));else{const c=TV.code.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){TV.err("Type the 4-letter code from the TV");$("gncode").focus();return}join(c)}}}
+const busy=t=>{const el=$("gamenight");if(el&&(!TV||!el.querySelector(".gl")))home();if(TV)TV.busy(t)};
 async function open(code){if(!I.room())throw new Error("Can't reach the game server. Check your internet.");return I.joinT("gnight-"+code)}
 function shell(cls){let o=$("gnlive");if(o)o.remove();o=document.createElement("div");o.id="gnlive";o.innerHTML=cls==="tv"?`<div class="gtv dk" id="gntv"><div id="gnbg" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"></div><div class="ui" id="gnui"></div><div id="hc"></div></div>`:`<div class="gph dk" id="gnph"></div>`;document.body.appendChild(o);return o}
 /* ---------- host: create or resume ---------- */
 async function host(saved){SH.audioUnlock();busy(saved?"Resuming your show":"Opening your room");const code=saved?saved.code:I.newCode();let R;try{R=await open(code);await loadArt()}catch(e){console.error("Game Night host",e);return home("Couldn't open a room. Check your internet and try again.")}
-  G={tv:true,R,code,S:saved?saved.S:{gid:now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],inp:{},remote:null},H:saved?saved.H:{pend:{},qs:null},T:[],sig:"",ui:null,hc:"",cmd:{},cache:{},stage:null,acts:{}};
+  G={tv:true,R,code,S:saved?saved.S:{gid:now().toString(36)+Math.random().toString(36).slice(2,5),ph:"lobby",roster:[],inp:{},remote:null,lk:lookTurn()},H:saved?saved.H:{pend:{},qs:null},T:[],sig:"",ui:null,hc:"",cmd:{},cache:{},stage:null,acts:{}};
   G.jt=now();G.L=fresh();shell("tv");R.presence({nm:"Game Night TV",host:true,tv:true,jt:G.jt,hb:now(),st:pubState()}).catch(()=>{});R.onPeers(()=>{collect();draw()});G.beat=setInterval(()=>{pub({hb:now()});G.sig="";draw()},4000);
   try{const q=qrcode(0,"M");q.addData(gameNightJoinUrl(code),"Byte");q.make();G.qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){console.error("Game Night QR",e);G.qr=null}
   bind();awake();if(!SH.isMuted())SH.bedStart();if(saved){startStage();enter(G.S.sid,G.S.k||0,true)}else draw(true)}
@@ -51,7 +47,7 @@ const at=(S=G.S)=>{const e=eps(S),i=e.findIndex(s=>s.id===S.sid);return i<0?0:i}
 const later=(f,ms)=>G.T.push(setTimeout(()=>{if(G){f();draw()}},ms)),every=(f,ms)=>G.T.push(setInterval(()=>{if(G){f();draw()}},ms)),clearT=()=>{G.T.forEach(t=>{clearTimeout(t);clearInterval(t)});G.T=[]};
 const fx=k=>SH.fx(k),akey=(S,s)=>S.gid+":"+s.id+(s.tpl==="race"?":"+(S.q?S.q.i:0):"");
 function save(){store.set("gn-host",{t:now(),code:G.code,S:G.S,H:G.H})}
-function pubState(){const S=G.S,L=G.L,t=L.timer;return{gid:S.gid,ph:S.ph,roster:S.roster,inp:S.inp,remote:S.remote,sid:S.sid||null,k:S.k||0,end:S.end||null,q:S.q?{i:S.q.i,ph:S.q.ph,c:S.q.c,q:S.q.q,o:S.q.o,a:S.q.ph>=2?S.q.a:null,p:S.q.ph>=2?S.q.p:null}:null,ps:L.paused?1:0,sb:[...L.subs],cl:L.closed?1:0,ld:L.landed?1:0,fr:L.front?1:0,fu:L.full?1:0,sp:L.spin?1:0,cu:L.cut?1:0,tm:t?[t.left,t.run?1:0,t.started?1:0,t.done?1:0]:null,cf:L.confirm?{t:L.confirm.t,x:L.confirm.x,y:L.confirm.y}:null,off:offline()}}
+function pubState(){const S=G.S,L=G.L,t=L.timer;return{gid:S.gid,ph:S.ph,lk:S.lk||null,roster:S.roster,inp:S.inp,remote:S.remote,sid:S.sid||null,k:S.k||0,end:S.end||null,q:S.q?{i:S.q.i,ph:S.q.ph,c:S.q.c,q:S.q.q,o:S.q.o,a:S.q.ph>=2?S.q.a:null,p:S.q.ph>=2?S.q.p:null}:null,ps:L.paused?1:0,sb:[...L.subs],cl:L.closed?1:0,ld:L.landed?1:0,fr:L.front?1:0,fu:L.full?1:0,sp:L.spin?1:0,cu:L.cut?1:0,tm:t?[t.left,t.run?1:0,t.started?1:0,t.done?1:0]:null,cf:L.confirm?{t:L.confirm.t,x:L.confirm.x,y:L.confirm.y}:null,off:offline()}}
 const offline=()=>{if(G.S.ph!=="show")return[];const m=seatPeers();return ids().filter(p=>!m.has(p))};
 /* ---------- host: what the phones sent ---------- */
 function collect(){if(!G||!G.tv)return;const S=G.S,L=G.L,m=seatPeers();
@@ -114,13 +110,14 @@ function raceView(s,q,R){if(s.tpl!=="race")return{s,k:null};const z=s.fin.map(()
 function draw(force){if(!G)return;G.tv?drawTv(force):drawPhone(force)}
 function drawTv(force){const S=G.S,L=G.L,R=facts(Object.assign({},L),S);R.qr=G.qr;R.ready=G.ready||new Set();R.offline=offline();R.left=L.left;let s=S.ph==="lobby"?{tpl:"lobby",active:ids(),out:[],tot:{},n:1,name:"Lobby",group:"",live:true}:step(),k=S.k||0;R.question=R.question||{q:"Getting the questions ready",o:["","","",""],a:-1};
   if(s.tpl==="ended"&&S.end){const e=eps().find(x=>x.id===S.end);R.endTot=e?e.tot:s.tot}
+  if(S.ph==="lobby"){if(!G.lob)G.lob=lobbyView($("gnlive"),{k:S.lk||lookTurn(),code:G.code.toUpperCase(),poses:pose,joined:()=>fx(S.lk==="hole"?"ooh":"ding")});G.lob.draw({players:S.roster.map(r=>({id:r.id,nm:r.nm,look:r.look||{},rdy:R.ready.has(r.id),remote:S.remote===r.id})),qr:G.qr,sound:!SH.isMuted(),min:MINP,ask:L.confirm});return publish()}
+  if(G.lob){G.lob.stop();G.lob=null}
   R.eligible=eligible(s);const rv=raceView(s,S.q,R);s=rv.s;if(rv.k!=null)k=rv.k;const v=tv(s,k,R);
   if(v.html!==G.ui||force){G.ui=v.html;$("gnui").innerHTML=v.html}if(v.bg!==G.bg){G.bg=v.bg;const b=$("gnbg"),m=b.firstChild;b.className=v.bg?"on":"";m.className="";if(v.bg){m.onload=()=>m.className="in";m.src=v.bg}else m.removeAttribute("src")}if(G.stage){v.view.snap=G.stage.snap;G.stage.snap=false;G.stage.apply(v.view)}
-  let c;if(S.ph==="lobby")c=L.confirm?conf(L.confirm):`<div><button data-o="start" ${S.roster.length<MINP?"disabled":""}>${S.roster.length<MINP?"Waiting for players":"Start the show"}</button><button class="w" data-o="full">Full screen</button><button class="w" data-o="sound">${SH.isMuted()?"Sound off":"Sound on"}</button><button class="w" data-o="quit">Close room</button></div>`;
-  else{const t=document.createElement("template");t.innerHTML=organizer(s,k,R);const o=t.content.querySelector(".cf")||t.content.querySelector(".obs");o.classList.remove("cf");o.classList.add("obs");if(!L.confirm)o.insertAdjacentHTML("beforeend",`<button class="w" data-o="sound">${SH.isMuted()?"Sound off":"Sound on"}</button><button class="w" data-o="full">Full screen</button>${["closing","ended"].includes(s.tpl)?"":`<button class="w" data-o="end">End</button>`}`);c=o.outerHTML}
-  $("hc").className=S.ph==="lobby"?"lob":"";const typing=document.activeElement&&document.activeElement.id==="gname"&&$("hc").contains(document.activeElement);if(c!==G.hc&&!typing){G.hc=c;$("hc").innerHTML=c;if($("gname"))$("gname").value=R.gname}
-  const st=pubState(),sig=JSON.stringify(Object.assign({},st,{tm:st.tm&&st.tm.slice(1)}));if(sig!==G.sig){G.sig=sig;pub({st})}}
-const conf=c=>`<div><b>${esc(c.t)}</b><p>${esc(c.x)}</p><button data-o="yes">${esc(c.y)}</button><button class="w" data-o="no">Go back</button></div>`;
+  let c;{const t=document.createElement("template");t.innerHTML=organizer(s,k,R);const o=t.content.querySelector(".cf")||t.content.querySelector(".obs");o.classList.remove("cf");o.classList.add("obs");if(!L.confirm)o.insertAdjacentHTML("beforeend",`<button class="w" data-o="sound">${SH.isMuted()?"Sound off":"Sound on"}</button><button class="w" data-o="full">Full screen</button>${["closing","ended"].includes(s.tpl)?"":`<button class="w" data-o="end">End</button>`}`);c=o.outerHTML}
+  const typing=document.activeElement&&document.activeElement.id==="gname"&&$("hc").contains(document.activeElement);if(c!==G.hc&&!typing){G.hc=c;$("hc").innerHTML=c;if($("gname"))$("gname").value=R.gname}
+  publish()}
+function publish(){const st=pubState(),sig=JSON.stringify(Object.assign({},st,{tm:st.tm&&st.tm.slice(1)}));if(sig!==G.sig){G.sig=sig;pub({st})}}
 /* ---------- phone ---------- */
 async function join(code){busy("Joining "+code.toUpperCase());let R;try{R=await open(code);await loadArt()}catch(e){console.error("Game Night join",e);return home("Couldn't join. Check the code and your internet.")}
   /* a refresh keeps the seat (tab memory), and so does reopening Judos on the same phone (saved memory) */
@@ -146,7 +143,7 @@ function drawPhone(force){const S=G.S,h=hostPeer(),el=$("gnph");if(!el)return;le
     if(G.sent!=null)R.subs.add(G.seat);R.question={q:"Get ready",o:["","","",""],a:-1};const rv=raceView(s,S.q,R);s=rv.s;if(rv.k!=null)k=rv.k;
     remote=S.remote===G.seat;o=remote&&G.mode?{tone:"org",html:organizer(s,k,R).replace('data-o="closeRoom" >Close the room','disabled>Close the room on the TV')}:phone(s,k,G.seat,R);if(s.tpl==="race"&&k===0&&!(S.q&&S.q.o)&&!(remote&&G.mode))o=phone(Object.assign({},s,{tpl:"finaleIntro"}),0,G.seat,R)}
   const bar=`<div class="bar2">${remote?`<button class="on" data-m="1">${G.mode?"Back to my phone":"Open the host remote"}</button>`:"<span></span>"}<button data-m="leave">Leave</button></div>`,html=o.html.replace("</header>","</header>"+bar),sig=o.tone+html;
-  if(sig!==G.ph||force){const a=document.activeElement,typing=a&&el.contains(a)&&a.tagName==="INPUT",keep=typing?{id:a.id,v:a.value}:null,ps=$("pscore")&&$("pscore").value;if(keep&&keep.id==="gname"&&html.includes('id="gname"')&&!force)return;G.ph=sig;el.className="gph dk "+o.tone;el.innerHTML=html;if($("pscore")&&ps&&G.skey===G.mkey)$("pscore").value=ps;G.skey=G.mkey;if($("gname"))$("gname").value=R.gname;if(keep&&$(keep.id))$(keep.id).focus()}}
+  if(sig!==G.ph||force){const a=document.activeElement,typing=a&&el.contains(a)&&a.tagName==="INPUT",keep=typing?{id:a.id,v:a.value}:null,ps=$("pscore")&&$("pscore").value;if(keep&&keep.id==="gname"&&html.includes('id="gname"')&&!force)return;G.ph=sig;el.className="gph dk "+o.tone+(S&&S.ph==="lobby"&&S.lk&&!o.tone?" gp gp-"+S.lk:"");el.innerHTML=html;if($("pscore")&&ps&&G.skey===G.mkey)$("pscore").value=ps;G.skey=G.mkey;if($("gname"))$("gname").value=R.gname;if(keep&&$(keep.id))$(keep.id).focus()}}
 /* coins: once per phone, only when a champion was really crowned */
 function pay(){const S=G.S;if(!S||S.ph!=="show"||G.paid===S.gid||!S.roster.some(r=>r.id===G.seat))return;const s=step(S);if(!["champ","closing"].includes(s.tpl))return;G.paid=S.gid;if(s.win===G.seat&&store.get("gn-cup-last")!==S.gid){store.set("gn-cup-last",S.gid);store.set("gn-cups",(store.get("gn-cups")||0)+1)}try{I.grant("gamenight:"+S.gid,prizeFor(s,G.seat))}catch(e){console.error("Game Night coins",e)}}
 const err=t=>{const e=$("gnph")&&$("gnph").querySelector(".err");if(e)e.textContent=t};
@@ -161,5 +158,5 @@ function bind(){const o=$("gnlive");if(G.tv){const t=$("gntv");let h;const wake=
 const keys=e=>{if(!G||!G.tv||e.target.matches("input"))return;if(e.key==="m")ORG.sound();if(e.key==="f")ORG.full()};
 document.addEventListener("visibilitychange",awake);
 function leaveAsk(){const live=G.S&&G.S.ph==="show"&&!["closing","ended"].includes((step(G.S)||{}).tpl);if(live&&!confirm(G.tv?"Close the show on this TV? You can resume it from the Game Night tab for 6 hours.":"Leave the show? You can come back with the same code on this phone."))return;leave()}
-function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.stage)g.stage.destroy();SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
+function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
 export const _test={get G(){return G},ORG,draw,enter};
