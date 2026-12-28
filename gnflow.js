@@ -26,10 +26,10 @@ export function episode(ids,inp={},live=false){
   if(!live){S("landing","landing",G0,"Start or join");S("lobby","lobby",G0,"Lobby")}
   S("title","title",G1,"Show title");S("intro","intro",G1,"Player entrances",{n:N});S("studio","studio",G1,"Everyone on stage");S("host","host",G1,"Malek arrives",{line:"intro",hold:true});
   /* one performing team: play, private judging, one-by-one reveal, total, award */
-  const perform=(key,G,title,team,tname,judges,sample,chn,o)=>{const got=judges.map(j=>I(key,j)).filter(x=>x!=null),val=j=>I(key,j)??(live?got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):5:sample[judges.indexOf(j)%sample.length]),sum=judges.reduce((a,j)=>a+val(j),0),b={title,team,tname,judges,key,chn};
+  const perform=(key,G,title,team,tname,judges,sample,chn,o)=>{const got=judges.map(j=>I(key,j)).filter(x=>x!=null),val=j=>I(key,j)??(live?got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):5:sample[judges.indexOf(j)%sample.length]),raw=judges.reduce((a,j)=>a+val(j),0),bonus=o&&o.even>judges.length&&judges.length?Math.round(raw/judges.length*(o.even-judges.length)):0,sum=raw+bonus,b={title,team,tname,judges,key,chn};
     S(key+"-play","play",G,tname+" performs",Object.assign({},b,o));
     S(key+"-judge","judge",G,"Phones: judging",b);S(key+"-reveal","judgeReveal",G,"Judge by judge",Object.assign({n:judges.length,vals:judges.map(val)},b));
-    S(key+"-total","judgeTotal",G,"Team total",Object.assign({vals:judges.map(val),sum},b));
+    S(key+"-total","judgeTotal",G,"Team total",Object.assign({vals:judges.map(val),sum,bonus},b));
     const gain={};team.forEach(p=>{gain[p]=sum});S(key+"-award","award",G,"Points added",Object.assign({gain,after:add(gain)},b));team.forEach(p=>tot[p]+=sum);return sum};
   const add=g=>{const t=Object.assign({},tot);Object.keys(g).forEach(p=>t[p]+=g[p]);return t};
   const danger=(key,G,title,chn,gain={},safe=null)=>{const two=lowestTwo(active.filter(p=>p!==safe),tot),M=two.length,voters=active.filter(p=>!two.includes(p)).concat(out),pick=v=>{const x=I(key+"-v",v),i=voters.indexOf(v);return two.includes(x)?x:live?null:M===2?two[i%3?1:0]:two[i%M]},votes=two.map(p=>voters.filter(v=>pick(v)===p).length),mini=two.map((p,i)=>I(key+"-d",p)??(live?0:[7,5,6,4,3,8,2,9][i%8])),pct=share(votes,mini),low=Math.min(...pct),tied=two.filter((p,i)=>Math.abs(pct[i]-low)<1e-9),worst=Math.min(...tied.map(p=>gain[p]||0)),last=tied.filter(p=>(gain[p]||0)===worst),lose=last[last.length-1],B={two,voters,title,chn,key:key+"-v",line:["danger","danger2","danger3"][chn%3]};
@@ -52,10 +52,10 @@ export function episode(ids,inp={},live=false){
   /* chapters 2, 4, 5, 6, 7: played in the room, named by the host on the night, one player out each time */
   const title=(k,n)=>((inp.names||{})[k]||"").trim().toUpperCase()||"CHAPTER "+n,open=(k,n,sm,ln)=>{const G=n+" Your game",g=physical(k,G,title(k,n),sm,n,ln);if(N>2)danger(k,G,title(k,n),n,g)};
   open("mem",2,SC.mem);if(out.length)brk(2);
-  /* chapter 3: two equal teams. With an odd number, the top scorer is safe, sits out and judges both teams */
-  if(active.length>2){const G="3 TV Presenter",t="TV PRESENTER",safe=active.length%2?active.slice().sort((a,b)=>tot[b]-tot[a])[0]:null,pl=active.filter(p=>p!==safe),A=pl.filter((p,i)=>i%2===0),B=pl.filter((p,i)=>i%2),rest=(safe?[safe]:[]).concat(out);
+  /* chapter 3: everyone plays, in two teams. With an odd number one team has one more (7 = 4 and 3). The bigger team has fewer judges, so the missing score counts as its judges' average: both teams can earn the same */
+  if(active.length>2){const G="3 TV Presenter",t="TV PRESENTER",safe=null,pl=active.filter(p=>p!==safe),A=pl.filter((p,i)=>i%2===0),B=pl.filter((p,i)=>i%2),rest=(safe?[safe]:[]).concat(out);
     S("tv-teams","teams",G,"Two teams",{title:t,chn:3,teams:[{n:"Team A",m:A},{n:"Team B",m:B}],left:null,safe,line:"tv"});const gain={};
-    const a=perform("tva",G,t,A,"Team A",B.concat(rest),JS[1],3,{secs:300,prompt:true,safe}),b=perform("tvb",G,t,B,"Team B",A.concat(rest),JS[2],3,{secs:300,prompt:true,safe});A.forEach(p=>gain[p]=a);B.forEach(p=>gain[p]=b);if(safe)gain[safe]=0;
+    const even=active.length+out.length-Math.min(A.length,B.length),a=perform("tva",G,t,A,"Team A",B.concat(rest),JS[1],3,{secs:300,prompt:true,safe,even}),b=perform("tvb",G,t,B,"Team B",A.concat(rest),JS[2],3,{secs:300,prompt:true,safe,even});A.forEach(p=>gain[p]=a);B.forEach(p=>gain[p]=b);if(safe)gain[safe]=0;
     S("tv-board","board",G,"Leaderboard",{title:t,chn:3,gain,two:lowestTwo(pl,tot),safe});danger("tv",G,t,3,gain,safe);brk(3)}
   for(let n=4;active.length>2;n++){open("c"+n,n,[SC.c3,SC.x,SC.mem][n%3]);if(n<7)brk(n)}
   /* comeback: with two players left, every loser races. The winner rejoins level with the lower of the two, then one extra chapter sends one home again */

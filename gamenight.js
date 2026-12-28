@@ -2,8 +2,8 @@
    the same episode from it and sends back only its own score, vote or answer. Rules: gnflow.js. Screens: gnscreens.js. Studio: gnstage.js. */
 import * as SH from "./gnshow.js?v=6";
 import {createStage,portraits,LOOKS} from "./gnstage.js?v=12";
-import {episode} from "./gnflow.js?v=2";
-import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=4";
+import {episode} from "./gnflow.js?v=3";
+import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=5";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {ADS,length as adsLength} from "./gnadlist.js?v=1";
 import * as AD from "./gnads.js?v=1";
