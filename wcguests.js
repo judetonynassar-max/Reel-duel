@@ -1,6 +1,6 @@
 /* WEDDING CRASHERS · the guests and the evening. Every phone works out the same evening from the same seed, so a hundred guests cost no internet at all,
    and a replay can jump to any second. What players do to guests comes on top, as events. No screen, no network. */
-import {rng,hash,PH} from "./wcplan.js?v=1";
+import {rng,hash,PH} from "./wcplan.js?v=2";
 const {min,max,hypot,atan2,floor}=Math;
 export const M={IDLE:0,WALK:1,CLAP:2,WAVE:3,DANCE:4,SIT:5,RUN:6,TALK:10,EAT:11,DRINK:12,POSE:13,CHAIN:14,SWAY:15,CHEER:16,DJ:17,TRAY:18,SNAP:19,PLAY:20};
 /* people differ in character, never in looks: how likely they tell somebody what they saw, how much they talk */

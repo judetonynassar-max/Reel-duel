@@ -52,6 +52,9 @@ Existing files changed, additions only: `index.html`, `judosguard.js`, `judossav
 - Coins go to the winning team only: 500, or 200 for a 12-minute wedding, half when alone, 3,000 a day at most.
 - Each phone chooses its own picture quality (the shared Judos look).
 
+## Walking (fixed 28 December 2026)
+A wide trolley could not cross any doorway on a smooth phone: a 7 cm strip there belonged neither to the room nor to the path. `tests/wedding-walk.cjs` now walks every way in all eight places with the small steps of a real phone. `move` also finds the way round corners by itself, and routes no longer lead through hedges between two rooms that touch.
+
 ## Limits
 - Judos has no match server. Private letters are only scrambled: somebody with developer tools could read them.
 - Falls are animated by formula, not by a physics engine, so that every screen and the replay show the same fall.

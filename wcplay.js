@@ -1,10 +1,10 @@
 /* WEDDING CRASHERS · playing on this device: moving, looking, the one big button that always knows what is possible here, the small map, speech bubbles, and the little games.
    Works with thumbs, with a keyboard and mouse, and with a game controller. The referee decides; this file only asks. */
-import {play as mini,HOW} from "./wcmini.js?v=2";
-import {all as MISS,stepText,MINIS,COST,COSTN,GADS,GADN} from "./wcmiss.js?v=1";
+import {play as mini,HOW} from "./wcmini.js?v=3";
+import {all as MISS,stepText,MINIS,COST,COSTN,GADS,GADN} from "./wcmiss.js?v=2";
 import * as TK from "./wctalk.js?v=1";
-import {ABIL,CFG,KIND,ROLE,HELPS} from "./wcsim.js?v=3";
-import {PHN} from "./wcplan.js?v=1";
+import {ABIL,CFG,KIND,ROLE,HELPS} from "./wcsim.js?v=4";
+import {PHN,TROLLEY} from "./wcplan.js?v=2";
 const {sin,cos,PI,abs,min,max,atan2,hypot,ceil,floor}=Math;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},mm=s=>{s=max(0,ceil(s));return floor(s/60)+":"+String(s%60).padStart(2,"0")};
 /* a window that opens under the finger must not take the end of that same touch as its first press (on iPhone it closed again at once) */
 export const armed=e=>{let ok=false;e.addEventListener("pointerdown",()=>{ok=true},true);e.addEventListener("click",q=>{if(!ok&&q.detail){q.stopImmediatePropagation();q.preventDefault()}},true)};
@@ -68,7 +68,7 @@ export function makePlay(X){/* X: {root, view, L (live), set, snd, prog, openMap
     const self=w.st[L.seat],dr=self[3]>=0,pa=self[4]>=0;const fast=q.fast?1.36:1;run=!q.push&&(mag>.93&&stick.id!=null||key.shift||gp&&gp.run)&&mag>.5&&!crouch&&stam>.02;if(set.autorun===0&&stick.id!=null)run=false;
     if(dr){/* at the wheel */const f=-my,tu=-mx;vsp+=((busy?0:f*CFG.cart*(f<0?.5:1))-vsp)*min(1,dt*2.2);me.va+=tu*dt*2.1*min(1,abs(vsp)/2.2)*(vsp<0?-1:1);const ox=me.x,oz=me.z;const b={x:me.x,z:me.z},h=P.move(b,sin(me.va)*vsp*dt,cos(me.va)*vsp*dt,.75);if(h)vsp*=.8;me.x=b.x;me.z=b.z;me.a=me.va;me.m=0;if(look.id==null&&abs(vsp)>1){let d=(me.va-yaw)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;yaw+=d*min(1,dt*2.2)}if(abs(vsp)>2.4)knock(1.35,1);if(floor(T()*3)!==stepT){stepT=floor(T()*3);if(abs(vsp)>1)snd("hum",.5)}void ox;void oz}
     else if(pa){const v=L.scene().veh[self[4]];if(v){me.x=v.x;me.z=v.z;me.a=v.a}}
-    else{me.va=me.a;vsp=0;let v=0;if(!busy&&mag>.08){const a=atan2(mx,my)+yaw+PI,sp=(run?CFG.run:crouch?CFG.crouch:CFG.walk*(mag<.5?.6:1))*fast*(self[2]?.88:1),sq=q.push?min(sp*1.2,(q.pv||2.2)*(mag<.5?.6:1)):sp;v=sq;let d=(a-me.a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;me.a+=d*min(1,dt*(q.push?4.5:14));if(fp)me.a=yaw;const b={x:me.x,z:me.z};P.move(b,sin(q.push?me.a:a)*sq*dt,cos(q.push?me.a:a)*sq*dt,q.push?.62:.32);me.x=b.x;me.z=b.z;me.m=run?6:1;if(run)knock(.62,0);if(floor(T()*(run?5.4:3.2))!==stepT){stepT=floor(T()*(run?5.4:3.2));snd("step",run?1:.6)}/* the camera comes round behind by itself when only one thumb is used */if(!fp&&look.id==null&&stick.id!=null&&abs(mx)>.25)yaw-=mx*dt*1.15}else{me.m=mg&&!mg.det?10:0;if(dlg)me.m=10}
+    else{me.va=me.a;vsp=0;let v=0;if(!busy&&mag>.08){const a=atan2(mx,my)+yaw+PI,sp=(run?CFG.run:crouch?CFG.crouch:CFG.walk*(mag<.5?.6:1))*fast*(self[2]?.88:1),sq=q.push?min(sp*1.2,(q.pv||2.2)*(mag<.5?.6:1)):sp;v=sq;let d=(a-me.a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;me.a+=d*min(1,dt*(q.push?4.5:14));if(fp)me.a=yaw;const b={x:me.x,z:me.z};P.move(b,sin(q.push?me.a:a)*sq*dt,cos(q.push?me.a:a)*sq*dt,q.push?TROLLEY:.32);me.x=b.x;me.z=b.z;me.m=run?6:1;if(run)knock(.62,0);if(floor(T()*(run?5.4:3.2))!==stepT){stepT=floor(T()*(run?5.4:3.2));snd("step",run?1:.6)}/* the camera comes round behind by itself when only one thumb is used */if(!fp&&look.id==null&&stick.id!=null&&abs(mx)>.25)yaw-=mx*dt*1.15}else{me.m=mg&&!mg.det?10:0;if(dlg)me.m=10}
       stam=max(0,min(1,stam+(run&&v?-dt/(q.fast?30:9):dt/6)))}
     if(climb>0){climb+=dt;me.cl=climb<1?climb*2.6:climb<4.4?2.6:max(0,2.6-(climb-4.4)*5);me.m=climb<1?26:climb<4.4?16:0;if(climb>5){climb=0;me.cl=0}}
     if(jy>0||vy>0){jy+=vy*dt;vy-=15*dt;if(jy<=0){jy=0;vy=0;snd("thud",.25)}}const gy=P.heightAt(me.x,me.z);me.gy=me.gy==null||abs(me.gy-gy)>1.4?gy:me.gy+(gy-me.gy)*min(1,dt*16);me.y=me.gy+jy+(me.cl||0);me.cr=crouch?1:0;L.my=me}

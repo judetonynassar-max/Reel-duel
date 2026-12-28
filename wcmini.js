@@ -1,6 +1,6 @@
 /* WEDDING CRASHERS · the small games. Every one works with a finger, a mouse or the keyboard, always with shape and colour and words together, never only colour.
    play(box, {g, sd, slow, calm, snd}, done) shows one; done(0..1) is called once. The referee decides whether it counts. */
-import {rng} from "./wcplan.js?v=1";
+import {rng} from "./wcplan.js?v=2";
 const {sin,cos,PI,abs,min,max,floor,hypot}=Math,el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
 const COL=[["#ff5f8f","Pink"],["#ffd23f","Gold"],["#4ac6ff","Blue"],["#5ac07a","Green"],["#a78bff","Lilac"],["#ff8a3d","Orange"]];
 const SH=[["Heart","M50 86C10 56 8 26 30 20C42 17 50 28 50 34C50 28 58 17 70 20C92 26 90 56 50 86Z"],["Star","M50 8L62 38L94 40L69 60L78 92L50 74L22 92L31 60L6 40L38 38Z"],["Moon","M62 10A42 42 0 1 0 90 66A34 34 0 0 1 62 10Z"],["Leaf","M14 86C10 40 40 12 88 14C90 62 60 92 24 78L50 48Z"],["Diamond","M50 6L88 50L50 94L12 50Z"],["Ring","M50 8A42 42 0 1 0 50.1 8ZM50 28A22 22 0 1 1 49.900 28Z"]];

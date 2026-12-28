@@ -1,6 +1,6 @@
 /* WEDDING CRASHERS · the 500 missions. The records come from the design pack (wcmissions.json); this file turns each kind of event into steps that really exist in every venue:
    go there, play a small game, carry something, talk, dance, dress up, drive, climb, make trouble, or answer a real incident. No screen, no network. */
-import {hash,rng} from "./wcplan.js?v=1";
+import {hash,rng} from "./wcplan.js?v=2";
 let ALL=[];
 export const setAll=l=>{ALL=l.map((r,i)=>({i,id:r[0],a:r[1],t:r[2],role:r[3],team:r[4]==="T",cat:r[5],ph:r[6],dif:r[7],ev:r[8],vr:r[9],tag:r[10],n:r[11],sc:r[12],to:r[13],ob:r[14]}));return ALL};
 export const all=()=>ALL;

@@ -1,9 +1,9 @@
 /* WEDDING CRASHERS · the referee. One phone runs it (the host's), everybody else only asks. It decides the roles, runs the evening, hands out missions, sees who saw what,
    moves the bots, and keeps every score. No screen and no network, so whole weddings can be played in a test.
    What a phone may know: pub() goes to everybody, priv(i) only to seat i. Roles of others, missions of others and the satisfaction of the couple are never in pub() before the end. */
-import {plan,rng,hash,PH} from "./wcplan.js?v=1";
-import {guests,schedule,TYPES,M as GM} from "./wcguests.js?v=1";
-import {all as MISS,stepsFor,needsIncident,COST,GADS,PARTY_MINI} from "./wcmiss.js?v=1";
+import {plan,rng,hash,PH} from "./wcplan.js?v=2";
+import {guests,schedule,TYPES,M as GM} from "./wcguests.js?v=2";
+import {all as MISS,stepsFor,needsIncident,COST,GADS,PARTY_MINI} from "./wcmiss.js?v=2";
 const {min,max,hypot,atan2,sin,cos,round,floor,abs,PI}=Math;
 /* CAKE is the game everybody plays: two teams, one cake, five minutes. No side tasks, no abilities, no couple to play. The three older modes stay only for old replays and tests */
 export const MODES={CAKE:"Cake heist",UNDERCOVER:"Undercover",MAYHEM:"Wedding Mayhem",MASTER:"Master Crasher"};

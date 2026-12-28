@@ -3,7 +3,7 @@
 import {buildAvatar,clean} from "./avatar3d.js?v=8";
 import {bake,makeCrowd} from "./yacrowd.js?v=5";
 import {Geo} from "./wckit.js?v=1";
-import {ghost} from "./wcvenues.js?v=1";
+import {ghost} from "./wcvenues.js?v=2";
 const {sin,cos,PI,abs,min,max,floor,atan2,exp}=Math;export const SC=.76;
 /* ---- the wedding wardrobe: only clothes that Avatar Studio already knows ---- */
 export const FORMAL=[["classic","Black tie",{of:"minimal",sh:"oxford"},0],["ivory","Ivory suit",{of:"wsuit",sh:"loafer"},0],["evening","Evening dress",{of:"reddress",tc:"#c2234a"},0],["ball","Ball gown",{of:"gown",tc:"#7a5cf0",tcb:"#f2c14a"},0],["emerald","Emerald suit",{of:"none",top:"shirtw",tc:"#ffffff",jk:"blazer",jc:"#1f7a55",jcb:"#0f3d2c",pt:"tuxp",pc:"#174f3a",nk:"bowtie",nkc:"#f2c14a",sh:"oxford"},0],["uncle","The uncle",{of:"none",top:"hawaii",tc:"#ff8a3d",jk:"none",pt:"chino",pc:"#f0e2c0",nk:"chain",glasses:"avi",sh:"loafer"},0],

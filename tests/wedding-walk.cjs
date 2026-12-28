@@ -1,0 +1,8 @@
+/* node tests/wedding-walk.cjs : a real phone walks in very small steps. Everybody, the trolley must get everywhere, in all eight places */
+const {pathToFileURL}=require("node:url"),path=require("node:path"),assert=require("node:assert");
+(async()=>{const P0=await import(pathToFileURL(path.join(__dirname,"..","wcplan.js")).href);let bad=[],n=0;
+/* walk along the known way with the steps of a 60 or 120 picture phone, turning like a thumb does */
+function walk(P,a,b,r,sp,fps){const L=P.path(a.x,a.z,b.x,b.z);if(!L)return "no way";const me={x:a.x,z:a.z};let i=1,t=0,best=1e9,still=0;while(i<L.length){const dx=L[i][0]-me.x,dz=L[i][1]-me.z,d=Math.hypot(dx,dz);if(d<.8||i===L.length-1&&d<1.4){i++;best=1e9;still=0;continue}P.move(me,dx/d*sp/fps,dz/d*sp/fps,r);if(d<best-.02){best=d;still=0}else if(++still>fps*2.5)return `stuck at ${me.x.toFixed(2)},${me.z.toFixed(2)} (${P.zoneAt(me.x,me.z)||"path"}) for ${i}/${L.length}`;if(++t>fps*240)return "too slow"}return ""}
+for(const V of P0.VEN){const P=P0.plan(V.id),c=k=>{const s=P.spots[k]&&P.spots[k][0];return s||{x:P.z[k].cx,z:P.z[k].cz}},Z=Object.keys(P.z).filter(k=>k!=="scn");
+ for(const[nm,r,sp]of[["person",.32,2.6],["trolley",P0.TROLLEY,2.2],["fast trolley",P0.TROLLEY,3.7]])for(const fps of[30,60,120])for(const a of Z)for(const b of Z){if(a===b)continue;n++;const e=walk(P,c(a),c(b),r,sp,fps);if(e)bad.push([V.id,nm,fps,a+">"+b,e])}}
+const by={};bad.forEach(b=>by[b[0]+" "+b[1]]=(by[b[0]+" "+b[1]]||0)+1);console.log(n+" walks, "+bad.length+" stuck",by);if(process.argv[2])console.log(bad.slice(0,+process.argv[2]).map(b=>b.join(" ")).join("\n"));if(!process.env.LOOK)assert.equal(bad.length,0)})().catch(e=>{console.error(e.message);process.exit(1)});
