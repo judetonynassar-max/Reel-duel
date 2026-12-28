@@ -1,7 +1,7 @@
 /* INSIDE JOB · the private terminal. It knows only what the shared screen sends to this seat. Every phone has the same screens, for the same time, with the same
    vibrations; what differs is hidden behind a finger that has to stay on the glass. */
 import {DET,VALS,AXN,ABIL,WAR,LINES,SKILL,CFG} from "./ijcore.js?v=1";
-import * as NET from "./ijnet.js?v=1";
+import * as NET from "./ijnet.js?v=2";
 import {puzzle} from "./ijpuz.js?v=1";
 import {esc,mm,two,short,claim,traits,rowsOf,PH,OUTN,AWN} from "./ijui.js?v=1";
 export async function phone(root,o){const {J,P:PR,set}=o;let alive=true,room=null,S=null,H=null,scr=true,tab="now",pz=null,pzid=0,pick={},pulse=null,note="",noteT=0,html="",pay=null,seq=-1,rdy=0,sent={},holding=false,holdT=0,choose=null;

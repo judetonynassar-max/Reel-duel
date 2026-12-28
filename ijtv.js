@@ -2,7 +2,7 @@
    everything drawn here comes from the public state (pub), never from the dealer's own notes. */
 import {Engine,DET,VALS,AXN,CFG,SKILL} from "./ijcore.js?v=1";
 import {CASES,CH,caseOf,loadCase,rank,shotMs} from "./ijcases.js?v=1";
-import * as NET from "./ijnet.js?v=1";
+import * as NET from "./ijnet.js?v=2";
 import * as SND from "./ijsound.js?v=1";
 import {botAct} from "./ijbots.js?v=1";
 import {esc,mm,two,LS,short,det,claim,rowsOf,PH,OUTN,AWN,traits} from "./ijui.js?v=1";
@@ -13,7 +13,7 @@ export async function screen(root,o){const {J,set,saveSet}=o;let alive=true,room
   root.classList.add("ijtv");root.innerHTML=`<canvas class="gl"></canvas><div class="grain" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div><div class="ui"></div><div class="ctl"></div><div class="veil"><b>INSIDE JOB</b><span>Opening the station</span></div>`;
   const ui=root.querySelector(".ui"),ctl=root.querySelector(".ctl"),veil=root.querySelector(".veil"),L=[],on=(t,e,f,q)=>{t.addEventListener(e,f,q);L.push(()=>t.removeEventListener(e,f,q))};
   await Promise.all(['700 20px "Ij"','400 20px "Ij"','700 20px "Ij Cond"','400 20px "Ij Mono"'].map(f=>document.fonts.load(f))).catch(()=>{});
-  try{const F=await import("./ijfilm.js?v=1");film=F.makeFilm(root.querySelector("canvas"),{low:o.low,reduced:set.calm})}catch(e){console.warn("inside: no 3D, still pictures instead",e);film=stillFilm(root)}
+  try{const F=await import("./ijfilm.js?v=2");film=F.makeFilm(root.querySelector("canvas"),{low:o.low,reduced:set.calm})}catch(e){console.warn("inside: no 3D, still pictures instead",e);film=stillFilm(root)}
   const size=()=>film.size(root.clientWidth||innerWidth,root.clientHeight||innerHeight);size();const ro=new ResizeObserver(size);ro.observe(root);
   const now=NET.now,S=()=>E&&E.S,pub=()=>E.pub(),done=()=>phones().map(p=>p.m.done||{});
   /* ---------- the people ---------- */

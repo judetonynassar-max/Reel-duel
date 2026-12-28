@@ -37,19 +37,21 @@ async function join(code,id,first,cb){const f=await init(),ref=f.db.ref("rooms/i
 const peek=async code=>{const f=await init();return(await late(f.db.ref("rooms/inside-"+code).once("value"),10000,SLOW)).val()||{}};
 const rid=()=>Math.random().toString(36).slice(2,9)+(Date.now()%1e7).toString(36);
 /* the shared screen. again: {code,id} after a reload */
-export async function hostRoom(again,cb){const keys=await myKeys("tv");let code=again&&again.code;if(!code)for(let i=0;i<9;i++){code=Array.from({length:4},()=>LET[Math.random()*LET.length|0]).join("");if(!Object.keys(await peek(code)).length)break}
+export async function hostRoom(again,cb,extra={}){const keys=await myKeys("tv");let code=again&&again.code;if(!code)for(let i=0;i<9;i++){code=Array.from({length:4},()=>LET[Math.random()*LET.length|0]).join("");if(!Object.keys(await peek(code)).length)break}
   const K=new Map(),acks={};let sT=0,sW=0,sL=null,hB=0,hN=null;
-  const room=await join(code,again&&again.id||"t"+rid(),{tv:1,k:keys.pub,jt:Math.round(now())},{...cb,
+  const room=await join(code,again&&again.id||"t"+rid(),{tv:1,...extra,k:keys.pub,jt:Math.round(now())},{...cb,
     async meta(p,fresh){if(p.tv||!p.m.k)return;if(p.kk!==p.m.k){p.kk=p.m.k;try{p.key=await pair(keys,p.m.k)}catch(e){p.key=null}}if(fresh)p.ack=Math.max(p.ack||0,acks[p.m.k]||0);cb.meta&&cb.meta(p,fresh)},
     async data(p,k,s){if(k!=="a"||p.tv)return;p.q=(p.q||Promise.resolve()).then(async()=>{for(let i=0;i<30&&!p.key;i++)await new Promise(r=>setTimeout(r,60));let L;try{L=await open(p.key,s,"a"+code)}catch(e){return}if(!Array.isArray(L))return;for(const [n,m] of L)if(n>(p.ack||0)){p.ack=acks[p.m.k]=n;cb.act&&cb.act(p,m,n)}cb.acked&&cb.acked(p)}).catch(e=>console.error("inside: a message could not be handled",e))}});
   const send=async()=>{if(hB)return;hB=1;while(hN){const L=hN;hN=null;const E=await Promise.all(L.map(async([p,o],i)=>p.key?[i,p.id,await lock(p.key,{...o,ack:p.ack||0},"h"+code)]:null));await Promise.all(E.filter(Boolean).map(([i,id,c])=>room.wr("_h"+i,id+"|"+c)))}hB=0};
   return Object.assign(room,{pub:keys.pub,state(o){sL=o;if(sW)return;const go=()=>{sW=0;sT=performance.now();room.wr("_s",sL)};performance.now()-sT>90?go():sW=setTimeout(go,90)},/* one envelope for everybody, all at once */hands(L){hN=L;send()}})}
+/* which game is this room playing? */
+export async function kindOf(code){const all=await peek(cleanCode(code)),k=Object.keys(all).find(k=>/^t[a-z0-9]+_m$/.test(k));try{return JSON.parse(all[k].p).q?"quick":"full"}catch(e){return"full"}}
 /* a phone */
 export async function joinRoom(code,meta,cb){code=cleanCode(code);const all=await peek(code),tk=Object.keys(all).find(k=>/^t[a-z0-9]+_m$/.test(k));if(!tk)throw new Error("No open investigation with the code "+code+". Check the shared screen.");
   const keys=await myKeys("phone");let tv=null,key=null,n=0,L=[],tm=0,room=null;const id="k"+rid();const flush=async()=>{if(!key||!L.length||!room)return;room.wr("_a",await lock(key,L,"a"+code))};
   room=await join(code,id,{...meta,k:keys.pub,jt:Math.round(now())},{...cb,
     async meta(p){if(!p.tv)return;/* the first screen we meet is the only one we ever trust in this room */if(tv&&tv.by!==p.by)return;const back=!!tv;tv=p;if(p.kk!==p.m.k){p.kk=p.m.k;key=await pair(keys,p.m.k)}cb.screen&&cb.screen(true,back);flush()},
-    async data(p,k,s){if(!tv||p.id!==tv.id)return;if(k==="s"){try{cb.state&&cb.state(JSON.parse(s))}catch(e){console.error(e)}}else if(k[0]==="h"){const i=s.indexOf("|");if(s.slice(0,i)!==id)return;for(let j=0;j<30&&!key;j++)await new Promise(r=>setTimeout(r,60));let o;try{o=await open(key,s.slice(i+1),"h"+code)}catch(e){return}if(o.ack)L=L.filter(x=>x[0]>o.ack);cb.hand&&cb.hand(o)}},
+    async data(p,k,s){if(!tv||p.id!==tv.id)return;if(k==="s"){try{cb.state&&cb.state(JSON.parse(s))}catch(e){console.error(e)}}else if(k[0]==="f"){cb.face&&cb.face(+k.slice(1),s)}else if(k[0]==="h"){const i=s.indexOf("|");if(s.slice(0,i)!==id)return;for(let j=0;j<30&&!key;j++)await new Promise(r=>setTimeout(r,60));let o;try{o=await open(key,s.slice(i+1),"h"+code)}catch(e){return}if(o.ack)L=L.filter(x=>x[0]>o.ack);cb.hand&&cb.hand(o)}},
     left(p){if(tv&&p.id===tv.id)cb.screen&&cb.screen(false)}});
   tm=setInterval(()=>{if(L.length)flush()},2500);const leave=room.leave,mine={...meta,k:keys.pub,jt:Math.round(now())};
   return Object.assign(room,{act(m){n=Math.max(n+1,Math.round(now()));L.push([n,m]);if(L.length>8)L.shift();flush()},meta(o){Object.assign(mine,o);room.wr("_m",mine)},leave(){clearInterval(tm);leave()}})}

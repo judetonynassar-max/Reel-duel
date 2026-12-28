@@ -19,15 +19,16 @@ export function makeFilm(canvas,o={}){
   const person=who=>{if(folk.has(who))return folk.get(who);let p;if(who==="m")p=makePerson(THREE,{mask:1,seed:0});else if(/^\d$/.test(who)){const c=cast[+who];if(!c)return null;p=makePerson(THREE,{look:c.look,suit:c.d,seed:+who})}else{const n=C&&C.npc[who];if(!n)return null;p=makePerson(THREE,{look:n.look,suit:n.suit,seed:who.charCodeAt(0)%7})}folk.set(who,p);return p};
   const FXC=(name,sh)=>[...((sh[2]&&sh[2].fx)?[sh[2].fx]:[]),...((C&&C.env&&C.env[name])||[])];
   /* who stands where in this shot */
-  function people(sh,idx){const [name,cm]=sh[0].split("."),M=MARKS[name]||{},L=[],op=sh[2]||{};
+  function people(sh,idx){if(sh.st)return sh.st.map(q=>({...q}));const [name,cm]=sh[0].split("."),M=MARKS[name]||{},L=[],op=sh[2]||{};
     if(name==="briefing"&&cm!=="empty"&&cm!=="board")cast.forEach((c,i)=>{if(!gone.has(i))L.push({w:String(i),at:M.seats[i],k:"sit"})});
     for(const n of op.n||[]){const a=n.split(".");let w=a[0],k=a[a.length-1],mk=a.length>2?a[1]:"";if(w==="C"){cast.forEach((c,i)=>{if(!gone.has(i)&&M.party)L.push({w:String(i),at:M.party[i%M.party.length],k:"party"})});continue}if(w==="K")w=String(op.K??0);if(w==="X")w=String(op.X??0);
       const path=(k==="walk"||k==="led")&&(WALK[name+"."+(mk||cm)]||WALK[name+"."+cm]||WALK[name]);L.push({w,k:(k==="walk"&&!path)?"idle":k,at:M[mk]||M.a||[0,0,0],path:k==="led"?[.15,2.2,0,-4.6,7]:path||null})}
     if(sh.who!=null&&name==="briefing"){const q=L.find(x=>x.w===String(sh.who));if(q)q.k="talk"}return L}
-  let shown=[];
+  let shown=[],lamps=[];
   function stage(sh){const name=sh[0].split(".")[0],k=setKey(name,FXC(name,sh)),K=getSet(k);if(cur!==K){if(cur)cur.g.removeFromParent();cur=K;sc.add(K.g);const kk=K.key;if(kk){key.position.set(...kk.p);key.color.set(kk.c)}const k2=K.key2;rim.visible=!!k2;if(k2){rim.position.set(...k2.p);rim.color.set(k2.c)}}
     const fx=(sh[2]&&sh[2].fx)||"";if(K.dyn.scrA)K.dyn.scrA.visible=K.dyn.scrB.visible=fx!=="off";if(K.dyn.board2)K.dyn.board2.visible=fx==="departed";if(K.dyn.list2)K.dyn.list2.visible=fx==="relabel";
-    for(const p of shown)p.g.g.removeFromParent();shown=people(sh).map(q=>({...q,g:person(q.w)})).filter(q=>q.g);for(const q of shown)sc.add(q.g.g)}
+    for(const p of shown)p.g.g.removeFromParent();shown=people(sh).map(q=>({...q,g:person(q.w)})).filter(q=>q.g);for(const q of shown)sc.add(q.g.g);
+    /* extra lamps of one picture */for(const l of lamps)l.removeFromParent();lamps=(sh.lt||[]).map(([x,y,z,c,i])=>{const l=new THREE.PointLight(c,i,0,1.4);l.position.set(x,y,z);sc.add(l);return l})}
   function rainOn(sh){const name=sh[0].split(".")[0],op=sh[2]||{};return op.fx==="rain"||C&&["rain","storm"].includes(C.amb)&&OUT.has(name)&&op.snd!=="cut"&&!sh.dry}
   function drawRain(on,t){if(!on){if(rain)rain.visible=false;return}if(!rain){const n=360,p=new Float32Array(n*6);rain=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(p,3)),new THREE.LineBasicMaterial({color:0xa9c0cc,transparent:true,opacity:.34}));rain.frustumCulled=false;sc.add(rain)}rain.visible=true;const p=rain.geometry.attributes.position.array,n=p.length/6,name=last.split(".")[0];
     for(let i=0;i<n;i++){const a=hash(i),b=hash(i+500),v=(hash(i+900)+t*(1.5+a*.3))%1,y=5.4*(1-v),x=(a-.5)*13,z=name==="entrance"?.3+b*6:-3.2+b*8,j=i*6;p[j]=x;p[j+1]=y;p[j+2]=z;p[j+3]=x-.02;p[j+4]=y+.24;p[j+5]=z}rain.geometry.attributes.position.needsUpdate=true}
@@ -42,7 +43,7 @@ export function makeFilm(canvas,o={}){
     const U=cur.U;U.uA.value=a;U.uB.value=b;const k=cur.key;key.intensity=(k?5.2:0)*a;rim.intensity=1.6*b;hemi.intensity=.62*a+.14}
   function draw(sh,t,ms){T+=0;lens(sh.cam||CAMS[sh[0].split(".")[0]][sh[0].split(".")[1]],min(1.2,t/ms*1000));lights(sh,t,ms);monitors(t,sh);
     if(cur.dyn.water&&!reduced){cur.dyn.water.material.map.offset.set(sin(t*.21)*.03,t*.012)}
-    for(const q of shown){const g=q.g.g;if(q.path){const [x0,z0,x1,z1,s]=q.path,u=min(1,t/s),st=u<1;g.position.set(x0+(x1-x0)*u,0,z0+(z1-z0)*u);g.rotation.y=Math.atan2(x1-x0,z1-z0);pose(q.g,st?q.k:q.k==="led"?"led":"idle",t,{even:1})}else{g.position.set(q.at[0],0,q.at[1]);g.rotation.y=q.at[2];pose(q.g,q.k==="sit"&&q.ta&&hash(floor(t/5.3)*7+q.w.charCodeAt(0))<.2?"talk":q.k,t+q.g.seed)}}
+    for(const q of shown){const g=q.g.g;if(q.mv){/* a few steps while looking at the camera */const[x1,z1,t0,s]=q.mv,u=max(0,min(1,(t-t0)/s));g.position.set(q.at[0]+(x1-q.at[0])*u,0,q.at[1]+(z1-q.at[1])*u);g.rotation.y=q.at[2]||0;pose(q.g,u>0&&u<1&&!reduced?"walk":q.k,t+q.g.seed)}else if(q.path){const [x0,z0,x1,z1,s]=q.path,u=min(1,t/s),st=u<1;g.position.set(x0+(x1-x0)*u,0,z0+(z1-z0)*u);g.rotation.y=Math.atan2(x1-x0,z1-z0);pose(q.g,st?q.k:q.k==="led"?"led":"idle",t,{even:1})}else{g.position.set(q.at[0],0,q.at[1]);g.rotation.y=q.at[2];pose(q.g,q.k==="sit"&&q.ta&&hash(floor(t/5.3)*7+q.w.charCodeAt(0))<.2?"talk":q.k,t+q.g.seed)}}
     drawRain(rainOn(sh),t);ren.render(sc,cam)}
   function near(i){const L=seq&&seq.shots;if(!L||!L[i+1]||pre===i)return;pre=i;const s=L[i+1],n=s[0].split(".")[0],k=setKey(n,FXC(n,s));if(sets.has(k))return;const f=()=>{try{getSet(k)}catch(e){}};"requestIdleCallback"in window?requestIdleCallback(f,{timeout:900}):setTimeout(f,300)}
   const api={THREE,ren,get cur(){return cur},
@@ -59,6 +60,7 @@ export function makeFilm(canvas,o={}){
     tick(ms){const q=seq||live;if(!q)return;ms=max(0,ms);let i,sh,t,d;if(seq){i=seq.at.length-1;while(i>0&&ms<seq.at[i])i--;sh=seq.shots[i];t=ms-seq.at[i];d=shotMs(sh);near(i)}else{const m=ms%live.end;i=live.at.length-1;while(i>0&&m<live.at[i])i--;sh=live.L[i][0];t=m-live.at[i];d=live.L[i][1]*1000}
       const k=q.id+"#"+i+(sh.cam?"c":"");if(k+sh[0]!==last){last=k+sh[0];t0s=0;stage(sh);if(!seq)for(const s of shown)s.ta=1;onShot(sh,i,!!seq,t)}last=k+sh[0];draw(sh,t/1000,d)},
     shot(s){stage(s);last="";draw(s,s.t??1.5,5000)},
+    /* where a point of the room is on the screen, 0 to 1 */project(x,y,z){cam.updateMatrixWorld();const v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2,(1-v.y)/2]},get aspect(){return W/H},
     /* a close picture of one seat at the table */
     face(i){const [x,z,r]=MARKS.briefing.seats[i],f=[sin(r),cos(r)],s=["briefing.wide","",{}];s.cam=[x+f[0]*1.75-f[1]*.4,1.42,z+f[1]*1.75+f[0]*.4,x+f[0]*.1,.92,z+f[1]*.1,44,.06];s.who=i;return s},
     stop(){clearSets();for(const p of folk.values())p.dispose();folk.clear();if(rain){rain.geometry.dispose();rain.material.dispose()}freeTextures();ren.release()}};

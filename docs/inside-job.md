@@ -39,3 +39,17 @@ Tests: `node tests/inside.cjs [matches]`, `node tests/inside-cases.cjs`.
 ## Not verified
 - Balance. Practice detectives reason too well: they catch the culprit in about 94% of 600 computer matches. The target is about 50% for the honest side with real people. The menu has a switch for 4 false reports and for 2, 3 or 4 minutes of talking.
 - Real devices: tested in Chrome with a software renderer and a stand-in for Firebase.
+
+## Quick Case (the main mode since December 2026)
+
+The long game is now called **Full investigation**. Quick Case is the first button: 2 to 10 players, one thief, three rounds, about 8 minutes.
+
+- Files: `ijqcore.js` (rules, no screen, no network), `ijqtv.js` (shared screen), `ijqphone.js` (phone), `ijqgame.js` (seven 10-second games). Styles: end of `inside.css`, all under `.ijqt` (screen) and `.ijqp` (phone).
+- Computer cops fill the room up to 5 suspects. One person alone is practice, without coins.
+- A round: `game` (the fastest gets the true clue), `clue` (they send it), `swap` (everybody has two buttons, only the thief's works, once in a case), `line` (who does not fit steps back), `talk`, `vote`, `result`. Up to 6 suspects there is no vote in round 1.
+- A wrong vote proves that person innocent. They stay and keep playing.
+- `pub()` never holds the thief or whether a clue was swapped until the case is over. `priv(i)` goes only to that phone.
+- The TV takes one photo of everybody at the start and sends small ones to the phones (`_f0`, `_f1`...).
+- The room's meta carries `q:1`. `NET.kindOf(code)` tells a joining phone which of the two games it is.
+- Coins: 80 for a case, 120 more for a win, 50 more if you won as the thief.
+- Test: `node tests/inside-quick.cjs [cases]`.
