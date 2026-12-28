@@ -6,7 +6,7 @@ import {episode} from "./gnflow.js?v=1";
 import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=3";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {cupPicture} from "./gncup.js?v=2";
-import {look as lookTurn,tabView,lobbyView,poser} from "./gnlooks.js?v=1";
+import {look as lookTurn,warmLook,tabView,lobbyView,poser} from "./gnlooks.js?v=2";
 import qrcode from "./qrcode.mjs";
 export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
 let I=null,G=null,THREE=null,AV3=null,pic=null,pose=null,TV=null;
@@ -23,10 +23,12 @@ const hostPeer=()=>peers().filter(p=>p.presence.host&&p.presence.st).sort((a,b)=
 const pub=p=>{if(G)G.R.presence(p).catch(()=>{})};
 const seatPeers=()=>{const m=new Map();peers().filter(p=>!p.presence.host&&p.presence.seat).sort((a,b)=>(a.presence.jt||0)-(b.presence.jt||0)).forEach(p=>{const s=p.presence.seat,o=m.get(s);if(!o||(p.presence.hb||0)>=(o.presence.hb||0))m.set(s,p)});return m};
 async function loadArt(){if(!THREE){AV3=await I.av3();THREE=I.three();pic=portraits({THREE,AV3});pose=poser({THREE,AV3})}}
-function css(){for(const[id,f]of[["gn-css","./gnscreens.css?v=5"],["gl-css","./gnlooks.css?v=1"]]){if($(id))continue;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href=new URL(f,import.meta.url).href;document.head.appendChild(l)}}
+let CSSOK=null;/* the tab waits for its styles, so nobody sees a half-dressed page */
+function css(){return CSSOK||(CSSOK=Promise.all([["gn-css","./gnscreens.css?v=5"],["gl-css","./gnlooks.css?v=2"]].map(([id,f])=>new Promise(ok=>{const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.onload=l.onerror=ok;setTimeout(ok,4000);l.href=new URL(f,import.meta.url).href;document.head.appendChild(l)}))))}
+export const warm=()=>{css();warmLook()};
 let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
 /* ---------- landing ---------- */
-export function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
+export async function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};await css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
 function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show",cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
   TV=tabView(el,{msg,code:old,cups:cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}!`:"",resume:ok?h.code.toUpperCase():"",/* your own avatar arrives a moment later; without 3D the tab still works */own:(p,f)=>loadArt().then(()=>pose(I.look(),p,1,f)).catch(e=>console.error("Game Night tab picture",e))});
   el.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=b.dataset.h;if(a==="host")host();else if(a==="resume")host(store.get("gn-host"));else{const c=TV.code.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){TV.err("Type the 4-letter code from the TV");$("gncode").focus();return}join(c)}}}

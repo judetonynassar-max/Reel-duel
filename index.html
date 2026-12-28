@@ -802,9 +802,7 @@ label[for=pfile],#pdel{display:none!important}
 
 <section id="party" class="hide"></section>
 <section id="gamenight" class="hide">
-  <div style="display:grid;place-items:center;min-height:65svh;text-align:center">
-    <h2 class="bh" style="margin:0">COMING SOON</h2>
-  </div>
+  <style>@keyframes gnwt{50%{transform:translateY(-22px) scale(1.04)}}</style><div role="status" aria-label="Loading" style="display:grid;place-items:center;min-height:65svh"><i style="width:74px;height:74px;border-radius:50%;background:#FFE600;box-shadow:0 0 0 7px #141414;position:relative;animation:gnwt .7s ease-in-out infinite"><i style="position:absolute;width:26px;height:26px;border-radius:50%;background:#141414;left:35px;top:13px"></i></i></div>
 </section>
 <section id="social" class="hide">
 <div id="f2"></div><div hidden>
@@ -3886,7 +3884,7 @@ window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK
 
 async function openGameNight(){
   try{
-    const m=await jload("./gamenight.js?v=18");
+    const m=await jload("./gamenight.js?v=19");
     return m.tab({
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
       three:()=>TH3,av3,show,goTab,
@@ -3912,6 +3910,8 @@ async function openGameNight(){
   }catch(e){console.error("Game Night failed to load",e);toastJ("Couldn't open Game Night. Check your internet and try again.")}
 }
 LAND.gamenight=openGameNight;
+/* fetched quietly once Home has settled, so the tab opens at once */
+if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=19").then(m=>m.warm()).catch(()=>{})},5000);
 /* Game Night is hosted by one room owner and joined by phone or TV. */
 window.GN_ON=false;
 (()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();
