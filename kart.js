@@ -274,6 +274,7 @@ const CSS=`
 .yk-warn{position:absolute;left:0;right:0;top:15%;text-align:center;font-weight:900;font-size:22px;color:#ff4d4d;text-shadow:0 2px 0 #000;animation:ykp .3s infinite alternate}
 .yk-ink{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#111 0 18%,transparent 19%),radial-gradient(circle at 70% 55%,#111 0 22%,transparent 23%),radial-gradient(circle at 50% 30%,#111 0 12%,transparent 13%);opacity:0;transition:opacity .4s}.yk-ink.on{opacity:.92}
 .yk-score{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 42px);transform:translateX(-50%);display:flex;gap:6px;font-weight:900;font-size:20px}.yk-score span{padding:2px 12px;border-radius:10px}.yk-score .r{background:#e63946}.yk-score .b{background:#1d4ed8}.yk-score:empty{display:none}
+.yk-tv .yk-steer,.yk-tv .yk-btns button:not(.yk-item),.yk-tv .yk-swz{display:none!important}.yk-tv .yk-ctl{justify-content:flex-end!important}
 .yk-ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px max(12px,env(safe-area-inset-bottom))}
 .lh .yk-ctl{flex-direction:row-reverse}
 .yk-steer{display:flex;gap:12px;touch-action:none}.yk-steer span{font-weight:900;font-size:12px;color:#ffffffaa}.yk-steer i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffff55;transition:transform .05s}
@@ -2355,8 +2356,9 @@ const disposeScene=freeScene;
 
 const IKS='stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const itemPic=(k,n)=>{const b=k.replace(/3$/,"");return "img/items/"+b+(/3$/.test(k)&&n>1?Math.min(3,n):"")+".webp"},itemCard=(k,n,c)=>`<div class="ykc ${c}"><img src="${itemPic(k,n)}" alt=""></div>`;
+let kartTV=null;
 const IN={steer:0,gas:0,brake:0,drift:0,item:0,trick:0,back:0,keys:{},tilt:0,touchSteer:0,bt:{}};
-function inputFrame(S){const k=IN.keys;let st=0;if(k.ArrowLeft||k.KeyA)st-=1;if(k.ArrowRight||k.KeyD)st+=1;
+function inputFrame(S){const remote=kartTV?.input();if(remote){IN.item=IN.trick=0;return remote}const k=IN.keys;let st=0;if(k.ArrowLeft||k.KeyA)st-=1;if(k.ArrowRight||k.KeyD)st+=1;
   if(IN.bt.left)st-=1;if(IN.bt.right)st+=1;const sm=S.steer||"swipe";
   if(sm==="swipe"&&IN.sw)st+=clamp(IN.sw.dx/62,-1,1);
   if(sm==="tilt"){if(IN.tilt0==null)IN.tilt0=IN.tilt;const d=IN.tilt-IN.tilt0;st+=Math.abs(d)<2.5?0:clamp((d-Math.sign(d)*2.5)/18,-1,1)}
@@ -2880,7 +2882,7 @@ function pauseMenu(){if(!G)return;PAUSED=!G.net;engineSnd(false);const p=h("div"
 window.addEventListener("keydown",e=>{if(e.code==="Escape"&&G&&!PAUSED&&document.getElementById("yk"))pauseMenu()});
 
 /* ================= OPEN / CLOSE ================= */
-function close(){if(!ROOT)return;kNetLeave();if(J.closeMe===close)J.closeMe=null;stopLoop();musicStop();G=null;HUD=null;r3free();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
+function close(){if(!ROOT)return;kartTV?.stop();kartTV=null;kNetLeave();if(J.closeMe===close)J.closeMe=null;stopLoop();musicStop();G=null;HUD=null;r3free();if(ROOT){ROOT.remove();ROOT=null}document.body.classList.remove("yk-open");if(J.onClose)J.onClose()}
 let CAST=null;
 const HEAVY=["jabal","malik","ghoul","dabdoub","sultan","fares","dababeh","qorsan","hfar","abuboom","tannour","krab"],LIGHT=["djeej","nahle","fils","rita","salma","teta","shabah","kalb","barq","rami","zalameh","haramiyeh","thalj","drmichael"];
 function castChars(){if(CHARS.some(c=>c.cast))return;const old=CHARS.slice(),codes=old.filter(c=>c.u&&!c.me).map(c=>c.u),mine=old.filter(c=>c.me);CHARS.length=0;
@@ -2892,7 +2894,13 @@ export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=58").then(m=>
   UI.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;auInit();const f=ACTS[b.dataset.act];if(f){sfx("ui");f()}});
   J.closeMe=close;if(J.autoHost&&J.autoHost.g==="kart"){const c=J.autoHost.c;J.autoHost=null;mainMenu();return kNetEnter(c,true)}
   if(J.autoJoin&&J.autoJoin.g==="kart"){const c=J.autoJoin.c;J.autoJoin=null;mainMenu();return kNetEnter(c,false)}
-  film(mainMenu)}
+  const root=ROOT;
+  import("./karttv.js?v=1").then(({startup})=>{
+    if(ROOT!==root)return;
+    kartTV=startup(root,()=>film(mainMenu),()=>{
+      TITLED=true;KDIR=1;root.classList.add("yk-tv");mainMenu()
+    },close,()=>({drive:!!(G?.player&&!G.done&&!PAUSED&&!root.querySelector(".yk-paused")),item:ITEMS[G?.player?.item]?.n||""}));
+  },()=>{if(ROOT===root)film(mainMenu)})}
 export const _test={tick,driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (players only) ================= */
