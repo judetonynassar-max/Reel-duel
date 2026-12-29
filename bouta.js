@@ -1,3 +1,4 @@
+import {prepare,polish} from "./kface.js?v=1";
 import {own as ownGL,freeScene} from "./judosfree.js?v=2";
 /* BOUTA CHARBOUTA — Judos squad brawler. Original characters, worlds and spells. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
@@ -854,7 +855,7 @@ function sph(r,c,x,y,z,g,w=10){const m=new THREE.Mesh(G("s"+r+w,()=>new THREE.Sp
 function box(w,h2,d,c,x,y,z,g){const m=new THREE.Mesh(G(`b${w}|${h2}|${d}`,()=>new THREE.BoxGeometry(w,h2,d)),M3(c));m.position.set(x,y,z);g.add(m);return m}
 function cyl(r1,r2,h2,c,x,y,z,g,s=10){const m=new THREE.Mesh(G(`c${r1}|${r2}|${h2}|${s}`,()=>new THREE.CylinderGeometry(r1,r2,h2,s)),M3(c));m.position.set(x,y,z);g.add(m);return m}
 function cone(r,h2,c,x,y,z,g,s=10){const m=new THREE.Mesh(G(`k${r}|${h2}|${s}`,()=>new THREE.ConeGeometry(r,h2,s)),M3(c));m.position.set(x,y,z);g.add(m);return m}
-function eyes(g,y,z,s=1,col="#111"){sph(.07*s,"#ffffff",-.13*s,y,z,g,8);sph(.07*s,"#ffffff",.13*s,y,z,g,8);sph(.04*s,col,-.13*s,y,z+.05*s,g,6);sph(.04*s,col,.13*s,y,z+.05*s,g,6)}
+function eyes(g,y,z,s=1,col="#111"){const nm=(m,n)=>{m.name=n;return m};nm(sph(.07*s,"#ffffff",-.13*s,y,z,g,8),"eyeW");nm(sph(.07*s,"#ffffff",.13*s,y,z,g,8),"eyeW");nm(sph(.04*s,col,-.13*s,y,z+.05*s,g,6),"eye");nm(sph(.04*s,col,.13*s,y,z+.05*s,g,6),"eye")}
 function propMesh3(k,F){const g=new THREE.Group();const W="#8b5a2b",ST="#adb5bd";
   switch(k){case"club":cyl(.07,.13,.9,W,0,.35,0,g);break;case"axe":cyl(.05,.05,1,W,0,.3,0,g);box(.08,.35,.4,ST,0,.75,.12,g);break;case"sling":cyl(.04,.04,.4,W,0,.1,0,g);box(.3,.05,.05,W,0,.32,0,g);break;
   case"slipper":box(.22,.06,.5,"#ff5fb0",0,.2,.1,g);break;case"bag":sph(.25,"#d4a017",0,.15,0,g);box(.1,.1,.1,"#8b5a2b",0,.42,0,g);break;case"spear":case"lance":cyl(.035,.035,1.6,W,0,.5,0,g);cone(.09,.3,ST,0,1.4,0,g,6);break;
@@ -884,7 +885,9 @@ function hatMesh(g,F,y){const h=F.hat,c=F.hc;switch(h){
   case"tiara":cyl(.28,.28,.08,c,0,y+.3,0,g,12);cone(.07,.2,c,0,y+.42,.22,g,4);break;case"witch":cone(.34,1,c,0,y+.6,0,g,10).rotation.z=.2;cyl(.58,.58,.04,c,0,y+.14,0,g,16);break;
   case"turban":sph(.44,c,0,y+.18,0,g).scale.set(1,.7,1);sph(.08,"#e63946",0,y+.2,.4,g,6);break;case"nurse":box(.4,.18,.3,c,0,y+.32,0,g);box(.06,.14,.02,"#2fd46b",0,y+.32,.16,g);box(.14,.05,.02,"#2fd46b",0,y+.32,.16,g);break;
   case"goggles":cyl(.39,.39,.06,"#333",0,y+.08,0,g,14);[-1,1].forEach(s=>cyl(.1,.1,.08,c,s*.13,y+.05,.36,g,10).rotation.x=Math.PI/2);break;case"helmet":sph(.42,c,0,y+.1,0,g).scale.set(1,.7,1);cone(.05,.25,"#e63946",0,y+.42,0,g,6);break}}
-function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&J.me.look,{q:.5});a.scale.setScalar(.82);a.userData.av3=1;return a}{const C=creature3d(id);if(C)return C}const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
+/* every Judos character leaves here with the smooth avatar finish and a face that can change */
+function figure(id,skinIdx){const f=build(id,skinIdx);if(f&&!f.userData.av3)f.userData.face=prepare(THREE,polish(THREE,f)).attach();return f}
+function build(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&J.me.look,{q:.5});a.scale.setScalar(.82);a.userData.av3=1;return a}{const C=creature3d(id);if(C)return C}const F=FD[id]||FD.fares,g=new THREE.Group(),P={g,legs:[],arms:[]};
   if(F.kind)return special(F,id);
   const skin=typeof F.sk==="string"?F.sk:SK[F.sk||0],o=skinIdx!=null?SKINCOL[skinIdx]:F.o,b=F.bulk||1,ht=F.ht||1;const body=new THREE.Group();g.add(body);body.scale.set(b,ht,b);P.body=body;
   [-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.17,.62,0);cyl(.11,.1,.6,F.p,0,-.3,0,l,8);box(.18,.1,.28,"#2a1a10",0,-.6,.05,l);body.add(l);P.legs.push(l)});
@@ -895,7 +898,7 @@ function figure(id,skinIdx){if(id==="you3d"){const a=buildAvatar(THREE,J&&J.me&&
     [[-.14,1.55],[.12,1.6],[0,1.72]].forEach(([x,y],i)=>{sph(.15,"#1b1b26",x,y,-.5,body,10);cyl(.02,.02,.16,"#c9a96a",x+.03,y+.17,-.5,body,4).rotation.z=-.3;sph(.045,i===1?"#FFC21F":"#ff7a00",x+.07,y+.26,-.5,body,5)})}
   [-1,1].forEach(s=>{const a=new THREE.Group();a.position.set(s*.45,1.3,0);cyl(.09,.08,.55,o,0,-.25,0,a,8);sph(.11,skin,0,-.55,0,a,8);body.add(a);P.arms.push(a)});
   const head=new THREE.Group();head.position.y=1.85;body.add(head);P.head=head;const hs=1.32/ht;head.scale.set(1/b*1.38,hs,1/b*1.38);
-  sph(.38,skin,0,0,0,head,14);eyes(head,.06,.32,1.15);sph(.07,skin,0,-.04,.38,head,8);{const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,-.14,.35);head.add(sm)}sph(.06,"#ff9aa2",-.24,-.06,.29,head,6);sph(.06,"#ff9aa2",.24,-.06,.29,head,6);
+  sph(.38,skin,0,0,0,head,14);eyes(head,.06,.32,1.15);sph(.07,skin,0,-.04,.38,head,8);{const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,-.14,.35);sm.name="mouth";head.add(sm)}sph(.06,"#ff9aa2",-.24,-.06,.29,head,6);sph(.06,"#ff9aa2",.24,-.06,.29,head,6);
   if(!F.bald&&F.hat!=="mask"&&F.hr)sph(.385,F.hr,0,.08,-.05,head,12).scale.set(1,.7,1);
   if(F.beard==="full")sph(.3,F.hr,0,-.22,.15,head,10).scale.set(1.1,.8,.8);if(F.beard==="long")cone(.22,.5,F.hr,0,-.4,.18,head,8).rotation.x=Math.PI;if(F.beard==="stache")box(.32,.07,.06,F.hr,0,-.12,.36,head);if(F.beard==="goatee")cone(.07,.18,F.hr,0,-.32,.3,head,6).rotation.x=Math.PI;
   if(F.glasses){[-1,1].forEach(s=>{const r=new THREE.Mesh(G("gl",()=>new THREE.TorusGeometry(.09,.02,4,10)),M3("#111"));r.position.set(s*.13,.05,.37);head.add(r)})}if(F.patch)box(.14,.12,.03,"#111",.13,.06,.38,head);
@@ -913,9 +916,9 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
     const rim=cyl(.74,.74,.2,DK,0,0,0,head,24);rim.rotation.x=Math.PI/2;const face=cyl(.66,.66,.26,GD,0,0,0,head,24);face.rotation.x=Math.PI/2;
     const ring=new THREE.Mesh(G("coinring",()=>new THREE.TorusGeometry(.56,.035,6,28)),M3(DK));ring.position.z=.135;head.add(ring);
     eyes(head,.14,.15,1.5);
-    const sm=new THREE.Mesh(G("coinsm",()=>new THREE.TorusGeometry(.2,.04,6,12,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,-.12,.15);head.add(sm);
+    const sm=new THREE.Mesh(G("coinsm",()=>new THREE.TorusGeometry(.2,.04,6,12,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,-.12,.15);sm.name="mouth";head.add(sm);
     [-1,1].forEach(s=>sph(.07,"#FF9A7A",s*.38,-.06,.14,head,6).scale.set(1.3,.8,.3));
-    [-1,1].forEach(s=>{const b=box(.2,.04,.03,"#8a5a00",s*.2,.34,.15,head);b.rotation.z=-s*.15});
+    [-1,1].forEach(s=>{const b=box(.2,.04,.03,"#8a5a00",s*.2,.34,.15,head);b.name="brow";b.rotation.z=-s*.15});
     g.userData.P=P;return g}
   if(K==="brain"){const g=new THREE.Group(),P={g,legs:[],arms:[]},body=new THREE.Group();g.add(body);P.body=body;
     [-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.2,.46,0);cyl(.12,.1,.42,"#2a2a3a",0,-.22,0,l,8);box(.28,.13,.38,"#2a1a10",0,-.44,.06,l);body.add(l);P.legs.push(l)});
@@ -956,8 +959,8 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
   const head=new THREE.Group();head.position.y=blob?1.2:1.62;body.add(head);P.head=head;const HS=blob?1:1.55;head.scale.setScalar(HS);
   const hz=.38;let ey=.04;
   if(K==="slime"){head.position.y=.95;eyes(head,.1,.62,1.3)}
-  else if(K==="bomb"){head.position.y=1.15;eyes(head,.05,.6,1.3,"#D7263D");box(.36,.06,.03,"#ffffff",0,-.18,.6,head)}
-  else if(K==="toaster"){head.position.y=1.15;eyes(head,.08,.41,1.4);box(.38,.08,.03,"#8B1E2D",0,-.18,.41,head)}
+  else if(K==="bomb"){head.position.y=1.15;eyes(head,.05,.6,1.3,"#D7263D");box(.36,.06,.03,"#ffffff",0,-.18,.6,head).name="mouth"}
+  else if(K==="toaster"){head.position.y=1.15;eyes(head,.08,.41,1.4);box(.38,.08,.03,"#8B1E2D",0,-.18,.41,head).name="mouth"}
   else{
     if(F.mane)for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sph(.16,F.mane,Math.cos(a)*.38,Math.sin(a)*.38,-.08,head,8)}
     if(F.wool)for(let i=0;i<10;i++){const a=i/10*Math.PI*2;sph(.17,"#F7F3EA",Math.cos(a)*.36,Math.sin(a)*.36+.04,-.06,head,8)}
@@ -982,8 +985,8 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
     if(K==="cactus")sph(.08,"#FF6FA8",.18,.38,.1,head,6);
     // eyes / face
     if(F.ftop){[-1,1].forEach(s=>sph(.14,sk,s*.17,.3,.12,head,10));eyes(head,.32,.24,1.3);}
-    else if(F.coal){sph(.05,"#111",-.12,.08,.36,head,6);sph(.05,"#111",.12,.08,.36,head,6)}
-    else if(F.glow){[-1,1].forEach(s=>sph(.07,"#FFE14D",s*.13,.05,.35,head,8).scale.set(1.3,.7,.5))}
+    else if(F.coal){sph(.05,"#111",-.12,.08,.36,head,6).name="eyeW";sph(.05,"#111",.12,.08,.36,head,6).name="eyeW"}
+    else if(F.glow){[-1,1].forEach(s=>{const q=sph(.07,"#FFE14D",s*.13,.05,.35,head,8);q.scale.set(1.3,.7,.5);q.name="eyeW"})}
     else eyes(head,.05,.33,1.15);
     if(F.mask)box(.56,.14,.08,"#111",0,.05,.32,head);
     if(F.owl)[-1,1].forEach(s=>{const r=new THREE.Mesh(G("owlr",()=>new THREE.TorusGeometry(.11,.03,5,12)),M3("#FFC21F"));r.position.set(s*.13,.05,.37);head.add(r)});
@@ -999,7 +1002,7 @@ function creature3d(id){const F0=FACE[id];if(!F0)return null;const K=F0.k;
     else if(SN==="walrus"){[-1,1].forEach(s=>{sph(.1,"#C9A890",s*.08,-.1,.34,head,8);const t=cone(.035,.22,"#ffffff",s*.08,-.28,.36,head,5);t.rotation.x=Math.PI})}
     else if(SN==="cat"||SN==="bunny")sph(.04,"#FF7FA0",0,-.05,.38,head,6);
     else if(SN!=="none")sph(.06,sk,0,-.04,.38,head,8);
-    if(SN!=="walrus"){const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,SN==="muzzle"||SN==="fox"||SN==="wolf"||SN==="raccoon"||SN==="beaver"?-.24:-.16,F.ftop?.38:.35);head.add(sm)}
+    if(SN!=="walrus"){const sm=new THREE.Mesh(G("smile",()=>new THREE.TorusGeometry(.1,.025,4,10,Math.PI)),M3("#6b1a1a"));sm.rotation.z=Math.PI;sm.position.set(0,SN==="muzzle"||SN==="fox"||SN==="wolf"||SN==="raccoon"||SN==="beaver"?-.24:-.16,F.ftop?.38:.35);sm.name="mouth";head.add(sm)}
     if(F.be==="white")sph(.26,"#F2F2F2",0,-.22,.16,head,10).scale.set(1.1,.9,.8);
     if(F.hair==="long")sph(.4,F.h||"#2a1a10",0,-.05,-.12,head,12).scale.set(1.05,1.15,.9);
     if(F.hair==="pony"){const hc2=F.h||"#2a1a10";sph(.4,hc2,0,.1,-.06,head,12).scale.set(1.04,.82,1);sph(.3,hc2,0,.25,.2,head,10).scale.set(1.25,.42,.62);const tl=sph(.2,hc2,.3,.02,-.34,head,10);tl.scale.set(.75,1.9,.75);tl.rotation.z=-.45;
@@ -1037,24 +1040,24 @@ function special(F,id){const g=new THREE.Group(),P={g,legs:[],arms:[]};
     eyes(b,1.78,.78,1.2,"#7b2ff7");[-1,1].forEach(s=>{cone(.08,.3,"#ffe600",s*.2,2.05,.35,b,6);sph(.04,"#1b5e20",s*.08,1.6,1.02,b,5)});[0,1,2].forEach(i=>cone(.08,.2,"#7b2ff7",0,1.5-i*.25,-.1-i*.3,b,4));
     const tail=cone(.2,1,"#2fd46b",0,.75,-.9,b,8);tail.rotation.x=-1.3;P.tail=tail;
     [-1,1].forEach(s=>{const w=new THREE.Group();w.position.set(s*.45,1.35,-.1);const m=box(.9,.05,.6,"#7b2ff7",s*.45,0,0,w);w.userData.s=s;b.add(w);P.arms.push(w);const l=new THREE.Group();l.position.set(s*.25,.5,0);cyl(.1,.1,.4,"#2fd46b",0,-.15,0,l,6);b.add(l);P.legs.push(l)});P.fly=1}
-  else if(F.kind==="ghost"){const b=new THREE.Group();g.add(b);P.body=b;const s=F.small?.6:1;const m=new THREE.Mesh(G("ghostb",()=>new THREE.CapsuleGeometry(.5,.9,6,12)),new THREE.MeshLambertMaterial({color:0xf8f9ff,transparent:true,opacity:.85}));m.position.y=1.2;b.add(m);b.scale.setScalar(s);eyes(b,1.55,.46,1.2);box(.2,.12,.05,"#111",0,1.3,.48,b);P.fly=1}
-  else if(F.kind==="robot"){const b=new THREE.Group();g.add(b);P.body=b;box(.8,.8,.6,F.c,0,1.0,0,b);box(.6,.5,.5,F.c2,0,1.75,0,b);box(.45,.12,.05,"#00e5ff",0,1.78,.26,b);cyl(.02,.02,.3,"#333",0,2.15,0,b,4);sph(.07,"#e63946",0,2.32,0,b,6);
+  else if(F.kind==="ghost"){const b=new THREE.Group();g.add(b);P.body=b;const s=F.small?.6:1;const m=new THREE.Mesh(G("ghostb",()=>new THREE.CapsuleGeometry(.5,.9,6,12)),new THREE.MeshLambertMaterial({color:0xf8f9ff,transparent:true,opacity:.85}));m.position.y=1.2;b.add(m);b.scale.setScalar(s);eyes(b,1.55,.46,1.2);box(.2,.12,.05,"#111",0,1.3,.48,b).name="mouth";P.fly=1}
+  else if(F.kind==="robot"){const b=new THREE.Group();g.add(b);P.body=b;box(.8,.8,.6,F.c,0,1.0,0,b);box(.6,.5,.5,F.c2,0,1.75,0,b);box(.45,.12,.05,"#00e5ff",0,1.78,.26,b).name="visor";cyl(.02,.02,.3,"#333",0,2.15,0,b,4);sph(.07,"#e63946",0,2.32,0,b,6);
     [-1,1].forEach(s=>{const a=new THREE.Group();a.position.set(s*.5,1.3,0);box(.15,.6,.15,F.c2,0,-.25,0,a);sph(.12,"#333",0,-.6,0,a,6);b.add(a);P.arms.push(a);const l=new THREE.Group();l.position.set(s*.2,.6,0);box(.18,.6,.2,"#555",0,-.3,0,l);b.add(l);P.legs.push(l)})}
   else if(F.kind==="bear"){const b=new THREE.Group();g.add(b);P.body=b;sph(.7,"#8b5a2b",0,1.0,0,b,12).scale.set(1,1,1.2);sph(.45,"#8b5a2b",0,1.75,.4,b,12);sph(.18,"#c68642",0,1.65,.8,b,8);sph(.15,"#8b5a2b",-.3,2.12,.35,b,8);sph(.15,"#8b5a2b",.3,2.12,.35,b,8);eyes(b,1.85,.75);
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,z])=>{const l=new THREE.Group();l.position.set(x*.35,.5,z*.4);cyl(.16,.14,.5,"#7a4a24",0,-.25,0,l,6);b.add(l);P.legs.push(l)})}
   else if(F.kind==="crab"){const b=new THREE.Group();g.add(b);P.body=b;sph(.8,"#e63946",0,.7,0,b,12).scale.set(1.3,.6,1);eyes(b,1.25,.5,1.4);[-1,1].forEach(s=>{const a=new THREE.Group();a.position.set(s*1,.8,.4);sph(.35,"#d00000",0,0,.2,a,8);b.add(a);P.arms.push(a)});for(let i=0;i<6;i++){const l=new THREE.Group();l.position.set((i%2?1:-1)*.8,.4,(Math.floor(i/2)-1)*.35);cyl(.06,.06,.5,"#d00000",0,-.15,0,l,5);l.rotation.z=(i%2?-1:1)*.6;b.add(l);P.legs.push(l)}}
-  else if(F.kind==="skel"){const b=new THREE.Group();g.add(b);P.body=b;cyl(.15,.12,.6,"#f2efe8",0,1.0,0,b,6);sph(.3,"#f2efe8",0,1.55,0,b,10);sph(.08,"#111",-.1,1.58,.25,b,6);sph(.08,"#111",.1,1.58,.25,b,6);[-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.12,.65,0);cyl(.05,.05,.6,"#f2efe8",0,-.3,0,l,5);b.add(l);P.legs.push(l);const a=new THREE.Group();a.position.set(s*.25,1.25,0);cyl(.04,.04,.5,"#f2efe8",0,-.25,0,a,5);b.add(a);P.arms.push(a)})}
+  else if(F.kind==="skel"){const b=new THREE.Group();g.add(b);P.body=b;cyl(.15,.12,.6,"#f2efe8",0,1.0,0,b,6);sph(.3,"#f2efe8",0,1.55,0,b,10);sph(.08,"#111",-.1,1.58,.25,b,6).name="eyeW";sph(.08,"#111",.1,1.58,.25,b,6).name="eyeW";[-1,1].forEach(s=>{const l=new THREE.Group();l.position.set(s*.12,.65,0);cyl(.05,.05,.6,"#f2efe8",0,-.3,0,l,5);b.add(l);P.legs.push(l);const a=new THREE.Group();a.position.set(s*.25,1.25,0);cyl(.04,.04,.5,"#f2efe8",0,-.25,0,a,5);b.add(a);P.arms.push(a)})}
   else if(F.kind==="flame"){const b=new THREE.Group();g.add(b);P.body=b;const m=new THREE.Mesh(G("fl",()=>new THREE.ConeGeometry(.45,1.2,8)),new THREE.MeshBasicMaterial({color:0xff7a00}));m.position.y=.8;b.add(m);const m2=new THREE.Mesh(G("fl2",()=>new THREE.ConeGeometry(.25,.7,8)),new THREE.MeshBasicMaterial({color:0xffe600}));m2.position.y=.7;b.add(m2);eyes(b,.85,.3);P.fly=1}
   else{const b=new THREE.Group();g.add(b);P.body=b;sph(.45,"#b98cff",0,.5,0,b,12).scale.set(1,.8,1);eyes(b,.6,.38)}
   g.userData.P=P;return g}
 // animate a figure: mode 0 idle, 1 walk, 2 attack
-function animFig(g,t,mode,ph=0){if(g.userData.av3)return animAvatar(g,t+ph,mode>2?0:mode);const P=g.userData.P;if(!P)return;const w=mode===1?Math.sin(t*12+ph):0;
+function animFig(g,t,mode,ph=0){if(g.userData.av3)return animAvatar(g,t+ph,mode>2?0:mode);const P=g.userData.P;if(!P)return;const fc=g.userData.face;if(fc){fc.set(mode===2?"angry":mode===3?"win":mode===4?"cry":"drive");fc.tick(t+ph)}const w=mode===1?Math.sin(t*12+ph):0;
   P.legs.forEach((l,i)=>l.rotation.x=(i%2?w:-w)*.7);
   if(P.fly){P.body.position.y=.25+Math.sin(t*4+ph)*.15;P.arms.forEach(a=>{if(a.userData.s!=null)a.rotation.z=a.userData.s*Math.sin(t*10+ph)*(mode>=3?1.2:.6)})}
   else if(mode===3){P.arms.forEach((a,i)=>{a.rotation.x=-2.9+Math.sin(t*10+ph+i*3.14)*.45;a.rotation.z=(i?-1:1)*.3});P.body.position.y=Math.abs(Math.sin(t*7+ph))*.25;P.body.rotation.y=0;if(P.head)P.head.rotation.x=-.25}
   else if(mode===4){P.arms.forEach((a,i)=>{a.rotation.x=-2.3;a.rotation.z=(i?-1:1)*(.55+Math.sin(t*14+ph)*.07)});P.body.position.y=Math.sin(t*14+ph)*.03;P.body.rotation.y=0;if(P.head)P.head.rotation.x=.5+Math.sin(t*14+ph)*.06}
   else{P.arms.forEach((a,i)=>{a.rotation.z=0;a.rotation.x=mode===2?-1.4+Math.sin(t*14+ph+(i?3.14:0))*1.2:(i%2?-w:w)*.6});P.body.position.y=mode===1?Math.abs(Math.sin(t*12+ph))*.08:0;P.body.rotation.y=mode===2?Math.sin(t*7+ph)*.22:0;if(P.head)P.head.rotation.x=0}
-  if(P.head){const U=g.userData;if(mode===4&&!U.tg){U.tg=tears(THREE);U.tg.position.set(0,0,.1);P.head.add(U.tg)}if(U.tg){U.tg.visible=mode===4;if(mode===4)U.tg.tick(.016)}}
+  if(P.head&&!fc){const U=g.userData;if(mode===4&&!U.tg){U.tg=tears(THREE);U.tg.position.set(0,0,.1);P.head.add(U.tg)}if(U.tg){U.tg.visible=mode===4;if(mode===4)U.tg.tick(.016)}}
   if(P.tail)P.tail.rotation.z=Math.sin(t*10+ph)*.5}
 // small portraits rendered from the 3D figures
 let PORT=null;/* the little camera for faces closes itself when nobody needs a face for a while */const restCam=(q,done)=>{clearTimeout(q.t);q.t=setTimeout(()=>{q.r.release();done()},5000)};const PIMG={};
@@ -1065,7 +1068,7 @@ function portrait(id,skinIdx){const key=id+"|"+(skinIdx==null?"":skinIdx);if(PIM
 const BIMG={};let BODYR=null;
 function bodyImg(id,st,fi){const key=id+"|"+st+(fi==null?"":"|"+fi);if(BIMG[key])return BIMG[key];try{
   if(!BODYR){const r=ownGL(THREE,new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setSize(200,250,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.4));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,5);sc.add(d);BODYR={r,s:sc,c:new THREE.PerspectiveCamera(30,.8,.1,60)}}
-  const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st,id)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);if(fi!=null)try{animFig(f,fi*.5236/8,1,0)}catch(e){}
+  const f=figure(id);f.rotation.y=-.45;try{evolveFig(f,st,id)}catch(e){}f.scale.multiplyScalar(EVS[Math.min(3,st)]);BODYR.s.add(f);if(fi!=null)try{animFig(f,fi*.5236/8,1,0);if(f.userData.face)f.userData.face.tick(1,0,true)}catch(e){}
   const big=["fares","jabal","ghoul","malik","sultan","khayyal","m_bear","m_crab"].includes(id)||(FD[id]&&FD[id].kind==="dragon");const k=EVS[Math.min(3,st)];
   BODYR.c.position.set(0,(big?2.3:1.9)*k,(big?10:6.8)*(.85+.15*k));BODYR.c.lookAt(0,(big?1.9:1.5)*k,0);BODYR.r.setClearColor(0,0);BODYR.r.render(BODYR.s,BODYR.c);const url=BODYR.r.domElement.toDataURL();BODYR.s.remove(f);restCam(BODYR,()=>{BODYR=null});return BIMG[key]=url}catch(e){return null}}
 /* ---------- chest / gem / coin / flowers ---------- */

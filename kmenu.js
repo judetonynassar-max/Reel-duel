@@ -32,6 +32,7 @@ export const FRAME=`<svg class="km-top" viewBox="0 0 1000 60" preserveAspectRati
 
 const F='"Racing Sans One","Archivo Black",sans-serif';
 export const MENUCSS=`
+#yk .km-v .km-hero{position:relative}#yk .km-look{position:absolute;z-index:5;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;pointer-events:auto;border:2px solid #fff;border-radius:16px;background:#1c8fd6;color:#fff;font:800 12px Nunito,system-ui;padding:4px 12px;margin:2px 0;cursor:pointer;background:#1d2b4f!important;border:2px solid #ffd23f!important;border-radius:999px!important;color:#fff!important;padding:5px 12px!important;white-space:nowrap}
 .yk-ui.km{--t:calc(38px + env(safe-area-inset-top));--b:calc(56px + env(safe-area-inset-bottom));background:none;padding:0;overflow:hidden;color:#fff}
 .yk-ui.km::before{display:none}.yk-ui.km::after{z-index:5;height:calc(20px + env(safe-area-inset-bottom));width:120px;background-size:10px 10px;opacity:.9}
 .km-top,.km-bot{position:fixed;left:0;width:100%;z-index:3;pointer-events:none;display:block}.km-top{top:0;height:calc(var(--t) + 8px)}.km-bot{bottom:0;height:var(--b)}
