@@ -2,7 +2,7 @@ import {atelier} from "./avatelier.js?v=1";
 import {appendPrints,printCanvas} from "./avprints.js?v=1";
 const indoor=atelier.filter(row=>!row[4].zone);
 import {suites,styles} from "./avsuites.js?v=1";
-import {finishes,outside} from "./avoutdoor.js?v=2";
+import {finishes,outside,waterHeight,yardCategory} from "./avoutdoor.js?v=3";
 import {classify,matchesType,shopCSS} from "./avshopgrid.js?v=2";
 import {own as ownGL} from "./judosfree.js?v=2";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
@@ -164,6 +164,12 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
+  const category=id=>extra(id).category||yardCategory(id);
+  const allowed=id=>st.zone==="yard"?!!category(id):extra(id).zone===st.zone;
+  function openYard(){
+    if(!st?.edit||st.zone==="yard")return;
+    switchZone("yard");setDeco(true)
+  }
   function layout(){Object.assign(st,boxOf(st.rooms));st.walls=st.zone==="yard"?[]:wallsOf(st.rooms)}
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
   function tw(){const p=me();if(!p.town)p.town={p:{}};return p.town}
@@ -301,6 +307,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
         shell.position.set((r.x0+r.x1)/2,.62,(r.z0+r.z1)/2);G.add(shell)
       }
     }
+    $("[data-r=out]").hidden=st.zone==="yard";
     const toggle=$("[data-r=level]");
     toggle.hidden=!!st.zone||!st.stair;toggle.textContent=st.level?"↓ Downstairs":"↑ Upstairs";
     C.onLayout?.(st);
@@ -327,7 +334,19 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   const touch=(a,b,e=.09)=>a.x0<b.x1-e&&a.x1>b.x0+e&&a.z0<b.z1-e&&a.z1>b.z0+e;
   /* a small thing stands on the table under it. Its height is measured on the real shape */
   const dropRay=new T.Raycaster();
-  function under(i){const d=dim(i.id);if(d.kind!=="on")return null;let b=null;for(const o of st.items){if(o===i||!o.g||!holds(o.id))continue;const a=area(o);if(i.x<a.x0||i.x>a.x1||i.z<a.z0||i.z>a.z1)continue;o.g.updateMatrixWorld(true);dropRay.set(new T.Vector3(i.x,H+1,i.z),new T.Vector3(0,-1,0));const h=dropRay.intersectObject(o.g,true)[0];if(h&&h.point.y+d.y1<H-.05&&(!b||h.point.y>b.y))b={o,y:h.point.y}}return b}
+  function poolUnder(i){
+    const a=area(i);
+    for(const o of st.items){
+      const {water,circle}=extra(o.id);
+      if(!water)continue;
+      const dx=Math.max(Math.abs(a.x0-o.x),Math.abs(a.x1-o.x))+.055;
+      const dz=Math.max(Math.abs(a.z0-o.z),Math.abs(a.z1-o.z))+.055;
+      const [w,d]=o.r%2?[water[1],water[0]]:water;
+      if(circle?Math.hypot(dx,dz)<=w*SIZE_UP:dx<=w*SIZE_UP&&dz<=d*SIZE_UP)return {o,y:waterHeight*SIZE_UP}
+    }
+    return null
+  }
+  function under(i){if(extra(i.id).float)return poolUnder(i);const d=dim(i.id);if(d.kind!=="on")return null;let b=null;for(const o of st.items){if(o===i||!o.g||!holds(o.id))continue;const a=area(o);if(i.x<a.x0||i.x>a.x1||i.z<a.z0||i.z>a.z1)continue;o.g.updateMatrixWorld(true);dropRay.set(new T.Vector3(i.x,H+1,i.z),new T.Vector3(0,-1,0));const h=dropRay.intersectObject(o.g,true)[0];if(h&&h.point.y+d.y1<H-.05&&(!b||h.point.y>b.y))b={o,y:h.point.y}}return b}
   function settle(){st.items.forEach(i=>{if(i.g&&dim(i.id).kind==="on"){const u=under(i);i.y=u?u.y:0;i.base=u?u.o:null;put(i)}})}
   /* why it can't stay here, or "" */
   function whyBad(i,skip=[]){const d=dim(i.id),a=area(i),k=d.kind,others=st.items.filter(o=>o!==i&&!skip.includes(o));if(k==="flat"&&!st.zone)return "";
@@ -337,7 +356,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(k==="wall"){const w=i.wall;if(!w)return "It needs a wall";const ax=w.axis==="x"?"z":"x",v=i[ax],h=(d.x1-d.x0)/2;for(const o of opsOn(w,st.fl.ops)){const lo=o.k==="w"?.78:0,hi=o.k==="w"?2.8:3.1;if(Math.abs(o.pos-v)<HW[o.k]+h&&d.y0<hi&&d.y1>lo)return o.k==="w"?"There's a window here":"There's a door here"}
       return others.some(o=>o.wall&&touch(area(o),a,.02)&&dim(o.id).y0<d.y1&&dim(o.id).y1>d.y0)?"Something already hangs here":""}
     if(k==="top")return others.some(o=>dim(o.id).kind==="top"&&touch(area(o),a))?"Another lamp hangs here":"";
-    if(k==="on"){const u=under(i),y=u?u.y:0;if(others.some(o=>{const q=dim(o.id).kind;if(q==="on")return Math.abs((o.y||0)-y)<.3&&touch(area(o),a,.04);return !u&&(q==="floor")&&touch(area(o),a)}))return "Something is already there";if(u)return ""}
+    if(k==="on"){const u=under(i);if(extra(i.id).float&&!u)return "Keep floats inside the pool";const y=u?u.y:0;if(others.some(o=>{const q=dim(o.id).kind;if(q==="on")return Math.abs((o.y||0)-y)<.3&&touch(area(o),a,.04);return !u&&(q==="floor")&&touch(area(o),a)}))return "Something is already there";if(u)return ""}
     else if(others.some(o=>{const q=dim(o.id).kind;return (q==="floor"||q==="on"&&!o.base)&&touch(area(o),a)}))return "Something is already there";
     /* keep every way through free */
     for(const o of st.fl.ops){if(o.k==="w")continue;const h=HW[o.k]-.12,z=o.axis==="x"?{x0:o.at-.85,x1:o.at+.85,z0:o.pos-h,z1:o.pos+h}:{x0:o.pos-h,x1:o.pos+h,z0:o.at-.85,z1:o.at+.85};if(touch(z,a))return "It blocks the door"}
@@ -381,7 +400,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     }
     st.rooms=st.fl.rooms;st.part=0;drag=down=null;
     if(!Array.isArray(R.it))R.it=[];
-    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&extra(a[0]).zone===st.zone&&!["door","window"].includes(a[0])&&(a[0]!=="stairs"||!level)).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3,m:((+a[3]||0)>>2)%3}));
+    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&allowed(a[0])&&!["door","window"].includes(a[0])&&(a[0]!=="stairs"||!level)).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3,m:((+a[3]||0)>>2)%3}));
     if(!st.zone){if(!level)st.stair=st.items.find(i=>i.id==="stairs");else st.items.push(st.stair)}
     layout();st.items.forEach(i=>{if(roomAt(st.rooms,i.x,i.z)<0)clampItem(i)});build();
     airAt=0;$(".rm-nm").textContent=st.name+(level?" · Upper":"");
@@ -435,10 +454,16 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     walk(st.fl,st.walls,st.level,p,LAST.get(p));LAST.set(p,{x:p.x,z:p.z});
     if(!quiet&&!st.deco&&exit)C.onExit?.(exit)}
   function focusBounds(){
+    if(st?.zone==="yard"&&st.focus===-2)return {W:9,D:6};
     const r=st?.rooms?.[st.focus];
     return r?{W:r.x1-r.x0,D:r.z1-r.z0}:st;
   }
   function focusRoom(k){
+    if(k===-2&&st.zone==="yard"){
+      const pool=extra(st.sel?.id).water?st.sel:st.items.find(o=>extra(o.id).water);
+      if(!pool){focusRoom(-1);return C.toast("Place a pool first")}
+      st.center=new T.Vector3(pool.x,0,pool.z);st.focus=-2;$(".rm-focus").value="-2";C.onDeco?.(true);return
+    }
     st.center=null;st.focus=k;st.part=Math.max(0,k);
     $(".rm-focus").value=String(k);C.onDeco?.(true);tray()
   }
@@ -450,6 +475,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   function startTools(){
     st.center=null;st.focus=-1;st.orbit=false;st.panOnly=false;$(".rm-action").value="auto";
     $(".rm-focus").innerHTML='<option value="free" disabled>Free view</option><option value="-1">Fit house</option>'+st.rooms.map((r,i)=>`<option value="${i}">Room ${i+1}</option>`).join("");
+    if(st.zone==="yard")$(".rm-focus").innerHTML='<option value="free" disabled>Free view</option><option value="-1">Fit yard</option><option value="-2">Pool view</option>';
     resetHistory()
   }
   function pan(dx,dz){
@@ -466,7 +492,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(!st?.deco)return p;
     if(st.center)return st.center.clone();
     const r=st.rooms[st.focus]||st;
-    return new T.Vector3((r.x0+r.x1)/2,0,(r.z0+r.z1)/2+(r.z1-r.z0)*(st.focus>=0?.14:C.cam().aspect>1.2?.4:.32))
+    return new T.Vector3((r.x0+r.x1)/2,0,(r.z0+r.z1)/2+(r.z1-r.z0)*(st.zone==="yard"?0:st.focus>=0?.14:C.cam().aspect>1.2?.4:.32))
   }
   function cut(camP,pp){if(!st)return;bubPos();lamps(st.deco?{x:(st.x0+st.x1)/2,z:(st.z0+st.z1)/2}:pp);for(const i of st.items)if(i.wall&&i.g){const g=st.wallG[st.walls.indexOf(i.wall)];i.g.visible=!g||g.scale.y>.5}
     const {x:cx,z:cz}=camTarget(pp),vx=camP.x-cx,vz=camP.z-cz,l=Math.hypot(vx,vz)||1;
@@ -485,22 +511,34 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(b){i.x=b.x;i.z=b.z}return b&&!b.small}
   /* the closest free squares to the middle of the room you see */
   function findPlace(i){const d=dim(i.id),k=d.kind,target=st.rooms[st.center?st.part:st.focus],r=target||st,mid=st.center||{x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
+    if(extra(i.id).float){
+      const pools=st.items.filter(o=>extra(o.id).water).sort((a,b)=>Math.hypot(a.x-mid.x,a.z-mid.z)-Math.hypot(b.x-mid.x,b.z-mid.z));
+      for(const pool of pools)for(const turn of [0,1]){
+        i.r=(pool.r+turn)&1;
+        for(let ring=0;ring<16;ring++)for(let x=-ring;x<=ring;x++)for(let z=-ring;z<=ring;z++){
+          if(Math.max(Math.abs(x),Math.abs(z))!==ring)continue;
+          i.x=pool.x+x*.25;i.z=pool.z+z*.25;
+          if(!whyBad(i))return true
+        }
+      }
+      return false
+    }
     if(k==="wall"){const c=[];for(const w of st.walls)for(let v=w.a+.5;v<w.b;v+=.5){const f=w.axis==="x"?{x:w.at,z:v}:{x:v,z:w.at},g=st.wallG[st.walls.indexOf(w)];c.push([(g&&g.scale.y>.5?0:50)+Math.hypot(f.x-mid.x,f.z-mid.z),f])}c.sort((a,b)=>a[0]-b[0]);const cam=C.cam().position;for(const [,f] of c)if(hang(i,f,cam)&&!whyBad(i))return true;return false}
     const c=[];if(k==="on")for(const o of st.items)if(holds(o.id)&&(!target||roomAt(st.rooms,o.x,o.z)===st.part)){const a=area(o);for(let x=a.x0+.4;x<a.x1-.2;x+=.5)for(let z=a.z0+.3;z<a.z1-.1;z+=.5)c.push([-100+Math.hypot(x-mid.x,z-mid.z),x,z])}
     for(const q of target?[target]:st.rooms)for(let x=q.x0+.5;x<q.x1;x+=.5)for(let z=q.z0+.5;z<q.z1;z+=.5)c.push([Math.hypot(x-mid.x,z-mid.z),x,z]);c.sort((a,b)=>a[0]-b[0]);
     for(const [n,x,z] of c.slice(0,1800)){i.x=x;i.z=z;if(n<0?whyBad(i)==="":clampItem(i,true)&&(!target||roomAt(st.rooms,i.x,i.z)===st.part)&&!whyBad(i))return true}return false}
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
-    if(!st.edit||!it||extra(id).zone!==st.zone)return;
+    if(!st.edit||!it||!allowed(id))return;
     if(id==="door"||id==="window")return;if(id==="stairs"&&(st.stair||st.level))return C.toast("One staircase per house");
     if(st.items.length>=150){C.toast("This room is full");return}
-    const i={id,x:0,z:0,r:0,m:0};if(id!=="stairs"&&!findPlace(i))return C.toast(dim(id).kind==="wall"?"No free wall for it":"No free space for it. Move something first");
+    const i={id,x:0,z:0,r:0,m:0};if(id!=="stairs"&&!findPlace(i))return C.toast(extra(id).float?"Add a pool with enough open water first":dim(id).kind==="wall"?"No free wall for it":"No free space for it. Move something first");
     if((inv[id]|0)>0)inv[id]--;else if(TROPHY.has(id)){C.toast("A trophy from The Floor: "+TROPHY.get(id).toLowerCase());return}else if(PRIZE.has(id)){C.toast("Win tickets at Dream Carnival to get it");return}else if(it[2]){if(!J.spend||!J.spend(it[2],"room:item:"+id)){C.toast(`You need ${fmt(it[2])} coins for the ${it[1].toLowerCase()}`);return}C.paintCoins&&C.paintCoins()}
     if(id==="stairs"){const q=st.rooms.slice().sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];i.x=q.x1-1.1;i.z=q.z0+2.2}
     if(!clampItem(i)&&id==="stairs")return C.toast("The stairs need a room of at least 3 × 5");
     st.items.push(i);
     if(id==="stairs"){st.stair=i;C.toast("Stairs are in. Tap Upstairs to go up")}
     if(id==="stairs")build();else{placeMesh(i);settle()}
-    select(i);write();tray();C.onPlaced?.()
+    select(i);if(extra(id).water)focusRoom(-2);write();tray();C.onPlaced?.()
   }
   function storeSel(){
     const i=st.sel;if(!i)return;
@@ -510,7 +548,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
       if(st.h.fl[1]?.rooms.some(q=>q.p))return C.toast("Remove the rooms you built upstairs first");
       st.stair=null;st.h.fl[1]=null;delete st.home.up;
     }
-    if(st.items.some(o=>o.base===i))return C.toast("Take the things off it first");
+    if(st.items.some(o=>o.base===i))return C.toast(extra(i.id).water?"Put the floats away first":"Take the things off it first");
     if(i.id!=="stairs"){
       const t=tw(),inv=t.inv=t.inv||{};if(inv[i.id]>=99)return C.toast("Storage is full");inv[i.id]=(inv[i.id]|0)+1;
     }
@@ -612,7 +650,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   const roomNames=["Bedroom","Living","Kitchen","Bathroom","Electronics"];
   const typeNames=["Seats","Sofa","Armchair","Bed","Storage","Tables","Lighting","Mirrors","Rugs","Plants","Decor","Other"];
   const buildNames=["Rooms & walls","Doors & windows","Stairs","Wall paint","Flooring","Exterior","Roof","Outdoors"];
-  const filters={Room:roomNames,Type:typeNames,Set:styles.map(s=>s[0]),Collection:["Fancy",...ALLTABS.map(q=>q[1])],Storage:["Stored"],Build:buildNames};
+  const filters={Yard:["Pools","Floats","Poolside","Patio","Garden","Seating","Tables","Rugs","Lights","Decor","Fountains","Stored"],Room:roomNames,Type:typeNames,Set:styles.map(s=>s[0]),Collection:["Fancy",...ALLTABS.map(q=>q[1])],Storage:["Stored"],Build:buildNames};
   const products=ITEMS.filter(([id])=>!["stairs","door","window"].includes(id)).map(row=>{
     const [id,name,,,fancy,tab]=row,meta=classify(id,name,tab,groupOf(id),extra(id));
     return {row,...meta,keywords:[name,meta.set,meta.type,meta.room].join(" ").toLowerCase(),collection:fancy?"Fancy":ALLTABS.find(t=>t[0]===tab)?.[1]};
@@ -638,8 +676,11 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     const result=[],query=search.value.toLowerCase().trim(),terms=query.split(/\s+/);
     for(const p of products){
       const [id,name,price]=p.row,n=inv[id]|0;
-      if(extra(id).zone!==st.zone)continue;
+      if(!allowed(id))continue;
       if(query&&!terms.every(term=>p.keywords.includes(term)))continue;
+      if(st.zone==="yard"&&!query){
+        if(st.category==="Stored"?!n:category(id)!==st.category)continue;
+      }
       if(st.browse==="Storage"&&!st.zone){if(!n)continue}
       else if(!st.zone){
         // Old palette variants stay usable through storage and in existing houses.
@@ -687,17 +728,17 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(!st?.deco)return;
     const build=st.mode==="build",body=$(".rm-body"),old=body.scrollTop;
     thumbs();
-    if(build)st.browse="Build";
+    if(st.zone==="yard")st.browse="Yard";else if(build)st.browse="Build";
     else if(!st.browse||st.browse==="Build")st.browse="Room";
     const options=filters[st.browse];
     if(!options.includes(st.category))st.category=options[0];
     fill(index,build?["Build"]:["Room","Type","Set","Collection","Storage"],st.browse);
     fill(filter,options,st.category);
     const rail=$(".rm-rail");
-    rail.hidden=!!st.zone;
+    rail.hidden=st.zone==="garage";
     if(rail.dataset.group!==st.browse){
       rail.dataset.group=st.browse;
-      const icons={Room:["🛏️","🛋️","🍳","🛁","📺"],Build:["🏠","🚪","🪜","🎨","🪵","🧱","🏘️","🌳"],Type:["🪑","🛋️","💺","🛏️","🗄️","🍽️","💡","🪞","🧶","🌿","🏺","📦"]};
+      const icons={Yard:["🏊","🛟","⛱️","🏡","🌴","🪑","🍽️","🧶","💡","🏺","⛲","📦"],Room:["🛏️","🛋️","🍳","🛁","📺"],Build:["🏠","🚪","🪜","🎨","🪵","🧱","🏘️","🌳"],Type:["🪑","🛋️","💺","🛏️","🗄️","🍽️","💡","🪞","🧶","🌿","🏺","📦"]};
       rail.innerHTML=options.map((name,i)=>`<button data-category="${i}"><i aria-hidden="true">${icons[st.browse]?.[i]||""}</i>${esc(name)}</button>`).join("");
       rail.scrollTop=0;
     }
@@ -760,7 +801,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(d.r==="undo"||d.r==="redo"){restoreHistory(d.r==="redo");return}
     if(d.r==="plus"||d.r==="minus"){C.onZoom?.(d.r==="plus"?.8:1.25);return}
     if(d.r==="build"){setDeco(true,"build");return}
-    if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){st.op?dropOp():storeSel();return}
+    if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){if(st.zone==="yard"&&C.onExit){C.onExit();return}setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){st.op?dropOp():storeSel();return}
     if(d.add){addItem(d.add);return}if(d.part!=null){focusRoom(+d.part);return}
     if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}});
 
@@ -774,7 +815,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),hitP=new T.Vector3();let drag=null,down=null;
   const ndc=e=>{const rc=C.cv.getBoundingClientRect();return new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1)};
   function pickItem(e){ray.setFromCamera(ndc(e),C.cam());const hs=ray.intersectObjects(st.items.filter(i=>i.g.visible).map(i=>i.g),true);if(!hs.length)return null;let o=hs[0].object;return st.items.find(i=>{let p=o;while(p){if(p===i.g)return true;p=p.parent}return false})||null}
-  function tableAt(e,i){ray.setFromCamera(ndc(e),C.cam());const h=ray.intersectObjects(st.items.filter(o=>o!==i&&holds(o.id)&&o.g.visible).map(o=>o.g),true)[0];return h?{x:h.point.x,z:h.point.z,table:1}:null}
+  function tableAt(e,i){ray.setFromCamera(ndc(e),C.cam());const h=ray.intersectObjects(st.items.filter(o=>o!==i&&(extra(i.id).float?extra(o.id).water:holds(o.id))&&o.g.visible).map(o=>o.g),true)[0];return h?{x:h.point.x,z:h.point.z,table:1}:null}
   function floorAt(e){ray.setFromCamera(ndc(e),C.cam());return ray.ray.intersectPlane(pl,hitP)?hitP.clone():null}
   C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco||st.orbit||st.panOnly||e.shiftKey||e.button===2)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};
     if(st.mode==="build"){const o=opAt(e);if(o){e.stopImmediatePropagation();e.preventDefault();opSel(o);drag={o,id:e.pointerId,to:null,x:e.clientX,y:e.clientY};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}return}}
@@ -790,7 +831,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&(st.sel||st.op)){select(null);opSel(null)}down=null};
   C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){const g=drag;drag=null;if(st&&g.i&&g.bad){g.i.x=g.sx;g.i.z=g.sz;g.i.r=g.sr;g.i.wall=g.sw;put(g.i);g.on.forEach(o=>{o.q.x=g.i.x+o.dx;o.q.z=g.i.z+o.dz;put(o.q)});settle();ring()}if(st&&st.op)opSel(st.op);write()}},true);
 
-  return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,pan,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
+  return {enter,exit,openYard,changeFloor,clamp,bubOpen,bubClose,pickAt,pan,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
     _st:()=>st,_dim:id=>dim(id),_hang:(i,f)=>hang(i,f,{x:0,z:0}),_group:()=>G,isLamp,toggleLamp,_add:addItem,_why:whyBad,_area:area,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
 
 export const CSS=`

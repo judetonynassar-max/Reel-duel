@@ -14,8 +14,8 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=28";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=35";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=29";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=36";
 import {makeHall,HALL_CSS} from "./avhall.js?v=4";
 import {makeMuseum} from "./avmuseum.js?v=4";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
@@ -225,13 +225,13 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     syncLive();
   }
   function liveHouse(){return inRoom&&!inRoom.hall?inRoom.id+(RM._st()?.level?"-upper":""):""}
-  function enterHouse(q){if(DRIVE)stopDrive();if(inRoom||!q||q.t<1)return;const npc=q.friend&&q.friend.npc?q.friend:null;if(q.friend&&!npc)return visitPlayer(q.friend.id);if(visit&&(kicked[visit.id]||0)>Date.now()-600000){toast_("You were asked to leave this house");return}const mine=!visit&&!npc;let R;
+  function enterHouse(q,zone){if(DRIVE)stopDrive();if(inRoom||!q||q.t<1)return;const npc=q.friend&&q.friend.npc?q.friend:null;if(q.friend&&!npc)return visitPlayer(q.friend.id);if(visit&&(kicked[visit.id]||0)>Date.now()-600000){toast_("You were asked to leave this house");return}const mine=!visit&&!npc;let R;
     if(npc)R=npc.home.r;else if(mine){const p=me();if(!p.town)p.town={p:{}};const e=p.town.p[q.id];if(!e)return;R=e.r=e.r&&typeof e.r==="object"?e.r:{}}else{const e=(visit.town.p||{})[q.id]||{};R=e.r||{}}
     keep={yaw,dist,pitch,view,fog:sc.fog,q,shell:q.g.children.filter(o=>o.isSprite||o.userData.houseShell)};if(world.userData.sky)sc.add(world.userData.sky);
     {const d=day.inside();sc.background=new T.Color(d.bot);sc.fog=new T.Fog(d.fog,45,150)}actors.forEach(a=>{a.hidePrev=a.hide;a.hide=a!==M0});
     const sp=RM.enter({pid:q.id,via:q.via,tier:q.t,R,edit:mine,name:npc?npc.name+"'s house":mine?"Your "+TIERS[q.t].toLowerCase():visit.name+"'s "+TIERS[q.t].toLowerCase()});
     if(mine)actors.filter(a=>a.kind==="char").slice(0,3).forEach((a,i)=>{a.hide=false;a.inHome=1;a.state="idle";a.tgt=null;a.g.position.set(sp.x+(i-1)*1.8,0,sp.z-Math.cos(sp.f+Math.PI)*3-(i%2)*.8);a.face=0});actors.forEach(relTag);if(npc)CITY.atHome(npc.id,sp.x-Math.sin(sp.f)*0+.4,sp.z+Math.cos(sp.f)*2.6);
-    M0.g.position.set(sp.x,0,sp.z);M0.face=sp.f;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");running=false;pin.classList.remove("on");inRoom=npc?{...q,id:"n-"+npc.id.slice(4),keepQ:q}:q;setPace();syncLive();tasks.add("home");if(visit)tasks.add("guest")}
+    M0.g.position.set(sp.x,0,sp.z);M0.face=sp.f;M0.state="idle";view="close";yaw=0;dist=10;pitch=.8;camP.set(sp.x,7,sp.z+7);box.classList.add("inroom");running=false;pin.classList.remove("on");inRoom=npc?{...q,id:"n-"+npc.id.slice(4),keepQ:q}:q;setPace();syncLive();tasks.add("home");if(mine&&zone==="yard")RM.openYard();if(visit)tasks.add("guest")}
   /* ---------------- inside the Town Hall ---------------- */
   function enterHall(which){const mus=which==="museum",sid=String(which||"").startsWith("shop:")?which.slice(5):"";if(sid&&!keeper(shopOf(sid),day.now().h))return C.toast(shopOf(sid).n+" is closed. It opens at "+opensAt(shopOf(sid)));if(mus&&!CAST)return C.toast("The museum is opening its doors, try again in a moment");if(inRoom)leaveHouse();if(DRIVE)stopDrive();endParty();resetInput();cancelAct();
     if(sid){if(!HSHOP)HSHOP=makeShop({T,sc,box,M0,day,esc,say,hour:()=>day.now().h,city:()=>CITY,lights:()=>({sun,hemi}),toast:t=>C.toast(t),task:k=>tasks.add(k),leave:()=>leaveHall(),coins:()=>J.coins?J.coins():me().jc||0,spend:(n,k)=>{const ok=!!(J.spend&&J.spend(n,k));pcoin();return ok},grant:(k,n)=>{J.grant&&J.grant(k,n);J.save&&J.save();pcoin()},

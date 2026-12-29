@@ -1,4 +1,4 @@
-import {finishes,placeOutside} from "./avoutdoor.js?v=2";
+import {finishes,placeOutside} from "./avoutdoor.js?v=3";
 /* Judos · Judosville: house lots along the lanes, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
@@ -218,9 +218,9 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       const next=t<1?STEP[t+1]:null;const steps=STEP.map(([k,pr],i)=>{const done=i<=t,now=i===t+1;return `<div class="tw-st ${done?"done":now?"now":""}"><b>${i===0?"Plot":TIERS[i]}</b><span>${done?"Done":(i===0?"":"+")+fmt(pr)}</span></div>`}).join("");
       const lab=t<0?`Buy plot · ${fmt(PRICES.plot)}`:next?`Build your first cabin · ${fmt(next[1])}`:"";
       o.innerHTML=`<div><p class="wt" style="margin:0">Plot ${q.i+1} · ${esc(AREAS[q.ai||0][1])}</p><p class="tw-sub">${t<0?"For sale":t===0?"Your empty plot":"Your "+TIERS[t].toLowerCase()} · you have ${fmt(coins)} coins</p>
-        ${t<1?`<div class="tw-steps" style="grid-template-columns:1fr 1fr">${steps}</div>`:`<p class="tw-sub">Go inside and press Build to draw more rooms.</p>`}<div>${next?`<button class="wb big" data-tw="buy">${lab}</button>`:""}${t>0&&goIn?`<div class="tw-row"><button class="wb ok" data-tw="in">Go inside</button><button class="wb gd" data-tw="gd">Garden</button><button class="wb" data-tw="gr">Garage</button></div>`:""}<button class="wb" data-tw="no">Close</button></div></div>`};
+        ${t<1?`<div class="tw-steps" style="grid-template-columns:1fr 1fr">${steps}</div>`:`<p class="tw-sub">Go inside and press Build to draw more rooms.</p>`}<div>${next?`<button class="wb big" data-tw="buy">${lab}</button>`:""}${t>0&&goIn?`<div class="tw-row"><button class="wb ok" data-tw="in">Go inside</button><button class="wb gd" data-tw="yard">Decorate yard</button><button class="wb" data-tw="gr">Garage</button></div><button class="wb" data-tw="gd">Front garden</button>`:""}<button class="wb" data-tw="no">Close</button></div></div>`};
     draw();host.appendChild(o);
-    o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}if(b.dataset.tw==="in"){o.remove();goIn&&goIn(q);return}if(b.dataset.tw==="gd"){o.remove();gardenCard(q,host,rebuild);return}if(b.dataset.tw==="gr"){o.remove();garageCard(q,host,rebuild);return}
+    o.onclick=e=>{const b=e.target.closest("[data-tw]");if(!b){if(e.target===o)o.remove();return}if(b.dataset.tw==="no"){o.remove();return}if(b.dataset.tw==="in"){o.remove();goIn&&goIn(q);return}if(b.dataset.tw==="yard"){o.remove();goIn(q,"yard");return}if(b.dataset.tw==="gd"){o.remove();gardenCard(q,host,rebuild);return}if(b.dataset.tw==="gr"){o.remove();garageCard(q,host,rebuild);return}
       const p=me(),tw=townOf(p),st=tw.p[q.id],t=st?st.t:-1;if(t>=1)return;
       const [k,pr]=STEP[t+1];if(!J.spend||!J.spend(pr,"town:"+q.id+":"+k)){C.toast(`You need ${fmt(pr)} coins. Win more in the games!`);return}
       p.town=tw;tw.p[q.id]=Object.assign(tw.p[q.id]||{},{t:t+1});J.save&&J.save();C.paintCoins&&C.paintCoins();C.toast(t<0?"The plot is yours!":`Your ${TIERS[t+1].toLowerCase()} is ready!`);rebuild();o.remove()}}

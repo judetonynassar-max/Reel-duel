@@ -2008,7 +2008,7 @@ function clean(d){
       if(Number.isInteger(r[field])&&r[field]>=0&&r[field]<=max)e.r[field]=r[field];
     }
     for(const key of ["garage","yard"])if(Array.isArray(r[key]?.it)){
-      e.r[key]={it:cleanFloor(r[key]).it.filter(x=>/^lot\d+:/.test(x)||(key==="yard"?/^at48\d\d:/:/^at49\d\d:/).test(x))};
+      e.r[key]={it:cleanFloor(r[key]).it.filter(x=>/^lot\d+:/.test(x)||(key==="yard"?/^at(?:19|21|27|28|29|3[0-8]|48)\d\d:/:/^at49\d\d:/).test(x))};
     }
     if(Array.isArray(r.dirs))e.r.dirs=ai(r.dirs,5,3);
     if(Array.isArray(r.additions))e.r.additions=cleanAdditions(r.additions);
@@ -3486,7 +3486,7 @@ $("go-bouta").addEventListener("click",async()=>{await window.JROT("bouta");cons
 (()=>{const m=location.hash.match(/^#race=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}const code=m[1].toLowerCase();let tries=0;const enterRace=()=>{if(!room){if(tries++<15){setTimeout(enterRace,400);return}rst("Can't reach the game server. Check your internet.");return}renter(code,false)};setTimeout(enterRace,700)})();
 $("go-rkod").addEventListener("click",async()=>{await window.JROT("rkod");const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Rkod Wle…";document.body.appendChild(l);
   try{const m=await jload("./rkod.js?v=19");l.remove();window.JUDOS.onClose=()=>window.JUDOS_BACK();await m.open(window.JUDOS)}catch(e){console.error(e);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
-window.openAvStudio=async tab=>{try{const m=await jload("./avstudio.js?v=80");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
+window.openAvStudio=async tab=>{try{const m=await jload("./avstudio.js?v=81");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,undefined,tab)}catch(e){console.error(e);toastJ("Couldn't open Avatar Studio. Check your internet.")}};
 /* Judosville: its film first, like the games, then the town */
 $("go-avatar").addEventListener("click",()=>window.JFILM("town",()=>window.openAvStudio("plaza")));
 window.JUDOS_AVSAVED=()=>{menuOld=false;try{if(STG)STG.sig=null;renderChip();if(typeof renderAll==="function")renderAll();if(!$("profile").classList.contains("hide")&&curProf===myKey())renderProfile(curProf)}catch(e){}};
@@ -3753,7 +3753,7 @@ function v2Profile(id){const mine=id===myKey(),p=mine?me:players[id];if(!p){goTa
   ${honoursHTML(p,mine?(uid?Object.entries(all()).filter(([i])=>i===myKey()||isFriend(i)):null):null)}
   <h3 class="bh2">Level road</h3><div class="mroad" id="mroad"></div>
   ${mine?`<p class="bmut" style="margin-top:14px">Win games to earn coins: 10 for playing, 15 for a podium, 40 for a win, plus a bonus every level.</p>`:""}`;
-  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await jload("./avstudio.js?v=80");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
+  if(mine){$("mcust").onclick=()=>window.openAvStudio("me");$("mshop").onclick=async()=>{try{const m=await jload("./avstudio.js?v=81");window.JUDOS.onClose=()=>{window.JUDOS_AVSAVED&&window.JUDOS_AVSAVED()};await m.open(window.JUDOS,"special")}catch(e){toastJ("Couldn't open the shop. Check your internet.")}};
     const saveNick=()=>{const inp=$("m2nick");if(!inp)return;const raw=inp.value;inp.blur();if(!setNick(raw)){inp.value=me.nick;toastJ("Please enter a name");return}inp.value=me.nick;toastJ(uid&&dbState==="live"?"Name saved":"Name saved on this device")};
     $("m2save").onclick=saveNick;$("m2nick").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveNick()}};
     $("m2photo").onclick=()=>$("pfile").click();$("m2pic").onclick=async()=>{const A=await av3();me.pic=A.portrait(TH3,me.look||A.DEF,A.buildAvatar,120);me.picAv=1;save();renderAll&&renderAll();renderChip();toastJ("Your avatar is now your picture")}}
@@ -3937,7 +3937,7 @@ renderJHome();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[id^="go-"]');if(b&&(document.getElementById("yk-load")||document.getElementById("jrot")||(gameOpen()&&!window.GN_ON))){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* the page was reloaded or closed by the phone while you were in Judosville or in a room: bring you back there */
 setTimeout(async()=>{const G=window.JGUARD;if(!G||location.hash.length>1||window.JUDOS.autoJoin||gameOpen())return;const q=G.town();
-  if(q&&G.falls<2){const sp=document.getElementById("jsplash");if(sp)sp.remove();try{const m=await jload("./avstudio.js?v=80");if(gameOpen())return;m.comeBack(q);window.openAvStudio("plaza")}catch(e){console.error(e)}return}
+  if(q&&G.falls<2){const sp=document.getElementById("jsplash");if(sp)sp.remove();try{const m=await jload("./avstudio.js?v=81");if(gameOpen())return;m.comeBack(q);window.openAvStudio("plaza")}catch(e){console.error(e)}return}
   if(q){try{sessionStorage.removeItem("judos-here")}catch(e){}toastJ("Your phone closed Judosville to save memory. Your progress is safe.");return}
   if(G.before)G.askRoom()},400);
 
