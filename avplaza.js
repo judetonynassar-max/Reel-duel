@@ -15,7 +15,8 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=29";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=37";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=38";
+import {mountUI} from "./avui.js?v=1";
 import {makeHall,HALL_CSS} from "./avhall.js?v=4";
 import {makeMuseum} from "./avmuseum.js?v=4";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
@@ -78,6 +79,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS+HALL_CSS+CITY_CSS+SHOP_CSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
   const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onZoom:editorZoom,onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
+  mountUI(box,RM);
   /* the room you are in: a house, or the Town Hall */
   let HL=null,HTOWN=null,HMUS=null,HSHOP=null,fastTill=0;const ROOM=()=>inRoom&&inRoom.hall&&HL?HL:RM;
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});

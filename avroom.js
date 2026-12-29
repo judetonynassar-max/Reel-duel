@@ -832,7 +832,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){const g=drag;drag=null;if(st&&g.i&&g.bad){g.i.x=g.sx;g.i.z=g.sz;g.i.r=g.sr;g.i.wall=g.sw;put(g.i);g.on.forEach(o=>{o.q.x=g.i.x+o.dx;o.q.z=g.i.z+o.dz;put(o.q)});settle();ring()}if(st&&st.op)opSel(st.op);write()}},true);
 
   return {enter,exit,openYard,changeFloor,clamp,bubOpen,bubClose,pickAt,pan,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
-    _st:()=>st,_dim:id=>dim(id),_hang:(i,f)=>hang(i,f,{x:0,z:0}),_group:()=>G,isLamp,toggleLamp,_add:addItem,_why:whyBad,_area:area,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
+    heldAt:()=>{if(!st?.deco||!(st.sel||st.op))return null;const i=st.sel,o=st.op,v=i?new T.Vector3(i.x,(i.y||0)+.5,i.z):new T.Vector3(o.axis==="x"?o.at:o.pos,1.2,o.axis==="x"?o.pos:o.at);v.project(C.cam());return v.z<1?{x:(v.x*.5+.5)*C.box.clientWidth,y:(-v.y*.5+.5)*C.box.clientHeight}:null},letGo:()=>{if(st){select(null);opSel(null)}},_st:()=>st,_dim:id=>dim(id),_hang:(i,f)=>hang(i,f,{x:0,z:0}),_group:()=>G,isLamp,toggleLamp,_add:addItem,_why:whyBad,_area:area,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
 
 export const CSS=`
 .rm-tools{display:none}
