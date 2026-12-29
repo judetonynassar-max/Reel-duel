@@ -5,7 +5,7 @@ import {FPAD} from "./avdreamplan.js?v=5";
 import {makeKit,pieces} from "./avdreamkit.js?v=3";
 import {ARCADE,AW,AH} from "./avarcade.js?v=1";
 import {SOUK} from "./avprizes.js?v=2";
-import {workshop} from "./avmake.js?v=1";
+import {workshop} from "./avmake.js?v=2";
 import {makePlay} from "./avfairplay.js?v=1";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},rnd=i=>{const a=Math.sin(i*127.1+11.7)*43758.5453;return a-Math.floor(a)};
 const ST="#d9c196",ST2="#c4a877",ST3="#eadbb8",TC="#c0593a",TE="#1f8a8a",GO="#f2b632",WD="#7a4e2c",RE="#c0392b",NV="#23304f";

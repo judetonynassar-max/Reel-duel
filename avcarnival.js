@@ -6,7 +6,7 @@ import {CPAD} from "./avdreamplan.js?v=5";
 import {makeKit,joinGeo,pieces} from "./avdreamkit.js?v=3";
 import {GAMES} from "./avcarnivalgames.js?v=1";
 import {PRIZES} from "./avprizes.js?v=2";
-import {workshop} from "./avmake.js?v=1";
+import {workshop} from "./avmake.js?v=2";
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const PK="#ff2fb0",CY="#00e5ff",LM="#b6ff3a",YE="#ffe600",VI="#9b5dff",OR="#ff8a3d",DK=["#2a1f55","#1f2a5e","#3b1d5a"];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

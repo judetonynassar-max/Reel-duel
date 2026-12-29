@@ -1,6 +1,6 @@
 /* THE SHOPPING STREET OF JUDOSVILLE, beside the market. shopFronts() builds the eight houses outside;
    makeShop() is one room you walk into: the keeper, a few customers, things to buy and to do. Metres, z+ is the front door. */
-import {workshop} from "./avmake.js?v=1";
+import {workshop} from "./avmake.js?v=2";
 import {SHOPS,shopOf,keeper,opensAt,hoursText,DEEP,WIDE} from "./avjobs.js?v=1";
 const PI=Math.PI,R=PI/2,rnd=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------------- outside ---------------- */

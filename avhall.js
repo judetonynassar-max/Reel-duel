@@ -1,7 +1,7 @@
 /* Inside the Judosville Town Hall (metres, z+ is the front door): the lobby, the great hall with its stage, two rooms on each side.
    Built and furnished by the game; players only use it. buildHall() is the building, makeHall() is everything you can do inside.
    What is happening (party, curtain, song, lights) travels with every player's position, so everybody inside sees the same show. */
-import {workshop} from "./avmake.js?v=1";
+import {workshop} from "./avmake.js?v=2";
 import {FURN} from "./avfurniture.js?v=1";
 import {buildCup} from "./gncup.js?v=3";
 const PI=Math.PI;
