@@ -1,4 +1,5 @@
-import {workshop} from "./avmake.js?v=1";
+import {atelier} from "./avatelier.js?v=1";
+import {workshop} from "./avmake.js?v=2";
 export const finishes={
  facade:[["Limestone","#efdbb6"],["Snow","#fffafa"],["Sage","#94ad9a"],["Clay","#c8785e"],["Ocean","#466382"],["Graphite","#3c4050"]],
  roof:[["Terracotta","#bf593d"],["Slate","#404558"],["Copper","#51988c"],["Espresso","#613938"],["Flat roof","#b4b8c6"]],
@@ -54,6 +55,7 @@ export const outside=[...yard,...garage].map(([name,p,fn,flat],i)=>{
  const zone=i<yard.length?"yard":"garage";
  return ["lot"+i,name,p,zone,{flat,zone},fn];
 });
+outside.push(...atelier.filter(row=>row[4].zone));
 export function placeOutside(T,parent,rows,zone,S,y=0){
  const make=workshop(T);
  for(const row of rows||[]){

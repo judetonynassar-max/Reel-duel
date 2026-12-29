@@ -38,7 +38,8 @@ const MAP={tv:TV,el_tv:TV,el_cinema:TV,arcade:PLAY,el_console:PLAY,el_gpc:PLAY,e
   bt_shower:SHOWER,bt_tub:SHOWER,kt_stove:BAKE,kitchen:BAKE,kt_island:BAKE,kt_coffee:COFFEE,
   fridge:FRIDGE,kt_fridge2:FRIDGE,
   sofa:SIT(.4),lv_lsofa:SIT(.4),armchair:SIT(.4),chair:SIT(.42),lv_bench:SIT(.4),bd_desk:SIT(.42)};
-export const actsFor=id=>MAP[id]||null;
+const atelierActions={0:SLEEP(.58),1:SLEEP(.58),2:SLEEP(.58),10:SHOWER,11:WASH,12:SHOWER,13:MAP.bt_toilet,23:FRIDGE,24:BAKE,25:COFFEE,40:TV,42:PLAY,43:PLAY};
+export const actsFor=id=>MAP[id]||(/^at[0-9]{4}$/.test(id)?atelierActions[+id.slice(2,4)]:null)||null;
 /* new furniture: seats with their own height, and tables you can play on */
 export const addSeats=l=>l.forEach(([id,y])=>{MAP[id]=SIT(y-.03)});
 ["fu_foos","fu_pool","fu_pong","fu_chess","fu_cards"].forEach(id=>{MAP[id]=PLAY});

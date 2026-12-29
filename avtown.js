@@ -1,4 +1,4 @@
-import {finishes,placeOutside} from "./avoutdoor.js?v=1";
+import {finishes,placeOutside} from "./avoutdoor.js?v=2";
 /* Judos · Judosville: house lots along the lanes, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.

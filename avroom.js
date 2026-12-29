@@ -1,12 +1,15 @@
+import {atelier} from "./avatelier.js?v=1";
+import {appendPrints,printCanvas} from "./avprints.js?v=1";
+const indoor=atelier.filter(row=>!row[4].zone);
 import {suites,styles} from "./avsuites.js?v=1";
-import {finishes,outside} from "./avoutdoor.js?v=1";
+import {finishes,outside} from "./avoutdoor.js?v=2";
 import {classify,matchesType,shopCSS} from "./avshopgrid.js?v=2";
 import {own as ownGL} from "./judosfree.js?v=2";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
    Build mode changes the plan, Decorate moves furniture and paints. */
 import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=4";
-import {actsFor,addSeats} from "./avprops.js?v=9";
-import {workshop,SIZE_UP} from "./avmake.js?v=1";
+import {actsFor,addSeats} from "./avprops.js?v=10";
+import {workshop,SIZE_UP} from "./avmake.js?v=2";
 import {FURN,OLD_GROUP} from "./avfurniture.js?v=1";
 import {PRIZES,SOUK} from "./avprizes.js?v=2";
 import {FLOORT} from "./fltrophies.js?v=1";
@@ -18,7 +21,7 @@ import {expandFinishes} from "./avcollections.js?v=1";
 const ALLTABS=[["fl","The Floor"],["cn","Carnival"],["sk","Souk"],["xm","Christmas"],...STYLES,...HOME_TABS];
 const H=3.4;
 /* new designs by id: [id, name, price, group, extra, how to build it] */
-const TROPHY=new Map(FLOORT.map(x=>[x[0],x[6]]));const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...suites,...outside,...FURN,...PRIZES,...SOUK,...FLOORT].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
+const TROPHY=new Map(FLOORT.map(x=>[x[0],x[6]]));const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...indoor,...suites,...outside,...FURN,...PRIZES,...SOUK,...FLOORT].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
 addSeats([...NEW.values()].filter(x=>x[4].sit).map(x=>[x[0],x[4].sit]));
 const groupOf=id=>NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
 const TABLETOP=new Set(["ctable","dtable","tawleh","kitchen","kt_island","kt_dining","lv_side","bd_night","bd_dresser","dc_table","mx_table","ft_holo","nn_table","kt_micro"]);
@@ -34,7 +37,7 @@ export const ITEMS=[
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
  ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS,...festive.map(([id,n,p])=>["xm_"+id,n,p,.62,0,"xm"]),...FURN.map(([id,n,p,,x])=>[id,n,p,x.flat||x.on||x.wall||x.top?0:.6]),...PRIZES.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"cn"]),...SOUK.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"sk"]),...FLOORT.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.4,0,"fl"])];
-ITEMS.push(...[...suites,...outside].map(([id,n,p,,x])=>[id,n,p,x.flat?0:.6,0,x.zone||"bd"]),...CATALOG_ITEMS.map(row=>row.slice()));
+ITEMS.push(...[...indoor,...suites,...outside].map(([id,n,p,,x])=>[id,n,p,x.flat?0:.6,0,x.zone||({Bedroom:"bd",Bathroom:"bt",Kitchen:"kt",Living:"lv",Electronics:"el"}[x.room]||"bd")]),...CATALOG_ITEMS.map(row=>row.slice()));
 export const FS=1.45;
 /* things people really use are a bit bigger again */
 const USED=new Set(["dtable","ctable","wardrobe","shelf","lamp","kt_dining","kt_pantry","bd_night","bd_dresser","bd_robe","lv_side","lv_books","lv_coat","lv_shoes","bt_washer","kt_micro","el_fan","el_ac","el_speaker","bt_mat","bt_towel","bt_basket"]);
@@ -43,6 +46,7 @@ ITEMS.forEach(x=>{if(NEW.has(x[0]))return;x[3]=Math.round(x[3]*scaleOf(x[0])*100
 export const WALLS=[["w0","Cream","#f3e6cc",0],["w1","Mint","#a8e6cf",200],["w2","Sky","#a9d6ff",200],["w3","Pink","#ffc2d9",200],["w4","Lemon","#fff1a8",200],["w5","Lavender","#cfc2ff",200],["w6","Terracotta","#e9a07a",200],["w7","Night","#3b3470",200]];
 export const FLOORS=[["f0","Oak","wood","#c98a4b",0],["f1","Lebanese tiles","tile","#2f6fb0",300],["f2","Marble","marble","#eeeae2",300],["f3","Walnut","wood","#7a4a2a",300],["f4","Soft carpet","carpet","#6b8fe0",300],["f5","Checker","check","#222222",300]];
 expandFinishes(WALLS,FLOORS);
+appendPrints(WALLS,FLOORS);
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byId=new Map(ITEMS.map(row=>[row[0],row]));
@@ -51,7 +55,7 @@ export const radOf=id=>(item(id)||[0,0,0,.5])[3],nameOf=id=>(item(id)||[0,"Item"
 let THUMB=null,FTHUMB=null;
 
 function shade(hex,a){const n=parseInt(hex.slice(1),16),c=v=>Math.max(0,Math.min(255,v+a));return "#"+[c(n>>16),c(n>>8&255),c(n&255)].map(v=>v.toString(16).padStart(2,"0")).join("")}
-export function floorCanvas(kind,col){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+export function floorCanvas(kind,col){if(kind.startsWith("print"))return printCanvas(+kind.slice(5));const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
   if(kind==="wood"){for(let i=0;i<8;i++){x.fillStyle=shade(col,i%2?-14:8);x.fillRect(0,i*32,256,32);x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,i*32+31,256,1);x.fillRect((i*97+40)%256,i*32,2,32)}}
   if(kind==="tile"){for(let i=0;i<4;i++)for(let j=0;j<4;j++){const X=i*64,Y=j*64;x.fillStyle="#f4ead2";x.fillRect(X,Y,64,64);x.fillStyle="#e0a54a";[[0,0],[64,0],[0,64],[64,64]].forEach(([a,b])=>{x.beginPath();x.arc(X+a,Y+b,14,0,7);x.fill()});
       x.fillStyle=col;x.beginPath();x.moveTo(X+32,Y+8);x.lineTo(X+56,Y+32);x.lineTo(X+32,Y+56);x.lineTo(X+8,Y+32);x.closePath();x.fill();x.fillStyle="#c8553a";x.beginPath();x.arc(X+32,Y+32,9,0,7);x.fill();x.strokeStyle="rgba(0,0,0,.25)";x.strokeRect(X+.5,Y+.5,63,63)}}
@@ -217,17 +221,32 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   /* ---------------- build the room ---------------- */
   function build(){if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
     G=new T.Group();C.sc.add(G);
-    const wallC=k=>k<0?"#ffffff":(WALLS[st.rooms[k].w]||WALLS[0])[2];
+    const paper=new Map();
+    function wallMaterial(k){
+      const [id,,color]=WALLS[st.rooms[k]?.w]||WALLS[0];
+      if(!id.startsWith("wp"))return M(color);
+      if(!paper.has(id)){
+        const map=new T.CanvasTexture(printCanvas(+id.slice(2)));
+        map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;
+        paper.set(id,M("#ffffff",{map}));
+      }
+      return paper.get(id);
+    }
     function block(parent,axis,at,a,b,low,high,mat,th=.18){
       if(b-a<.001||high<=low)return;
       const vertical=axis==="x",mid=(a+b)/2;
       const mesh=new T.Mesh(new T.BoxGeometry(vertical?th:b-a,high-low,vertical?b-a:th),mat);
+      if(mat.map){
+        // Tile in house coordinates so the repeat stays aligned across door and window cuts.
+        const {position,uv}=mesh.geometry.attributes;
+        for(let i=0;i<position.count;i++)uv.setXY(i,(mid+(vertical?position.getZ(i):position.getX(i)))/2,(position.getY(i)+(low+high)/2)/2);
+      }
       mesh.position.set(vertical?at:mid,(high+low)/2,vertical?mid:at);parent.add(mesh)
     }
     const frame=M("#8a5634"),trim=M("#faf3df");
     /* each wall is its own piece, so only the ones in front of you drop down */
     st.wallG=st.walls.map(w=>{
-      const g=new T.Group(),out=isOut(w),sides=out?[[w.at+outward(w)*.09,.18,M(wallC(Math.max(w.lo,w.hi)))]]:[[w.at-.045,.09,M(wallC(w.lo))],[w.at+.045,.09,M(wallC(w.hi))]];
+      const g=new T.Group(),out=isOut(w),sides=out?[[w.at+outward(w)*.09,.18,wallMaterial(Math.max(w.lo,w.hi))]]:[[w.at-.045,.09,wallMaterial(w.lo)],[w.at+.045,.09,wallMaterial(w.hi)]];
       const piece=(a,b,l=0,h=H)=>sides.forEach(([at,th,m])=>block(g,w.axis,at,a,b,l,h,m,th));
       if(out&&st.level&&st.rooms[Math.max(w.lo,w.hi)].deck){
         block(g,w.axis,w.at,w.a,w.b,0,.14,frame);
@@ -583,12 +602,12 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   let TR=null,want=[],busy=0,eye=null;
   function shoot(id){if(!TR){const rr=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
       const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x9988aa,1.5));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(3,5,4);s.add(dl);TR={rr,s,cm:new T.PerspectiveCamera(30,1,.05,100)}}
-    const {rr,s,cm}=TR,g=/^(window|stair)\d$/.test(id)?model0(id.startsWith("win")?"window":"stairs",+id.at(-1)):model(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.95,c.y+sz*.75,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);THUMB[id]=rr.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}
-  function work(){busy=0;const t=performance.now();while(want.length&&performance.now()-t<14){const im=want.shift(),id=im.dataset.th;try{if(!THUMB[id])shoot(id);im.src=THUMB[id]}catch(e){}}if(want.length)busy=requestAnimationFrame(work)}
+    const {rr,s,cm}=TR,g=/^(window|stair)\d$/.test(id)?model0(id.startsWith("win")?"window":"stairs",+id.at(-1)):model(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.95,c.y+sz*.75,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);if(Object.keys(THUMB).length>=360)delete THUMB[Object.keys(THUMB)[0]];THUMB[id]=rr.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}
+  function work(){busy=0;const t=performance.now();while(want.length&&performance.now()-t<14){const im=want.shift(),id=im.dataset.th;if(!im.isConnected)continue;try{if(!THUMB[id])shoot(id);im.src=THUMB[id]}catch(e){}}if(want.length)busy=requestAnimationFrame(work)}
   function thumbs(){THUMB=THUMB||{}}
   function pics(body){if(eye)eye.disconnect();want=[];eye=new IntersectionObserver(l=>{l.forEach(x=>{if(x.isIntersecting){eye.unobserve(x.target);want.push(x.target)}});if(want.length&&!busy)busy=requestAnimationFrame(work)},{root:body,rootMargin:"0px 260px"});body.querySelectorAll("img[data-th]").forEach(m=>eye.observe(m))}
   const pic=id=>THUMB[id]?`<img alt="" src="${THUMB[id]}">`:`<img alt="" data-th="${id}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`;
-  function fthumbs(){if(FTHUMB)return;FTHUMB={};FLOORS.forEach(f=>{const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
+  function fthumbs(){if(FTHUMB?.f0)return;FTHUMB ||= {};FLOORS.forEach(f=>{if(f[0].startsWith("fp"))return;const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
   const search=$(".rm-search"),index=$(".rm-index"),filter=$(".rm-filter");
   const roomNames=["Bedroom","Living","Kitchen","Bathroom","Electronics"];
   const typeNames=["Seats","Sofa","Armchair","Bed","Storage","Tables","Lighting","Mirrors","Rugs","Plants","Decor","Other"];
@@ -596,8 +615,16 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   const filters={Room:roomNames,Type:typeNames,Set:styles.map(s=>s[0]),Collection:["Fancy",...ALLTABS.map(q=>q[1])],Storage:["Stored"],Build:buildNames};
   const products=ITEMS.filter(([id])=>!["stairs","door","window"].includes(id)).map(row=>{
     const [id,name,,,fancy,tab]=row,meta=classify(id,name,tab,groupOf(id),extra(id));
-    return {row,...meta,collection:fancy?"Fancy":ALLTABS.find(t=>t[0]===tab)?.[1]};
+    return {row,...meta,keywords:[name,meta.set,meta.type,meta.room].join(" ").toLowerCase(),collection:fancy?"Fancy":ALLTABS.find(t=>t[0]===tab)?.[1]};
   });
+  // Mix families and construction types in the first screenful of every room.
+  function order(p){
+    const id=p.row[0];
+    if(!id.startsWith("at")||id.length!==6)return p.row[0].startsWith("lot")?-1:150;
+    const i=+id.slice(2,4),j=+id[4],k=+id[5];
+    return ((k+i+j*3)%10)*1000+((j+i*3)%10)*100+i;
+  }
+  products.sort((a,b)=>order(a)-order(b));
   const retired=new Set("bt_mat bt_basket ft_bean bt141 bt151 bt161 fn111 fn121 fn181 fc031 fc101 fc131 fc181 xm051 xm091 xm101 xm151 dc011 dc021 dc111 dc171 mx031 mx041 mx091 mx101 ne031 ne041 ne051 ne081 ft001 ft051 ft061 ft121 ft151 el001 el011 el131 el181 el191 kt141 lv051 lv091 lv101 lv131".split(" ").concat(["sofa","armchair","bed","wardrobe","chair","ctable","dtable","bd_night","bd_dresser","bd_single","bd_double"]));
   function fill(select,options,current){
     select.innerHTML=options.map(v=>`<option${v===current?" selected":""}>${esc(v)}</option>`).join("");
@@ -606,12 +633,13 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   filter.onchange=()=>{st.category=filter.value;search.value="";tray()};
   search.onkeydown=e=>e.stopPropagation();
   search.oninput=()=>tray();
+  let limit=96;
   function inventoryTiles(inv){
-    const result=[],query=search.value.toLowerCase().trim();
+    const result=[],query=search.value.toLowerCase().trim(),terms=query.split(/\s+/);
     for(const p of products){
       const [id,name,price]=p.row,n=inv[id]|0;
       if(extra(id).zone!==st.zone)continue;
-      if(query&&!name.toLowerCase().includes(query))continue;
+      if(query&&!terms.every(term=>p.keywords.includes(term)))continue;
       if(st.browse==="Storage"&&!st.zone){if(!n)continue}
       else if(!st.zone){
         // Old palette variants stay usable through storage and in existing houses.
@@ -620,13 +648,15 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
         if(!query){
           if(st.browse==="Room"&&p.room!==st.category)continue;
           if(st.browse==="Set"&&p.set!==st.category)continue;
-          if(st.browse==="Collection"&&p.collection!==st.category)continue;
+          if(st.browse==="Collection"&&p.collection!==st.category&&extra(id).collection!==st.category)continue;
           if(st.browse==="Type"&&!(st.category==="Other"?!typeNames.some(t=>matchesType(t,p.type)):matchesType(st.category,p.type)))continue;
         }
       }
       const label=n?"Stored ×"+n:TROPHY.has(id)?esc(TROPHY.get(id)):PRIZE.has(id)?fmt(price)+" tickets":fmt(price)+" coins";
+      if(result.length>=limit){result.length++;continue}
       result.push(`<button class="rm-tile" data-add="${id}" title="${esc(name)}">${pic(id)}<b>${esc(name)}</b><span>${label}</span></button>`);
     }
+    if(result.length>limit)return result.slice(0,limit).join("")+'<button class="rm-tile" data-r="more"><b>Show more</b><span>'+(result.length-limit)+' left</span></button>';
     return result.join("")||'<p class="rm-empty">No matching items</p>';
   }
   function buildTiles(os){
@@ -642,9 +672,12 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
       default:{
         const wall=st.category==="Wall paint",key=wall?"w":"f",list=wall?WALLS:FLOORS;
         if(!wall)fthumbs();
-        return list.map((a,i)=>{
+        const entries=list.map((a,i)=>[a,i]);
+        return entries.slice(-100).concat(entries.slice(0,-100)).map(([a,i])=>{
           const now=st.rooms[st.part][key]===i,paid=os.has(a[0])||!a.at(-1);
-          const bg=wall?a[2]:`url(${FTHUMB[a[0]]}) center/cover`;
+          const pattern=/^[wf]p/.test(a[0]);
+          if(pattern){FTHUMB ||= {};FTHUMB[a[0]] ||= printCanvas(+a[0].slice(2),64).toDataURL()}
+          const bg=wall&&!pattern?a[2]:`url(${FTHUMB[a[0]]}) center/cover`;
           return tile(`data-paint="${key}:${i}"`,`<i class="swatch" style="background:${bg}"></i>`,esc(a[1]),now?"Current":paid?"Use":fmt(a.at(-1)),now)
         }).join("");
       }
@@ -673,6 +706,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     index.hidden=build||!!st.zone;filter.hidden=!!st.zone;search.hidden=build;
     $(".switch").textContent=st.zone?"House":build?"Buy":"Build";
     const key=[st.zone,st.browse,st.category,search.value].join("/");
+    if(key!==st.lastTab)limit=96;
     body.innerHTML=build?buildTiles(ownedSet()):inventoryTiles(tw().inv||{});
     body.scrollTop=key===st.lastTab?old:0;st.lastTab=key;pics(body)
   }
@@ -703,6 +737,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     select(null);st.fl=st.h.fl[st.level]=fl;st.rooms=fl.rooms;redo();
   }
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
+    if(d.r==="more"){limit+=96;tray();return}
     if(d.category!=null){filter.selectedIndex=Number(d.category);filter.onchange();return}
     if(d.r==="fold"){b.textContent=ui.classList.toggle("compact")?"Shop":"⌄";return}
     if(d.r==="switch"){

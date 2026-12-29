@@ -20,7 +20,7 @@ export function workshop(T){const V=(x,y,z)=>new T.Vector3(x,y,z),cache={};
       /* ring: y is its middle; lies flat with rx=PI/2 */
       t:(R,r,c,x=0,y=0,z=0,rx=0,ry=0,rz=0,arc=Math.PI*2)=>put(new T.TorusGeometry(R,r,7,24,arc),c,x,y,z,rx,ry,rz),
       /* turned on a lathe: [[radius,height],...] */
-      l:(pts,c,x=0,y=0,z=0,seg=18)=>put(new T.LatheGeometry(pts.map(q=>new T.Vector2(q[0],q[1])),seg),c,x,y,z),
+      l:(pts,c,x=0,y=0,z=0,seg=18,stretch=1)=>put(new T.LatheGeometry(pts.map(q=>new T.Vector2(q[0],q[1])),seg).scale(stretch,1,1),c,x,y,z),
       /* flat outline [[x,y],...] cut out of a board d thick */
       e(pts,d,c,x=0,y=0,z=0,rx,ry,rz){const s=new T.Shape(pts.map(q=>new T.Vector2(q[0],q[1]))),g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:8});g.translate(0,0,-d/2);g.deleteAttribute("uv");put(g,c,x,y,z,rx,ry,rz)},
       /* a rod from one point to another */
@@ -36,4 +36,4 @@ export function workshop(T){const V=(x,y,z)=>new T.Vector3(x,y,z),cache={};
     for(const k in by){let n=0;by[k].forEach(([g])=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;for(const [g,c] of by[k]){const m=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);for(let i=0;i<m;i++){C[(o+i)*3]=c.r;C[(o+i)*3+1]=c.g;C[(o+i)*3+2]=c.b}o+=m;g.dispose()}
       const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("normal",new T.BufferAttribute(N,3));g.setAttribute("color",new T.BufferAttribute(C,3));g.userData.keep=true;parts[k]=g}return parts}
   /* one copy of a design; shapes are shared between copies */
-  return function make(id,fn){const parts=cache[id]||(cache[id]=melt(fn)),g=new T.Group();for(const k in parts){const m=new T.Mesh(parts[k],k==="*"?shine():mats[k]);if(k==="*")g.userData.shine=m.material;if(k==="~")m.renderOrder=2;g.add(m)}g.scale.setScalar(SIZE_UP);return g}}
+  return function make(id,fn){if(!cache[id]&&Object.keys(cache).length>=64)delete cache[Object.keys(cache)[0]];const parts=cache[id]||(cache[id]=melt(fn)),g=new T.Group();for(const k in parts){const m=new T.Mesh(parts[k],k==="*"?shine():mats[k]);if(k==="*")g.userData.shine=m.material;if(k==="~")m.renderOrder=2;g.add(m)}g.scale.setScalar(SIZE_UP);return g}}
