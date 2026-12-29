@@ -14,7 +14,7 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=26";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=31";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=32";
 import {makeHall,HALL_CSS} from "./avhall.js?v=4";
 import {makeMuseum} from "./avmuseum.js?v=4";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
@@ -76,7 +76,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const TW=makeTown({T,J,day,ground:(x,z)=>GY(x,z),residents:RESIDENTS,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS+HALL_CSS+CITY_CSS+SHOP_CSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
-  const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
+  const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onZoom:k=>{dist=Math.max(5,Math.min(editorDistance()*1.4,dist*k))},onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
   /* the room you are in: a house, or the Town Hall */
   let HL=null,HTOWN=null,HMUS=null,HSHOP=null,fastTill=0;const ROOM=()=>inRoom&&inRoom.hall&&HL?HL:RM;
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
@@ -187,9 +187,9 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   // Align the real street with the cutaway interior. Keep the sky in camera
   // coordinates and move the ground down one storey when viewing upstairs.
   function editorDistance(){
-    const s=RM._st(),aspect=Math.max(.3,cam.aspect);
+    const s=RM.focusBounds(),aspect=Math.max(.3,cam.aspect);
     const fitWidth=(s.W+2)/(2*Math.tan(cam.fov*Math.PI/360)*aspect)+.4*s.D;
-    return Math.max(12,fitWidth,(aspect>1.2?2.35:2.05)*s.D)/(aspect<.9?1.2:1)
+    return Math.max(7,fitWidth,(aspect>1.2?2.35:2.05)*s.D)/(aspect<.9?1.2:1)
   }
   function frameStreet(s){
     if(!keep)return;

@@ -10,12 +10,14 @@ import {FLOORT} from "./fltrophies.js?v=1";
 import {STYLES,STYLE_ITEMS,styleModels} from "./avstyles.js?v=1";
 import {HOME_TABS,HOME_ITEMS,homeModels} from "./avhome.js?v=1";
 import {festive,festiveModel} from "./avholiday.js?v=1";
+import {CATALOG_ITEMS,catalogModels} from "./avcatalog.js?v=1";
+import {expandFinishes} from "./avcollections.js?v=1";
 const ALLTABS=[["fl","The Floor"],["cn","Carnival"],["sk","Souk"],["xm","Christmas"],...STYLES,...HOME_TABS];
 const H=3.4;
 /* new designs by id: [id, name, price, group, extra, how to build it] */
 const TROPHY=new Map(FLOORT.map(x=>[x[0],x[6]]));const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...FURN,...PRIZES,...SOUK,...FLOORT].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
 addSeats([...NEW.values()].filter(x=>x[4].sit).map(x=>[x[0],x[4].sit]));
-const groupOf=id=>NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
+const groupOf=id=>/^fn[0-9]{3}$/.test(id)?"Collection":NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
 const TABLETOP=new Set(["ctable","dtable","tawleh","kitchen","kt_island","kt_dining","lv_side","bd_night","bd_dresser","dc_table","mx_table","ft_holo","nn_table","kt_micro"]);
 /* small things can stand on these */
 const holds=id=>TABLETOP.has(id)||["Tables","Storage"].includes(groupOf(id))&&NEW.has(id)&&!extra(id).wall;
@@ -29,6 +31,7 @@ export const ITEMS=[
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
  ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS,...festive.map(([id,n,p])=>["xm_"+id,n,p,.62,0,"xm"]),...FURN.map(([id,n,p,,x])=>[id,n,p,x.flat||x.on||x.wall||x.top?0:.6]),...PRIZES.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"cn"]),...SOUK.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"sk"]),...FLOORT.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.4,0,"fl"])];
+ITEMS.push(...CATALOG_ITEMS.map(row=>row.slice()));
 export const FS=1.45;
 /* things people really use are a bit bigger again */
 const USED=new Set(["dtable","ctable","wardrobe","shelf","lamp","kt_dining","kt_pantry","bd_night","bd_dresser","bd_robe","lv_side","lv_books","lv_coat","lv_shoes","bt_washer","kt_micro","el_fan","el_ac","el_speaker","bt_mat","bt_towel","bt_basket"]);
@@ -36,9 +39,11 @@ export const scaleOf=id=>NEW.has(id)?SIZE_UP:["door","window","stairs"].includes
 ITEMS.forEach(x=>{if(NEW.has(x[0]))return;x[3]=Math.round(x[3]*scaleOf(x[0])*100)/100});
 export const WALLS=[["w0","Cream","#f3e6cc",0],["w1","Mint","#a8e6cf",200],["w2","Sky","#a9d6ff",200],["w3","Pink","#ffc2d9",200],["w4","Lemon","#fff1a8",200],["w5","Lavender","#cfc2ff",200],["w6","Terracotta","#e9a07a",200],["w7","Night","#3b3470",200]];
 export const FLOORS=[["f0","Oak","wood","#c98a4b",0],["f1","Lebanese tiles","tile","#2f6fb0",300],["f2","Marble","marble","#eeeae2",300],["f3","Walnut","wood","#7a4a2a",300],["f4","Soft carpet","carpet","#6b8fe0",300],["f5","Checker","check","#222222",300]];
+expandFinishes(WALLS,FLOORS);
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const item=id=>ITEMS.find(x=>x[0]===id);
+const byId=new Map(ITEMS.map(row=>[row[0],row]));
+const item=id=>byId.get(id);
 export const radOf=id=>(item(id)||[0,0,0,.5])[3],nameOf=id=>(item(id)||[0,"Item"])[1];
 let THUMB=null,FTHUMB=null;
 
@@ -117,11 +122,18 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
     case "carbed":B(g,1.7,.4,2.6,"#E63946",0,.3,0);B(g,1.5,.2,1.8,"#ffffff",0,.55,-.1);B(g,1.4,.08,1.1,"#3d8bff",0,.68,.2);B(g,1.6,.5,.4,"#E63946",0,.55,1.2);B(g,1.7,.08,.35,"#1a0f3a",0,.85,-1.3);[[-.85,.85],[.85,.85],[-.85,-.9],[.85,-.9]].forEach(([x,z])=>{const w=Cy(g,.32,.32,.22,"#1a1a1a",x,.32,z,null,18);w.rotation.z=Math.PI/2});[-.5,.5].forEach(x=>S(g,.1,"#fff1a8",x,.55,1.41,glow("#ffd23f")));break}
     return g}}
 
-export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=makeModels(T),make=workshop(T),model=id=>{if(NEW.has(id))return make(id,NEW.get(id)[5]);const g=model0(id);g.scale.setScalar(scaleOf(id));return g};
+export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=catalogModels(T),model0=makeModels(T),make=workshop(T),model=id=>{if(NEW.has(id))return make(id,NEW.get(id)[5]);const g=catalog(id)||model0(id);g.scale.setScalar(scaleOf(id));return g};
   let G=null,st=null,saveT=0,plan=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
   const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="build" class="rm-b b">Build</button><button data-r="deco" class="rm-b g">Decorate</button></div>
+    <div class="rm-tools">
+      <button data-r="undo" class="rm-b" disabled>↶ Undo</button>
+      <button data-r="redo" class="rm-b" disabled>↷ Redo</button>
+      <select aria-label="Focus room" class="rm-focus"></select>
+      <button data-r="minus" aria-label="Zoom out" class="rm-b">−</button>
+      <button data-r="plus" aria-label="Zoom in" class="rm-b">+</button>
+    </div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><button data-rt="furn">Furniture</button><button data-rt="fl">The Floor</button><button data-rt="cn">Carnival</button><button data-rt="sk">Souk</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-groups" hidden></div><div class="rm-body"></div></div>
+    <div class="rm-tray"><div class="rm-tabs"><input class="rm-search" type="search" placeholder="Search" aria-label="Search this category"><button data-rt="furn">Furniture</button><button data-rt="fl">The Floor</button><button data-rt="cn">Carnival</button><button data-rt="sk">Souk</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-groups" hidden></div><div class="rm-body"></div></div>
     <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
@@ -129,9 +141,48 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
   function tw(){const p=me();if(!p.town)p.town={p:{}};return p.town}
   function save(){clearTimeout(saveT);saveT=setTimeout(()=>{J.save&&J.save()},350)}
-  function write(){if(!st||!st.edit)return;st.R.it=st.items.filter(i=>!st.level||i.id!=="stairs").map(i=>`${i.id}:${Math.round(i.x*10)}:${Math.round(i.z*10)}:${i.r+4*(i.m||0)}`);
-    saveHouse(st.h,st.home);const e=(tw().p||{})[st.pid];if(e&&e.t>0)e.t=Math.max(e.t,tierOf(st.h));save()}
+  function write(track=true){if(!st||!st.edit)return;st.R.it=st.items.filter(i=>!st.level||i.id!=="stairs").map(i=>`${i.id}:${Math.round(i.x*10)}:${Math.round(i.z*10)}:${i.r+4*(i.m||0)}`);
+    saveHouse(st.h,st.home);const e=(tw().p||{})[st.pid];if(e&&e.t>0)e.t=Math.max(e.t,tierOf(st.h));save();if(track&&st.mode==="deco"&&st.undo)recordEdit()}
 
+  // Only restore this floor. Purchases stay owned, even across multiple undos.
+  function historyState(){
+    return JSON.stringify({it:st.R.it,paint:st.rooms.map(r=>[r.w,r.f])});
+  }
+  function resetHistory(){
+    st.undo=[historyState()];st.redo=[];historyButtons();
+  }
+  function historyButtons(){
+    $("[data-r=undo]").disabled=st.undo.length<2;
+    $("[data-r=redo]").disabled=!st.redo.length;
+  }
+  function recordEdit(){
+    const state=historyState();
+    if(st.undo.at(-1)===state)return;
+    st.undo.push(state);if(st.undo.length>51)st.undo.shift();
+    st.redo=[];historyButtons();
+  }
+  function restoreHistory(redo){
+    if(!st?.deco||drag||(redo?!st.redo.length:st.undo.length<2))return;
+    const next=JSON.parse(redo?st.redo.at(-1):st.undo.at(-2));
+    const delta=new Map();
+    for(const [rows,sign] of [[st.R.it,1],[next.it,-1]]){
+      for(const row of rows){
+        const id=row.split(":")[0];
+        if(id!=="stairs"&&item(id))delta.set(id,(delta.get(id)||0)+sign);
+      }
+    }
+    const inv=tw().inv ||= {};
+    for(const [id,n] of delta){
+      const count=(inv[id]||0)+n;
+      if(count<0)return C.toast("Put "+nameOf(id)+" in storage before redoing");
+      if(count>99)return C.toast("Storage is full for "+nameOf(id));
+    }
+    for(const [id,n] of delta)if(n)inv[id]=(inv[id]||0)+n;
+    if(redo)st.undo.push(st.redo.pop());else st.redo.push(st.undo.pop());
+    const part=st.part;
+    select(null);st.R.it=next.it;next.paint.forEach(([w,f],i)=>Object.assign(st.rooms[i],{w,f}));loadFloor(st.level);st.part=part;
+    write(false);st.undo[st.undo.length-1]=historyState();tray();historyButtons();
+  }
   /* ---------------- build the room ---------------- */
   function build(){if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
     G=new T.Group();C.sc.add(G);
@@ -269,7 +320,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(!st?.stair)return;
     bubClose();select(null);write();
     loadFloor(1-st.level);
-    if(st.deco){tray();C.onDeco?.(true)}
+    if(st.deco){startTools();tray();C.onDeco?.(true)}
     const i=st.stair,angle=i.r*Math.PI/2+(st.level?Math.PI:0);
     C.onFloor?.(st.level,i.x+2.4*Math.sin(angle),i.z+2.4*Math.cos(angle));
   }
@@ -303,7 +354,25 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(!quiet||st.items.length)st.items.forEach(i=>{const k=dim(i.id);if(k.kind!=="floor"||!item(i.id)[3])return;const a=area(i),e=.2,l=p.x-a.x0+e,R=a.x1+e-p.x,u=p.z-a.z0+e,b=a.z1+e-p.z;if(l<=0||R<=0||u<=0||b<=0)return;const free=(x,z)=>roomAt(st.rooms,x,z,-.3)>=0,o=[[l,a.x0-e,p.z],[R,a.x1+e,p.z],[u,p.x,a.z0-e],[b,p.x,a.z1+e]].sort((x,y)=>x[0]-y[0]),q=o.find(q=>free(q[1],q[2]))||o[0];p.x=q[1];p.z=q[2]});
     walk(st.fl,st.walls,st.level,p,LAST.get(p));LAST.set(p,{x:p.x,z:p.z});
     if(!quiet&&!st.deco&&exit)C.onExit?.(exit)}
-  function camTarget(p){return st&&st.deco?new T.Vector3((st.x0+st.x1)/2,0,(st.z0+st.z1)/2+st.D*(C.cam().aspect>1.2?.4:.32)):p}
+  function focusBounds(){
+    const r=st?.rooms?.[st.focus];
+    return r?{W:r.x1-r.x0,D:r.z1-r.z0}:st;
+  }
+  function focusRoom(k){
+    st.focus=k;st.part=Math.max(0,k);
+    $(".rm-focus").value=String(k);C.onDeco?.(true);tray()
+  }
+  $(".rm-focus").addEventListener("change",e=>focusRoom(+e.target.value));
+  function startTools(){
+    st.focus=-1;
+    $(".rm-focus").innerHTML='<option value="-1">Fit house</option>'+st.rooms.map((r,i)=>`<option value="${i}">Room ${i+1}</option>`).join("");
+    resetHistory()
+  }
+  function camTarget(p){
+    if(!st?.deco)return p;
+    const r=st.rooms[st.focus]||st;
+    return new T.Vector3((r.x0+r.x1)/2,0,(r.z0+r.z1)/2+(r.z1-r.z0)*(st.focus>=0?.14:C.cam().aspect>1.2?.4:.32))
+  }
   function cut(camP,pp){if(!st)return;bubPos();lamps(st.deco?{x:(st.x0+st.x1)/2,z:(st.z0+st.z1)/2}:pp);for(const i of st.items)if(i.wall&&i.g){const g=st.wallG[st.walls.indexOf(i.wall)];i.g.visible=!g||g.scale.y>.5}
     const cx=st.deco?(st.x0+st.x1)/2:pp.x,cz=st.deco?(st.z0+st.z1)/2:pp.z,vx=camP.x-cx,vz=camP.z-cz,l=Math.hypot(vx,vz)||1;
     for(const g of st.wallG){const w=g.userData.wall;let tg=1;
@@ -312,7 +381,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
       g.scale.y+=(tg-g.scale.y)*.25}}
 
   /* ---------------- decorating ---------------- */
-  function setDeco(on,mode){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;st.mode=on?mode||"deco":"";ui.classList.toggle("bld",st.mode==="build");opSel(null);bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";$("[data-r=build]").hidden=st.deco||!st.edit;if(!st.deco){select(null);write()}else tray();C.onDeco&&C.onDeco(st.deco)}
+  function setDeco(on,mode){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;st.mode=on?mode||"deco":"";ui.classList.toggle("bld",st.mode==="build");opSel(null);bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";$("[data-r=build]").hidden=st.deco||!st.edit;if(!st.deco){select(null);write()}else{startTools();tray()}C.onDeco&&C.onDeco(st.deco)}
   function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i){s.querySelector("b").textContent=item(i.id)[1];$("[data-r=rot]").hidden=dim(i.id).kind==="wall";$("[data-r=store]").textContent="Put away"}}
   /* furniture stays inside the room it is in (or the closest one) */
   function clampItem(i,snapTo){
@@ -320,11 +389,11 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     for(const r of st.rooms){const fit=(v,lo,hi,m,n)=>{if(hi-lo<m+n)return(lo+hi+m-n)/2;if(snapTo)v=lo+Math.round((v-m-lo)*2)/2+m;return Math.max(lo+m+.02,Math.min(hi-n-.02,v))},x=fit(i.x,r.x0,r.x1,l,R),z=fit(i.z,r.z0,r.z1,u,d),small=r.x1-r.x0<l+R||r.z1-r.z0<u+d,q=Math.hypot(x-i.x,z-i.z)+(small?500:0);if(!b||q<b.q)b={q,x,z,small}}
     if(b){i.x=b.x;i.z=b.z}return b&&!b.small}
   /* the closest free squares to the middle of the room you see */
-  function findPlace(i){const d=dim(i.id),k=d.kind,cx=st.deco?C.cam().position.x:(st.x0+st.x1)/2,mid={x:(st.x0+st.x1)/2,z:(st.z0+st.z1)/2};
+  function findPlace(i){const d=dim(i.id),k=d.kind,target=st.rooms[st.focus],r=target||st,mid={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
     if(k==="wall"){const c=[];for(const w of st.walls)for(let v=w.a+.5;v<w.b;v+=.5){const f=w.axis==="x"?{x:w.at,z:v}:{x:v,z:w.at},g=st.wallG[st.walls.indexOf(w)];c.push([(g&&g.scale.y>.5?0:50)+Math.hypot(f.x-mid.x,f.z-mid.z),f])}c.sort((a,b)=>a[0]-b[0]);const cam=C.cam().position;for(const [,f] of c)if(hang(i,f,cam)&&!whyBad(i))return true;return false}
-    const c=[];if(k==="on")for(const o of st.items)if(holds(o.id)){const a=area(o);for(let x=a.x0+.4;x<a.x1-.2;x+=.5)for(let z=a.z0+.3;z<a.z1-.1;z+=.5)c.push([-100+Math.hypot(x-mid.x,z-mid.z),x,z])}
-    for(const q of st.rooms)for(let x=q.x0+.5;x<q.x1;x+=.5)for(let z=q.z0+.5;z<q.z1;z+=.5)c.push([Math.hypot(x-mid.x,z-mid.z),x,z]);c.sort((a,b)=>a[0]-b[0]);
-    for(const [n,x,z] of c.slice(0,1800)){i.x=x;i.z=z;if(n<0?whyBad(i)==="":clampItem(i,true)&&!whyBad(i))return true}return false}
+    const c=[];if(k==="on")for(const o of st.items)if(holds(o.id)&&(!target||roomAt(st.rooms,o.x,o.z)===st.focus)){const a=area(o);for(let x=a.x0+.4;x<a.x1-.2;x+=.5)for(let z=a.z0+.3;z<a.z1-.1;z+=.5)c.push([-100+Math.hypot(x-mid.x,z-mid.z),x,z])}
+    for(const q of target?[target]:st.rooms)for(let x=q.x0+.5;x<q.x1;x+=.5)for(let z=q.z0+.5;z<q.z1;z+=.5)c.push([Math.hypot(x-mid.x,z-mid.z),x,z]);c.sort((a,b)=>a[0]-b[0]);
+    for(const [n,x,z] of c.slice(0,1800)){i.x=x;i.z=z;if(n<0?whyBad(i)==="":clampItem(i,true)&&(!target||roomAt(st.rooms,i.x,i.z)===st.focus)&&!whyBad(i))return true}return false}
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
     if(!st.edit||!it)return;
     if(id==="door"||id==="window")return;if(id==="stairs"&&(st.stair||st.level))return C.toast("One staircase per house");
@@ -347,12 +416,12 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
       st.stair=null;st.h.fl[1]=null;delete st.home.up;
     }
     if(st.items.some(o=>o.base===i))return C.toast("Take the things off it first");
-    if(item(i.id)[2]){
-      const t=tw(),inv=t.inv=t.inv||{};inv[i.id]=Math.min(99,(inv[i.id]|0)+1);
+    if(i.id!=="stairs"){
+      const t=tw(),inv=t.inv=t.inv||{};if(inv[i.id]>=99)return C.toast("Storage is full");inv[i.id]=(inv[i.id]|0)+1;
     }
     G.remove(i.g);st.items.splice(st.items.indexOf(i),1);select(null);
     if(i.id==="stairs")build();
-    write();tray();C.toast("Put away. Find it in the tray.")
+    write();if(i.id==="stairs")resetHistory();tray();C.toast("Put away. Find it in the tray.")
   }
   function rotSel(){
     const i=st.sel;if(!i)return;
@@ -433,6 +502,19 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
   function pics(body){if(eye)eye.disconnect();want=[];eye=new IntersectionObserver(l=>{l.forEach(x=>{if(x.isIntersecting){eye.unobserve(x.target);want.push(x.target)}});if(want.length&&!busy)busy=requestAnimationFrame(work)},{root:body,rootMargin:"0px 260px"});body.querySelectorAll("img[data-th]").forEach(m=>eye.observe(m))}
   const pic=id=>THUMB[id]?`<img alt="" src="${THUMB[id]}">`:`<img alt="" data-th="${id}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`;
   function fthumbs(){if(FTHUMB)return;FTHUMB={};FLOORS.forEach(f=>{const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
+  const search=$(".rm-search");
+  function filterTray(){
+    const query=search.value.trim().toLowerCase(),body=$(".rm-body");
+    let found=false;
+    for(const tile of body.querySelectorAll(".rm-tile,.rm-sw")){
+      tile.hidden=!tile.textContent.toLowerCase().includes(query);
+      if(!tile.hidden)found=true;
+    }
+    body.querySelector(".rm-empty")?.remove();
+    if(query&&!found)body.insertAdjacentHTML("beforeend",'<p class="rm-note rm-empty">No matches in this category</p>');
+  }
+  search.addEventListener("keydown",e=>e.stopPropagation());
+  search.addEventListener("input",()=>{filterTray();$(".rm-body").scrollLeft=0});
   function tray(){if(!st||!st.deco)return;ui.querySelectorAll(".rm-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.rt===st.tab));const body=$(".rm-body"),t=tw(),inv=t.inv||{},os=ownedSet(),sl=body.scrollLeft;
     const cur0=st.rooms[st.part]||st.rooms[0];const chips=()=>st.rooms.length>1?st.rooms.map((q,i)=>`<button class="rm-chip ${i===st.part?"on":""}" data-part="${i}">Room ${i+1}</button>`).join(""):"";
     if(st.mode==="build"){thumbs();const ic=d=>`<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round">${d}</g></svg>`,T1=(d,i,n,t,c="")=>`<button class="rm-tile bt ${c}" ${d}>${i}<b>${n}</b><span>${t}</span></button>`,im=pic;
@@ -444,16 +526,21 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(st.tab==="furn"||st.tab==="fancy"||ALLTABS.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>!["stairs","door","window"].includes(x[0])).filter(x=>ALLTABS.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).filter(x=>!gs.length||groupOf(x[0])===st.grp).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}">${pic(id)}<b>${esc(nm)}</b><span>${n?`In storage ×${n}`:TROPHY.has(id)?esc(TROPHY.get(id)):PRIZE.has(id)?fmt(pr)+" tickets":pr?fmt(pr):"Free"}</span></button>`}).join("")}
     if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=cur0.w===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
     if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=cur0.f===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
-    pics(body);const key=st.tab+(gs.length?st.grp:"");body.scrollLeft=key===st.lastTab?sl:0;st.lastTab=key}
-  const GROUPS={furn:[...new Set(FURN.map(x=>x[3]))]};
+    const key=st.tab+(gs.length?st.grp:"");
+    if(key!==st.lastTab)search.value="";
+    if(search.value)filterTray();
+    pics(body);body.scrollLeft=key===st.lastTab?sl:0;st.lastTab=key}
+  const GROUPS={furn:[...new Set([...FURN.map(x=>x[3]),"Collection"])]};
   function chipsRow(gs){const c=$(".rm-groups");c.hidden=!gs.length;ui.classList.toggle("grp",!!gs.length);c.innerHTML=gs.map(g=>`<button data-grp="${g}" class="${g===st.grp?"on":""}">${g}</button>`).join("")}
 
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
     if(d.build==="cancel"){closeRoomBuilder();return}if(d.build==="confirm"){buildRoom();return}if(d.build==="remove"){dropRoom();return}
     if(d.bd){if(d.bd==="plan")openPlan();else if(d.bd[0]==="s"){st.h.sty=+d.bd[1];write();tray();if(st.level)build();C.toast(st.h.sty?"Modern look. See it from the street":"Stone and red roof. See it from the street")}else addOp(d.bd);return}
+    if(d.r==="undo"||d.r==="redo"){restoreHistory(d.r==="redo");return}
+    if(d.r==="plus"||d.r==="minus"){C.onZoom?.(d.r==="plus"?.8:1.25);return}
     if(d.r==="build"){setDeco(true,"build");return}
     if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){st.op?dropOp():storeSel();return}
-    if(d.grp){st.grp=d.grp;tray();return}if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){st.part=+d.part;tray();return}
+    if(d.grp){st.grp=d.grp;tray();return}if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){focusRoom(+d.part);return}
     if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}});
 
   const buildSvg=$(".rm-build-grid");
@@ -482,10 +569,24 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const model0=mak
     if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&(st.sel||st.op)){select(null);opSel(null)}down=null};
   C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){const g=drag;drag=null;if(st&&g.i&&g.bad){g.i.x=g.sx;g.i.z=g.sz;g.i.r=g.sr;g.i.wall=g.sw;put(g.i);g.on.forEach(o=>{o.q.x=g.i.x+o.dx;o.q.z=g.i.z+o.dz;put(o.q)});settle();ring()}if(st&&st.op)opSel(st.op);write()}},true);
 
-  return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,camTarget,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
+  return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
     _st:()=>st,_dim:id=>dim(id),_hang:(i,f)=>hang(i,f,{x:0,z:0}),_group:()=>G,isLamp,toggleLamp,_add:addItem,_why:whyBad,_area:area,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
 
 export const CSS=`
+.rm-tools{display:none}
+@media(max-width:650px){
+  #avs .avs-plaza .rm-ui.deco .rm-bar [data-r=invite]{display:none}
+  #avs .avs-plaza .rm-ui.deco .rm-bar{max-width:calc(100% - 16px);gap:4px}
+  #avs .avs-plaza .rm-ui.deco .rm-bar .rm-b{font-size:13px;padding:6px}
+  #avs .avs-plaza .rm-ui.deco .rm-tools .rm-b{min-width:30px;padding:6px 4px}
+}
+.rm-ui.deco:not(.bld) .rm-tools{position:absolute;display:flex;gap:4px;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6}
+#avs .avs-plaza .rm-tools .rm-b,.rm-focus{position:static;min-width:34px;padding:7px;font:700 13px Nunito,sans-serif;border:2px solid #1a0f3a;color:#1a0f3a;background:white;border-radius:12px}
+.rm-tools button:disabled{opacity:.5}
+.rm-search{position:sticky;left:0;z-index:1;width:86px;flex:none;background:white;border:2px solid #6b4ef0;border-radius:10px;font:16px Nunito,sans-serif;padding:0 5px}
+.rm-ui.bld .rm-search,#avs .rm-body button[hidden]{display:none!important}
+.rm-sel b{max-width:32vw;overflow:hidden;text-overflow:ellipsis}
+
 .rm-expand{flex:none;display:grid;gap:3px;text-align:center;font:14px "Lilita One",sans-serif;color:#1a0f3a}
 .rm-expand>div{display:grid;grid-template-columns:repeat(2,90px);gap:4px}
 #avs .avs-plaza .rm-expand button{position:static;border:2px solid #1a0f3a;border-radius:10px;background:#b6f4d7;font:15px "Lilita One",sans-serif;color:#1a0f3a}
