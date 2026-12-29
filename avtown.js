@@ -1,9 +1,10 @@
+import {finishes,placeOutside} from "./avoutdoor.js?v=1";
 /* Judos · Judosville: house lots along the lanes, Lebanese stone houses (cabin, house, villa), shops, areas and gardens.
    Paid with Judos coins through J.spend; saved in the player's profile as
    me.town = {p:{<plotId>:{t:0..3, r:{room}, g:[garden slots]}}, s:{<shopId>:{k,l,c}}, u:<areas unlocked 0..4>, inv:{}, ow:[]}.
    t: 0 empty plot, 1 cabin, 2 house, 3 villa. Nothing here changes any game. */
 import {AREAS,SHOPS,SHOP_PRICE,SHOP_INC,SHOP_UP,SHOP_CAP_DAYS,GARDEN,GSLOTS,shopModel,gardenModel,thumbs} from "./avareas.js?v=6";
-import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=3";
+import {readHouse,stand,blocks,box as boxOf,wallsOf,wallOf,isOut,outward,overlap,tierOf} from "./avhouse.js?v=4";
 export const PRICES={plot:2000,cabin:3000};
 export const TIERS=["Empty plot","Cabin","House","Villa"];
 const STEP=[["plot",PRICES.plot],["cabin",PRICES.cabin]];
@@ -45,14 +46,34 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
   function arch(g,w,h,x,y,fz,mt,frame){if(frame){box(g,w+.22,h-w/2+.11,.06,frame,x,y+(h-w/2)/2,fz+.005);const f=new T.Mesh(new T.CircleGeometry(w/2+.11,14,0,Math.PI),frame);f.position.set(x,y+h-w/2,fz+.006);g.add(f)}
     box(g,w,h-w/2,.07,mt,x,y+(h-w/2)/2,fz+.02);const t=new T.Mesh(new T.CircleGeometry(w/2,14,0,Math.PI),mt);t.position.set(x,y+h-w/2,fz+.056);g.add(t)}
   /* a house as it really is inside: same rooms, same doors, same windows. In lot coordinates, the lane is towards +z */
-  function house(h,mm){const g=new T.Group(),S=stand(h),mod=h.sty===1,put=q=>({x0:S.x(q.x0),x1:S.x(q.x1),z0:S.z(q.z0),z1:S.z(q.z1)}),G0=blocks(h.fl[0].rooms),U=h.fl[1]?blocks(h.fl[1].rooms):[];
+  function house(h,mm,skin={}){const g=new T.Group(),S=stand(h),mod=h.sty===1,put=q=>({x0:S.x(q.x0),x1:S.x(q.x1),z0:S.z(q.z0),z1:S.z(q.z1)}),G0=blocks(h.fl[0].rooms),U=h.fl[1]?blocks(h.fl[1].rooms.filter(r=>!r.deck)):[];
     if(mod){mm.stone.color.set("#f7f8fb");mm.stone2.color.set("#d3d7e0")}
+    if(skin.facade!=null)mm.stone.color.set(finishes.facade[skin.facade][1]);
+    if(skin.roof!=null){mm.roof.color.set(finishes.roof[skin.roof][1]);mm.roof2.color.copy(mm.roof.color).multiplyScalar(.7)}
+    for(const q of h.fl[1]?.rooms||[])if(q.deck){
+      const b=put(q),w=b.x1-b.x0,d=b.z1-b.z0;
+      box(g,w,.22,d,mm.wood,(b.x0+b.x1)/2,WH+.14,(b.z0+b.z1)/2);
+      for(const a of [-1,1]){
+        box(g,w,.1,.1,mm.trim,(b.x0+b.x1)/2,WH+1.14,a<0?b.z0:b.z1);
+        box(g,.1,.1,d,mm.trim,a<0?b.x0:b.x1,WH+1.14,(b.z0+b.z1)/2);
+        for(let j=0;j<=w;j+=.42)box(g,.055,1,.055,mm.edge,b.x0+j,WH+.66,a<0?b.z0:b.z1);
+        for(let j=0;j<=d;j+=.42)box(g,.055,1,.055,mm.edge,a<0?b.x0:b.x1,WH+.66,b.z0+j);
+      }
+    }
     const wall=(b,y,hh)=>{box(g,b.x1-b.x0,hh,b.z1-b.z0,mm.stone,(b.x0+b.x1)/2,y+hh/2,(b.z0+b.z1)/2)};let top=WH;
-    for(const q of G0){const b=put(q);wall(b,0,WH);box(g,b.x1-b.x0+.16,.4,b.z1-b.z0+.16,mm.stone2,(b.x0+b.x1)/2,.2,(b.z0+b.z1)/2);const under=U.some(u=>overlap(u,q));
+    for(const q of G0){const b=put(q);wall(b,0,WH);box(g,b.x1-b.x0+.16,.4,b.z1-b.z0+.16,mm.stone2,(b.x0+b.x1)/2,.2,(b.z0+b.z1)/2);const under=h.fl[1]?.rooms.some(u=>overlap(u,q));
       if(mod||under){flat(g,b,WH,mod?mm:{trim:mm.roof2,edge:mm.stone2})}else top=Math.max(top,WH+roof(g,b,WH,mm.roof,mm.roof2))}
     for(const q of U){const b=put(q);wall(b,WH,UP);top=Math.max(top,WH+UP+(mod?flat(g,b,WH+UP,mm):roof(g,b,WH+UP,mm.roof,mm.roof2)))}
     const doors=[];h.fl.forEach((fl,lv)=>{if(!fl)return;const ws=wallsOf(fl.rooms);for(const o of fl.ops){const w=wallOf(ws,o);if(!w||!isOut(w)||o.k==="a")continue;const n=outward(w),x=o.axis==="x",a=new T.Group(),px=S.x(x?o.at:o.pos),pz=S.z(x?o.pos:o.at);a.position.set(px,lv*WH,pz);a.rotation.y=x?n*Math.PI/2:n>0?0:Math.PI;g.add(a);
       if(o.k==="d"){doors.push({op:{axis:o.axis,at:o.at,pos:o.pos},x:px,z:pz,nx:x?n:0,nz:x?0:n});if(mod){box(a,1.5,2.9,.1,mm.edge,0,1.45,.03);box(a,1.25,2.7,.1,mm.wood,0,1.35,.06);box(a,.07,.7,.08,mm.trim,.42,1.35,.14);box(a,2.3,.16,1.1,mm.edge,0,3.1,.55)}else arch(a,1.5,2.95,0,0,0,mm.wood,mm.stone2);box(a,2,.22,1,mm.stone2,0,.11,.5)}
+      else if(skin.window!=null){
+        box(a,1.68,2,.09,mm.trim,0,1.95,.04);box(a,1.53,1.84,.08,mm.glass,0,1.95,.11);
+        if(skin.window!==2){
+          for(const x of skin.window===1?[-.4,0,.4]:[0])box(a,.065,1.84,.08,mm.wood,x,1.95,.18);
+          box(a,1.52,.075,.08,mm.wood,0,1.95,.18);
+        }
+        if(skin.window===3)for(const x of [-.89,.89])for(let j=0;j<11;j++)box(a,.38,.15,.13,mm.edge,x,1.14+j*.165,.2)
+      }
       else if(mod){box(a,1.6,2.1,.08,mm.edge,0,2.05,.02);box(a,1.4,1.9,.08,mm.glass,0,2.05,.05)}
       else{arch(a,.95,1.85,0,1.15,0,mm.glass,mm.white);box(a,1.4,.14,.34,mm.stone2,0,1.05,.12)}}});
     const b=put(boxOf(h.fl[0].rooms));return{g:merge(g),doors,top,rects:G0.map(put),x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,S}}
@@ -111,7 +132,7 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       /* corner stakes + rope for sale; stone path to the road when owned */
       if(t<0){if(!view)[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const s=new T.Mesh(new T.CylinderGeometry(.07,.07,.7,6),new T.MeshStandardMaterial({color:"#8a5634"}));s.position.set(a*9,.35,b*7);g.add(s)});
         if(!view){const pts=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>new T.Vector3(a*9,.6,b*7));g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff})))}}
-      const mm=mats(),hs=t>0?house(readHouse(t,st.r),mm):null,main=hs&&(hs.doors.find(d=>d.nz>0)||hs.doors[0]);
+      const mm=mats(),hs=t>0?house(readHouse(t,st.r),mm,st.r):null,main=hs&&(hs.doors.find(d=>d.nz>0)||hs.doors[0]);
       if(t>=0){const to=main?{x:main.x+main.nx*1.4,z:main.z+main.nz*1.4}:{x:0,z:-1.5},n=Math.max(4,Math.round(Math.hypot(to.x,12-to.z)/1.15)),stone=new T.MeshStandardMaterial({color:"#d9c7a3"});
         /* walk around to a door at the side or the back */
         const side=main&&main.nz<=0?(main.nx||(main.x>=(hs.x0+hs.x1)/2?1:-1)):0,pts=side?[[0,12],[0,4.6],[side>0?hs.x1+1.5:hs.x0-1.5,4.6],[side>0?hs.x1+1.5:hs.x0-1.5,to.z],[to.x,to.z]]:[[0,12],[to.x,to.z]];let left=0,k=0;
@@ -119,8 +140,14 @@ export function makeTown(C){const {T,J}=C;const me=()=>J.me||{};
       /* garden strip in front of a house */
       if(t>0){const lawn=new T.Mesh(new T.BoxGeometry(PW+4,.07,3.4),new T.MeshStandardMaterial({color:"#8cc66e",roughness:.95}));lawn.position.set(0,.09,4.6);g.add(lawn);
         const gs=Array.isArray(st.g)?st.g:[];GSLOTS.forEach(([gx,gz],k)=>{const id=gs[k];if(!id||!GARDEN.some(x=>x[0]===id))return;const m=gardenModel(T,id);m.position.set(gx*2.2,0,gz+.65);g.add(m)})}
+      if(hs&&st.r?.yard?.it?.length){
+        const lawn=new T.Group();lawn.userData.decorZone="yard";
+        placeOutside(T,lawn,st.r.yard.it,"yard",hs.S,.14);g.add(lawn);
+      }
       if(hs){C.day&&C.day.glow(mm.glass,0,1.1);hs.g.userData.houseShell=true;g.add(hs.g)}
-      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,C.ground?C.ground(at.x,at.z):0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
+      if(t>0&&st.gr){const gm=garageModel(T,C.day);gm.position.set(GARAGE.x,0,GARAGE.z);
+        if(st.r?.garage?.it?.length)placeOutside(T,gm,st.r.garage.it,"garage",{s:1,x:v=>v,z:v=>v},.18);
+        gm.userData.decorZone="garage";g.add(gm);garages.push({m:gm,x:x+(south?-1:1)*GARAGE.x,z:z+(south?-1:1)*GARAGE.z});if(st.gr.c){const f=south?-1:1,key=(friend?friend.id:view?view.id:"me")+pid,home={x:x+f*GARAGE.x,z:z+f*(GARAGE.z+GARAGE.car),f:south?Math.PI:0},at=!friend&&!view&&carAt.get(key)||home,m=carModel(T,st.gr.c,st.gr.k|0);m.position.set(at.x,C.ground?C.ground(at.x,at.z):0,at.z);m.rotation.y=at.f;grp.add(m);cars.push({key,id:st.gr.c,k:st.gr.k|0,plot:pid,mine:!friend&&!view,mesh:m,home,x:at.x,z:at.z,f:at.f})}}
       const label=friend?friend.npc?friend.name+"'s house":"Visit "+friend.name:view?(t>0?`${view.name}'s ${TIERS[t].toLowerCase()}`:null):t<0?`Plot ${i+1} · ${fmt(PRICES.plot)}`:t===0?"Your plot":`${nameOf()}'s ${TIERS[t].toLowerCase()}`;
       if(label){const sg=sprite(label,t<0?"#F5C542":"#6B4EF0",t<0?"#1a0f3a":"#ffffff",t<0?5:6);hs?sg.position.set((hs.x0+hs.x1)/2,hs.top+1.7,(hs.z0+hs.z1)/2):sg.position.set(0,2.6,8.4);g.add(sg)}
       const hit=new T.Mesh(hs?new T.BoxGeometry(hs.x1-hs.x0+.6,hs.top,hs.z1-hs.z0+.6):new T.BoxGeometry(18,2.4,14),new T.MeshBasicMaterial({visible:false}));hs?hit.position.set((hs.x0+hs.x1)/2,hs.top/2,(hs.z0+hs.z1)/2):hit.position.y=1.2;g.add(hit);

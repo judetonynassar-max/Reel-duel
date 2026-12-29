@@ -51,7 +51,12 @@ export function heldUp(r,below){let left=[[r.x0,r.x1,r.z0,r.z1]];for(const b of 
 /* can a new room go here? returns "" or the reason why not */
 export function whyNot(h,level,r){const fl=h.fl[level];if(!(r.x1-r.x0>=2-E&&r.z1-r.z0>=2-E))return "Too small. Make it at least 2 × 2";
   if(fl.rooms.length>=MAXROOMS)return "This floor is full";if(fl.rooms.some(q=>overlap(q,r)))return "It sits on another room";
-  if(level){if(!heldUp(r,h.fl[0].rooms))return "It needs a room underneath"}else if(r.x0<h.pl.x0-E||r.x1>h.pl.x1+E||r.z0<h.pl.z0-E||r.z1>h.pl.z1+E)return "That's outside your plot";
+  if(level){if(r.deck){
+    const p=h.pl;
+    if(r.x0<p.x0-E||r.x1>p.x1+E||r.z0<p.z0-E||r.z1>p.z1+E)return "Keep the balcony inside your plot";
+    const support=h.fl[0].rooms.map(q=>({x0:q.x0-3,x1:q.x1+3,z0:q.z0-3,z1:q.z1+3}));
+    if(!heldUp(r,support))return "Limit overhang to three tiles";
+  }else if(!heldUp(r,h.fl[0].rooms))return "It needs a room underneath"}else if(r.x0<h.pl.x0-E||r.x1>h.pl.x1+E||r.z0<h.pl.z0-E||r.z1>h.pl.z1+E)return "That's outside your plot";
   const n=fl.rooms.length;if(!wallsOf([...fl.rooms,r]).some(w=>(w.lo===n&&w.hi>=0||w.hi===n&&w.lo>=0)&&w.b-w.a>=2-E))return "It has to touch your house";return ""}
 /* put a room in, with a door to the room next to it. The door can be moved after */
 export function addRoom(h,level,r){const fl=h.fl[level];fl.rooms.push(r);const n=fl.rooms.length-1;tidy(fl,level,h.pl);const o=freeSpot(fl,"d",(r.x0+r.x1)/2,(r.z0+r.z1)/2,level,h.pl,w=>(w.lo===n&&w.hi>=0)||(w.hi===n&&w.lo>=0));
@@ -68,7 +73,7 @@ export function walk(fl,walls,level,p,last,R=.38){let exit=null;
 
 /* ---------- reading and saving ---------- */
 const N=v=>Math.round(v*10),D=v=>v/10;
-const readRooms=l=>l.filter(q=>Array.isArray(q)&&q.length>=4).map(q=>({x0:D(q[0]),x1:D(q[1]),z0:D(q[2]),z1:D(q[3]),w:q[4]|0,f:q[5]|0,p:q[6]|0})).filter(r=>r.x1>r.x0&&r.z1>r.z0);
+const readRooms=l=>l.filter(q=>Array.isArray(q)&&q.length>=4).map(q=>({x0:D(q[0]),x1:D(q[1]),z0:D(q[2]),z1:D(q[3]),w:q[4]|0,f:q[5]|0,p:q[6]|0,...(q[7]===1?{deck:1}:{})})).filter(r=>r.x1>r.x0&&r.z1>r.z0);
 const readOps=l=>(Array.isArray(l)?l:[]).map(s=>String(s).split(":")).filter(q=>HW[q[0]]&&(q[1]==="x"||q[1]==="z")).map(q=>({k:q[0],axis:q[1],at:D(+q[2]||0),pos:D(+q[3]||0)}));
 const stairOf=it=>{const s=(Array.isArray(it)?it:[]).find(s=>String(s).startsWith("stairs:"));if(!s)return null;const q=s.split(":");return{x:D(+q[1]||0),z:D(+q[2]||0),r:(+q[3]||0)&3}};
 /* a house saved before free building */
@@ -88,7 +93,7 @@ export function readHouse(t,r){r=r&&typeof r==="object"?r:{};const st=stairOf(r.
   if(Array.isArray(r.rm)&&readRooms(r.rm).length){g={rooms:readRooms(r.rm),ops:readOps(r.op)};if(st&&r.up&&Array.isArray(r.up.rm))u={rooms:readRooms(r.up.rm),ops:readOps(r.up.op)};pl=Array.isArray(r.pl)&&r.pl.length===4?{x0:D(r.pl[0]),x1:D(r.pl[1]),z0:D(r.pl[2]),z1:D(r.pl[3])}:plotFor(g.rooms)}
   else{t=Math.max(1,Math.min(3,t|0));g=oldFloor(t,r,r,0);if(st&&t>1)u=oldFloor(t,r,r.up||{},1);pl=plotFor(g.rooms)}
   if(u&&!u.rooms.length)u=null;return{pl,sty:r.sty?1:0,fl:[g,u]}}
-export function saveHouse(h,r){const rm=l=>l.map(q=>[N(q.x0),N(q.x1),N(q.z0),N(q.z1),q.w|0,q.f|0,q.p|0]),op=l=>l.map(o=>`${o.k}:${o.axis}:${N(o.at)}:${N(o.pos)}`);
+export function saveHouse(h,r){const rm=l=>l.map(q=>[N(q.x0),N(q.x1),N(q.z0),N(q.z1),q.w|0,q.f|0,q.p|0,...(q.deck?[1]:[])]),op=l=>l.map(o=>`${o.k}:${o.axis}:${N(o.at)}:${N(o.pos)}`);
   r.rm=rm(h.fl[0].rooms);r.op=op(h.fl[0].ops);r.pl=[N(h.pl.x0),N(h.pl.x1),N(h.pl.z0),N(h.pl.z1)];r.sty=h.sty?1:0;if(h.fl[1]){r.up=r.up&&typeof r.up==="object"?r.up:{};r.up.rm=rm(h.fl[1].rooms);r.up.op=op(h.fl[1].ops)}else if(r.up)delete r.up;return r}
 /* how big a home is, for its name: cabin, house or villa */
 export const tierOf=h=>{const a=h.fl.reduce((s,f)=>s+(f?f.rooms.reduce((q,r)=>q+area(r),0):0),0);return a>=300?3:a>=180?2:1};

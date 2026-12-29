@@ -1,7 +1,10 @@
+import {suites,styles} from "./avsuites.js?v=1";
+import {finishes,outside} from "./avoutdoor.js?v=1";
+import {classify,matchesType,shopCSS} from "./avshopgrid.js?v=1";
 import {own as ownGL} from "./judosfree.js?v=2";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
    Build mode changes the plan, Decorate moves furniture and paints. */
-import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=3";
+import {readHouse,saveHouse,wallsOf,isOut,outward,opsOn,wallOf,box as boxOf,roomAt,walk,spotNear,freeSpot as freeWall,cutOff,whyNot,addRoom as putRoom,overlap,tidy,priceOf,tierOf,HW,SQUARE} from "./avhouse.js?v=4";
 import {actsFor,addSeats} from "./avprops.js?v=9";
 import {workshop,SIZE_UP} from "./avmake.js?v=1";
 import {FURN,OLD_GROUP} from "./avfurniture.js?v=1";
@@ -15,12 +18,12 @@ import {expandFinishes} from "./avcollections.js?v=1";
 const ALLTABS=[["fl","The Floor"],["cn","Carnival"],["sk","Souk"],["xm","Christmas"],...STYLES,...HOME_TABS];
 const H=3.4;
 /* new designs by id: [id, name, price, group, extra, how to build it] */
-const TROPHY=new Map(FLOORT.map(x=>[x[0],x[6]]));const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...FURN,...PRIZES,...SOUK,...FLOORT].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
+const TROPHY=new Map(FLOORT.map(x=>[x[0],x[6]]));const PRIZE=new Set(PRIZES.map(x=>x[0]));const NEW=new Map([...suites,...outside,...FURN,...PRIZES,...SOUK,...FLOORT].map(x=>[x[0],x])),extra=id=>(NEW.get(id)||[])[4]||{};
 addSeats([...NEW.values()].filter(x=>x[4].sit).map(x=>[x[0],x[4].sit]));
-const groupOf=id=>/^fn[0-9]{3}$/.test(id)?"Collection":NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
+const groupOf=id=>NEW.has(id)?NEW.get(id)[3]:OLD_GROUP[id]||"";
 const TABLETOP=new Set(["ctable","dtable","tawleh","kitchen","kt_island","kt_dining","lv_side","bd_night","bd_dresser","dc_table","mx_table","ft_holo","nn_table","kt_micro"]);
 /* small things can stand on these */
-const holds=id=>TABLETOP.has(id)||["Tables","Storage"].includes(groupOf(id))&&NEW.has(id)&&!extra(id).wall;
+const holds=id=>extra(id).type==="Nightstand"||extra(id).type==="Dresser"||TABLETOP.has(id)||["Tables","Storage"].includes(groupOf(id))&&NEW.has(id)&&!extra(id).wall;
 const OLDLAMP={lamp:1,dc_lamp:1,mx_lamp:1,ft_lava:1,ft_orb:1,nn_tube:1};
 export const isLamp=id=>!!(extra(id).lamp||OLDLAMP[id]);
 /* [id, name, price, walk radius, fancy] */
@@ -31,7 +34,7 @@ export const ITEMS=[
  ["sofa","Sofa",800,1.1],["wardrobe","Wardrobe",800,.7],["kitchen","Kitchen counter",900,1],["tv","TV",1000,.7],["bed","Bed",1200,1.2],["fireplace","Fireplace",1500,.9],["arcade","Arcade machine",1500,.5],
  ["telescope","Telescope",6000,.5,1],["aquarium","Aquarium",9000,.9,1],["piano","Grand piano",12000,1.2,1],["ship","Phoenician ship model",15000,.8,1],
  ["hottub","Hot tub",18000,1.3,1],["throne","Golden throne",25000,.7,1],["djbooth","DJ booth",30000,1.1,1],["carbed","Race car bed",40000,1.3,1],...STYLE_ITEMS,...HOME_ITEMS,...festive.map(([id,n,p])=>["xm_"+id,n,p,.62,0,"xm"]),...FURN.map(([id,n,p,,x])=>[id,n,p,x.flat||x.on||x.wall||x.top?0:.6]),...PRIZES.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"cn"]),...SOUK.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.6,0,"sk"]),...FLOORT.map(([id,n,p,,x])=>[id,n,p,x.on||x.wall?0:.4,0,"fl"])];
-ITEMS.push(...CATALOG_ITEMS.map(row=>row.slice()));
+ITEMS.push(...[...suites,...outside].map(([id,n,p,,x])=>[id,n,p,x.flat?0:.6,0,x.zone||"bd"]),...CATALOG_ITEMS.map(row=>row.slice()));
 export const FS=1.45;
 /* things people really use are a bit bigger again */
 const USED=new Set(["dtable","ctable","wardrobe","shelf","lamp","kt_dining","kt_pantry","bd_night","bd_dresser","bd_robe","lv_side","lv_books","lv_coat","lv_shoes","bt_washer","kt_micro","el_fan","el_ac","el_speaker","bt_mat","bt_towel","bt_basket"]);
@@ -64,9 +67,9 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
   const S=(g,r,c,x,y,z,o,sc)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),M(c,o));m.position.set(x,y,z);if(sc)m.scale.set(...sc);g.add(m);return m};
   const legs=(g,w,d,h,c)=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>B(g,.07,h,.07,c,a*w,h/2,b*d));
   const glow=c=>({emissive:c,emissiveIntensity:.9});
-  return id=>{if(id.startsWith("xm_")){const decor=festiveModel(T,id.slice(3));decor.scale.setScalar(1/FS);const wrap=new T.Group();wrap.add(decor);return wrap}if(id.indexOf("_")===2){const sg=SM(id);if(sg)return sg}const g=new T.Group();switch(id){
+  return (id,style=0)=>{if(id.startsWith("xm_")){const decor=festiveModel(T,id.slice(3));decor.scale.setScalar(1/FS);const wrap=new T.Group();wrap.add(decor);return wrap}if(id.indexOf("_")===2){const sg=SM(id);if(sg)return sg}const g=new T.Group();switch(id){
     case "door":case "window":{
-      const door=id==="door",bottom=door?0:.78,top=door?3:2.8,wood=door?"#764027":"#faf3df";
+      const door=id==="door",bottom=door?0:.78,top=door?3:2.8,wood=door?"#764027":finishes.window[style][1];
       for(const side of [-1,1]){
         B(g,.14,top-bottom,.34,wood,side*1.02,(bottom+top)/2,0);
         B(g,.18,.13,.4,"#c99451",side*1.02,top-.12,0);
@@ -81,19 +84,25 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
         S(g,.09,"#f8bf52",-.81,1.36,1.08);
       }else{
         B(g,1.94,2,.04,"#a4e8ff",0,1.78,0,{transparent:true,opacity:.16,depthWrite:false});
-        B(g,.065,2,.14,wood,0,1.78,0);B(g,2,.065,.14,wood,0,1.95,0);
+        if(style!==2){
+          for(const a of style===1?[-.48,0,.48]:[0])B(g,.065,2,.14,wood,a,1.78,0);
+          for(const y of style===1?[1.41,2.1]:[1.95])B(g,2,.065,.14,wood,0,y,0);
+        }
+        if(style===3)for(const a of [-1,1])for(let j=0;j<12;j++)B(g,.41,.135,.12,wood,a*.78,.94+j*.15,.095);
         B(g,2.34,.14,.55,wood,0,.78,.06);
       }
       break}
     case "stairs":{
       for(let n=0;n<12;n++){
         const h=(n+1)*H/12,z=1.65-n*.3;
-        B(g,1.65,h,.3,"#b37443",0,h/2,z);
-        B(g,1.79,.07,.33,"#edbb77",0,h,z);
-        if(n%2===0||n===11)B(g,.085,1,.085,"#56372b",-.81,h+.5,z);
+        if(style!==1)B(g,1.65,h,.3,style===2?"#c3bdb5":"#b37443",0,h/2,z);
+        else B(g,.28,h,.23,"#32333b",0,h/2,z);
+        B(g,1.79,.07,.33,finishes.stair[style][1],0,h,z);
+        if(n%2===0||n===11)for(const x of style===3?[-.81,.81]:[-.81])Cy(g,.035,.05,1,style===3?"#dcab56":"#56372b",x,h+.5,z);
+        if(style===2)B(g,.055,1,.31,"#8ad9ed",-.81,h+.5,z,{transparent:true,opacity:.5});
       }
       const rail=B(g,.13,.13,4.57,"#74412f",-.81,1+6.5*H/12,0);
-      rail.rotation.x=Math.atan2(H,3.6);break}
+      rail.rotation.x=Math.atan2(H,3.6);if(style===3){const right=rail.clone();right.position.x=.81;g.add(right)}break}
     case "sofa":B(g,2.2,.45,.9,"#6B4EF0",0,.25,0);B(g,2.2,.62,.25,"#5a3fd0",0,.76,-.33);[-1,1].forEach(s=>B(g,.25,.6,.9,"#5a3fd0",s*1.05,.42,0));[-.5,.5].forEach(x=>B(g,.95,.12,.62,"#8a6bff",x,.53,.06));break;
     case "armchair":B(g,1,.45,.9,"#ff8fc3",0,.25,0);B(g,1,.62,.22,"#e8368f",0,.76,-.34);[-1,1].forEach(s=>B(g,.18,.58,.9,"#e8368f",s*.42,.4,0));break;
     case "ctable":B(g,1.2,.08,.7,"#8a5634",0,.45,0);legs(g,.52,.28,.42,"#6b3f1d");break;
@@ -122,10 +131,15 @@ function makeModels(T){const SM0=styleModels(T),HM=homeModels(T),SM=id=>SM0(id)|
     case "carbed":B(g,1.7,.4,2.6,"#E63946",0,.3,0);B(g,1.5,.2,1.8,"#ffffff",0,.55,-.1);B(g,1.4,.08,1.1,"#3d8bff",0,.68,.2);B(g,1.6,.5,.4,"#E63946",0,.55,1.2);B(g,1.7,.08,.35,"#1a0f3a",0,.85,-1.3);[[-.85,.85],[.85,.85],[-.85,-.9],[.85,-.9]].forEach(([x,z])=>{const w=Cy(g,.32,.32,.22,"#1a1a1a",x,.32,z,null,18);w.rotation.z=Math.PI/2});[-.5,.5].forEach(x=>S(g,.1,"#fff1a8",x,.55,1.41,glow("#ffd23f")));break}
     return g}}
 
-export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=catalogModels(T),model0=makeModels(T),make=workshop(T),model=id=>{if(NEW.has(id))return make(id,NEW.get(id)[5]);const g=catalog(id)||model0(id);g.scale.setScalar(scaleOf(id));return g};
+export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=catalogModels(T),model0=makeModels(T),make=workshop(T),model=id=>{if(NEW.has(id))return make(id,NEW.get(id)[5]);const g=catalog(id)||model0(id,id==="window"?st?.home.window:id==="stairs"?st?.home.stair:0);g.scale.setScalar(scaleOf(id));return g};
   let G=null,st=null,saveT=0,plan=null;const own=[];const M=(c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.85},o||{}));own.push(m);return m};
-  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="build" class="rm-b b">Build</button><button data-r="deco" class="rm-b g">Decorate</button></div>
+  const ui=document.createElement("div");ui.className="rm-ui";ui.innerHTML=`<div class="rm-bar"><span class="rm-nm"></span><button data-r="out" class="rm-b y">Back outside</button><button data-r="invite" class="rm-b y">Invite</button><button data-r="level" class="rm-b b" hidden>Upstairs</button><button data-r="build" class="rm-b b">Build</button><button data-r="deco" class="rm-b g">Buy</button></div>
     <div class="rm-tools">
+      <select class="rm-action" aria-label="Drag controls">
+        <option value="auto">Edit + pan</option>
+        <option value="move">Pan only</option>
+        <option value="orbit">Rotate</option>
+      </select>
       <button data-r="undo" class="rm-b" disabled>↶ Undo</button>
       <button data-r="redo" class="rm-b" disabled>↷ Redo</button>
       <select aria-label="Focus room" class="rm-focus"></select>
@@ -133,20 +147,31 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
       <button data-r="plus" aria-label="Zoom in" class="rm-b">+</button>
     </div>
     <div class="rm-sel"><b></b><button data-r="rot" class="rm-b b">Rotate</button><button data-r="store" class="rm-b w">Put away</button></div>
-    <div class="rm-tray"><div class="rm-tabs"><input class="rm-search" type="search" placeholder="Search" aria-label="Search this category"><button data-rt="furn">Furniture</button><button data-rt="fl">The Floor</button><button data-rt="cn">Carnival</button><button data-rt="sk">Souk</button><button data-rt="xm">Christmas</button><button data-rt="fancy">Fancy</button><button data-rt="el">Electronics</button><button data-rt="kt">Kitchen</button><button data-rt="bt">Bathroom</button><button data-rt="bd">Bedroom</button><button data-rt="lv">Living</button><button data-rt="deco">Art Deco</button><button data-rt="max">Maximalist</button><button data-rt="neon">80s Neon</button><button data-rt="fut">90s Future</button><button data-rt="walls">Walls</button><button data-rt="floors">Floors</button></div><div class="rm-groups" hidden></div><div class="rm-body"></div></div>
+    <div class="rm-tray">
+      <div class="rm-toolbar">
+        <button class="switch" data-r="switch">Build</button>
+        <select class="rm-index" aria-label="Browse by"></select>
+        <select class="rm-filter" aria-label="Category"></select>
+        <input class="rm-search" type="search" placeholder="Search" aria-label="Search items">
+        <button data-r="fold" aria-label="Collapse or expand shop">⌄</button>
+      </div>
+      <div class="rm-body"></div>
+    </div>
     <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
 
-  function layout(){Object.assign(st,boxOf(st.rooms));st.walls=wallsOf(st.rooms)}
+  function layout(){Object.assign(st,boxOf(st.rooms));st.walls=st.zone==="yard"?[]:wallsOf(st.rooms)}
   function ownedSet(){const tw=me().town||{};return new Set(tw.ow||[])}
   function tw(){const p=me();if(!p.town)p.town={p:{}};return p.town}
   function save(){clearTimeout(saveT);saveT=setTimeout(()=>{J.save&&J.save()},350)}
   function write(track=true){if(!st||!st.edit)return;st.R.it=st.items.filter(i=>!st.level||i.id!=="stairs").map(i=>`${i.id}:${Math.round(i.x*10)}:${Math.round(i.z*10)}:${i.r+4*(i.m||0)}`);
-    saveHouse(st.h,st.home);const e=(tw().p||{})[st.pid];if(e&&e.t>0)e.t=Math.max(e.t,tierOf(st.h));save();if(track&&st.mode==="deco"&&st.undo)recordEdit()}
+    if(st.zone)st.dirty=true;
+    saveHouse(st.h,st.home);const e=(tw().p||{})[st.pid];if(e&&e.t>0)e.t=Math.max(e.t,tierOf(st.h));save();if(track&&st.deco&&st.undo)recordEdit()}
 
   // Only restore this floor. Purchases stay owned, even across multiple undos.
   function historyState(){
-    return JSON.stringify({it:st.R.it,paint:st.rooms.map(r=>[r.w,r.f])});
+    return JSON.stringify({it:st.R.it,paint:st.rooms.map(r=>[r.w,r.f]),ops:st.fl.ops,sty:st.h.sty,
+      skin:Object.fromEntries(Object.keys(finishes).map(k=>[k,st.home[k]]))});
   }
   function resetHistory(){
     st.undo=[historyState()];st.redo=[];historyButtons();
@@ -180,7 +205,13 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     for(const [id,n] of delta)if(n)inv[id]=(inv[id]||0)+n;
     if(redo)st.undo.push(st.redo.pop());else st.redo.push(st.undo.pop());
     const part=st.part;
-    select(null);st.R.it=next.it;next.paint.forEach(([w,f],i)=>Object.assign(st.rooms[i],{w,f}));loadFloor(st.level);st.part=part;
+    select(null);opSel(null);
+    st.fl.ops=next.ops;st.h.sty=next.sty;
+    for(const k of Object.keys(finishes)){
+      if(next.skin[k]==null)delete st.home[k];else st.home[k]=next.skin[k];
+    }
+    if(THUMB){delete THUMB.window;delete THUMB.stairs}
+    st.R.it=next.it;next.paint.forEach(([w,f],i)=>Object.assign(st.rooms[i],{w,f}));loadFloor(st.level);st.part=part;
     write(false);st.undo[st.undo.length-1]=historyState();tray();historyButtons();
   }
   /* ---------------- build the room ---------------- */
@@ -198,6 +229,12 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     st.wallG=st.walls.map(w=>{
       const g=new T.Group(),out=isOut(w),sides=out?[[w.at+outward(w)*.09,.18,M(wallC(Math.max(w.lo,w.hi)))]]:[[w.at-.045,.09,M(wallC(w.lo))],[w.at+.045,.09,M(wallC(w.hi))]];
       const piece=(a,b,l=0,h=H)=>sides.forEach(([at,th,m])=>block(g,w.axis,at,a,b,l,h,m,th));
+      if(out&&st.level&&st.rooms[Math.max(w.lo,w.hi)].deck){
+        block(g,w.axis,w.at,w.a,w.b,0,.14,frame);
+        block(g,w.axis,w.at,w.a,w.b,1,1.1,trim);
+        for(let v=w.a+.08;v<w.b;v+=.42)block(g,w.axis,w.at,v-.03,v+.03,.14,1,frame,.06);
+        g.userData.wall=w;G.add(g);return g;
+      }
       let end=w.a;
       for(const o of opsOn(w,st.fl.ops)){
         const hw=Math.min(HW[o.k],(w.b-w.a)/2),l=o.pos-hw,h=o.pos+hw,top=o.k==="w"?2.8:o.k==="a"?3.05:3;
@@ -210,7 +247,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     const lines=[],y=.035;
     st.rooms.forEach(r=>{
       const w=r.x1-r.x0,d=r.z1-r.z0;
-      const F=FLOORS[r.f]||FLOORS[0],t=new T.CanvasTexture(floorCanvas(F[2],F[3]));
+      const F=FLOORS[r.f]||FLOORS[0],t=new T.CanvasTexture(st.zone==="yard"?floorCanvas("carpet","#83b568"):floorCanvas(F[2],F[3]));
       t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/2,d/2);
       const floor=M("#ffffff",{map:t});
       function slab(left,right,back,front){
@@ -235,8 +272,18 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     const gm=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});own.push(gm);
     st.grid.add(new T.LineSegments(ge,gm));st.grid.visible=st.deco;
     below(block);st.items.forEach(i=>{if(extra(i.id).wall)rehang(i);placeMesh(i)});settle();if(st.sel)ring();
+    if(st.zone==="garage"){
+      const mat=M("#514e63");
+      for(const x of [-1.5,1.5])block(G,"x",x,-1,3.8,.004,.015,mat,.065);
+    }
+    if(st.zone==="yard"){
+      for(const r of st.h.fl[0].rooms){
+        const shell=new T.Mesh(new T.BoxGeometry(r.x1-r.x0,1.25,r.z1-r.z0),M(finishes.facade[st.home.facade||0][1]));
+        shell.position.set((r.x0+r.x1)/2,.62,(r.z0+r.z1)/2);G.add(shell)
+      }
+    }
     const toggle=$("[data-r=level]");
-    toggle.hidden=!st.stair;toggle.textContent=st.level?"↓ Downstairs":"↑ Upstairs";
+    toggle.hidden=!!st.zone||!st.stair;toggle.textContent=st.level?"↓ Downstairs":"↑ Upstairs";
     C.onLayout?.(st);
   }
   /* upstairs you look down on the ground floor's walls and flat roofs; the garden around is the real one */
@@ -264,7 +311,10 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   function under(i){const d=dim(i.id);if(d.kind!=="on")return null;let b=null;for(const o of st.items){if(o===i||!o.g||!holds(o.id))continue;const a=area(o);if(i.x<a.x0||i.x>a.x1||i.z<a.z0||i.z>a.z1)continue;o.g.updateMatrixWorld(true);dropRay.set(new T.Vector3(i.x,H+1,i.z),new T.Vector3(0,-1,0));const h=dropRay.intersectObject(o.g,true)[0];if(h&&h.point.y+d.y1<H-.05&&(!b||h.point.y>b.y))b={o,y:h.point.y}}return b}
   function settle(){st.items.forEach(i=>{if(i.g&&dim(i.id).kind==="on"){const u=under(i);i.y=u?u.y:0;i.base=u?u.o:null;put(i)}})}
   /* why it can't stay here, or "" */
-  function whyBad(i,skip=[]){const d=dim(i.id),a=area(i),k=d.kind,others=st.items.filter(o=>o!==i&&!skip.includes(o));if(k==="flat")return "";
+  function whyBad(i,skip=[]){const d=dim(i.id),a=area(i),k=d.kind,others=st.items.filter(o=>o!==i&&!skip.includes(o));if(k==="flat"&&!st.zone)return "";
+    if(st.zone==="yard"&&st.h.fl[0].rooms.some(q=>touch(q,a,.1)))return "Keep the house clear";
+    if(st.zone==="yard"&&st.h.fl[0].ops.some(o=>o.k==="d"&&touch(a,{x0:(o.axis==="x"?o.at:o.pos)-1,x1:(o.axis==="x"?o.at:o.pos)+1,z0:(o.axis==="z"?o.at:o.pos)-1,z1:(o.axis==="z"?o.at:o.pos)+1},0)))return "Keep the doorway clear";
+    if(st.zone==="garage"&&k!=="flat"&&touch(a,{x0:-1.3,x1:1.3,z0:-.6,z1:4},0))return "Leave space for the car";
     if(k==="wall"){const w=i.wall;if(!w)return "It needs a wall";const ax=w.axis==="x"?"z":"x",v=i[ax],h=(d.x1-d.x0)/2;for(const o of opsOn(w,st.fl.ops)){const lo=o.k==="w"?.78:0,hi=o.k==="w"?2.8:3.1;if(Math.abs(o.pos-v)<HW[o.k]+h&&d.y0<hi&&d.y1>lo)return o.k==="w"?"There's a window here":"There's a door here"}
       return others.some(o=>o.wall&&touch(area(o),a,.02)&&dim(o.id).y0<d.y1&&dim(o.id).y1>d.y0)?"Something already hangs here":""}
     if(k==="top")return others.some(o=>dim(o.id).kind==="top"&&touch(area(o),a))?"Another lamp hangs here":"";
@@ -304,20 +354,31 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   function loadFloor(level){
     const home=st.home;
     if(level&&!st.h.fl[1])upper();
-    const R=level?(home.up ||= {}):home;
-    st.level=level;st.R=R;st.fl=st.h.fl[level];st.rooms=st.fl.rooms;st.part=0;drag=down=null;
+    const R=st.zone?(home[st.zone] ||= {}):level?(home.up ||= {}):home;
+    st.level=level;st.R=R;st.fl=st.h.fl[level];
+    if(st.zone){
+      const garage=st.zone==="garage",bounds=garage?{x0:-3.4,x1:3.4,z0:-3.85,z1:3.85}:st.h.pl;
+      st.fl={rooms:[{...bounds,w:0,f:garage?5:4}],ops:[]};
+    }
+    st.rooms=st.fl.rooms;st.part=0;drag=down=null;
     if(!Array.isArray(R.it))R.it=[];
-    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&!["door","window"].includes(a[0])&&(a[0]!=="stairs"||!level)).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3,m:((+a[3]||0)>>2)%3}));
-    if(!level)st.stair=st.items.find(i=>i.id==="stairs");
-    else st.items.push(st.stair);
+    st.items=R.it.map(s=>String(s).split(":")).filter(a=>item(a[0])&&extra(a[0]).zone===st.zone&&!["door","window"].includes(a[0])&&(a[0]!=="stairs"||!level)).map(a=>({id:a[0],x:(+a[1]||0)/10,z:(+a[2]||0)/10,r:(+a[3]||0)&3,m:((+a[3]||0)>>2)%3}));
+    if(!st.zone){if(!level)st.stair=st.items.find(i=>i.id==="stairs");else st.items.push(st.stair)}
     layout();st.items.forEach(i=>{if(roomAt(st.rooms,i.x,i.z)<0)clampItem(i)});build();
     airAt=0;$(".rm-nm").textContent=st.name+(level?" · Upper":"");
   }
   /* the first room upstairs is the one above the stairs, for free */
   function upper(){const g=st.h.fl[0].rooms,s=st.stair,i=Math.max(0,roomAt(g,s.x,s.z)),q=g[i],fl=st.h.fl[1]={rooms:[{...q,p:0}],ops:[]};
     for(const [x,z] of [[(q.x0+q.x1)/2,q.z0],[(q.x0+q.x1)/2,q.z1]]){const o=freeWall(fl,"w",x,z,1,null);if(o)fl.ops.push(o)}}
+  function switchZone(zone){
+    if(zone==="garage"&&!tw().p?.[st.pid]?.gr)return C.toast("Buy a garage at your plot first");
+    if(zone)st.returnLevel=st.level;
+    select(null);opSel(null);write();st.zone=zone;
+    search.value="";st.mode="deco";st.orbit=false;st.browse="Room";st.category="Bedroom";st.tab="furn";
+    ui.classList.remove("bld");loadFloor(zone?0:st.returnLevel||0);startTools();tray();C.onDeco?.(true)
+  }
   function changeFloor(){
-    if(!st?.stair)return;
+    if(!st?.stair||st.zone)return;
     bubClose();select(null);write();
     loadFloor(1-st.level);
     if(st.deco){startTools();tray();C.onDeco?.(true)}
@@ -336,7 +397,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(!d)return {x:(st.rooms[0].x0+st.rooms[0].x1)/2,z:(st.rooms[0].z0+st.rooms[0].z1)/2,f:Math.PI};
     const n=outward(d.w),v=d.op.at-n*1.4;return d.op.axis==="z"?{x:d.op.pos,z:v,f:n>0?Math.PI:0}:{x:v,z:d.op.pos,f:n>0?-Math.PI/2:Math.PI/2}
   }
-  function exit(){if(!st)return false;if(eye)eye.disconnect();want=[];if(TR){TR.rr.release();TR=null}if(C.day){C.day.hold=false;C.day.lampLights.forEach(l=>l.intensity=0)}bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});const ch=st.sig!==JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);G=null;RG=null;OG=null;st=null;ui.classList.remove("on");return ch}
+  function exit(){if(!st)return false;if(st.zone)switchZone(undefined);if(eye)eye.disconnect();want=[];if(TR){TR.rr.release();TR=null}if(C.day){C.day.hold=false;C.day.lampLights.forEach(l=>l.intensity=0)}bubClose();closeRoomBuilder();if(st.edit)write();setDeco(false);if(G){C.sc.remove(G);G.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()})}own.splice(0).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});const ch=st.dirty||st.sig!==JSON.stringify([st.h,!!st.home.it?.some(x=>x.startsWith("stairs"))]);G=null;RG=null;OG=null;st=null;ui.classList.remove("on");return ch}
 
   /* ---------------- tap bubbles (prop actions, kisses) ---------------- */
   let BUB=null;function bubClose(){if(BUB){BUB.el.remove();BUB=null}}
@@ -359,29 +420,44 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     return r?{W:r.x1-r.x0,D:r.z1-r.z0}:st;
   }
   function focusRoom(k){
-    st.focus=k;st.part=Math.max(0,k);
+    st.center=null;st.focus=k;st.part=Math.max(0,k);
     $(".rm-focus").value=String(k);C.onDeco?.(true);tray()
   }
+  $(".rm-action").onchange=e=>{
+    st.orbit=e.target.value==="orbit";st.panOnly=e.target.value==="move";
+    C.toast(st.orbit?"Drag to rotate and tilt":st.panOnly?"Drag anywhere to pan":"Move items or drag empty space to pan")
+  };
   $(".rm-focus").addEventListener("change",e=>focusRoom(+e.target.value));
   function startTools(){
-    st.focus=-1;
-    $(".rm-focus").innerHTML='<option value="-1">Fit house</option>'+st.rooms.map((r,i)=>`<option value="${i}">Room ${i+1}</option>`).join("");
+    st.center=null;st.focus=-1;st.orbit=false;st.panOnly=false;$(".rm-action").value="auto";
+    $(".rm-focus").innerHTML='<option value="free" disabled>Free view</option><option value="-1">Fit house</option>'+st.rooms.map((r,i)=>`<option value="${i}">Room ${i+1}</option>`).join("");
     resetHistory()
+  }
+  function pan(dx,dz){
+    if(!st?.deco||!Number.isFinite(dx+dz))return;
+    const t=camTarget(),r=st.zone?st:st.h.pl;
+    t.x=Math.max(r.x0-3,Math.min(r.x1+3,t.x+dx));
+    t.z=Math.max(r.z0-3,Math.min(r.z1+3,t.z+dz));
+    st.center=t;
+    const i=roomAt(st.rooms,t.x,t.z);
+    if(i>=0)st.part=i;
+    $(".rm-focus").value="free";
   }
   function camTarget(p){
     if(!st?.deco)return p;
+    if(st.center)return st.center.clone();
     const r=st.rooms[st.focus]||st;
     return new T.Vector3((r.x0+r.x1)/2,0,(r.z0+r.z1)/2+(r.z1-r.z0)*(st.focus>=0?.14:C.cam().aspect>1.2?.4:.32))
   }
   function cut(camP,pp){if(!st)return;bubPos();lamps(st.deco?{x:(st.x0+st.x1)/2,z:(st.z0+st.z1)/2}:pp);for(const i of st.items)if(i.wall&&i.g){const g=st.wallG[st.walls.indexOf(i.wall)];i.g.visible=!g||g.scale.y>.5}
-    const cx=st.deco?(st.x0+st.x1)/2:pp.x,cz=st.deco?(st.z0+st.z1)/2:pp.z,vx=camP.x-cx,vz=camP.z-cz,l=Math.hypot(vx,vz)||1;
+    const {x:cx,z:cz}=camTarget(pp),vx=camP.x-cx,vz=camP.z-cz,l=Math.hypot(vx,vz)||1;
     for(const g of st.wallG){const w=g.userData.wall;let tg=1;
       if(st.deco){tg=!isOut(w)?(st.mode==="build"?.4:.19):(w.axis==="x"?vx:vz)/l*outward(w)>.3?(st.mode==="build"?.22:.08):1}
       else{const a=w.axis==="x"?camP.x-w.at:camP.z-w.at,b=w.axis==="x"?pp.x-w.at:pp.z-w.at;if(a*b<0){const f=b/(b-a),m=w.axis==="x"?pp.z+(camP.z-pp.z)*f:pp.x+(camP.x-pp.x)*f;/* only walls near the line between you and the camera */if(m>w.a-9&&m<w.b+9)tg=.08}}
       g.scale.y+=(tg-g.scale.y)*.25}}
 
   /* ---------------- decorating ---------------- */
-  function setDeco(on,mode){if(!st)return;if(on&&!st.edit)return;st.deco=!!on;st.mode=on?mode||"deco":"";ui.classList.toggle("bld",st.mode==="build");opSel(null);bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Decorate";$("[data-r=build]").hidden=st.deco||!st.edit;if(!st.deco){select(null);write()}else{startTools();tray()}C.onDeco&&C.onDeco(st.deco)}
+  function setDeco(on,mode){if(!st)return;if(on&&!st.edit)return;if(!on&&st.zone)switchZone(undefined);if(!st.deco&&on)C.toast("Drag empty space to pan · Pinch or scroll to zoom");st.deco=!!on;st.mode=on?mode||"deco":"";ui.classList.toggle("bld",st.mode==="build");opSel(null);bubClose();if(st.grid)st.grid.visible=st.deco;ui.classList.toggle("deco",st.deco);$("[data-r=deco]").textContent=st.deco?"Done":"Buy";$("[data-r=build]").hidden=st.deco||!st.edit;if(!st.deco){select(null);write()}else{ui.classList.remove("compact");$("[data-r=fold]").textContent="⌄";startTools();tray()}C.onDeco&&C.onDeco(st.deco)}
   function select(i){if(!st)return;st.sel=i;ring();const s=$(".rm-sel");s.classList.toggle("on",!!i);if(i){s.querySelector("b").textContent=item(i.id)[1];$("[data-r=rot]").hidden=dim(i.id).kind==="wall";$("[data-r=store]").textContent="Put away"}}
   /* furniture stays inside the room it is in (or the closest one) */
   function clampItem(i,snapTo){
@@ -389,13 +465,13 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     for(const r of st.rooms){const fit=(v,lo,hi,m,n)=>{if(hi-lo<m+n)return(lo+hi+m-n)/2;if(snapTo)v=lo+Math.round((v-m-lo)*2)/2+m;return Math.max(lo+m+.02,Math.min(hi-n-.02,v))},x=fit(i.x,r.x0,r.x1,l,R),z=fit(i.z,r.z0,r.z1,u,d),small=r.x1-r.x0<l+R||r.z1-r.z0<u+d,q=Math.hypot(x-i.x,z-i.z)+(small?500:0);if(!b||q<b.q)b={q,x,z,small}}
     if(b){i.x=b.x;i.z=b.z}return b&&!b.small}
   /* the closest free squares to the middle of the room you see */
-  function findPlace(i){const d=dim(i.id),k=d.kind,target=st.rooms[st.focus],r=target||st,mid={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
+  function findPlace(i){const d=dim(i.id),k=d.kind,target=st.rooms[st.center?st.part:st.focus],r=target||st,mid=st.center||{x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
     if(k==="wall"){const c=[];for(const w of st.walls)for(let v=w.a+.5;v<w.b;v+=.5){const f=w.axis==="x"?{x:w.at,z:v}:{x:v,z:w.at},g=st.wallG[st.walls.indexOf(w)];c.push([(g&&g.scale.y>.5?0:50)+Math.hypot(f.x-mid.x,f.z-mid.z),f])}c.sort((a,b)=>a[0]-b[0]);const cam=C.cam().position;for(const [,f] of c)if(hang(i,f,cam)&&!whyBad(i))return true;return false}
-    const c=[];if(k==="on")for(const o of st.items)if(holds(o.id)&&(!target||roomAt(st.rooms,o.x,o.z)===st.focus)){const a=area(o);for(let x=a.x0+.4;x<a.x1-.2;x+=.5)for(let z=a.z0+.3;z<a.z1-.1;z+=.5)c.push([-100+Math.hypot(x-mid.x,z-mid.z),x,z])}
+    const c=[];if(k==="on")for(const o of st.items)if(holds(o.id)&&(!target||roomAt(st.rooms,o.x,o.z)===st.part)){const a=area(o);for(let x=a.x0+.4;x<a.x1-.2;x+=.5)for(let z=a.z0+.3;z<a.z1-.1;z+=.5)c.push([-100+Math.hypot(x-mid.x,z-mid.z),x,z])}
     for(const q of target?[target]:st.rooms)for(let x=q.x0+.5;x<q.x1;x+=.5)for(let z=q.z0+.5;z<q.z1;z+=.5)c.push([Math.hypot(x-mid.x,z-mid.z),x,z]);c.sort((a,b)=>a[0]-b[0]);
-    for(const [n,x,z] of c.slice(0,1800)){i.x=x;i.z=z;if(n<0?whyBad(i)==="":clampItem(i,true)&&(!target||roomAt(st.rooms,i.x,i.z)===st.focus)&&!whyBad(i))return true}return false}
+    for(const [n,x,z] of c.slice(0,1800)){i.x=x;i.z=z;if(n<0?whyBad(i)==="":clampItem(i,true)&&(!target||roomAt(st.rooms,i.x,i.z)===st.part)&&!whyBad(i))return true}return false}
   function addItem(id){const t=tw(),inv=t.inv=t.inv&&typeof t.inv==="object"?t.inv:{},it=item(id);
-    if(!st.edit||!it)return;
+    if(!st.edit||!it||extra(id).zone!==st.zone)return;
     if(id==="door"||id==="window")return;if(id==="stairs"&&(st.stair||st.level))return C.toast("One staircase per house");
     if(st.items.length>=150){C.toast("This room is full");return}
     const i={id,x:0,z:0,r:0,m:0};if(id!=="stairs"&&!findPlace(i))return C.toast(dim(id).kind==="wall"?"No free wall for it":"No free space for it. Move something first");
@@ -437,19 +513,20 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   const stairFits=i=>{const u=st.h.fl[1];if(!u)return true;const rx=i.r%2?2:1,rz=i.r%2?1:2;return u.rooms.some(q=>i.x-rx>=q.x0-.05&&i.x+rx<=q.x1+.05&&i.z-rz>=q.z0-.05&&i.z+rz<=q.z1+.05)};
   /* ---------------- drawing rooms on the plan ---------------- */
   const GS=20;
-  function openPlan(){select(null);opSel(null);write();const h=st.h,pl=h.pl,m=1.2,b=st;
+  function openPlan(deck=false){st.drawingDeck=deck;select(null);opSel(null);write();const h=st.h,pl=h.pl,m=1.2,b=st;
     /* show the part of the plot around the house, never a tiny whole plot */
     const v=st.level?{x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1}:{x0:pl.x0,x1:pl.x1,z0:pl.z0,z1:pl.z1};
+    if(deck){v.x0-=3;v.x1+=3;v.z0-=3;v.z1+=3}
     if(st.level)h.fl[0].rooms.forEach(q=>{v.x0=Math.min(v.x0,q.x0);v.x1=Math.max(v.x1,q.x1);v.z0=Math.min(v.z0,q.z0);v.z1=Math.max(v.z1,q.z1)});
     else{v.x0=Math.max(v.x0,b.x0-10);v.x1=Math.min(v.x1,b.x1+10);v.z0=Math.max(v.z0,b.z0-10);v.z1=Math.min(v.z1,b.z1+10)}
     plan={x0:v.x0-m,x1:v.x1+m,z0:v.z0-m,z1:v.z1+m,ax:st.rooms[0].x0,az:st.rooms[0].z0,pick:null,sel:-1,drag:null};
-    $(".rm-build-card header b").textContent=st.level?"Draw a room upstairs":"Draw a room";
+    $(".rm-build-card header b").textContent=deck?"Draw a balcony":st.level?"Draw a room upstairs":"Draw a room";
     $(".rm-build-grid").setAttribute("viewBox",`0 0 ${(plan.x1-plan.x0)*GS} ${(plan.z1-plan.z0)*GS}`);$(".rm-build").hidden=false;drawPlan()}
   function closeRoomBuilder(){$(".rm-build").hidden=true;plan=null}
   function planPt(e){const svg=$(".rm-build-grid"),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:Math.max(plan.x0,Math.min(plan.x1,q.x/GS+plan.x0)),z:Math.max(plan.z0,Math.min(plan.z1,q.y/GS+plan.z0))}}
   /* edges stick to whole squares, or to a wall that is already there */
   function stick(v,k){const o=k==="x"?plan.ax:plan.az;let b=o+Math.round(v-o),d=.62;const rs=st.rooms.concat(st.level?st.h.fl[0].rooms:[]);for(const q of rs)for(const e of [q[k+"0"],q[k+"1"]])if(Math.abs(e-v)<d){d=Math.abs(e-v);b=e}return b}
-  function rectOf(a,b){const x0=stick(Math.min(a.x,b.x),"x"),x1=stick(Math.max(a.x,b.x),"x"),z0=stick(Math.min(a.z,b.z),"z"),z1=stick(Math.max(a.z,b.z),"z");return{x0,x1,z0,z1,w:0,f:0,p:0}}
+  function rectOf(a,b){const x0=stick(Math.min(a.x,b.x),"x"),x1=stick(Math.max(a.x,b.x),"x"),z0=stick(Math.min(a.z,b.z),"z"),z1=stick(Math.max(a.z,b.z),"z");return{x0,x1,z0,z1,w:0,f:0,p:0,...(st.drawingDeck?{deck:1}:{})}}
   function planDown(e){const p=planPt(e),q=plan.pick;plan.sel=-1;
     if(q){const g=1.3,nx=p.x>q.x0-g&&p.x<q.x1+g,nz=p.z>q.z0-g&&p.z<q.z1+g;if(nx&&nz){const near=(v,a,b)=>Math.min(Math.abs(v-a),Math.abs(v-b))>Math.min(g,(b-a)/3)?0:Math.abs(v-a)<Math.abs(v-b)?-1:1;plan.drag={p,q:{...q},sx:near(p.x,q.x0,q.x1),sz:near(p.z,q.z0,q.z1)};return}}
     plan.drag={p,draw:1,tap:roomAt(st.rooms,p.x,p.z)};plan.pick=null}
@@ -470,23 +547,33 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     else if(plan.sel>=0){const q=st.rooms[plan.sel];stt.textContent=`${num(q.x1-q.x0)} × ${num(q.z1-q.z0)} squares`;ok.hidden=true;rm.hidden=false;rm.textContent=q.p?`Remove · get ${fmt(q.p)} back`:"Remove room"}
     else stt.textContent=st.level?"Drag on the light part to draw a room. Tap a room to remove it":"Drag next to your house to draw a room. Tap a room to remove it";
     $(".rm-build-grid").innerHTML=s}
-  function buildRoom(){const r=plan&&plan.pick;if(!r)return;const why=whyNot(st.h,st.level,r);if(why)return C.toast(why);const pr=priceOf(r);
+  function yardConflict(q){
+    return (st.home.yard?.it||[]).some(row=>{
+      const [id,x,z,r]=row.split(":");return item(id)&&touch(q,area({id,x:+x/10,z:+z/10,r:+r}),.05)
+    });
+  }
+  function buildRoom(){const r=plan&&plan.pick;if(!r)return;const why=whyNot(st.h,st.level,r);if(why)return C.toast(why);
+    if(!st.level&&yardConflict(r))return C.toast("Move the garden pieces here before building");
+    const pr=priceOf(r);
     if(!J.spend||!J.spend(pr,"room:new:"+st.pid+":"+Date.now()))return C.toast(`You need ${fmt(pr)} coins for this room. Win more in the games!`);C.paintCoins&&C.paintCoins();
     const near=st.rooms.map((q,i)=>({q,d:Math.hypot((q.x0+q.x1-r.x0-r.x1)/2,(q.z0+q.z1-r.z0-r.z1)/2)})).sort((a,b)=>a.d-b.d)[0].q;r.w=near.w;r.f=near.f;r.p=pr;
-    putRoom(st.h,st.level,r);closeRoomBuilder();redo();C.toast("Your new room is ready!")}
+    if(r.deck)r.f=0;
+    putRoom(st.h,st.level,r);
+    if(r.deck)st.fl.ops=st.fl.ops.filter(o=>o.k!=="w"||!opsOnDeck(o));closeRoomBuilder();redo();C.toast("Your new room is ready!")}
   function dropRoom(){const i=plan?plan.sel:-1,q=st.rooms[i];if(!q)return;if(st.rooms.length<2)return C.toast("A home needs at least one room");
     if(!st.level&&st.h.fl[1]&&st.h.fl[1].rooms.some(u=>overlap(u,q)))return C.toast("There's a room on top. Remove that one first");
     if(st.stair&&roomAt([q],st.stair.x,st.stair.z)>=0)return C.toast("The stairs are in this room. Move them first");
     const fl={rooms:st.rooms.filter(r=>r!==q),ops:st.fl.ops.map(o=>({...o}))};tidy(fl,st.level,st.h.pl);if(cutOff(fl,st.level,st.stair).length)return C.toast("Another room would lose its only way in. Add a door there first");
     const t=tw(),inv=t.inv=t.inv||{};st.items=st.items.filter(o=>{if(o.id==="stairs"||roomAt([q],o.x,o.z)<0)return true;if(item(o.id)[2])inv[o.id]=Math.min(99,(inv[o.id]|0)+1);if(o.g)G.remove(o.g);return false});
     st.fl.ops=fl.ops;st.rooms.splice(i,1);if(q.p&&J.grant){J.grant("roomback:"+Date.now(),q.p);C.paintCoins&&C.paintCoins()}plan.sel=-1;redo();drawPlan();C.toast(q.p?`Room removed. ${fmt(q.p)} coins back`:"Room removed. Its furniture is in your storage")}
-  function redo(){st.part=0;layout();opSel(null);build();write();tray();C.onDeco?.(true)}
+  function redo(){st.part=0;layout();startTools();opSel(null);build();write();tray();C.onDeco?.(true)}
   /* ---------------- doors, windows and arches: slide them along the walls ---------------- */
   let OG=null;const OPN={d:"Door",w:"Window",a:"Wide arch"};
   function opGhost(o,ok){if(OG&&OG.parent!==G)OG=null;if(!o){if(OG)OG.visible=false;return}if(!OG){OG=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({transparent:true,opacity:.6,depthTest:false}));OG.renderOrder=8;G.add(OG)}
     OG.visible=true;const w=HW[o.k]*2,lo=o.k==="w"?.78:0,hi=o.k==="w"?2.8:3;OG.scale.set(o.axis==="x"?.42:w,hi-lo,o.axis==="x"?w:.42);OG.position.set(o.axis==="x"?o.at:o.pos,(hi+lo)/2,o.axis==="x"?o.pos:o.at);OG.material.color.set(ok===undefined?"#F5C542":ok?"#2fdc6a":"#ff4a4a")}
   function opSel(o){if(!st)return;st.op=o;opGhost(o);const s=$(".rm-sel");if(o){if(st.sel)select(null);s.classList.add("on");s.querySelector("b").textContent=OPN[o.k];$("[data-r=rot]").hidden=true;$("[data-r=store]").textContent="Remove"}else if(!st.sel)s.classList.remove("on")}
-  function addOp(k){const cx=(st.x0+st.x1)/2,cz=(st.z0+st.z1)/2,base=k==="a"?{rooms:st.rooms,ops:st.fl.ops.filter(o=>o.k!=="d"||isOut(wallOf(st.walls,o)))}:st.fl,o=freeWall(base,k,cx,k==="a"?cz:cz-st.D/2,st.level,st.h.pl);if(!o)return C.toast(k==="a"?"First build a room next to this one":k==="d"&&st.level?"Upstairs, doors go between two rooms":"No free wall for it");if(k==="a")/* the arch takes the place of the door on that wall */st.fl.ops=st.fl.ops.filter(q=>base.ops.includes(q)||!(q.axis===o.axis&&Math.abs(q.at-o.at)<.06&&Math.abs(q.pos-o.pos)<HW.a+HW.d+.12));st.fl.ops.push(o);build();write();opSel(o);C.toast("Slide it along the walls")}
+  function opsOnDeck(o){const w=wallOf(wallsOf(st.rooms),o);return w&&st.rooms[Math.max(w.lo,w.hi)].deck}
+  function addOp(k){const aim=camTarget(),cx=aim.x,cz=aim.z,base=k==="a"?{rooms:st.rooms,ops:st.fl.ops.filter(o=>o.k!=="d"||isOut(wallOf(st.walls,o)))}:st.fl,o=freeWall(base,k,cx,cz,st.level,st.h.pl,w=>k!=="w"||!st.rooms[Math.max(w.lo,w.hi)].deck);if(!o)return C.toast(k==="a"?"First build a room next to this one":k==="d"&&st.level?"Upstairs, doors go between two rooms":"No free wall for it");if(k==="a")/* the arch takes the place of the door on that wall */st.fl.ops=st.fl.ops.filter(q=>base.ops.includes(q)||!(q.axis===o.axis&&Math.abs(q.at-o.at)<.06&&Math.abs(q.pos-o.pos)<HW.a+HW.d+.12));st.fl.ops.push(o);build();write();opSel(o);C.toast("Slide it along the walls")}
   function dropOp(){const o=st.op;if(!o)return;const fl={rooms:st.rooms,ops:st.fl.ops.filter(x=>x!==o)};if(o.k!=="w"&&cutOff(fl,st.level,st.stair).length)return C.toast("This is the only way in. Add another door first");st.fl.ops=fl.ops;opSel(null);build();write()}
   function opAt(e){const rc=C.cv.getBoundingClientRect(),v=new T.Vector3();let b=null;for(const o of st.fl.ops)for(const y of [.5,1.6]){v.set(o.axis==="x"?o.at:o.pos,y,o.axis==="x"?o.pos:o.at).project(C.cam());const d=Math.hypot((v.x*.5+.5)*rc.width+rc.left-e.clientX,(-v.y*.5+.5)*rc.height+rc.top-e.clientY);if(d<34&&(!b||d<b.d))b={d,o}}return b&&b.o}
   /* the wall under the finger, or the closest one to the spot on the floor */
@@ -496,51 +583,139 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   let TR=null,want=[],busy=0,eye=null;
   function shoot(id){if(!TR){const rr=ownGL(T,new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));rr.setSize(112,112);rr.outputColorSpace=T.SRGBColorSpace;rr.toneMapping=T.ACESFilmicToneMapping;rr.toneMappingExposure=1.05;
       const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x9988aa,1.5));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(3,5,4);s.add(dl);TR={rr,s,cm:new T.PerspectiveCamera(30,1,.05,100)}}
-    const {rr,s,cm}=TR,g=model(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.95,c.y+sz*.75,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);THUMB[id]=rr.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}
+    const {rr,s,cm}=TR,g=/^(window|stair)\d$/.test(id)?model0(id.startsWith("win")?"window":"stairs",+id.at(-1)):model(id);s.add(g);const bx=new T.Box3().setFromObject(g),c=bx.getCenter(new T.Vector3()),sz=bx.getSize(new T.Vector3()).length();cm.position.set(c.x+sz*.95,c.y+sz*.75,c.z+sz*1.25);cm.lookAt(c);rr.render(s,cm);THUMB[id]=rr.domElement.toDataURL("image/png");s.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}
   function work(){busy=0;const t=performance.now();while(want.length&&performance.now()-t<14){const im=want.shift(),id=im.dataset.th;try{if(!THUMB[id])shoot(id);im.src=THUMB[id]}catch(e){}}if(want.length)busy=requestAnimationFrame(work)}
   function thumbs(){THUMB=THUMB||{}}
   function pics(body){if(eye)eye.disconnect();want=[];eye=new IntersectionObserver(l=>{l.forEach(x=>{if(x.isIntersecting){eye.unobserve(x.target);want.push(x.target)}});if(want.length&&!busy)busy=requestAnimationFrame(work)},{root:body,rootMargin:"0px 260px"});body.querySelectorAll("img[data-th]").forEach(m=>eye.observe(m))}
   const pic=id=>THUMB[id]?`<img alt="" src="${THUMB[id]}">`:`<img alt="" data-th="${id}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`;
   function fthumbs(){if(FTHUMB)return;FTHUMB={};FLOORS.forEach(f=>{const c=floorCanvas(f[2],f[3]),s=document.createElement("canvas");s.width=s.height=64;s.getContext("2d").drawImage(c,0,0,128,128,0,0,64,64);FTHUMB[f[0]]=s.toDataURL()})}
-  const search=$(".rm-search");
-  function filterTray(){
-    const query=search.value.trim().toLowerCase(),body=$(".rm-body");
-    let found=false;
-    for(const tile of body.querySelectorAll(".rm-tile,.rm-sw")){
-      tile.hidden=!tile.textContent.toLowerCase().includes(query);
-      if(!tile.hidden)found=true;
-    }
-    body.querySelector(".rm-empty")?.remove();
-    if(query&&!found)body.insertAdjacentHTML("beforeend",'<p class="rm-note rm-empty">No matches in this category</p>');
+  const search=$(".rm-search"),index=$(".rm-index"),filter=$(".rm-filter");
+  const roomNames=["Bedroom","Living","Kitchen","Bathroom","Electronics"];
+  const typeNames=["Seats","Sofa","Armchair","Bed","Storage","Tables","Lighting","Mirrors","Rugs","Plants","Decor","Other"];
+  const buildNames=["Rooms & walls","Doors & windows","Stairs","Wall paint","Flooring","Exterior","Roof","Outdoors"];
+  const filters={Room:roomNames,Type:typeNames,Set:styles.map(s=>s[0]),Collection:["Fancy",...ALLTABS.map(q=>q[1])],Storage:["Stored"],Build:buildNames};
+  const products=ITEMS.filter(([id])=>!["stairs","door","window"].includes(id)).map(row=>{
+    const [id,name,,,fancy,tab]=row,meta=classify(id,name,tab,groupOf(id),extra(id));
+    return {row,...meta,collection:fancy?"Fancy":ALLTABS.find(t=>t[0]===tab)?.[1]};
+  });
+  const retired=new Set("bt_mat bt_basket ft_bean bt141 bt151 bt161 fn111 fn121 fn181 fc031 fc101 fc131 fc181 xm051 xm091 xm101 xm151 dc011 dc021 dc111 dc171 mx031 mx041 mx091 mx101 ne031 ne041 ne051 ne081 ft001 ft051 ft061 ft121 ft151 el001 el011 el131 el181 el191 kt141 lv051 lv091 lv101 lv131".split(" ").concat(["sofa","armchair","bed","wardrobe","chair","ctable","dtable","bd_night","bd_dresser","bd_single","bd_double"]));
+  function fill(select,options,current){
+    select.innerHTML=options.map(v=>`<option${v===current?" selected":""}>${esc(v)}</option>`).join("");
   }
-  search.addEventListener("keydown",e=>e.stopPropagation());
-  search.addEventListener("input",()=>{filterTray();$(".rm-body").scrollLeft=0});
-  function tray(){if(!st||!st.deco)return;ui.querySelectorAll(".rm-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.rt===st.tab));const body=$(".rm-body"),t=tw(),inv=t.inv||{},os=ownedSet(),sl=body.scrollLeft;
-    const cur0=st.rooms[st.part]||st.rooms[0];const chips=()=>st.rooms.length>1?st.rooms.map((q,i)=>`<button class="rm-chip ${i===st.part?"on":""}" data-part="${i}">Room ${i+1}</button>`).join(""):"";
-    if(st.mode==="build"){thumbs();const ic=d=>`<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><g fill="none" stroke="#1a0f3a" stroke-width="3" stroke-linejoin="round">${d}</g></svg>`,T1=(d,i,n,t,c="")=>`<button class="rm-tile bt ${c}" ${d}>${i}<b>${n}</b><span>${t}</span></button>`,im=pic;
-      body.innerHTML=T1("data-bd=\"plan\"",ic('<path fill="#ffe9b8" d="M6 8h20v32H6z"/><path fill="#5be37d" stroke-dasharray="4 3" d="M26 14h17v18H26z"/>'),"Draw a room",fmt(SQUARE)+" a square","big")+T1('data-bd="d"',im("door"),"Door","Free")+T1('data-bd="w"',im("window"),"Window","Free")+T1('data-bd="a"',ic('<path fill="#f3e6cc" d="M4 8h40v32h-7V22a13 13 0 00-26 0v18H4z"/>'),"Wide arch","Free")
-        +(st.stair?T1('data-r="level"',im("stairs"),st.level?"Downstairs":"Upstairs","Change floor"):T1('data-add="stairs"',im("stairs"),"Stairs","Free"))
-        +T1('data-bd="s0"',ic('<path fill="#ecd9ae" d="M9 22h30v19H9z"/><path fill="#d9593d" d="M4 23L15 9h18l11 14z"/><path fill="#7a4a2a" d="M20 41V31a4 4 0 018 0v10z"/>'),"Stone house",st.h.sty?"Free":"Now",st.h.sty?"":"on")+T1('data-bd="s1"',ic('<path fill="#fff" d="M7 14h34v27H7z"/><path fill="#cfd4de" d="M4 10h40v6H4z"/><path fill="#8fd0f0" d="M12 21h14v10H12z"/><path fill="#2b2f3a" d="M31 24h6v17h-6z"/>'),"Modern house",st.h.sty?"Now":"Free",st.h.sty?"on":"");
-      pics(body);chipsRow([]);body.scrollLeft=st.lastTab==="build"?sl:0;st.lastTab="build";return}
-    const gs=GROUPS[st.tab]||[];if(gs.length&&!gs.includes(st.grp))st.grp=gs[0];chipsRow(gs);
-    if(st.tab==="furn"||st.tab==="fancy"||ALLTABS.some(x=>x[0]===st.tab)){thumbs();body.innerHTML=ITEMS.filter(x=>!["stairs","door","window"].includes(x[0])).filter(x=>ALLTABS.some(y=>y[0]===st.tab)?x[5]===st.tab:!x[5]&&!!x[4]===(st.tab==="fancy")).filter(x=>!gs.length||groupOf(x[0])===st.grp).map(([id,nm,pr])=>{const n=inv[id]|0;return `<button class="rm-tile ${st.tab==="fancy"?"fancy":""}" data-add="${id}">${pic(id)}<b>${esc(nm)}</b><span>${n?`In storage ×${n}`:TROPHY.has(id)?esc(TROPHY.get(id)):PRIZE.has(id)?fmt(pr)+" tickets":pr?fmt(pr):"Free"}</span></button>`}).join("")}
-    if(st.tab==="walls")body.innerHTML=chips()+WALLS.map((w,i)=>{const has=!w[3]||os.has(w[0]),cur=cur0.w===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="w:${i}"><i style="background:${w[2]}"></i><b>${esc(w[1])}</b><span>${cur?"Now":has?"Use":fmt(w[3])}</span></button>`}).join("");
-    if(st.tab==="floors"){fthumbs();body.innerHTML=chips()+FLOORS.map((f,i)=>{const has=!f[4]||os.has(f[0]),cur=cur0.f===i;return `<button class="rm-sw ${cur?"on":""}" data-paint="f:${i}"><i style="background:url(${FTHUMB[f[0]]}) center/cover"></i><b>${esc(f[1])}</b><span>${cur?"Now":has?"Use":fmt(f[4])}</span></button>`}).join("")}
-    const key=st.tab+(gs.length?st.grp:"");
-    if(key!==st.lastTab)search.value="";
-    if(search.value)filterTray();
-    pics(body);body.scrollLeft=key===st.lastTab?sl:0;st.lastTab=key}
-  const GROUPS={furn:[...new Set([...FURN.map(x=>x[3]),"Collection"])]};
-  function chipsRow(gs){const c=$(".rm-groups");c.hidden=!gs.length;ui.classList.toggle("grp",!!gs.length);c.innerHTML=gs.map(g=>`<button data-grp="${g}" class="${g===st.grp?"on":""}">${g}</button>`).join("")}
-
+  index.onchange=()=>{st.browse=index.value;st.category=filters[st.browse][0];search.value="";tray()};
+  filter.onchange=()=>{st.category=filter.value;search.value="";tray()};
+  search.onkeydown=e=>e.stopPropagation();
+  search.oninput=()=>tray();
+  function inventoryTiles(inv){
+    const result=[],query=search.value.toLowerCase().trim();
+    for(const p of products){
+      const [id,name,price]=p.row,n=inv[id]|0;
+      if(extra(id).zone!==st.zone)continue;
+      if(query&&!name.toLowerCase().includes(query))continue;
+      if(st.browse==="Storage"&&!st.zone){if(!n)continue}
+      else if(!st.zone){
+        // Old palette variants stay usable through storage and in existing houses.
+        if(retired.has(id)||/^bd\d{3}$/.test(id))continue;
+        if(/^[a-z]{2}\d{3}$/.test(id)&&(+id.slice(2)-1)%10!==0)continue;
+        if(!query){
+          if(st.browse==="Room"&&p.room!==st.category)continue;
+          if(st.browse==="Set"&&p.set!==st.category)continue;
+          if(st.browse==="Collection"&&p.collection!==st.category)continue;
+          if(st.browse==="Type"&&!(st.category==="Other"?!typeNames.some(t=>matchesType(t,p.type)):matchesType(st.category,p.type)))continue;
+        }
+      }
+      const label=n?"Stored ×"+n:TROPHY.has(id)?esc(TROPHY.get(id)):PRIZE.has(id)?fmt(price)+" tickets":fmt(price)+" coins";
+      result.push(`<button class="rm-tile" data-add="${id}" title="${esc(name)}">${pic(id)}<b>${esc(name)}</b><span>${label}</span></button>`);
+    }
+    return result.join("")||'<p class="rm-empty">No matching items</p>';
+  }
+  function buildTiles(os){
+    const tile=(attr,icon,title,sub="",active=false)=>`<button class="rm-tile ${active?"on":""}" ${attr}>${icon.startsWith("<")?icon:'<i class="glyph">'+icon+'</i>'}<b>${title}</b><span>${sub}</span></button>`;
+    const options=key=>finishes[key].map(([label,color],i)=>tile(`data-finish="${key}" data-n="${i}"`,key==="window"||key==="stair"?pic(key+i):`<i class="swatch" style="background:${color}"></i>`,label,(st.home[key]||0)===i?"Current":"Apply",(st.home[key]||0)===i)).join("");
+    switch(st.category){
+      case "Rooms & walls":return tile('data-bd="plan"',"▧","Draw room",fmt(SQUARE)+" / tile")+tile('data-split="x"',"◫","Divide ↔","With door")+tile('data-split="z"',"⊟","Divide ↕","With door")+tile('data-join="1"',"▭","Join rooms","Remove wall")+(st.level?tile('data-deck="1"',"▥","Balcony","Draw upstairs"):"");
+      case "Doors & windows":return tile('data-bd="d"',pic("door"),"Door","Add")+tile('data-bd="a"',"∩","Wide arch","Add")+tile('data-bd="w"',pic("window"),"Window","Add")+options("window");
+      case "Stairs":return (st.stair?tile('data-r="level"',"↕",st.level?"Downstairs":"Upstairs","Change floor"):tile('data-add="stairs"',pic("stairs"),"Add stairs","Free"))+options("stair");
+      case "Exterior":return options("facade");
+      case "Roof":return options("roof");
+      case "Outdoors":return tile('data-zone="yard"',"♣","Garden","Patio & pool")+tile('data-zone="garage"',"⚙","Garage","Workshop")+(st.level?tile('data-deck="1"',"▥","Balcony","Draw upstairs"):"");
+      default:{
+        const wall=st.category==="Wall paint",key=wall?"w":"f",list=wall?WALLS:FLOORS;
+        if(!wall)fthumbs();
+        return list.map((a,i)=>{
+          const now=st.rooms[st.part][key]===i,paid=os.has(a[0])||!a.at(-1);
+          const bg=wall?a[2]:`url(${FTHUMB[a[0]]}) center/cover`;
+          return tile(`data-paint="${key}:${i}"`,`<i class="swatch" style="background:${bg}"></i>`,esc(a[1]),now?"Current":paid?"Use":fmt(a.at(-1)),now)
+        }).join("");
+      }
+    }
+  }
+  function tray(){
+    if(!st?.deco)return;
+    const build=st.mode==="build",body=$(".rm-body"),old=body.scrollTop;
+    thumbs();
+    if(build)st.browse="Build";
+    else if(!st.browse||st.browse==="Build")st.browse="Room";
+    const options=filters[st.browse];
+    if(!options.includes(st.category))st.category=options[0];
+    fill(index,build?["Build"]:["Room","Type","Set","Collection","Storage"],st.browse);
+    fill(filter,options,st.category);
+    index.hidden=build||!!st.zone;filter.hidden=!!st.zone;search.hidden=build;
+    $(".switch").textContent=st.zone?"House":build?"Buy":"Build";
+    const key=[st.zone,st.browse,st.category,search.value].join("/");
+    body.innerHTML=build?buildTiles(ownedSet()):inventoryTiles(tw().inv||{});
+    body.scrollTop=key===st.lastTab?old:0;st.lastTab=key;pics(body)
+  }
+  function partition(axis){
+    const i=st.part,room=st.rooms[i],fl=structuredClone(st.fl),q=fl.rooms[i];
+    if(room.deck)return C.toast("Choose an indoor room");
+    if(axis){
+      const at=Math.round((st.center?.[axis]??(q[axis+"0"]+q[axis+"1"])/2)*2)/2;
+      if(fl.rooms.length>=24||Math.min(at-q[axis+"0"],q[axis+"1"]-at)<2)return C.toast("Center the view at least two tiles from each edge");
+      if(st.items.some(o=>{const a=area(o);return roomAt(st.rooms,o.x,o.z)===i&&a[axis+"0"]<at&&a[axis+"1"]>at}))return C.toast("Move furniture away from the new wall first");
+      const b={...q,[axis+"0"]:at,p:0};q[axis+"1"]=at;
+      fl.rooms.push(b);
+      const other=axis==="x"?"z":"x";
+      fl.ops.push({axis,at,pos:(q[other+"0"]+q[other+"1"])/2,k:"d"});
+    }else{
+      const w=st.walls.find(w=>{
+        if(isOut(w)||![w.lo,w.hi].includes(i))return false;
+        const r=fl.rooms[w.lo===i?w.hi:w.lo],k=w.axis==="x"?"z":"x";
+        return !r.deck&&r[k+"0"]===q[k+"0"]&&r[k+"1"]===q[k+"1"];
+      });
+      if(!w)return C.toast("Select a room with a matching full-length wall");
+      const j=w.lo===i?w.hi:w.lo,r=fl.rooms[j],a=w.axis;
+      q[a+"0"]=Math.min(q[a+"0"],r[a+"0"]);q[a+"1"]=Math.max(q[a+"1"],r[a+"1"]);
+      q.p=(q.p||0)+(r.p||0);fl.rooms.splice(j,1);
+    }
+    tidy(fl,st.level,st.h.pl);
+    if(cutOff(fl,st.level,st.stair).length||fl.ops.length>90)return C.toast("Leave a way into every room");
+    select(null);st.fl=st.h.fl[st.level]=fl;st.rooms=fl.rooms;redo();
+  }
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
+    if(d.r==="fold"){b.textContent=ui.classList.toggle("compact")?"⌃":"⌄";return}
+    if(d.r==="switch"){
+      if(st.zone){switchZone(undefined);return}
+      select(null);opSel(null);search.value="";
+      st.mode=st.mode==="build"?"deco":"build";
+      ui.classList.toggle("bld",st.mode==="build");tray();return
+    }
+    if(d.zone){switchZone(d.zone);return}
+    if(d.deck){openPlan(true);return}
+    if(d.split||d.join){partition(d.split);return}
+    if(d.finish){
+      const k=d.finish;st.home[k]=+d.n;st.dirty=true;
+      if(k==="roof")st.h.sty=+d.n===4?1:0;
+      delete THUMB.window;delete THUMB.stairs;select(null);opSel(null);build();write();tray();
+      C.toast(k==="facade"||k==="roof"?"Applied to the street view":"Applied throughout the house");return
+    }
     if(d.build==="cancel"){closeRoomBuilder();return}if(d.build==="confirm"){buildRoom();return}if(d.build==="remove"){dropRoom();return}
-    if(d.bd){if(d.bd==="plan")openPlan();else if(d.bd[0]==="s"){st.h.sty=+d.bd[1];write();tray();if(st.level)build();C.toast(st.h.sty?"Modern look. See it from the street":"Stone and red roof. See it from the street")}else addOp(d.bd);return}
+    if(d.bd){if(d.bd==="plan")openPlan();else addOp(d.bd);return}
     if(d.r==="undo"||d.r==="redo"){restoreHistory(d.r==="redo");return}
     if(d.r==="plus"||d.r==="minus"){C.onZoom?.(d.r==="plus"?.8:1.25);return}
     if(d.r==="build"){setDeco(true,"build");return}
     if(d.r==="level"){changeFloor();return}if(d.r==="out"){C.onExit&&C.onExit();return}if(d.r==="deco"){setDeco(!st.deco);return}if(d.r==="invite"){C.onInvite&&C.onInvite();return}if(d.r==="rot"){rotSel();return}if(d.r==="store"){st.op?dropOp():storeSel();return}
-    if(d.grp){st.grp=d.grp;tray();return}if(d.rt){st.tab=d.rt;tray();return}if(d.add){addItem(d.add);return}if(d.part!=null){focusRoom(+d.part);return}
+    if(d.add){addItem(d.add);return}if(d.part!=null){focusRoom(+d.part);return}
     if(d.paint){const [k,i]=d.paint.split(":");paint(k,+i);return}});
 
   const buildSvg=$(".rm-build-grid");
@@ -555,11 +730,11 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
   function pickItem(e){ray.setFromCamera(ndc(e),C.cam());const hs=ray.intersectObjects(st.items.filter(i=>i.g.visible).map(i=>i.g),true);if(!hs.length)return null;let o=hs[0].object;return st.items.find(i=>{let p=o;while(p){if(p===i.g)return true;p=p.parent}return false})||null}
   function tableAt(e,i){ray.setFromCamera(ndc(e),C.cam());const h=ray.intersectObjects(st.items.filter(o=>o!==i&&holds(o.id)&&o.g.visible).map(o=>o.g),true)[0];return h?{x:h.point.x,z:h.point.z,table:1}:null}
   function floorAt(e){ray.setFromCamera(ndc(e),C.cam());return ray.ray.intersectPlane(pl,hitP)?hitP.clone():null}
-  C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};
-    if(st.mode==="build"){const o=opAt(e);if(o){e.stopPropagation();e.preventDefault();opSel(o);drag={o,id:e.pointerId,to:null,x:e.clientX,y:e.clientY};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}return}}
+  C.cv.addEventListener("pointerdown",e=>{if(!st||!st.deco||st.orbit||st.panOnly||e.shiftKey||e.button===2)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if(st.mode==="build"){const o=opAt(e);if(o){e.stopImmediatePropagation();e.preventDefault();opSel(o);drag={o,id:e.pointerId,to:null,x:e.clientX,y:e.clientY};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}return}}
     const i=pickItem(e);if(!i||st.mode==="build"&&i.id!=="stairs")return;
-    e.stopPropagation();e.preventDefault();if(st.level&&i.id==="stairs"){C.toast("Move the stairs from downstairs");return}select(i);const f=floorAt(e);drag={i,sx:i.x,sz:i.z,sr:i.r,sw:i.wall,on:st.items.filter(q=>q.base===i).map(q=>({q,dx:q.x-i.x,dz:q.z-i.z})),id:e.pointerId,ox:f?i.x-f.x:0,oz:f?i.z-f.z:0,moved:false};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}},true);
-  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();if(drag.o){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.to)return;const f=wallPoint(e);if(!f)return;const s=spotNear(st.fl,drag.o.k,f.x,f.z,st.level,st.h.pl,drag.o);if(s){drag.to=s;opGhost(s,s.ok)}return}const i=drag.i,k=dim(i.id).kind;if(!drag.moved&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;
+    e.stopImmediatePropagation();e.preventDefault();if(st.level&&i.id==="stairs"){C.toast("Move the stairs from downstairs");return}select(i);const f=floorAt(e);drag={i,sx:i.x,sz:i.z,sr:i.r,sw:i.wall,on:st.items.filter(q=>q.base===i).map(q=>({q,dx:q.x-i.x,dz:q.z-i.z})),id:e.pointerId,ox:f?i.x-f.x:0,oz:f?i.z-f.z:0,moved:false};try{C.cv.setPointerCapture(e.pointerId)}catch(_){}},true);
+  C.cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();if(drag.o){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.to)return;const f=wallPoint(e);if(!f)return;const s=spotNear(st.fl,drag.o.k,f.x,f.z,st.level,st.h.pl,drag.o);if(s){if(s.k==="w"&&opsOnDeck(s))s.ok=false;drag.to=s;opGhost(s,s.ok)}return}const i=drag.i,k=dim(i.id).kind;if(!drag.moved&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5)return;
     if(k==="wall"){const f=wallPoint(e);if(!f||!hang(i,f,C.cam().position))return}
     else{const f=(k==="on"&&tableAt(e,i))||floorAt(e);if(!f)return;const t=f.table;i.x=f.x+(t?0:drag.ox);i.z=f.z+(t?0:drag.oz);if(t){i.x=Math.round(i.x*4)/4;i.z=Math.round(i.z*4)/4}else clampItem(i,true);
       if(k==="on"){const u=under(i);i.y=u?u.y:0}}
@@ -569,7 +744,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(st&&st.deco&&down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&(st.sel||st.op)){select(null);opSel(null)}down=null};
   C.cv.addEventListener("pointerup",up,true);C.cv.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){const g=drag;drag=null;if(st&&g.i&&g.bad){g.i.x=g.sx;g.i.z=g.sz;g.i.r=g.sr;g.i.wall=g.sw;put(g.i);g.on.forEach(o=>{o.q.x=g.i.x+o.dx;o.q.z=g.i.z+o.dz;put(o.q)});settle();ring()}if(st&&st.op)opSel(st.op);write()}},true);
 
-  return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
+  return {enter,exit,changeFloor,clamp,bubOpen,bubClose,pickAt,pan,camTarget,focusBounds,cut,setDeco,get deco(){return !!(st&&st.deco)},get on(){return !!st},size:()=>st?Math.max(st.W,st.D*1.6):10,
     _st:()=>st,_dim:id=>dim(id),_hang:(i,f)=>hang(i,f,{x:0,z:0}),_group:()=>G,isLamp,toggleLamp,_add:addItem,_why:whyBad,_area:area,_paint:paint,_op:addOp,_plan:openPlan,_put:r=>{openPlan();plan.pick=r;buildRoom()},_sel:select,_rot:rotSel,_store:storeSel}}
 
 export const CSS=`
@@ -580,7 +755,7 @@ export const CSS=`
   #avs .avs-plaza .rm-ui.deco .rm-bar .rm-b{font-size:13px;padding:6px}
   #avs .avs-plaza .rm-ui.deco .rm-tools .rm-b{min-width:30px;padding:6px 4px}
 }
-.rm-ui.deco:not(.bld) .rm-tools{position:absolute;display:flex;gap:4px;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6}
+.rm-ui.deco .rm-tools{position:absolute;display:flex;gap:4px;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6}
 #avs .avs-plaza .rm-tools .rm-b,.rm-focus{position:static;min-width:34px;padding:7px;font:700 13px Nunito,sans-serif;border:2px solid #1a0f3a;color:#1a0f3a;background:white;border-radius:12px}
 .rm-tools button:disabled{opacity:.5}
 .rm-search{position:sticky;left:0;z-index:1;width:86px;flex:none;background:white;border:2px solid #6b4ef0;border-radius:10px;font:16px Nunito,sans-serif;padding:0 5px}
@@ -644,4 +819,5 @@ export const CSS=`
 .avs-plaza.inroom .pz-rnd,.avs-plaza.inroom .pz-sc,.avs-plaza.inroom .pz-vw,.avs-plaza.inroom .pz-rt,.avs-plaza.inroom .pz-vis,.avs-plaza.inroom .pz-hint,.avs-plaza.inroom .pz-bk,.avs-plaza.inroom .pz-in{display:none!important}
 #avs .avs-plaza.deco .pz-em,#avs .avs-plaza.deco .pz-ch,.avs-plaza.deco .pz-joy,.avs-plaza.deco .pz-act{display:none!important}
 .avs-plaza .pz-in{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;padding:9px 18px;border-radius:18px;border:3px solid #1a0f3a;box-shadow:0 5px 0 #1a0f3a;background:#5be37d;color:#1a0f3a;font:400 17px "Lilita One","Nunito",sans-serif;white-space:nowrap}.avs-plaza .pz-in.on{display:flex}
+${shopCSS}
 `;

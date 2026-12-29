@@ -1,3 +1,4 @@
+import {editorView} from "./avview.js?v=1";
 import {own as ownGL} from "./judosfree.js?v=2";
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=7";
 import {makeLook,dress,waterMaterial} from "./judoslook.js?v=11";
@@ -13,8 +14,8 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
 /* Judos · Judosville, the town of Judos. Your avatar, the characters you made and real players you've played with hang out together.
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
-import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=26";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=32";
+import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=27";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=33";
 import {makeHall,HALL_CSS} from "./avhall.js?v=4";
 import {makeMuseum} from "./avmuseum.js?v=4";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
@@ -76,7 +77,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const TW=makeTown({T,J,day,ground:(x,z)=>GY(x,z),residents:RESIDENTS,news,visit:visitPlayer,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()}});
   if(!document.getElementById("rm-css")){const s=document.createElement("style");s.id="rm-css";s.textContent=RMCSS+HALL_CSS+CITY_CSS+SHOP_CSS;document.head.appendChild(s)}
   const tasks=mountTasks(box,J,(label,coins)=>{pcoin();C.paintCoins?.();C.toast(label+" · +"+coins+" coins")});
-  const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onZoom:k=>{dist=Math.max(5,Math.min(editorDistance()*1.4,dist*k))},onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
+  const RM=makeRoom({T,J,get day(){return day},onAir:d=>{if(!inRoom)return;sc.background&&sc.background.isColor&&sc.background.set(d.bot);sc.fog&&sc.fog.color.set(d.fog)},sc,box,cv,onPlaced:()=>tasks.add("decorate"),cam:()=>cam,toast:C.toast,paintCoins:()=>{pcoin();C.paintCoins&&C.paintCoins()},onLayout:frameStreet,onFloor:floorChanged,onExit:d=>leaveHouse(d),onInvite:()=>inviteSheet(),onZoom:editorZoom,onDeco:on=>{box.classList.toggle("deco",on);if(on){yaw=0;dist=editorDistance();pitch=1.1}else{dist=10;pitch=.8}}});
   /* the room you are in: a house, or the Town Hall */
   let HL=null,HTOWN=null,HMUS=null,HSHOP=null,fastTill=0;const ROOM=()=>inRoom&&inRoom.hall&&HL?HL:RM;
   let world=null;const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c),roughness:.8},o||{})),B=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
@@ -201,6 +202,8 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     world.position.set(-k*(S.ox+sign*q.x),-.26-s.level*3.4,-k*(S.oz+sign*q.z));
     // Keep the owner's garden visible. Only remove the building and its street label.
     for(const child of keep.shell)child.visible=false;
+    for(const child of q.g.children)if(child.userData.decorZone)child.visible=child.userData.decorZone!==s.zone;
+    if(s.zone==="garage")world.visible=false;else world.visible=true;
   }
   function floorChanged(level,x,z){
     if(level)tasks.add("upper");
@@ -293,12 +296,22 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   function liveCar(a,cr){if(a.cr===cr)return;a.cr=cr;if(a.car){a.g.remove(a.car);a.car.traverse(o=>o.geometry&&o.geometry.dispose());a.car=null}const [id,k]=String(cr||"").split(":");if(id!=="police"&&!CARS.some(c=>c[0]===id))return;const m=carModel(T,id,Math.max(0,Math.min(COLORS.length-1,k|0))),q=m.userData.seat;m.position.set(-q.x,0,-q.z);m.userData.night(day.night,true);a.g.add(m);a.car=m}
   /* camera: drag to turn, pinch / wheel to zoom, tap to meet someone */
   let yaw=0,dist=24,pitch=.5,view="top";const pts=new Map();let pinch=null,downAt=null;
-  r.domElement.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);downAt=[e.clientX,e.clientY,performance.now()];unlock();try{r.domElement.setPointerCapture(e.pointerId)}catch(_){}holdStart(e)});
-  r.domElement.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;if(HOLD&&HOLD.on){holdMove(e);return}if(HOLD&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10){clearTimeout(HOLD.t);HOLD=null}if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch!=null)dist=Math.max(5,Math.min(RM.deco?editorDistance()*1.4:30,dist-(d-pinch)*.03));pinch=d;return}
+  function editorZoom(k){dist=Math.max(4,Math.min(110,dist*k))}
+  editorView(T,r.domElement,cam,RM,{
+    zoom:editorZoom,
+    orbit(dx,dy){yaw-=dx*.008;pitch=Math.max(.55,Math.min(1.54,pitch+dy*.005))},
+    sync(){
+      const t=RM.camTarget(M0.g.position),d=cam.aspect<.9?dist*1.2:dist;
+      cam.position.set(t.x+d*Math.sin(yaw)*Math.cos(pitch),d*Math.sin(pitch),t.z+d*Math.cos(yaw)*Math.cos(pitch));
+      cam.lookAt(t.x,1.4,t.z);cam.updateMatrixWorld();
+    }
+  });
+  r.domElement.addEventListener("pointerdown",e=>{if(RM.deco)return;pts.set(e.pointerId,[e.clientX,e.clientY]);downAt=[e.clientX,e.clientY,performance.now()];unlock();try{r.domElement.setPointerCapture(e.pointerId)}catch(_){}holdStart(e)});
+  r.domElement.addEventListener("pointermove",e=>{if(RM.deco)return;const p=pts.get(e.pointerId);if(!p)return;if(HOLD&&HOLD.on){holdMove(e);return}if(HOLD&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10){clearTimeout(HOLD.t);HOLD=null}if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch!=null)dist=Math.max(5,Math.min(RM.deco?editorDistance()*1.4:30,dist-(d-pinch)*.03));pinch=d;return}
     yaw-=(e.clientX-p[0])*.008;pitch=Math.max(.12,Math.min(1.25,pitch+(e.clientY-p[1])*.004));pts.set(e.pointerId,[e.clientX,e.clientY])});
-  r.domElement.addEventListener("pointerup",e=>{pts.delete(e.pointerId);pinch=null;if(HOLD&&HOLD.on){holdEnd(e);downAt=null;return}if(HOLD){clearTimeout(HOLD.t);HOLD=null}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<8&&performance.now()-downAt[2]<400)tap(e);downAt=null});
-  r.domElement.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);pinch=null;if(HOLD){clearTimeout(HOLD.t);if(HOLD.on)holdEnd(e,1);HOLD=null}});
-  r.domElement.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(5,Math.min(RM.deco?editorDistance()*1.4:30,dist+Math.sign(e.deltaY)*.8))},{passive:false});
+  r.domElement.addEventListener("pointerup",e=>{if(RM.deco)return;pts.delete(e.pointerId);pinch=null;if(HOLD&&HOLD.on){holdEnd(e);downAt=null;return}if(HOLD){clearTimeout(HOLD.t);HOLD=null}if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<8&&performance.now()-downAt[2]<400)tap(e);downAt=null});
+  r.domElement.addEventListener("pointercancel",e=>{if(RM.deco)return;pts.delete(e.pointerId);pinch=null;if(HOLD){clearTimeout(HOLD.t);if(HOLD.on)holdEnd(e,1);HOLD=null}});
+  r.domElement.addEventListener("wheel",e=>{if(RM.deco)return;e.preventDefault();dist=Math.max(5,Math.min(RM.deco?editorDistance()*1.4:30,dist+Math.sign(e.deltaY)*.8))},{passive:false});
   const ray=new T.Raycaster();
   /* ---- hold a character, drag it onto Edit or Delete ---- */
   let HOLD=null;const gnd=new T.Plane(new T.Vector3(0,1,0),0),drop=box.querySelector(".pz-drop"),dE=drop.querySelector(".d-e"),dD=drop.querySelector(".d-d");
@@ -468,7 +481,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
     if(e==="cake"){const c=cakeMesh();c.position.set(0,1.05,.6);M0.g.add(c);say(M0,"The cake is ready!",3000);setTimeout(()=>{M0.g.remove(c);if(alive&&inRoom)say(M0,"Yum!",1800)},3800)}}
   function clampRoom(p){const s=RM._st&&RM._st();if(!s)return p;return{x:Math.max(s.x0+.45,Math.min(s.x1-.45,p.x)),z:Math.max(s.z0+.45,Math.min(s.z1-.45,p.z)),f:p.f}}
   /* the first bed of the house you are in: where somebody lies, and where they stand up */
-  function bedSpot(){const st=RM._st&&RM._st(),l=st&&(st.items||st.it)||[];for(const it of l){const c=(actsFor(it.id)||[]).find(x=>x.k==="sleep");if(!c)continue;const s=scaleOf(it.id),p=localPt(it,(c.p?c.p[0]:0)*s,(c.p?c.p[1]:.85)*s),o=clampRoom(localPt(it,0,radOf(it.id)+.8));return{x:p.x,z:p.z,f:p.f,yo:(c.yo||0)*s,out:o}}return null}
+  function bedSpot(){const st=RM._st&&RM._st(),l=st&&(st.items||st.it)||[];for(const it of l){const c=(actsFor(/^suite[0-9]0$/.test(it.id)?"bed":it.id)||[]).find(x=>x.k==="sleep");if(!c)continue;const s=scaleOf(it.id),p=localPt(it,(c.p?c.p[0]:0)*s,(c.p?c.p[1]:.85)*s),o=clampRoom(localPt(it,0,radOf(it.id)+.8));return{x:p.x,z:p.z,f:p.f,yo:(c.yo||0)*s,out:o}}return null}
   function useProp(it,cfg){const r=radOf(it.id);
     if(cfg.k==="tv"){const p=clampRoom(localPt(it,0,r+cfg.d));walkTo(p.x,p.z,()=>{M0.face=Math.atan2(it.x-M0.g.position.x,it.z-M0.g.position.z);M0.mode=0;Object.keys(keys).forEach(k=>{keys[k]=false});tasks.add("tv");say(M0,"Watching TV!",2200);watchTvOverlay(box.closest("#avs"),nameOf(it.id)||"Judos TV",{muted})});return}
     if(cfg.k==="play"){const p=clampRoom(localPt(it,0,r+cfg.d));walkTo(p.x,p.z,()=>{M0.face=Math.atan2(it.x-M0.g.position.x,it.z-M0.g.position.z);tvOverlay(box.closest("#avs"),"Pick a game",k=>{C.playGame&&C.playGame(k)})});return}
@@ -498,7 +511,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
       if(a===M0){if(M0.act||M0.walk)ROOM().bubOpen(M0.g.position.clone().setY(2.4),"You",[{k:"up",l:"Get up",ic:ICO.stop}],()=>cancelAct());return}
       if(a&&(a.kind==="live"||a.inHome)){loveMenu(a);return}}
     if(inRoom.hall){HL.bubClose();return}
-    const it=RM.pickAt(e);if(it){if(RM.isLamp(it.id))return RM.toggleLamp(it);if(it.id==="stairs")return RM.changeFloor();if(it.id==="door")return leaveHouse();const acts=actsFor(it.id);if(acts){RM.bubOpen(new T.Vector3(it.x,1.9,it.z),nameOf(it.id),acts.map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]})),k=>{const c=acts.find(x=>x.k===k);if(c)useProp(it,c)})}else toast_(nameOf(it.id));return}
+    const it=RM.pickAt(e);if(it){if(RM.isLamp(it.id))return RM.toggleLamp(it);if(it.id==="stairs")return RM.changeFloor();if(it.id==="door")return leaveHouse();const acts=actsFor(/^suite[0-9]0$/.test(it.id)?"bed":it.id);if(acts){RM.bubOpen(new T.Vector3(it.x,1.9,it.z),nameOf(it.id),acts.map(x=>({k:x.k,l:x.l,ic:ICO[x.ic]})),k=>{const c=acts.find(x=>x.k===k);if(c)useProp(it,c)})}else toast_(nameOf(it.id));return}
     RM.bubClose()}
   /* ---------------- townspeople, traffic and police ---------------- */
   function npcMenu(a,sub,opts,done){const o=document.createElement("div");o.className="avs-modal";o.innerHTML=`<div><p><b style="font-size:18px">${esc(a.name)}</b><br><span class="avs-note">${esc(sub||"")}</span></p><div class="col">${opts.map((q,i)=>`<button class="${i?"":"p"}" data-o="${i}">${esc(q.l)}</button>`).join("")}<button data-o="x">Bye</button></div></div>`;box.closest("#avs").appendChild(o);resetInput();o.onclick=e=>{const b=e.target.closest("[data-o]");if(!b&&e.target!==o)return;o.remove();const q=b&&opts[b.dataset.o];if(q)q.f();else done()}}
