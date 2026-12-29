@@ -15,7 +15,7 @@ import {skyWeather,weatherOptions} from "./avweather.js?v=4";
    Judosville is free; other sceneries are bought with coins. Pure cosmetics: nothing here changes any game. */
 import {mountTasks,TASK_CSS} from "./avtasks.js?v=10";
 import {makeTown,BAKERY,ROAD,TIERS,likesOf,likedToday,like} from "./avtown.js?v=27";
-import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=33";
+import {makeRoom,CSS as RMCSS,radOf,nameOf,scaleOf,floorCanvas} from "./avroom.js?v=34";
 import {makeHall,HALL_CSS} from "./avhall.js?v=4";
 import {makeMuseum} from "./avmuseum.js?v=4";
 import {makeShop,SHOP_CSS} from "./avshops.js?v=1";
@@ -187,9 +187,22 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   const kicked={};
   // Align the real street with the cutaway interior. Keep the sky in camera
   // coordinates and move the ground down one storey when viewing upstairs.
+  // Shift the projection so pointer rays and room focus agree with the visible workspace.
+  function frameEditor(){
+    if(!RM.deco){if(cam.view?.enabled)cam.clearViewOffset();return}
+    const panel=box.querySelector(".rm-ui.deco:not(.compact) .rm-tray");
+    const w=box.clientWidth,h=box.clientHeight;
+    if(!w||!h)return;
+    const side=panel&&panel.offsetWidth<w*.65;
+    const x=side?(w-panel.offsetLeft)/2:0;
+    const y=panel&&!side?(h-panel.offsetTop-90)/2:0;
+    cam.setViewOffset(w,h,x,y,w,h);
+  }
   function editorDistance(){
     const s=RM.focusBounds(),aspect=Math.max(.3,cam.aspect);
-    const fitWidth=(s.W+2)/(2*Math.tan(cam.fov*Math.PI/360)*aspect)+.4*s.D;
+    const panel=box.querySelector(".rm-ui.deco:not(.compact) .rm-tray");
+    const available=panel&&panel.offsetWidth<box.clientWidth*.65?Math.max(.45,panel.offsetLeft/box.clientWidth):1;
+    const fitWidth=(s.W+2)/(2*Math.tan(cam.fov*Math.PI/360)*aspect*available)+.4*s.D;
     return Math.max(7,fitWidth,(aspect>1.2?2.35:2.05)*s.D)/(aspect<.9?1.2:1)
   }
   function frameStreet(s){
@@ -521,7 +534,9 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   /* the cast of all games is a big file: it comes after the town is standing */
   setTimeout(async()=>{try{const m=await import("./bouta.js?v=58");if(!alive)return;CAST=m.CAST;giants();dressAt=0;CITY.cast(CAST);HOST=await import("./feudshow.js?v=1")}catch(e){}},1800);
   /* ---------------- loop ---------------- */
-  const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance()});ro.observe(box);
+  const ro=new ResizeObserver(()=>{const w=box.clientWidth||300,h=box.clientHeight||300;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(RM.deco)dist=editorDistance();frameEditor()});ro.observe(box);
+  const dockObserver=new ResizeObserver(frameEditor);
+  dockObserver.observe(box.querySelector(".rm-tray"));
   const PROBE=new T.Object3D();let RTRIP=0,camK=1,camE=0;
   const v=new T.Vector3(),camP=new T.Vector3(0,6,14),camL=new T.Vector3();let last=performance.now(),raf=0,tt=0;
   /* a fault in one part of the town is written down once and the rest goes on */
@@ -597,7 +612,7 @@ export async function open(C){const {J,A,THREE,box}=C;const T=THREE;let alive=tr
   if(C.startAt)goBack(C.startAt);
   if(C.startVisit)setTimeout(()=>{if(alive)visitPlayer(C.startVisit)},60);
   document.documentElement.classList.add("avs-on");
-  return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");try{tasks.dispose()}catch(e){}removeEventListener("blur",resetInput);try{LOVE.dispose()}catch(e){}try{live.dispose()}catch(e){}try{DP&&DP.dispose()}catch(e){}try{ST&&ST.dispose()}catch(e){}try{TG.dispose()}catch(e){}try{WLD&&WLD.dispose()}catch(e){}try{HTOWN&&HTOWN.drop();HMUS&&HMUS.drop();HSHOP&&HSHOP.drop();CITY.stop()}catch(e){}try{RM.exit()}catch(e){}clearInterval(hereIv);clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
+  return{removeActor,visit:visitPlayer,dispose(){alive=false;document.documentElement.classList.remove("avs-on");try{tasks.dispose()}catch(e){}removeEventListener("blur",resetInput);try{LOVE.dispose()}catch(e){}try{live.dispose()}catch(e){}try{DP&&DP.dispose()}catch(e){}try{ST&&ST.dispose()}catch(e){}try{TG.dispose()}catch(e){}try{WLD&&WLD.dispose()}catch(e){}try{HTOWN&&HTOWN.drop();HMUS&&HMUS.drop();HSHOP&&HSHOP.drop();CITY.stop()}catch(e){}try{RM.exit()}catch(e){}clearInterval(hereIv);clearInterval(seenIv);clearInterval(tickIv);cancelAnimationFrame(raf);ro.disconnect();dockObserver.disconnect();removeEventListener("keydown",kd);removeEventListener("keyup",kd);removeEventListener("keydown",hornKey);engineOff();if(SQ)clearInterval(SQ.iv);try{AC&&AC.close()}catch(e){}
     removeEventListener("judos-profile",onProfile);LOOK.dispose();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose()});/* everything this town ever drew goes back to the phone (judosfree.js) */r.release();box.innerHTML=""},_t:{TG,get ST(){return ST},get DP(){return DP},get WLD(){return WLD},get VIL(){return VIL},GY,loadWorld,driveStep:(a,b,c)=>driveStep(a,b,c),get CITY(){return CITY},get CAST(){return CAST},enterHouse,leaveHouse,enterHall,leaveHall,get HL(){return HL},get inRoom(){return inRoom},LOOK,setGfx,day,weather,hud,openMenu,villageMap,travel,arrive,get map(){return MAPW},jv:(x,y)=>{jv={x,y}},startDrive,stopDrive,keys,get drive(){return DRIVE},look(a,b,c){yaw=a;dist=b;pitch=c;view="close"},M0,actors,LV,TW,LOVE,useProp,loveMenu,loveDone,pairAnim,live,syncLive,rebuildNow:()=>build(scene),enter:q=>enterHouse(q),leaveHouse:()=>leaveHouse(),RM,get inRoom(){return inRoom},visit:id=>visitPlayer(id),leave:()=>leaveVisit(),actors,get scene(){return scene},meet,startParty,TW,M0,cam,rebuild:()=>build(scene)}}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RAIL_CSS=`

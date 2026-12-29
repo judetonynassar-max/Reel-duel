@@ -1,6 +1,6 @@
 import {suites,styles} from "./avsuites.js?v=1";
 import {finishes,outside} from "./avoutdoor.js?v=1";
-import {classify,matchesType,shopCSS} from "./avshopgrid.js?v=1";
+import {classify,matchesType,shopCSS} from "./avshopgrid.js?v=2";
 import {own as ownGL} from "./judosfree.js?v=2";
 /* Inside a house. The plan (rooms, doors, windows) lives in avhouse.js and is shared with the outside in the street.
    Build mode changes the plan, Decorate moves furniture and paints. */
@@ -140,8 +140,8 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
         <option value="move">Pan only</option>
         <option value="orbit">Rotate</option>
       </select>
-      <button data-r="undo" class="rm-b" disabled>↶ Undo</button>
-      <button data-r="redo" class="rm-b" disabled>↷ Redo</button>
+      <button data-r="undo" class="rm-b" disabled aria-label="Undo" title="Undo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path transform="translate(0 0) scale(1 1)" d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
+      <button data-r="redo" class="rm-b" disabled aria-label="Redo" title="Redo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path transform="translate(24 0) scale(-1 1)" d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
       <select aria-label="Focus room" class="rm-focus"></select>
       <button data-r="minus" aria-label="Zoom out" class="rm-b">−</button>
       <button data-r="plus" aria-label="Zoom in" class="rm-b">+</button>
@@ -155,7 +155,7 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
         <input class="rm-search" type="search" placeholder="Search" aria-label="Search items">
         <button data-r="fold" aria-label="Collapse or expand shop">⌄</button>
       </div>
-      <div class="rm-body"></div>
+      <nav class="rm-rail" aria-label="Categories"></nav><div class="rm-body"></div>
     </div>
     <div class="rm-build" hidden><section class="rm-build-card"><header><b>Draw a room</b><span></span><button data-build="cancel" aria-label="Close the plan">×</button></header><svg class="rm-build-grid" role="application" aria-label="Your plot from above. Drag to draw a room"></svg><footer><span class="rm-build-status"></span><button data-build="remove" hidden></button><button data-build="confirm" disabled>Build</button></footer></section></div>`;
   C.box.appendChild(ui);const $=s=>ui.querySelector(s);
@@ -660,6 +660,16 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     if(!options.includes(st.category))st.category=options[0];
     fill(index,build?["Build"]:["Room","Type","Set","Collection","Storage"],st.browse);
     fill(filter,options,st.category);
+    const rail=$(".rm-rail");
+    rail.hidden=!!st.zone;
+    if(rail.dataset.group!==st.browse){
+      rail.dataset.group=st.browse;
+      const icons={Room:["🛏️","🛋️","🍳","🛁","📺"],Build:["🏠","🚪","🪜","🎨","🪵","🧱","🏘️","🌳"],Type:["🪑","🛋️","💺","🛏️","🗄️","🍽️","💡","🪞","🧶","🌿","🏺","📦"]};
+      rail.innerHTML=options.map((name,i)=>`<button data-category="${i}"><i aria-hidden="true">${icons[st.browse]?.[i]||""}</i>${esc(name)}</button>`).join("");
+      rail.scrollTop=0;
+    }
+    for(const b of rail.children)b.setAttribute("aria-pressed",options[b.dataset.category]===st.category);
+
     index.hidden=build||!!st.zone;filter.hidden=!!st.zone;search.hidden=build;
     $(".switch").textContent=st.zone?"House":build?"Buy":"Build";
     const key=[st.zone,st.browse,st.category,search.value].join("/");
@@ -693,7 +703,8 @@ export function makeRoom(C){const {T,J}=C;const me=()=>J.me||{};const catalog=ca
     select(null);st.fl=st.h.fl[st.level]=fl;st.rooms=fl.rooms;redo();
   }
   ui.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b||!st)return;const d=b.dataset;
-    if(d.r==="fold"){b.textContent=ui.classList.toggle("compact")?"⌃":"⌄";return}
+    if(d.category!=null){filter.selectedIndex=Number(d.category);filter.onchange();return}
+    if(d.r==="fold"){b.textContent=ui.classList.toggle("compact")?"Shop":"⌄";return}
     if(d.r==="switch"){
       if(st.zone){switchZone(undefined);return}
       select(null);opSel(null);search.value="";
