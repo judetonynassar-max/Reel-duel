@@ -3,7 +3,7 @@
 import * as SH from "./gnshow.js?v=6";
 import {createStage,portraits,LOOKS} from "./gnstage.js?v=12";
 import {episode} from "./gnflow.js?v=4";
-import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=6";
+import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=7";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {ADS,length as adsLength} from "./gnadlist.js?v=1";
 import * as AD from "./gnads.js?v=1";
@@ -11,7 +11,7 @@ import * as SO from "./gnsolo.js?v=1";
 import {cupPicture} from "./gncup.js?v=3";
 import {look as lookTurn,warmLook,tabView,lobbyView,poser} from "./gnlooks.js?v=3";
 import qrcode from "./qrcode.mjs";
-export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15,PUNSECS=120;
+export const MAXP=10,MINP=2,PRIZE=[1000000,500000,100000,25000],QSEC=15,PUNSECS=120;
 let I=null,G=null,THREE=null,AV3=null,pic=null,pose=null,TV=null;
 const $=id=>document.getElementById(id),now=()=>Date.now();
 const ns=k=>(I&&I.ns||"")+k,/* a rehearsal keeps its own notes */store={get(k){try{return JSON.parse(localStorage.getItem(ns(k)))}catch(e){return null}},set(k,v){try{localStorage.setItem(ns(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(ns(k))}catch(e){}}};
