@@ -2,7 +2,7 @@
    No Firebase, no coins, no profile: the glue below has none of them. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import * as AV3 from "../avatar3d.js";
-import * as gn from "../gamenight.js?v=24";
+import * as gn from "../gamenight.js?v=25";
 import * as AD from "../gnads.js?v=1";
 import {ADS} from "../gnadlist.js?v=1";
 const $=i=>document.getElementById(i),T=gn._test,rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -12,7 +12,7 @@ const N=Math.min(10,Math.max(2,parseInt(new URLSearchParams(location.search).get
 const PEOPLE=L.slice(0,N).map(([nm,look],i)=>({id:"bot"+(i+1),nm,look,lv:14+i*4}));
 /* ---------- the pretend room ---------- */
 const peers=new Map();let pid=0;const copy=x=>JSON.parse(JSON.stringify(x)),tell=()=>peers.forEach(p=>p.cb&&setTimeout(()=>peers.has(p.id)&&p.cb&&p.cb(),0));
-function join(){const p={id:++pid,presence:{},updatedAt:Date.now(),cb:null};peers.set(p.id,p);return{peers:()=>[...peers.values()].map(q=>({presence:copy(q.presence),updatedAt:q.updatedAt,sameTab:q===p})),presence:async x=>{Object.assign(p.presence,copy(x));p.updatedAt=Date.now();tell()},onPeers(f){p.cb=f},leave(){peers.delete(p.id);tell()}}}
+function join(){const p={id:++pid,presence:{},updatedAt:Date.now(),cb:null};peers.set(p.id,p);return{peers:()=>[...peers.values()].map(q=>({presence:copy(q.presence),updatedAt:Date.now(),sameTab:q===p})),presence:async x=>{Object.assign(p.presence,copy(x));p.updatedAt=Date.now();tell()},onPeers(f){p.cb=f},leave(){peers.delete(p.id);tell()}}}
 window.GNTEST={PEOPLE,join};
 const bots=PEOPLE.map((p,i)=>{const R=join();R.presence({nm:p.nm,seat:p.id,look:p.look,lv:p.lv,jt:i+1,hb:1,rdy:true});return R});
 const act=(seat,a)=>peers.forEach(q=>{if(q.presence.seat===seat){q.presence.act=a}});
