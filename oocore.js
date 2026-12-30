@@ -140,4 +140,4 @@ export function tally(S,i){const p=S.P[i],o={votes:0,hit:0,miss:0,abst:0,pred:0,
   for(const [,s,t] of S.pr||[])if(s===i){o.pred++;if(S.P[t].ro)o.predOk++}o.caught=o.caught|0;o.won=S.out.w===o.team;return o}
 export function reward(S,i){const p=S.P[i],t=tally(S,i),L=[];if(p.b||p.sub)return{t,L,coins:0,xp:0,k:0};const k=S.hu<2?PAY.solo:S.rk?1:PAY.casual,add=(n,c)=>c>0&&L.push([n,Math.round(c*k)]);
   add(t.won?"Victory":"Match finished",t.won?PAY.win:PAY.done);add("Stayed to the end",PAY.sport);add("Caught an impostor",Math.min(PAY.catchMax,t.caught*PAY.catch));if(!p.ro)add("Right predictions",Math.min(PAY.predMax,t.predOk*PAY.pred));add("Stolen victory",t.steal*PAY.steal);
-  return{t,L,k,coins:L.reduce((a,x)=>a+x[1],0),xp:S.rk?XP.done+(t.won?XP.win:0)+Math.min(XP.catchMax,t.caught*XP.catch):0}}
+  if(S.hu>1&&t.won){L.length=0;L.push(["Victory",p.ro?25000:20000])}return{t,L,k,coins:L.reduce((a,x)=>a+x[1],0),xp:S.rk?XP.done+(t.won?XP.win:0)+Math.min(XP.catchMax,t.caught*XP.catch):0}}

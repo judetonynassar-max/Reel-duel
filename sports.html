@@ -10,6 +10,6 @@
 </head><body style="margin:0;background:#102634"><div id="spx"><div id="sp"></div></div><script type="module">
 const q=new URLSearchParams(location.search),el=document.getElementById("sp"),back=()=>{location.href="./"};let g=null;
 /* a phone opens only the light controller. The 3D part is for the big screen */
-if(q.has("room")){const m=await import("./spphone.js?v=3");g=m.startPhone(el,{room:q.get("room"),debug:q.has("debug"),onBack:back})}
-else{const m=await import("./sports.js?v=8");g=await m.start(el,{tv:q.has("tv"),debug:q.has("debug"),onBack:back,swap:x=>g=x})}
+if(q.has("room")){const m=await import("./spphone.js?v=4");g=m.startPhone(el,{room:q.get("room"),debug:q.has("debug"),onBack:back})}
+else{const m=await import("./sports.js?v=9");g=await m.start(el,{tv:q.has("tv"),debug:q.has("debug"),onBack:back,swap:x=>g=x})}
 </script></body></html>

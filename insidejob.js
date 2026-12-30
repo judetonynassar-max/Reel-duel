@@ -3,7 +3,7 @@
    device that needs them, so a phone never downloads the station. */
 import {CASES,CH,caseOf,rank} from "./ijcases.js?v=1";
 import {esc,two,LS,HOW} from "./ijui.js?v=1";
-import {prog} from "./ijprog.js?v=2";
+import {prog} from "./ijprog.js?v=3";
 import * as NET from "./ijnet.js?v=2";
 export async function start(root,ctx={}){const J=ctx.J||null,P=prog(J);let alive=true,sub=null,film=null,view="menu",sel=1,L=[],raf=0,msg="",old=null;const coarse=matchMedia("(pointer: coarse)").matches,big=()=>!coarse&&innerWidth>820,on=(t,e,f)=>{t.addEventListener(e,f);L.push(()=>t.removeEventListener(e,f))};
   const set=Object.assign({vol:.8,vib:1,calm:matchMedia("(prefers-reduced-motion: reduce)").matches?1:0,big:0,contrast:0,ez:0,brief:180000,lies:3},LS("inside-set")||{}),saveSet=()=>{LS("inside-set",set);cls()},cls=()=>{for(const k of["calm","big","contrast"])root.classList.toggle("o-"+k,!!set[k])};

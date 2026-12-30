@@ -1,9 +1,9 @@
 /* ODD ONE OUT · a room that stays alive. One phone is the referee and runs the Engine; two others hold a locked copy of the match.
    If the referee sleeps, crashes or leaves, one of them goes on from the same second. The TV can come and go: it never decides anything.
    No screen in here: on.lobby(), on.state(S, my), on.say(text) tell the page what to draw. */
-import {Engine,why,sugImp,T,DEFSET} from "./oocore.js?v=1";
+import {Engine,why,sugImp,T,DEFSET} from "./oocore.js?v=2";
 import {makeBots} from "./oobots.js?v=1";
-import * as BK from "./oobank.js?v=1";
+import * as BK from "./oobank.js?v=2";
 import {cleanCode} from "./oonet.js?v=1";
 const SILENT=9000,NAMES=["Maya","Karim","Lea","Ziad","Tala","Sami","Yara","Rami","Nour","Elie","Dana","Marc","Hiba","Fadi","Lara","Tony"];
 /* me(): {nm,look,x cosmetics,tier,sk how good the person was lately}. hist(): what I have played. packs(): my own words. studios(): what my match may use */

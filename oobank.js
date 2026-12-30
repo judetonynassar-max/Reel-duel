@@ -1,5 +1,5 @@
 /* ODD ONE OUT · the words: 1,000 of ours and the packs people write themselves. Which one is next is decided on the referee's phone only. */
-import {norm,rng} from "./oocore.js?v=1";
+import {norm,rng} from "./oocore.js?v=2";
 export const KIND={word:"word",double:"word",similar:"pair",identity:"scenario"},DIF=["easy","medium","hard"];
 let ALL=null;
 export async function load(){if(ALL)return ALL;const r=await fetch(new URL("./oddone-words.json?v=1",import.meta.url));if(!r.ok)throw new Error("Couldn't load the words.");return setAll(await r.json())}

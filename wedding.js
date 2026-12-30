@@ -7,7 +7,7 @@ import {Live,sceneAt,highlights} from "./wclive.js?v=4";
 import * as net from "./wcnet.js?v=1";
 import {makePlay,ico,RC,DID,armed} from "./wcplay.js?v=4";
 import {orchestra,GAGSND} from "./wcsound.js?v=1";
-import * as PR from "./wcprog.js?v=5";
+import * as PR from "./wcprog.js?v=6";
 const {min,max,floor,ceil,round,hypot,sin,cos,PI,abs}=Math,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null},mm=s=>{s=max(0,floor(s));return floor(s/60)+":"+String(s%60).padStart(2,"0")},here=f=>new URL(f,import.meta.url).href;
 export const LOGO=`<span class="lg" role="img" aria-label="Wedding Crashers"><i>Wedding</i><b>Crashers</b></span>`;
 const VT={ROYAL:"Fountain, ballroom, carriages",ISLAND:"Beach, deck, buggies",FROZEN:"Snow, sleds, a warm lodge",VILLAGE:"Stone square, dabke, goats",NEON:"Rooftop, lifts, a tiny limousine",FAIRYTALE:"Roses, lanterns, a castle",GALACTIC:"Low gravity, hover carts",HAUNTED:"Friendly ghosts, pumpkins"};

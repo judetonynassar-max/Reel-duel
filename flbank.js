@@ -1,6 +1,6 @@
 /* THE FLOOR · the questions. Facts live in tables (floorbank.json); a question is put together from a checked fact when it is needed:
    no text is invented during a match. The 2,300 English questions Judos already had (questions.json) are used too. Works in node for the tests. */
-import {OPTS} from "./flcore.js?v=1";
+import {OPTS} from "./flcore.js?v=2";
 const FSI="\u2068",PDI="\u2069",iso=s=>FSI+s+PDI,put=(t,s)=>{if(!t.includes("{}"))return t;/* Arabic joins its little words: \u0628 + ... and \u0644 + \u0627\u0644 = \u0644\u0644 */if(/^[\u0600-\u06ff]/.test(s)){if(t.includes("\u0628\u0640{}"))return t.replace("\u0628\u0640{}",()=>"\u0628"+s);if(t.includes("\u0644\u0640{}"))return t.replace("\u0644\u0640{}",()=>"\u0644"+(s.startsWith("\u0627\u0644")?"\u0644"+s.slice(2):s));if(t.includes("\u0643\u0640{}"))return t.replace("\u0643\u0640{}",()=>"\u0643"+s)}return t.replace("{}",()=>iso(s))};
 export const norm=s=>String(s).normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u065f\u2066-\u2069\u200e\u200f]/g,"").replace(/[^\p{L}\p{N}\p{Sm}\u2212\-.,%]+/gu," ").trim().toLowerCase();
 export const LANG={en:"English",ar:"العربية",lb:"لبناني"},DIFF=["easy","intermediate","hard","expert","finalist"];

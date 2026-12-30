@@ -2,11 +2,11 @@
    rooms in flnet.js, ranks and rewards in flprog.js, sound in flsound.js. */
 import {own as ownGL} from "./judosfree.js?v=2";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {Engine,COLS,PATS,TIERS,neighbours,cellsOf,alive,left,board,bonusOf,ladder,tierNow} from "./flcore.js?v=1";
-import * as BK from "./flbank.js?v=4";
-import {makeStudio,drawPic} from "./flstudio.js?v=7";
+import {Engine,COLS,PATS,TIERS,neighbours,cellsOf,alive,left,board,bonusOf,ladder,tierNow} from "./flcore.js?v=2";
+import * as BK from "./flbank.js?v=5";
+import {makeStudio,drawPic} from "./flstudio.js?v=8";
 import * as SND from "./flsound.js?v=1";
-import * as PR from "./flprog.js?v=1";
+import * as PR from "./flprog.js?v=2";
 import * as NET from "./flnet.js?v=1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),$h=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
 const ico={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',back:'<path d="M15 5l-7 7 7 7"/>',one:'<circle cx="12" cy="7" r="4"/><path d="M4 21l3-7h10l3 7"/>',two:'<circle cx="8" cy="7" r="3.4"/><circle cx="17" cy="8" r="2.8"/><path d="M2 20l2-7h8l2 7M15 13h5l2 7"/>',bot:'<path d="M5 8h14l2 3v8H3v-8zM12 8V4M8 13v2M16 13v2"/>',keep:'<path d="M5 11h14v10H5zM8 11V7l4-4 4 4v4"/>',swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',go:'<path d="M4 12h15M13 6l6 6-6 6"/>',home:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',eye:'<path d="M2 12l5-5h10l5 5-5 5H7z"/><circle cx="12" cy="12" r="2.6"/>',tv:'<path d="M3 5h18v12H3zM8 21h8"/>',door:'<path d="M5 3h10v18H5zM15 12h6M18 9l3 3-3 3"/>'},svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
@@ -202,7 +202,7 @@ export async function start(root,ctx={}){const J=ctx.J||null,TV=ctx.tv!=null,P=P
     /* a match I left early has ended in the meantime: its reward waits */const w=P.pending();if(w)NET.takeResult(w[0]).then(o=>{if(!o||dead||o.mid!==w[0])return;const r=P.finish(o,w[1]);if(r&&r.coins+r.bonus>0)toast(`Your last match ended: place ${o.P[r.i].pl||1}, +${r.coins+r.bonus} coins, +${r.rp} rank points`,6000);else P.drop()}).catch(()=>{})}
   if(ctx.debug)window.FLOOR={get S(){return S},get E(){return E},get room(){return room},ST,P,act,NOW,ff(ms){soloT+=ms},set cfg(v){Object.assign(cfg,v)},get cfg(){return cfg},cb,SND,get dead2(){return dead2}};
   return{stop}}
-const PRW=(S,k)=>reward(S,k);import {reward} from "./flcore.js?v=1";
+const PRW=(S,k)=>reward(S,k);import {reward} from "./flcore.js?v=2";
 
 /* inside Judos */
 export async function open(J){if(document.getElementById("tflr"))return;if(!document.getElementById("tflr-css"))await new Promise(r=>{const l=document.createElement("link");l.id="tflr-css";l.rel="stylesheet";l.href=new URL("./thefloor.css?v=1",import.meta.url);l.onload=l.onerror=r;document.head.append(l)});

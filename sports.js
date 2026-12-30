@@ -2,10 +2,10 @@
    #sports in the Judos app and sports.html both start here. sports.html?room=ABCD is the phone (spphone.js). */
 import {own as ownGL} from "./judosfree.js?v=2";
 import {SPORTS,ORDER} from "./spinfo.js?v=1";
-import {startPhone} from "./spphone.js?v=3";
+import {startPhone} from "./spphone.js?v=4";
 import {makePad,icon} from "./sppad.js?v=3";
 import {makeSwipe,TIPS} from "./sptouch.js?v=2";
-import * as PR from "./spprog.js?v=1";
+import * as PR from "./spprog.js?v=2";
 import * as NET from "./spnet.js?v=1";
 import * as SND from "./spsound.js?v=1";
 import {Motion,Calibration,askPermission,listen,verify} from "./spmotion.js?v=1";

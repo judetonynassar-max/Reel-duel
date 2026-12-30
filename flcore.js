@@ -120,6 +120,7 @@ export function bonusOf(S){const m=Math.max(...S.P.map(p=>p.big)),w=S.P.reduce((
 export function ladder(S){return S.set.cust?"":S.P.some(p=>p.b)?"b":"h"}
 export function reward(S,i){const p=S.P[i],n=S.n,pl=p.pl||(S.W===i?1:n),k=n>1?(n-pl)/(n-1):0,L=ladder(S),B=bonusOf(S),size=.5+n/25,hard={easy:.7,medium:1,hard:1.3,adaptive:1.1}[S.set.bots]||1,f=L==="h"?1.25:hard;
   if(S.ab)return{coins:0,bonus:0,rp:0,pl};
-  const coins=Math.round((40+260*k*k*size+(pl===1?300*size:0)+p.w*14+Math.min(60,p.ok)*3+p.cq*5)*f),bonus=B.who.includes(i)?B.each:0;
-  const rp=L?Math.round((4+26*k+(pl===1?14:0)+p.w*3+Math.min(10,p.cq*.6))*(L==="h"?1:.8*hard)*(n<4?.6:1)):0;return{coins,bonus,rp,pl}}
+  const real=S.P.filter(p=>!p.b).length>1;
+  const coins=real?[25000,15000,10000][pl-1]||5000:Math.round((40+260*k*k*size+(pl===1?300*size:0)+p.w*14+Math.min(60,p.ok)*3+p.cq*5)*f),bonus=!real&&B.who.includes(i)?B.each:0;
+  const rp=L?Math.round((4+26*k+(pl===1?14:0)+p.w*3+Math.min(10,p.cq*.6))*(L==="h"?1:.8*hard)*(n<4?.6:1)):0;return{coins,bonus,rp,pl,real}}
 export const board=S=>S.P.map((p,i)=>({i,pl:p.pl||(S.W===i?1:99),p})).sort((a,b)=>a.pl-b.pl||a.i-b.i);

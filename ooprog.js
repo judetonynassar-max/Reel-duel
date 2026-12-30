@@ -1,7 +1,7 @@
 /* ODD ONE OUT · ranks, seasons, statistics, coins and what can be earned. Inside the normal Judos profile (me.oo, me.gs.oddone, me.own) and the normal Judos coins. */
-import {reward,tally,MODEK} from "./oocore.js?v=1";
-import {bits} from "./oobank.js?v=1";
-import {BASE} from "./oostudio.js?v=2";
+import {reward,tally,MODEK} from "./oocore.js?v=2";
+import {bits} from "./oobank.js?v=2";
+import {BASE} from "./oostudio.js?v=3";
 export const RANKS=[["Bronze",0,"#c98b5a","#6e3f20"],["Silver",250,"#d9dee6","#7d8794"],["Gold",600,"#f2cb62","#a0701a"],["Platinum",1100,"#a8ece2","#3f8f8a"],["Diamond",1800,"#a9d2ff","#3b63d6"],["Master",2800,"#d3b5ff","#6a35c8"],["Legendary",4500,"#ff9c8a","#c2263b"]];
 export const rankOf=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[1])i=k});const a=RANKS[i][1],n=RANKS[i+1];return{i,name:RANKS[i][0],f:n?(x-a)/(n[1]-a):1,need:n?n[1]-x:0,next:n?n[0]:""}};
 /* our emblem: three rows of three people seen from above, and one of them stands out. More of the plate lights up with every rank */
@@ -24,7 +24,7 @@ export function prog(J){let own=null;const read=()=>{try{return JSON.parse(local
     /* how good I was lately, from 0 to 1: the adaptive bots follow it */skill(){const L=O().l.slice(0,10);if(L.length<3)return.45;const w=L.filter(x=>x[2]).length/L.length;return Math.max(.1,Math.min(.95,.15+w*.75))},
     /* the match is over. Paid once per match, however often this is called. S: the public result, i: my seat */
     finish(S,i,num){const o=O();if(!S||S.ph!=="res"||!S.P[i]||S.P[i].b||S.P[i].sub)return null;if(o.last===S.mid||o.l.some(x=>x[0]===S.mid))return{again:1};const r=reward(S,i),t=r.t,b=P.rank();const day=new Date().toLocaleDateString("en-CA");if(o.day!==day){o.day=day;o.dc=0}
-      let coins=r.coins;if(!S.rk){coins=Math.max(0,Math.min(coins,CASUAL-(o.dc|0)));o.dc=(o.dc|0)+coins}let paid=null;if(J){paid=J.grant("oddone:"+S.mid,coins);if(!paid){o.last=S.mid;save();return{again:1}}coins=paid.coins}else own.jc=(own.jc||0)+coins;
+      let coins=r.coins;if(!S.rk&&!(S.hu>1&&t.won)){coins=Math.max(0,Math.min(coins,CASUAL-(o.dc|0)));o.dc=(o.dc|0)+coins}let paid=null;if(J){paid=J.grant("oddone:"+S.mid,coins);if(!paid){o.last=S.mid;save();return{again:1}}coins=paid.coins}else own.jc=(own.jc||0)+coins;
       const c=o.c,ad=(k,v)=>{c[k]=(c[k]|0)+v},bad=S.P[i].ro===1;ad("g",1);ad(bad?"gi":"gr",1);if(t.won){ad("w",1);ad(bad?"wi":"wr",1)}ad("v",t.votes);if(!bad){ad("hit",t.hit);ad("miss",t.miss)}ad("ab",t.abst);ad("p",t.pred);ad("po",t.predOk);if(S.hist.some(h=>h.el===i&&h.ro))ad("gs",1);ad("st",t.steal);ad("sv",t.surv);const m=o.m[S.mode]=Array.isArray(o.m[S.mode])?o.m[S.mode]:[0,0];m[0]++;if(t.won)m[1]++;
       o.x+=r.xp;const se=season();if(r.xp){o.s[se]=(o.s[se]|0)+r.xp;const K=Object.keys(o.s).sort();while(K.length>4)delete o.s[K.shift()]}
       o.last=S.mid;o.l.unshift([S.mid,MODEK.indexOf(S.mode),t.won?1:0,bad?1:0,S.word.a.slice(0,32),t.hit,t.miss,Math.round(Date.now()/60000),S.P.length]);o.l.length=Math.min(o.l.length,20);P.seen(num);const a=P.rank(),gifts=[];

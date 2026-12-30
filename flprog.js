@@ -1,5 +1,5 @@
 /* THE FLOOR · ranks, coins, things to wear and trophies. Inside the normal Judos profile (me.fl, me.own, me.town.inv) and the normal Judos coins. */
-import {reward,ladder,bonusOf,cellsOf} from "./flcore.js?v=1";
+import {reward,ladder,bonusOf,cellsOf} from "./flcore.js?v=2";
 import {FLOORT} from "./fltrophies.js?v=1";
 export {FLOORT};
 /* thresholds are first proposals, in one place, to be tuned after people have played */
@@ -31,7 +31,7 @@ export function prog(J){let own=null;const read=()=>{try{return JSON.parse(local
     begin(mid,id){O().pend=mid+"/"+id;save()},pending(){const p=String(O().pend||"").split("/");return p.length===2?p:null},drop(){if(O().pend){delete O().pend;save()}},
     /* the match is over. Paid once per match, however often this is called */
     finish(S,id){const i=S.P.findIndex(p=>p.id===id),o=O();if(i<0||S.P[i].b)return null;if(o.last===S.mid)return null;const p=S.P[i],L=ladder(S),r=reward(S,i),idle=p.lf&&!p.w&&!p.ok&&!p.no,before=rankOf(L==="h"?o.h:o.b);if(o.day!==today()){o.day=today();o.dc=0;o.dr=0}
-      const cap=L==="h"?9000:4500,k=S.set.cust?.5:1;let coins=idle?0:Math.round(r.coins*k),bonus=idle?0:Math.round(r.bonus*k),rp=idle?0:r.rp;coins=Math.max(0,Math.min(coins,cap-(o.dc||0)));bonus=Math.max(0,Math.min(bonus,cap-(o.dc||0)-coins));if(L==="b")rp=Math.max(0,Math.min(rp,260-(o.dr||0)));o.dc=(o.dc||0)+coins+bonus;if(L==="b")o.dr=(o.dr||0)+rp;
+      const cap=r.real?1e9:L==="h"?9000:4500,k=S.set.cust&&!r.real?.5:1;let coins=idle?0:Math.round(r.coins*k),bonus=idle?0:Math.round(r.bonus*k),rp=idle?0:r.rp;coins=Math.max(0,Math.min(coins,cap-(o.dc||0)));bonus=Math.max(0,Math.min(bonus,cap-(o.dc||0)-coins));if(L==="b")rp=Math.max(0,Math.min(rp,260-(o.dr||0)));if(!r.real)o.dc=(o.dc||0)+coins+bonus;if(L==="b")o.dr=(o.dr||0)+rp;
       let pay=null;if(J){pay=J.grant("floor:"+S.mid,coins+bonus);if(!pay){o.last=S.mid;save();return null}}else own.jc=(own.jc||0)+coins+bonus;o.last=S.mid;delete o.pend;
       if(L==="h")o.h+=rp;else if(L==="b")o.b+=rp;const after=rankOf(L==="h"?o.h:o.b),won=S.W===i,c=o.c;c.g=(c.g|0)+1;c.w=(c.w|0)+(won?1:0);c.d=(c.d|0)+p.w;c.ok=(c.ok|0)+p.ok;c.big=Math.max(c.big|0,p.big);
       /* trophies: earned once each, put into the storage of the house */

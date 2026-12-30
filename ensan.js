@@ -454,7 +454,7 @@ function finalView(){const st=S.st,rk=ranks(st.tot),so=sorted(),me=myId(),n=st.o
     <div class="eh-fr"><div class="eh-tw"><table><thead><tr><th>#</th><th></th><th>Points</th><th>Unique</th><th>Shared</th><th>Correct</th><th>Invalid</th></tr></thead><tbody>
      ${so.map(u=>{const x=st.stats[u];return `<tr class="${u===me?"me":""}"><td>${rk[u]}</td><td class="who">${av(u,26)}<b>${nmOf(u)}</b></td><td class="tot">${st.tot[u]}</td><td>${x.u}</td><td>${x.d}</td><td>${x.v}</td><td>${x.x}</td></tr>`}).join("")}</tbody></table></div>
      <div class="eh-aws">${aw("The Original",v=>v+" unique",x=>x.u,(a,b)=>a>b)}${aw("The Copycat",v=>v+" shared",x=>x.d,(a,b)=>a>b)}${aw("The Speedster",v=>(v/1000).toFixed(1)+"s average fill",x=>x.sp.length?x.sp.reduce((a,b)=>a+b,0)/x.sp.length:null,(a,b)=>a<b)}${aw("The Dictionary",v=>v+" valid",x=>x.v,(a,b)=>a>b)}${aw("The Wildcard",v=>v+" voted out",x=>x.rj,(a,b)=>a>b)}</div></div></div>`,"fvv");
-  snd("win");const mid=S.code+":"+st.gid;if(!S.paid[mid]){S.paid[mid]=1;try{const r=J.result&&J.result("ensan",rk[me],n,mid);if(r&&J.coinCard)setTimeout(()=>J.coinCard(r,"ensan"),1400)}catch(e){}}}
+  snd("win");const mid=S.code+":"+st.gid;if(!S.paid[mid]){S.paid[mid]=1;try{const r=J.result&&J.result("ensan",rk[me],n,mid,{real:n>1});if(r&&J.coinCard)setTimeout(()=>J.coinCard(r,"ensan"),1400)}catch(e){}}}
 
 /* ---------------- actions ---------------- */
 function sendVote(){

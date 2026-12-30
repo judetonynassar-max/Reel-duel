@@ -4,7 +4,7 @@
 import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=9";
 import {paint} from "./judoslook.js?v=11";
 import {bake,faces} from "./yacrowd.js?v=5";
-import {layout,cellsOf,COLS,neighbours,left,edges} from "./flcore.js?v=1";
+import {layout,cellsOf,COLS,neighbours,left,edges} from "./flcore.js?v=2";
 const PI=Math.PI,K=.74,EL="#4ac6ff",VI="#aa79ff",GR="#0b1022",ST="#3d587e",GO="#f7cb72";
 /* the original presenter: Max Volt */
 export const HOSTLOOK={skin:2,fs:3,hair:"slick",hc:"#C9CFD8",ey:11,ec:"#4FA3E0",bw:6,bc:"#9A9A9A",ns:6,mt:2,bl:0,fh:"none",of:"wsuit",top:"shirtw",jk:"tails",jc:"#1b2550",jcb:"#aa79ff",pt:"tuxp",pc:"#141a36",pcb:"#4ac6ff",sh:"oxford",sc:"#141414",nk:"bowtie",nkc:"#4ac6ff",nkb:"#4ac6ff",glasses:"none"};
