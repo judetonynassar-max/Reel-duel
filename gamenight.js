@@ -3,7 +3,7 @@
 import * as SH from "./gnshow.js?v=6";
 import {createStage,portraits,LOOKS} from "./gnstage.js?v=12";
 import {episode} from "./gnflow.js?v=4";
-import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=5";
+import {tv,phone,organizer,LINES,LOGO,esc} from "./gnscreens.js?v=6";
 import {lebanonQuiz} from "./gnquiz.js?v=1";
 import {ADS,length as adsLength} from "./gnadlist.js?v=1";
 import * as AD from "./gnads.js?v=1";
@@ -11,7 +11,7 @@ import * as SO from "./gnsolo.js?v=1";
 import {cupPicture} from "./gncup.js?v=3";
 import {look as lookTurn,warmLook,tabView,lobbyView,poser} from "./gnlooks.js?v=3";
 import qrcode from "./qrcode.mjs";
-export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15;
+export const MAXP=10,MINP=2,PRIZE=[1000000,6000,4000,1000],QSEC=15,PUNSECS=120;
 let I=null,G=null,THREE=null,AV3=null,pic=null,pose=null,TV=null;
 const $=id=>document.getElementById(id),now=()=>Date.now();
 const ns=k=>(I&&I.ns||"")+k,/* a rehearsal keeps its own notes */store={get(k){try{return JSON.parse(localStorage.getItem(ns(k)))}catch(e){return null}},set(k,v){try{localStorage.setItem(ns(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(ns(k))}catch(e){}}};
@@ -137,7 +137,7 @@ const ORG={start:()=>startShow(),next(){const s=step(),L=G.L,T=L.timer;if(L.cut|
   reopen(){G.L.closed=false;draw()},rpause(){G.L.paused=!G.L.paused;if(G.H.qid!==step().id){G.L.paused=false;startRace()}draw()},
   adpause(){const L=G.L,s=step();if(s.tpl!=="ads"||!G.ads||G.S.ad.ph!=="play")return;L.paused=!L.paused;L.timer.run=!L.paused;L.paused?G.ads.pause():G.ads.resume();draw()},
   adskip(){const s=step(),a=G.S.ad;if(s.tpl!=="ads"||!G.ads||a.ph==="back")return;a.ph!=="play"?playAd(s,0):a.i+1<s.vids.length?playAd(s,a.i+1):adBack(s)},adskipall(){const s=step();if(s.tpl==="ads"&&G.ads&&G.S.ad.ph!=="back")adBack(s)},adresume(){if(step().tpl==="ads")next()},
-  spin(){const L=G.L,s=step();if(L.spin||!["wheel","loser"].includes(s.tpl))return;if(s.tpl==="loser")put("pun",Object.assign({},G.S.inp.pun,{[s.pkey]:s.pool[Math.floor(Math.random()*s.pool.length)]}));if(s.tpl==="wheel")put("scn",Object.assign({},G.S.inp.scn,{[s.ti]:s.pool[Math.floor(Math.random()*s.pool.length)]}));L.spin="s"+now();fx("drum");later(()=>{L.landed=true;fx("ooh")},4700);later(()=>{L.full=true},6700);save();draw()},
+  spin(){const L=G.L,s=step();if(L.spin||!["wheel","loser"].includes(s.tpl))return;if(s.tpl==="loser")put("pun",Object.assign({},G.S.inp.pun,{[s.pkey]:s.pool[Math.floor(Math.random()*s.pool.length)]}));if(s.tpl==="wheel")put("scn",Object.assign({},G.S.inp.scn,{[s.ti]:s.pool[Math.floor(Math.random()*s.pool.length)]}));L.spin="s"+now();fx("drum");later(()=>{L.landed=true;fx("ooh")},4700);later(()=>{L.full=true;if(s.tpl==="loser"){L.timer={left:PUNSECS,run:true,started:true,done:false};G.H.tm=L.timer;runTimer()}},6700);save();draw()},
   end(){ask("End the show?","Everyone stops here, nobody is champion and no coins are given.","End the show",()=>{G.S.end=G.S.sid;setTimeout(()=>G&&enter("ended"),0)})},
   yes(){const c=G.L.confirm;if(!c)return;G.L.confirm=null;c.f();draw()},no(){G.L.confirm=null;draw()},
   sound(){SH.setMuted(!SH.isMuted());if(SH.isMuted()){SH.hush();SH.bedStop()}else{SH.audioUnlock();if(!G.S.ad||G.S.ad.ph!=="play")SH.bedStart()}if(G.ads)G.ads.mute(SH.isMuted());G.hc="";draw()},full(){const d=document;if(d.fullscreenElement)d.exitFullscreen();else $("gnlive").requestFullscreen?.().catch(()=>{})},
