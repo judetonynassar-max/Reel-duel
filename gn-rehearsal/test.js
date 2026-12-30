@@ -2,7 +2,7 @@
    No Firebase, no coins, no profile: the glue below has none of them. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import * as AV3 from "../avatar3d.js";
-import * as gn from "../gamenight.js?v=23";
+import * as gn from "../gamenight.js?v=24";
 import * as AD from "../gnads.js?v=1";
 import {ADS} from "../gnadlist.js?v=1";
 const $=i=>document.getElementById(i),T=gn._test,rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];

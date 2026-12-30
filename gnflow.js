@@ -47,7 +47,7 @@ export function episode(ids,inp={},live=false){
     S("a-draw","draw",G,"Team draw",{title:t,chn:1,teams:named,left:T.left,n:named.length,line:"act"});S("a-teams","teams",G,"All teams",{title:t,chn:1,teams:named,left:T.left});
     T.teams.forEach((m,i)=>{const g="Team "+(i+1),key="a"+(i+1),pool=SCENARIOS.map((x,q)=>q).filter(q=>!used.includes(q)),want=(inp.scn||{})[i],pick=pool.includes(want)?want:[4,1,10,15].find(q=>pool.includes(q))??pool[0],scn=SCENARIOS[pick];used.push(pick);
       const b={title:t,chn:1,team:m,tname:g,ti:i,scn};S(key+"-wheel","wheel",g,"Scenario wheel",Object.assign({labels:pool.map(q=>SCENARIOS[q].k),pool,at:pool.indexOf(pick)},b));S(key+"-prep","prep",g,"1 minute to prepare",Object.assign({secs:60},b));
-      const sum=perform(key,g,t,m,g,ids.filter(p=>!m.includes(p)),JS[i%JS.length],1,{secs:300,scn});m.forEach(p=>gain[p]=sum)});
+      const sum=perform(key,g,t,m,g,ids.filter(p=>!m.includes(p)),JS[i%JS.length],1,{secs:300,scn,even:N-2});m.forEach(p=>gain[p]=sum)});
     const H="1 Results";S("a-board","board",H,"Leaderboard",{title:t,chn:1,gain,two:lowestTwo(active,tot)});S("a-safe","dangerSafe",H,"Danger, no exit",{title:t,chn:1,two:lowestTwo(active,tot),line:"safe"});brk(1)}
   /* chapters 2, 4, 5, 6, 7: played in the room, named by the host on the night, one player out each time */
   const title=(k,n)=>((inp.names||{})[k]||"").trim().toUpperCase()||"CHAPTER "+n,open=(k,n,sm,ln)=>{const G=n+" Your game",g=physical(k,G,title(k,n),sm,n,ln);if(N>2)danger(k,G,title(k,n),n,g)};
