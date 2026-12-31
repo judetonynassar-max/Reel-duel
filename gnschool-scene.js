@@ -1,5 +1,5 @@
-import {total,yard,challenges} from './gnschool-day.js?v=31'
-import {subjects,teachers} from './gnschool-questions.js?v=31'
+import {total,yard,challenges} from './gnschool-day.js?v=32'
+import {subjects,teachers} from './gnschool-questions.js?v=32'
 export function stage(T,A,people){
 let r=new T.WebGLRenderer({antialias:true,alpha:false})
 r.setSize(1280,720,false)
@@ -162,7 +162,7 @@ function arrange(ps){
  }
  const back=n>5?Math.ceil(n/2):n,front=i>=back,count=front?n-back:back
  const x=((front?i-back:i)-(count-1)/2)*(count===5?2.04:count===4?2.45:2.94)+(n>5?(front?.37:-.37):0)
- const z=n>5?(front?2.25:-1.22):.47
+ const z=n>5?(front?3.05:-1.42):.47
  spots[i]=[x,z];desks[i].position.set(x,0,z);desks[i].rotation.y=-x*.036
  }
 }
@@ -184,7 +184,7 @@ function render(el,v,seconds,override=''){
  hand.rotation.z=-cl*5.6-q*.41-t*.007
  d.color.setHex(cl>4?0xffdaaf:0xfffaf2);d.intensity=v.event?.startsWith('Power')? .08:1.34
  bell.visible=k==='bell';bell.rotation.z=.25*sin(t*31)
- title.visible=!bell.visible;sub.visible=false
+ title.visible=!bell.visible&&!['opening','results','pan'].includes(k);sub.visible=false
  showLabel(title,lobby?'Attendance':k==='opening'?'Welcome to Judos':subjects[cl],'#13594d','#fff4bf')
  globe.visible=cl===0;globe.rotation.y=t;aids.visible=!globe.visible
  showLabel(aids,['','Aa • Zz','πr²','١٩٤٣','é è ê','DNA','إعراب'][cl],'#204342','white')
@@ -200,7 +200,7 @@ function render(el,v,seconds,override=''){
  if(focus>=0&&t>1)mode='student'
  if(override)mode=override
  const teachX=quiz?-5.58:k==='teacher'?-4.8+4.8*smooth(t/3):lobby?-3.4:-2.25+sin(delta*.65)*1.4
- teacher.position.set(teachX,0,quiz?.38:k==='teacher'?-1:-1.93)
+ teacher.position.set(portrait||k==='pan'?-6.1:teachX,0,quiz?.38:k==='teacher'?-1:-1.93)
  teacher.visible=!grad||k==='graduation'
  A.animAvatar(teacher,delta,k==='teacher'&&t<3?1:br||k==='bell'?3:0)
  teacher.rotation.y=quiz?.65:k==='teacher'?-.6+smooth(t/3)*.7:sin(delta)*.32
@@ -215,11 +215,11 @@ function render(el,v,seconds,override=''){
  const a=Math.min(n-1,Math.floor(u)),b=Math.min(n-1,a+1),f=smooth(u-a)
  focusX=spots[a][0]*(1-f)+spots[b][0]*f;focusZ=spots[a][1]*(1-f)+spots[b][1]*f
  }else if(n)[focusX,focusZ]=spots[Math.max(0,focus)]
- const master=()=>{eye.set(0,7.7,n>=9?13.9:12.7);to.set(0,1.15,.55)}
+ const master=()=>{eye.set(0,n>5?10.9:7.7,n>=9?12.9:12.2);to.set(0,1.15,.65)}
  master()
  if(mode==='travel'||mode==='student'){
  const w=mode==='travel'?smooth(t/1.1)*(1-smooth((t-v.phase.sec+1.9)/1.8)):1
- eye.lerp(vec.set(focusX-.68,mode==='student'?3.38:4.05,focusZ+5.5),w);to.lerp(vec.set(focusX,1.32,focusZ+.25),w)
+ eye.lerp(vec.set(focusX-.68,mode==='student'?3.58:4.05,focusZ+(portrait?6.7:5.5)),w);to.lerp(vec.set(focusX,portrait?1.8:1.32,focusZ+.25),w)
  }else if(mode==='teacher'){eye.set(teachX+.44,2.38,4.9);to.set(teachX,1.7,-.8)}
  else if(mode==='board'){eye.set(0,3,5);to.set(0,3,-3)}
  else if(mode==='shoulder'){eye.set(-3.7,3.5,-2.68);to.set(0,1,.8)}
@@ -255,7 +255,7 @@ function render(el,v,seconds,override=''){
  if(locked&&!prior.has(i)){prior.add(i);a.action=stamp}
  let jump=joy?.17*Math.abs(sin(anim*6)):0
  desk.visible=!br&&!grad
- if((mode==='travel'||mode==='student')&&c.position.z-z<3.2&&z>focusZ+1.4){desk.visible=false;m.visible=false}else m.visible=true
+ if((mode==='travel'||mode==='student')&&c.position.z-z<3.4&&z>focusZ+1.4){desk.visible=false;m.visible=false}else m.visible=true
  const moving=1-arrival+leave
  m.position.set(x*(1-moving)-5*moving,0,z*(1-moving)-1.9*moving)
  m.rotation.y=run?(leave?Math.PI:0)+.6:-x*.04

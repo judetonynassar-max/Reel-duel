@@ -1,13 +1,13 @@
-import {playBots,skipTime} from './gnschool-bots.js?v=31'
-import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=31'
-import {subjects} from './gnschool-questions.js?v=31'
-import {css} from './gnschool-styles.js?v=31'
-import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=31'
-import {designs} from './gnschool-art.js?v=31'
-import {mixer,lines} from './gnschool-sound.js?v=31'
-import {premiere} from './gnschool-intro.js?v=31'
-import {canvasStage} from './gnschool-canvas.js?v=31'
-import {stage} from './gnschool-scene.js?v=31'
+import {playBots,skipTime} from './gnschool-bots.js?v=32'
+import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=32'
+import {subjects} from './gnschool-questions.js?v=32'
+import {css} from './gnschool-styles.js?v=32'
+import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=32'
+import {designs} from './gnschool-art.js?v=32'
+import {mixer,lines} from './gnschool-sound.js?v=32'
+import {premiere} from './gnschool-intro.js?v=32'
+import {canvasStage} from './gnschool-canvas.js?v=32'
+import {stage} from './gnschool-scene.js?v=32'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -314,16 +314,16 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   if(!ph&&!trial&&k!=='report'&&paused){const bar=find('.controls');bar.onpointerleave=null}
   if(trial&&find('.stage .logo'))find('.stage .logo').textContent=sample?'SAMPLE':'8 BOTS'
   if(!ph&&trial&&hidden){
-   const show=document.createElement('button');show.className='reopen';show.textContent='Test controls';show.onclick=()=>{hidden=false;lastRender='';draw()};find('.stage .logo').append(show)
+   find('.controls').style.display='none';const show=document.createElement('button');show.className='reopen';show.textContent='Test controls';show.onclick=()=>{hidden=false;lastRender='';draw()};find('.stage .logo').append(show)
   }
   scale(app);timer()
  }
  function timer(){
   if(!v||v.phase.kind==='lobby'||stopIntro)return
   const {kind:k,c,q,sec}=v.phase,t=sec-remaining()/1000,secLeft=Math.ceil(remaining()/1000)
-  if(role==='tv'&&!paused){
+  if(role==='tv'){
    let tick=phaseKey+'-'+secLeft
-   if(tick!==lastTick){lastTick=tick
+   if(!paused&&tick!==lastTick){lastTick=tick
     if(secLeft<=5&&(active(k)||k==='wheel'))sound.fx('tick')
     if(k==='ask'&&secLeft%12===3)sound.fx('paper')
     if(k==='teacher'||k==='opening'||k==='pan')sound.fx('step')
@@ -335,7 +335,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    if(h&&k==='opening'){const p=v.roster[Math.floor(t)];h.textContent=p?String(Math.floor(t)+1).padStart(2,'0')+'   /   '+p.nm:'Class of Judos'}
    if(h&&k==='wheel')h.textContent=v.roster.find(x=>x.id===v.target)?.nm+'  •  '+(t>4.2?v.challenge:challenges[Math.floor(t*9)%challenges.length])
    if(h&&k==='graduation'){let sorted=[...v.roster].sort((a,b)=>total(a)-total(b)),i=Math.min(sorted.length-1,Math.floor(t/20*sorted.length)),p=sorted[i];h.textContent=(i===sorted.length-1?'Valedictorian':'#'+(sorted.length-i))+'  •  '+p.nm+'   '+total(p)+' pts'}
-   if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=subjects[c]+'   •   '+p.nm;else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
+   if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=p.nm+'   •   Class score';else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
   }
   const el=find('[data-time]')
   if(el)el.textContent=notice||(v.phase.kind==='report'?'':(paused?'Paused · ':'')+Math.ceil(remaining()/1000)+'s')

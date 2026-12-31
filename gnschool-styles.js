@@ -163,4 +163,11 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .stage .finals th,.stage .finals td{max-width:none}
 .stage .finals tr td:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.instructor *{animation:none!important}}
+
+.stage .top [data-clock]{justify-self:end}
+.stage .top .logo{justify-self:start}
+.tv .stage .status{height:calc(58px + min(32px,var(--base)));padding-bottom:min(32px,var(--base))}
+.stage .ribbon h2{font-size:34px}
+.stage .ribbon{top:81px}
+.slate b{animation:none}
 `

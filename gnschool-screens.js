@@ -1,7 +1,7 @@
-import {teacher} from './gnschool-art.js?v=31'
-import {subjects,teachers} from './gnschool-questions.js?v=31'
-import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=31'
-import {line} from './gnschool-sound.js?v=31'
+import {teacher} from './gnschool-art.js?v=32'
+import {subjects,teachers} from './gnschool-questions.js?v=32'
+import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=32'
+import {line} from './gnschool-sound.js?v=32'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
 export const camera=k=>!['teacher','ask','answer','report'].includes(k)

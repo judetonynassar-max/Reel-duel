@@ -1,6 +1,6 @@
 // Canvas renderer for smart TVs and software browsers without WebGL.
-import {total,yard,challenges} from './gnschool-day.js?v=31'
-import {teachers,subjects} from './gnschool-questions.js?v=31'
+import {total,yard,challenges} from './gnschool-day.js?v=32'
+import {teachers,subjects} from './gnschool-questions.js?v=32'
 const skin=['#FFDDC2','#F3C39B','#D9A06F','#B97A4E','#8A5634','#5E3A22','#FFE9DA','#F7D1B5','#EDB98A','#C68E62','#A0673F','#73472A','#4A2C1A','#3A2216','#2A1710','#FFE4D0','#E8B48C','#D08C5F','#7CC6FF','#8FE388','#C9A7FF','#FF9EB5']
 const ink='#282137',gold='#ffce34',paper='#fff6d9',white='#fffef3',red='#e64652',sea='#0d6558',sky='#90def5',blue='#3f55bd',mint='#69f3b0'
 const {PI,sin,cos,abs,min,max}=Math
@@ -51,7 +51,7 @@ export function canvasStage(people){
  rect(x-6,217,272,13,white,4,3)
  }
  rect(359,15,725,226,'#86402b',10,5);rect(370,25,703,202,sea,5)
- text(subjects[cl],720,209,44,white,620)
+ 
  rect(934,220,48,6,white,2);rect(847,210,70,14,'#ef8444',4)
  rect(1092,93,68,110,red,2,2);rect(1093,117,66,62,white)
  for(let i=0;i<3;i++)poly(sea,0,1126,122+i*10,1114-i*5,144+i*10,1138+i*5,144+i*10)
@@ -138,7 +138,7 @@ export function canvasStage(people){
  const positions=r.map((p,i)=>{
   const back=n>5?Math.ceil(n/2):n,row=i<back?0:1,count=row?n-back:back
   const step=count===5?218:count===4?253:286
-  return [810+((row?i-back:i)-(count-1)/2)*step+(n>5?row?31:-31:0),n<=5?504:row?593:389,n<=5?1.23:row?1.03:.91]
+  return [810+((row?i-back:i)-(count-1)/2)*step+(n>5?row?31:-31:0),n<=5?504:row?619:383,n<=5?1.23:row?1.03:.91]
  })
  if(prev!==v.game+v.phase.id+shot){prev=v.game+v.phase.id+shot;tick=now;if(shot==='entrance')ps.forEach((p,i)=>birth.set(p.id,now+i*250))}
  const T=now/1000,sorted=r.map((_,i)=>i).sort((a,b)=>total(r[a])-total(r[b])),best=sorted.at(-1)
@@ -146,7 +146,7 @@ export function canvasStage(people){
  let z=1,cx=720,cy=405
  const portrait=!shot&&(k==='opening'||k==='results'),slot=Math.floor(t*n/(k==='opening'?n:10))
  if(portrait&&slot<n){
-  const p=positions[slot];cx=p[0];cy=p[1]-18;z=2.48+.09*(t%1)
+  const p=positions[slot];cx=p[0];cy=p[1]-47*p[2];z=(2.08+.075*(t%1))/p[2]
  }else if(shot==='travel'){
   let f=ease(t/1.3)*(1-ease((t-sec+1.8)/1.6)),u=ease(t/(sec-1))*max(0,n-1),a=Math.floor(u),p=positions[a],b=positions[min(n-1,a+1)]
   if(p){cx+=(p[0]+(b[0]-p[0])*ease(u-a)-720)*f;cy+=(p[1]+(b[1]-p[1])*ease(u-a)-410)*f;z=1+f*.67}
@@ -163,7 +163,7 @@ export function canvasStage(people){
  bg(br,grad,c)
  g.save();g.translate(W/2,H/2);g.scale(zoom,zoom);g.translate(-pan,-tilt);g.drawImage(wall,0,0)
  if(W>1440||H>810){
-  for(const x of [-1,0,1])for(const y of [-1,0,1])if(x||y){
+  for(const x of [-1,0,1])for(const y of [-1,0,1])if((x||y)&&(!x||W>1440)&&(!y||H>810)){
    g.save();g.translate(x===1?2880:0,y===1?1620:0);g.scale(x?-1:1,y?-1:1);g.drawImage(wall,0,0);g.restore()
   }
  }
@@ -182,7 +182,10 @@ export function canvasStage(people){
  text(teachers[c],174,590,28,white,255)
  if(!br){rect(252,448,71,72,paper,8,4);text(['N','Aa','π','١٩٤٣','É','DNA','ض'][c],287,494,29,ink,60)}
  }
- for(let j=0;j<n;j++){
+ const solo=portrait&&slot<n
+ for(let z=0;z<n;z++){
+  const j=solo?(slot+z+1)%n:z
+  if(solo&&j===slot)rect(-1440,-810,4320,2430,'#24173368')
   let p=r[j],look=ps[j]?.look||{},[x,y,size]=positions[j],locked=v.locked.includes(p.id),won=win.includes(p.id)
   let prank=k==='penalty'&&!v.physical&&j===target?challenges.indexOf(v.challenge):-1
   let walk=lobby||shot==='entrance'?1-ease((now-birth.get(p.id))/1900):k==='bell'?ease((t-1-j*.095)/3):0
@@ -197,7 +200,7 @@ export function canvasStage(people){
   if(!tags[j]){const tag=document.createElement('div');el.append(tag);tags[j]=tag}
   const tag=tags[j],px=(x-pan)*zoom+720,py=(y+size*54-tilt)*zoom+405
   tag.hidden=grad||!!walk||portrait&&slot<n&&slot!==j||px<85||px>1355||py>735||py<150
-  tag.style.left=(px+(W-1440)/2)+'px';tag.style.top=(py+(H-810)/2)+'px';tag.className='plate '+(won?'win':locked?'ready':'')
+  tag.style.left=(px+(W-1440)/2)+'px';tag.style.top=(py+(H-810)/2)+'px';tag.style.fontSize=solo?'32px':'';tag.style.maxWidth=solo?'320px':'';tag.className='plate '+(won?'win':locked?'ready':'')
   let points=k==='results'?p.grades[c]:total(p),gain=won&&k!=='pan'?v.outcome.amount??10:0
   let str=(locked?'✓ ':'')+p.nm.slice(0,10)+' · '+(points-Math.round(gain*(1-ease(t/1.1))))
   if(tag.textContent!==str)tag.textContent=str
