@@ -3897,7 +3897,7 @@ window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK
 
 async function openGameNight(){
   try{
-    const m=await jload("./gamenight.js?v=27");
+    const m=await jload("./gamenight.js?v=28");
     return m.tab({
       breaks:true,solo:true,test:()=>{location.href="gn-rehearsal/"},
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
@@ -3925,7 +3925,7 @@ async function openGameNight(){
 }
 LAND.gamenight=openGameNight;
 /* fetched quietly once Home has settled, so the tab opens at once */
-if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=27").then(m=>m.warm()).catch(()=>{})},5000);
+if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=28").then(m=>m.warm()).catch(()=>{})},5000);
 /* Game Night is hosted by one room owner and joined by phone or TV. */
 window.GN_ON=false;
 (()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();
