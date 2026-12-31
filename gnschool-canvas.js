@@ -1,6 +1,6 @@
 // Canvas renderer for smart TVs and software browsers without WebGL.
-import {total,yard,challenges} from './gnschool-day.js?v=30'
-import {teachers,subjects} from './gnschool-questions.js?v=30'
+import {total,yard,challenges} from './gnschool-day.js?v=31'
+import {teachers,subjects} from './gnschool-questions.js?v=31'
 const skin=['#FFDDC2','#F3C39B','#D9A06F','#B97A4E','#8A5634','#5E3A22','#FFE9DA','#F7D1B5','#EDB98A','#C68E62','#A0673F','#73472A','#4A2C1A','#3A2216','#2A1710','#FFE4D0','#E8B48C','#D08C5F','#7CC6FF','#8FE388','#C9A7FF','#FF9EB5']
 const ink='#282137',gold='#ffce34',paper='#fff6d9',white='#fffef3',red='#e64652',sea='#0d6558',sky='#90def5',blue='#3f55bd',mint='#69f3b0'
 const {PI,sin,cos,abs,min,max}=Math
@@ -126,6 +126,8 @@ export function canvasStage(people){
  })
  }
  function render(el,v,t,shot=''){
+ const W=el.logicalW||1440,H=el.logicalH||810
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  const fresh=canvas.parentNode!==el
  if(fresh){el.prepend(canvas);tags=[]}
  let now=performance.now(),dt=min(.15,(now-last)/1000)
@@ -142,7 +144,10 @@ export function canvasStage(people){
  const T=now/1000,sorted=r.map((_,i)=>i).sort((a,b)=>total(r[a])-total(r[b])),best=sorted.at(-1)
  const win=v.outcome?.won||[],target=r.findIndex(p=>p.id===v.target),i=large?target:k==='graduation'?sorted[min(n-1,Math.floor(t/20*n))]:r.findIndex(p=>win.includes(p.id))
  let z=1,cx=720,cy=405
- if(!shot&&['opening','results','pan'].includes(k)||shot==='travel'){
+ const portrait=!shot&&(k==='opening'||k==='results'),slot=Math.floor(t*n/(k==='opening'?n:10))
+ if(portrait&&slot<n){
+  const p=positions[slot];cx=p[0];cy=p[1]-18;z=2.48+.09*(t%1)
+ }else if(shot==='travel'){
   let f=ease(t/1.3)*(1-ease((t-sec+1.8)/1.6)),u=ease(t/(sec-1))*max(0,n-1),a=Math.floor(u),p=positions[a],b=positions[min(n-1,a+1)]
   if(p){cx+=(p[0]+(b[0]-p[0])*ease(u-a)-720)*f;cy+=(p[1]+(b[1]-p[1])*ease(u-a)-410)*f;z=1+f*.67}
  }else if(k==='teacher'&&!shot||shot==='teacher'){z=1.52;cx=367;cy=387}
@@ -152,11 +157,17 @@ export function canvasStage(people){
  else if(shot==='desk'||shot==='low'){z=1.33;cy=550}
  else if(shot==='shoulder'){z=1.24;cx=650;cy=440}
  if(k==='photo')shot='photo'
- const blend=shot==='photo'?1:1-Math.exp(-dt*5.3)
+ const blend=shot==='photo'||portrait&&slot<n||fresh?1:1-Math.exp(-dt*5.3)
  zoom+=(z-zoom)*blend;pan+=(cx-pan)*blend;tilt+=(cy-tilt)*blend
  pan=max(720/zoom,min(1440-720/zoom,pan));tilt=max(405/zoom,min(810-405/zoom,tilt))
  bg(br,grad,c)
- g.save();g.translate(720,405);g.scale(zoom,zoom);g.translate(-pan,-tilt);g.drawImage(wall,0,0);g.lineJoin=g.lineCap='round'
+ g.save();g.translate(W/2,H/2);g.scale(zoom,zoom);g.translate(-pan,-tilt);g.drawImage(wall,0,0)
+ if(W>1440||H>810){
+  for(const x of [-1,0,1])for(const y of [-1,0,1])if(x||y){
+   g.save();g.translate(x===1?2880:0,y===1?1620:0);g.scale(x?-1:1,y?-1:1);g.drawImage(wall,0,0);g.restore()
+  }
+ }
+ g.lineJoin=g.lineCap='round'
  if(!grad&&!br){
  rect(17,286,202,336,'#934a31',8,4)
  for(let j=0;j<4;j++){
@@ -175,7 +186,7 @@ export function canvasStage(people){
   let p=r[j],look=ps[j]?.look||{},[x,y,size]=positions[j],locked=v.locked.includes(p.id),won=win.includes(p.id)
   let prank=k==='penalty'&&!v.physical&&j===target?challenges.indexOf(v.challenge):-1
   let walk=lobby||shot==='entrance'?1-ease((now-birth.get(p.id))/1900):k==='bell'?ease((t-1-j*.095)/3):0
-  let action=walk?'walk':won||grad&&j===best||k==='bell'?'win':locked?'lock':k==='answer'?'miss':br||grad?'stand':active?'think':'sit'
+  let action=walk?'walk':portrait&&slot===j||won||grad&&j===best||k==='bell'?'win':locked?'lock':k==='answer'?'miss':br||grad?'stand':active?'think':'sit'
   if(prank<0&&p.costume?.c===c-1&&p.costume.name===challenges[7])look={...look,glasses:'round'}
   let ax=x+(316-x)*walk,ay=y+(228-y)*walk
   if(br){ax+=11*sin(T*3+j);ay+=6*sin(T*5+j)}
@@ -185,10 +196,10 @@ export function canvasStage(people){
   if(!br&&!grad)desk(x,y,size,j,prank===10)
   if(!tags[j]){const tag=document.createElement('div');el.append(tag);tags[j]=tag}
   const tag=tags[j],px=(x-pan)*zoom+720,py=(y+size*54-tilt)*zoom+405
-  tag.hidden=!!walk||px<85||px>1355||py>712||py<150
-  tag.style.left=px/14.4+'%';tag.style.top=py/8.1+'%';tag.className='plate '+(won?'win':locked?'ready':'')
-  let points=total(p),gain=won?v.outcome.amount??10:0
-  let str=(locked?'✓ ':'#'+(1+r.filter(a=>total(a)>points).length)+' ')+p.nm.slice(0,12)+' · '+(points-Math.round(gain*(1-ease(t/1.1))))+(gain?' +'+gain:'')
+  tag.hidden=grad||!!walk||portrait&&slot<n&&slot!==j||px<85||px>1355||py>735||py<150
+  tag.style.left=(px+(W-1440)/2)+'px';tag.style.top=(py+(H-810)/2)+'px';tag.className='plate '+(won?'win':locked?'ready':'')
+  let points=k==='results'?p.grades[c]:total(p),gain=won&&k!=='pan'?v.outcome.amount??10:0
+  let str=(locked?'✓ ':'')+p.nm.slice(0,10)+' · '+(points-Math.round(gain*(1-ease(t/1.1))))
   if(tag.textContent!==str)tag.textContent=str
   if(grad){rect(x-82,y+32,164,32,paper,7,3);text(p.nm,x,y+55,20,ink,150)
    if(j===best){poly(gold,3,x+46,y-94,x+102,y-94,x+86,y-58,x+62,y-58);stroke(x+74,y-58,x+74,y-40,gold,8);rect(x+54,y-41,40,10,ink)}

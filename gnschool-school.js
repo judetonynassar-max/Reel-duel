@@ -1,13 +1,13 @@
-import {playBots,skipTime} from './gnschool-bots.js?v=30'
-import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=30'
-import {subjects} from './gnschool-questions.js?v=30'
-import {css} from './gnschool-styles.js?v=30'
-import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=30'
-import {designs} from './gnschool-art.js?v=30'
-import {mixer,lines} from './gnschool-sound.js?v=30'
-import {premiere} from './gnschool-intro.js?v=30'
-import {canvasStage} from './gnschool-canvas.js?v=30'
-import {stage} from './gnschool-scene.js?v=30'
+import {playBots,skipTime} from './gnschool-bots.js?v=31'
+import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=31'
+import {subjects} from './gnschool-questions.js?v=31'
+import {css} from './gnschool-styles.js?v=31'
+import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=31'
+import {designs} from './gnschool-art.js?v=31'
+import {mixer,lines} from './gnschool-sound.js?v=31'
+import {premiere} from './gnschool-intro.js?v=31'
+import {canvasStage} from './gnschool-canvas.js?v=31'
+import {stage} from './gnschool-scene.js?v=31'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -22,7 +22,11 @@ function art(card){return '<div class="illustration" style="background:'+card.bg
 function scale(app){
  for(let a of app.querySelectorAll('.art'))a.style.setProperty('--zoom',Math.min(a.parentNode.clientWidth/450,a.parentNode.clientHeight/290))
  const stage=app.querySelector('.stage')
- if(stage){const rect=stage.parentNode.getBoundingClientRect();stage.style.setProperty('--fit',Math.min(rect.width/1440,rect.height/810))}
+ if(stage){const rect=stage.parentNode.getBoundingClientRect();const fit=Math.min(rect.width/1440,rect.height/810)||1
+  stage.style.setProperty('--fit',fit)
+  stage.style.width=rect.width/fit+'px';stage.style.height=rect.height/fit+'px'
+  const cam=app.querySelector('.camera')
+  if(cam){cam.logicalW=Math.round(rect.width/fit);cam.logicalH=Math.round(rect.height/fit)}}
 }
 export function hub(I,regular){
  const node=document.createElement('div')
@@ -46,6 +50,9 @@ const cast=['Jude','Rita','Karim','Lina','Stef','Joe','Maya','Rawad'].map((nm,i)
 export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}){
  if(document.getElementById('school-live'))return
  const node=document.createElement('div');node.id='school-live';node.style.cssText='position:fixed;inset:0;z-index:2147483600'
+ const viewport=document.querySelector?.('meta[name=viewport]'),original=viewport?.content
+ const restore=[document.documentElement,document.body].filter(x=>x?.style).map(x=>{const old=x.style.overflow;x.style.overflow='hidden';return ()=>x.style.overflow=old})
+ if(viewport&&!original.includes('viewport-fit'))viewport.content=original+', viewport-fit=cover'
  document.body.append(node)
  const app=container(node,'')
  const find=s=>app.querySelector(s)
@@ -54,14 +61,14 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
  const goBack=window.GNBACK
  sound=mixer()
  const settings={bonus:10,mode:'Virtual'}
- let stopIntro,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',lastChoice='',wasRunning=false
+ let stopIntro,handset=false,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',lastChoice='',wasRunning=false
  const full=()=>{try{if(!document.fullscreenElement)node.requestFullscreen?.().catch(()=>{})}catch{}}
  const loadActors=()=>loaded??=I.av3().then(A=>({A,T:I.three()}))
  function intro(){
   sound.unlock();stopIntro?.()
   
   if(game&&!paused)freeze();sound.pause(false)
-  stopIntro=premiere(app,sound,finishIntro,from)
+  stopIntro=premiere(app,sound,finishIntro,from,roster.length?roster:cast,loadActors,scale)
   from=null
  }
  function finishIntro(){
@@ -107,14 +114,14 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   closed=true;stopIntro?.();if(document.fullscreenElement===node)document.exitFullscreen().catch(()=>{});clearInterval(beater);clearInterval(tickId);cancelAnimationFrame(motion)
   if(role==='tv'&&room)send({ended:true})
   setTimeout(()=>room?.leave(),400)
-  window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',wake)
+  window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);document.removeEventListener('fullscreenchange',resize);document.removeEventListener('visibilitychange',wake)
   scene?.dispose();lock?.release?.().catch(()=>{});sound?.close?.().catch(()=>{})
-  window.GN_ON=false;window.GNBACK=goBack;node.remove()
+  window.GN_ON=false;window.GNBACK=goBack;node.remove();restore.forEach(f=>f());if(viewport)viewport.content=original
   if(standalone||I.local)location.reload();else if(auto)I.goTab('gamenight')
  }
  window.GNBACK=exit;window.GN_ON=true
- function resize(){scale(app)}
- window.addEventListener('resize',resize)
+ function resize(){scale(app);if(paused&&game&&!stopIntro){lastRender='';draw()}}
+ window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize)
  async function wake(){if(!document.hidden&&!closed&&!paused&&role==='tv')sound.unlock();if(!document.hidden&&!closed)try{lock=await navigator.wakeLock?.request('screen')}catch{}}
  document.addEventListener('visibilitychange',wake)
  function audio(){sound.unlock()}
@@ -239,6 +246,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   if(game.phase.kind==='report'&&jump==null)return
   if(trial&&jump==null&&!manual)playBots(game)
   if(trial&&game.phase.kind==='ask'){rehearsal.push(structuredClone(game));if(rehearsal.length>20)rehearsal.shift()}
+  if(jump!=null&&steps[jump]?.kind==='pan')game.reaction='Surprise answer!'
   advance(game)
   elapsed=game.phase.sec*1000;until=now()+elapsed/speed
   manual=false;shot=''
@@ -247,7 +255,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
  function controls(){
   const jump=trial?'<select aria-label="Jump to a lesson"><option value="">Jump to…</option>'+steps.filter(s=>['opening','teacher','break','graduation','photo','report','results','wheel','penalty','bell'].includes(s.kind)||s.q===0&&['vote','ask'].includes(s.kind)).map(s=>'<option value="'+s.id+'">'+(s.kind==='break'?'Recess '+(s.c===2?1:2):s.kind==='teacher'?subjects[s.c]:s.kind==='opening'?'Opening':s.kind==='report'?'Report card':subjects[s.c]+' · '+s.kind)+'</option>').join('')+'</select>':''
   const fast=trial&&v.phase.kind!=='report'?btn('skip10','+10s')+btn('skip30','+30s')+btn('skip60','+1 min')+btn('skip300','+5 min')+btn('speed',speed+'×','gold'):''
-  return '<div class="controls'+(trial?' test':'')+'">'+btn('exit','Exit')+btn('settings',trial?'Tools':'Sound')+jump+fast+(v.phase.kind!=='report'?btn('pause',paused?'Resume':'Pause')+btn('next','Next ›','gold'):'')+(trial?btn('switch',current==='phone'?'TV':'Phone','mint'):'')+(trial?btn('question','Next Q')+btn('prev','Previous')+btn('class','Next class')+btn('hide','Hide'):'')+'</div>'
+  return '<div class="controls'+(trial?' test':'')+'">'+btn('exit','Exit')+btn('settings',trial?'Tools':'Sound')+jump+fast+(v.phase.kind!=='report'?btn('pause',paused?'Resume':'Pause')+btn('next','Next ›','gold'):'')+(trial?btn('switch',current==='phone'?'TV':'Phone','mint'):'')+(trial?btn('ratio',handset?'Actual size':'iPhone view')+btn('question','Next Q')+btn('prev','Previous')+btn('class','Next class')+btn('hide','Hide'):'')+'</div>'
  }
  function draw(){
   if(closed||busy||stopIntro)return
@@ -262,20 +270,23 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   }
   if(v.locked.includes(seat))pending=null
   const ph=role==='phone'||current==='phone'
-  const sig=JSON.stringify([key,v.locked,v.progress,paused,speed,current,typed,pick,notice,hidden,shot])
-  if(sig===lastRender)return
+  const sig=JSON.stringify([key,!ph&&k==='ask'?null:v.locked,v.progress,paused,speed,current,typed,pick,notice,hidden,shot])
+  if(sig===lastRender){if(!ph&&k==='ask'&&find('[data-locks]'))find('[data-locks]').textContent=v.locked.length+' / '+v.roster.length+' locked';return}
   if(find('.tools'))return
   lastRender=sig
   cancelAnimationFrame(motion)
   const toolbar=role==='tv'?controls():''
   if(ph)app.innerHTML=wrap('<div class="phone" style="padding-bottom:'+(trial?'106':'0')+'px">'+phone(v,seat,pick,typed)+'</div>')+toolbar
   else app.innerHTML='<div class="tv">'+tv(v,faces,!!scene)+'</div>'+toolbar
+  if(handset&&!ph)find('.tv').classList.add('handset')
   if(changed&&!ph&&find('.chalk'))find('.chalk').animate([{opacity:.4,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:300})
   if(ph&&ownFace&&find('.me'))find('.me').src=ownFace
   if(k==='report'&&!ph&&!photo&&scene){
    const scratch=document.createElement('div'),snap={...v,phase:{...v.phase,kind:'photo'}}
    try{scene.render(scratch,snap,4,'master');photo=scratch.querySelector('canvas').toDataURL('image/png')}catch{}
   }
+  scale(app)
+  if(!ph&&trial&&!hidden){find('.tv').classList.add('testing');scale(app)}
   if(!ph&&camera(k)&&scene){
    const frame=()=>{
     if(closed||!find('.camera'))return
@@ -290,8 +301,8 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    const face=find('.me'),look=trial?roster[0].look:I.look()
    face.outerHTML='<b style="display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--purple);color:white">'+esc(v.roster.find(p=>p.id===seat)?.nm.slice(0,1))+'</b>'
   }
-  if(trial&&!ph&&!hidden){
-   find('.tv').classList.add('testing')
+  if(!ph&&!trial&&k==='report'){
+   find('.tv').classList.add('testing');scale(app)
   }
   if(!ph&&(!trial&&k!=='report'||hidden)){
    const bar=find('.controls');bar.style.opacity=paused&&!hidden?1:0;bar.style.pointerEvents=paused&&!hidden?'auto':'none'
@@ -301,7 +312,10 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    find('.tv').onclick=e=>{if(e.target.closest('button'))return;if(hidden){hidden=false;draw();return}const on=bar.style.opacity==='0';bar.style.opacity=on?1:0;bar.style.pointerEvents=on?'auto':'none'}
   }
   if(!ph&&!trial&&k!=='report'&&paused){const bar=find('.controls');bar.onpointerleave=null}
-  if(trial&&find('.stage .logo'))find('.stage .logo').textContent=sample?'SAMPLE GRADES':'8 BOT TEST'
+  if(trial&&find('.stage .logo'))find('.stage .logo').textContent=sample?'SAMPLE':'8 BOTS'
+  if(!ph&&trial&&hidden){
+   const show=document.createElement('button');show.className='reopen';show.textContent='Test controls';show.onclick=()=>{hidden=false;lastRender='';draw()};find('.stage .logo').append(show)
+  }
   scale(app);timer()
  }
  function timer(){
@@ -318,9 +332,10 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    if(find('[data-clock]'))find('[data-clock]').textContent=clock(v.phase,sec?t/sec:1)
    for(const n of app.querySelectorAll('[data-votes]'))n.textContent=Math.round(+n.dataset.votes*Math.min(1,t/2))
    const h=find('[data-title]')
+   if(h&&k==='opening'){const p=v.roster[Math.floor(t)];h.textContent=p?String(Math.floor(t)+1).padStart(2,'0')+'   /   '+p.nm:'Class of Judos'}
    if(h&&k==='wheel')h.textContent=v.roster.find(x=>x.id===v.target)?.nm+'  •  '+(t>4.2?v.challenge:challenges[Math.floor(t*9)%challenges.length])
    if(h&&k==='graduation'){let sorted=[...v.roster].sort((a,b)=>total(a)-total(b)),i=Math.min(sorted.length-1,Math.floor(t/20*sorted.length)),p=sorted[i];h.textContent=(i===sorted.length-1?'Valedictorian':'#'+(sorted.length-i))+'  •  '+p.nm+'   '+total(p)+' pts'}
-   if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=p.nm+'   •   '+p.grades[c]+' / 140';else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
+   if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=subjects[c]+'   •   '+p.nm;else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
   }
   const el=find('[data-time]')
   if(el)el.textContent=notice||(v.phase.kind==='report'?'':(paused?'Paused · ':'')+Math.ceil(remaining()/1000)+'s')
@@ -369,6 +384,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    if(a==='fx-voice')sound.say(lines[v.phase.c][0],v.phase.c);else sound.fx(a.slice(3))
    return
   }
+  if(a==='ratio'&&trial){handset=!handset;lastRender='';return draw()}
   if(a==='hide'){hidden=true;current='tv';manual=false;return draw()}
   if(a==='prev'&&trial){let prev=rehearsal.pop();if(prev){game=prev;game.picks={};game.first='';elapsed=game.phase.sec*1000;until=now()+elapsed/speed;current='tv';manual=false;phaseKey='';lastRender='';draw()}return}
   if(a==='question'&&trial){
@@ -377,7 +393,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   }
   if(a==='class'&&trial)return next(steps.find(x=>x.id>game.index&&['teacher','graduation','report'].includes(x.kind))?.id)
   if(a==='host'||a==='trial')full()
-  if(a==='trial'){role='tv';trial=true;roster=cast;seat=cast[0].id;return start()}
+  if(a==='trial'){hidden=true;role='tv';trial=true;roster=cast;seat=cast[0].id;return start()}
   if(a==='host'){audio();return connect(true,I.newCode())}
   if(a==='join'){sound.close();sound=mixer();return connect(false,find('input').value.trim().toLowerCase())}
   if(a==='start')return start()

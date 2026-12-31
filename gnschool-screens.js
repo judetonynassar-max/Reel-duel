@@ -1,9 +1,10 @@
-import {subjects,teachers} from './gnschool-questions.js?v=30'
-import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=30'
-import {line} from './gnschool-sound.js?v=30'
+import {teacher} from './gnschool-art.js?v=31'
+import {subjects,teachers} from './gnschool-questions.js?v=31'
+import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=31'
+import {line} from './gnschool-sound.js?v=31'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
-export const camera=k=>k!=='report'
+export const camera=k=>!['teacher','ask','answer','report'].includes(k)
 const time='<span data-time></span>'
 const names=(v,list)=>v.roster.filter(p=>list.includes(p.id)).map(p=>esc(p.nm)).join(' · ')
 const dir=c=>rtl(c)?'rtl':'ltr'
@@ -32,7 +33,7 @@ function headline(v){
  switch(k){
  case 'opening':return 'Meet your class'
  case 'teacher':return subjects[c]+'   •   '+teachers[c]
- case 'pan':return v.event
+ case 'pan':return esc(v.event)
  case 'bell':return c===6?'School’s out!':c===2||c===4?'Recess!':'Up next • '+subjects[c+1]
  case 'results':return subjects[c]+'   •   '+r.filter(p=>p.grades[c]===Math.max(...r.map(x=>x.grades[c]))).map(x=>esc(x.nm)).join(' · ')+'   '+Math.max(...r.map(x=>x.grades[c]))+'/140'
  case 'break':return c===2?'Most likely to…':'School awards'
@@ -54,11 +55,13 @@ export function tv(v,faces,hasScene){
  const header=br?'Recess '+(c===2?'1':'2'):['photo','report','graduation'].includes(k)?'Graduation':subjects[c]
  let body=k==='report'?leaderboard(r):'<div class="camera">'+(hasScene?'':fallback(v,faces))+'</div>'
  const hint=({ask:'Answer on your phone',answer:v.explanation,teacher:'14 questions   •   10 points each',results:v.target?'Lowest grade • '+names(v,[v.target]):'Everyone tied',break:'Anonymous vote   •   Most votes win +'+v.bonus,vote:'Vote on your phone   •   +'+v.bonus,runoff:'Vote again • Half bonus each if still tied',mini:'Six moves • First to finish wins bragging rights',photo:'Congratulations!',penalty:v.physical?'Perform the challenge or pass on your phone':'Detention',opening:'Attendance • '+r.length+' students'})[k]||''
- if(quiz)body+='<div class="chalk"><div class="quizline"><b>'+(q===13?'FINAL EXAM':'Q '+(q+1)+' / 14')+'</b><h2 dir="'+dir(c)+'">'+esc(v.question)+'</h2>'+time+'</div>'+(v.numeric?'<h3>Enter the number on your phone</h3>':grid(v))+'</div>'
- else if(k!=='report'){
+ if(quiz||k==='teacher'){
+ const pre=k==='teacher'
+ body='<div class="lesson"><div class="instructor">'+teacher(c)+'<strong>'+teachers[c]+'</strong></div><section class="board"><div class="lessonMeta"><b>'+(pre?'CLASS '+(c+1)+' / 7':q===13?'FINAL EXAM':'QUESTION '+(q+1)+' / 14')+'</b>'+time+'</div><h2 class="'+(v.question.length>82?'dense':'')+'" dir="'+dir(c)+'">'+esc(pre?subjects[c]:v.question)+'</h2>'+(pre?'<h3>14 questions &nbsp; • &nbsp; 10 points each</h3><div class="readyline">Get your phones ready!</div>':v.numeric?'<h3>Enter the number on your phone</h3>':grid(v))+'<i></i></section></div>'
+ }else if(k!=='report'){
  body+='<div class="ribbon">'+(k==='wheel'?'<i class="wheel"></i>':'')+'<h2 data-title>'+headline(v)+'</h2>'+(k==='breakResult'?'<div class="votebar">'+r.map((p,i)=>'<span>'+esc(p.nm)+' <b data-votes="'+v.outcome.votes[i]+'">0</b></span>').join('')+'</div>':'')+'</div>'
  }
- return '<div class="stage '+k+'">'+body+'<div class="bar top"><div class="logo">JUDOS</div><span>'+header+'   ·   '+(br?'BREAK':teachers[c])+'</span><span data-clock>'+clock(v.phase)+'</span></div><div class="status"><em dir="auto">'+esc(hint)+'</em><span>'+(active(k)?v.locked.length+' / '+(k==='judge'?r.length-1:r.length)+' locked':'')+'</span>'+(quiz||k==='report'?'':time)+'</div>'+(line(v)?'<span class="caption" dir="auto">'+esc(line(v))+'</span>':'')+'</div>'
+ return '<div class="stage '+k+'">'+body+'<div class="bar top"><div class="logo">JUDOS</div><span>'+header+'</span><span data-clock>'+clock(v.phase)+'</span></div><div class="status"><em dir="auto">'+esc(hint)+'</em><span data-locks>'+(active(k)?v.locked.length+' / '+(k==='judge'?r.length-1:r.length)+' locked':'')+'</span>'+(!camera(k)?'':time)+'</div>'+(camera(k)&&!['opening','pan','results'].includes(k)&&line(v)?'<span class="caption" dir="auto">'+esc(line(v))+'</span>':'')+'</div>'
 }
 export function fallback(v,faces){
  return '<div class="fallback">'+v.roster.map((p,i)=>'<div style="animation-delay:-'+i*.42+'s" class="'+(v.locked.includes(p.id)?'raised':'')+'"><img alt="" src="'+faces[i]+'"><b>'+esc(p.nm)+' · '+total(p)+'</b></div>').join('')+'</div>'

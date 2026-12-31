@@ -1,4 +1,4 @@
-import {lessons,prompts,extras} from './gnschool-questions.js?v=30'
+import {lessons,prompts,extras} from './gnschool-questions.js?v=31'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){
@@ -26,7 +26,7 @@ export function plan(){
   for(let q=0;q<14;q++){
    add('ask',c,q,q<4?40:q<9?50:60)
    add('answer',c,q,7)
-   if([3,8].includes(q))add('pan',c,q,5)
+   if(q<13)add('pan',c,q,3)
   }
   for(const [k,t] of Object.entries({results:13,wheel:5,penalty:8,judge:8,ruling:4,bell:5}))add(k,c,13,t)
   if(c===2||c===4){
@@ -83,6 +83,7 @@ export function advance(d){
  let p
  do{
   p=steps[++d.index]
+  if(p.kind==='pan'&&!d.reaction)continue
   if(p.kind==='runoff'){
    d.candidates=leaders(count(d))
    if(d.candidates.length<2)continue
@@ -92,6 +93,7 @@ export function advance(d){
   break
  }while(true)
  d.phase=p
+ if(p.kind==='opening')d.phase={...p,sec:r.length+3}
  const {kind:k,c,q}=p
  if(active(k)){d.picks={};d.outcome=null;d.first=''}
  if(k==='ask')d.order=shuffle([0,1,2,3])
@@ -99,6 +101,14 @@ export function advance(d){
   const correct=d.order.indexOf(0),won=[]
   r.forEach(x=>{if(d.picks[x.id]===correct){x.grades[c]+=10;won.push(x.id);if(x.id===d.first)x.fast++}})
   d.outcome={correct,won}
+  const peak=Math.max(...r.map(total)),leadersNow=r.filter(x=>total(x)===peak)
+  const change=leadersNow.length===1&&d.lead!==leadersNow[0].id&&d.hasLeader
+  d.lead=leadersNow.length===1?leadersNow[0].id:null
+  d.hasLeader=true
+  const surprise=r.length>=3&&Object.keys(d.picks).length===r.length&&won.length<=1
+  d.reaction=change?leadersNow[0].nm+' takes the lead!':surprise?(won.length?'Only '+r.find(x=>x.id===won[0]).nm+' got it right!':'Nobody got that one!'):''
+  if(p.id-(d.lastReaction??-100)<5)d.reaction=''
+  if(d.reaction&&q<13)d.lastReaction=p.id
  }
  if(k==='results'){
   const low=Math.min(...r.map(x=>x.grades[c])),high=Math.max(...r.map(x=>x.grades[c]))
@@ -132,9 +142,9 @@ export function view(d){
  const numeric=k==='ask'&&c===2&&/^\d+$/.test(row[1])
  const question=voting(k)||k==='breakResult'?d.questions[c===2?0:1][q]:['ask','answer'].includes(k)?row[0]:k==='judge'?'Challenge completed?':''
  return {game,roster:roster.map(({look,...x})=>x),phase,question,numeric,challenge,target,physical,pass,activity,sequence:k==='mini'?sequence:null,progress:k==='mini'?progress:null,
- bonus:d.opts.bonus,event:k==='pan'?d.events[c*2+(q===3?0:1)]:'',
+ bonus:d.opts.bonus,event:k==='pan'?d.reaction:'',
  candidates:d.candidates,choices:voting(k)?roster.map(p=>p.nm):k==='judge'?['Yes','No']:row&&!numeric&&question&&k!=='breakResult'?order.map(i=>row[i+1]):[],
- explanation:k==='answer'?row[5]:'',outcome:['breakResult','answer','ruling','miniResult'].includes(k)?outcome:null,locked:active(k)?Object.keys(picks):[]}
+ explanation:k==='answer'?row[5]:'',outcome:['breakResult','answer','pan','ruling','miniResult'].includes(k)?outcome:null,locked:active(k)?Object.keys(picks):[]}
 }
 // Each recess challenge consumes one verified move per host acknowledgement.
 export function cueFor(activity,sequence,index){

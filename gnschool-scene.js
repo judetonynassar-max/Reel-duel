@@ -1,5 +1,5 @@
-import {total,yard,challenges} from './gnschool-day.js?v=30'
-import {subjects,teachers} from './gnschool-questions.js?v=30'
+import {total,yard,challenges} from './gnschool-day.js?v=31'
+import {subjects,teachers} from './gnschool-questions.js?v=31'
 export function stage(T,A,people){
 let r=new T.WebGLRenderer({antialias:true,alpha:false})
 r.setSize(1280,720,false)
@@ -191,7 +191,8 @@ function render(el,v,seconds,override=''){
  const teacher=teacherFor(v.event==='Substitute teacher'?(cl+1)%7:cl)
  const target=v.roster.findIndex(x=>x.id===v.target)
  let focus=-1,mode='master'
- if(k==='opening'||k==='results'||k==='pan')mode='travel'
+ const portrait=k==='opening'||k==='results',slot=Math.floor(t*n/(k==='opening'?n:10))
+ if(portrait&&slot<n){focus=slot;mode='student'}
  if(k==='teacher')mode='teacher'
  if(k==='graduation'){mode='student';focus=order[Math.min(n-1,Math.floor(t/20*n))]}
  if(['penalty','wheel','judge','ruling'].includes(k))focus=target
@@ -228,10 +229,12 @@ function render(el,v,seconds,override=''){
  else if(br){eye.set(0,6.72,13.2);to.set(0,1,.1)}
  else if(grad){eye.set(0,5.6,13.2);to.set(0,1.42,.47)}
  else if(quiz){eye.set(-.25,10.1,n>8?13.2:12.5);to.set(-.54,1.14,1.31)}
- const f=first?1:1-Math.exp(-dt*5)
+ const f=first||portrait&&slot<n?1:1-Math.exp(-dt*5)
  c.position.lerp(eye,f);at.lerp(to,f);c.lookAt(at)
  wide+=((wideUI?.138:.012)-wide)*f
- c.setViewOffset(1440,810,0,-810*wide,1440,810);c.updateMatrixWorld();first=false
+ const w=el.logicalW||1440,h=el.logicalH||810,scale=Math.min((low?864:1440)/w,(low?540:900)/h)
+ if(r.domElement.width!==Math.round(w*scale)||r.domElement.height!==Math.round(h*scale))r.setSize(Math.round(w*scale),Math.round(h*scale),false)
+ c.setViewOffset(1440,810,(1440-w)/2,(810-h)/2-810*wide,w,h);c.updateMatrixWorld();first=false
  plane.visible=v.event==='Paper airplane!'||v.event==='Flying eraser!'||v.activity==='Paper planes'&&k==='mini'
  plane.position.set((t%3)*5-7,2.75+.52*sin(t*3),1.1);plane.rotation.set(.1,1.57,t*2)
  bits.forEach((b,i)=>{b.visible=grad||k==='breakResult'||k==='bell'||k==='penalty'&&/paper|homework/i.test(v.challenge)
@@ -248,7 +251,7 @@ function render(el,v,seconds,override=''){
  const trick=targeted&&k==='penalty'&&!v.physical?challenges.indexOf(v.challenge):-1
  const arrival=lobby||override==='entrance'?smooth((stamp-a.born-80)/2200):1,leave=k==='bell'?smooth((t-1.4-i*.09)/2.6):0
  const run=arrival<1||leave>0,standing=br||grad||run||trick>=0||k==='bell'&&t>1
- const anim=delta+i*1.732,beat=sin(anim*3.2),idle=Math.floor(anim/3.8+i)%9,joy=won||k==='graduation'&&focus===i||k==='photo'||k==='bell'
+ const anim=delta+i*1.732,beat=sin(anim*3.2),idle=Math.floor(anim/3.8+i)%9,joy=portrait&&slot===i||won||k==='graduation'&&focus===i||k==='photo'||k==='bell'
  if(locked&&!prior.has(i)){prior.add(i);a.action=stamp}
  let jump=joy?.17*Math.abs(sin(anim*6)):0
  desk.visible=!br&&!grad
@@ -318,12 +321,12 @@ function render(el,v,seconds,override=''){
  }
  if(br){m.position.x+=.19*sin(anim);m.rotation.y+=.27*sin(anim*2);p.arms[0].rotation.z=-.8-.48*beat}
  if(v.event==='Chair trouble'&&i===cl%n)m.rotation.z=.55*sin(t*4);else m.rotation.z=0
- const pts=scores[i],gain=won?(v.outcome.amount??10):0,val=pts-Math.round(gain*(1-smooth(t/1.1)))
+ const pts=k==='results'?person.grades[cl]:scores[i],gain=won&&k!=='pan'?(v.outcome.amount??10):0,val=pts-Math.round(gain*(1-smooth(t/1.1)))
  showLabel(signs[i],val+' pts',won?'#83f4bc':'#fff6d4','#171521')
  if(!labels[i]){let tag=document.createElement('div');tag.className='plate';el.append(tag);labels[i]=tag}
  const label=labels[i]
  vec.set(x,br||grad?.25:.78,z+(br||grad?.2:.88)).project(c)
- const visible=m.visible&&!run&&mode!=='teacher'&&mode!=='board'&&mode!=='shoulder'&&mode!=='low'&&mode!=='desk'&&(mode!=='student'||i===focus)&&vec.z<1&&Math.abs(vec.x)<.89&&vec.y>-.83
+ const visible=(br||grad)&&m.visible&&!run&&mode!=='teacher'&&mode!=='board'&&mode!=='shoulder'&&mode!=='low'&&mode!=='desk'&&(mode!=='student'||i===focus)&&vec.z<1&&Math.abs(vec.x)<.89&&vec.y>-.83
  label.hidden=!visible
  if(visible){
  label.style.left=(vec.x+1)*50+'%';label.style.top=((1-vec.y)*50-(quiz&&z<0?1.75:0))+'%'

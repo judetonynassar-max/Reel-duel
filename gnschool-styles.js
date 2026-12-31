@@ -90,4 +90,77 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .tools .row{flex-wrap:wrap}
 .phone .memory button{overflow-wrap:anywhere;padding:10px;font-size:20px}
 @media(max-width:740px){.controls.test{justify-content:flex-start;overflow-x:auto}.controls.test>*{flex-shrink:0}}
+:host,*{-webkit-text-size-adjust:none;text-size-adjust:none}
+.tv,.tv.testing{inset:0;height:100dvh;background:#ffdd50}
+.tv.testing{height:calc(100dvh - 52px - env(safe-area-inset-bottom))}
+.controls,.controls.test{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 6px);bottom:max(3px,env(safe-area-inset-bottom))}
+.stage{--edge:max(35px,calc(max(env(safe-area-inset-left),env(safe-area-inset-right)) / var(--fit) + 10px));--base:max(0px,calc(env(safe-area-inset-bottom) / var(--fit)))}
+.stage .top,.stage .status{padding-inline:var(--edge)}
+.tv .stage .status{bottom:0;height:calc(58px + var(--base));padding-bottom:var(--base);font-size:23px}
+.tv .stage .status em{max-width:none}
+.tv .stage .caption{top:auto;bottom:calc(68px + var(--base));white-space:normal;width:max-content}
+.stage .top{font:400 31px 'Lilita One',sans-serif}
+.reopen,.tv [data-act=skipintro]{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:30}
+.reopen{font-size:14px;padding:4px 10px;min-height:28px;bottom:auto;top:calc(9dvh + 2px);opacity:.78}
+.ask,.answer,.teacher{background:radial-gradient(#e8ad35 1.8px,transparent 2px) 0 0/21px 21px,#ffdc43}
+.lesson{position:absolute;inset:94px var(--edge) calc(96px + var(--base));display:grid;grid-template-columns:24% 1fr;align-items:center}
+.lesson .board{position:relative;inset:auto;width:100%;height:100%;padding:24px 34px 34px;justify-content:space-evenly;border:12px solid #e79b55;box-shadow:0 9px #26152c,inset 0 8px #0a3f3888;background:radial-gradient(ellipse at 45% 40%,#216b58,#0a4942);gap:18px}
+.board i{position:absolute;bottom:0;right:9%;width:82px;height:12px;border-radius:3px;background:#faf9e7;box-shadow:-98px 0 #ffee87}
+.lesson .board h2{text-align:center;font:400 46px/1.13 'Lilita One',sans-serif;text-wrap:balance;overflow-wrap:anywhere}
+.lesson .board h2[dir=rtl]{font:700 40px/1.35 Tahoma,sans-serif}
+.teacher .board h2{font-size:88px}
+.lesson .board h3{font-size:34px;color:#fff7b8}
+.readyline{font:400 40px 'Lilita One',sans-serif}
+.lessonMeta{display:flex;align-items:center;justify-content:space-between;color:#ffdf65;font:400 30px 'Lilita One',sans-serif;letter-spacing:1px}
+.lessonMeta b{font-weight:400}
+.lessonMeta span{background:#ffdf65;color:#21162c;border-radius:50px;padding:4px 20px}
+.lesson .opts{grid-template-columns:1fr 1fr;max-width:none;gap:17px}
+.lesson .choice{background:#fffbeb;min-height:87px;box-shadow:0 5px #092c26;gap:15px;font-size:33px;line-height:1.17;padding:10px 15px}
+.lesson .choice.long,.lesson .choice[dir=rtl]{font-size:26px}
+.lesson .choice[dir=rtl]{font-family:Tahoma,sans-serif;font-weight:bold;line-height:1.32}
+.lesson .choice.right{background:#74f2a9;outline:4px solid #ffe269}
+.lesson .choice b{min-width:47px;height:47px;font-size:31px}
+.instructor{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:1;position:relative;pointer-events:none}
+.instructor .prof{position:static;width:116%;height:85%;overflow:visible;transform-origin:center bottom;animation:teach 2.6s ease-in-out infinite}
+.instructor .prof path[d^="M331"],.instructor .prof circle[cx="409"]{transform-origin:331px 326px;animation:point 2.3s ease-in-out infinite}
+.instructor .prof ellipse{transform-box:fill-box;transform-origin:center;animation:blink 3.2s infinite}
+.instructor strong{width:94%;background:#fff1c2;border:5px solid #201935;box-shadow:0 7px #201935;border-radius:16px;font:400 34px 'Lilita One',sans-serif;padding:12px;z-index:2}
+@keyframes teach{50%{transform:rotate(-2deg) scaleY(.978)}}
+@keyframes point{30%,60%{transform:rotate(13deg)}45%{transform:rotate(6deg)}}
+@keyframes blink{0%,87%,93%,100%{transform:scaleY(1)}90%{transform:scaleY(.04)}}
+.stage .finals{inset:76px var(--edge) calc(74px + var(--base));gap:12px}
+.stage .finals table{width:100%;max-width:100%;table-layout:fixed;font:400 26px/1.1 'Lilita One',sans-serif;border-radius:14px;overflow:hidden}
+.finals th,.finals td{font-size:inherit;padding:7px 3px;max-width:none}
+.finals th{background:#201935;color:#fff;font-size:21px}
+.finals th:first-child{width:12%}
+.finals th:nth-child(4){width:11%}
+.finals th:last-child,.finals td:last-child{color:#17152c;background:#ffcf38}
+.finals h2,.finals p{margin:0}
+.finals h2{font-size:41px}
+.finals p{font-size:22px}
+.stage.report{border-radius:0;background:#ffe395}
+.stage.report .status{display:none}
+.stage.report .finals{bottom:calc(18px + var(--base))}
+.stage .plate{max-width:178px}
+.premiere .plate{display:none}
+.slate{position:absolute;left:var(--edge);bottom:calc(46px + var(--base));transform:rotate(-4deg);display:grid;justify-items:start}
+.slate small,.slate b{border:6px solid #201935;box-shadow:0 9px #201935;border-radius:14px;padding:8px 26px}
+.slate small{background:#201935;color:white;font:900 24px Unbounded,sans-serif}
+.slate b{background:#ffdc39;color:#201935;font:400 81px/1 'Lilita One',sans-serif;max-width:1100px;overflow-wrap:anywhere}
+
+.tv.handset{width:min(100vw,216.36dvh);height:min(100dvh,46.22vw);margin:auto}
+.tv.testing.handset{width:min(100vw,calc(216.36dvh - 120px));height:min(calc(100dvh - 56px),46.22vw);bottom:56px}
+.top .reopen{position:static;margin-left:16px;font-size:24px;min-height:40px;border:0;box-shadow:none;color:#201935;padding:4px 16px;opacity:1}
+.stage .top{display:grid;grid-template-columns:1fr auto 1fr}
+.stage .top .logo{text-align:left}
+.stage .top [data-clock]{text-align:right}
+.lesson .instructor{min-height:0}
+.lesson .board{min-width:0;min-height:0}
+.stage .lesson .choice{min-width:0}
+.stage .lesson .board h2{margin:0}
+.stage .lesson .board h2.dense{font-size:34px}
+.stage .lesson .board h2.dense[dir=rtl]{font-size:32px}
+.stage .finals th,.stage .finals td{max-width:none}
+.stage .finals tr td:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.instructor *{animation:none!important}}
 `
