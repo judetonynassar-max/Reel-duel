@@ -28,4 +28,57 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 @media(max-width:540px){.screen .opts{grid-template-columns:1fr}.screen .opts.memory{grid-template-columns:1fr 1fr}.phone{font-size:15px}.phone .choice{padding:7px;min-height:48px}.bar .logo{font-size:14px}.box{gap:11px}}
 .tv.testing{bottom:58px}.controls.test{width:max-content;max-width:99vw;justify-content:center;bottom:max(3px,env(safe-area-inset-bottom))}.controls.test select{max-width:139px}
 @media(max-width:720px){.controls.test{flex-wrap:wrap;width:98vw;border-radius:16px}.controls.test>*{padding:4px 9px;font-size:14px}.controls.test select{max-width:106px}.tv.testing{bottom:90px}}
+.tv,.tv.testing{inset:0;background:#17102b;touch-action:manipulation}
+.stage{background:#ffe398;isolation:isolate}
+.stage .top,.stage .status{position:absolute;left:0;width:100%;flex-wrap:nowrap;background:#201935;color:#fff;border:none;z-index:2}
+.stage .top{top:0;height:62px;font-size:27px}
+.stage .logo{font-size:25px;color:#ffde50}
+.stage .status{bottom:0;height:56px;font-size:20px;gap:15px}
+.stage .status em{color:#fff6d5;text-align:start;font-style:normal;line-height:1.18;max-width:1120px}
+.stage .status>span{white-space:nowrap;color:#9ef7da}
+.chalk,.ribbon{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:72px;width:1310px;background:#0a4942;color:#fff;border:7px solid #995336;outline:3px solid #301d25;box-shadow:0 7px #26172575,inset 0 3px #0c2b2b77;border-radius:18px;padding:10px 20px}
+.quizline{display:grid;grid-template-columns:135px 1fr 135px;gap:10px;align-items:center;margin:1px 0 12px;color:#ffdf67;font:400 27px 'Lilita One',sans-serif}
+.quizline h2{color:white;font-size:31px;line-height:1.12}
+.quizline h2[dir=rtl]{font:700 29px/1.32 Tahoma,sans-serif}
+.chalk .opts{gap:8px 15px}.chalk .choice{font-size:25px;min-height:51px;padding:5px 11px;border:0;border-radius:11px}
+.chalk .choice.long{font-size:21px}.chalk .choice[dir=rtl]{font:700 22px/1.2 Tahoma,sans-serif}
+.chalk .choice b{font-size:21px;min-width:34px;height:34px;border-width:2px}
+.chalk .choice.right{outline:4px solid #ffeb62;animation:popin .4s backwards}
+.ribbon{width:max-content;max-width:92%;padding:12px 30px;background:#ffdc46;color:#201935;border:0;top:88px}
+.ribbon h2{font-size:38px;overflow-wrap:anywhere}
+.votebar{display:flex;gap:14px;margin:10px auto;justify-content:center;flex-wrap:wrap}
+.votebar b{background:#241532;color:white;padding:3px 10px;border-radius:12px}
+.camera{overflow:hidden}.camera canvas{object-fit:contain}
+.plate{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fff9dd;color:#27192e;box-shadow:0 3px #21142e;border:3px solid #21142e;border-radius:11px;font:400 21px/1.1 'Lilita One',sans-serif;padding:4px 10px;max-width:183px;overflow:hidden;text-overflow:ellipsis}
+.plate.ready{background:#9feeff}.plate.win{background:#7af7a9}
+.caption{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);font-size:23px;border-radius:12px;padding:6px 16px;background:#1c1834ec;color:white;animation:subtitle 4s forwards;pointer-events:none}
+@keyframes subtitle{0%,85%{opacity:1}100%{opacity:0}}
+@keyframes popin{from{opacity:0;scale:.82}70%{scale:1.03}}
+.wheel{display:block;margin:0 auto 9px;width:112px;height:112px;background:repeating-conic-gradient(#6947eb 0deg 30deg,#ff616e 30deg 60deg,#4de8ac 60deg 90deg);border:6px solid;border-radius:50%;animation:spin 5s cubic-bezier(.17,.71,.11,1) forwards}
+@keyframes spin{to{transform:rotate(1550deg)}}
+.finals{position:absolute;inset:70px 0 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+.finals .report{width:1330px;font-size:22px}.report td,.report th{max-width:160px;overflow-wrap:anywhere;padding:6px}
+.fallback{width:100%;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:300px 50px 75px;background:linear-gradient(#79d9cd 65%,#e5ac74 65%);height:100%;gap:10px}
+.fallback>div{display:grid;justify-items:center;animation:nod 2.2s ease-in-out infinite alternate}
+.fallback b{background:#fff6da;padding:9px 18px;border-radius:14px;font-size:20px}
+.fallback img{height:125px}.fallback .raised{filter:drop-shadow(0 0 14px #ffeb39)}
+@keyframes nod{from{transform:rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+.controls,.controls.test{z-index:20;flex-wrap:nowrap;justify-content:flex-start;bottom:max(5px,env(safe-area-inset-bottom));width:max-content;overflow:auto;max-width:99vw;padding:5px;border-radius:16px;box-shadow:0 2px 10px #14072655}
+.controls>*{flex:none;font-size:16px;min-height:33px;padding:5px 11px}
+.tv.testing .status{bottom:54px;height:45px;font-size:18px}.tv.testing .caption{bottom:108px}
+.tools{position:fixed;inset:0;z-index:40;background:#1d143481;display:grid;place-items:center}
+.tools .box{max-height:92dvh;overflow:auto;width:min(580px,96vw);gap:10px}.tools label{display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%}
+.intro{position:fixed;inset:0;background:#241333;display:grid;place-items:center;overflow:hidden;z-index:9}
+.intro canvas{width:min(100vw,177.778dvh);height:auto}.intro button{position:absolute;right:4vw;bottom:6vh}
+.stage .lobbycard{position:absolute;left:50%;transform:translateX(-50%);top:76px;display:flex;align-items:center;justify-content:center;gap:27px;background:#fff9ec;border:4px solid;border-radius:20px;padding:10px 24px;max-width:94%;width:max-content}
+.lobbycard .qr svg{width:182px}.me{width:46px;height:46px;border-radius:50%;vertical-align:middle;object-fit:cover;background:#fff}.me:not([src]){display:none}
+.phone .box{width:100%}.screen .phone{padding-bottom:max(30px,env(safe-area-inset-bottom))}
+@media(max-width:720px){.controls.test>*{font-size:14px;padding:5px 9px}.phone .choice{font-size:18px}.screen .box{max-width:100%}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,340px)}
+.stage .plate{max-width:154px;font-size:19px;padding:4px 7px}
+.stage .chalk{top:69px;padding:7px 17px;border-width:5px}
+.chalk .quizline h2{font-size:28px}.chalk .quizline h2[dir=rtl]{font-size:26px}
+.chalk .quizline{margin-bottom:8px}.chalk .choice.long{font-size:20px}
+.tv.testing .caption{top:69px;bottom:auto;z-index:5}
+.tv.testing .answer .caption{top:277px;font-size:19px}
 `

@@ -1,10 +1,12 @@
-import {playBots,skipTime} from './gnschool-bots.js'
-import {steps,makeDay,view,advance,accept,active,uid} from './gnschool-day.js'
-import {subjects} from './gnschool-questions.js'
-import {css} from './gnschool-styles.js'
-import {tv,phone,btn,esc,camera} from './gnschool-screens.js'
-import {designs} from './gnschool-art.js'
-import {stage} from './gnschool-scene.js'
+import {playBots,skipTime} from './gnschool-bots.js?v=29'
+import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,eligible} from './gnschool-day.js?v=29'
+import {subjects} from './gnschool-questions.js?v=29'
+import {css} from './gnschool-styles.js?v=29'
+import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=29'
+import {designs} from './gnschool-art.js?v=29'
+import {mixer,lines} from './gnschool-sound.js?v=29'
+import {premiere} from './gnschool-intro.js?v=29'
+import {stage} from './gnschool-scene.js?v=29'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -18,7 +20,8 @@ let last=-1
 function art(card){return '<div class="illustration" style="background:'+card.bg+'"><div class="art">'+card.art+'</div></div>'}
 function scale(app){
  for(let a of app.querySelectorAll('.art'))a.style.setProperty('--zoom',Math.min(a.parentNode.clientWidth/450,a.parentNode.clientHeight/290))
- app.querySelector('.stage')?.style.setProperty('--fit',Math.min(innerWidth/1440,(innerHeight-(app.querySelector(".testing")?(innerWidth<=720?90:58):0))/810))
+ const stage=app.querySelector('.stage')
+ if(stage){const rect=stage.parentNode.getBoundingClientRect();stage.style.setProperty('--fit',Math.min(rect.width/1440,rect.height/810))}
 }
 export function hub(I,regular){
  const node=document.createElement('div')
@@ -35,11 +38,11 @@ export function hub(I,regular){
  app.onclick=e=>{
   const k=e.target.closest('button')?.dataset.game
   if(k==='Regular'){ro.disconnect();regular()}
-  if(k==='School')school(I,{card})
+  if(k==='School')school(I,{card,from:e.target.closest('button').getBoundingClientRect()})
  }
 }
 const cast=['Jude','Rita','Karim','Lina','Stef','Joe','Maya','Rawad'].map((nm,i)=>({id:'demo'+i,nm,look:{hair:['b03','g06','b07','g12','g03','b02','g08','b10'][i],skin:[3,0,9,2,7,4,1,8][i],hc:['#201711','#c24a24','#141414','#e1af51','#442e20','#261817','#fa60a0','#643f30'][i],tc:['#3088ff','#fe729b','#39ca9c','#8044de','#f2992a','#51cafa','#ff6688','#955dde'][i],glasses:['round','none','none','cat','none','rect','none','none'][i]}}))
-export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
+export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}){
  if(document.getElementById('school-live'))return
  const node=document.createElement('div');node.id='school-live';node.style.cssText='position:fixed;inset:0;z-index:2147483600'
  document.body.append(node)
@@ -48,11 +51,59 @@ export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
  let role='',room,code='',seat='',game,roster=[],trial=false,closed=false,scene,faces=[],v,lock,beater,elapsed=0,until=0,paused=false,busy=false
  let speed=1,manual=false,sample=false,current='',typed='',pick=null,phaseKey='',tickId,qr='',motion=0,sound,pending,notice='',lastHost=now(),lastRender='',lastBell='',started=false
  const goBack=window.GNBACK
+ sound=mixer()
+ const settings={bonus:10,mode:'Virtual'}
+ let stopIntro,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',lastChoice='',wasRunning=false
+ const full=()=>{try{if(!document.fullscreenElement)node.requestFullscreen?.().catch(()=>{})}catch{}}
+ const loadActors=()=>loaded??=I.av3().then(A=>({A,T:I.three()}))
+ function intro(){
+  sound.unlock();stopIntro?.()
+  
+  if(game&&!paused)freeze();sound.pause(false)
+  stopIntro=premiere(app,sound,finishIntro,from)
+  from=null
+ }
+ function finishIntro(){
+  stopIntro?.();stopIntro=null
+  if(game){if(paused)freeze();else{lastRender='';draw()}return}
+  sound.cue('entry');entry()
+ }
+ function freeze(){
+  if(paused)until=now()+elapsed/speed;else elapsed=remaining()
+  paused=!paused;sound.pause(paused);publish();draw()
+ }
+ function makePortrait(A,T,look,cb){try{poser({THREE:T,AV3:A})(look,'face',0,u=>{if(u)cb(u)})}catch{}}
+ function save(cert){
+  const person=role==='phone'?v.roster.find(p=>p.id===seat):[...v.roster].sort((a,b)=>total(b)-total(a))[0]
+  let u=photo
+  if(cert){
+   const a=document.createElement('canvas');a.width=1250;a.height=1020
+   const g=a.getContext('2d');g.fillStyle='#fff6d7';g.fillRect(0,0,1250,1020);g.strokeStyle='#203551';g.lineWidth=14;g.strokeRect(28,28,1194,964);g.textAlign='center';g.fillStyle='#1c554c';g.font='64px "Lilita One", sans-serif';g.fillText('JUDOS  •  SCHOOL DIPLOMA',625,122)
+   report(person,v.roster).forEach((l,i)=>{g.font=i===0?'bold 48px sans-serif':'bold 34px sans-serif';g.fillText(l,625,209+65*i,1100)})
+   u=a.toDataURL()
+  }
+  if(!u&&trial){next(steps.find(s=>s.kind==='photo').id);return}if(!u){I.toast?.('No class photo available');return}
+  const a=document.createElement('a');a.download=cert?'Judos-Diploma.png':'Judos-Class.png';a.href=u;a.click()
+ }
+ function panel(which){
+  wasRunning=!!(game&&!paused&&game.phase.kind!=='report')
+  if(wasRunning)freeze()
+  if(trial)sound.pause(false)
+  const panel=document.createElement('div');panel.className='tools'
+  const menu=(name,opts,value)=>'<label>'+name+'<select data-setting="'+name+'">'+opts.map(o=>'<option '+(o==value?'selected':'')+'>'+o+'</option>').join('')+'</select></label>'
+  panel.innerHTML='<div class="box"><h2>'+which+'</h2>'+(which==='Awards'?awards(v.roster).map(([a,b])=>'<p>'+a+' · '+esc(b)+'</p>').join(''):
+   (!game?menu('Punishments',['Virtual','Physical','Mixed','Disabled'],settings.mode)+menu('Vote bonus',[2,4,6,8,10,12,14,16,18,20],settings.bonus):'')+
+   Object.entries(sound.levels).map(([k,n])=>'<label>'+k+'<input type="range" min="0" max="100" data-volume="'+k+'" value="'+n+'"></label>').join('')+
+   (trial&&game?menu('Camera',['Auto','master','high','travel','teacher','board','shoulder','student','low','desk'],shot||'Auto')+menu('Preview',['Select','Student entrances','Teacher','Correct','Wrong','Event','Voting','Punishment','Graduation','Class photo'],'Select')+'<div class="row">'+['intro','bell','clap','chalk','step','slide','buzz','voice','win','bus','join','paper','desk','tick','point','lock'].map(x=>btn('fx-'+x,x)).join('')+'</div>':'')+btn('full','Fullscreen','gold'))+btn('close','Close','go')+'</div>'
+  app.append(panel)
+  panel.oninput=e=>{let k=e.target.dataset.volume;if(k)sound.volume(k,e.target.value)}
+ }
+
  const local=(k,val)=>{try{if(val)sessionStorage.setItem(k,val);return sessionStorage.getItem(k)}catch{return null}}
  function exit(){
   if(closed)return
   if(started&&v?.phase.kind!=='report'&&!confirm(role==='tv'?'End this school day for everyone?':'Leave the classroom?'))return
-  closed=true;clearInterval(beater);clearInterval(tickId);cancelAnimationFrame(motion)
+  closed=true;stopIntro?.();if(document.fullscreenElement===node)document.exitFullscreen().catch(()=>{});clearInterval(beater);clearInterval(tickId);cancelAnimationFrame(motion)
   if(role==='tv'&&room)send({ended:true})
   setTimeout(()=>room?.leave(),400)
   window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',wake)
@@ -63,60 +114,80 @@ export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
  window.GNBACK=exit;window.GN_ON=true
  function resize(){scale(app)}
  window.addEventListener('resize',resize)
- async function wake(){if(!document.hidden&&!closed)try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+ async function wake(){if(!document.hidden&&!closed&&!paused&&role==='tv')sound.unlock();if(!document.hidden&&!closed)try{lock=await navigator.wakeLock?.request('screen')}catch{}}
  document.addEventListener('visibilitychange',wake)
- function audio(){
-  try{sound??=new AudioContext();sound.resume().catch(()=>{})}catch{}
- }
- function bell(){
-  if(!sound)return
-  for(let n=0;n<4;n++)for(const f of [788,1266,1732]){
-   const at=sound.currentTime+n*.24,o=sound.createOscillator(),g=sound.createGain()
-   o.frequency.value=f;g.gain.setValueAtTime(.052,at);g.gain.exponentialRampToValueAtTime(.0001,at+.56)
-   o.connect(g);g.connect(sound.destination);o.start(at);o.stop(at+.57)
-  }
- }
+ function audio(){sound.unlock()}
  const top=()=>'<div class="bar">'+btn('exit','‹ Back','mini')+'<div class="logo">JUDOS</div><b>School '+esc(code.toUpperCase())+'</b></div>'
  const wrap=body=>'<div class="screen">'+top()+body+'</div>'
  function entry(message=''){
   if(!card)card=designs(assets)[Math.floor(Math.random()*5)]
-  app.innerHTML=wrap('<div class="entry">'+art(card)+'<div class="box"><h1>Game Night School</h1><p>'+card.sub+'</p>'+(standalone?'': '<div class="row"><input autocomplete="off" aria-label="Room code" maxlength="4" placeholder="CODE">'+btn('join',card.cta,'go')+'</div>'+btn('host','Host on this screen','gold'))+btn('trial','Test with 8 bots','mint')+'<p>'+(message?esc(message):standalone?'Watch all eight bots or tap Phone to answer as Jude.':'2–10 students · The TV hosts')+'</p></div></div>');scale(app)
+  app.innerHTML=wrap('<div class="entry">'+art(card)+'<div class="box"><h1>Game Night School</h1><p>'+card.sub+'</p>'+(standalone?'': '<div class="row"><input autocomplete="off" aria-label="Room code" maxlength="4" placeholder="CODE">'+btn('join',card.cta,'go')+'</div>'+btn('host','Host on this screen','gold'))+btn('trial','Test with 8 bots','mint')+btn('settings','Settings')+'<p>'+(message?esc(message):standalone?'Watch all eight bots or tap Phone to answer as Jude.':'2–10 students · The TV hosts')+'</p></div></div>');scale(app)
  }
  const send=data=>room?.presence({...data,hb:now()}).catch(()=>{notice='Connection interrupted'})
  function publish(){
   if(!room)return
   const state=game?view(game):{phase:{kind:'lobby'},roster:roster.map(({id,nm})=>({id,nm}))}
-  send({host:true,state:{...state,paused,left:remaining(),at:now()}})
+  send({host:true,state:{...state,seq:++seq,paused,left:remaining(),at:now()}})
  }
  function peers(){return (room?.peers()||[]).filter(p=>!p.sameTab&&p.presence).map(p=>p.presence)}
  function receive(){
   if(closed)return
   let ps=peers()
   if(role==='tv'){
-   const list=ps.filter(p=>p.schoolId&&typeof p.nm==='string')
+   const list=ps.filter(p=>typeof p.schoolId==='string'&&/^[a-z0-9]{1,24}$/i.test(p.schoolId)&&typeof p.nm==='string')
+   online=new Set(list.map(p=>p.schoolId))
    if(!game&&!busy){
     const seen=new Set()
     const next=list.filter(p=>!seen.has(p.schoolId)&&seen.add(p.schoolId)).slice(0,10).map(p=>({id:p.schoolId,nm:p.nm.slice(0,14),look:p.look||{}}))
-    if(JSON.stringify(next)!==JSON.stringify(roster)){roster=next;lobby();publish()}
-   }else if(game&&!paused&&remaining()>0&&active(game.phase.kind)){
+    if(JSON.stringify(next)!==JSON.stringify(roster)){if(next.length>roster.length)sound.fx('join');roster=next;lobby();publish()}
+   }else if(game&&!paused&&remaining()>0){
     let dirty=false
-    for(const p of list)if(p.choice?.game===game.game&&p.choice.step===game.index&&accept(game,p.schoolId,p.choice.value))dirty=true
-    if(dirty){publish();draw()}
+    for(const p of list){
+     let a=p.choice
+     if(a?.game!==game.game||a.step!==game.index)continue
+     if(game.phase.kind==='penalty'&&game.physical&&game.target===p.schoolId&&a.value==='pass'){game.pass=true;return next()}
+     if(game.phase.kind==='mini'&&a.move!==(game.progress[p.schoolId]||0))continue
+     if(accept(game,p.schoolId,a.value,game.phase.sec*1000-remaining()))dirty=true
+    }
+    if(complete(game,online))return next()
+    if(dirty){sound.fx('lock');publish();draw()}
    }
   }else{
-   const h=ps.find(p=>p.host&&p.state)
+   const h=ps.find(p=>p.host&&(p.state||p.ended))
    if(h?.ended){started=false;exit();return}
-   if(!h)return
-   if(h.state.at!==v?.at){lastHost=now();notice=''}
-   v=h.state;paused=v.paused;elapsed=v.left;until=lastHost+elapsed
+   if(!h||h.state.seq<=v?.seq)return
+   if(h.state.seq!==v?.seq){lastHost=now();notice=''}
+   v=h.state;paused=v.paused;
+   if(v.phase.kind==='report'&&role==='phone'&&!trial&&I.grant&&paid!==v.game&&v.roster.some(p=>p.id===seat&&total(p)===Math.max(...v.roster.map(total)))){
+    paid=v.game;try{I.grant('gnschool:'+v.game,100)}catch{}
+   }
+   elapsed=v.left;until=lastHost+elapsed
+   if(pending&&v.phase.kind==='mini'&&v.progress[seat]>pending.move){pending=null;pick=null}
    if(v.phase.kind==='lobby'){
     app.innerHTML=wrap('<div class="center box"><h1>'+ (v.roster.some(x=>x.id===seat)?'You’re in!':'Joining the class…')+'</h1><p>'+v.roster.map(x=>esc(x.nm)).join(' · ')+'</p><p>'+(v.roster.length===10&&!v.roster.some(x=>x.id===seat)?'Class full':'Waiting for the TV to start')+'</p></div>')
    }else{started=true;draw()}
   }
  }
  function lobby(){
-  app.innerHTML=wrap('<div class="center box"><h1>Join the classroom</h1><div class="row"><div class="qr">'+qr+'</div><div><div class="code">'+code.toUpperCase()+'</div><p>Game Night → School</p><p>'+roster.length+' / 10 students</p></div></div><div class="row">'+roster.map(p=>'<span class="tag">'+esc(p.nm)+'</span>').join('')+'</div>'+(roster.length>=2?btn('start','Start school','go'):'Waiting for at least two phones')+'<p>Tap the TV during class for Pause or Next.</p>'+'</div>')
+  if(game||closed)return
+  const el=find('.lobbycard')
+  if(!el){
+   app.innerHTML='<div class="tv"><div class="stage"><div class="camera"></div><div class="lobbycard"></div><div class="status">Game Night School • Scan to join or enter the code on your phone.</div></div></div>'
+   scale(app);arrive=now()
+   loadActors().then(({A,T})=>{
+    if(closed||busy||game)return
+    scene=stage(T,A,roster)
+    const loop=()=>{
+     if(closed||busy||game||!find('.camera'))return
+     scene.render(find('.camera'),{phase:{kind:'lobby'},locked:[],roster:roster.map(x=>({...x,grades:[0]}))},(now()-arrive)/1000)
+     motion=requestAnimationFrame(loop)
+    };loop()
+   }).catch(()=>{})
+  }
+  scene?.arrange(roster)
+  find('.lobbycard').innerHTML='<div class="qr">'+qr+'</div><div><h3>Classroom · '+roster.length+' / 10</h3><div class="code">'+esc(code.toUpperCase())+'</div><p>'+roster.map(p=>esc(p.nm)).join(' · ')+'</p></div><div class="row">'+(roster.length>=2?btn('start','Start school','go'):'Waiting for two students')+btn('settings','Settings')+btn('exit','Exit')+'</div>'
  }
+ function phoneSend(){send({schoolId:seat,nm:String(I.nick()||'Player').slice(0,14),look:I.look()||{},choice:pending||null,schoolBeat:now()})}
  async function connect(host,c){
   if(room||busy)return
   if(!/^[a-z0-9]{4}$/.test(c))return entry('Enter a four-character code.')
@@ -130,14 +201,15 @@ export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
     if(peers().some(p=>p.host))throw Error()
     const u=new URL(location.href);u.search='';u.searchParams.set('school','1');u.hash='gn='+code
     const q=qrCode(0,'M');q.addData(u.href,'Byte');q.make();qr=q.createSvgTag({cellSize:4,margin:3,scalable:true})
-    lobby();publish()
+    sound.cue('lobby');lobby();publish()
    }else{
     seat=local('school-'+code)||uid();local('school-'+code,seat)
-    send({schoolId:seat,nm:String(I.nick()||'Player').slice(0,14),look:I.look()||{}})
+    loadActors().then(({A,T})=>makePortrait(A,T,I.look(),src=>{ownFace=src;if(find('.me'))find('.me').src=src})).catch(()=>{})
+    phoneSend()
     app.innerHTML=wrap('<div class="center"><h2>Looking for the TV…</h2><p>Check that the School code matches.</p></div>')
    }
    busy=false;room.onPeers(receive);wake()
-   beater=setInterval(()=>{if(host)publish();else send(pending?{choice:pending}:{});receive()},3000)
+   beater=setInterval(()=>{if(host)publish();else phoneSend();receive()},3000)
   }catch{busy=false;room?.leave();room=null;entry('Could not connect. Check the room and network.')}
  }
  async function start(){
@@ -146,101 +218,159 @@ export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
   app.innerHTML=wrap('<div class="center"><h2>Taking attendance…</h2><p>Getting the classroom ready</p></div>')
   faces=roster.map((_,i)=>assets(['face2','face8','face3'][i%3]))
   try{
-   const A=await I.av3(),T=I.three()
+   const {A,T}=await loadActors()
    if(closed)return
-   const pose=poser({THREE:T,AV3:A})
-   await Promise.race([Promise.all(roster.map((p,i)=>new Promise(done=>pose(p.look,'face',i,u=>{if(u)faces[i]=u;done()})))),new Promise(done=>setTimeout(done,7000))])
-   if(closed)return
-   scene=stage(T,A,roster)
+   if(!scene)scene=stage(T,A,roster)
+   else scene.arrange(roster)
+   if(trial)makePortrait(A,T,roster[0].look,src=>ownFace=src)
   }catch(err){console.warn('Using desk view',err)}
   if(closed)return
-  game=makeDay(roster);busy=false;next()
+  game=makeDay(roster,settings);busy=false;next()
  }
  function remaining(){return paused?elapsed:Math.max(0,(until-now())*speed)}
  function next(jump){
   if(!game||busy)return
   if(jump!=null){
-   game=makeDay(roster);game.index=jump-1;lastRender=''
-   const dest=steps[jump]
-   sample=jump>0&&dest.c>0||['results','bell','report'].includes(dest.kind)
-   if(sample){
-    const count=dest.c+(dest.kind==='teacher'?0:1)
-    game.roster.forEach((p,i)=>{for(let c=0;c<count;c++)p.grades[c]=10*(5+((i*3+c*7+i*c)%10))})
-   }
+   game=makeDay(roster,settings);lastRender='';sample=jump>1;rehearsal=[]
+   while(game.index<jump-1){advance(game);playBots(game)}
+   if(game.index>=jump){game.index=jump-1}
   }
   if(game.phase.kind==='report'&&jump==null)return
-  if(trial&&jump==null)playBots(game)
+  if(trial&&jump==null&&!manual)playBots(game)
+  if(trial&&game.phase.kind==='ask'){rehearsal.push(structuredClone(game));if(rehearsal.length>20)rehearsal.shift()}
   advance(game)
   elapsed=game.phase.sec*1000;until=now()+elapsed/speed
-  manual=false
+  manual=false;shot=''
   publish();draw()
  }
  function controls(){
-  const jump=trial?'<select aria-label="Jump to a lesson"><option value="">Jump to…</option>'+steps.filter(s=>['opening','teacher','break','report','results','bell'].includes(s.kind)).map(s=>'<option value="'+s.id+'">'+(s.kind==='break'?'Recess '+(s.c===2?1:2):s.kind==='teacher'?subjects[s.c]:s.kind==='opening'?'Opening':s.kind==='report'?'Report card':subjects[s.c]+' · '+s.kind)+'</option>').join('')+'</select>':''
-  const fast=trial&&v.phase.kind!=='report'?btn('skip30','+30s')+btn('skip300','+5 min')+btn('speed',speed+'×','gold'):''
-  return '<div class="controls'+(trial?' test':'')+'">'+btn('exit','Exit')+jump+fast+(v.phase.kind!=='report'?btn('pause',paused?'Resume':'Pause')+btn('next','Next ›','gold'):'')+(trial?btn('switch',current==='phone'?'TV':'Phone','mint'):'')+'</div>'
+  const jump=trial?'<select aria-label="Jump to a lesson"><option value="">Jump to…</option>'+steps.filter(s=>['opening','teacher','break','graduation','photo','report','results','wheel','penalty','bell'].includes(s.kind)||s.q===0&&['vote','ask'].includes(s.kind)).map(s=>'<option value="'+s.id+'">'+(s.kind==='break'?'Recess '+(s.c===2?1:2):s.kind==='teacher'?subjects[s.c]:s.kind==='opening'?'Opening':s.kind==='report'?'Report card':subjects[s.c]+' · '+s.kind)+'</option>').join('')+'</select>':''
+  const fast=trial&&v.phase.kind!=='report'?btn('skip10','+10s')+btn('skip30','+30s')+btn('skip60','+1 min')+btn('skip300','+5 min')+btn('speed',speed+'×','gold'):''
+  return '<div class="controls'+(trial?' test':'')+'">'+btn('exit','Exit')+btn('settings',trial?'Tools':'Sound')+jump+fast+(v.phase.kind!=='report'?btn('pause',paused?'Resume':'Pause')+btn('next','Next ›','gold'):'')+(trial?btn('switch',current==='phone'?'TV':'Phone','mint'):'')+(trial?btn('question','Next Q')+btn('prev','Previous')+btn('class','Next class')+btn('hide','Hide'):'')+'</div>'
  }
  function draw(){
-  if(closed||busy)return
+  if(closed||busy||stopIntro)return
   if(role==='tv')v=view(game)
   const {kind:k,id,c}=v.phase,key=v.game+'-'+id
-  if(phaseKey!==key){
+  const changed=phaseKey!==key
+  if(changed){
    phaseKey=key;pick=null;pending=null;typed=''
    if(trial)current='tv'
-   if(k==='bell'&&role==='tv'&&lastBell!==key){lastBell=key;bell()}
+   if(role==='tv')sound.cue(k,v)
+   if(k==='photo')photo=''
   }
   if(v.locked.includes(seat))pending=null
   const ph=role==='phone'||current==='phone'
-  const sig=JSON.stringify([key,v.locked,paused,speed,current,typed,pick,notice])
+  const sig=JSON.stringify([key,v.locked,v.progress,paused,speed,current,typed,pick,notice,hidden,shot])
   if(sig===lastRender)return
+  if(find('.tools'))return
   lastRender=sig
   cancelAnimationFrame(motion)
   const toolbar=role==='tv'?controls():''
   if(ph)app.innerHTML=wrap('<div class="phone" style="padding-bottom:'+(trial?'106':'0')+'px">'+phone(v,seat,pick,typed)+'</div>')+toolbar
   else app.innerHTML='<div class="tv">'+tv(v,faces,!!scene)+'</div>'+toolbar
+  if(changed&&!ph&&find('.chalk'))find('.chalk').animate([{opacity:.4,translate:'0 -14px'},{opacity:1,translate:'0 0'}],{duration:300})
+  if(ph&&ownFace&&find('.me'))find('.me').src=ownFace
+  if(k==='report'&&!ph&&!photo&&scene){
+   const scratch=document.createElement('div'),snap={...v,phase:{...v.phase,kind:'photo'}}
+   try{scene.render(scratch,snap,4,'master');photo=scratch.querySelector('canvas').toDataURL('image/png')}catch{}
+  }
   if(!ph&&camera(k)&&scene){
    const frame=()=>{
     if(closed||!find('.camera'))return
-    try{scene.render(find('.camera'),v,v.phase.sec-remaining()/1000)}
+    try{scene.render(find('.camera'),v,v.phase.sec-remaining()/1000,shot)
+     if(k==='photo'&&!photo&&v.phase.sec-remaining()/1000>1.25)photo=find('.camera canvas').toDataURL('image/png')}
     catch(e){console.warn(e);scene.dispose();scene=null;lastRender='';draw();return}
-    if(!paused&&k!=='results')motion=requestAnimationFrame(frame)
+    if(!paused)motion=requestAnimationFrame(frame)
    }
    frame()
   }
-  if(trial&&!ph){
+  if(trial&&!ph&&!hidden){
    find('.tv').classList.add('testing')
   }
-  if(!ph&&!trial&&k!=='report'){
-   const bar=find('.controls');bar.style.opacity=paused?1:0;bar.style.pointerEvents=paused?'auto':'none'
+  if(!ph&&(!trial&&k!=='report'||hidden)){
+   const bar=find('.controls');bar.style.opacity=paused&&!hidden?1:0;bar.style.pointerEvents=paused&&!hidden?'auto':'none'
    bar.onpointerenter=()=>bar.style.opacity=1
    bar.onpointerleave=()=>{if(!paused){bar.style.opacity=0;bar.style.pointerEvents='none'}}
    bar.onfocusin=()=>bar.style.opacity=1
-   find('.tv').onclick=()=>{const on=bar.style.opacity==='0';bar.style.opacity=on?1:0;bar.style.pointerEvents=on?'auto':'none'}
+   find('.tv').onclick=e=>{if(e.target.closest('button'))return;if(hidden){hidden=false;draw();return}const on=bar.style.opacity==='0';bar.style.opacity=on?1:0;bar.style.pointerEvents=on?'auto':'none'}
   }
+  if(!ph&&!trial&&k!=='report'&&paused){const bar=find('.controls');bar.onpointerleave=null}
   if(trial&&find('.stage .logo'))find('.stage .logo').textContent=sample?'SAMPLE GRADES':'8 BOT TEST'
   scale(app);timer()
  }
  function timer(){
-  if(!v||v.phase.kind==='lobby')return
+  if(!v||v.phase.kind==='lobby'||stopIntro)return
+  const {kind:k,c,q,sec}=v.phase,t=sec-remaining()/1000,secLeft=Math.ceil(remaining()/1000)
+  if(role==='tv'&&!paused){
+   let tick=phaseKey+'-'+secLeft
+   if(tick!==lastTick){lastTick=tick
+    if(secLeft<=5&&(active(k)||k==='wheel'))sound.fx('tick')
+    if(k==='ask'&&secLeft%12===3)sound.fx('paper')
+    if(k==='teacher'||k==='opening'||k==='pan')sound.fx('step')
+    if(k==='graduation'&&secLeft===4)sound.fx('win')
+   }
+   if(find('[data-clock]'))find('[data-clock]').textContent=clock(v.phase,sec?t/sec:1)
+   for(const n of app.querySelectorAll('[data-votes]'))n.textContent=Math.round(+n.dataset.votes*Math.min(1,t/2))
+   const h=find('[data-title]')
+   if(h&&k==='graduation'){let sorted=[...v.roster].sort((a,b)=>total(a)-total(b)),i=Math.min(sorted.length-1,Math.floor(t/20*sorted.length)),p=sorted[i];h.textContent=(i===sorted.length-1?'Valedictorian':'#'+(sorted.length-i))+'  •  '+p.nm+'   '+total(p)+' pts'}
+   if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=p.nm+'   •   '+p.grades[c]+' / 140';else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
+  }
   const el=find('[data-time]')
   if(el)el.textContent=notice||(v.phase.kind==='report'?'':(paused?'Paused · ':'')+Math.ceil(remaining()/1000)+'s')
  }
  function choose(value){
   if(!v||paused||remaining()<=0||pick!=null||!active(v.phase.kind))return
-  pick=value
-  if(trial){manual=false;accept(game,seat,value);current='tv'}
-  else{pending={game:v.game,step:v.phase.id,value};send({choice:pending})}
+  pick=value;navigator.vibrate?.(25)
+  if(trial){accept(game,seat,value);if(game.phase.kind==='mini'&&!Object.hasOwn(game.picks,seat))pick=null;else{manual=false;current='tv'};if(complete(game))return next()}
+  else{pending={game:v.game,step:v.phase.id,value,move:v.progress?.[seat]||0};phoneSend()}
   draw()
  }
- app.onchange=e=>{if(trial&&e.target.tagName==='SELECT'&&e.target.value!=='')next(+e.target.value)}
+ app.onchange=e=>{
+  const k=e.target.dataset.setting,x=e.target.value
+  if(k==='Punishments')settings.mode=x
+  if(k==='Vote bonus')settings.bonus=+x
+  if(k==='Camera'){shot=x==='Auto'?'':x;find('.tools').remove();lastRender='';if(paused)freeze();else draw()}
+  if(k==='Preview'&&x!=='Select'){
+   const kind=({Teacher:'teacher',Correct:'answer',Wrong:'answer',Event:'pan',Voting:'vote',Punishment:'wheel',Graduation:'graduation','Class photo':'photo'})[x]||'opening'
+   find('.tools').remove()
+   if(paused)freeze()
+   next(steps.find(s=>s.kind===kind).id)
+   if(x==='Student entrances'){shot='entrance';lastRender='';draw()}
+   if(kind==='answer'){game.outcome.won=x==='Correct'?roster.map(p=>p.id):[];lastRender='';draw();sound.fx(x==='Correct'?'correct':'buzz')}
+  }
+  if(!k&&trial&&e.target.tagName==='SELECT'&&x!=='')next(+x)
+ }
  app.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')find('[data-act=join]').click()}
  app.onclick=e=>{
   let a=e.target.closest('button')?.dataset.act
   if(!a)return
   if(a==='exit')return exit()
+  if(a==='skipintro')return finishIntro()
+  if(a==='settings'||a==='awards'){audio();return panel(a==='awards'?'Awards':trial?'Test controls':'School settings')}
+  if(a==='close'){find('.tools')?.remove();if(wasRunning&&paused)freeze();else if(game){sound.pause(paused);lastRender='';draw()}return}
+  if(a==='full')return full()
+  if(a==='certificate'||a==='photo')return save(a==='certificate')
+  if(a==='pass'){
+   if(trial){game.pass=true;return next()}
+   pending={game:v.game,step:v.phase.id,value:'pass'};phoneSend();return
+  }
+  if(a.startsWith('fx-')){
+   if(a==='fx-intro'){find('.tools').remove();intro();return}
+   if(a==='fx-voice')sound.say(lines[v.phase.c][0],v.phase.c);else sound.fx(a.slice(3))
+   return
+  }
+  if(a==='hide'){hidden=true;current='tv';manual=false;return draw()}
+  if(a==='prev'&&trial){let prev=rehearsal.pop();if(prev){game=prev;game.picks={};game.first='';elapsed=game.phase.sec*1000;until=now()+elapsed/speed;current='tv';manual=false;phaseKey='';lastRender='';draw()}return}
+  if(a==='question'&&trial){
+   const to=steps.find(s=>s.id>game.index&&s.kind==='ask')
+   if(to){while(game.index<to.id-1){playBots(game);advance(game)};next()}return
+  }
+  if(a==='class'&&trial)return next(steps.find(x=>x.id>game.index&&['teacher','graduation','report'].includes(x.kind))?.id)
+  if(a==='host'||a==='trial')full()
   if(a==='trial'){role='tv';trial=true;roster=cast;seat=cast[0].id;return start()}
   if(a==='host'){audio();return connect(true,I.newCode())}
-  if(a==='join')return connect(false,find('input').value.trim().toLowerCase())
+  if(a==='join'){sound.close();sound=mixer();return connect(false,find('input').value.trim().toLowerCase())}
   if(a==='start')return start()
   if(a==='switch'&&trial){
    current=current==='phone'?'tv':'phone'
@@ -251,36 +381,33 @@ export function school(I,{card,auto='',standalone=false,assets=pictures}={}){
    return draw()
   }
   if(trial&&a==='speed'){
-   elapsed=remaining();speed=speed===1?4:speed===4?10:1
+   elapsed=remaining();speed=({0.5:1,1:2,2:4,4:10,10:.5})[speed]
    until=now()+elapsed/speed
    return draw()
   }
-  if(trial&&(a==='skip30'||a==='skip300')){
+  if(trial&&/^skip(10|30|60|300)$/.test(a)){
    const before=game.index
    elapsed=skipTime(game,remaining(),Number(a.slice(4))*1000)
    if(before!==game.index)manual=false
    until=now()+elapsed/speed;lastRender=''
    return draw()
   }
-  if(a==='pause'){
-   if(paused)until=now()+elapsed/speed;else elapsed=remaining()
-   paused=!paused;publish();draw();return
-  }
+  if(a==='pause')return freeze()
   if(a==='next')return next()
   if(paused)return
   if(a.startsWith('pick'))return choose(+a.slice(4))
   if(a==='submit')return choose(typed)
-  if(a.startsWith('key')&&typed.length<v.size)typed+=a.slice(3)
+  if(a.startsWith('key')&&typed.length<5)typed+=a.slice(3)
   if(a==='undo')typed=typed.slice(0,-1)
   draw()
  }
  tickId=setInterval(()=>{
   if(role==='tv'&&game&&!paused&&game.phase.kind!=='report'){
-   if(remaining()===0)next()
-   else if(trial&&active(game.phase.kind)&&playBots(game,1-remaining()/(game.phase.sec*1000),manual)&&current!=='phone')draw()
+   if(remaining()===0||complete(game,online))next()
+   else if(trial&&active(game.phase.kind)&&playBots(game,1-remaining()/(game.phase.sec*1000),manual)){if(complete(game))next();else draw()}
   }
   if(role==='phone'&&now()-lastHost>12000)notice='Waiting for TV…'
   timer()
  },200)
- if(auto)connect(false,auto);else entry()
+ if(auto)connect(false,auto);else if(from){full();intro()}else entry()
 }

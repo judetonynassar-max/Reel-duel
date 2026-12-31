@@ -102,3 +102,27 @@ In a test cross, offspring counts are AB 410, ab 390, Ab 105 and aB 95. Assuming
 ما محلّ جملة «يقرأُ كتابًا» في «رأيتُ الطفلَ يقرأُ كتابًا» إذا كانت الرؤية بصرية؟|في محلّ نصب حال|في محلّ رفع خبر|في محلّ نصب نعت|لا محلّ لها|تصف الجملة هيئة الطفل المعرّف وقت الرؤية، وفيها ضمير مستتر يعود إليه.`
 ].map(text=>text.split('\n').map(row=>row.split('|')))
 export const prompts=['Who would convince the teacher that today is a holiday?','Who would bring a whole man’oushe to a silent exam?','Who would turn a five-minute presentation into a documentary?','Who would accidentally call the teacher “Mama”?','Who would organise a class trip to Hasroun?','Who would still remember everyone’s seat ten years later?']
+// Alternate worksheets rotate within their difficulty bands.
+export const extras=[
+`Arrange these towns from north to south.|Tripoli → Byblos → Tyre|Byblos → Tripoli → Tyre|Tyre → Tripoli → Byblos|Byblos → Tyre → Tripoli|Follow the coast south from Tripoli past Byblos to Tyre.
+Which range includes the Cedars of God near Bsharri?|Mount Lebanon|Anti-Lebanon|Atlas|Taurus|The grove lies in the Mount Lebanon range.
+Which river flows through Baghdad?|Tigris|Euphrates|Jordan|Orontes|Baghdad sits on both banks of the Tigris.`,
+`Choose the corrected sentence.|Neither answer is right.|Neither answer are right.|Neither answer be right.|Neither answer were right.|Neither modifies a singular noun here.
+Find the abstract noun in “Patience saved the team time.”|Patience|saved|the|team|Patience describes a quality.
+Complete the inversion. “Rarely ___ so impressed.”|have I been|I have been|I had being|I was being|A fronted negative adverb triggers auxiliary–subject inversion.`,
+`A notebook costs 12. What is the cost of seven?|84|72|96|78|Multiply 12 by 7.
+Solve 2x + 7 = 41.|17|24|34|14|Subtract 7 and halve 34.
+A rectangle has perimeter 42 and width 8. Find its area.|104|112|96|136|Length is 21 minus 8, so area is 13 × 8.`,
+`أيّ حرب رافقت المجاعة الكبرى في جبل لبنان؟|الحرب العالمية الأولى|الحرب العالمية الثانية|حرب القرم|حرب ١٩٤٨|اشتدّت المجاعة في جبل لبنان خلال الحرب العالمية الأولى.
+أيّ نظام أُقرّ لجبل لبنان عام ١٨٦١؟|المتصرفيّة|الانتداب|الجمهوريّة|الإمارة|أتى نظام المتصرفية بعد أحداث ١٨٦٠.
+بأيّ مرحلة ارتبط الميثاق الوطني عام ١٩٤٣؟|الاستقلال|المتصرفيّة|إعلان لبنان الكبير|بدء الحرب العالمية الأولى|ارتبط الميثاق الوطني بالتفاهم السياسي عند الاستقلال.`,
+`Complétez « Elle ___ à Beyrouth hier. »|est arrivée|a arrivée|est arrivé|a arrivés|Avec être, le participe passé s’accorde avec le sujet.
+Quel mot remplace « à ses parents » dans « Il écrit à ses parents » ?|leur|les|leurs|eux|Il leur écrit.
+Complétez « Bien que tu ___ raison… »|aies|as|auras|avais|La locution « bien que » appelle le subjonctif.`,
+`Which part of a neuron usually receives incoming signals?|Dendrites|Myelin|Axon terminals|Nodes of Ranvier|Dendrites receive most synaptic input.
+Which sequence follows blood from the right ventricle?|Pulmonary artery → lungs → left atrium|Aorta → lungs → left atrium|Lungs → aorta → right atrium|Pulmonary vein → lungs → aorta|Pulmonary veins carry blood from the lungs to the left atrium.
+Which base pairs with guanine in double-stranded DNA?|Cytosine|Adenine|Thymine|Uracil|Guanine and cytosine form three hydrogen bonds.`,
+`كانت المدرسةُ جميلةً. ما إعراب «جميلةً»؟|خبر كان منصوب بالفتحة|اسم كان مرفوع|مفعول به منصوب|نعت منصوب|ترفع كان اسمها وتنصب خبرها.
+ما إعراب «علمًا» في «ازداد الطالب علمًا»؟|تمييز منصوب|حال|فاعل|اسم مجرور|يزيل التمييز الإبهام عن نسبة الازدياد.
+ما علامة جزم «يكتبوا» في «لم يكتبوا»؟|حذف النون|السكون|حذف الواو|الفتحة|هو من الأفعال الخمسة فيُجزم بحذف النون.`
+].map(text=>text.split('\n').map(row=>row.split('|')))
