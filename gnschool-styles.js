@@ -54,7 +54,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .caption{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);font-size:23px;border-radius:12px;padding:6px 16px;background:#1c1834ec;color:white;animation:subtitle 4s forwards;pointer-events:none}
 @keyframes subtitle{0%,85%{opacity:1}100%{opacity:0}}
 @keyframes popin{from{opacity:0;scale:.82}70%{scale:1.03}}
-.wheel{display:block;margin:0 auto 9px;width:112px;height:112px;background:repeating-conic-gradient(#6947eb 0deg 30deg,#ff616e 30deg 60deg,#4de8ac 60deg 90deg);border:6px solid;border-radius:50%;animation:spin 5s cubic-bezier(.17,.71,.11,1) forwards}
+.ribbon > i.wheel{display:inline-block;flex:none;margin:0 auto 9px;width:112px;height:112px;background:repeating-conic-gradient(#6947eb 0deg 30deg,#ff616e 30deg 60deg,#4de8ac 60deg 90deg);border:6px solid;border-radius:50%;animation:spin 5s cubic-bezier(.17,.71,.11,1) forwards}
 @keyframes spin{to{transform:rotate(1550deg)}}
 .finals{position:absolute;inset:70px 0 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
 .finals .report{width:1330px;font-size:22px}.report td,.report th{max-width:160px;overflow-wrap:anywhere;padding:6px}
@@ -170,4 +170,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .stage .ribbon h2{font-size:34px}
 .stage .ribbon{top:81px}
 .slate b{animation:none}
+.stage.wheel .ribbon{display:flex;align-items:center;gap:22px}
+.stage.wheel .ribbon>i.wheel{width:76px;height:76px;margin:0}
+.stage.wheel .ribbon h2{font-size:30px}
 `

@@ -3897,7 +3897,7 @@ window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK
 
 async function openGameNight(){
   try{
-    const m=await jload("./gamenight.js?v=32");
+    const m=await jload("./gamenight.js?v=33");
     return m.tab({
       breaks:true,solo:true,test:()=>{location.href="gn-rehearsal/"},
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),

@@ -1,4 +1,4 @@
-import {accept,active,advance,complete,voting,cueFor} from './gnschool-day.js?v=32'
+import {accept,active,advance,complete,voting,cueFor} from './gnschool-day.js?v=33'
 export function playBots(day,fraction=1,manual=false){
  const {kind,q}=day.phase
  if(!active(kind))return false

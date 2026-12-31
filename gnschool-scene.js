@@ -1,5 +1,5 @@
-import {total,yard,challenges} from './gnschool-day.js?v=32'
-import {subjects,teachers} from './gnschool-questions.js?v=32'
+import {total,yard,challenges} from './gnschool-day.js?v=33'
+import {subjects,teachers} from './gnschool-questions.js?v=33'
 export function stage(T,A,people){
 let r=new T.WebGLRenderer({antialias:true,alpha:false})
 r.setSize(1280,720,false)

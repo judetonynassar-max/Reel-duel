@@ -1,6 +1,6 @@
 // Canvas renderer for smart TVs and software browsers without WebGL.
-import {total,yard,challenges} from './gnschool-day.js?v=32'
-import {teachers,subjects} from './gnschool-questions.js?v=32'
+import {total,yard,challenges} from './gnschool-day.js?v=33'
+import {teachers,subjects} from './gnschool-questions.js?v=33'
 const skin=['#FFDDC2','#F3C39B','#D9A06F','#B97A4E','#8A5634','#5E3A22','#FFE9DA','#F7D1B5','#EDB98A','#C68E62','#A0673F','#73472A','#4A2C1A','#3A2216','#2A1710','#FFE4D0','#E8B48C','#D08C5F','#7CC6FF','#8FE388','#C9A7FF','#FF9EB5']
 const ink='#282137',gold='#ffce34',paper='#fff6d9',white='#fffef3',red='#e64652',sea='#0d6558',sky='#90def5',blue='#3f55bd',mint='#69f3b0'
 const {PI,sin,cos,abs,min,max}=Math

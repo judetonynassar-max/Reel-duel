@@ -1,4 +1,4 @@
-import {lessons,prompts,extras} from './gnschool-questions.js?v=32'
+import {lessons,prompts,extras} from './gnschool-questions.js?v=33'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){
