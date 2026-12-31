@@ -1,4 +1,4 @@
-import {lessons,prompts,extras} from './gnschool-questions.js?v=29'
+import {lessons,prompts,extras} from './gnschool-questions.js?v=30'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){
@@ -69,7 +69,7 @@ export function accept(d,id,value,spent=0){
  if(!active(p.kind)||!eligible(d,id)||Object.hasOwn(picks,id)||!Number.isInteger(value)||value<0||spent>=p.sec*1000)return false
  if(voting(p.kind)&&(!r[value]||r[value].id===id||!d.candidates.includes(value)))return false
  if(value>=({ask:5,judge:2,mini:4}[p.kind]||r.length))return false
- if(p.kind==='mini'&&value!==d.sequence[d.progress[id]||0])return false
+ if(p.kind==='mini'&&value!==cueFor(d.activity,d.sequence,d.progress[id]||0).answer)return false
  if(p.kind==='mini'&&(d.progress[id]=(d.progress[id]||0)+1)<d.sequence.length)return true
  picks[id]=value
  if(!d.first)d.first=id
@@ -135,4 +135,18 @@ export function view(d){
  bonus:d.opts.bonus,event:k==='pan'?d.events[c*2+(q===3?0:1)]:'',
  candidates:d.candidates,choices:voting(k)?roster.map(p=>p.nm):k==='judge'?['Yes','No']:row&&!numeric&&question&&k!=='breakResult'?order.map(i=>row[i+1]):[],
  explanation:k==='answer'?row[5]:'',outcome:['breakResult','answer','ruling','miniResult'].includes(k)?outcome:null,locked:active(k)?Object.keys(picks):[]}
+}
+// Each recess challenge consumes one verified move per host acknowledgement.
+export function cueFor(activity,sequence,index){
+ const seed=sequence[index],prev=sequence[index-1]??0
+ switch(activity){
+  case 'Paper planes':return {title:'Steer through gate '+(seed+1),keys:['1','2','3','4'],answer:seed}
+  case 'Tray balance':return {title:'Tray tilts '+['left','right','forward','back'][seed]+' • counter it',keys:['Left','Right','Forward','Back'],answer:seed^1}
+  case 'Dodge the eraser':return {title:'Eraser incoming! Take the open lane',keys:[0,1,2,3].map(i=>i===seed?'Clear':'Eraser'),answer:seed}
+  case 'Bell sprint':return {title:'Find the ringing bell',keys:[0,1,2,3].map(i=>i===seed?'RING!':'…'),answer:seed}
+  case 'Find the sandwich':return {title:'Find the man’oushe',keys:[0,1,2,3].map(i=>i===seed?'Man’oushe':['Laban','Apple','Juice','Milk'][(i+prev)%4]),answer:seed}
+  case 'Free throws':return {title:'Hoop '+(seed+1)+' • wind pushes right one lane and wraps',keys:['1','2','3','4'],answer:(seed+3)%4}
+  case 'Catch the pencils':return {title:'Catch '+['red','blue','yellow','green'][seed],keys:symbols,answer:seed}
+  default:return {title:'Sit in the next seat after '+(seed+1)+' • after 4 comes 1',keys:['1','2','3','4'],answer:(seed+1)%4}
+ }
 }

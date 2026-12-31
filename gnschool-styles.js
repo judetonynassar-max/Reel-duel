@@ -81,4 +81,13 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .chalk .quizline{margin-bottom:8px}.chalk .choice.long{font-size:20px}
 .tv.testing .caption{top:69px;bottom:auto;z-index:5}
 .tv.testing .answer .caption{top:277px;font-size:19px}
+.stage .caption{pointer-events:none;max-width:78%}
+.stage .status em{max-width:1100px}
+.tv.testing .answer .caption{top:268px}
+.stage .plate{box-shadow:0 2px #27192e}
+.stage .plate.win{font-size:18px}
+.stage .plate[hidden]{display:none}
+.tools .row{flex-wrap:wrap}
+.phone .memory button{overflow-wrap:anywhere;padding:10px;font-size:20px}
+@media(max-width:740px){.controls.test{justify-content:flex-start;overflow-x:auto}.controls.test>*{flex-shrink:0}}
 `

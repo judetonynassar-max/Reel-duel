@@ -1,6 +1,6 @@
-import {subjects,teachers} from './gnschool-questions.js?v=29'
-import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves} from './gnschool-day.js?v=29'
-import {line} from './gnschool-sound.js?v=29'
+import {subjects,teachers} from './gnschool-questions.js?v=30'
+import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=30'
+import {line} from './gnschool-sound.js?v=30'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
 export const camera=k=>k!=='report'
@@ -70,8 +70,8 @@ export function phone(v,id,pick,typed){
  if(k==='report')body=report(p,r).map(x=>'<p dir="auto">'+esc(x)+'</p>').join('')+btn('certificate','Save certificate','gold')
  else if(k==='answer')body='<h2>'+(v.outcome.won.includes(id)?'Correct! +10':'Correct answer')+'</h2><h3 dir="auto">'+esc(v.choices[v.outcome.correct])+'</h3><p dir="auto">'+esc(v.explanation)+'</p>'
  else if(k==='mini'){
- const n=v.progress[id]||0,target=v.sequence[n]
- body='<h2>'+v.activity+'</h2><p>'+n+' / 6</p>'+(!waiting?'<div class="opts memory">'+symbols.map((s,i)=>'<button data-act="pick'+i+'" style="opacity:'+(target===i?1:.35)+';background:'+palette[i]+'" '+(target!==i?'disabled':'')+'>'+s+' '+(i===target?moves[mini.indexOf(v.activity)]:'')+'</button>').join('')+'</div>':'')
+ const n=v.progress[id]||0,task=cueFor(v.activity,v.sequence,n)
+ body='<h2>'+v.activity+'</h2><p>'+n+' / 6</p>'+(!waiting?'<p>'+esc(task.title)+'</p><div class="opts memory">'+task.keys.map((s,i)=>'<button data-act="pick'+i+'" style="background:'+palette[i]+'">'+esc(s)+'</button>').join('')+'</div><p data-retry></p>':'')
  }else if(active(k)){
  body='<h2 dir="auto">'+esc(v.question)+'</h2>'
  if(k==='judge'&&v.target===id)body+='<p>Your classmates are voting</p>'

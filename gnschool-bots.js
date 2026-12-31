@@ -1,4 +1,4 @@
-import {accept,active,advance,complete,voting} from './gnschool-day.js?v=29'
+import {accept,active,advance,complete,voting,cueFor} from './gnschool-day.js?v=30'
 export function playBots(day,fraction=1,manual=false){
  const {kind,q}=day.phase
  if(!active(kind))return false
@@ -14,7 +14,7 @@ export function playBots(day,fraction=1,manual=false){
   else if(kind==='mini'){
    const n=day.progress[p.id]||0
    if(fraction<1&&fraction<.16+n*.11+((i+q)%8)*.034)return
-   for(let a=n;a<(fraction===1?6:n+1);a++)changed=accept(day,p.id,day.sequence[a])||changed
+   for(let a=n;a<(fraction===1?6:n+1);a++)changed=accept(day,p.id,cueFor(day.activity,day.sequence,a).answer)||changed
    return
   }else{
    const right=day.order.indexOf(0)

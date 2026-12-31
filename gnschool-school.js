@@ -1,12 +1,13 @@
-import {playBots,skipTime} from './gnschool-bots.js?v=29'
-import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,eligible} from './gnschool-day.js?v=29'
-import {subjects} from './gnschool-questions.js?v=29'
-import {css} from './gnschool-styles.js?v=29'
-import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=29'
-import {designs} from './gnschool-art.js?v=29'
-import {mixer,lines} from './gnschool-sound.js?v=29'
-import {premiere} from './gnschool-intro.js?v=29'
-import {stage} from './gnschool-scene.js?v=29'
+import {playBots,skipTime} from './gnschool-bots.js?v=30'
+import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=30'
+import {subjects} from './gnschool-questions.js?v=30'
+import {css} from './gnschool-styles.js?v=30'
+import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=30'
+import {designs} from './gnschool-art.js?v=30'
+import {mixer,lines} from './gnschool-sound.js?v=30'
+import {premiere} from './gnschool-intro.js?v=30'
+import {canvasStage} from './gnschool-canvas.js?v=30'
+import {stage} from './gnschool-scene.js?v=30'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -125,7 +126,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
  }
  const send=data=>room?.presence({...data,hb:now()}).catch(()=>{notice='Connection interrupted'})
  function publish(){
-  if(!room)return
+  if(!room||role!=='tv')return
   const state=game?view(game):{phase:{kind:'lobby'},roster:roster.map(({id,nm})=>({id,nm}))}
   send({host:true,state:{...state,seq:++seq,paused,left:remaining(),at:now()}})
  }
@@ -174,9 +175,9 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   if(!el){
    app.innerHTML='<div class="tv"><div class="stage"><div class="camera"></div><div class="lobbycard"></div><div class="status">Game Night School • Scan to join or enter the code on your phone.</div></div></div>'
    scale(app);arrive=now()
-   loadActors().then(({A,T})=>{
+   loadActors().catch(()=>({})).then(({A,T})=>{
     if(closed||busy||game)return
-    scene=stage(T,A,roster)
+    try{scene=stage(T,A,roster)}catch{scene=canvasStage(roster)}
     const loop=()=>{
      if(closed||busy||game||!find('.camera'))return
      scene.render(find('.camera'),{phase:{kind:'lobby'},locked:[],roster:roster.map(x=>({...x,grades:[0]}))},(now()-arrive)/1000)
@@ -222,8 +223,8 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    if(closed)return
    if(!scene)scene=stage(T,A,roster)
    else scene.arrange(roster)
-   if(trial)makePortrait(A,T,roster[0].look,src=>ownFace=src)
-  }catch(err){console.warn('Using desk view',err)}
+   if(trial&&!scene.software)makePortrait(A,T,roster[0].look,src=>ownFace=src)
+  }catch(err){scene=canvasStage(roster)}
   if(closed)return
   game=makeDay(roster,settings);busy=false;next()
  }
@@ -280,10 +281,14 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
     if(closed||!find('.camera'))return
     try{scene.render(find('.camera'),v,v.phase.sec-remaining()/1000,shot)
      if(k==='photo'&&!photo&&v.phase.sec-remaining()/1000>1.25)photo=find('.camera canvas').toDataURL('image/png')}
-    catch(e){console.warn(e);scene.dispose();scene=null;lastRender='';draw();return}
+    catch(e){console.warn(e);const old=scene;old.dispose();scene=old.software?null:canvasStage(roster);lastRender='';draw();return}
     if(!paused)motion=requestAnimationFrame(frame)
    }
    frame()
+  }
+  if(ph&&!ownFace&&find('.me')){
+   const face=find('.me'),look=trial?roster[0].look:I.look()
+   face.outerHTML='<b style="display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--purple);color:white">'+esc(v.roster.find(p=>p.id===seat)?.nm.slice(0,1))+'</b>'
   }
   if(trial&&!ph&&!hidden){
    find('.tv').classList.add('testing')
@@ -313,6 +318,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    if(find('[data-clock]'))find('[data-clock]').textContent=clock(v.phase,sec?t/sec:1)
    for(const n of app.querySelectorAll('[data-votes]'))n.textContent=Math.round(+n.dataset.votes*Math.min(1,t/2))
    const h=find('[data-title]')
+   if(h&&k==='wheel')h.textContent=v.roster.find(x=>x.id===v.target)?.nm+'  •  '+(t>4.2?v.challenge:challenges[Math.floor(t*9)%challenges.length])
    if(h&&k==='graduation'){let sorted=[...v.roster].sort((a,b)=>total(a)-total(b)),i=Math.min(sorted.length-1,Math.floor(t/20*sorted.length)),p=sorted[i];h.textContent=(i===sorted.length-1?'Valedictorian':'#'+(sorted.length-i))+'  •  '+p.nm+'   '+total(p)+' pts'}
    if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=p.nm+'   •   '+p.grades[c]+' / 140';else h.textContent='Top of the class   •   '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
   }
@@ -321,6 +327,9 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
  }
  function choose(value){
   if(!v||paused||remaining()<=0||pick!=null||!active(v.phase.kind))return
+  if(v.phase.kind==='mini'&&value!==cueFor(v.activity,v.sequence,v.progress[seat]||0).answer){
+   const retry=find('[data-retry]');if(retry)retry.textContent='Try again';navigator.vibrate?.([30,20,30]);return
+  }
   pick=value;navigator.vibrate?.(25)
   if(trial){accept(game,seat,value);if(game.phase.kind==='mini'&&!Object.hasOwn(game.picks,seat))pick=null;else{manual=false;current='tv'};if(complete(game))return next()}
   else{pending={game:v.game,step:v.phase.id,value,move:v.progress?.[seat]||0};phoneSend()}
@@ -376,7 +385,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
    current=current==='phone'?'tv':'phone'
    if(active(v.phase.kind)){
     manual=current==='phone'
-    if(manual&&pick==null)delete game.picks[seat]
+    if(manual&&pick==null){delete game.picks[seat];if(v.phase.kind==='mini')game.progress[seat]=0}
    }
    return draw()
   }
