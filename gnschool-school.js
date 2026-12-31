@@ -1,13 +1,14 @@
-import {playBots,skipTime} from './gnschool-bots.js?v=33'
-import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=33'
-import {subjects} from './gnschool-questions.js?v=33'
-import {css} from './gnschool-styles.js?v=33'
-import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=33'
-import {designs} from './gnschool-art.js?v=33'
-import {mixer,lines} from './gnschool-sound.js?v=33'
-import {premiere} from './gnschool-intro.js?v=33'
-import {canvasStage} from './gnschool-canvas.js?v=33'
-import {stage} from './gnschool-scene.js?v=33'
+import {instructor} from './gnschool-faculty.js?v=34'
+import {playBots,skipTime} from './gnschool-bots.js?v=34'
+import {steps,makeDay,view,advance,accept,active,uid,complete,clock,total,cueFor,challenges} from './gnschool-day.js?v=34'
+import {subjects} from './gnschool-questions.js?v=34'
+import {css} from './gnschool-styles.js?v=34'
+import {tv,phone,btn,esc,camera,awards,report,fallback} from './gnschool-screens.js?v=34'
+import {designs} from './gnschool-art.js?v=34'
+import {mixer,lines} from './gnschool-sound.js?v=34'
+import {premiere} from './gnschool-intro.js?v=34'
+import {canvasStage} from './gnschool-canvas.js?v=34'
+import {stage} from './gnschool-scene.js?v=34'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -61,9 +62,9 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
  const goBack=window.GNBACK
  sound=mixer()
  const settings={bonus:10,mode:'Virtual'}
- let stopIntro,handset=false,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',lastChoice='',wasRunning=false
+ let fallbackTeacher,actors,stopIntro,handset=false,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',lastChoice='',wasRunning=false
  const full=()=>{try{if(!document.fullscreenElement)node.requestFullscreen?.().catch(()=>{})}catch{}}
- const loadActors=()=>loaded??=I.av3().then(A=>({A,T:I.three()}))
+ const loadActors=()=>loaded??=I.av3().then(A=>(actors={A,T:I.three()}))
  function intro(){
   sound.unlock();stopIntro?.()
   
@@ -115,7 +116,7 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   if(role==='tv'&&room)send({ended:true})
   setTimeout(()=>room?.leave(),400)
   window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);document.removeEventListener('fullscreenchange',resize);document.removeEventListener('visibilitychange',wake)
-  scene?.dispose();lock?.release?.().catch(()=>{});sound?.close?.().catch(()=>{})
+  fallbackTeacher?.dispose();scene?.dispose();lock?.release?.().catch(()=>{});sound?.close?.().catch(()=>{})
   window.GN_ON=false;window.GNBACK=goBack;node.remove();restore.forEach(f=>f());if(viewport)viewport.content=original
   if(standalone||I.local)location.reload();else if(auto)I.goTab('gamenight')
  }
@@ -287,6 +288,24 @@ export function school(I,{card,from,auto='',standalone=false,assets=pictures}={}
   }
   scale(app)
   if(!ph&&trial&&!hidden){find('.tv').classList.add('testing');scale(app)}
+  if(!ph&&['teacher','ask','answer'].includes(k)&&actors){
+   const target=find('.lecturer')
+   let teach=scene?.teach
+   const frame=()=>{
+    if(closed||!target.isConnected||stopIntro)return
+    const t=v.phase.sec-remaining()/1000
+    try{
+     if(teach)teach(target,v,t)
+     else (fallbackTeacher??=instructor(actors.T,actors.A)).render(target,v,t)
+    }catch(err){
+     if(!teach){console.warn(err);return}
+     teach=null
+     return frame()
+    }
+    if(!paused)motion=requestAnimationFrame(frame)
+   }
+   frame()
+  }
   if(!ph&&camera(k)&&scene){
    const frame=()=>{
     if(closed||!find('.camera'))return

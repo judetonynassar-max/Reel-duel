@@ -1,5 +1,5 @@
-import {stage} from './gnschool-scene.js?v=33'
-import {canvasStage} from './gnschool-canvas.js?v=33'
+import {stage} from './gnschool-scene.js?v=34'
+import {canvasStage} from './gnschool-canvas.js?v=34'
 
 // Use the same classroom, cameras and avatar rigs as the host.
 export function premiere(el,sound,done,from,cast,loadActors,scale){

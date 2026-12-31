@@ -1,7 +1,6 @@
-import {teacher} from './gnschool-art.js?v=33'
-import {subjects,teachers} from './gnschool-questions.js?v=33'
-import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=33'
-import {line} from './gnschool-sound.js?v=33'
+import {subjects,teachers} from './gnschool-questions.js?v=34'
+import {clock,rtl,palette,symbols,total,active,yard,voting,mini,moves,cueFor} from './gnschool-day.js?v=34'
+import {line} from './gnschool-sound.js?v=34'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
 export const camera=k=>!['teacher','ask','answer','report'].includes(k)
@@ -57,7 +56,7 @@ export function tv(v,faces,hasScene){
  const hint=({ask:'Answer on your phone',answer:v.explanation,teacher:'14 questions   •   10 points each',results:v.target?'Lowest grade • '+names(v,[v.target]):'Everyone tied',break:'Anonymous vote   •   Most votes win +'+v.bonus,vote:'Vote on your phone   •   +'+v.bonus,runoff:'Vote again • Half bonus each if still tied',mini:'Six moves • First to finish wins bragging rights',photo:'Congratulations!',penalty:v.physical?'Perform the challenge or pass on your phone':'Detention',opening:'Attendance • '+r.length+' students'})[k]||''
  if(quiz||k==='teacher'){
  const pre=k==='teacher'
- body='<div class="lesson"><div class="instructor">'+teacher(c)+'<strong>'+teachers[c]+'</strong></div><section class="board"><div class="lessonMeta"><b>'+(pre?'CLASS '+(c+1)+' / 7':q===13?'FINAL EXAM':'QUESTION '+(q+1)+' / 14')+'</b>'+time+'</div><h2 class="'+(v.question.length>82?'dense':'')+'" dir="'+dir(c)+'">'+esc(pre?subjects[c]:v.question)+'</h2>'+(pre?'<h3>14 questions &nbsp; • &nbsp; 10 points each</h3><div class="readyline">Get your phones ready!</div>':v.numeric?'<h3>Enter the number on your phone</h3>':grid(v))+'<i></i></section></div>'
+ body='<div class="lesson"><div class="instructor"><div class="lecturer" aria-hidden="true"></div><strong>'+teachers[c]+'</strong></div><section class="board"><div class="lessonMeta"><b>'+(pre?'CLASS '+(c+1)+' / 7':q===13?'FINAL EXAM':'QUESTION '+(q+1)+' / 14')+'</b>'+time+'</div><h2 class="'+(v.question.length>82?'dense':'')+'" dir="'+dir(c)+'">'+esc(pre?subjects[c]:v.question)+'</h2>'+(pre?'<h3>14 questions &nbsp; • &nbsp; 10 points each</h3><div class="readyline">Get your phones ready!</div>':v.numeric?'<h3>Enter the number on your phone</h3>':grid(v))+'<i></i></section></div>'
  }else if(k!=='report'){
  body+='<div class="ribbon">'+(k==='wheel'?'<i class="wheel"></i>':'')+'<h2 data-title>'+headline(v)+'</h2>'+(k==='breakResult'?'<div class="votebar">'+r.map((p,i)=>'<span>'+esc(p.nm)+' <b data-votes="'+v.outcome.votes[i]+'">0</b></span>').join('')+'</div>':'')+'</div>'
  }

@@ -1,7 +1,8 @@
-import {total,yard,challenges} from './gnschool-day.js?v=33'
-import {subjects,teachers} from './gnschool-questions.js?v=33'
+import {teacherLooks,instructor} from './gnschool-faculty.js?v=34'
+import {total,yard,challenges} from './gnschool-day.js?v=34'
+import {subjects,teachers} from './gnschool-questions.js?v=34'
 export function stage(T,A,people){
-let r=new T.WebGLRenderer({antialias:true,alpha:false})
+let r=new T.WebGLRenderer({antialias:true,alpha:true})
 r.setSize(1280,720,false)
 let world=new T.Scene(),s=new T.Group();world.add(s);let c=new T.PerspectiveCamera(35,16/9,.05,100);const env=A.makeEnv(T,r);world.environment=env;world.background=new T.Color(0xffebbf)
 world.add(new T.HemisphereLight(0xffffff,0xffdabb,.65));let d=new T.DirectionalLight(0xfff7ed,1.32);d.position.set(-4,7,4);world.add(d)
@@ -96,8 +97,7 @@ box(prop,0,.5,0,1.55,1,.83,wood);box(prop,0,1,0,1.7,.1,1,cream)
 let globe=ball(prop,0,1.47,0,.39,.39,.39,blue)
 for(let i=0;i<8;i++)ball(globe,sin(i*3)*.79,sin(i)*.54,cos(i*3)*.79,.34,.4,.32,0x76d078)
 let aids=sign(prop,0,1.48,0,1.55,.76,'ABC','#204342','white')
-const teacherLooks=['g06','b03','g08','b10','g12','b07','g03'].map((hair,i)=>({hair,skin:[2,1,4,3,0,7,1][i],glasses:['round','none','rect','round','cat','none','rect'][i],tc:['#fb733d','#7a43bb','#293348','#90612e','#d32d66','#fafafa','#10a18b'][i],hc:['#412622','#522714','#222135','#998477','#ce8434','#211710','#432228'][i]}))
-const faculty=new Map()
+const faculty=new Map(),lecturer=instructor(T,A,r,env)
 function teacherFor(i){
  if(!faculty.has(i)){
  const f=A.buildAvatar(T,teacherLooks[i],{q:.64});world.add(f);f.scale.setScalar(1.24)
@@ -337,5 +337,5 @@ function render(el,v,seconds,override=''){
  })
  r.render(world,c)
 }
-return {render,arrange,dispose(){clear(world);env?.dispose?.();r.dispose();r.forceContextLoss()}}
+return {render,arrange,teach:lecturer.render,dispose(){lecturer.dispose();clear(world);env?.dispose?.();r.dispose();r.forceContextLoss()}}
 }

@@ -121,13 +121,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .lesson .choice.right{background:#74f2a9;outline:4px solid #ffe269}
 .lesson .choice b{min-width:47px;height:47px;font-size:31px}
 .instructor{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:1;position:relative;pointer-events:none}
-.instructor .prof{position:static;width:116%;height:85%;overflow:visible;transform-origin:center bottom;animation:teach 2.6s ease-in-out infinite}
-.instructor .prof path[d^="M331"],.instructor .prof circle[cx="409"]{transform-origin:331px 326px;animation:point 2.3s ease-in-out infinite}
-.instructor .prof ellipse{transform-box:fill-box;transform-origin:center;animation:blink 3.2s infinite}
 .instructor strong{width:94%;background:#fff1c2;border:5px solid #201935;box-shadow:0 7px #201935;border-radius:16px;font:400 34px 'Lilita One',sans-serif;padding:12px;z-index:2}
-@keyframes teach{50%{transform:rotate(-2deg) scaleY(.978)}}
-@keyframes point{30%,60%{transform:rotate(13deg)}45%{transform:rotate(6deg)}}
-@keyframes blink{0%,87%,93%,100%{transform:scaleY(1)}90%{transform:scaleY(.04)}}
 .stage .finals{inset:76px var(--edge) calc(74px + var(--base));gap:12px}
 .stage .finals table{width:100%;max-width:100%;table-layout:fixed;font:400 26px/1.1 'Lilita One',sans-serif;border-radius:14px;overflow:hidden}
 .finals th,.finals td{font-size:inherit;padding:7px 3px;max-width:none}
@@ -173,4 +167,9 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.num{font:400 40px/1.06 'Lilita One',system-ui}h2{f
 .stage.wheel .ribbon{display:flex;align-items:center;gap:22px}
 .stage.wheel .ribbon>i.wheel{width:76px;height:76px;margin:0}
 .stage.wheel .ribbon h2{font-size:30px}
+
+.lesson .instructor{justify-content:center;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;justify-items:center}
+.lecturer{position:relative;align-self:stretch;width:100%;min-height:0}
+.lecturer canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.lecturer:before{content:'';position:absolute;bottom:2%;left:17%;width:54%;height:6%;background:#97500e42;border-radius:50%}
 `
