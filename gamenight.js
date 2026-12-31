@@ -31,7 +31,21 @@ function css(){return CSSOK||(CSSOK=Promise.all([["gn-css","./gnscreens.css?v=5"
 export const warm=()=>{css();warmLook()};
 let lock=null;const awake=async()=>{try{if(G&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
 /* ---------- landing ---------- */
-export async function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};await css();if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
+export async function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};await css();
+  // Keep Regular deep links and the dedicated rehearsal on their original route.
+  const url=new URL(location.href),schoolLink=window.GN_AUTOJOIN&&url.searchParams.get("school")==="1";
+  if(!G&&!I.ns&&(!window.GN_AUTOJOIN||schoolLink)){
+    try{
+      const editions=await import("./gnschool-school.js?v=1");
+      if(schoolLink){
+        const auto=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;
+        url.searchParams.delete("school");history.replaceState(null,"",url);
+        return editions.school(I,{auto});
+      }
+      return editions.hub(I,()=>home());
+    }catch(e){console.warn("Edition selector unavailable",e);if(schoolLink){window.GN_AUTOJOIN=null;I.toast("School could not load. Please retry.")}}
+  }
+  if(window.GN_AUTOJOIN&&!G){const c=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;return join(c)}if(G)draw(true);else home()}
 function home(msg=""){const el=$("gamenight");if(!el)return;const h=store.get("gn-host"),ok=h&&now()-h.t<21600000&&h.S&&h.S.ph==="show",cups=store.get("gn-cups")||0,old=$("gncode")&&$("gncode").value||"";
   TV=tabView(el,{msg,code:old,cups:cups?`You hold ${cups===1?"the Judos Cup":cups+" Judos Cups"}!`:"",resume:ok?h.code.toUpperCase():"",/* your own avatar arrives a moment later; without 3D the tab still works */own:(p,f)=>loadArt().then(()=>pose(I.look(),p,1,f)).catch(e=>console.error("Game Night tab picture",e))});
   if(I.test&&!$("gntest")){const b=document.createElement("button");b.id="gntest";b.type="button";b.textContent=I.solo?"Test":"Test Game Night";b.style.cssText=(I.solo?"left:calc(50% + 66px)":"left:50%;transform:translateX(-50%)")+";position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#141414;color:#FFD23F;font:900 16px Nunito,sans-serif;cursor:pointer;z-index:5";b.onclick=e=>{e.stopPropagation();I.test()};el.append(b)}
@@ -207,5 +221,5 @@ function bind(){const o=$("gnlive");if(G.tv){const t=$("gntv");let h;const wake=
 const keys=e=>{if(!G||!G.tv||e.target.matches("input"))return;if(e.key==="m")ORG.sound();if(e.key==="f")ORG.full()};
 document.addEventListener("visibilitychange",awake);
 function leaveAsk(){const live=G.S&&G.S.ph==="show"&&!["closing","ended"].includes((step(G.S)||{}).tpl);if(live&&!confirm(G.tv?"Close the show on this TV? You can resume it from the Game Night tab for 6 hours.":"Leave the show? You can come back with the same code on this phone."))return;leave()}
-function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.offSave)g.offSave();if(g.ads)g.ads.destroy();if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");home()}
+function leave(){if(!G)return;const g=G;if(g.tv&&(g.S.ph==="lobby"||["closing","ended"].includes(step().tpl)))store.del("gn-host");G.T&&clearT();clearInterval(g.beat);clearInterval(g.sec);removeEventListener("keydown",keys);if(g.offSave)g.offSave();if(g.ads)g.ads.destroy();if(g.stage)g.stage.destroy();if(g.lob)g.lob.stop();if(g.tv)lookTurn(true);SH.hush();SH.bedStop();try{g.R.leave()}catch(e){}try{lock&&lock.release()}catch(e){}G=null;window.GN_ON=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const o=$("gnlive");if(o)o.remove();I.goTab("gamenight");if(I.ns)home()}
 export const _test={get G(){return G},ORG,draw,enter,step,eps,put,start:startShow};
