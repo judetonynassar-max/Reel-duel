@@ -16,3 +16,13 @@ Linked from Home since 1 Jan 2027 (tile, start screen, trailer `img/films/nightg
 - Pictures: `run1.py` booth, `run2.py` lobby, `run3.py` rooms, `r4.py` rear, then `pack.py` cuts the bodies out and writes `ngpics.js`.
 - Tests: `nightguard.cjs` rules, `-glass` glass/lobby/spoilers, `-save`, `-touch`, `-rooms`.
 - Next: Chapter 2 The Toy Exchange (brief p. 18-28).
+
+## v4 · Chapter 2, story and Master Hush (branch only until Jude says go)
+- Chapter 2, The Toy Exchange: 7 nights, belt with BRAKE (hold, up to 2 s) and RETURN (tap, 3 s). Spindle = brake on both front feet, Morrow = return on the second step, Knell = return on the third finger. Camera 15 is the sorting gantry.
+- Every night starts with Walter's recorded call (`ngcalls.js`, `audio/nightguard/<chapter>_<night>.mp3`, voices from `tools/nightguard/voice`). It can be hung up or turned off in Settings.
+- Every chapter opens with a newspaper film (`img/films/ng-story<chapter>-v|w.mp4`, made by `tools/nightguard/trailer/story.py`). It plays by itself once.
+- Master Hush: the man behind the machines. In Chapters 1 to 3 he only stands somewhere for a moment (`g.hush` in `ngsim.js`); he can not hurt the guard. Main boss of Chapter 4.
+- Lobby: Chapters 1 and 2 open, 3 and 4 say "Coming soon" (`BUILT` in `ngsim.js`).
+- Hold the left or right side of the screen to keep turning.
+- Trailer: `img/films/nightguard-v|w.mp4`, 58 s, no voice. Shots by `tools/nightguard/tr3.py`, cut by `trailer/trailer.py`, sound and music by `trailer/csnd.py`. Plan and timings in `trailer/tplan.py`. Large flashes are limited to three per second in the file itself, besides the warning.
+- Decided by Jude: no road or man under the lamp, no repeated pictures, no voice-over in the trailer.
