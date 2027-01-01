@@ -4,7 +4,7 @@
      d.T      [{w:word, c:colour 0-3, h:0..1 how tall, n:number on the front, lab:words on the step}]
      d.M      [{id,nm,look,at:tower or -1 for the floor,me,ok:has answered,mood:""|"win"|"sad"}]
      d.stack  true: one tower. Every entry of T is a layer {w:[words],c}
-     d.grow   true: the reveal, slowly. d.best: the tower that gets the confetti. d.party: they jump around, for the menu */
+     d.grow   true: the reveal, slowly. d.best: the tower that gets the confetti. d.party: they jump around, for the menu. d.low: room under the towers, for a title */
 import {own} from "./judosfree.js?v=2";
 const INK="#1A0A2E";export const COL=[["#FF4B1F","#1A0A2E"],["#F6B3E4","#C4001A"],["#0A47FF","#C9F24A"],["#C9F24A","#0A47FF"]];
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),STEP=-2.15;
@@ -63,7 +63,7 @@ export async function world({sfx=()=>{},calm=()=>false}={}){
     let floor=false,high=false;for(const m of men.values()){const to=place(m);if(m.hop){const k=cl((t-m.hop.t0)/m.hop.d);if(t>=m.hop.t0&&!m.hop.s){m.hop.s=1;sfx("hop")}m.g.position.lerpVectors(m.hop.a,to,k);m.g.position.y+=Math.sin(k*Math.PI)*(still?.6:2.6);if(k>=1){m.hop=null;m.sq=t}}else m.g.position.copy(to);if(m.at<0)floor=true;else high=true;
       const q=m.sq?Math.max(0,1-(t-m.sq)/.35)*.3:0,y=1-q*Math.cos((t-(m.sq||0))*18);m.q.scale.set(1/Math.sqrt(y),y,1/Math.sqrt(y));const md=m.d.mood,fin=!D.grow||done;A.animAvatar(m.a,t+m.i*1.7,m.hop?2:fin&&md==="win"?(m.i%2?4:2):m.d.ok&&!D.grow?3:0,fin&&md==="sad"?"shy":["happy","confident","calm","energetic","silly"][m.i%5]);if(m.hop||still)m.a.position.y=0}
     for(const b of bits){b.v.y-=14*dt;b.position.addScaledVector(b.v,dt);b.rotation.x+=b.r*dt;b.rotation.y+=dt*3}bits=bits.filter(b=>b.position.y>STEP||(sc.remove(b),false));
-    const ms=dist(men.size||1)*3.9,f=frame(wd+(floor?2.2:0),floor?STEP-.15:-1.25,Math.max(D.party?H0+1:0,(D.stack?top:top)+(high?ms:.3)));if(D.grow&&!done&&!D.stack){const hi=Math.max(...TW.map(o=>o.to||0));const g=frame(wd+(floor?2.2:0),floor?STEP-.15:-1.25,hi+ms);f.p=g.p;f.l=g.l}for(const n of["p","l"])for(let i=0;i<3;i++)cur[n][i]=snap?f[n][i]:lerp(cur[n][i],f[n][i],1-Math.pow(.02,dt));snap=false}
+    const ms=dist(men.size||1)*3.9,f=frame(wd+(floor?2.2:0),(floor?STEP-.15:-1.25)-(D.low||0),Math.max(D.party?H0+1:0,(D.stack?top:top)+(high?ms:.3)));if(D.grow&&!done&&!D.stack){const hi=Math.max(...TW.map(o=>o.to||0));const g=frame(wd+(floor?2.2:0),(floor?STEP-.15:-1.25)-(D.low||0),hi+ms);f.p=g.p;f.l=g.l}for(const n of["p","l"])for(let i=0;i<3;i++)cur[n][i]=snap?f[n][i]:lerp(cur[n][i],f[n][i],1-Math.pow(.02,dt));snap=false}
   const draw=()=>{cam.position.set(...cur.p);cam.lookAt(...cur.l);R.render(sc,cam)};
   let W=0,H=0;const size=()=>{const r=el.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<4||h<4||w===W&&h===H)return;W=w;H=h;const was=aspect<1.25;aspect=w/h;R.setPixelRatio(Math.min(devicePixelRatio||1,w*h>9e5?1.25:2));R.setSize(w,h,false);cam.aspect=aspect;cam.updateProjectionMatrix();if(D&&was!==aspect<1.25){key="";set(D)}snap=true;if(D){step(0);draw()}};
   const ro=new ResizeObserver(size);ro.observe(el);let running=0,lastT=0;
@@ -71,4 +71,4 @@ export async function world({sfx=()=>{},calm=()=>false}={}){
   function play(){if(!running&&el.isConnected&&!dead){lastT=performance.now();running=requestAnimationFrame(loop)}}
   /* a tap on a tower. Gives its number, or -1 */
   const ray=new T.Raycaster();function hit(x,y){const r=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);let b=-1,d=1e9;TW.forEach((o,i)=>{const h=ray.intersectObject(o.g,true)[0];if(h&&h.distance<d){d=h.distance;b=i}});return b}
-  return{el,set,play,hit,info:()=>({n:TW.length,h:TW.map(o=>+o.h.toFixed(2)),men:[...men.values()].map(m=>m.at),done,calls:R.info.render.calls,tris:R.info.render.triangles}),stop(){dead=true;cancelAnimationFrame(running);ro.disconnect();try{R.release()}catch(e){}el.remove()}}}
+  /* one picture at a time, for making films of it */const film=dt=>{cancelAnimationFrame(running);running=1;if(!W)size();step(dt);draw()};return{el,set,play,hit,film,info:()=>({n:TW.length,h:TW.map(o=>+o.h.toFixed(2)),men:[...men.values()].map(m=>m.at),done,calls:R.info.render.calls,tris:R.info.render.triangles}),stop(){dead=true;cancelAnimationFrame(running);ro.disconnect();try{R.release()}catch(e){}el.remove()}}}
