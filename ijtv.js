@@ -3,7 +3,7 @@
 import {Engine,DET,VALS,AXN,CFG,SKILL} from "./ijcore.js?v=1";
 import {CASES,CH,caseOf,loadCase,rank,shotMs} from "./ijcases.js?v=1";
 import * as NET from "./ijnet.js?v=2";
-import * as SND from "./ijsound.js?v=1";
+import * as SND from "./ijsound.js?v=2";
 import {botAct} from "./ijbots.js?v=1";
 import {esc,mm,two,LS,short,det,claim,rowsOf,PH,OUTN,AWN,traits} from "./ijui.js?v=1";
 const IMG=(ep)=>`img/inside/ep${two(ep)}.jpg?v=1`;

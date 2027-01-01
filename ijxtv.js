@@ -2,7 +2,7 @@
 import {Game,MODES,SITS,CASES,DET,NOTICE,MS} from "./ijxcore.js?v=1";
 import {sheet,fonts} from "./ijxdocs.js?v=1";
 import * as NET from "./ijxnet.js?v=1";
-import * as SND from "./ijsound.js?v=1";
+import * as SND from "./ijsound.js?v=2";
 import {makeSim} from "./ijxdark.js?v=1";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+":"+String(s%60).padStart(2,"0")};
 export const pic=(k)=>(globalThis.IJX_IMG&&globalThis.IJX_IMG[k])||new URL("img/inside2/"+k+".jpg?v=1",import.meta.url).href;

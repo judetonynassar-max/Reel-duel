@@ -2,7 +2,7 @@
    Files and the role are on the screen only while a finger is on it. */
 import {SITS,DET,MODES,CASES,NOTICE,MS} from "./ijxcore.js?v=1";
 import {sheet,fonts} from "./ijxdocs.js?v=1";
-import {esc,mm,pic,TITLE,QS} from "./ijxtv.js?v=2";
+import {esc,mm,pic,TITLE,QS} from "./ijxtv.js?v=3";
 import * as NET from "./ijxnet.js?v=1";
 const RT={killer:["You did it.","Lie, kill, and survive the final vote. Somebody was paid to help you. You don't know who.","red"],paid:["You were paid.","Protect the killer: {k}. They don't know it is you. You win if {k} wins, even if you are arrested.","am"],det:["You are innocent.","Find the killer. Share your files, compare them, and trust nobody.",""]},SP={lab:"Special: at night, the person you choose goes to the laboratory. You learn if their last statement was true. Once per game.",guard:"Special: the person you choose at night is protected. Never the same one twice in a row.",old:"Special: if you are murdered, you accuse somebody, and they must open a file."};
 export async function phone(root,o){const{set,P:PR}=o,now=NET.now;let alive=true,room=null,S=null,H=null,D=[],scr=true,html="",pick=null,env=-1,fl=1,tab="files",seq=-1,note="",noteT=0,hold=null,dk=null,dkk="",c=Number.isInteger(o.c)?o.c:-1,rd=0,pay=null,peeked="",peekT=0;const seen=new Map(),L=[],on=(t,e,f,q)=>{t.addEventListener(e,f,q);L.push(()=>t.removeEventListener(e,f,q))};

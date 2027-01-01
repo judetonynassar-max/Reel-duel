@@ -4,7 +4,7 @@ import {Quick,FACTS,TALES,CFG} from "./ijqcore.js?v=1";
 import {PHQ} from "./ijqphone.js?v=2";
 import {NAMES} from "./ijqgame.js?v=1";
 import * as NET from "./ijnet.js?v=2";
-import * as SND from "./ijsound.js?v=1";
+import * as SND from "./ijsound.js?v=2";
 import {esc,mm,LS} from "./ijui.js?v=1";
 const BOTS=[{skin:2,hair:"short",hc:"#2A1C16",fh:"stubble",ey:6,mt:4},{skin:1,hair:"bob",hc:"#7A1F2B",ey:7,mt:2},{skin:3,hair:"curly",hc:"#141414",ey:11,glasses:"round",mt:3},{skin:0,hair:"long",hc:"#54301F",ey:8,mt:7}],SUITS=[0,"uniform",2,3,"shirt",5,"suit",1,4,"plain"];
 export async function screen(root,o){const{set,saveSet}=o;let alive=true,room=null,E=null,film=null,note="",keepT=0,lastSeq=-1,html="",talk=[45000,60000,90000].includes(set.talk)?set.talk:60000,faces=[],raf=0,ft=0,shot0=0,claim=null;

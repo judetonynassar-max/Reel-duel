@@ -35,3 +35,5 @@ Replace both old modes, the PDF's 12 detectives instead of Judos avatars, everyt
 ## Look
 
 Everything is a monitor in a camera room. The menu is a wall of four moving cameras (`img/inside2/cam1..4.mp4`, with `.jpg` posters); pages, buttons and boards use the same rounded screens. Letters: Anton for titles, Barlow Condensed for reading, VT323 for clocks and labels. Green `#a9e391` marks the main action, red is only for the killer, lies and recording. On the TV, `fit()` in `ijxtv.js` shrinks a quote until it fits its box.
+
+The menu hums (`ambience("wall")`) and clicks (`play("cam")`), both in `ijsound.js`. Phones inside a room are silent, so nobody hears who is acting.
