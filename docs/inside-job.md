@@ -17,7 +17,7 @@ Rebuilt from Jude's "Gameplay and visual design, version 2" PDF. 4 to 12 detecti
 Test: `node tests/inside-v2.cjs [games]`.
 
 ## Decisions by Jude (1 January 2027)
-Replace both old modes, the PDF's 12 detectives instead of Judos avatars, everything in the PDF, English only, nothing live before he says so.
+Replace both old modes, the PDF's 12 detectives instead of Judos avatars, everything in the PDF, English only, live on 1 January 2027 after his go.
 
 ## Different from the PDF, and why
 - Every deal changes times, names and numbers, not only the killer. Otherwise the trick of Room 312 works once.
