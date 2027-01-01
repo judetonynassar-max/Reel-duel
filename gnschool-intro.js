@@ -1,35 +1,26 @@
-import {stage} from './gnschool-scene.js?v=34'
-import {canvasStage} from './gnschool-canvas.js?v=34'
-
-// Use the same classroom, cameras and avatar rigs as the host.
+import {stage} from './gnschool-scene.js?v=35'
+import {canvasStage} from './gnschool-canvas.js?v=35'
+import {INTRO} from './gnschool-layout.js?v=35'
+// Bus door, classroom door, the whole class, then the title chalked on the board. Eight seconds.
 export function premiere(el,sound,done,from,cast,loadActors,scale){
- el.innerHTML='<div class="tv"><div class="stage premiere"><div class="camera"></div><div class="slate"><small>JUDOS • GAME NIGHT</small><b>School</b></div></div><button data-act="skipintro">Skip intro</button></div>'
- const cam=el.querySelector('.camera'),title=el.querySelector('.slate b'),tv=el.querySelector('.tv')
- scale(el)
+ el.innerHTML='<div class="tv"><div class="stage premiere"><div class="camera"></div></div><button data-act="skipintro">Skip intro</button></div>'
+ const cam=el.querySelector('.camera'),tv=el.querySelector('.tv');scale(el)
  if(from)tv.animate([{clipPath:'inset('+from.top+'px '+Math.max(0,innerWidth-from.right)+'px '+Math.max(0,innerHeight-from.bottom)+'px '+from.left+'px round 22px)'},{clipPath:'inset(0 round 0)'}],{duration:380,easing:'ease-out'})
- const roster=cast.map(p=>({...p,grades:[0]})),n=roster.length
- const v={game:'intro',phase:{kind:'opening',id:0,c:0,sec:n+3},roster,locked:[]}
- let scene,raf,stopped=false,start,last=-1
- sound.cue('intro',v)
+ const roster=cast.map(p=>({...p,grades:Array(7).fill(0),bonus:0,recovery:0})),v={game:'intro',phase:{kind:'intro',id:0,c:0,q:0,sec:INTRO},roster,locked:[]}
+ let scene,raf,stopped=false,start,soft=false
  function frame(now){
   if(stopped)return
-  start??=now
-  const t=Math.max(0,(now-start-260)/630),i=Math.floor(t)
-  if(t>n+3.5){done();return}
-  if(i!==last&&i<=n){
-   last=i;title.textContent=i===n?'School':roster[i].nm
-   title.animate([{transform:'translateX(-50px) rotate(-7deg)',opacity:0},{transform:'scale(1.08)'},{transform:'none',opacity:1}],{duration:225})
-   sound.fx(i===n?'bell':i%2?'paper':'step')
-  }
-  try{scene.render(cam,v,t)}catch{scene.dispose();cam.replaceChildren();scene=canvasStage(cast);scene.render(cam,v,t)}
+  start??=now;const t=(now-start)/1000;if(t>=INTRO){done();return}
+  sound.follow('intro',t)
+  try{scene.render(cam,soft?{...v,phase:{...v.phase,kind:'opening'}}:v,t)}catch(e){if(soft){done();return}console.warn(e);scene.dispose();cam.replaceChildren();scene=canvasStage(roster);soft=true}
   raf=requestAnimationFrame(frame)
  }
  const begin=data=>{
   if(stopped||scene)return
-  try{scene=stage(data.T,data.A,cast)}catch{scene=canvasStage(cast)}
-  raf=requestAnimationFrame(frame)
+  try{scene=stage(data.T,data.A,roster)}catch{scene=canvasStage(roster);soft=true}
+  sound.cue('intro',v);raf=requestAnimationFrame(frame)
  }
- const timeout=setTimeout(()=>begin(null),1600)
+ const timeout=setTimeout(()=>begin(null),6000)
  Promise.resolve().then(loadActors).then(begin,()=>begin(null))
  return ()=>{stopped=true;clearTimeout(timeout);cancelAnimationFrame(raf);scene?.dispose()}
 }

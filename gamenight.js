@@ -36,7 +36,7 @@ export async function tab(glue){I=glue;window.GNBACK=()=>{if(G)leaveAsk()};await
   const url=new URL(location.href),schoolLink=window.GN_AUTOJOIN&&url.searchParams.get("school")==="1";
   if(!G&&!I.ns&&(!window.GN_AUTOJOIN||schoolLink)){
     try{
-      const editions=await import("./gnschool-school.js?v=34");
+      const editions=await import("./gnschool-school.js?v=35");
       if(schoolLink){
         const auto=window.GN_AUTOJOIN;window.GN_AUTOJOIN=null;
         url.searchParams.delete("school");history.replaceState(null,"",url);
