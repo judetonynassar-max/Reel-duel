@@ -1,6 +1,7 @@
 /* THE NIGHT GUARD · the rules (v3: lobby on camera 14, inspection glass, no reports). No screen, no sound: one plain object in, fixed ticks
    of 0.1 s, everything seeded, so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
-export const RULES=5,TPS=10,DT=1/TPS,DUR=540;
+import * as D from "./ngdeep.js?v=6";
+export const RULES=6,TPS=10,DT=1/TPS,DUR=540;
 export const ROOMS={"01":["Performance Pavilion",50,27],"02":["Arcade Gallery",17,37],"03":["Carousel",83,37],"04":["Prize Booth",17,56],"05":["Birthday Banquet",83,56],"06":["Workshop",17,77],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,20],"11":["Maintenance",34,85],"12":["Rear Gallery",50,89],"13":["Electrical Room",67,80],"14":["Seaside Entrance",50,4],"15":["Sorting Gantry",50,47]};
 export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-03","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));
 export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pearl:{E:["14","03","05","08"],W:["14","03","05","10","09","06","04","07"]},patch:{R:["14","10","09","06","11","12"]},diver:{E:["14","10","05","08"],W:["14","10","09","06","04","07"]}};
@@ -8,17 +9,17 @@ export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pea
 export const TOYS=["spindle","morrow","knell"];
 export const camsOf=g=>Object.keys(ROOMS).filter(r=>r!=="15"||g&&g.ch===2);
 export const IDS=["brass","pearl","patch","diver"];
-export const NAMES={brass:"Captain Brass",pearl:"Pearl",patch:"Patch",diver:"The Diver",spindle:"Spindle",morrow:"Morrow",knell:"Knell"};
+export const NAMES={brass:"Captain Brass",pearl:"Pearl",patch:"Patch",diver:"The Diver",spindle:"Spindle",morrow:"Morrow",knell:"Knell",silas:"Silas Brass",elizabeth:"Elizabeth Brass",water:"The water",nbrass:"Brass, the Hull",npearl:"Pearl, the Long Bride",npatch:"Patch, the Collector",ndiver:"The Diver, Low Tide",nspindle:"Spindle, the Rafter",nmorrow:"Morrow, the Hollow Bear",nknell:"Knell, the Cradle",nsilas:"Silas, the Anchor",nelizabeth:"Elizabeth, the Widow",hush:"Master Hush"};
 export const HOME={brass:"01",pearl:"14",patch:"14",diver:"14"};
 export const NIGHTS=[["Orientation",[2,1,0,0]],["Maintenance Required",[4,3,2,0]],["Below the Surface",[6,5,4,3]],["System Failure",[9,8,7,6]],["Closing Night",[12,12,10,10]],["Overtime",[16,16,15,15]]];
 const all4=n=>[n,n,n,n];
 export const NIGHTS2=[["Loose Thread",all4(3)],["Something Heavy",all4(4)],["The Third Finger",all4(5)],["Crossed Orders",all4(6)],["Paper Rain",all4(8)],["Last Collection",all4(10)],["No Returns",all4(12)]];
-export const nightsOf=c=>c===2?NIGHTS2:NIGHTS;
-export const DURS=[540,480,450,360];
+export const nightsOf=c=>c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
+export const DURS=[540,480,360,360];
 /* least seconds between two arrivals on the belt */
 export const EVERY=[70,60,55,48,42,36,30];
 /* the whole campaign. Only chapters that are built can be entered */
-export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Drowned House",10]],BUILT=2;
+export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Drowned House",10]],BUILT=4;
 export const nextNight=(c,n)=>n<CHAPTERS[c-1][1]?[c,n+1]:c<CHAPTERS.length?[c+1,1]:null;
 export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","11","12"],D:["10","13","14"]};
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};
@@ -30,7 +31,7 @@ const BEATS={1:[[1,4,"brass",.55],[3.6,5.5,"pearl",.6]],2:[[0,2.5,"patch",.6],[2
 /* one honest circuit fault, in this window of seconds */
 const FAULT={4:[182,235],6:[272,325]};
 
-export function newGame(c={}){
+export function newGame(c={}){if(c.ch>2)return D.newGame(c,RULES);
   const ch=c.ch===2?2:1,NN=nightsOf(ch),night=Math.max(1,Math.min(NN.length,c.night||1)),ag=(c.ag||NN[night-1][1]).map(a=>Math.max(0,Math.min(20,a|0)));
   const g={v:RULES,ch,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||DURS[ch-1]),unlimited:!!c.unlimited,off:c.off||[],noise:!!c.noise,dark:!!c.dark,custom:!!c.custom,duo:!!c.duo,
     power:100,used:{},dead:0,monitor:!!c.duo,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},shutAt:{W:0,E:0},lampW:false,lampE:false,held:{W:0,E:0},long:[],rear:0,reset:0,repair:"",fix:0,fault:{},freeze:null,froze:-1e9,seq:[],loops:0,load:[],nextFault:0,
@@ -56,14 +57,14 @@ export const clockText=g=>(hourOf(g)||12)+" AM";
 /* the running time burnt into every tape */
 export const stamp=(g,k=g.k)=>{const s=Math.floor(Math.min(1,k/g.end)*21600),h=Math.floor(s/3600)||12,p=n=>String(n).padStart(2,"0");return h+":"+p(Math.floor(s/60)%60)+":"+p(s%60)};
 /* what each thing costs right now. A barrier costs from the moment it starts to close */
-export function costs(g){if(g.dead)return{};const o={base:DRAIN.base};if(g.monitor)o.monitor=DRAIN.monitor;if(g.want.W||g.bar.W)o.west=DRAIN.gate;if(g.want.E||g.bar.E)o.east=DRAIN.gate;if(g.lampW)o.lampW=DRAIN.lamp;if(g.lampE)o.lampE=DRAIN.lamp;if(g.rear)o.rear=DRAIN.rear;if(g.repair)o.repair=DRAIN.repair;return o}
+export function costs(g){if(g.deep)return{};if(g.dead)return{};const o={base:DRAIN.base};if(g.monitor)o.monitor=DRAIN.monitor;if(g.want.W||g.bar.W)o.west=DRAIN.gate;if(g.want.E||g.bar.E)o.east=DRAIN.gate;if(g.lampW)o.lampW=DRAIN.lamp;if(g.lampE)o.lampE=DRAIN.lamp;if(g.rear)o.rear=DRAIN.rear;if(g.repair)o.repair=DRAIN.repair;return o}
 export const drain=g=>Object.values(costs(g)).reduce((a,b)=>a+b,0);
 export const shut=(g,s)=>s==="R"?g.rear>0:g.bar[s]>=CLOSE;
 /* THE occupancy. The strike, the glass and the mirror all read this one answer and nothing else */
 const all=g=>g.ch===2?[...IDS,...TOYS]:IDS;
 export const at=(g,s)=>all(g).map(i=>g.th[i]).find(t=>t.route===s&&(t.state==="approaching"||t.state==="held"||t.state==="leaving"))||null;
 
-export function act(g,a,v){
+export function act(g,a,v,who=0){if(g.deep)return D.act(g,a,v,who);
   if(g.result)return false;
   if(a==="cam"){if(!ROOMS[v]||v==="15"&&g.ch!==2||g.off.includes(v))return false;if(v===g.cam)return true;g.cam=v;stopFix(g);emit(g,"switch");if(g.monitor)seen(g);return true}
   if(a==="monitor"){if(g.dead||g.duo)return false;v=!!v;if(v===g.monitor)return true;g.monitor=v;if(v){lamp(g,"W",false);lamp(g,"E",false);seen(g)}else stopFix(g);emit(g,"monitor",{up:v});return true}
@@ -80,7 +81,7 @@ function lamp(g,s,v){if(g["lamp"+s]===v)return;g["lamp"+s]=v;g.held[s]=0;emit(g,
 function stopFix(g){g.repair="";g.fix=0}
 function seen(g){g.seq.push(g.cam);if(g.seq.length>6)g.seq.shift()}
 /* the other guard left, or came back */
-export function crew(g,two){g.duo=!!two;if(two)g.monitor=!g.dead;else{g.monitor=false;stopFix(g)}}
+export function crew(g,two){if(g.deep)return D.crew(g,two);g.duo=!!two;if(two)g.monitor=!g.dead;else{g.monitor=false;stopFix(g)}}
 /* the same three cameras, twice in a row */
 export const repeated=g=>{const s=g.seq;return s.length===6&&new Set(s.slice(0,3)).size>1&&s[0]===s[3]&&s[1]===s[4]&&s[2]===s[5]};
 export const avgLoad=g=>g.load.length?g.load.reduce((a,b)=>a+b,0)/g.load.length:0;
@@ -129,7 +130,7 @@ function think(g,t){
   if(inside(g,n,t.id)>=(SIDE[n]?1:2)||t.node==="14"&&g.k-g.left<APART){t.roll=g.k+(t.node==="14"?Math.max(5,APART-(g.k-g.left)):20);if(t.node==="14")t.sure=1;return}
   depart(g,t,n)}
 
-export function step(g){
+export function step(g){if(g.deep)return D.step(g);
   if(g.result)return g;
   g.k++;
   /* sunrise comes before everything that was due in the same tick */
@@ -214,4 +215,4 @@ export const shots=(g,r)=>all(g).map(i=>g.th[i]).filter(t=>t.node===r&&t.state!=
 export function stance(g,s){const t=at(g,s);if(!t)return null;if(s==="R"){const a=g.k-t.cueAt;return{id:t.id,f:t.state==="leaving"?1:t.state==="held"?3:a<10?1:a<20?2:3}}
   if(t.state==="leaving"){const a=LEAVE-(t.clear-g.k);return{id:t.id,f:a<4?"1":a<8?"2":"3"}}return{id:t.id,f:t.state==="approaching"&&g.k-t.cueAt<7?"A":"N"}}
 /* for tests and the debug menu */
-export function force(g,id,route,node){const t=g.th[id];t.ag=t.ag||10;t.route=t.on=route;t.node=node||ROUTES[id][route].at(-1);t.mv=null;t.state=SIDE[t.node]?"door":"still";t.q=SIDE[t.node]?g.k-20:0;t.rest=0;t.roll=g.k}
+export function force(g,id,route,node){if(g.deep)return D.force(g,id,route);const t=g.th[id];t.ag=t.ag||10;t.route=t.on=route;t.node=node||ROUTES[id][route].at(-1);t.mv=null;t.state=SIDE[t.node]?"door":"still";t.q=SIDE[t.node]?g.k-20:0;t.rest=0;t.roll=g.k}
