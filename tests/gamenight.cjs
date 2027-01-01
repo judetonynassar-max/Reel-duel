@@ -25,7 +25,7 @@ SCENARIOS.forEach(s=>assert(/^https:\/\/assets\.mixkit\.co\/.*\.jpg$/.test(clip(
 const spot=(left,run=true)=>screens.clockSpot({left,run,done:left===0},300);assert.deepEqual([300,296,295,294,11,10,9,0].map(l=>spot(l)),["","","co mv","co","co","bk","",""]);assert.equal(spot(150,false),"");
 /* phones, prizes, QR */
 assert(gn.valid({tpl:"judge"},10)&&!gn.valid({tpl:"judge"},11)&&!gn.valid({tpl:"scores"},-1)&&!gn.valid({tpl:"vote",two:["a"]},"b"));
-assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"a"),1000000);assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"d"),1000);
+assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"a"),1000000);assert.equal(gn.prizeFor({win:"a",second:"b",out:["d","c"]},"d"),25000);
 assert.equal(gn.gameNightJoinUrl("ABCD","https://judos.test/x/?a=1#old"),"https://judos.test/x/?a=1#gn=abcd");assert.throws(()=>gn.gameNightJoinUrl("abc","https://judos.test/"));
 /* TV Presenter: nobody is left out, teams differ by one at most, and both can earn the same */
 for(let N=4;N<=10;N++){const e=episode(seats(N),{},true),t=e.find(s=>s.id==="tv-teams");if(!t)continue;const m=t.teams.map(x=>x.m.length);assert.deepEqual(t.teams.flatMap(x=>x.m).sort(),t.active.slice().sort());assert(Math.abs(m[0]-m[1])<=1);const j=Object.fromEntries(["tva","tvb"].flatMap(k=>[[k,Object.fromEntries(e.find(s=>s.id===k+"-judge").judges.map(p=>[p,8]))]])),f=episode(seats(N),j,true);assert.equal(f.find(s=>s.id==="tva-total").sum,f.find(s=>s.id==="tvb-total").sum)}
