@@ -1,8 +1,8 @@
 from toys import *;from rooms import *
 def rubber():return M('rubber','#191a1a','#242524',rough=.5,bump=.35,bs=60,stain=.5,stc='#3a382f',wear=.15,under='#4a4a46',grime=.3)
-def belt_straight(x,y0,y1,z,w=1.3,seam=None):
+def belt_straight(x,y0,y1,z,w=1.3,seam=None,rid=1):
     st=STEEL();rb=rubber();L=y1-y0;box((w,L,.05),rb,None,(x,(y0+y1)/2,z-.03),b=0);n=int(L/.2)
-    for i in range(n):cyl(.028,.028,w-.04,rb,None,(x,y0+.1+.2*i,z-.012),(0,90,0),seg=10)
+    for i in range(n if rid else 0):cyl(.028,.028,w-.04,rb,None,(x,y0+.1+.2*i,z-.012),(0,90,0),seg=10)
     for s in(-1,1):
         box((.1,L,.16),st,None,(x+s*(w/2+.06),(y0+y1)/2,z-.03),b=.012)
         for i in range(int(L/.4)):cyl(.045,.045,.05,GOLD(),None,(x+s*(w/2+.12),y0+.2+.4*i,z-.04),(0,90,0),seg=14)

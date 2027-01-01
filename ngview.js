@@ -1,16 +1,18 @@
 /* THE NIGHT GUARD · the picture. Every room, creature and breach was modelled and path-traced for this game (tools/nightguard); here the renders become a place:
    the booth is a panorama you turn your head in, with doors, lamps and visitors laid in exactly where they belong; the cameras get their green tape look.
    One small WebGL canvas, a handful of pictures, so a phone hardly works for it. */
-import {shot,shots,stance} from "./ngsim.js?v=3";
-import {BOX} from "./ngpics.js?v=3";
+import {shots,stance,riders,hushAt} from "./ngsim.js?v=5";
+import {BOX,SPR,MECH} from "./ngpics.js?v=5";
 const VS="attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 const HEAD=`precision highp float;varying vec2 v;uniform vec2 uRes;uniform float uT,uCalm,uStill;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float grain(vec2 f,float t){return h1(floor(f)+floor(t*24.)*vec2(7.13,3.71));}
 `;
+const TAPE=`uniform vec4 uBx;vec3 tape(vec3 o,float t){float lum=pow(dot(o,vec3(.36,.48,.16)),.78)*1.32;vec3 g=vec3(.10,.92,.40)*lum+vec3(.75,.9,.78)*smoothstep(.62,1.25,lum);g+=(grain(gl_FragCoord.xy*.55,t)-.5)*.1*vec3(.5,1.,.65);return mix(o,g,.86)*(.86+.14*sin(gl_FragCoord.y*2.1));}
+`;
 const FS={
-booth:HEAD+`uniform float uPan,uTan,uBarW,uBarE,uLW,uLE,uDead,uBlind,uDark,uSnow,uHasW,uHasE,uHasR,uBeat;uniform vec2 uWet;uniform vec4 uBWa,uBWb,uBEa,uBEb,uBR;
-uniform sampler2D tBase,tDead,tWa,tWb,tWl,tWs,tEa,tEb,tEl,tEs,tR,tRb;
+booth:HEAD+TAPE+`uniform float uPan,uTan,uBarW,uBarE,uLW,uLE,uDead,uBlind,uDark,uSnow,uHasW,uHasE,uHasR,uBeat;uniform float uCh,uPy,uOff,uFork,uCam;uniform vec3 uLev,uDent;uniform vec4 uMF,uMR,uMB,uQF,uQR,uQB;uniform vec2 uWet;uniform vec4 uBWa,uBWb,uBEa,uBEb,uBR;
+uniform sampler2D tBase,tDead,tWa,tWb,tWl,tWs,tEa,tEb,tEl,tEs,tR,tRb,tF,tMe,tRo;
 const float PI=3.14159265,D=PI/180.;
 vec2 reg(vec2 l,vec4 r){return vec2((l.x-r.x)/(r.y-r.x),(l.y-r.z)/(r.w-r.z));}
 float ins(vec2 u){vec2 e=smoothstep(0.,.04,u)*smoothstep(0.,.04,1.-u);return e.x*e.y;}
@@ -22,9 +24,14 @@ vec3 lay(vec3 o,sampler2D t,vec2 l,vec4 b,float on){vec2 u=(l-b.xy)/b.zw;vec2 e=
 /* breath left on a pane: droplets that run down, never up */
 vec3 wet(vec3 o,vec2 l,float a){if(a<.01)return o;float m=0.;for(int i=0;i<2;i++){float s=i==0?1.1:1.9;vec2 p=l*s;p.y+=uT*(.10+.12*h1(vec2(floor(p.x),s)));vec2 id=floor(p),f=fract(p)-.5;float h=h1(id+s);f.x-=(h-.5)*.5;m+=step(.45,h)*smoothstep(.20*h,.04,length(f*vec2(1.3,.8)));}return o*(1.+m*a*.9)+vec3(.02,.03,.03)*m*a;}
 float below(vec2 l,float b){float L=abs(l.x)*D,z=2.42*(1.-b);return step(atan((z-1.28)*sin(L)/3.)/D,l.y);}
-void main(){vec2 p=(v*2.-1.)*vec2(uTan,uTan*uRes.y/uRes.x);p.y+=.02;vec3 d=normalize(vec3(p,1.));float c=cos(uPan),s=sin(uPan);d=vec3(d.x*c+d.z*s,d.y,-d.x*s+d.z*c);
+vec3 mech(vec3 o,vec2 l,vec4 b,vec4 q,float on){vec2 u=(l-b.xy)/b.zw;vec2 e=smoothstep(0.,.04,u)*smoothstep(0.,.04,1.-u);return mix(o,texture2D(tMe,q.xy+clamp(u,.004,.996)*q.zw).rgb,e.x*e.y*on);}
+void main(){vec2 p=(v*2.-1.)*vec2(uTan,uTan*uRes.y/uRes.x);p.y+=uPy;vec3 d=normalize(vec3(p,1.));float c=cos(uPan),s=sin(uPan);d=vec3(d.x*c+d.z*s,d.y,-d.x*s+d.z*c);
 vec2 l=vec2(atan(d.x,d.z),asin(d.y))/D,u=vec2((l.x+112.)/224.,(l.y+42.)/84.);
 vec3 on=texture2D(tBase,u).rgb,off=texture2D(tDead,u).rgb,o=on;
+if(uCh>1.5){vec2 f=reg(l,vec4(-46.,46.,-26.,30.));float k=ins(f);vec3 fr=texture2D(tF,f).rgb;
+ /* the belt itself is drawn by rule: ribs that really run towards you, and stop when the brake holds */
+ if(d.y<-.06){float q=-1.33/d.y,X=d.x*q,Y=-1.68+d.z*q,in1=smoothstep(.64,.61,abs(X))*step(2.95,Y)*smoothstep(13.9,13.4,Y);if(in1>0.){float w=abs(fract((Y+uOff)*4.)-.5)*2.,far=smoothstep(12.,6.,Y),yel=smoothstep(.10,.2,fr.r-fr.b);float rib=mix(.62,mix(.34,1.05,smoothstep(.2,.85,w))+.5*smoothstep(.9,1.,w)*smoothstep(.1,.5,fr.g),far);rib=mix(rib,1.,max(yel,uFork*smoothstep(1.,.7,abs(Y-4.6))));vec2 dd=(vec2(X,Y)-uDent.xy)*vec2(1.6,2.2);rib*=1.-.62*uDent.z*exp(-dot(dd,dd)*3.);fr*=mix(1.,rib,in1);fr=mix(fr,vec3(.80,.60,.12)*(.55+.9*fr.g+.2*h1(floor(vec2(X*30.,3.)))),in1*smoothstep(.085,.06,abs(Y-5.6))*(1.-uFork*.0));}}
+ fr=mech(fr,l,uMF,uQF,uLev.x);fr=mech(fr,l,uMB,uQB,uLev.y);fr=mech(fr,l,uMR,uQR,uLev.z);float wn=smoothstep(.66,.6,abs(d.x/max(.01,d.z)))*smoothstep(.19,.16,d.y/max(.01,d.z));fr*=1.+.38*wn;on=mix(on,fr,k);off=mix(off,fr*.9,k);o=on;}
 vec2 w=reg(l,vec4(-102.,-32.,-42.,32.)),e=reg(l,vec4(32.,102.,-42.,32.)),r=reg(l,vec4(-22.,22.,-4.,36.));
 float dw=doorIn(l);
 /* the slab moves in the doorway; the inspection glass beside it is fixed, so nothing is ever drawn over it */
@@ -35,15 +42,21 @@ if(l.x<0.){float k=ins(w);vec3 a=lay(o,tWa,l,uBWa,uHasW),b=lay(mix(o,texture2D(t
 else{float k=ins(e);vec3 a=lay(o,tEa,l,uBEa,uHasE),b=lay(mix(o,texture2D(tEl,e).rgb,k),tEb,l,uBEb,uHasE);a=mix(a,b,uLE);float q=step(.001,uBarE)*max(dw*below(l,uBarE),step(32.,l.x)*step(l.x,47.5)*step(.5,uBarE));o=mix(a,texture2D(tEs,e).rgb,k*q);
  if(uBarE>.001&&uBarE<.999&&dw>.5){float L=abs(l.x)*D,z=atan((2.42*(1.-uBarE)-1.28)*sin(L)/3.)/D;o*=1.-.75*smoothstep(1.4,0.,abs(l.y-z));}
  off=mix(off,lay(off,tEa,l,uBEa,uHasE)*.5,max(dw,glassy)*uHasE);o=wet(o,l,glassy*uWet.y);}
+if(uCh>1.5){vec2 m=d.xy/max(.01,d.z)*3.575;float g=step(.02,d.z)*smoothstep(.75,.735,abs(m.x))*smoothstep(.755,.77,m.y)*smoothstep(1.425,1.41,m.y);if(g>0.){vec2 h=vec2(-m.x/.75*18.5,mix(-.9,19.2,(m.y-.76)/.66)),rr=reg(h,vec4(-22.,22.,-4.,36.));vec3 a=lay(texture2D(tRo,rr).rgb,tR,h,uBR,uHasR);vec3 b=texture2D(tRb,rr).rgb;float cut=19.5-uBlind*20.5;vec3 c=mix(a,b,step(.01,uBlind)*step(cut,h.y));c=c*1.15+vec3(.012,.018,.02);c*=1.-.35*dot(m-vec2(0.,1.09),m-vec2(0.,1.09))*2.;on=mix(on,c,g);o=mix(o,c,g);off=mix(off,c*.35,g);}}
+else
 /* the hatch: the blind falls to the rail, the strip of glass above it stays open */
 {float k=ins(r);vec3 open=lay(o,tR,l,uBR,uHasR);float cut=19.-uBlind*19.5;o=mix(open,texture2D(tRb,r).rgb,k*step(.01,uBlind)*step(cut,l.y));off=mix(off,lay(off,tR,l,uBR,uHasR)*.5,uHasR*step(abs(l.x),17.)*step(1.,l.y)*step(l.y,18.));}
 /* the three small tubes on the desk are alive */
-float g=step(o.r*4.+.02,o.g)*step(.3,o.g)*step(o.b*1.35,o.g)*step(l.y,1.)*step(-16.,l.y);float n=grain(l*9.,uT);o=mix(o,vec3(.05,.52,.22)*(.55+.55*n*(1.-uCalm*.6))*(.8+.2*sin(l.y*26.)),g*.8);
+float g=uCh>1.5?0.:step(o.r*4.+.02,o.g)*step(.3,o.g)*step(o.b*1.35,o.g)*step(l.y,1.)*step(-16.,l.y);float n=grain(l*9.,uT);o=mix(o,vec3(.05,.52,.22)*(.55+.55*n*(1.-uCalm*.6))*(.8+.2*sin(l.y*26.)),g*.8);
 float fl=uCalm>.5?1.:1.-.05*step(.93,h1(vec2(floor(uT*9.),2.)));
 o=mix(o*fl*(1.-uDark*.62),off,uDead);
 /* when the power dies, the beacon runs once round the mirror and fades */
-if(uDead>.5&&uBeat<1.){vec2 m=(l-vec2(0.,24.))/vec2(7.,5.4);float a=atan(m.y,m.x)/6.2832+.5,ring=smoothstep(.16,.0,abs(length(m)-1.));o+=vec3(1.,.28,.12)*ring*smoothstep(.16,0.,abs(a-uBeat))*1.2*(1.-uBeat*.5);o+=vec3(.1,.02,.01)*(1.-uBeat);}
-vec2 q=v*2.-1.;o*=1.-.32*dot(q*q,q*q)*.5;o+=(grain(gl_FragCoord.xy*.7,uT)-.5)*.035;o=mix(o,vec3(o.g*.9+.02),uSnow*.0);gl_FragColor=vec4(pow(max(o,0.),vec3(.94))*1.06,1.);}`,
+if(uDead>.5&&uBeat<1.){vec2 m=(l-vec2(0.,uCh>1.5?16.8:24.))/(uCh>1.5?vec2(11.,5.):vec2(7.,5.4));float a=atan(m.y,m.x)/6.2832+.5,ring=smoothstep(.16,.0,abs(length(m)-1.));o+=vec3(1.,.28,.12)*ring*smoothstep(.16,0.,abs(a-uBeat))*1.2*(1.-uBeat*.5);o+=vec3(.1,.02,.01)*(1.-uBeat);}
+vec2 q=v*2.-1.;o*=1.-.32*dot(q*q,q*q)*.5;o+=(grain(gl_FragCoord.xy*.7,uT)-.5)*.035;o=mix(o,vec3(o.g*.9+.02),uSnow*.0);if(uCam>.5)o=tape(o*1.35,uT);gl_FragColor=vec4(pow(max(o,0.),vec3(.94))*1.06,1.);}`,
+bill:HEAD+TAPE+`uniform sampler2D tBase;uniform vec4 uRc;uniform vec2 uTP;uniform float uPan,uBr,uCam,uRot,uA;
+/* a cut-out body standing in the window; it can never be painted over the wall, the mirror or the desk */
+void main(){vec2 s=(gl_FragCoord.xy-uRc.xy)/uRc.zw;if(abs(uRot)>.001){vec2 q=s-vec2(.5,.95);q.x*=uRc.z/uRc.w;float c=cos(uRot),n=sin(uRot);q=mat2(c,-n,n,c)*q;q.x*=uRc.w/uRc.z;s=q+vec2(.5,.95);}if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)discard;vec2 p=((gl_FragCoord.xy-uBx.xy)/uBx.zw*2.-1.)*vec2(uTP.x,uTP.x*uBx.w/uBx.z);p.y+=uTP.y;vec3 d=vec3(p.x*cos(uPan)+sin(uPan),p.y,cos(uPan)-p.x*sin(uPan));vec2 m=d.xy/max(.01,d.z);if(d.z<.02||m.y>.175||m.y<-.3||abs(m.x)>.635)discard;
+vec4 t=texture2D(tBase,s);if(t.a<.01)discard;vec3 o=t.rgb*uBr;if(uCam>.5)o=tape(o*1.35,uT)*t.a;gl_FragColor=vec4(o,t.a)*uA;}`,
 feed:HEAD+`uniform sampler2D tBase,tA,tB,tC;uniform vec4 uXA,uXB,uXC;uniform float uA,uB,uC,uZoom,uGl,uFault,uBub,uNoise,uLight,uTint;uniform vec2 uSway,uImg;uniform vec4 uBox;
 vec3 dif(sampler2D t,vec2 u,vec4 b,vec3 o){vec2 q=(u-b.xy)/b.zw;vec2 e=smoothstep(0.,.03,q)*smoothstep(0.,.03,1.-q);return(texture2D(t,q).rgb-o)*e.x*e.y;}
 void main(){vec2 s=v,c=s*2.-1.;c*=1.+.045*dot(c,c);vec2 k=c*.5+.5;if(k.x<0.||k.y<0.||k.x>1.||k.y>1.){gl_FragColor=vec4(0.,.01,.004,1.);return;}
@@ -62,6 +75,7 @@ vec3 o=mix(texture2D(tBase,u).rgb,texture2D(tA,u).rgb,uA);float fl=uCalm>.5?1.:1
 float lum=dot(o,vec3(.36,.48,.16));o=mix(o,vec3(.16,.95,.45)*pow(lum,.85)*1.15,.34);o+=(grain(gl_FragCoord.xy*.6,uT)-.5)*.06;o*=.93+.07*sin(gl_FragCoord.y*2.1);vec2 c=v*2.-1.;o*=1.-.3*dot(c*c,c*c)*.5;gl_FragColor=vec4(o,1.);}`,
 scare:HEAD+`uniform sampler2D tBase;uniform float uZoom,uK;uniform vec2 uSway,uImg;
 void main(){float ra=uRes.x/uRes.y;vec2 u=v-.5;if(ra>1.)u.y=u.y/ra+.085;else u.x*=ra;u=u/uZoom+.5+uSway;vec2 r=(u-.5)*.018*uK;vec3 o=vec3(0.);for(int i=0;i<4;i++){float f=float(i)/3.;o+=vec3(texture2D(tBase,u-r*(f+.35)).r,texture2D(tBase,u-r*f).g,texture2D(tBase,u+r*(.35-f)).b);}o*=.25;o=pow(o,vec3(.86))*1.22;o+=(grain(gl_FragCoord.xy*.5,uT)-.5)*.12;vec2 c=v*2.-1.;o*=1.-.45*dot(c,c)*.5;gl_FragColor=vec4(o,1.);}`};
+const RETL=0;
 const SW={"01":.1,"04":.07,"12":.12,"13":.06,"14":.05};
 export function makeView(canvas,base){
   let gl,prog,tex,lost=false,W=1,H=1,dpr=1;const imgs=new Map(),wait=new Map();
@@ -71,52 +85,63 @@ export function makeView(canvas,base){
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
   init();
   const onLost=e=>{e.preventDefault();lost=true},onBack=()=>{lost=false;init()};canvas.addEventListener("webglcontextlost",onLost);canvas.addEventListener("webglcontextrestored",onBack);
-  const url=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL("img/nightguard/"+n+".webp?v=3",base).href;
+  const url=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL("img/nightguard/"+n+".webp?v=5",base).href;
   /* each picture is tried three times, so one lost packet does not lose a creature */
   function load(n,tries=3){if(imgs.has(n))return Promise.resolve(imgs.get(n));if(wait.has(n))return wait.get(n);const p=new Promise((ok,no)=>{const go=i=>{const m=new Image();m.decoding="async";m.onload=()=>{imgs.set(n,m);wait.delete(n);ok(m)};m.onerror=()=>{if(i<tries)setTimeout(()=>go(i+1),500*i);else{wait.delete(n);no(new Error("A picture did not load. Check your internet."))}};m.src=url(n)+(i>1&&!globalThis.NG_PACK?"&t="+i:"")};go(1)});wait.set(n,p);return p}
-  function T(n){const m=imgs.get(n);if(!m){load(n).catch(()=>{});return null}let t=tex.get(n);if(!t){t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex.set(n,t);
-      if(tex.size>46){const k=tex.keys().next().value;gl.deleteTexture(tex.get(k));tex.delete(k)}}else{tex.delete(n);tex.set(n,t)}return t}
+  function T(n){const m=imgs.get(n);if(!m){load(n).catch(()=>{});return null}let t=tex.get(n);if(!t){t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const al=SPR[n]?gl.RGBA:gl.RGB;gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!SPR[n]);gl.texImage2D(gl.TEXTURE_2D,0,al,al,gl.UNSIGNED_BYTE,m);for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex.set(n,t);
+      if(tex.size>72){const k=tex.keys().next().value;gl.deleteTexture(tex.get(k));tex.delete(k)}}else{tex.delete(n);tex.set(n,t)}return t}
   let cur,unit;const use=k=>{cur=prog[k];unit=0;gl.useProgram(cur.p)},loc=n=>{let l=cur.u.get(n);if(l===undefined){l=gl.getUniformLocation(cur.p,n);cur.u.set(n,l)}return l};
   const f=(n,...a)=>gl["uniform"+a.length+"f"](loc(n),...a);
   /* binds the first picture that is ready; says whether it was the wanted one */
   const pic=(u,...names)=>{let t=null,hit=0;for(let i=0;i<names.length&&!t;i++)if(names[i]){t=T(names[i]);hit=t&&i===0?1:0}gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t||tex.values().next().value||null);gl.uniform1i(loc(u),unit++);return hit};
   const common=(w,h,t,o)=>{f("uRes",w,h);f("uT",t%600);f("uCalm",o.calm?1:0);f("uStill",o.still?1:0)};
   const quad=()=>gl.drawArrays(gl.TRIANGLES,0,3);
-  const sm={lw:0,le:0,bw:0,be:0,bl:0,up:0,gl:0,cam:"",key:"",last:0};
+  const sm={lw:0,le:0,bw:0,be:0,bl:0,up:0,gl:0,fk:0,ch2:false,cam:"",key:"",last:0};
   const V={load,ready:n=>imgs.has(n),
     size(q=1){const w=canvas.clientWidth,h=canvas.clientHeight;dpr=Math.min(1.75,devicePixelRatio||1)*q;const a=Math.max(2,Math.round(w*dpr)),b=Math.max(2,Math.round(h*dpr));if(canvas.width!==a||canvas.height!==b){canvas.width=a;canvas.height=b}W=a;H=b;return!lost&&!gl.isContextLost()},
     /* half the width you see, as a tangent: wide on a lying phone, narrower on a standing one */
-    tan(){return W>H?Math.tan(48*Math.PI/180):Math.tan(25*Math.PI/180)},
-    limit(){return 112-(W>H?48:25)-1},
+    tan(){return W>H?Math.tan((sm.ch2?41:48)*Math.PI/180):Math.tan(25*Math.PI/180)},
+    limit(){return 112-(W>H?sm.ch2?41:48:25)-1},
     /* where a spot of the booth is on the screen now, in CSS pixels */
     project(lon,lat,pan){const a=(lon-pan)*Math.PI/180,tn=V.tan();if(Math.abs(a)>1.4)return null;const x=Math.tan(a),y=Math.tan(lat*Math.PI/180)/Math.cos(a)-.02;return[(x/tn*.5+.5)*W/dpr,(.5-y/(tn*H/W)*.5)*H/dpr]},
     pick(px,py,pan){const tn=V.tan(),x=(px*dpr/W*2-1)*tn,y=(1-py*dpr/H*2)*tn*H/W+.02,l=Math.hypot(x,y,1);return[pan+Math.atan(x)*180/Math.PI,Math.asin(y/l)*180/Math.PI]},
+    /* the whole booth, as seen from the chair (or, for camera 15, from the gantry). vw: pan in radians, tangent, lift, box in pixels */
+    scene(g,t,o,vw,cam){const [pan,tn,py,bx,by,bw,bh]=vw,c2=g.ch===2;gl.viewport(bx,by,bw,bh);use("booth");common(bw,bh,t,o);f("uPan",pan);f("uTan",tn);f("uPy",py);f("uCh",c2?2:1);f("uCam",cam?1:0);f("uBx",bx,by,bw,bh);
+      const bx4=(u,n,d)=>{const b=BOX[n]||d;f(u,b[0],b[1],b[2],b[3])},Z=c2?"P_":"B_";
+      pic("tBase",Z+"base");pic("tDead",Z+"dead",Z+"base");
+      if(c2){pic("tF",g.dead?"P_fdead":"P_front","P_front");pic("tMe","P_mech","P_front");for(const k of"FRB"){const m=MECH[k]||[0,0,1,1,0,0,1,1];f("uM"+k,...m.slice(0,4));f("uQ"+k,...m.slice(4))}const B=g.belt,rd=V.ready("P_mech")?1:0;f("uOff",B.off%1000);f("uFork",sm.fk>.5?rd:0);f("uLev",sm.fk>.5?rd:0,B.brake?rd:0,B.ret>RETL?rd:0);const q=riders(g).find(r=>r.dent>0);f("uDent",q?q.x+(q.f===4?-.2:.2):0,q?q.y:0,q?q.dent:0)}else{pic("tF",Z+"base");pic("tMe",Z+"base");f("uLev",0,0,0);f("uDent",0,0,0)}
+      /* glass, doorway and mirror show exactly the occupancy that can strike. If a picture is not here yet the pane stays unlit: never a false empty floor */
+      for(const s of["W","E"]){const a=stance(g,s),n=a&&a.id+a.f,u0="B_"+s+"0_"+n,u1="B_"+s+"1_"+n,k0=!a||V.ready(u0),k1=!a||V.ready(u1);if(a){V.load(u0).catch(()=>{});V.load(u1).catch(()=>{})}
+        const old=sm["o"+s],use0=a?(k0&&k1?n:old):"";if(a&&k0&&k1)sm["o"+s]=n;if(!a)sm["o"+s]="";const q0=use0&&"B_"+s+"0_"+use0,q1=use0&&"B_"+s+"1_"+use0;
+        f("uHas"+s,use0?1:0);pic("t"+s+"a",q0||Z+s+"lit",Z+"base");bx4("uB"+s+"a",q0,[0,0,1,1]);pic("t"+s+"b",q1||Z+s+"lit",Z+"base");bx4("uB"+s+"b",q1,[0,0,1,1]);pic("t"+s+"l",Z+s+"lit",Z+"base");pic("t"+s+"s",Z+s+"shut",Z+s+"lit");f(s==="W"?"uLW":"uLE",a&&!use0?0:s==="W"?sm.lw:sm.le)}
+      const ra=stance(g,"R")||(hushAt(g,"R")?{id:"hush",f:3}:null),toy=ra&&ra.id!=="patch"?"_"+ra.id:"",ro=ra&&"B_Ro"+toy+(toy?ra.f<3?1:3:ra.f),rb=ra&&ra.id!=="hush"?"B_Rb"+toy+(ra.f===1?1:3):"B_Rb";f("uHasR",ra&&V.ready(ro)?1:0);pic("tR",ro||"B_Rb","B_Rb");pic("tRo",c2?"B_Ro":"B_Rb","B_Rb");bx4("uBR",ro&&V.ready(ro)?ro:"",[-22,-4,44,40]);pic("tRb",rb,"B_Rb");
+      f("uWet",Math.max(0,Math.min(1,(g.wet.W-g.k)/120)),Math.max(0,Math.min(1,(g.wet.E-g.k)/120)));f("uBarW",sm.bw);f("uBarE",sm.be);f("uBlind",sm.bl);f("uDead",g.dead?1:0);f("uDark",g.dark?1:0);f("uBeat",g.dead?Math.min(1,(g.k-g.dead)/35):1);f("uSnow",0);quad();
+      if(c2&&!g.dead){const L=riders(g).sort((a,b)=>b.y-a.y),web=L.find(r=>r.hang),sw=o.still?0:Math.sin(t*1.3)*.07+Math.sin(t*2.1)*.03;
+        bill("P_ticket"+(web?1:0),web?web.x:.42,6.9,0,web?0:sw,1);for(const r of L)bill("P_"+r.id+r.f,r.x,r.y,r.z,0,r.fade==null?1:r.fade);if(o.prop)bill(o.prop.n,o.prop.x,o.prop.y,o.prop.z,0,o.prop.a)}
+      function bill(n,x,y,z,rot,a){const q=SPR[n],m=T(n);if(!q||!m||a<=0)return;const dy=y+1.68,c=Math.cos(pan),s=Math.sin(pan),dep=x*s+dy*c;if(dep<.5)return;const F=bw/2/tn,ppm=F/dep,cx=bx+bw/2+(x*c-dy*s)*ppm,cy=by+bh/2+((z-1.33)/dep-py)*F,big={P_kne:1.3,P_spi:1.12}[n.slice(0,5)]||1,w=q[0]*ppm*big,h=q[1]*ppm*big,lg=1.25*(o.calm?.9:.68+.44*Math.max(...[5.2,8.4,11.6].map(p=>Math.exp(-(((y-p)/1.25)**2)))));
+        use("bill");common(bw,bh,t,o);f("uRc",cx-q[2]*w,cy-q[3]*h,w,h);f("uBx",bx,by,bw,bh);f("uTP",tn,py);f("uPan",pan);f("uBr",lg*(n[2]==="k"?1.35:1)*(g.dark?.6:1));f("uCam",cam?1:0);f("uRot",rot);f("uA",a);pic("tBase",n);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);quad();gl.disable(gl.BLEND)}},
     /* pan in degrees; up: how far the monitor is raised */
     shift(g,t,pan,upWanted,o,box){
       const dt=Math.min(.1,Math.max(0,t-sm.last));sm.last=t;const to=(k,v,s)=>{sm[k]+=Math.max(-dt*s,Math.min(dt*s,v-sm[k]))};
       to("lw",g.lampW?1:0,9);to("le",g.lampE?1:0,9);to("bw",g.bar.W/4,4.2);to("be",g.bar.E/4,4.2);to("bl",g.rear?1:0,5);to("up",upWanted?1:0,o.still?99:4);to("gl",0,3);
-      const bx4=(u,n,d)=>{const b=BOX[n]||d;f(u,b[0],b[1],b[2],b[3])};
-      if(sm.up<.999){gl.viewport(0,0,W,H);use("booth");common(W,H,t,o);f("uPan",pan*Math.PI/180);f("uTan",V.tan());pic("tBase","B_base");pic("tDead","B_dead","B_base");
-        /* glass, doorway and mirror show exactly the occupancy that can strike. If a picture is not here yet the pane stays unlit: never a false empty floor */
-        for(const s of["W","E"]){const a=stance(g,s),n=a&&a.id+a.f,u0="B_"+s+"0_"+n,u1="B_"+s+"1_"+n,k0=!a||V.ready(u0),k1=!a||V.ready(u1);if(a){V.load(u0).catch(()=>{});V.load(u1).catch(()=>{})}
-          const old=sm["o"+s],use0=a?(k0&&k1?n:old):"";if(a&&k0&&k1)sm["o"+s]=n;if(!a)sm["o"+s]="";const q0=use0&&"B_"+s+"0_"+use0,q1=use0&&"B_"+s+"1_"+use0;
-          f("uHas"+s,use0?1:0);pic("t"+s+"a",q0||"B_"+s+"lit","B_base");bx4("uB"+s+"a",q0,[0,0,1,1]);pic("t"+s+"b",q1||"B_"+s+"lit","B_base");bx4("uB"+s+"b",q1,[0,0,1,1]);pic("t"+s+"l","B_"+s+"lit","B_base");pic("t"+s+"s","B_"+s+"shut","B_"+s+"lit");f(s==="W"?"uLW":"uLE",a&&!use0?0:s==="W"?sm.lw:sm.le)}
-        const ra=stance(g,"R"),ro=ra&&"B_Ro"+ra.f,rb=ra?"B_Rb"+(ra.f===1?1:3):"B_Rb";f("uHasR",ra&&V.ready(ro)?1:0);pic("tR",ro||"B_Rb","B_Rb");bx4("uBR",ro,[-22,-4,44,40]);pic("tRb",rb,"B_Rb");
-        f("uWet",Math.max(0,Math.min(1,(g.wet.W-g.k)/120)),Math.max(0,Math.min(1,(g.wet.E-g.k)/120)));f("uBarW",sm.bw);f("uBarE",sm.be);f("uBlind",sm.bl);f("uDead",g.dead?1:0);f("uDark",g.dark?1:0);f("uBeat",g.dead?Math.min(1,(g.k-g.dead)/35):1);f("uSnow",0);quad()}
+      sm.ch2=g.ch===2;if(g.belt)to("fk",g.belt.ret?1:0,8);
+      if(sm.up<.999)V.scene(g,t,o,[pan*Math.PI/180,V.tan(),.02,0,0,W,H],false);
       if(sm.up>.001){const bx=box||[0,0,1,1],x=Math.round(bx[0]*W),w=Math.round(bx[2]*W),h=Math.round(bx[3]*H),y=Math.round((1-bx[1]-bx[3])*H-(1-sm.up)*H);
         /* a frozen tape keeps showing the moment it was frozen in */
-        const fz=g.freeze&&g.freeze.r===g.cam,here=fz?g.freeze.snap:shots(g,g.cam);if(sm.cam!==g.cam){sm.gl=o.calm?.25:.55;sm.cam=g.cam}
-        gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,Math.max(0,Math.round(sm.up*H)));gl.clearColor(.004,.03,.014,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.viewport(x,y,w,h);gl.scissor(x,Math.max(0,y),w,Math.max(0,h+Math.min(0,y)));use("feed");common(w,h,fz?g.freeze.k/10:t,fz?{...o,still:1}:o);
-        const b="r"+g.cam+"_";pic("tBase",b);let miss=!V.ready(b);["A","B","C"].forEach((c,i)=>{const n=here[i],ok=n&&V.ready(n);if(n&&!ok){miss=true;V.load(n).catch(()=>{})}f("u"+c,ok?1.3:0);pic("t"+c,n||b,b);const x=ok&&BOX[n]||[0,0,1,1];f("uX"+c,x[0],x[1],x[2],x[3])});f("uImg",960,540);{/* the lobby is framed so that all three bodies always fit, whatever the phone */const vis=Math.min(1,(w/h)/(960/540)),wide=g.cam==="14"&&vis<.9,z=wide?vis/.9:o.still?1:1.05,room=wide?0:(1-vis)/2;f("uZoom",z);const auto=o.still||fz?0:Math.sin(t*.55)*(wide?.008:Math.max(.02,room));const sw=Math.max(-room-.02,Math.min(room+.02,o.look!=null?o.look:auto));V.sway=sw;V.room=room;f("uSway",sw,0)};f("uGl",miss?1:sm.gl);f("uFault",g.fault[g.cam]?1:0);f("uBub",g.cam==="10"&&!fz&&g.th.diver.node==="10"?1:0);f("uNoise",g.noise?1:0);const a=SW[g.cam]||.03;f("uLight",o.calm?1:1-a*(Math.sin(t*13)>.96||Math.sin(t*2.7+1)>.985?3:0));f("uTint",o.colour?.12:.84);quad();gl.disable(gl.SCISSOR_TEST)}
+        const fz=g.freeze&&g.freeze.r===g.cam,here=(fz?g.freeze.snap:shots(g,g.cam)).slice();if(sm.cam!==g.cam){sm.gl=o.calm?.25:.55;sm.cam=g.cam}
+        gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,Math.max(0,Math.round(sm.up*H)));gl.clearColor(.004,.03,.014,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.viewport(x,y,w,h);gl.scissor(x,Math.max(0,y),w,Math.max(0,h+Math.min(0,y)));if(g.cam==="15"){V.sway=0;V.room=0;const p15=w/h<1.1?.36:.5;V.scene(g,t,o,[0,p15,-.085,x,y,w,h],true);gl.disable(gl.SCISSOR_TEST);return sm.up}
+        use("feed");common(w,h,fz?g.freeze.k/10:t,fz?{...o,still:1}:o);
+        const b="r"+g.cam+"_";pic("tBase",b);let miss=!V.ready(b);here.length>3&&here.splice(0,here.length-3);["A","B","C"].forEach((c,i)=>{const n=here[i],ok=n&&V.ready(n);if(n&&!ok){miss=true;V.load(n).catch(()=>{})}f("u"+c,ok?1.3:0);pic("t"+c,n||b,b);const x=ok&&BOX[n]||[0,0,1,1];f("uX"+c,x[0],x[1],x[2],x[3])});f("uImg",960,540);{/* the lobby is framed so that all three bodies always fit, whatever the phone */const vis=Math.min(1,(w/h)/(960/540)),wide=g.cam==="14"&&vis<.9,z=wide?vis/.9:o.still?1:1.05,room=wide?0:(1-vis)/2;f("uZoom",z);const auto=o.still||fz?0:Math.sin(t*.55)*(wide?.008:Math.max(.02,room));const sw=Math.max(-room-.02,Math.min(room+.02,o.look!=null?o.look:auto));V.sway=sw;V.room=room;f("uSway",sw,0)};f("uGl",miss?1:sm.gl);f("uFault",g.fault[g.cam]?1:0);f("uBub",g.cam==="10"&&!fz&&g.th.diver.node==="10"?1:0);f("uNoise",g.noise?1:0);const a=SW[g.cam]||.03;f("uLight",o.calm?1:1-a*(Math.sin(t*13)>.96||Math.sin(t*2.7+1)>.985?3:0));f("uTint",o.colour?.12:.84);quad();gl.disable(gl.SCISSOR_TEST)}
       return sm.up},
     title(t,o){gl.viewport(0,0,W,H);use("title");common(W,H,t,o);const p=H>W?"p":"l";pic("tBase","t_"+p+"0","t_l0");const look=V.ready("t_"+p+"1")&&!o.still?Math.max(0,Math.min(1,(Math.sin(t*.42)-.62)*9)):0;pic("tA","t_"+p+"1","t_"+p+"0","t_l0");f("uA",look);f("uImg",p==="p"?900:1600,p==="p"?1600:900);f("uZoom",o.still?1.01:1.04+.012*Math.sin(t*.13));quad()},
     /* k: 0 to 1 over the whole breach */
     scare(who,sec,t,o){gl.viewport(0,0,W,H);use("scare");common(W,H,t,o);const fr=o.still?7:Math.max(0,Math.min(7,Math.floor((sec-.12)/.42*8))),hold=Math.max(0,sec-.55);pic("tBase","s_"+who+fr,"s_"+who+"7","s_"+who+"0");const a=o.still||o.calm?0:.02+.02*Math.min(1,hold*4);f("uSway",(Math.sin(t*71)+Math.sin(t*43))*a*.5,Math.sin(t*59)*a);f("uImg",600,600);f("uZoom",1.02+hold*.35);f("uK",o.still?0:1+hold*3);quad()},
     black(){gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)},
-    reset(){Object.assign(sm,{lw:0,le:0,bw:0,be:0,bl:0,up:0,gl:0,key:""})},
+    reset(){Object.assign(sm,{lw:0,le:0,bw:0,be:0,bl:0,up:0,gl:0,fk:0,key:""})},
     dispose(){canvas.removeEventListener("webglcontextlost",onLost);canvas.removeEventListener("webglcontextrestored",onBack);const x=gl.getExtension("WEBGL_lose_context");x&&x.loseContext();imgs.clear()}};
   return V}
 /* which pictures a shift needs before it may start, and which may follow during the quiet opening */
-export function needs(ag){const on=ag?["brass","pearl","patch","diver"].filter((_,i)=>ag[i]):["brass","pearl","patch","diver"],all=Object.keys(BOX),who=n=>["brass","pearl","patch","diver"].find(w=>n.includes(w))||(n.startsWith("B_R")?"patch":"");
-  const first=["B_base","B_dead","B_Wlit","B_Wshut","B_Elit","B_Eshut","B_Rb","r01_brass","r14_pearl0","r14_pearl1","r14_patch0","r14_diver0"],rest=[];for(let i=1;i<15;i++)first.push("r"+String(i).padStart(2,"0")+"_");
-  const late=n=>on.includes(who(n));for(const n of all)if(late(n)&&!first.includes(n))(n.startsWith("B_")||/^r14_|^r01_|^r\d\d_[a-z]+N?$/.test(n)?first:rest).push(n);for(const a of on)for(let i=7;i>=0;i--)rest.push("s_"+a+i);return{first,rest}}
+const TOY=["spindle","morrow","knell"];
+export function needs(ag,ch=1,night=7){const on=ag?["brass","pearl","patch","diver"].filter((_,i)=>ag[i]):["brass","pearl","patch","diver"],toys=ch===2?TOY.slice(0,night):[],all=[...Object.keys(BOX),...Object.keys(SPR)],who=n=>["brass","pearl","patch","diver",...TOY].find(w=>n.includes(w))||(/^B_R/.test(n)?"patch":""),Z=ch===2?"P_":"B_";
+  const first=[...["base","dead","Wlit","Wshut","Elit","Eshut"].map(n=>Z+n),"B_Rb","r01_brass","r14_pearl0","r14_pearl1","r14_patch0","r14_diver0"],rest=[];if(ch===2)first.push("P_front","P_fdead","P_mech","B_Ro","P_ticket0","P_ticket1");for(let i=1;i<15;i++)first.push("r"+String(i).padStart(2,"0")+"_");
+  for(const n of all){const w=who(n);if(n.includes("hush")){rest.unshift(n);continue}if(!w||first.includes(n)||!(on.includes(w)||toys.includes(w)))continue;(/^[BP]_|^r14_|^r01_|^r\d\d_[a-z]+N?$/.test(n)?first:rest).push(n)}for(const a of[...on,...toys])for(let i=7;i>=0;i--)rest.push("s_"+a+i);return{first,rest}}

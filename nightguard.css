@@ -48,3 +48,20 @@
 #ng .slip{background:linear-gradient(170deg,#d9cfa8,#b9ad84 60%,#8f8a6a);color:#1d1a10;padding:18px 20px 22px;text-align:center;clip-path:polygon(0 0,100% 0,100% 94%,95% 100%,90% 94%,85% 100%,80% 94%,75% 100%,70% 94%,65% 100%,60% 94%,55% 100%,50% 94%,45% 100%,40% 94%,35% 100%,30% 94%,25% 100%,20% 94%,15% 100%,10% 94%,5% 100%,0 94%);animation:ngslip 2.6s steps(14) both}
 #ng .slip b{display:block;font-size:22px;letter-spacing:.08em;margin:6px 0}#ng .slip span{display:block}#ng .slip small{display:block;opacity:.8;margin:6px 0 0;color:#1d1a10}
 @keyframes ngslip{from{transform:translateY(-102%)}to{transform:none}}#ng.still .slip{animation:none}
+
+/* chapter 2: brake and return sit under the fork */
+#ng .pad.belt{border-color:#b98a3a;color:#ffe0b0}#ng .pad.belt.on{background:#ffb84a;color:#241503;border-color:#ffb84a}
+#ng .mid.four{gap:7px}#ng .mid.four .pad{width:min(104px,14.2vw);min-width:0!important;padding:6px 4px}
+@media(orientation:portrait){#ng .mid.four{display:grid;grid-template-columns:1fr 1fr}#ng .mid.four .pad{width:auto}#ng .mid.four .belt{order:-1}#ng .c2 .side{bottom:calc(150px + var(--b))}}
+#ng .tt.one{background-size:contain!important;background-repeat:no-repeat;background-position:center!important}#ng h3{margin:18px 0 6px;font-size:16px}
+@media(orientation:landscape){#ng .c2 .pause{left:calc(150px + var(--l));transform:none}#ng .c2:not(.cams) .sub{top:calc(64px + var(--t));bottom:auto;text-align:left;left:calc(14px + var(--l))}#ng .c2:not(.cams) .pings{top:calc(64px + var(--t))}}
+
+/* the phone call: words under the clock, a button to hang up */
+#ng .call{position:absolute;z-index:6;left:calc(14px + var(--l));top:calc(58px + var(--t));max-width:min(430px,48vw);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000;pointer-events:none}#ng .call span{background:#0009;padding:6px 10px;border-left:2px solid #d8c594;color:#efe6cc}#ng .call button{pointer-events:auto;flex:0 0 auto;min-height:44px;font-size:12px;padding:4px 9px;border-color:#8a7a48;color:#ffe6b0}
+#ng .ui:has(.call):not(.cams) .sub{top:auto}@media(orientation:landscape){#ng .c2:has(.call):not(.cams) .sub{top:auto;bottom:calc(84px + var(--b));left:0;text-align:center}}
+@media(orientation:portrait){#ng .call{right:calc(14px + var(--r));max-width:none}#ng .call span{flex:1}#ng .ui:has(.call) .sub{top:150px}}
+
+/* the lobby: chapters carry a picture */
+#ng .ticket.chap{position:relative;padding-top:92px;min-width:150px}#ng .ticket.chap i{position:absolute;left:10px;right:10px;top:8px;height:78px;background:#0a0c0b var(--pic) center/cover}#ng .ticket.chap.no i{filter:brightness(.72) saturate(.6)}
+@media(max-height:380px){#ng .ticket.chap{padding-top:74px}#ng .ticket.chap i{height:62px}}@media(orientation:portrait){#ng .ticket.chap{min-width:0}#ng .strip{max-height:62%}}
+#ng .film{position:absolute;inset:0;background:#000}#ng .film video{width:100%;height:100%;object-fit:contain}#ng .film .words{position:absolute;left:8%;right:8%;bottom:calc(26px + var(--b));text-align:center;font-size:16px;line-height:1.4;text-shadow:0 1px 4px #000,0 0 2px #000;color:#f2ead2}#ng .film [data-skip]{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));opacity:.8}@media(orientation:portrait){#ng .film .words{bottom:14%}}
