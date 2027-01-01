@@ -27,7 +27,7 @@ export function emit(g,k,o){g.ev.push({n:++g.n,k,...o});if(g.ev.length>18)g.ev.s
 const hour=g=>g.k*6/g.end,man=()=>({at:"C",to:"",t:0,d:0,hand:"",h:0,lamp:false});
 
 export function newGame(c,RULES){
-  const ch=c.ch===4?4:3,N=ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[360,360][ch-3]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
+  const ch=c.ch===4?4:3,N=ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[300,330,360][Math.min(2,night-1)]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
     power:100,dead:0,monitor:false,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},off:[],fault:{},load:[],wet:{W:0,E:0},th:{},p:[man()],acts:[],rest:{},last:"",lastSide:"",next:0,sent:0,ev:[],n:0,log:[],result:null,blocked:0,closures:0,closest:null,first:0,hush:null};
   for(let i=0;i<6;i++)rnd(g);
   if(ch===3){g.w={lev:{W:1,E:1},next:RISE[night-1],side:rnd(g)<.5?"W":"E",n:0,late:0,cool:0,full:{W:0,E:0},rev:0,bell:night<2?1e9:up(55+rnd(g)*25),stroke:""};g.next=up([62,48,44,40,36][night-1]+rnd(g)*10);

@@ -15,7 +15,9 @@ export const NIGHTS=[["Orientation",[2,1,0,0]],["Maintenance Required",[4,3,2,0]
 const all4=n=>[n,n,n,n];
 export const NIGHTS2=[["Loose Thread",all4(3)],["Something Heavy",all4(4)],["The Third Finger",all4(5)],["Crossed Orders",all4(6)],["Paper Rain",all4(8)],["Last Collection",all4(10)],["No Returns",all4(12)]];
 export const nightsOf=c=>c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
-export const DURS=[540,480,360,360];
+/* every chapter: the first night 5 minutes, the second 5 and a half, all others 6. The rules were first written for nights of 9 and 8 minutes, so a
+   shorter night brings its visits closer together (g.z) and every switch costs a little more (g.dr) */
+export const durOf=n=>[300,330,360][Math.min(2,Math.max(0,n-1))],OLD=[540,480];
 /* least seconds between two arrivals on the belt */
 export const EVERY=[70,60,55,48,42,36,30];
 /* the whole campaign. Only chapters that are built can be entered */
@@ -25,6 +27,7 @@ export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};
 export const WARN=40,CLOSE=4,OPEN=3,HOLD=50,RESET=80,GRACE=60,ROLL=80,STILL=150,APART=60,REST=120,LEAVE=12,HEAD=6,PREP=14,SLACK=5;
 export const SIDE={"07":"W","08":"E","12":"R"};
+const ZED=[[.7,.7,.75,.75,.78,.8],[.72,.75,.78,.8,.82,.85,.88]];
 const up=s=>Math.ceil(s*TPS-1e-9);
 /* the written beats of each night: chances, never orders. [from hour, to hour, who, least chance per roll, side] */
 const BEATS={1:[[1,4,"brass",.55],[3.6,5.5,"pearl",.6]],2:[[0,2.5,"patch",.6],[2.5,4,"patch",.45],[3.8,5.5,"pearl",.4]],3:[[.17,1.5,"diver",.55],[2,5,"diver",.35]]};
@@ -33,9 +36,10 @@ const FAULT={4:[182,235],6:[272,325]};
 
 export function newGame(c={}){if(c.ch>2)return D.newGame(c,RULES);
   const ch=c.ch===2?2:1,NN=nightsOf(ch),night=Math.max(1,Math.min(NN.length,c.night||1)),ag=(c.ag||NN[night-1][1]).map(a=>Math.max(0,Math.min(20,a|0)));
-  const g={v:RULES,ch,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||DURS[ch-1]),unlimited:!!c.unlimited,off:c.off||[],noise:!!c.noise,dark:!!c.dark,custom:!!c.custom,duo:!!c.duo,
+  const g={v:RULES,ch,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||durOf(night)),unlimited:!!c.unlimited,off:c.off||[],noise:!!c.noise,dark:!!c.dark,custom:!!c.custom,duo:!!c.duo,
     power:100,used:{},dead:0,monitor:!!c.duo,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},shutAt:{W:0,E:0},lampW:false,lampE:false,held:{W:0,E:0},long:[],rear:0,reset:0,repair:"",fix:0,fault:{},freeze:null,froze:-1e9,seq:[],loops:0,load:[],nextFault:0,
     left:-1e9,warnAt:-1e9,first:0,closures:0,blocked:0,closest:null,wet:{W:0,E:0},coin:0,th:{},ev:[],n:0,log:[],result:null};
+  g.z=c.dur||c.custom?1:ZED[ch-1][night-1];g.dr=c.dur||c.custom?1:+(1+(OLD[ch-1]*TPS/g.end-1)*.85).toFixed(3);
   const f=ch===1&&FAULT[night];g.nextFault=g.custom?(g.noise?up(40+rnd(g)*40):1e9):f?up((f[0]+rnd(g)*(f[1]-f[0]))*(g.end/up(DUR))):1e9;if(ch===1&&night===5&&!g.custom)g.coin=up(g.end/TPS*(5/6)+8+rnd(g)*20);
   IDS.forEach((id,i)=>{let a=ag[i];if(c.random)a=Math.round(rnd(g)*a);/* every actor rolls on a beat of its own */g.th[id]={id,ag:a,state:"still",node:HOME[id],route:"",on:"",mv:null,roll:STILL+Math.round(rnd(g)*(ROLL-20))+i*5,rest:0,cueAt:0,due:0,clear:0,q:0,seen:0}});
   if(ch===2){for(const id of TOYS)g.th[id]={id,ag:1,toy:true,state:"off",node:"",route:"",on:"",mv:null,roll:0,rest:0,cueAt:0,due:0,clear:0,q:0,seen:0};
@@ -57,7 +61,7 @@ export const clockText=g=>(hourOf(g)||12)+" AM";
 /* the running time burnt into every tape */
 export const stamp=(g,k=g.k)=>{const s=Math.floor(Math.min(1,k/g.end)*21600),h=Math.floor(s/3600)||12,p=n=>String(n).padStart(2,"0");return h+":"+p(Math.floor(s/60)%60)+":"+p(s%60)};
 /* what each thing costs right now. A barrier costs from the moment it starts to close */
-export function costs(g){if(g.deep)return{};if(g.dead)return{};const o={base:DRAIN.base};if(g.monitor)o.monitor=DRAIN.monitor;if(g.want.W||g.bar.W)o.west=DRAIN.gate;if(g.want.E||g.bar.E)o.east=DRAIN.gate;if(g.lampW)o.lampW=DRAIN.lamp;if(g.lampE)o.lampE=DRAIN.lamp;if(g.rear)o.rear=DRAIN.rear;if(g.repair)o.repair=DRAIN.repair;return o}
+export function costs(g){if(g.deep)return{};if(g.dead)return{};const o={base:DRAIN.base};if(g.monitor)o.monitor=DRAIN.monitor;if(g.want.W||g.bar.W)o.west=DRAIN.gate;if(g.want.E||g.bar.E)o.east=DRAIN.gate;if(g.lampW)o.lampW=DRAIN.lamp;if(g.lampE)o.lampE=DRAIN.lamp;if(g.rear)o.rear=DRAIN.rear;if(g.repair)o.repair=DRAIN.repair;if(g.dr!==1)for(const q in o)o[q]*=g.dr;return o}
 export const drain=g=>Object.values(costs(g)).reduce((a,b)=>a+b,0);
 export const shut=(g,s)=>s==="R"?g.rear>0:g.bar[s]>=CLOSE;
 /* THE occupancy. The strike, the glass and the mirror all read this one answer and nothing else */
@@ -104,7 +108,7 @@ function arrive(g,t){const m=t.mv;t.mv=null;g.log.push([g.k,t.id,m.from,m.to,m.b
 function trip(g,c){for(const r of CIRCUITS[c])if(!g.off.includes(r))g.fault[r]={c,k:g.k};g.freeze=null;emit(g,"fault",{c})}
 
 /* may this one start its final warning now? */
-function mayWarn(g,t){const quiet=g.custom?60:g.ch===2?[130,120,110,100,90,80,70][g.night-1]:[200,140,120,100,90,115][g.night-1];if(beltDue(g))return false;if(g.k-g.warnAt<quiet)return false;if(at(g,t.route))return false;if(t.route==="R"&&(g.rear||g.reset))return false;if(g.dead&&g.k-g.dead<GRACE)return false;
+function mayWarn(g,t){const quiet=g.custom?60:Math.round(g.z*(g.ch===2?[130,120,110,100,90,80,70]:[200,140,120,100,90,115])[g.night-1]);if(beltDue(g))return false;if(g.k-g.warnAt<quiet)return false;if(at(g,t.route))return false;if(t.route==="R"&&(g.rear||g.reset))return false;if(g.dead&&g.k-g.dead<GRACE)return false;
   /* two hands: never ask for a third thing while two are still due */
   return all(g).filter(i=>g.th[i].state==="approaching").length<(g.ch===1&&g.night>=5||g.ch===2&&g.night>=7||g.custom?2:1)}
 function warn(g,t){t.state="approaching";t.cueAt=g.k;t.due=g.k+(t.toy?WARN+5:!g.first&&g.night===1&&!g.custom?60:WARN)+(g.dead?GRACE:0);t.seen=g.k;g.warnAt=g.k;g.first=g.first||g.k;t.q=0;emit(g,"warn",{who:t.id,side:t.route})}
@@ -123,7 +127,7 @@ function think(g,t){
     if(t.toy){t.state="off";t.node="";t.route="";return}if(t.id==="diver")g.wet[t.route]=g.k+250;t.steps=2;const q=P(t,t.on);depart(g,t,q[q.indexOf(t.node)-1],true);return}
   if(t.state==="door"){if(!t.q)t.q=g.k;if(g.k-t.q>=10&&mayWarn(g,t)&&all(g).every(i=>{const o=g.th[i];return o===t||!o.q||o.q>=t.q||!mayWarn(g,o)}))warn(g,t);return}
   if(t.toy)return;
-  if(g.k<t.roll||g.k<t.rest)return;t.roll=g.k+ROLL;
+  if(g.k<t.roll||g.k<t.rest)return;t.roll=g.k+Math.round(ROLL*g.z);
   const b=beat(g,t),p=Math.max(t.ag/20,b?b[3]:0);let go=rnd(g)<p;if(!go&&bonus(g,t)){go=rnd(g)<Math.max(p,.5);if(t.id==="diver")emit(g,"bubbles",{who:t.id,node:t.node})}if(!go)return;
   if(!t.route)t.route=pick(g,t);const n=next(t);if(!n){t.route="";return}
   /* room for one in front of an entrance, for two anywhere else; the next roll simply tries again */
@@ -161,18 +165,18 @@ function beltDue(g){return!!g.belt&&g.belt.list.some(b=>{const d=dueIn(g,b);retu
 const known=g=>TOYS.slice(0,Math.min(3,g.night));
 function send(g,wait){const B=g.belt,T=known(g);let id;if(!B.sent)id=T.at(-1);else{const o=T.filter(t=>!(t===B.last&&t===B.prev));id=o[rnd(g)*o.length|0]||T[0]}
   if(g.th[id].state!=="off"||B.list.some(b=>b.id===id)){const o=T.filter(t=>g.th[t].state==="off"&&!B.list.some(b=>b.id===t));if(!o.length){B.next=g.k+20;return}id=o[rnd(g)*o.length|0]}
-  B.prev=B.last;B.last=id;const first=!B.sent;B.sent++;B.next=g.k+EVERY[g.night-1]*TPS+Math.round(rnd(g)*40);
+  B.prev=B.last;B.last=id;const first=!B.sent;B.sent++;B.next=g.k+Math.round(EVERY[g.night-1]*g.z)*TPS+Math.round(rnd(g)*40);
   const b={id,k0:g.k,y:FAR,v:.08,st:"ride",m:0,x:0};
   if(id==="spindle"){b.st="hang";b.y=6.3;b.x=rnd(g)<.5?-.16:.16;b.touch=g.k+75+Math.round(rnd(g)*25);b.land=b.touch;b.grip=0;emit(g,"web")}
   if(id==="knell"){const T3=100+Math.round(rnd(g)*25),f1=(g.night===3&&g.k>g.end*5/6?45:26)+Math.round(rnd(g)*12),f2=Math.min(T3-26,f1+22+Math.round(rnd(g)*12));b.v=(FAR-SEAM)/T3;b.h=0;b.F=[f1,f2,T3];emit(g,"roll")}
-  if(id==="morrow")emit(g,"roll");if(first)b.first=1;/* a second toy may be seen early, but it is only let go when its own time has come */if(wait){b.wait=wait;B.next=wait+EVERY[g.night-1]*TPS+Math.round(rnd(g)*40);if(b.st==="hang")b.touch=Math.max(b.touch,wait+60)}B.list.push(b)}
+  if(id==="morrow")emit(g,"roll");if(first)b.first=1;/* a second toy may be seen early, but it is only let go when its own time has come */if(wait){b.wait=wait;B.next=wait+Math.round(EVERY[g.night-1]*g.z)*TPS+Math.round(rnd(g)*40);if(b.st==="hang")b.touch=Math.max(b.touch,wait+60)}B.list.push(b)}
 function missed(g,b){const t=g.th[b.id];t.state="door";t.q=g.k;if(b.id==="morrow"){t.route=b.side;t.node=b.side==="W"?"07":"08"}else{t.route="R";t.node="12"}t.on=t.route;emit(g,"pass",{who:b.id})}
 function belt(g){const B=g.belt;
   if(B.ret){if(!--B.ret){B.reset=RETRESET;emit(g,"lever",{on:false})}}else if(B.reset)B.reset--;
   if(B.brake){if(++B.held>=BRK)letGo(g)}else if(B.cool)B.cool--;
   const run=!B.brake;if(run)B.off+=.08;
   /* the next one waits far up the belt until the tools are ready again and the one in front is gone */
-  if(!g.dead&&g.k<g.end-130){const a=B.list[0];if(g.k>=B.next){if(!a)send(g)}else if(g.night===7&&g.k>g.end*4/6&&a&&B.list.length<2&&!a.wait&&g.k-a.k0===60&&a.k0+EVERY[6]*TPS<g.end-130)send(g,a.k0+EVERY[6]*TPS)}
+  if(!g.dead&&g.k<g.end-130){const a=B.list[0];if(g.k>=B.next){if(!a)send(g)}else if(g.night===7&&g.k>g.end*4/6&&a&&B.list.length<2&&!a.wait&&g.k-a.k0===60&&a.k0+Math.round(EVERY[6]*g.z)*TPS<g.end-130)send(g,a.k0+Math.round(EVERY[6]*g.z)*TPS)}
   const ready=!B.ret&&!B.reset&&!B.brake&&!B.cool;
   for(const b of B.list.slice()){const lead=B.list[0]===b;
     if(b.st==="hang"){b.land=b.touch;
