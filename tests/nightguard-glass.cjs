@@ -13,7 +13,7 @@ await p.evaluate(()=>{__ng.pan=0});
 await p.click('[data-b="monitor"]');await p.waitForTimeout(900);assert((await p.textContent("[data-tag]")).startsWith("14"),"first look must be 14");await shot("lobby-all");
 await p.click('[data-b="monitor"]');await p.waitForTimeout(400);
 for(const [id,sd,lon] of w===844?[["brass","W",-71],["pearl","E",71],["diver","E",71]]:[["brass","W",-71]]){
- await p.evaluate(([id,sd,lon])=>{const g=__ng.g,M=__ng.M;for(const i of M.IDS){g.th[i].ag=0;g.th[i].mv=null;g.th[i].node=M.HOME[i];g.th[i].state="still";g.th[i].route=""}g.k=3000;g.wet={W:0,E:0};g.warnAt=-1e9;M.force(g,id,sd);M.act(g,sd==="W"?"west":"east",1);M.act(g,"lamp"+sd,1);__ng.pan=lon},[id,sd,lon]);
+ await p.evaluate(([id,sd,lon])=>{const g=__ng.g,M=__ng.M;for(const i of M.IDS){g.th[i].ag=0;g.th[i].mv=null;g.th[i].node=M.HOME[i];g.th[i].state="still";g.th[i].route=""}g.k=1800;g.wet={W:0,E:0};g.warnAt=-1e9;M.force(g,id,sd);M.act(g,sd==="W"?"west":"east",1);M.act(g,"lamp"+sd,1);__ng.pan=lon},[id,sd,lon]);
  const seen={};const t0=Date.now();while(Date.now()-t0<45000){const f=await p.evaluate(sd=>{const v=__ng.M.stance(__ng.g,sd);return v?v.f:"0"},sd);if(!seen[f]&&(f!=="0"||seen.N)){if(f==="N"||f==="0")await p.waitForTimeout(500);await shot(`glass-${id}-${f}`);seen[f]=1}if(seen["0"])break;await p.waitForTimeout(25)}
  assert(seen.N&&seen["0"],id+" seen "+Object.keys(seen));assert.strictEqual(await p.evaluate(sd=>__ng.g.bar[sd],sd),4);await hold(sd==="W"?"west":"east",0);await hold("lamp"+sd,0)}
 /* the rear: blind down, fingers in the strip above it */

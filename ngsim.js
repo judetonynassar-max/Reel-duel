@@ -21,7 +21,7 @@ export const durOf=n=>[300,330,360][Math.min(2,Math.max(0,n-1))],OLD=[540,480];
 /* least seconds between two arrivals on the belt */
 export const EVERY=[70,60,55,48,42,36,30];
 /* the whole campaign. Only chapters that are built can be entered */
-export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Drowned House",10]],BUILT=4;
+export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Silent Circus",10]],BUILT=4;
 export const nextNight=(c,n)=>n<CHAPTERS[c-1][1]?[c,n+1]:c<CHAPTERS.length?[c+1,1]:null;
 export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","11","12"],D:["10","13","14"]};
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};

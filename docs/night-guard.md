@@ -26,3 +26,10 @@ Linked from Home since 1 Jan 2027 (tile, start screen, trailer `img/films/nightg
 - Hold the left or right side of the screen to keep turning.
 - Trailer: `img/films/nightguard-v|w.mp4`, 58 s, no voice. Shots by `tools/nightguard/tr3.py`, cut by `trailer/trailer.py`, sound and music by `trailer/csnd.py`. Plan and timings in `trailer/tplan.py`. Large flashes are limited to three per second in the file itself, besides the warning.
 - Decided by Jude: no road or man under the lamp, no repeated pictures, no voice-over in the trailer.
+
+## v6: Chapters 3 and 4, shorter nights (branch `night-guard`, not live until Jude says so)
+- **Night length, every chapter:** night 1 = 5:00, night 2 = 5:30, night 3 and later = 6:00 (`durOf` in `ngsim.js`). Chapters 1 and 2 were written for 9 and 8 minutes: `g.z` brings visits closer, `g.dr` raises what each switch costs, so charge left at sunrise is the same as before. Custom nights keep their own minutes.
+- **Chapter 3, The Brass Estate (5 nights):** the bridge of the sunken ship. Four spots, run between them. Water in two tubes, two pumps, Silas, Elizabeth, Brass, the Diver. At 40% of the night the engine stops: a dark corridor maze below deck, torch with a battery, somebody follows. The clock stands still down there.
+- **Chapter 4, The Silent Circus (10 nights):** ring, two cages, entrance. Nine nightmares, one rule each, a new one every night. Master Hush: be silent in the dark pauses; from night 7 he also steps closer when nobody looks at the ring.
+- **Ending:** the twelfth missing person is the guard. The phone in the ring rings and the player's own voice gives the first call. (Claude's choice, open to change.)
+- Rules `ngdeep.js`, words `ngdeeptext.js`, boxes `ngdeeppics.js` (made by `tools/nightguard/packdeep.py`), pictures `D3*`, `D4*`, `H_*`, `s_*`, `k_*`. Tests `tests/nightguard-deep.cjs`.
