@@ -1,6 +1,6 @@
 # Shou Alo?
 
-A standalone Judos game: predict what most people answer. 1 to 16 players, own phones, with or without a TV. Six modes and a finale, from Jude's 37-page guide (1 January 2027). Look: number 6, "Just Words". Avatars appear only on the score screens.
+A standalone Judos game: predict what most people answer. 1 to 16 players, own phones, with or without a TV. Six modes and a finale, from Jude's 37-page guide (1 January 2027). Look: "Towers" (chosen 1 January 2027, after "Just Words" felt like a wallpaper): every answer is a 3D tower with its word on it, the avatars stand on the word they picked, and the towers grow as tall as the number of people who say it.
 
 ## Files
 | File | What |
@@ -10,10 +10,14 @@ A standalone Judos game: predict what most people answer. 1 to 16 players, own p
 | `tools/shou/answers.txt`, `tools/shou-bank.cjs` | The lists as they are written by hand, and the program that builds the file |
 | `sanet.js`, `salive.js` | Rooms on Firebase (from Odd One Out): referee phone, two locked copies, takeover, reconnect, TV |
 | `shou.js`, `shou.css`, `shou.html` | Screens. `shou.html?tv` is the TV |
-| `sacast.js` | Cut-out pictures of the players' avatars |
+| `saworld.js`, `shou-glyphs.json` | The 3D stage: towers, layers, avatars, camera. `set(d)` says what stands there; `scene()` and `podium()` in `shou.js` write `d` |
+| `sacast.js` | Looks for bots. Cut-out avatar pictures for devices without 3D |
 | `sasound.js`, `saprog.js` | Sounds made in code; coins and statistics (`me.sa`, `me.gs.shou`) |
 
 Names in shared places: game key `shou`, room link `#shou=CODE`, screen id `sao`.
+
+## With and without a TV
+`pad()` in `shou.js` is true when a TV is in the room. Then a phone shows only the buttons and its own score, and "Look at the TV". Without a TV every phone shows the stage, with the same words large and unsqueezed beside or under it (`wr()`). A device without 3D gets the flat bands instead.
 
 ## The answers are an estimate
 Nobody has asked 100 people these 120 questions. The **order** of every list was written for this game; the **numbers** are a falling curve over that order. The game says "Estimated ranking, not a real poll" on every reveal and in How to play. Do not remove that line before real answers are in.
