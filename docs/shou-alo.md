@@ -49,4 +49,6 @@ Private question packs with a collection link, "Report label", commercial breaks
 
 ## Tests
 `node tests/shou.cjs`, `node tests/shou-rooms.cjs`. Also played in Chrome with a stand-in for Firebase: a full show with a TV, four phones and four bots.
+`tests/firebase-stub.cjs` now delivers the messages of one place in the order in which they happened, as the real server does. Before, a goodbye could overtake the message before it and the room tests failed at random.
+
 **Not verified:** real iPhones, Android phones and TVs, and the live Firebase.
