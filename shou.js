@@ -8,7 +8,7 @@ import {Live} from "./salive.js?v=1";
 import * as SND from "./sasound.js?v=1";
 import {prog} from "./saprog.js?v=1";
 import {pictures,guest as gLook} from "./sacast.js?v=1";
-import {world} from "./saworld.js?v=1";
+import {world} from "./saworld.js?v=2";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),el=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
 const FONT='"Sa","Arial Narrow",Impact,sans-serif';
 /* a word that fills any space: its box is exactly as big as its ink, and the browser stretches it */
