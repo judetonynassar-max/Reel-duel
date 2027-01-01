@@ -51,7 +51,7 @@ void main(){float ra=uRes.x/uRes.y,ia=uImg.x/uImg.y;vec2 u=v-.5;if(ra>ia)u.y*=ia
 vec3 o=mix(texture2D(tBase,u).rgb,texture2D(tA,u).rgb,uA);float fl=uCalm>.5?1.:1.-.16*step(.96,h1(vec2(floor(uT*11.),5.)));o*=fl;o+=vec3(.5,.65,.6)*d.z*.05*(1.+d.y);
 float lum=dot(o,vec3(.36,.48,.16));o=mix(o,vec3(.16,.95,.45)*pow(lum,.85)*1.15,.34);o+=(grain(gl_FragCoord.xy*.6,uT)-.5)*.06;o*=.93+.07*sin(gl_FragCoord.y*2.1);vec2 c=v*2.-1.;o*=1.-.3*dot(c*c,c*c)*.5;gl_FragColor=vec4(o,1.);}`,
 scare:HEAD+`uniform sampler2D tBase;uniform float uZoom,uK;uniform vec2 uSway,uImg;
-void main(){float ra=uRes.x/uRes.y;vec2 u=v-.5;if(ra>1.)u.y/=ra;else u.x*=ra;u=u/uZoom+.5+uSway;vec2 r=(u-.5)*.018*uK;vec3 o=vec3(0.);for(int i=0;i<4;i++){float f=float(i)/3.;o+=vec3(texture2D(tBase,u-r*(f+.35)).r,texture2D(tBase,u-r*f).g,texture2D(tBase,u+r*(.35-f)).b);}o*=.25;o=pow(o,vec3(.86))*1.22;o+=(grain(gl_FragCoord.xy*.5,uT)-.5)*.12;vec2 c=v*2.-1.;o*=1.-.45*dot(c,c)*.5;gl_FragColor=vec4(o,1.);}`};
+void main(){float ra=uRes.x/uRes.y;vec2 u=v-.5;if(ra>1.)u.y=u.y/ra+.085;else u.x*=ra;u=u/uZoom+.5+uSway;vec2 r=(u-.5)*.018*uK;vec3 o=vec3(0.);for(int i=0;i<4;i++){float f=float(i)/3.;o+=vec3(texture2D(tBase,u-r*(f+.35)).r,texture2D(tBase,u-r*f).g,texture2D(tBase,u+r*(.35-f)).b);}o*=.25;o=pow(o,vec3(.86))*1.22;o+=(grain(gl_FragCoord.xy*.5,uT)-.5)*.12;vec2 c=v*2.-1.;o*=1.-.45*dot(c,c)*.5;gl_FragColor=vec4(o,1.);}`};
 const SW={"01":.1,"04":.07,"12":.12,"13":.06};
 export function makeView(canvas,base){
   let gl,prog,tex,lost=false,W=1,H=1,dpr=1;const imgs=new Map(),wait=new Map();
