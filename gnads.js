@@ -1,6 +1,6 @@
 /* The TV's commercial player: two video elements take turns, so the next one is ready before the last one ends. Nothing here can get stuck:
    a video that fails or stops moving is tried once more, then skipped. Only the TV loads this. */
-import {ADS,BREAKS} from "./gnadlist.js?v=1";
+import {ADS,BREAKS} from "./gnadlist.js?v=2";
 const url=f=>new URL("./"+f,import.meta.url).href,CSS=`#gnads{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}#gnads video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;visibility:hidden}#gnads video.on{visibility:visible;z-index:1}#gnads video.top{z-index:2}
 #gnads .bmp{position:absolute;inset:0;z-index:4;background:#08070B;color:#F6EEDC;display:grid;place-items:center;text-align:center;clip-path:circle(0 at 50% 50%);transition:clip-path .7s cubic-bezier(.7,0,.2,1)}#gnads .bmp.in{clip-path:circle(75% at 50% 50%)}
 #gnads .ray{position:absolute;left:50%;top:50%;width:160cqw;height:160cqw;margin:-80cqw;background:repeating-conic-gradient(#6B4EF0 0 9deg,#0000 9deg 30deg,#E63946 30deg 39deg,#0000 39deg 60deg,#1D9BFF 60deg 69deg,#0000 69deg 90deg,#2FD46B 90deg 99deg,#0000 99deg 120deg);opacity:.32;-webkit-mask:radial-gradient(#000 10%,#0000 62%);mask:radial-gradient(#000 10%,#0000 62%);animation:gnray 16s linear infinite}@keyframes gnray{to{transform:rotate(360deg)}}

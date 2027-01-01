@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.JVER="2027-01-01.2"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=11"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script>window.JVER="2027-01-01.5"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=10"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -786,7 +786,7 @@ label[for=pfile],#pdel{display:none!important}
     <button class="gban burst th" id="go-wedding" data-gk="wedding" style="--c:#F2447F;--d:#3a2150"><span class="who">You were not invited</span><span class="nm">Wedding Crashers</span><span class="ln">Steal the cake. Don't get caught.</span><img class="gth" src="img/thumbs/wedding.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-oddone" data-gk="oddone" style="--c:#7A62D6;--d:#14151c"><span class="who">One of you is hiding something</span><span class="nm">Odd One Out</span><span class="ln">Talk, vote, find the impostor.</span><img class="gth" src="img/thumbs/oddone.jpg?v=1" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-sports" data-gk="sports" style="--c:#FF6D56;--d:#1D6268"><span class="who">Your phone is the racket</span><span class="nm">Judos Sports</span><span class="ln">Eight sports on your TV. Swing to play.</span><img class="gth" src="img/thumbs/sports.jpg?v=1" alt="" loading="lazy"></button>
-    <button class="gban burst th" id="go-inside" data-gk="inside" style="--c:#59614A;--d:#141a16"><span class="who">2 to 10 players, one thief</span><span class="nm">Inside Job</span><span class="ln">Solve a crime inside your own station.</span><img class="gth" src="img/thumbs/inside.jpg?v=2" alt="" loading="lazy"></button>
+    <button class="gban burst th" id="go-inside" data-gk="inside" style="--c:#59614A;--d:#141a16"><span class="who">4 to 12 players, one killer</span><span class="nm">Inside Job</span><span class="ln">Everybody has a file. Somebody lies.</span><img class="gth" src="img/thumbs/inside.jpg?v=2" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-ensan" data-gk="ensan" style="--c:#8C6CF0;--d:#4a2fb0"><span class="who">Abou Harf the pencil</span><span class="nm">Ensan Hayawan Shay2</span><span class="ln">One letter. Shout STOP.</span><img class="gth" src="img/thumbs/ensan.jpg?v=5" alt="" loading="lazy"></button>
     <button class="gban burst th" id="go-feud" data-gk="feud" style="--c:#2a1f6e;--d:#141033"><span class="who">Two teams, one survey</span><span class="nm">Aayle aa Fared Mayle</span><span class="ln">Guess what most people said.</span><img class="gth" src="img/thumbs/feud.jpg?v=4" alt="" loading="lazy"></button>
     <button class="gban burst th" data-go="friends" data-gk="run" style="--c:#E0402A;--d:#a82a18"><span class="who">Ignis the meteor</span><span class="nm">Apocalypse Run</span><span class="ln">Race up to 20 friends through trivia while the sky falls.</span><img class="gth" src="img/thumbs/run.jpg?v=2" alt="" loading="lazy"></button>
@@ -3506,7 +3506,7 @@ $("go-sports").addEventListener("click",async()=>{const l=document.createElement
 /* matches played with the phone as a controller wait here for their coins */
 setTimeout(()=>{try{if(localStorage.getItem("judos-sports-due"))jload("./spprog.js?v=2").then(m=>{const c=m.claim(window.JUDOS);if(c)toastJ("+"+c+" coins from Judos Sports")}).catch(()=>{})}catch(e){}},7000);
 $("go-inside").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Inside Job…";document.body.appendChild(l);
-  try{const m=await jload("./insidejob.js?v=6");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);window.JGUARD&&JGUARD.failed&&JGUARD.failed("ij",e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
+  try{const m=await jload("./insidejob.js?v=7");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);l.remove();await g}catch(e){console.error(e);window.JGUARD&&JGUARD.failed&&JGUARD.failed("ij",e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-golf").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading Golf Gone Wild…";document.body.appendChild(l);
   try{const m=await jload("./golf.js?v=4");window.JUDOS.onClose=()=>window.JUDOS_BACK();const g=m.open(window.JUDOS);await g;l.remove()}catch(e){console.error(e);window.JGUARD&&JGUARD.failed&&JGUARD.failed("ggw",e);l.isConnected||document.body.appendChild(l);l.textContent="Couldn't load the game. Check your internet and try again.";setTimeout(()=>l.remove(),2500)}});
 $("go-nightguard").addEventListener("click",async()=>{const l=document.createElement("div");l.id="yk-load";l.textContent="Loading The Night Guard…";document.body.appendChild(l);
@@ -3557,7 +3557,7 @@ let GIBY=0;
 /* every film exists twice: KEY-w (phone on its side, computer) and KEY-v (phone held up). Same length, same sound */
 const FILMS={trailer:"#000",trailer2:"#000",trailer3:"#000",town:"#1c6e46",golf:"#3da534",wedding:"#3a2150",oddone:"#0f1015",inside:"#0a0e0b",sports:"#F47B50",yaard:"#1E9BFF",bouta:"#ff8a4a",ouwad:"#000",nightguard:"#000",floor:"#060914",ensan:"#1f5a45",feud:"#2a0f5a",run:"#2a0a08",brain:"#7a2ae0",draw:"#fbf7ee",meme:"#0aa0e8"},FILMED=new Set();
 window.JFILM=(k,next,must)=>{const f=FILMS[k],J=window.JUDOS;if(!f||!must&&(FILMED.has(k)||J.autoJoin||J.autoHost||matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData))return next();FILMED.add(k);
-  const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f;const up=()=>innerHeight>innerWidth,src=()=>`img/films/${k}-${up()?"v":"w"}.mp4?v=${k==="yaard"||k==="bouta"?2:1}`;let isUp=up();w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="${src()}"></video><i>Tap to skip</i>`;document.body.appendChild(w);
+  const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f;const up=()=>innerHeight>innerWidth,src=()=>`img/films/${k}-${up()?"v":"w"}.mp4?v=${k==="yaard"||k==="bouta"||k==="inside"?2:1}`;let isUp=up();w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="${src()}"></video><i>Tap to skip</i>`;document.body.appendChild(w);
   const v=w.querySelector("video");let over=false,last=0,still=0;const fit=()=>{if(over)return;
     /* the phone was turned: the other film goes on from the same second */if(up()!==isUp){isUp=up();const t=v.currentTime;v.src=src();last=still=0;v.addEventListener("loadedmetadata",()=>{if(over)return;v.currentTime=t;const q=v.play();q&&q.catch&&q.catch(()=>{v.muted=true;v.play().catch(fin)})},{once:true})}
     const r=(innerWidth/innerHeight)/(isUp?640/1136:1108/512);v.style.transform="scale("+Math.min(Math.max(r,1/r),k.startsWith("trailer")?1:1.14)+")"};fit();addEventListener("resize",fit);
@@ -3912,7 +3912,7 @@ window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK
 
 async function openGameNight(){
   try{
-    const m=await jload("./gamenight.js?v=35");
+    const m=await jload("./gamenight.js?v=36");
     return m.tab({
       breaks:true,solo:true,test:()=>{location.href="gn-rehearsal/"},
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
@@ -3940,7 +3940,7 @@ async function openGameNight(){
 }
 LAND.gamenight=openGameNight;
 /* fetched quietly once Home has settled, so the tab opens at once */
-if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=35").then(m=>m.warm()).catch(()=>{})},5000);
+if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=36").then(m=>m.warm()).catch(()=>{})},5000);
 /* Game Night is hosted by one room owner and joined by phone or TV. */
 window.GN_ON=false;
 (()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();

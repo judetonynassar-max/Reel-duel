@@ -1,5 +1,5 @@
 import {clip} from "./gnscenarios.js";
-import {ADS} from "./gnadlist.js?v=1";
+import {ADS} from "./gnadlist.js?v=2";
 /* GAME NIGHT SCREENS: TV graphics, phone screens and the organizer panel. Pure functions of the shared state: they return markup and
    a stage view, keep no scores, and never put a hidden result into the TV or phone markup before its reveal. */
 export const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
