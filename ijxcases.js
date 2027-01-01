@@ -43,7 +43,7 @@ export function deal({id,names,k,seed}){const D=dice(seed),n=names.length,G=grou
 const FAKE=[["Malouf","Karim"],["Tannous","Elie"],["Sfeir","Marc"],["Rahme","Georges"],["Azar","Michel"],["Khoury","Danny"]];
 const BUILD={
 1({D,C,G,nm,ls,nums,num,Zk,Zo,zs,B,doc,sup,clear,wrong,wr2,zn,out,all}){
-  const d0=22*60+40+B,IN=d0+2,LOG=d0-2,chk=d0+20,OUT=d0+24,RET=d0+47,FND=RET+5,card="0"+(700+D.r(250)),[ln,fn]=D.pick(FAKE),day=D.int(9,24),pn="C "+(400000+D.r(99999)),l4=String(1000+D.r(8999)),w=[chk-10,chk+10],L=zs[0][1],L2=zs[1][1],K=fn[0]+". "+ln,NAME=(ln+" "+fn).toUpperCase(),g=c=>G[c],d=i=>day+i;
+  const d0=22*60+40+B,IN=d0+2,LOG=d0-2,chk=d0+20,OUT=d0+24,RET=d0+47,FND=RET+5,card="0"+(700+D.r(250)),[ln,fn]=D.pick(FAKE),day=D.int(9,24),pn="C "+(400000+D.r(99999)),l4=String(1000+D.r(8999)),w=[chk-10,chk+10],L=zs[0][1],L2=zs[1][1],K=fn[0]+". "+ln,NAME=fn+" "+ln,g=c=>G[c],d=i=>day+i;
   C.times={film:hm(RET),clip2:hm(LOG),clip3:hm(OUT),clip4:hm(LOG-4)};C.vic="NABIL SARRAF";C.ask="Where were you at "+hm(RET)+"?";
   C.pub={st:"press",T:"Press card",v:{n:"NABIL SARRAF",s:"The Harbour Post",k:"CARD 0473   VALID 31 DEC"}};
   doc(1,"id1",0,0,"passport","Passport and entry visa",{n:ln.toUpperCase(),f:fn.toUpperCase(),no:pn,d:`${day} MAR`,vis:`${day-4} MAR - ${day-4} JUN`},`${NAME} entered the country on ${day} March.`,`${NAME} entered the country on ${day+9>30?day-8:day+9} March.`,`The passport belongs to a woman.`,"The stamp has no date.");
