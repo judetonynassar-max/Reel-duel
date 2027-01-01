@@ -2,9 +2,9 @@
    No Firebase, no coins, no profile: the glue below has none of them. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import * as AV3 from "../avatar3d.js";
-import * as gn from "../gamenight.js?v=35";
-import * as AD from "../gnads.js?v=1";
-import {ADS} from "../gnadlist.js?v=1";
+import * as gn from "../gamenight.js?v=36";
+import * as AD from "../gnads.js?v=2";
+import {ADS} from "../gnadlist.js?v=2";
 const $=i=>document.getElementById(i),T=gn._test,rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const L=[["Gilbert",{skin:0,hair:"curlys",hc:"#4A3020",top:"hoodie",tc:"#FF8A3D",ey:3,mt:8}],["Rawad",{skin:3,hair:"short",hc:"#141414",top:"track",tc:"#1C2A55",glasses:"round",fh:"full",ey:6,mt:10}],["Mikel",{skin:1,hair:"short",hc:"#141414",tc:"#141414",fh:"full",ey:5,mt:3}],["Karim",{skin:2,hair:"buzz",hc:"#141414",top:"jersey",tc:"#E63946",glasses:"shades",fh:"stubble",ey:9,mt:12}],["Lina",{skin:2,fs:4,hair:"straight",hc:"#3B2A20",tc:"#FF4F8B",pt:"skirt",pc:"#6B4EF0",ey:8,mt:5,er:"hoops"}],["Stef",{skin:0,fs:3,hair:"straight",hc:"#C9A36B",top:"hoodie",tc:"#7CF0C0",ey:17,mt:9}],["Rita",{skin:1,fs:5,hair:"bob",hc:"#4A2A18",tc:"#FFD23F",glasses:"round",ey:14,mt:6}],["Joe",{skin:2,hair:"curlys",hc:"#141414",top:"tee",tc:"#FFFFFF",glasses:"shades",fh:"stubble",ey:1,mt:7}],["Nadine",{skin:1,fs:4,hair:"bob",hc:"#141414",tc:"#3A86FF",ey:8,mt:9,er:"hoops"}],["Tony",{skin:0,hair:"buzz",hc:"#4A3020",top:"hoodie",tc:"#8AC926",fh:"stubble",ey:3,mt:6}]];
 /* how many friends: ?n=2..10, nine by default. Changing it reloads, so every run starts clean */
@@ -46,7 +46,7 @@ const C={next(){thumb(T.step(),true)},auto(){S.auto=!S.auto},short(){S.short=!S.
 let held=false;function clip(a){const G=T.G,v=$("clip").querySelector("video");held=T.step().tpl==="ads"&&G.S.ad.ph==="play"&&!G.L.paused;if(held)T.ORG.adpause();if(S.auto)S.back=true,S.auto=false;$("clip").querySelector("b").textContent=a.n+". "+a.t;v.src="../"+a.f;v.play().catch(()=>{});$("clip").classList.add("on")}
 $("clip").querySelector("button").onclick=()=>{const v=$("clip").querySelector("video");v.pause();v.removeAttribute("src");v.load();$("clip").classList.remove("on");if(held)T.ORG.adpause();if(S.back)S.auto=true;S.back=held=false};
 /* ---------- controls ---------- */
-function view(ph){document.body.classList.toggle("ph",ph);S.me=ph?$("who").value:null;const src=ph?"phone.html?r=myd2oruu&seat="+S.me:"";if(ph&&$("pv").dataset.s!==src){$("pv").dataset.s=src;$("pv").src=src}}
+function view(ph){document.body.classList.toggle("ph",ph);S.me=ph?$("who").value:null;const src=ph?"phone.html?r=myd2z4x4&seat="+S.me:"";if(ph&&$("pv").dataset.s!==src){$("pv").dataset.s=src;$("pv").src=src}}
 let sJ="",sA="";function panel(){const G=T.G,s=T.step(),e=T.eps();$("now").textContent=s.name+(s.tpl==="ads"&&G.S.ad&&G.S.ad.ph==="play"?`: ${ADS[s.vids[G.S.ad.i]].t} (${G.S.ad.i+1} of ${s.vids.length})`:s.title?" · "+s.title:"");
   document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="ph")===document.body.classList.contains("ph"))));document.querySelector("[data-c=auto]").setAttribute("aria-pressed",String(S.auto));document.querySelector("[data-c=short]").setAttribute("aria-pressed",String(S.short));
   const j=e.map(x=>x.id+x.name).join();if(j!==sJ){sJ=j;$("jump").innerHTML="";let gr=null,o=null;e.forEach(x=>{if(x.tpl==="ended")return;if(x.group!==gr){gr=x.group;o=document.createElement("optgroup");o.label=gr;$("jump").append(o)}o.append(new Option(x.name,x.id))})}if(document.activeElement!==$("jump"))$("jump").value=s.id;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.JVER="2027-01-01.3"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=10"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script>window.JVER="2027-01-01.4"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=10"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -3552,7 +3552,7 @@ let GIBY=0;
 /* every film exists twice: KEY-w (phone on its side, computer) and KEY-v (phone held up). Same length, same sound */
 const FILMS={trailer:"#000",trailer2:"#000",trailer3:"#000",town:"#1c6e46",golf:"#3da534",wedding:"#3a2150",oddone:"#0f1015",inside:"#0a0e0b",sports:"#F47B50",yaard:"#1E9BFF",bouta:"#ff8a4a",ouwad:"#000",nightguard:"#000",floor:"#060914",ensan:"#1f5a45",feud:"#2a0f5a",run:"#2a0a08",brain:"#7a2ae0",draw:"#fbf7ee",meme:"#0aa0e8"},FILMED=new Set();
 window.JFILM=(k,next,must)=>{const f=FILMS[k],J=window.JUDOS;if(!f||!must&&(FILMED.has(k)||J.autoJoin||J.autoHost||matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData))return next();FILMED.add(k);
-  const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f;const up=()=>innerHeight>innerWidth,src=()=>`img/films/${k}-${up()?"v":"w"}.mp4?v=${k==="yaard"||k==="bouta"?2:1}`;let isUp=up();w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="${src()}"></video><i>Tap to skip</i>`;document.body.appendChild(w);
+  const w=document.createElement("div");w.className="jfilm";w.setAttribute("role","button");w.setAttribute("aria-label","Skip the film");w.style.background=f;const up=()=>innerHeight>innerWidth,src=()=>`img/films/${k}-${up()?"v":"w"}.mp4?v=${k==="yaard"||k==="bouta"||k==="inside"?2:1}`;let isUp=up();w.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="${src()}"></video><i>Tap to skip</i>`;document.body.appendChild(w);
   const v=w.querySelector("video");let over=false,last=0,still=0;const fit=()=>{if(over)return;
     /* the phone was turned: the other film goes on from the same second */if(up()!==isUp){isUp=up();const t=v.currentTime;v.src=src();last=still=0;v.addEventListener("loadedmetadata",()=>{if(over)return;v.currentTime=t;const q=v.play();q&&q.catch&&q.catch(()=>{v.muted=true;v.play().catch(fin)})},{once:true})}
     const r=(innerWidth/innerHeight)/(isUp?640/1136:1108/512);v.style.transform="scale("+Math.min(Math.max(r,1/r),k.startsWith("trailer")?1:1.14)+")"};fit();addEventListener("resize",fit);
@@ -3905,7 +3905,7 @@ window.JUDOS_BACK=()=>{menuFresh();if(window.GN_ON&&window.GNBACK){window.GNBACK
 
 async function openGameNight(){
   try{
-    const m=await jload("./gamenight.js?v=35");
+    const m=await jload("./gamenight.js?v=36");
     return m.tab({
       breaks:true,solo:true,test:()=>{location.href="gn-rehearsal/"},
       room:()=>room,joinT,newCode,toast:toastJ,nick:()=>me.nick||"Player",level:()=>lvOf(me),look:()=>lookOf(me),
@@ -3933,7 +3933,7 @@ async function openGameNight(){
 }
 LAND.gamenight=openGameNight;
 /* fetched quietly once Home has settled, so the tab opens at once */
-if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=35").then(m=>m.warm()).catch(()=>{})},5000);
+if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(!gameOpen())jload("./gamenight.js?v=36").then(m=>m.warm()).catch(()=>{})},5000);
 /* Game Night is hosted by one room owner and joined by phone or TV. */
 window.GN_ON=false;
 (()=>{const m=location.hash.match(/^#gn=([a-z0-9]{4})$/i);if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}window.GN_AUTOJOIN=m[1].toLowerCase();let tries=0;const enter=()=>{if(!room){if(tries++<15){setTimeout(enter,400);return}toastJ("Can't reach the game server. Check your internet.");return}goTab("gamenight")};setTimeout(enter,600)})();

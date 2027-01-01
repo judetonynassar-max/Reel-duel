@@ -1,0 +1,28 @@
+<!DOCTYPE html><meta charset=utf8><link rel=stylesheet href="/inside2.css"><body style="margin:0;background:#000"><canvas id=o></canvas><canvas id=g style="position:fixed;left:-9999px"></canvas>
+<script type=importmap>{"imports":{"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js":"/w/node_modules/three/build/three.module.js"}}</script><script type=module>
+import {makeWorld} from "/ijxworld.js?v=1";import {paper,fonts} from "/ijxdocs.js?v=1";import {deal} from "/ijxcases.js?v=1";
+const V=new URLSearchParams(location.search).has("v"),W=V?640:1108,H=V?1136:512;o.width=W;o.height=H;const x=o.getContext("2d",{alpha:false});await fonts();const w=makeWorld(g,{keep:1});w.size(W,H);
+const C=deal({id:1,names:["Rami","Nour","Tarek","Lea","Jad","Maya"],k:4,seed:12}),D=t=>C.docs.find(d=>d.T===t),docs=[D("Key ledger"),D("First medical report"),D("Door log"),D("Radio check"),D("Passport and entry visa")];
+const P=Math.PI,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=k=>{k=cl(k);return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k;
+const line=Array.from({length:12},(_,i)=>({w:"d"+i,k:i%4===3?"cross":"idle",at:[(i-5.5)*.66,-1.7+(i%2)*.3,0],still:1}));
+/* start, end, shot, camera by time, caption */
+const S=[
+ [0,3.4,{s:"room312",o:{book:1},c:[{w:"v0",k:"sit",at:"sit"}]},u=>V?[mix(-.7,-.35,u),1.45,mix(1.5,1,u),.7,.92,-1.1,26]:[mix(-1.7,-1.1,u),1.5,mix(1.75,1.2,u),.62,.85,-1.1,46]],
+ [3.4,6.2,{s:"lift",o:{sign:"B"},cctv:2,lab:"CAM 09  SERVICE LIFT",time:"23:02:",c:[{w:"m",k:"tray",at:"fig"}]},u=>V?[.1,1.1,1.5,.18,1.42,-.9,36]:null],
+ [6.2,10,{s:"corridor",o:{},cctv:1,lab:"CAM 04  CORRIDOR 3",time:"23:04:",c:[{w:"m",k:"walk",at:[.35,-4.4,0],mv:[-.55,-.65,.1,2.7],r2:-P/2,k2:"push",till:3.35}]},u=>V?[.6,1.95,2.3,-.5,1.02,-1.6,27]:null],
+ [10,10.9,{s:"corridor",cctv:1,fx:"snow",c:[]},null],
+ [10.9,13.7,{s:"room312",o:{},c:[{w:"v0",k:"slump",at:"sit"}]},u=>V?[mix(-.1,.05,u),1.3,mix(.9,.6,u),.68,.8,-1.1,27]:[mix(-.6,-.2,u),1.35,mix(1.1,.75,u),.5,.85,-1.1,42],"Somebody killed him."],
+ [13.7,17.7,{s:"lineup",o:{n:12},c:line},u=>{const X=mix(V?-2.9:-1.7,V?2.9:1.7,ez(u));return V?[X,1.45,.5,X,1.18,-2,16]:[X,1.42,.9,X*.9,1.16,-2,38]},"One of them did it."],
+ ...[6,3,0,5,9,7].map((d,i)=>[17.7+i*.42,17.7+i*.42+.42,{s:"photo",o:{c:["#2f6650","#3a6076","#6a5f45"][i%3]},c:[{w:"d"+d,k:"idle",at:[0,0,i%2?.25:-.25],still:1}]},u=>{const h=[1,.94,1,.95,1.03,.92,1.05,.96,1.03,.98,.95,1][d];return V?[0,1.66*h,1.15-u*.08,0,1.6*h,0,14]:[0,1.68*h,.95-u*.08,0,1.63*h,0,27]},"Another one was paid."]),
+ [20.22,23.4,{s:"interro",c:[]},()=>[0,2.1,.9,0,.7,.3,40],null,"docs"],
+ [23.4,25.2,{s:"interro",c:[{w:"d8",k:"sit",at:"sit",still:1}]},u=>V?[0,1.35,mix(1.35,1.1,u),0,1.06,-.5,19]:[0,1.35,mix(1.6,1.35,u),0,1.02,-.5,38],"NOT THE KILLER"],
+ [25.2,26.4,{s:"kitchen",c:[{w:"m",k:"idle",at:"fig",still:1}]},u=>V?[.6,1.5,1.6,-1.6,1,-1.1,24]:null],
+ [26.4,30,{s:"corridor",cctv:1,c:[{w:"m",k:"idle",at:[.1,-2.6,0],still:1}]},u=>V?[.2,1.5,2.6,.1,1.25,-2,22]:[.5,1.6,2.4,.1,1.2,-2,46],null,"title"]];
+window.LEN=30;const txt=(t,y,s,c="#eceada",a=1,al="center",X=W/2)=>{x.globalAlpha=a;x.font=`700 ${s}px "Ij"`;x.textAlign=al;x.lineWidth=s*.14;x.strokeStyle="rgba(0,0,0,.55)";x.lineJoin="round";x.strokeText(t,X,y);x.fillStyle=c;x.fillText(t,X,y);x.globalAlpha=1};
+window.draw=t=>{let i=S.findIndex(s=>t<s[1]);if(i<0)i=S.length-1;const[a,b,sh,cm,cap,kind]=S[i],l=t-a,u=l/(b-a),s=window["sh"+i]=window["sh"+i]||{...sh,d:99,snow:sh.cctv?1:0};if(cm){const q=cm(u);if(q)s.cam=q;else delete s.cam}w.play("f"+i,[s]);w.tick(l*1000);x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(g,0,0,W,H);
+ if(s.cctv&&s.lab){x.font=`400 ${V?24:22}px "Ij Mono"`;x.textAlign="left";x.fillStyle="#d8f5d0";const m=W*.085,q=H*.13;x.fillText(s.lab,m,q);x.fillText("06 MAY",m,H-q*.8);x.textAlign="right";x.fillText(s.time+String(11+Math.floor(l)).padStart(2,"0"),W-m,H-q*.8);if(l%1<.6){x.fillStyle="#ff4a3a";x.beginPath();x.arc(W-m-8,q-8+(V?34:0),8,0,7);x.fill()}}
+ if(kind==="docs"){x.fillStyle="rgba(10,6,3,.35)";x.fillRect(0,0,W,H);const pos=V?[[.34,.25,-.12],[.67,.36,.09],[.32,.53,.06],[.68,.64,-.07],[.45,.45,-.03]]:[[.2,.45,-.1],[.42,.52,.06],[.62,.43,-.05],[.82,.55,.09],[.5,.46,-.03]];docs.forEach((d,j)=>{const at=j*.42,k=cl((l-at)/.13);if(k<=0)return;const p=paper(d),wd=(V?W*.56:W*.25)*(j===4?1.12:1),hh=wd*p.height/p.width,z=mix(2.1,1,1-(1-k)**3),[px,py,r]=pos[j];x.save();x.imageSmoothingEnabled=true;x.globalAlpha=cl(k*2);x.translate(px*W,py*H);x.rotate(r);x.scale(z,z);x.shadowColor="rgba(0,0,0,.75)";x.shadowBlur=26;x.shadowOffsetY=8;x.drawImage(p,-wd/2,-hh/2,wd,hh);x.restore()});if(l>2.05){const k=cl((l-2.05)/.12);x.fillStyle=`rgba(4,5,4,${.62*k})`;x.fillRect(0,0,W,H)}
+  const cs=V?42:50;if(l>.25&&l<2.05)txt("Everybody has a file.",V?H*.87:H*.86,cs);if(l>=2.05)txt("Somebody lies.",H*.53,V?56:76,"#eceada",cl((l-2.05)/.12))}
+ if(cap&&l>(i===4?.5:i===5?.5:0)||cap&&i>=6&&i<12)txt(cap,V?H*.8:H*.86,cap==="NOT THE KILLER"?(V?52:62):V?42:50,cap==="NOT THE KILLER"?"#ff6350":"#eceada",i===4||i===5?cl((l-.5)/.25):1);
+ if(kind==="title"){const k=ez((l-.35)/.5),off=l>3.05?cl((l-3.05)/.5):0;x.fillStyle=`rgba(3,5,4,${.45*k})`;x.fillRect(0,0,W,H);if(k>0){if(V){txt("INSIDE",H*.44,128,"#eceada",k);txt("JOB",H*.44+122,128,"#eceada",k)}else txt("INSIDE JOB",H*.53,124,"#eceada",k);txt("Never show your phone.",V?H*.44+190:H*.53+68,V?34:34,"#dcc06f",ez((l-1.1)/.4))}x.fillStyle=`rgba(0,0,0,${off})`;x.fillRect(0,0,W,H)}
+ const f=i===0?cl(1-l/.9):i===9+4?0:0;if(f){x.fillStyle=`rgba(0,0,0,${f})`;x.fillRect(0,0,W,H)}return o.toDataURL("image/jpeg",.92)};window.ready=1</script>
