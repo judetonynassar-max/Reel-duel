@@ -1,89 +1,109 @@
-/* THE NIGHT GUARD · the rules (v2, from the room atlas). No screen, no sound: one plain object in, fixed ticks of 0.1 s, everything seeded,
-   so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
-export const RULES=2,TPS=10,DT=1/TPS,DUR=540;
-export const ROOMS={"01":["Performance Pavilion",50,25],"02":["Arcade Gallery",17,35],"03":["Carousel",83,35],"04":["Prize Booth",17,55],"05":["Birthday Banquet",83,55],"06":["Workshop",17,78],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,10],"11":["Maintenance",34,86],"12":["Rear Gallery",50,86],"13":["Electrical Room",66,78],"14":["Seaside Entrance",50,10]};
-export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));
-export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pearl:{W:["03","01","02","04","07"],E:["03","05","08"]},patch:{R:["06","11","12"]},diver:{W:["10","09","06","04","07"],E:["10","05","08"]}};
+/* THE NIGHT GUARD · the rules (v3: lobby on camera 14, inspection glass, no reports). No screen, no sound: one plain object in, fixed ticks
+   of 0.1 s, everything seeded, so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
+export const RULES=3,TPS=10,DT=1/TPS,DUR=540;
+export const ROOMS={"01":["Performance Pavilion",50,27],"02":["Arcade Gallery",17,37],"03":["Carousel",83,37],"04":["Prize Booth",17,56],"05":["Birthday Banquet",83,56],"06":["Workshop",17,77],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,20],"11":["Maintenance",34,85],"12":["Rear Gallery",50,89],"13":["Electrical Room",67,80],"14":["Seaside Entrance",50,4]};
+export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-03","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));
+export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pearl:{E:["14","03","05","08"],W:["14","03","05","10","09","06","04","07"]},patch:{R:["14","10","09","06","11","12"]},diver:{E:["14","10","05","08"],W:["14","10","09","06","04","07"]}};
 export const IDS=["brass","pearl","patch","diver"];
 export const NAMES={brass:"Captain Brass",pearl:"Pearl",patch:"Patch",diver:"The Diver"};
-export const HOME={brass:"01",pearl:"03",patch:"06",diver:"10"};
+export const HOME={brass:"01",pearl:"14",patch:"14",diver:"14"};
 export const NIGHTS=[["Orientation",[2,1,0,0]],["Maintenance Required",[4,3,2,0]],["Below the Surface",[6,5,4,3]],["System Failure",[9,8,7,6]],["Closing Night",[12,12,10,10]],["Overtime",[16,16,15,15]]];
+/* the whole campaign. Only chapters that are built can be entered */
+export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Drowned House",10]],BUILT=1;
+export const nextNight=(c,n)=>n<CHAPTERS[c-1][1]?[c,n+1]:c<CHAPTERS.length?[c+1,1]:null;
+export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","11","12"],D:["10","13","14"]};
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};
-export const WARN=40,CLOSE=4,OPEN=3,HOLD=50,RESET=80,GRACE=60;
+export const WARN=40,CLOSE=4,OPEN=3,HOLD=50,RESET=80,GRACE=60,ROLL=80,STILL=150,APART=60,REST=120,LEAVE=12,HEAD=6,PREP=14,SLACK=5;
+export const SIDE={"07":"W","08":"E","12":"R"};
 const up=s=>Math.ceil(s*TPS-1e-9);
+/* the written beats of each night: chances, never orders. [from hour, to hour, who, least chance per roll, side] */
+const BEATS={1:[[0,1,"brass",.1,"W"],[1,4,"brass",.55,"W"],[3.6,5.5,"pearl",.6,"E"]],2:[[0,2.5,"patch",.6],[2.5,4,"patch",.45],[3.8,5.5,"pearl",.4]],3:[[.17,1.5,"diver",.55],[2,3.4,"diver",.35,"E"],[3.2,5,"diver",.35,"W"]]};
+/* one honest circuit fault, in this window of seconds */
+const FAULT={4:[182,235],6:[272,325]};
 
 export function newGame(c={}){
   const night=Math.max(1,Math.min(6,c.night||1)),ag=(c.ag||NIGHTS[night-1][1]).map(a=>Math.max(0,Math.min(20,a|0)));
-  const g={v:RULES,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||DUR),unlimited:!!c.unlimited,off:c.off||[],noise:!!c.noise,dark:!!c.dark,custom:!!c.custom,
-    power:100,used:{},dead:0,monitor:false,cam:"01",want:{W:0,E:0},bar:{W:0,E:0},shutAt:{W:0,E:0},lampW:false,lampE:false,lampLog:[],rear:0,reset:0,repair:"",fix:0,fault:{},chewed:-1e9,seq:[],load:[],nextFault:up(70),
-    warnAt:-1e9,first:0,closures:0,blocked:0,closest:null,cue:null,trail:null,th:{},ev:[],n:0,log:[],result:null};
-  IDS.forEach((id,i)=>{let a=ag[i];if(c.random)a=Math.round(rnd(g)*a);g.th[id]={id,ag:a,state:"dormant",node:HOME[id],route:"",at:0,wake:up((night===1&&!g.custom?45:12)+rnd(g)*10+i*3),due:0,burst:0,q:0}});
+  const g={v:RULES,ch:1,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||DUR),unlimited:!!c.unlimited,off:c.off||[],noise:!!c.noise,dark:!!c.dark,custom:!!c.custom,duo:!!c.duo,
+    power:100,used:{},dead:0,monitor:!!c.duo,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},shutAt:{W:0,E:0},lampW:false,lampE:false,held:{W:0,E:0},long:[],rear:0,reset:0,repair:"",fix:0,fault:{},freeze:null,froze:-1e9,seq:[],loops:0,load:[],nextFault:0,
+    left:-1e9,warnAt:-1e9,first:0,closures:0,blocked:0,closest:null,wet:{W:0,E:0},coin:0,th:{},ev:[],n:0,log:[],result:null};
+  const f=FAULT[night];g.nextFault=g.custom?(g.noise?up(40+rnd(g)*40):1e9):f?up((f[0]+rnd(g)*(f[1]-f[0]))*(g.end/up(DUR))):1e9;if(night===5&&!g.custom)g.coin=up(g.end/TPS*(5/6)+8+rnd(g)*20);
+  IDS.forEach((id,i)=>{let a=ag[i];if(c.random)a=Math.round(rnd(g)*a);/* every actor rolls on a beat of its own */g.th[id]={id,ag:a,state:"still",node:HOME[id],route:"",on:"",mv:null,roll:STILL+Math.round(rnd(g)*(ROLL-20))+i*5,rest:0,cueAt:0,due:0,clear:0,q:0,seen:0}});
   return g}
 export function rnd(g){let x=g.rs|0||1;x^=x<<13;x^=x>>>17;x^=x<<5;g.rs=x>>>0;return g.rs/4294967296}
-function emit(g,k,o){g.ev.push({n:++g.n,k,...o});if(g.ev.length>16)g.ev.shift()}
+function emit(g,k,o){g.ev.push({n:++g.n,k,...o});if(g.ev.length>18)g.ev.shift()}
 export const secs=g=>g.k/TPS;
 export const hourOf=g=>Math.min(6,Math.floor(g.k*6/g.end));
 export const clockText=g=>(hourOf(g)||12)+" AM";
+/* the running time burnt into every tape */
+export const stamp=(g,k=g.k)=>{const s=Math.floor(Math.min(1,k/g.end)*21600),h=Math.floor(s/3600)||12,p=n=>String(n).padStart(2,"0");return h+":"+p(Math.floor(s/60)%60)+":"+p(s%60)};
 /* what each thing costs right now. A barrier costs from the moment it starts to close */
 export function costs(g){if(g.dead)return{};const o={base:DRAIN.base};if(g.monitor)o.monitor=DRAIN.monitor;if(g.want.W||g.bar.W)o.west=DRAIN.gate;if(g.want.E||g.bar.E)o.east=DRAIN.gate;if(g.lampW)o.lampW=DRAIN.lamp;if(g.lampE)o.lampE=DRAIN.lamp;if(g.rear)o.rear=DRAIN.rear;if(g.repair)o.repair=DRAIN.repair;return o}
 export const drain=g=>Object.values(costs(g)).reduce((a,b)=>a+b,0);
 export const shut=(g,s)=>s==="R"?g.rear>0:g.bar[s]>=CLOSE;
+/* THE occupancy. The strike, the glass and the mirror all read this one answer and nothing else */
+export const at=(g,s)=>IDS.map(i=>g.th[i]).find(t=>t.route===s&&(t.state==="approaching"||t.state==="held"||t.state==="leaving"))||null;
 
 export function act(g,a,v){
   if(g.result)return false;
   if(a==="cam"){if(!ROOMS[v]||g.off.includes(v))return false;if(v===g.cam)return true;g.cam=v;stopFix(g);emit(g,"switch");if(g.monitor)seen(g);return true}
-  if(a==="monitor"){if(g.dead)return false;v=!!v;if(v===g.monitor)return true;g.monitor=v;if(v){g.lampW=g.lampE=false;seen(g)}else stopFix(g);emit(g,"monitor",{up:v});return true}
+  if(a==="monitor"){if(g.dead||g.duo)return false;v=!!v;if(v===g.monitor)return true;g.monitor=v;if(v){lamp(g,"W",false);lamp(g,"E",false);seen(g)}else stopFix(g);emit(g,"monitor",{up:v});return true}
   if(a==="repair"){if(!v){stopFix(g);return true}if(g.dead||!g.monitor||!g.fault[g.cam])return false;if(!g.repair){g.repair=g.cam;g.fix=0}return true}
   if(g.dead)return false;
   if(a==="west"||a==="east"){const s=a==="west"?"W":"E",n=v?1:0;if(g.want[s]!==n){g.want[s]=n;if(n)g.closures++;emit(g,"relay",{side:s,down:!!n})}return true}
-  if(a==="lampW"||a==="lampE"){v=!!v;if(g[a]!==v){g[a]=v;emit(g,"lamp",{side:a[4],on:v})}return true}
-  if(a==="rear"){if(g.rear||g.reset){emit(g,"refuse");return false}g.rear=HOLD;emit(g,"blind",{down:true});return true}
+  if(a==="lampW"||a==="lampE"){if(!g.duo&&g.monitor)return false;lamp(g,a[4],!!v);return true}
+  if(a==="rear"){if(!g.duo&&g.monitor)return false;if(g.rear||g.reset){emit(g,"refuse");return false}g.rear=HOLD;emit(g,"blind",{down:true});return true}
   return false}
+function lamp(g,s,v){if(g["lamp"+s]===v)return;g["lamp"+s]=v;g.held[s]=0;emit(g,"lamp",{side:s,on:v})}
 function stopFix(g){g.repair="";g.fix=0}
 function seen(g){g.seq.push(g.cam);if(g.seq.length>6)g.seq.shift()}
+/* the other guard left, or came back */
+export function crew(g,two){g.duo=!!two;if(two)g.monitor=!g.dead;else{g.monitor=false;stopFix(g)}}
 /* the same three cameras, twice in a row */
 export const repeated=g=>{const s=g.seq;return s.length===6&&new Set(s.slice(0,3)).size>1&&s[0]===s[3]&&s[1]===s[4]&&s[2]===s[5]};
-const lampUse=(g,s)=>g.lampLog.reduce((n,x)=>n+(x===s||x==="B"?1:0),0);
-const avgLoad=g=>g.load.length?g.load.reduce((a,b)=>a+b,0)/g.load.length:0;
-const interval=t=>up(Math.max(4,13-.4*t.ag));
-function bonus(g,t){if(t.id==="brass")return avgLoad(g)>.28?.15:0;if(t.id==="pearl")return Math.max(lampUse(g,"W"),lampUse(g,"E"))>=30?.15:0;if(t.id==="diver")return repeated(g)?.15:0;return 0}
-const inRoom=(g,r,me)=>IDS.filter(i=>i!==me&&g.th[i].ag&&g.th[i].node===r).length;
-const BEYOND={"04":"07","05":"08"};
-const SIDE={"07":"W","08":"E","12":"R"};
-function go(g,t,node,why){g.log.push([g.k,t.id,t.node,node,why]);if(g.log.length>60)g.log.shift();t.node=node}
-function pickRoute(g,t){const r=Object.keys(ROUTES[t.id]);if(r.length===1)return r[0];if(t.id==="pearl"){const w=lampUse(g,"W"),e=lampUse(g,"E");if(Math.max(w,e)>=30&&w!==e)return rnd(g)<.85?(w>e?"W":"E"):(w>e?"E":"W")}return rnd(g)<.5?"W":"E"}
-/* one legal step. Two creatures fit in a room, one in front of an entrance */
-function advance(g,t){const path=ROUTES[t.id][t.route],i=path.indexOf(t.node),n=path[i+1];if(!n)return false;/* room 04 and 05 keep a place free for whoever must come back from the entrance behind them */if(inRoom(g,n,t.id)+(BEYOND[n]?inRoom(g,BEYOND[n],t.id):0)>=(SIDE[n]?1:2)){t.state="waiting";return false}
-  const from=t.node;go(g,t,n,"advance");t.state=SIDE[n]?"waiting":"moving";emit(g,t.id==="diver"?"bubbles":"move",{who:t.id,node:n,from});if(t.id==="diver")g.trail={r:from,until:g.k+30};
-  if(t.id==="patch"&&n==="11"&&g.k-g.chewed>=350){const all=Object.keys(ROOMS).filter(r=>!g.fault[r]&&r!=="12"&&!g.off.includes(r)),r=g.monitor&&rnd(g)<.5&&all.includes(g.cam)?g.cam:all[rnd(g)*all.length|0];if(r){g.chewed=g.k;breakIt(g,r,"CABLE CHEWED",80)}}
-  return true}
-function breakIt(g,r,why,ticks){g.fault[r]={why,until:ticks?g.k+ticks:0};emit(g,"fault",{node:r,why})}
-/* may this one start its warning now? */
-function mayWarn(g,t){const gap=g.night===1&&!g.custom?200:60;if(g.k-g.warnAt<gap)return false;if(t.route==="R"&&(g.rear||g.reset))return false;if(g.dead&&g.k-g.dead<GRACE)return false;return true}
-function warn(g,t){t.state="approaching";t.cueAt=g.k;t.due=g.k+WARN;g.warnAt=g.k;g.first=g.first||g.k;g.cue={who:t.id,side:t.route,k:g.k};emit(g,"warn",{who:t.id,side:t.route})}
+export const avgLoad=g=>g.load.length?g.load.reduce((a,b)=>a+b,0)/g.load.length:0;
+const longs=g=>g.long.filter(l=>g.k-l.k<=100);
+/* one extra chance per roll, and only for a habit */
+function bonus(g,t){if(t.id==="brass")return g.load.length>=100&&avgLoad(g)>.3;if(t.id==="pearl")return longs(g).length>=2;if(t.id==="diver"&&repeated(g)){g.seq=[];g.loops++;return g.night!==3||g.custom||g.loops>1}return false}
+const beat=(g,t)=>{if(g.custom||!BEATS[g.night])return null;const h=g.k*6/g.end;return BEATS[g.night].find(b=>b[2]===t.id&&h>=b[0]&&h<b[1]&&!(t.seen>=b[0]*g.end/6))||null};
+
+const P=(t,r)=>ROUTES[t.id][r];
+/* bodies in a room, and bodies already on their way into it */
+const inside=(g,r,me)=>IDS.filter(i=>i!==me&&(g.th[i].node===r||g.th[i].mv&&g.th[i].mv.to===r)).length;
+function pick(g,t){const b=beat(g,t),r=Object.keys(ROUTES[t.id]);if(r.length===1)return r[0];if(b&&b[4])return b[4];
+  if(t.id==="pearl"){const l=longs(g),w=l.filter(x=>x.s==="W").length,e=l.length-w;if(l.length>=2&&w!==e)return w>e?"W":"E";return rnd(g)<.66?"E":"W"}
+  const o=IDS.map(i=>g.th[i]).filter(x=>x!==t&&(x.node==="07"||x.node==="08")).map(x=>x.route);if(o.length===1)return rnd(g)<.68?(o[0]==="W"?"E":"W"):o[0];return rnd(g)<.5?"W":"E"}
+/* the next room: forward on the wanted road, or one room back until that road is under its feet again */
+function next(t){const p=P(t,t.route),i=p.indexOf(t.node);if(i>=0){t.on=t.route;return p[i+1]}const q=P(t,t.on),j=q.indexOf(t.node);return j>0?q[j-1]:null}
+function depart(g,t,to,back){const lob=t.node==="14",prep=back?0:PREP,d=back?16+Math.round(rnd(g)*4):lob?{pearl:26,patch:30,diver:30}[t.id]:20+Math.round(rnd(g)*6);t.mv={from:t.node,to,k0:g.k,prep,dur:d,back:!!back};t.state=back?"returning":"crossing";if(lob)g.left=g.k;if(!back)emit(g,"stir",{who:t.id,node:t.node})}
+function arrive(g,t){const m=t.mv;t.mv=null;g.log.push([g.k,t.id,m.from,m.to,m.back?"retreat":"advance"]);if(g.log.length>80)g.log.shift();t.node=m.to;emit(g,"move",{who:t.id,node:t.node,from:m.from});
+  if(t.id==="patch"&&!m.back&&(t.node==="09"||t.node==="06"||t.node==="11")&&!g.freeze&&g.k-g.froze>=450){const all=Object.keys(ROOMS).filter(r=>!g.fault[r]&&r!=="12"&&!g.off.includes(r)&&r!==(g.was||"")),r=rnd(g)<.4&&all.includes(g.cam)?g.cam:all[rnd(g)*all.length|0];if(r){g.was=r;g.froze=g.k;g.freeze={r,k:g.k,until:g.k+120+Math.round(rnd(g)*80),snap:shots(g,r)}}}}
+function trip(g,c){for(const r of CIRCUITS[c])if(!g.off.includes(r))g.fault[r]={c,k:g.k};g.freeze=null;emit(g,"fault",{c})}
+
+/* may this one start its final warning now? */
+function mayWarn(g,t){const quiet=g.custom?60:[200,120,100,80,60,75][g.night-1];if(g.k-g.warnAt<quiet)return false;if(at(g,t.route))return false;if(t.route==="R"&&(g.rear||g.reset))return false;if(g.dead&&g.k-g.dead<GRACE)return false;
+  /* two hands: never ask for a third thing while two are still due */
+  return IDS.filter(i=>g.th[i].state==="approaching").length<(g.night>=5||g.custom?2:1)}
+function warn(g,t){t.state="approaching";t.cueAt=g.k;t.due=g.k+(!g.first&&g.night===1&&!g.custom?60:WARN)+(g.dead?GRACE:0);t.seen=g.k;g.warnAt=g.k;g.first=g.first||g.k;t.q=0;emit(g,"warn",{who:t.id,side:t.route})}
+function breach(g,t,why){g.log.push([g.k,t.id,t.node,"breach"]);g.result={win:false,who:t.id,side:t.route,k:g.k,cueK:t.cueAt,state:why};t.state="attacking";emit(g,"attack",{who:t.id,side:t.route})}
+const how=(g,s)=>s==="R"?(g.reset?"resetting":"open"):g.dead?"without power":g.bar[s]?"half closed":"open";
 
 function think(g,t){
+  if(t.mv){if(g.k-t.mv.k0>=t.mv.prep+t.mv.dur){const back=t.mv.back;arrive(g,t);if(back){if(--t.steps>0){const q=P(t,t.on),j=q.indexOf(t.node);if(j>1||t.id==="brass"&&j>0){depart(g,t,q[j-1],true);return}}t.state="still";t.rest=g.k+REST;t.roll=Math.max(t.roll,t.rest);t.route="";return}t.state=SIDE[t.node]?"door":"still"}return}
   if(!t.ag)return;
-  if(t.state==="dormant"){if(g.k<t.wake)return;t.state="observing";t.at=g.k+interval(t);return}
   if(t.state==="approaching"){if(g.k<t.due)return;
-    const ok=shut(g,t.route);g.log.push([g.k,t.id,t.node,ok?"blocked":"breach","impact"]);
-    if(ok){g.blocked++;const m=t.route==="R"?g.rear:g.k-g.shutAt[t.route];if(!g.closest||m<g.closest.m)g.closest={who:t.id,side:t.route,m};emit(g,"clank",{who:t.id,side:t.route});t.state="retreating";t.at=g.k+15;emit(g,"retreat",{who:t.id,side:t.route})}
-    else{t.state="attacking";t.node="00";g.result={win:false,who:t.id,side:t.route,k:g.k,cueK:t.cueAt,state:t.route==="R"?(g.reset?"resetting":"open"):g.dead?"no power":g.bar[t.route]?"half closed":"open"};emit(g,"attack",{who:t.id,side:t.route})}
-    return}
-  if(g.k<t.at)return;
-  if(t.state==="retreating"||t.state==="returning"){const p=ROUTES[t.id][t.route],i=p.indexOf(t.node);if(i>0){if(inRoom(g,p[i-1],t.id)>=2){t.at=g.k+5;return}go(g,t,p[i-1],"retreat");t.state="returning";t.at=g.k+15;emit(g,"move",{who:t.id,node:t.node})}else{t.state="dormant";t.route="";t.wake=g.k+up(Math.max(4,20-.8*t.ag)+rnd(g)*6)}return}
-  /* a burst crosses one node every 0.8 s and never skips one */
-  if(t.burst>0){t.burst--;if(SIDE[t.node]||!advance(g,t))t.burst=0;t.at=g.k+(t.burst?8:interval(t));return}
-  /* in front of an entrance: whoever has waited longest goes first */
-  if(SIDE[t.node]){if(!t.q)t.q=g.k;if(mayWarn(g,t)&&IDS.every(i=>{const o=g.th[i];return o===t||!o.q||o.q>=t.q||!mayWarn(g,o)})){t.q=0;warn(g,t)}return}
-  t.at=g.k+interval(t);
-  /* the first night promises a visitor within two minutes */
-  const hurry=g.night===1&&!g.custom&&!g.first&&t.id==="brass"&&g.k>600;if(hurry)t.at=g.k+40;
-  if(t.state==="preparing"){if(!advance(g,t))t.at=g.k+10;return}
-  if(!hurry&&rnd(g)>=Math.min(.85,.2+.025*t.ag+bonus(g,t)))return;
-  if(!t.route){t.route=pickRoute(g,t);t.state="preparing";t.at=g.k+15;emit(g,"stir",{who:t.id,side:t.route,node:t.node});return}
-  if(t.id==="diver"&&repeated(g)){g.seq=[];t.burst=1;emit(g,"burst",{who:t.id});advance(g,t);t.at=g.k+8;return}
-  advance(g,t)}
+    if(!shut(g,t.route))return breach(g,t,how(g,t.route));
+    g.blocked++;const m=t.route==="R"?g.rear:g.k-g.shutAt[t.route];if(!g.closest||m<g.closest.m)g.closest={who:t.id,side:t.route,m};emit(g,"clank",{who:t.id,side:t.route});t.state="held";t.open=0;t.clear=g.k+(t.route==="R"?10:20+Math.round(rnd(g)*20));return}
+  /* still at the glass: a barrier that opens now opens in its face */
+  if(t.state==="held"||t.state==="leaving"){if(t.route!=="R"){t.open=shut(g,t.route)?0:t.open+1;if(t.open>=SLACK&&t.state==="held")return breach(g,t,"opened too early");if(t.open&&t.state==="held")return}
+    if(g.k<t.clear)return;if(t.state==="held"){t.state="leaving";t.clear=g.k+LEAVE;emit(g,"retreat",{who:t.id,side:t.route});return}
+    if(t.id==="diver")g.wet[t.route]=g.k+250;t.steps=2;const q=P(t,t.on);depart(g,t,q[q.indexOf(t.node)-1],true);return}
+  if(t.state==="door"){if(!t.q)t.q=g.k;if(g.k-t.q>=10&&mayWarn(g,t)&&IDS.every(i=>{const o=g.th[i];return o===t||!o.q||o.q>=t.q||!mayWarn(g,o)}))warn(g,t);return}
+  if(g.k<t.roll||g.k<t.rest)return;t.roll=g.k+ROLL;
+  const b=beat(g,t),p=Math.max(t.ag/20,b?b[3]:0);let go=rnd(g)<p;if(!go&&bonus(g,t)){go=rnd(g)<Math.max(p,.5);if(t.id==="diver")emit(g,"bubbles",{who:t.id,node:t.node})}if(!go)return;
+  if(!t.route)t.route=pick(g,t);const n=next(t);if(!n){t.route="";return}
+  /* room for one in front of an entrance, for two anywhere else; the next roll simply tries again */
+  if(inside(g,n,t.id)>=(SIDE[n]?1:2)||t.node==="14"&&g.k-g.left<APART){t.roll=g.k+(t.node==="14"?Math.max(5,APART-(g.k-g.left)):20);if(t.node==="14")t.sure=1;return}
+  depart(g,t,n)}
 
 export function step(g){
   if(g.result)return g;
@@ -92,16 +112,32 @@ export function step(g){
   if(g.k>=g.end){g.result={win:true,k:g.k,power:g.power};emit(g,"dawn");return g}
   const c=costs(g);let d=0;for(const q in c){d+=c[q];g.used[q]=(g.used[q]||0)+c[q]*DT}
   g.load.push(d);if(g.load.length>100)g.load.shift();
-  g.lampLog.push(g.lampW&&g.lampE?"B":g.lampW?"W":g.lampE?"E":"");if(g.lampLog.length>80)g.lampLog.shift();
+  for(const s of["W","E"])if(g["lamp"+s]&&++g.held[s]===15){g.long.push({k:g.k,s});if(g.long.length>6)g.long.shift()}
   if(!g.unlimited&&!g.dead){g.power=Math.max(0,g.power-d*DT);if(g.power<=1e-9)blackout(g)}
   for(const s of["W","E"]){const to=g.want[s]?CLOSE:0;if(g.bar[s]<to){g.bar[s]=Math.min(CLOSE,g.bar[s]+1);if(g.bar[s]===CLOSE){g.shutAt[s]=g.k;emit(g,"stop",{side:s})}}else if(g.bar[s]>to){g.bar[s]-=CLOSE/OPEN;if(g.bar[s]<.01)g.bar[s]=0}}
-  if(g.repair){g.fix++;if(g.fix>=20){const r=g.repair;delete g.fault[r];stopFix(g);emit(g,"repaired",{node:r})}}
-  for(const r in g.fault)if(g.fault[r].until&&g.k>=g.fault[r].until){if(g.repair===r)stopFix(g);delete g.fault[r];emit(g,"back",{node:r})}
-  if((g.night>=4&&!g.custom||g.noise)&&!g.dead&&g.k>=g.nextFault){g.nextFault=g.k+up(35+rnd(g)*30);const k=Object.keys(ROOMS).filter(r=>!g.fault[r]);if(Object.keys(g.fault).length<3)breakIt(g,k[rnd(g)*k.length|0],"SALT IN JUNCTION",0)}
+  if(g.repair){g.fix++;if(g.fix>=20){const r=g.fault[g.repair];if(r)for(const x in g.fault)if(g.fault[x].c===r.c)delete g.fault[x];stopFix(g);emit(g,"repaired")}}
+  if(g.freeze&&g.k>=g.freeze.until)g.freeze=null;
+  if(!g.dead&&g.k>=g.nextFault){g.nextFault=g.noise?g.k+up(50+rnd(g)*40):1e9;if(!Object.keys(g.fault).length){/* somewhere near a body that is on its way */const w=IDS.map(i=>g.th[i]).filter(t=>t.ag&&t.node!==HOME[t.id]),n=w.length?w[rnd(g)*w.length|0].node:"";trip(g,Object.keys(CIRCUITS).find(c=>CIRCUITS[c].includes(n))||"ABCD"[rnd(g)*4|0])}}
+  if(g.coin&&g.k===g.coin)emit(g,"coin");
   for(const id of IDS){if(g.result)break;think(g,g.th[id])}
   /* impact first, then the blind lets go */
   if(g.rear){g.rear--;if(!g.rear){g.reset=RESET;emit(g,"blind",{down:false})}}else if(g.reset){g.reset--;if(!g.reset)emit(g,"ready")}
   return g}
-function blackout(g){g.power=0;g.dead=g.k;g.monitor=g.lampW=g.lampE=false;g.want.W=g.want.E=0;if(g.rear){g.rear=0;g.reset=RESET}stopFix(g);for(const id of IDS){const t=g.th[id];if(t.state==="approaching")t.due=g.k+GRACE+WARN}emit(g,"blackout")}
+function blackout(g){g.power=0;g.dead=g.k;g.monitor=g.lampW=g.lampE=false;g.want.W=g.want.E=0;if(g.rear){g.rear=0;g.reset=RESET}stopFix(g);for(const id of IDS){const t=g.th[id];if(t.state==="approaching")t.due=g.k+GRACE+WARN;/* whoever stands at a shutter that just fell open gets no free bite */else if(t.state==="held"||t.state==="leaving"){t.state="leaving";t.clear=g.k+LEAVE}}emit(g,"blackout")}
+
+/* ---------- which pictures show this moment. Everything is worked out from the shared clock, so a feed opened halfway through a step shows half a step ---------- */
+const WALK=new Set(["brass0102","brass0103","brass0204","brass0305","brass0407","brass0508","pearl0305","pearl0508","pearl0510","pearl1009","pearl0906","pearl0604","pearl0407","patch1009","patch0906","patch0611","patch1112","diver1005","diver1009","diver0508","diver0906","diver0604","diver0407"]);
+/* last steps that are already outside the picture */
+const OUT=new Set(["r03_brassx054","r03_pearlx054","r05_pearlx104","r11_patchx124"]);
+export function shot(g,t,k=g.k){const m=t.mv,r=t.node,b="r"+r+"_"+t.id;
+  if(r==="14"){if(!m)return b+(t.id==="pearl"&&g.night===1&&k>=170&&k<174?1:0);const a=k-m.k0;return b+(a<HEAD?1:a<PREP?2:Math.min(8,3+Math.floor((a-PREP)/m.dur*6)))}
+  if(m&&!m.back&&WALK.has(t.id+r+m.to)){const a=k-m.k0;if(a<HEAD&&r!=="01")return b;return b+"x"+m.to+(a<PREP?1:Math.min(4,2+Math.floor((a-PREP)/m.dur*3)))}
+  if(SIDE[r]&&(t.state==="approaching"||t.state==="held"||t.state==="leaving"))return b+"N";
+  if(r==="01"&&t.id==="brass"&&t.route&&t.ag)return b+t.route;
+  return b}
+export const shots=(g,r)=>IDS.map(i=>g.th[i]).filter(t=>t.node===r&&t.state!=="attacking").map(t=>shot(g,t)).filter(n=>!OUT.has(n));
+/* what stands behind the glass: N at the door, A arriving, 1 2 3 turning away */
+export function stance(g,s){const t=at(g,s);if(!t)return null;if(s==="R"){const a=g.k-t.cueAt;return{id:t.id,f:t.state==="leaving"?1:t.state==="held"?3:a<10?1:a<20?2:3}}
+  if(t.state==="leaving"){const a=LEAVE-(t.clear-g.k);return{id:t.id,f:a<4?"1":a<8?"2":"3"}}return{id:t.id,f:t.state==="approaching"&&g.k-t.cueAt<7?"A":"N"}}
 /* for tests and the debug menu */
-export function force(g,id,route,node){const t=g.th[id];t.ag=t.ag||10;t.route=route;t.node=node||ROUTES[id][route].at(-1);t.state="waiting";t.at=0;t.q=0;t.burst=0}
+export function force(g,id,route,node){const t=g.th[id];t.ag=t.ag||10;t.route=t.on=route;t.node=node||ROUTES[id][route].at(-1);t.mv=null;t.state=SIDE[t.node]?"door":"still";t.q=SIDE[t.node]?g.k-20:0;t.rest=0;t.roll=g.k}

@@ -1,39 +1,53 @@
-// node tests/nightguard.cjs · the rules of The Night Guard, checked against the room atlas
-const path=require("path"),url=require("url"),assert=require("assert");
-(async()=>{const M=await import(url.pathToFileURL(path.join(__dirname,"..","ngsim.js")));
-const run=(g,bot)=>{while(!g.result){bot&&bot(g);M.step(g)}return g},only=(id,a=20)=>M.IDS.map(i=>i===id?a:0),LAST={W:"07",E:"08",R:"12"};
-const linked=(a,b)=>M.LINKS.some(([x,y])=>x===a&&y===b||x===b&&y===a);
-// 1 every route uses only real links and ends at its entrance
-for(const id of M.IDS)for(const s in M.ROUTES[id]){const r=M.ROUTES[id][s];assert.strictEqual(r[0],M.HOME[id]);assert.strictEqual(r.at(-1),LAST[s]);for(let i=1;i<r.length;i++)assert(linked(r[i-1],r[i]),id+s+r[i]);assert(linked(r.at(-1),s))}
-// a guard who hears a warning and answers after `lag` ticks; look: uses the cameras in between
-const guard=(lag=8,look=0)=>g=>{const busy=M.IDS.some(i=>g.th[i].state==="approaching");if(look&&!g.dead){const p=g.k%(look*20);if(busy&&g.monitor&&g.k-g.cue.k>=lag-4)M.act(g,"monitor",false);else if(p===0&&!busy){M.act(g,"monitor",true);M.act(g,"cam",Object.keys(M.ROOMS)[(g.k*7+g.seed)%14])}else if(p===look*6)M.act(g,"monitor",false)}
-  for(const s of["W","E","R"]){const t=M.IDS.map(i=>g.th[i]).find(t=>t.state==="approaching"&&t.route===s),on=t&&g.k-t.cueAt>=lag;if(s==="R"){if(on&&!g.rear)M.act(g,"rear")}else M.act(g,s==="W"?"west":"east",!!on)}};
-// 2 nobody ever skips a room; 7 routes blocked and breached; retreat is the same way back
-const used={};for(let s=1;s<=60;s++){const g=M.newGame({night:5,seed:s*7919}),at={};while(!g.result){guard()(g);M.step(g);for(const id of M.IDS){const t=g.th[id],o=at[id]||M.HOME[id];if(t.node!==o&&t.node!=="00"){assert(linked(o,t.node),id+" jumped "+o+" "+t.node);if(t.route)used[id+t.route]=1}at[id]=t.node}
-  for(const r in M.ROOMS)assert(M.IDS.filter(i=>g.th[i].ag&&g.th[i].node===r).length<=2,"crowd in "+r)}}
-assert.strictEqual(Object.keys(used).length,7,Object.keys(used).join());
-for(const id of M.IDS)for(const s in M.ROUTES[id]){let g=M.newGame({night:2,seed:3,ag:only(id)});M.force(g,id,s);M.step(g);assert.strictEqual(g.th[id].state,"approaching",id+s);
-  const c=JSON.parse(JSON.stringify(g));for(let i=0;i<41&&!c.result;i++)M.step(c);assert(c.result&&!c.result.win&&c.result.side===s);assert.strictEqual(c.result.k-c.result.cueK,40);
-  M.act(g,s==="W"?"west":s==="E"?"east":"rear",true);const back=[];let last=g.th[id].node;while(g.th[id].state!=="dormant"){M.step(g);assert(!g.result);if(g.th[id].node!==last)back.push(last=g.th[id].node)}assert.deepStrictEqual(back,M.ROUTES[id][s].slice(0,-1).reverse())}
-// 3 a barrier needs 0.4 s: pressed 3 ticks before impact is too late, 5 is in time; letting go early fails
-for(const [before,win] of[[3,0],[5,1]]){const g=M.newGame({night:2,seed:3,ag:only("brass")});M.force(g,"brass","W");M.step(g);while(g.k<g.th.brass.due-before)M.step(g);M.act(g,"west",true);for(let i=0;i<before+1&&!g.result;i++)M.step(g);assert.strictEqual(!g.result,!!win)}
-{const g=M.newGame({night:2,seed:3,ag:only("brass")});M.force(g,"brass","W");M.step(g);M.act(g,"west",true);while(g.k<g.th.brass.due-2)M.step(g);M.act(g,"west",false);for(let i=0;i<4&&!g.result;i++)M.step(g);assert(g.result&&g.result.state==="half closed")}
-// 4 the blind: 5 s, then 8 s reset, no warning during reset, impact in its last tick is still blocked
-{const g=M.newGame({night:2,seed:3,ag:only("patch")});M.act(g,"rear");M.force(g,"patch","R");while(g.rear)M.step(g);assert.strictEqual(g.reset,80);assert(!M.act(g,"rear"));while(g.reset){assert.strictEqual(g.th.patch.state,"waiting");M.step(g)}M.step(g);assert.strictEqual(g.th.patch.state,"approaching");
- const h=M.newGame({night:2,seed:3,ag:only("patch")});M.force(h,"patch","R");M.step(h);h.rear=h.th.patch.due-h.k;while(h.k<h.th.patch.due)M.step(h);assert(!h.result&&h.reset===80)}
-// 5 power
-{let g=run(M.newGame({night:1,seed:3,ag:[0,0,0,0]}));assert(g.result.win&&Math.abs(g.power-51.4)<.1,g.power);g=M.newGame({night:1,seed:3,ag:[0,0,0,0]});M.act(g,"west",true);run(g);assert(g.dead>0&&g.result.win);
- g=M.newGame({night:6,seed:9});g.power=.001;M.force(g,"pearl","E");g.warnAt=-999;M.step(g);assert(g.dead);assert(!M.act(g,"east",true));const k=g.k;run(g);assert(g.result.win||g.result.k-k>=100,"blackout must leave 10 s")}
-// 6 sunrise wins the tie and a shift ends once
-{const g=M.newGame({night:6,seed:9});g.k=g.end-1;Object.assign(g.th.brass,{state:"approaching",route:"W",node:"07",due:g.end});M.step(g);assert(g.result.win);const k=g.k;M.step(g);assert.strictEqual(g.k,k)}
-// 7 repair: let go halfway and it starts again; done after 2 s; chewed cables heal by themselves after 8 s
-{const g=M.newGame({night:1,seed:2,ag:[0,0,0,0]});g.fault["13"]={why:"x",until:0};M.act(g,"cam","13");M.act(g,"monitor",true);M.act(g,"repair",true);for(let i=0;i<12;i++)M.step(g);M.act(g,"repair",false);assert(g.fault["13"]&&!g.fix);M.act(g,"repair",true);for(let i=0;i<20;i++)M.step(g);assert(!g.fault["13"]);g.fault["02"]={why:"x",until:g.k+80};for(let i=0;i<81;i++)M.step(g);assert(!g.fault["02"])}
-// 8 the camera round that wakes the Diver
-{const g=M.newGame({night:1,seed:2,ag:[0,0,0,0]});M.act(g,"cam","09");M.act(g,"monitor",true);for(const c of["02","03","04","02","03","04"])M.act(g,"cam",c);assert(M.repeated(g));M.act(g,"cam","09");assert(!M.repeated(g))}
-// 9 night one: quiet for 45 s, first visitor by 120 s, 20 s between warnings; later nights 6 s
-for(let s=1;s<=80;s++)for(const n of[1,5]){const g=M.newGame({night:n,seed:s*101}),w=[],b=guard();let seen=0;while(!g.result){b(g);M.step(g);for(const e of g.ev)if(e.n>seen){seen=e.n;if(e.k==="warn")w.push(g.k)}}if(n===1)assert(w[0]>=450&&w[0]<=1200,"first "+w[0]);for(let i=1;i<w.length;i++)assert(w[i]-w[i-1]>=(n===1?200:60))}
-// 10 same seed, same night, also after a hand-over
-{const a=M.newGame({night:4,seed:77}),b=M.newGame({night:4,seed:77});for(let i=0;i<1500;i++){M.step(a);M.step(b)}assert.strictEqual(JSON.stringify(a),JSON.stringify(b));const c=JSON.parse(JSON.stringify(a));run(a);run(c);assert.strictEqual(JSON.stringify(a.result),JSON.stringify(c.result))}
-// 11 balance
-for(let n=1;n<=6;n++){const row=[];for(const [name,bot] of[["quick ears",()=>guard(8)],["normal, uses cameras",()=>guard(25,8)],["slow",()=>guard(37,8)],["asleep",()=>null]]){let w=0,p=0,v=0;for(let s=1;s<=40;s++){const g=run(M.newGame({night:n,seed:s*7919}),bot());v+=g.blocked;if(g.result.win){w++;p+=g.power}}row.push(name+": "+w+"/40"+(w?" ("+Math.round(p/w)+"% left, "+Math.round(v/40)+" visits)":""))}console.log("night",n,"|",row.join(" | "))}
-console.log("all rule checks pass")})().catch(e=>{console.error(e);process.exit(1)});
+// node tests/nightguard.cjs · the rules of The Night Guard (v3), checked against the expanded brief, Chapter 1
+const path=require("path"),url=require("url"),fs=require("fs"),assert=require("assert");
+(async()=>{const M=await import(url.pathToFileURL(path.join(__dirname,"..","ngsim.js"))),{BOX}=await import(url.pathToFileURL(path.join(__dirname,"..","ngpics.js")));
+const ok=t=>console.log("ok  "+t),only=(id,a=20)=>M.IDS.map(i=>i===id?a:0),copy=g=>JSON.parse(JSON.stringify(g)),linked=(a,b)=>M.LINKS.some(([x,y])=>x===a&&y===b||x===b&&y===a),act={W:"west",E:"east",R:"rear"};
+const guard=(lag=12)=>g=>{for(const s of["W","E"]){const t=M.at(g,s);if(t&&t.state==="approaching"&&g.k-t.cueAt>=lag)M.act(g,act[s],1);if(!t&&g.want[s])M.act(g,act[s],0)}const r=M.at(g,"R");if(r&&r.state==="approaching"&&g.k-r.cueAt>=Math.max(20,lag)&&!g.rear)M.act(g,"rear")};
+const run=(g,b,f)=>{while(!g.result){b&&b(g);M.step(g);f&&f(g)}return g};
+// roads
+for(const id of M.IDS)for(const s in M.ROUTES[id]){const r=M.ROUTES[id][s];assert.strictEqual(r[0],M.HOME[id]);for(let i=1;i<r.length;i++)assert(linked(r[i-1],r[i]),id+s+r[i]);assert(linked(r.at(-1),s));if(id!=="brass")assert(!r.includes("01"),id+" may not enter the stage")}
+assert(linked("14","03")&&linked("14","10")&&linked("14","01"));ok("every road uses real links, the stage belongs to Brass, 14-03 and 14-10 are open");
+// many whole shifts: one legal room at a time, still opening, 6 s between lobby departures, crowds, 4 s of warning, 8 s per roll
+let steps=0;for(let n=1;n<=6;n++)for(let s=1;s<=60;s++){const g=M.newGame({night:n,seed:s*7919+n}),was={},out=[];run(g,guard(),g=>{for(const id of M.IDS){const t=g.th[id],o=was[id]||M.HOME[id];if(t.node!==o){assert(linked(o,t.node),id+" jumped "+o+" "+t.node);assert(t.ag,"a sleeping actor moved");if(o==="14")out.push(0);steps++}if(t.mv&&t.mv.k0===g.k&&t.node==="14")out.push(g.k);was[id]=t.node;if(id!=="brass")assert(t.node!=="01")}
+  assert(M.IDS.filter(i=>g.th[i].node==="01").length<=1);for(const r in M.ROOMS)assert(M.shots(g,r).length<=3,"more bodies than the picture can hold in "+r);if(M.IDS.some(i=>g.th[i].mv))assert(g.k>=150,"moved during the still opening")});
+  const d=out.filter(Boolean);for(let i=1;i<d.length;i++)assert(d[i]-d[i-1]>=60,"two departures too close")}
+ok(steps+" room changes in 360 shifts: one link at a time, 15 s of stillness, departures 6 s apart");
+// warnings
+let least=1e9;for(let n=1;n<=6;n++)for(let s=1;s<=60;s++){const g=M.newGame({night:n,seed:s*31+n});let l=0;run(g,guard(),g=>{for(const e of g.ev)if(e.n>l){l=e.n;if(e.k==="warn"){const t=g.th[e.who];least=Math.min(least,t.due-t.cueAt);if(e.side==="R")assert(!g.rear&&!g.reset,"rear strike while the blind cannot answer")}}})}assert(least>=40);ok("at least "+least/10+" s between the first clue and the strike, and never a rear strike during the reset");
+// the exact complaint: both sides, three bodies, the barrier never opens
+for(const id of["brass","pearl","diver"])for(const s of["W","E"]){const g=M.newGame({night:2,seed:5,ag:only(id)});M.force(g,id,s);M.step(g);M.step(g);assert.strictEqual(g.th[id].state,"approaching");M.act(g,act[s],1);const see=[];let held=0,t0=0;while(M.at(g,s)){const v=M.stance(g,s);assert(v&&v.id===id);if(!see.length||see.at(-1)!==v.f)see.push(v.f);if(g.th[id].state==="held"){held++;if(held===10){M.act(g,"lamp"+s,1);assert(g["lamp"+s],"lamp must work behind a closed barrier")}if(held===14)M.act(g,"lamp"+s,0)}if(g.th[id].state==="leaving"&&!t0)t0=g.k;M.step(g);assert(!g.result)}
+  assert.deepStrictEqual(see,["A","N","1","2","3"],id+s+see);assert(held>=20&&held<=41,"held "+held);assert(g.k-t0>=11&&g.k-t0<=13,"leaving took "+(g.k-t0));assert.strictEqual(M.stance(g,s),null);assert.strictEqual(g.bar[s],4);M.act(g,act[s],0);for(let i=0;i<60;i++)M.step(g);assert(!g.result)}
+ok("closed barrier: arriving, standing, turning, stepping away, empty. 2 to 4 s hold, 1.2 s exit, lamp works, safe to open after");
+// opening too early meets the same body the glass shows; a second body still covers the stripes
+{const g=M.newGame({night:2,seed:5,ag:only("brass")});M.force(g,"brass","W");M.step(g);M.step(g);M.act(g,"west",1);while(g.th.brass.state!=="held")M.step(g);M.act(g,"west",0);for(let i=0;i<9&&!g.result;i++)M.step(g);assert(g.result&&g.result.state==="opened too early")}
+{const g=M.newGame({night:5,seed:5});M.force(g,"brass","W");M.force(g,"pearl","E");g.warnAt=-1e9;for(let i=0;i<90;i++){M.step(g);if(M.at(g,"W"))M.act(g,"west",1);if(M.at(g,"E"))M.act(g,"east",1)}let solo=0;for(let i=0;i<400&&!g.result;i++){M.step(g);if(!M.at(g,"W")&&M.at(g,"E"))solo++}assert(solo>0,"one side never stayed taken while the other was empty")}
+ok("opening in its face is a breach; one pane can be empty while the other is taken");
+// retreat: two rooms back, 12 s of rest, never interrupted
+for(const id of M.IDS)for(const s in M.ROUTES[id]){const g=M.newGame({night:2,seed:8,ag:only(id)}),r=M.ROUTES[id][s];M.force(g,id,s);M.step(g);M.step(g);while(!g.th[id].mv){if(g.th[id].due-g.k===12)M.act(g,act[s],1);M.step(g);assert(!g.result,id+s)}const seen=[];while(g.th[id].state==="returning"){M.step(g);if(seen.at(-1)!==g.th[id].node)seen.push(g.th[id].node)}assert.deepStrictEqual(seen.filter(x=>x!==r.at(-1)),r.slice(-3,-1).reverse(),id+s+seen);const k=g.k;while(!g.th[id].mv&&g.k<k+4000)M.step(g);assert(g.k-k>=120-1,"rested "+(g.k-k))}
+ok("after a block: two rooms back, then 12 s of rest");
+// both wings stay possible after a retreat
+for(const id of["brass","pearl","diver"]){const sides=new Set();for(let s=1;s<=12;s++){const g=M.newGame({night:3,seed:s*77,ag:only(id,16)});let l=0;run(g,guard(),g=>{for(const e of g.ev)if(e.n>l){l=e.n;if(e.k==="warn")sides.add(e.side)}})}assert.strictEqual(sides.size,2,id)}ok("each of them can change wing during a night");
+// chances: aggression/20 every 8 s; sleeping ones never move; habits give one extra chance
+{let t=0,n=0;for(let s=1;s<=300;s++){const g=M.newGame({night:1,seed:s*13,custom:true,ag:only("brass",5)});let k=0;while(!g.th.brass.mv&&g.k<5000){M.step(g)}n++;t+=(g.k-150)/80}const mean=t/n;assert(mean>3&&mean<5.4,"mean rolls "+mean);const z=M.newGame({night:1,seed:4,ag:[0,0,0,0]});run(z);assert(z.result.win&&M.IDS.every(i=>z.th[i].node===M.HOME[i]))}
+{const count=rep=>{let n=0;for(let s=1;s<=40;s++){const g=M.newGame({night:4,seed:s*41,custom:true,ag:only("diver",3)});M.act(g,"monitor",1);let i=0;const A=["02","03","04"],B=Object.keys(M.ROOMS);while(!g.th.diver.mv&&g.k<5000){if(g.k%12===0){M.act(g,"cam",rep?A[i%3]:B[(i*5+(i/14|0))%14]);i++}M.step(g)}n+=g.k}return n/40};const a=count(1),b=count(0);assert(a<b*.75,"repeated "+a+" varied "+b);ok("the same camera round wakes the Diver sooner ("+Math.round(a/10)+" s against "+Math.round(b/10)+" s)")}
+// power
+{const g=M.newGame({night:1,seed:3,ag:[0,0,0,0]});for(let k=0;k<5399;k++){const on=(a,b)=>k>=a&&k<b;if(k===0)M.act(g,"monitor",1);if(k===1200)M.act(g,"monitor",0);if(k===1300)M.act(g,"west",1);g.rear=0;M.step(g);if(k===2196)M.act(g,"west",0)}
+ const D=M.DRAIN,calc=100-(540*D.base+120*D.monitor+90*D.gate+30*D.lamp+20*D.rear+8*D.repair);assert(Math.abs(calc-14)<1e-9,calc);ok("the brief's sum: 14.0 left")}
+{const g=M.newGame({night:1,seed:3,ag:[0,0,0,0]});run(g);assert(Math.abs(g.power-51.4)<.1)}
+// repair
+{const g=M.newGame({night:1,seed:2,ag:[0,0,0,0]});for(const r of M.CIRCUITS.B)g.fault[r]={c:"B",k:0};M.act(g,"cam","03");M.act(g,"monitor",1);const p=g.power;M.act(g,"repair",1);for(let i=0;i<10;i++)M.step(g);M.act(g,"repair",0);assert(g.fault["03"]&&Math.abs(p-g.power-(.09+.07+.25))<1e-6,"proportional power");M.act(g,"repair",1);for(let i=0;i<20;i++)M.step(g);assert(!Object.keys(g.fault).length);ok("letting go early cancels a repair and costs only the time held")}
+for(const n of[4,6]){for(let s=1;s<=30;s++){let f=0,at=0,l=0;run(M.newGame({night:n,seed:s*3}),guard(),g=>{for(const e of g.ev)if(e.n>l){l=e.n;if(e.k==="fault"){f++;at=g.k}}});if(at)assert(f===1&&at>1800,"night "+n+" faults "+f+" at "+at)}}ok("one circuit fault on nights 4 and 6, after 2 AM");
+// Patch's frozen tape
+{let fz=0;for(let s=1;s<=30;s++){const g=M.newGame({night:2,seed:s*19});run(g,guard(),g=>{if(g.freeze){fz++;assert(Array.isArray(g.freeze.snap));assert.strictEqual(M.stamp(g,g.freeze.k),M.stamp({...g,k:g.freeze.k}))}})}assert(fz>0);ok("Patch stops one tape; its clock stops with it")}
+// lobby exit in the middle of a step
+{const g=M.newGame({night:3,seed:5,ag:only("pearl")});while(!g.th.pearl.mv)M.step(g);const k=g.k,p=[];while(g.th.pearl.node==="14"){const n=M.shots(g,"14").find(x=>x.includes("pearl"));if(p.at(-1)!==n)p.push(n);assert.strictEqual(M.shots(copy(g),"14").join(),M.shots(g,"14").join());M.step(g)}assert.deepStrictEqual(p.map(x=>+x.at(-1)),[1,2,3,4,5,6,7,8]);assert(g.k-k===14+26);assert(!M.shots(g,"14").some(x=>x.includes("pearl")));assert(M.shots(g,"03").includes("r03_pearl"));assert.strictEqual(M.shots(g,"14").length,2);ok("Pearl leaves 14 in one piece: head, weight, six steps, 4.0 s, then she is in 03 and nowhere else")}
+// every picture a shift can ask for exists
+{const need=new Set(),dir=path.join(__dirname,"..","img","nightguard");for(let n=1;n<=6;n++)for(let s=1;s<=40;s++)run(M.newGame({night:n,seed:s*911+n}),s%3?guard():null,g=>{for(const r in M.ROOMS)for(const x of M.shots(g,r))need.add(x);for(const s of["W","E"]){const v=M.stance(g,s);if(v){need.add("B_"+s+"0_"+v.id+v.f);need.add("B_"+s+"1_"+v.id+v.f)}}});const gone=[...need].filter(n=>!BOX[n]||!fs.existsSync(path.join(dir,n+".webp")));assert(!gone.length,"missing pictures: "+gone.join(" "));ok(need.size+" different body pictures asked for, all present")}
+// sunrise first, hand-over, blackout
+{const g=M.newGame({night:6,seed:9});g.k=g.end-1;M.force(g,"brass","W");Object.assign(g.th.brass,{state:"approaching",due:g.end});M.step(g);assert(g.result.win);const a=M.newGame({night:5,seed:77}),b=copy(a);for(let i=0;i<2000;i++){M.step(a);M.step(b);if(i%100===0)Object.assign(b,copy(b))}assert.strictEqual(JSON.stringify(a),JSON.stringify(b));const h=M.newGame({night:6,seed:9});h.power=.001;M.step(h);assert(h.dead&&!M.act(h,"east",1)&&!M.act(h,"lampE",1));const k=h.k;run(h);assert(h.result.win||h.result.k-k>=100)}ok("sunrise wins a tie, a shift can be handed over, 10 s after the power dies");
+// duo: the raised monitor of one never kills the lamp of the other
+{const g=M.newGame({night:1,seed:1,duo:true});assert(g.monitor);assert(M.act(g,"lampW",1)&&M.act(g,"lampE",1));M.act(g,"cam","05");for(let i=0;i<30;i++)M.step(g);assert(g.lampW&&g.lampE);M.crew(g,false);assert(!g.monitor)}ok("two guards: camera work never switches off a lamp");
+// campaign order
+{let a=[1,1],n=1;while((a=M.nextNight(...a)))n++;assert.strictEqual(n,28)}ok("28 nights in one line");
+for(let n=1;n<=6;n++){let w=0,p=0,v=0;for(let s=1;s<=100;s++){const g=run(M.newGame({night:n,seed:s*7919}),guard(22));w+=g.result.win;p+=g.power;v+=g.blocked}console.log("    night "+n+": a guard reacting after 2.2 s wins "+w+" of 100, charge left "+(p/100).toFixed(0)+"%, "+(v/100).toFixed(1)+" visits")}
+console.log("ALL RULES HOLD")})().catch(e=>{console.error("FAILED",e);process.exit(1)});
