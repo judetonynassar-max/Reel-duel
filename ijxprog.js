@@ -1,0 +1,6 @@
+/* INSIDE JOB · version 2 · what a player keeps: different cases closed, games, wins, coins. Older progress stays where it is. */
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};export{LS};
+export function prog(J){let own=null;const me=()=>J?J.me:own||(own=LS("inside-prog")||{}),O=()=>{const m=me();if(!m.ij||typeof m.ij!=="object")m.ij={d:{},c:{}};m.ij.d=m.ij.d||{};m.ij.c=m.ij.c||{};return m.ij},save=()=>{J?J.save():LS("inside-prog",own)};
+  return{done:()=>O().x||{},/* once per finished game, however often the phone reloads. Alone with the computer it is a test */
+    close(pub,H){if(pub.ph!=="out"||pub.reh||pub.k==null)return null;const o=O();if(o.last===pub.mid)return{again:1};const caught=pub.out==="caught",won=H.role==="det"?caught:!caught,base=won?30000:2500;let coins=base;if(J){const g=J.grant("inside:"+pub.mid,base);if(!g){o.last=pub.mid;save();return{again:1}}coins=g.coins}
+      o.last=pub.mid;const c=o.c;c.n=(c.n|0)+1;if(won)c.nw=(c.nw|0)+1;if(pub.mode!=="cams"){o.x=o.x||{};o.x[pub.cs]=(o.x[pub.cs]|0)+1}const m=me();if(J){m.gs=m.gs&&typeof m.gs==="object"?m.gs:{};const g=m.gs.inside=m.gs.inside||{p:0,w:0,b:0,t:0};g.p++;if(won)g.w++;g.b=Math.max(g.b||0,Object.keys(o.d).length+Object.keys(o.x||{}).length)}save();return{coins,won}}}}
