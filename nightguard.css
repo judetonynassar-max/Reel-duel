@@ -2,7 +2,7 @@
 #ng{position:fixed;inset:0;background:#020805;color:#c8ffd4;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;--g:#6dff8a;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
 #ng *{box-sizing:border-box}#ng [hidden]{display:none!important}
 #ng .stage,#ng .stage canvas,#ng .ui{position:absolute;inset:0;width:100%;height:100%}#ng .stage .ov{pointer-events:none}
-#ng .ui.pass{pointer-events:none}#ng .ui.pass button,#ng .ui.pass .hit{pointer-events:auto}
+#ng .ui.pass{pointer-events:none}#ng .ui.pass button,#ng .ui.pass .map g[data-room]{pointer-events:auto}
 #ng button{font:700 14px/1.15 ui-monospace,Menlo,monospace;min-height:48px;min-width:48px;border:1.5px solid #3f9a58;background:#04120ad9;color:#c8ffd4;border-radius:3px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
 #ng button.on,#ng button.main{background:var(--g);color:#03140a;border-color:var(--g)}#ng button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #ng button.no{opacity:.5}#ng button small{display:block;font-weight:400;font-size:11px;margin-top:3px}
@@ -31,7 +31,7 @@
 #ng .left .side.w{left:auto;right:calc(118px + var(--r))}
 #ng .map{position:absolute;right:calc(10px + var(--r));bottom:calc(84px + var(--b));width:min(44vw,400px);height:min(62vh,300px);z-index:3}#ng .map svg{width:100%;height:100%;touch-action:none;overflow:visible}
 @media(orientation:portrait){#ng .map{left:12px;right:12px;width:auto;top:37%;bottom:calc(80px + var(--b));height:auto}}
-#ng .map g[data-room]{cursor:pointer}#ng .map g[data-room]:focus-visible rect{stroke:#fff;stroke-width:3}
+#ng .map g[data-room]{cursor:pointer;touch-action:none}#ng .map g[data-room]:focus-visible rect{stroke:#fff;stroke-width:3}
 #ng .tag{position:absolute;left:calc(16px + var(--l));bottom:calc(20px + var(--b));z-index:4;font-size:17px;font-weight:700;text-shadow:0 0 6px #000,0 0 2px #000}#ng .tag small{display:block;font-size:12px;font-weight:400}
 @media(orientation:portrait){#ng .tag{top:calc(34% - 48px);bottom:auto}}
 #ng .fix{position:absolute!important;left:calc(16px + var(--l));bottom:calc(84px + var(--b));z-index:5;background:#3a1408e6!important;border-color:#ff9a4a!important;color:#ffe0b8!important;touch-action:none;overflow:hidden}#ng .fix i{position:absolute;left:0;top:0;bottom:0;background:#ff9a4a66}@media(orientation:portrait){#ng .fix{left:50%;transform:translateX(-50%);bottom:auto;top:16%}}
