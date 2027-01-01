@@ -1,0 +1,798 @@
+{
+  "coordinates": "Local x,y fraction from upper left. C = camera, P = player. Props in listed order.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Control booth",
+      "metres": [
+        6,
+        4
+      ],
+      "portals": {
+        "W": 7,
+        "E": 8,
+        "N": 12
+      },
+      "props": [
+        "Desk",
+        "Relay rack",
+        "Fan",
+        "Convex mirror"
+      ],
+      "frame": "Sit centrally facing the mirror. Pan 68\u00b0 either way. A brass clock and two load needles remain visible below the viewing arc.",
+      "light": "Amber desk pool against blue spill. When the power dies, the emergency beacon traces the mirror edge once before fading.",
+      "sound": "Hear a relay click on input and a heavy stop only on full closure. If these sounds overlap, prioritize the stop.",
+      "play": "Read the rear reflection while switching from west to east. The sill must remain visible from center even at phone aspect ratios.",
+      "test": "Test all three attacks separately with the monitor raised. Lower it, confirm the correct lever is reachable, then verify that a blocked attack never enters the room.",
+      "propCentres": [
+        [
+          0.5,
+          0.65
+        ],
+        [
+          0.16,
+          0.5
+        ],
+        [
+          0.82,
+          0.5
+        ],
+        [
+          0.5,
+          0.14
+        ]
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ],
+      "target": [
+        0.5,
+        0.37
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Performance Pavilion",
+      "metres": [
+        18,
+        12
+      ],
+      "portals": {
+        "N": 14,
+        "W": 2,
+        "E": 3
+      },
+      "props": [
+        "Bandstand",
+        "Shell piano",
+        "Footlights",
+        "Rope rail"
+      ],
+      "frame": "Frame the empty center microphone between two painted waves. Hold enough headroom for the captain\u2019s hat and both exits.",
+      "light": "A sodium work lamp makes the tusks amber. When Brass leaves, the rocking microphone briefly crosses the empty spotlight.",
+      "sound": "One taut cable twang marks departure. Surf behind the stage is diffuse and never directional.",
+      "play": "Brass starts behind the shell piano. His shoulders turn toward the chosen wing before the next move. A dark stage alone gives no attack deadline.",
+      "test": "Seed both choices. Confirm the vacated spotlight and verify the next occupied feed agrees with the turn.",
+      "propCentres": [
+        [
+          0.5,
+          0.18
+        ],
+        [
+          0.16,
+          0.32
+        ],
+        [
+          0.49,
+          0.51
+        ],
+        [
+          0.84,
+          0.66
+        ]
+      ],
+      "origin": [
+        0.19,
+        0.92
+      ],
+      "target": [
+        0.59,
+        0.71
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Arcade Gallery",
+      "metres": [
+        14,
+        8
+      ],
+      "portals": {
+        "E": 1,
+        "S": 4
+      },
+      "props": [
+        "Pinball row",
+        "Dead CRT",
+        "Token bin",
+        "Prize sign"
+      ],
+      "frame": "Shoot along the cabinet faces. Leave a gap below the sign wide enough for a shoulder. Use the dead screen as a reflective surface.",
+      "light": "Broken cyan marquees pulse slowly. Brass appears in reflection before he passes the token bin.",
+      "sound": "A loose coin rolls in a long arc. Keep it distinct from Patch\u2019s rapid three-token warning.",
+      "play": "Brass carries momentum from the pavilion. Pearl can cross here after changing wings through 01. Reflections indicate presence only.",
+      "test": "Sample each arrival at low graphics quality. Substitute a baked reflection when real-time reflection is disabled.",
+      "propCentres": [
+        [
+          0.16,
+          0.28
+        ],
+        [
+          0.16,
+          0.65
+        ],
+        [
+          0.84,
+          0.42
+        ],
+        [
+          0.84,
+          0.15
+        ]
+      ],
+      "origin": [
+        0.79,
+        0.92
+      ],
+      "target": [
+        0.43,
+        0.37
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Carousel",
+      "metres": [
+        16,
+        14
+      ],
+      "portals": {
+        "W": 1,
+        "S": 5
+      },
+      "props": [
+        "Center hub",
+        "Sea horse",
+        "Ticket pole",
+        "Brake box"
+      ],
+      "frame": "Angle through two stationary poles. Preserve a vertical strip of visibility around the center hub for Pearl\u2019s long neck.",
+      "light": "Old ivory bulbs outline an unmoving ride. A swinging chain creates one narrow shifting shadow.",
+      "sound": "A single brake squeal marks movement. Leave room in the mix for ceramic clicks from the office.",
+      "play": "Pearl starts behind the sea horse. Brass may cross the farther lane. The silhouettes must read separately when both occupy the feed.",
+      "test": "Freeze two actors on opposite depth planes. Ensure neither hides the other or the selected-camera label.",
+      "propCentres": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.17,
+          0.2
+        ],
+        [
+          0.84,
+          0.65
+        ],
+        [
+          0.16,
+          0.79
+        ]
+      ],
+      "origin": [
+        0.28,
+        0.92
+      ],
+      "target": [
+        0.67,
+        0.37
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Prize Booth",
+      "metres": [
+        10,
+        7
+      ],
+      "portals": {
+        "N": 2,
+        "S": 7,
+        "W": 6
+      },
+      "props": [
+        "Ticket bins",
+        "Glass case",
+        "Soft toys",
+        "Side flap"
+      ],
+      "frame": "Look over the checkout shelf. Hold a clear diagonal from the workshop flap to the south doorway.",
+      "light": "Dusty red carnival lamps graze the counter. The hanging tickets lift toward the route in use.",
+      "sound": "A perforated ticket tears when a heavy visitor passes. A wet impact belongs to the Diver.",
+      "play": "West junction for the arcade and workshop. Seeing someone here means check 07 before committing scarce shutter power.",
+      "test": "Run both entries and verify each exit to 07. No teleport from 04 directly into the booth.",
+      "propCentres": [
+        [
+          0.84,
+          0.16
+        ],
+        [
+          0.5,
+          0.6
+        ],
+        [
+          0.84,
+          0.63
+        ],
+        [
+          0.16,
+          0.46
+        ]
+      ],
+      "origin": [
+        0.58,
+        0.92
+      ],
+      "target": [
+        0.32,
+        0.71
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Birthday Banquet",
+      "metres": [
+        18,
+        10
+      ],
+      "portals": {
+        "N": 3,
+        "S": 8,
+        "E": 10
+      },
+      "props": [
+        "Long table",
+        "Cake stand",
+        "Gift cart",
+        "Sea mural"
+      ],
+      "frame": "Shoot between two long table rows at a low diagonal. Keep the aquarium door above the gift cart in frame.",
+      "light": "Cold aquarium spill runs beneath a row of faded paper lanterns. Pearl\u2019s crown catches two small highlights.",
+      "sound": "Paper cups scratch along the cloth. A pressure release signals that the Diver has just left the aquarium.",
+      "play": "East staging area. Brass, Pearl and the Diver can approach separately. Use depth slots and defer a third arrival if the two readable slots are full.",
+      "test": "Force two simultaneous arrivals, then queue a third. The map must show only accepted occupants.",
+      "propCentres": [
+        [
+          0.25,
+          0.45
+        ],
+        [
+          0.25,
+          0.18
+        ],
+        [
+          0.75,
+          0.67
+        ],
+        [
+          0.75,
+          0.18
+        ]
+      ],
+      "origin": [
+        0.77,
+        0.92
+      ],
+      "target": [
+        0.59,
+        0.37
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Mechanical Workshop",
+      "metres": [
+        12,
+        9
+      ],
+      "portals": {
+        "N": 9,
+        "E": 4,
+        "S": 11
+      },
+      "props": [
+        "Lift bench",
+        "Parts cage",
+        "Oil drum",
+        "Tool board"
+      ],
+      "frame": "Point across the bench at the open parts cage. Frame a striped tail below the work surface, leaving the south threshold visible.",
+      "light": "A single white task lamp illuminates a missing outline on the tool board. Keep the oil drum matte.",
+      "sound": "Ratchet turns announce Patch waking. The Diver produces a deep metal groan that lasts twice as long.",
+      "play": "Patch starts beneath the lift. The Diver may pass toward the prize counter. A fault elsewhere never removes the mirror fallback.",
+      "test": "Trigger a fault as both actors exit. Validate that the Diver reaches 04 and Patch reaches 11.",
+      "propCentres": [
+        [
+          0.17,
+          0.34
+        ],
+        [
+          0.84,
+          0.24
+        ],
+        [
+          0.8,
+          0.66
+        ],
+        [
+          0.45,
+          0.12
+        ]
+      ],
+      "origin": [
+        0.18,
+        0.92
+      ],
+      "target": [
+        0.43,
+        0.37
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Western Corridor",
+      "metres": [
+        5,
+        16
+      ],
+      "portals": {
+        "N": 4,
+        "E": 0
+      },
+      "props": [
+        "Pipe stack",
+        "Grate",
+        "Handrail",
+        "Exit lamp"
+      ],
+      "frame": "Use a steep downward view down the long axis. Make the grate a distance marker. The final office threshold lies on the east wall.",
+      "light": "A cool strip light silhouettes approaching feet. Through the local lamp, a second shadow reaches the left door jamb.",
+      "sound": "A metal scrape pans to the left. A retreat clank occurs only after the attack resolves.",
+      "play": "This is the final west feed. Separate presence behind the grate from a committed approach across it. The local defense is the west shutter.",
+      "test": "Test an open door, an early closure and a late release. Only a fully closed shutter at impact blocks the breach.",
+      "propCentres": [
+        [
+          0.17,
+          0.17
+        ],
+        [
+          0.51,
+          0.45
+        ],
+        [
+          0.17,
+          0.7
+        ],
+        [
+          0.83,
+          0.32
+        ]
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ],
+      "target": [
+        0.67,
+        0.5
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Eastern Corridor",
+      "metres": [
+        6,
+        15
+      ],
+      "portals": {
+        "N": 5,
+        "W": 0
+      },
+      "props": [
+        "Drain",
+        "Glass strip",
+        "Pipe valve",
+        "Gate rail"
+      ],
+      "frame": "Aim over the valve toward the west-facing security gate. Crooked vertical lines in the glass distort the background only.",
+      "light": "Green paint reflects the inspection lamp. Condensation clears briefly around a passing helmet.",
+      "sound": "A drain gurgle anchors the room. Ceramic taps or helmet breaths move to the right during commitment.",
+      "play": "The glass can reveal Pearl before the lamp does. Use the gate when the threat crosses the rail. Leave the gate open for an empty reflection.",
+      "test": "Turn off reflections and verify the equivalent silhouette still appears. Confirm no west sound is used by an east attack.",
+      "propCentres": [
+        [
+          0.5,
+          0.15
+        ],
+        [
+          0.84,
+          0.48
+        ],
+        [
+          0.16,
+          0.31
+        ],
+        [
+          0.16,
+          0.73
+        ]
+      ],
+      "origin": [
+        0.19,
+        0.92
+      ],
+      "target": [
+        0.32,
+        0.5
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Storage Basement",
+      "metres": [
+        15,
+        10
+      ],
+      "portals": {
+        "E": 10,
+        "W": 6,
+        "S": 13
+      },
+      "props": [
+        "Flood mark",
+        "Boat crates",
+        "Floor pump",
+        "Low arch"
+      ],
+      "frame": "Observe the high water line from the stairwell. Keep an open lane between the crate stacks and the pump.",
+      "light": "Blue grey concrete. The pump lamp catches wet boot prints, which fade over three seconds.",
+      "sound": "A pump cycle ends with a hollow knock. Heavy boot impacts continue when the Diver is present.",
+      "play": "The Diver chooses this path to reach the west via the workshop. A stair to 13 connects the electrical service level.",
+      "test": "Check that the wet trail fades even after a camera change. Do not treat the trail as a second actor.",
+      "propCentres": [
+        [
+          0.16,
+          0.2
+        ],
+        [
+          0.8,
+          0.3
+        ],
+        [
+          0.16,
+          0.72
+        ],
+        [
+          0.52,
+          0.15
+        ]
+      ],
+      "origin": [
+        0.79,
+        0.92
+      ],
+      "target": [
+        0.59,
+        0.37
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Abandoned Aquarium",
+      "metres": [
+        20,
+        9
+      ],
+      "portals": {
+        "N": 14,
+        "W": 9,
+        "S": 5
+      },
+      "props": [
+        "Ray tank",
+        "Air hose",
+        "Service hatch",
+        "Rock arch"
+      ],
+      "frame": "Frame the curved tank edge and a cracked service hatch. The helmet should align with the arch when dormant.",
+      "light": "Desaturated green refraction on the floor. A vertical bubble column marks the beginning of a burst.",
+      "sound": "Two low pressure thumps precede the directional office warning. Do not reuse the ordinary bubble loop for this signal.",
+      "play": "The Diver starts here. The short south route leads to 05. The long west route passes 09, 06 and 04. Respect every intermediate node.",
+      "test": "Force both routes and inspect the event log for skipped nodes, including during a low frame rate.",
+      "propCentres": [
+        [
+          0.5,
+          0.2
+        ],
+        [
+          0.16,
+          0.56
+        ],
+        [
+          0.86,
+          0.64
+        ],
+        [
+          0.84,
+          0.16
+        ]
+      ],
+      "origin": [
+        0.28,
+        0.92
+      ],
+      "target": [
+        0.43,
+        0.37
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Maintenance Passage",
+      "metres": [
+        4,
+        13
+      ],
+      "portals": {
+        "W": 6,
+        "E": 13,
+        "S": 12
+      },
+      "props": [
+        "Cable reel",
+        "Duct seam",
+        "Tool tray",
+        "Service bell"
+      ],
+      "frame": "Look straight down a cramped cable run. The low tray shows the underside of Patch\u2019s dispenser.",
+      "light": "Amber utility cages form a vanishing line. A loose conduit trembles after a crossing.",
+      "sound": "Two quick ticks mark a feed fault. The final rear warning is a separate sequence of three coins.",
+      "play": "Patch passes to 12. On a fault the observer can hold Restore for two seconds. In solo the mirror remains a safe alternative.",
+      "test": "Release Restore halfway. Progress must cancel without clearing the fault. Repeat to completion and verify the correct camera returns.",
+      "propCentres": [
+        [
+          0.16,
+          0.18
+        ],
+        [
+          0.84,
+          0.72
+        ],
+        [
+          0.16,
+          0.55
+        ],
+        [
+          0.84,
+          0.35
+        ]
+      ],
+      "origin": [
+        0.58,
+        0.92
+      ],
+      "target": [
+        0.67,
+        0.37
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Rear Gallery",
+      "metres": [
+        8,
+        6
+      ],
+      "portals": {
+        "N": 11,
+        "S": 0
+      },
+      "props": [
+        "Blind guide",
+        "Wire mesh",
+        "Step stool",
+        "Mirror frame"
+      ],
+      "frame": "Look down the narrow sightline through the wire mesh toward the booth. Keep the blind guide aligned with the office reflection.",
+      "light": "A red maintenance bulb catches the brass tokens. On lock, the mesh disappears behind a physical slat.",
+      "sound": "Three rapid coins followed by a scrape give the rear warning. A short winding sound indicates reset.",
+      "play": "Time the blind for impact. A five-second hold spans the four-second warning if activated on cue. Prevent a new commitment during reset.",
+      "test": "Test at the exact end of a lock. Process impact before same-tick release and show the operator that reset has begun.",
+      "propCentres": [
+        [
+          0.17,
+          0.2
+        ],
+        [
+          0.49,
+          0.23
+        ],
+        [
+          0.17,
+          0.66
+        ],
+        [
+          0.84,
+          0.67
+        ]
+      ],
+      "origin": [
+        0.77,
+        0.92
+      ],
+      "target": [
+        0.32,
+        0.37
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Electrical Room",
+      "metres": [
+        9,
+        7
+      ],
+      "portals": {
+        "N": 9,
+        "W": 11
+      },
+      "props": [
+        "Fuse bank",
+        "Voltmeter",
+        "Ground mat",
+        "Bus bars"
+      ],
+      "frame": "Frame the mechanical dial and the outgoing corridor. Reserve the top third for fault lettering and a circuit number.",
+      "light": "Yellow safety paint and soft arcs behind insulated glass. Show a steady icon with every color change.",
+      "sound": "A transformer hum pitches down when load crosses the warning threshold. It never masks an entrance cue.",
+      "play": "This diagnostic camera displays the affected circuit and recovery status. No normal attack originates here. Restore also works on the failed tile.",
+      "test": "Force a fault while 13 is selected. The identifier must match the broken tile, including after a reconnect.",
+      "propCentres": [
+        [
+          0.18,
+          0.18
+        ],
+        [
+          0.52,
+          0.2
+        ],
+        [
+          0.44,
+          0.62
+        ],
+        [
+          0.84,
+          0.44
+        ]
+      ],
+      "origin": [
+        0.18,
+        0.92
+      ],
+      "target": [
+        0.59,
+        0.37
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Seaside Entrance",
+      "metres": [
+        14,
+        9
+      ],
+      "portals": {
+        "S": 1,
+        "E": 10
+      },
+      "props": [
+        "Turnstile",
+        "Ticket cage",
+        "Tide board",
+        "Rain glass"
+      ],
+      "frame": "Frame the ticket cage behind a wet turnstile. Keep the sea horizon level and the tide board legible.",
+      "light": "Moonlight on wet tiles. Increase the pale horizon band each hour so time passes visibly without a hard cut.",
+      "sound": "Surf and chain slap provide a quiet reference level. Never use a hard warning transient in this room.",
+      "play": "A safe establishing view of the connected public entrance. The tide board echoes current time. No standard enemy starts here.",
+      "test": "Compare midnight and the final minute with reduced motion enabled. Time must agree with the authoritative clock.",
+      "propCentres": [
+        [
+          0.16,
+          0.66
+        ],
+        [
+          0.82,
+          0.62
+        ],
+        [
+          0.5,
+          0.19
+        ],
+        [
+          0.84,
+          0.19
+        ]
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ],
+      "target": [
+        0.43,
+        0.37
+      ]
+    }
+  ],
+  "routes": {
+    "Brass west": [
+      1,
+      2,
+      4,
+      7,
+      0
+    ],
+    "Brass east": [
+      1,
+      3,
+      5,
+      8,
+      0
+    ],
+    "Pearl west": [
+      3,
+      1,
+      2,
+      4,
+      7,
+      0
+    ],
+    "Pearl east": [
+      3,
+      5,
+      8,
+      0
+    ],
+    "Patch rear": [
+      6,
+      11,
+      12,
+      0
+    ],
+    "Diver west": [
+      10,
+      9,
+      6,
+      4,
+      7,
+      0
+    ],
+    "Diver east": [
+      10,
+      5,
+      8,
+      0
+    ]
+  }
+}
