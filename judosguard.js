@@ -6,6 +6,26 @@
 (function(){
 const W=window,D=document,root=D.documentElement,ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}},json=s=>{try{return JSON.parse(s)}catch(e){return null}};
 
+/* ---------- 0. who is playing: the Judos login (login.html, judosjoin.js) ----------
+   judos-login   the name this phone is logged in with
+   judos-who     changes at every login and logout, so a page that was open before can not save the old player over the new one
+   judos-asked   the first question (I play Judos / I'm new) was answered here
+   judos-linked  the question for a room link was answered here */
+const WHO=ls("judos-who")||"";let leaving=false;
+W.JSTALE=()=>leaving||(ls("judos-who")||"")!==WHO;
+const stillMe=()=>{if(!leaving&&W.JSTALE()){leaving=true;location.reload()}};W.addEventListener("storage",e=>{if(e.key==="judos-who")stillMe()});W.addEventListener("pageshow",e=>{if(e.persisted)stillMe()});
+/* the player this phone already has, or null. Waits for the phone's own storage first: asking for a guest too early would log the player out */
+W.JUSER=async auth=>{if(auth.currentUser)return auth.currentUser;if(!auth.onAuthStateChanged)return null;const late={},u=await Promise.race([new Promise(r=>{let off=null,done=false;off=auth.onAuthStateChanged(x=>{if(done)return;done=true;r(x||null);setTimeout(()=>off&&off(),0)},()=>r(null))}),new Promise(r=>setTimeout(()=>r(late),9000))]);
+  if(u===late){if(ls("judos-login"))throw new Error("Judos could not read your login. Close it and open it again.");return null}
+  if(ls("judos-login")&&(!u||u.isAnonymous)){ls("judos-login",null);ls("judos-asked-save",null)}return u};
+(()=>{try{localStorage.setItem("judos-t","1");localStorage.removeItem("judos-t")}catch(e){return}
+  const q=new URLSearchParams(location.search),pg=location.pathname.split("/").pop(),main=!pg||pg==="index.html",app=navigator.standalone===true||(W.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  if(ls("judos-login")||ss("judos-live"))return;
+  const link=!q.has("tv")&&(/^#(bouta|kart|ensan|feud|ouwad|floor|sports|inside|oddone|wedding|golf|nightguard|shou|brain|draw|meme|duel|race|party|gn)=[a-z0-9]{4}$/i.test(location.hash)||(!main&&/^[a-z0-9]{4}$/i.test(q.get("room")||"")));
+  const go=to=>{leaving=true;location.replace("login.html"+(to?"?to="+encodeURIComponent(to):""))};
+  if(link){if(!app&&!ls("judos-linked"))go((main?"":pg)+location.search+location.hash)}
+  else if(main&&!location.search&&location.hash.length<2&&!ls("judos-asked")&&!ls("reelduel-profile"))go("")})();
+
 /* ---------- 1. the page stays still under a game ---------- */
 const GAMES=["avs","yk","bc","ehs","ff","rkw","ya","ow","tflr","spx","ij","ooo","wcx","ggw","ng","gnlive","yk-load","jrot"];
 const st=D.createElement("style");st.textContent="html{touch-action:manipulation;-webkit-text-size-adjust:100%}html.jgame,html.jgame body{overflow:hidden!important;overscroll-behavior:none;touch-action:pan-x pan-y}html.jgame body{position:fixed;left:0;right:0;width:100%}";(D.head||root).appendChild(st);

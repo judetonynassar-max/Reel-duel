@@ -3,7 +3,7 @@
 import * as M from "./ngsim.js?v=3";
 import {makeView,needs} from "./ngview.js?v=3";
 import * as X from "./ngsound.js?v=3";
-import * as N from "./ngnet.js?v=3";
+import * as N from "./ngnet.js?v=4";
 const {ROOMS,LINKS,NAMES,IDS,NIGHTS}=M,BASE=import.meta.url;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const STORY=[["Ticket stub","Admit one. 14 September 1998. On the back, in pencil: closing for the season at midnight. It never reopened."],["Work order 31","Fit a blind to the rear hatch. Reason given: something keeps taking the tokens out, and something keeps putting them back."],["Flooded service survey","Basement pumped dry at noon. By six the boot prints were back, walking away from the aquarium. One pair. Lead soles."],["Relay log, peak tide","Relays 2, 7 and 12 close by themselves every night the tide is high. Nobody is at the board. Somebody is at the door."],["Evacuation drill, automatic","The machines were never haunted. They were left on a drill: find the last person in the building and bring them out. You are the last person in the building."],["The final recording","\u201cIf you can hear this, the drill has ended. Captain Brass, Pearl, Patch, Diver: thank you. Stand down. Guard, you may go home.\u201d"]];

@@ -1,0 +1,48 @@
+// The Judos login: two phones, one player. Needs server.cjs (see README). A stand-in for the account service keeps names and numbers in memory.
+const L=require("./lib.cjs"),{launch,phone,tree,sleep,tap,NODRAW}=L,SHOT=process.env.SHOT;
+const acc=new Map(),byId=new Map();let n=0,fails=0;const ok=(c,t)=>{console.log((c?"ok   ":"FAIL ")+t);if(!c)fails++};
+const jwt=(u,a)=>["{}",JSON.stringify({user_id:u,sub:u,exp:9e9,iat:Math.floor(Date.now()/1000),auth_time:Math.floor(Date.now()/1000),firebase:{sign_in_provider:a&&a.email?"password":"anonymous"}})].map(s=>Buffer.from(s).toString("base64url")).join(".")+".x";
+const uidOf=t=>JSON.parse(Buffer.from(t.split(".")[1],"base64url")).user_id;
+async function ph(b,name,o={}){const p=await phone(b,name,{ask:true,dpr:1,...o});
+  await p.ctx.route(/identitytoolkit|securetoken/,async r=>{const u=r.request().url(),h={"access-control-allow-origin":"*","access-control-allow-headers":"*"};if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers:h});
+    let d={};try{d=JSON.parse(r.request().postData()||"{}")}catch(e){d=Object.fromEntries(new URLSearchParams(r.request().postData()||""))}
+    const bad=m=>r.fulfill({status:400,headers:h,json:{error:{code:400,message:m}}}),give=a=>r.fulfill({headers:h,json:{idToken:jwt(a.id,a),refreshToken:"R"+a.id,expiresIn:"3600",localId:a.id,email:a.email,displayName:a.nm}});
+    if(/accounts:signUp/.test(u)||/accounts:update/.test(u)){let a=d.idToken?byId.get(uidOf(d.idToken)):null;if(!a){a={id:"uid"+(++n)};byId.set(a.id,a)}if(d.email){if(acc.has(d.email)&&acc.get(d.email)!==a)return bad("EMAIL_EXISTS");a.email=d.email;acc.set(d.email,a)}if(d.password)a.pw=d.password;if(d.displayName)a.nm=d.displayName;return give(a)}
+    if(/signInWithPassword/.test(u)){const a=acc.get(d.email);return a&&a.pw===d.password?give(a):bad("INVALID_LOGIN_CREDENTIALS")}
+    if(/accounts:lookup/.test(u)){const a=byId.get(uidOf(d.idToken));return r.fulfill({headers:h,json:{users:[{localId:a.id,email:a.email,displayName:a.nm,createdAt:"1",lastLoginAt:"1",providerUserInfo:a.email?[{providerId:"password",email:a.email,federatedId:a.email,rawId:a.email}]:[]}]}})}
+    const id=(d.refresh_token||"").slice(1),a=byId.get(id);return r.fulfill({headers:h,json:{access_token:jwt(id,a),id_token:jwt(id,a),expires_in:"3600",refresh_token:"R"+id,user_id:id}})});
+  p.shot=async s=>{if(SHOT)await p.page.screenshot({path:SHOT+"/"+s+".png"})};
+  p.wait=(f,a,ms=40000)=>p.page.waitForFunction(f,a,{timeout:ms}).then(()=>true).catch(()=>false);p.text=()=>p.page.evaluate(()=>document.body.innerText.replace(/\s+/g," "));
+  p.pin=async x=>{for(const c of x){await p.page.click(`[data-n="${c}"]`);await sleep(30)}await sleep(450)};p.a=x=>p.page.click(`[data-a="${x}"]`);
+  p.who=()=>p.page.evaluate(()=>({uid:firebase.auth().currentUser&&firebase.auth().currentUser.uid,nick:JSON.parse(localStorage.getItem("reelduel-profile")||"{}").nick,jc:JSON.parse(localStorage.getItem("reelduel-profile")||"{}").jc,login:localStorage.getItem("judos-login")}));return p}
+const url=(p,re)=>p.wait(s=>new RegExp(s).test(location.href),re);
+(async()=>{const b=await launch(),V={width:390,height:844},H={width:844,height:390};
+ // A: an old player, without a login
+ const old={nick:"Jude",games:12,wins:5,xp:900,jc:4321,ut:Date.now()};
+ const A=await ph(b,"A",{vp:V,init:NODRAW});await A.ctx.addInitScript(p=>{if(!localStorage.getItem("seeded")){localStorage.setItem("seeded","1");localStorage.setItem("reelduel-profile",p)}},JSON.stringify(old));
+ await A.go("");ok(!/login/.test(A.page.url()),"an old player opens Judos and is not stopped");ok(await A.wait(()=>/Keep your avatar everywhere/.test((document.querySelector(".jsheet")||{}).innerText||"")),"the question comes once");const a0=await A.who();await A.shot("1-ask");
+ await A.page.click(".jsheet [data-j]");await url(A,"login");await A.wait(()=>document.getElementById("nm"));ok(await A.page.inputValue("#nm")==="Jude","the name is filled in");await A.shot("2-name");await A.a("ok");await A.shot("3-pin");
+ await A.pin("123456");ok(/Too easy/.test(await A.text()),"123456 is refused");await A.pin("482913");ok(/Once more/.test(await A.text()),"numbers are asked twice");await A.pin("482914");ok(/not the same/.test(await A.text()),"two different numbers are refused");await A.pin("482913");await A.pin("482913");ok(await A.wait(()=>/Done, Jude/.test(document.body.innerText)),"login created");await A.shot("4-done");
+ await A.a("go");await A.wait(()=>window.JLOGIN&&window.firebase&&firebase.auth().currentUser);await sleep(4000);const a1=await A.who();ok(a1.uid===a0.uid&&a1.login==="Jude"&&a1.jc===4321,"same player, same coins after creating it "+JSON.stringify(a1));
+ const au=await A.page.evaluate(()=>firebase.auth().currentUser.isAnonymous);ok(au===false,"Judos does not swap the login for a guest");
+ // B: a browser that never saw Judos, from a QR code, sideways
+ const B=await ph(b,"B",{vp:H,init:NODRAW});await B.go("#golf=ABCD");ok(await url(B,"login\\.html\\?to="),"a QR link asks first");await B.wait(()=>/Already have Judos/.test(document.body.innerText));ok(/Golf Gone Wild/.test(await B.text())&&/ABCD/.test(await B.text()),"it shows the game and the code");await B.shot("5-linked-h");
+ await B.a("in");await B.page.fill("#nm","jUDE ");await B.a("ok");await B.shot("6-pin-h");await B.pin("111222");ok(/not right/.test(await B.text()),"wrong numbers are refused");await B.pin("482913");ok(await url(B,"^((?!login).)*$"),"logged in and on to the room");await B.wait(()=>window.firebase&&firebase.apps.length&&firebase.auth().currentUser);await sleep(5000);const b1=await B.who();ok(b1.uid===a0.uid&&b1.nick==="Jude"&&b1.jc===4321,"the other phone is the same player "+JSON.stringify(b1));
+ ok(await B.page.evaluate(()=>!!document.getElementById("ggw")||/golf/i.test(document.body.innerText)),"the golf game opens");
+ // C: new, from a QR code; then somebody else's name
+ const C=await ph(b,"C",{vp:V,init:NODRAW});await C.go("yaard.html?room=WXYZ");ok(await url(C,"login"),"a game page of its own asks too");await C.wait(()=>document.querySelector("[data-a=new]"));await C.shot("7-linked-v");await C.a("new");ok(await url(C,"yaard\\.html\\?room=WXYZ"),"a new player goes straight to the room");await C.go("yaard.html?room=WXYZ");await sleep(800);ok(!/login/.test(C.page.url()),"and is not asked again");
+ // D: first time on the home screen
+ const D=await ph(b,"D",{vp:V,init:NODRAW});await D.go("");ok(await url(D,"login"),"the first opening shows two doors");await D.wait(()=>document.querySelector(".door"));await sleep(300);await D.shot("8-doors-v");await D.page.setViewportSize(H);await D.shot("9-doors-h");await D.page.setViewportSize(V);await D.a("new");await D.wait(()=>window.JLOGIN&&firebase.auth().currentUser);ok(!/login/.test(D.page.url()),"I'm new opens Judos");await sleep(5000);
+ await D.go("login.html?m=save");await D.wait(()=>document.getElementById("nm"));await D.page.fill("#nm","JUDE");await D.a("ok");await D.pin("730518");await D.pin("730518");ok(await D.wait(()=>/already has that name/.test(document.body.innerText)),"a name can not be taken twice");
+ // Join game: a room made by A is found by its code
+ await A.page.evaluate(()=>firebase.database().ref("rooms/kart-qzqz/x1").set({by:firebase.auth().currentUser.uid,p:"{}",t:firebase.database.ServerValue.TIMESTAMP}));
+ await D.go("");await D.wait(()=>window.firebase&&firebase.apps.length&&firebase.auth().currentUser&&!document.getElementById("jsplash"));await D.shot("10-home");await D.page.click("#hjoin");await D.wait(()=>document.querySelector(".jjn"));await D.shot("11-join-v");await D.page.setViewportSize(H);await D.shot("12-join-h");await D.page.setViewportSize(V);
+ await D.page.fill(".jjn input","ZZZZ");ok(await D.wait(()=>/No open room/.test(document.querySelector(".jjn").innerText)),"an unknown code says so");
+ const was=await D.who();await D.page.evaluate(()=>{window.__mark=1});await D.page.fill(".jjn input","QZQZ").catch(()=>{});ok(await D.wait(()=>!window.__mark,null),"a real code opens the game");await D.wait(()=>window.JUDOS&&JUDOS.autoJoin);ok(await D.page.evaluate(()=>JUDOS.autoJoin&&JUDOS.autoJoin.g==="kart"),"and it is Yalla Kart");await D.wait(()=>firebase.auth().currentUser);ok((await D.who()).uid===was.uid,"with the same avatar");
+ // settings and logout
+ await A.go("login.html?m=me");await A.wait(()=>document.querySelector("[data-a=pin]"));await A.shot("13-me");await A.a("pin");await A.pin("482913");await A.wait(()=>/New numbers/.test(document.body.innerText));await A.pin("905172");await A.pin("905172");ok(await A.wait(()=>/are changed/.test(document.body.innerText)),"numbers can be changed");
+ await A.a("out");await A.a("yes");ok(await A.wait(()=>document.querySelector(".door")),"log out shows the two doors");ok(await A.page.evaluate(()=>!localStorage.getItem("reelduel-profile")),"and the player left this phone");
+ await A.a("in");await A.page.fill("#nm","Jude");await A.a("ok");await A.pin("905172");await A.wait(()=>window.JLOGIN&&window.firebase&&firebase.auth().currentUser);await sleep(5000);const a2=await A.who();ok(a2.uid===a0.uid&&a2.jc===4321,"and comes back with everything "+JSON.stringify(a2));
+ await A.page.evaluate(()=>document.querySelector("#mechip").click());await sleep(2500);await A.page.evaluate(()=>{const e=document.querySelector('a[href^="login.html"]');e&&e.scrollIntoView({block:"center"})});await A.shot("14-me-page");ok(/Logged in as Jude/.test(await A.text()),"the Me page shows the login");
+ for(const p of[A,B,C,D])if(p.errs.length)console.log(p.name,[...new Set(p.errs)].slice(0,6));
+ await b.close();console.log(fails?fails+" FAILED":"ALL GOOD");process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});

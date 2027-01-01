@@ -7,7 +7,7 @@ import * as BK from "./flbank.js?v=5";
 import {makeStudio,drawPic} from "./flstudio.js?v=8";
 import * as SND from "./flsound.js?v=1";
 import * as PR from "./flprog.js?v=2";
-import * as NET from "./flnet.js?v=1";
+import * as NET from "./flnet.js?v=2";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),$h=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
 const ico={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',back:'<path d="M15 5l-7 7 7 7"/>',one:'<circle cx="12" cy="7" r="4"/><path d="M4 21l3-7h10l3 7"/>',two:'<circle cx="8" cy="7" r="3.4"/><circle cx="17" cy="8" r="2.8"/><path d="M2 20l2-7h8l2 7M15 13h5l2 7"/>',bot:'<path d="M5 8h14l2 3v8H3v-8zM12 8V4M8 13v2M16 13v2"/>',keep:'<path d="M5 11h14v10H5zM8 11V7l4-4 4 4v4"/>',swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',go:'<path d="M4 12h15M13 6l6 6-6 6"/>',home:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',eye:'<path d="M2 12l5-5h10l5 5-5 5H7z"/><circle cx="12" cy="12" r="2.6"/>',tv:'<path d="M3 5h18v12H3zM8 21h8"/>',door:'<path d="M5 3h10v18H5zM15 12h6M18 9l3 3-3 3"/>'},svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
 const NAMES=["Zeina","Karim","Maya","Ziad","Lea","Sami","Tala","Omar","Yara","Rami","Nour","Joe","Dana","Elie","Sara","Marc","Hiba","Paul","Rita","Fadi","Lara","Tony","Nadine","Hadi","Mira"],HAIR=["short","long","afro","bob","curly","bun","ponytail","slick","none"],TOPS=["tee","hoodie","polo","sweat","flannel","shirtw","jersey","stripes","tank"];

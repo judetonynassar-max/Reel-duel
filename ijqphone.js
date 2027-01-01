@@ -2,7 +2,7 @@
    the page of the thief looks like everybody else's from a metre away. */
 import {FACTS,TALES,CFG} from "./ijqcore.js?v=1";
 import {play,NAMES} from "./ijqgame.js?v=1";
-import * as NET from "./ijnet.js?v=2";
+import * as NET from "./ijnet.js?v=3";
 import {esc,mm} from "./ijui.js?v=1";
 export const PHQ={lobby:"Lobby",intro:"The case",role:"Your secret",game:"Quick!",clue:"The clue",swap:"The clue",line:"The line-up",talk:"Talk",vote:"Vote",result:"The vote",end:"The truth",out:"Case closed"};
 export async function phone(root,o){const{P:PR,set}=o;let alive=true,room=null,S=null,H=null,scr=true,html="",pick=null,gm=null,gmid=0,pay=null,rdy=0,note="",noteT=0,holding=false,scale=0,sentV=-1;const faces=[],L=[],on=(t,e,f,q)=>{t.addEventListener(e,f,q);L.push(()=>t.removeEventListener(e,f,q))},now=NET.now;

@@ -8,6 +8,7 @@ async function phone(b,name,o={}){const uid=o.uid||"u"+(++n)+"_"+name;const ctx=
     if(/accounts:lookup/.test(u))return r.fulfill({json:{users:[{localId:uid,createdAt:"1",lastLoginAt:"1"}]},headers:{"access-control-allow-origin":"*"}});
     if(/securetoken/.test(u))return r.fulfill({json:{access_token:jwt(uid),id_token:jwt(uid),expires_in:"3600000",refresh_token:"r",user_id:uid},headers:{"access-control-allow-origin":"*"}});
     return r.abort()});
+  if(!o.ask)await ctx.addInitScript(()=>{try{for(const k of["judos-asked","judos-linked","judos-asked-save"])localStorage.setItem(k,"1")}catch(e){}});
   if(o.init)await ctx.addInitScript(o.init);
   const page=await ctx.newPage(),errs=[];page.on("pageerror",e=>errs.push(String(e.stack||e).slice(0,500)));page.on("console",m=>{if(m.type()==="error"&&!/ERR_FAILED|Failed to load resource/.test(m.text()))errs.push("C "+m.text().slice(0,300))});page.on("crash",()=>errs.push("CRASH"));page.on("response",r=>{if(r.status()===404)errs.push("404 "+r.url())});
   return{name,uid,ctx,page,errs,go:h=>page.goto(BASE+(h||""),{waitUntil:"domcontentloaded",timeout:90000})}}

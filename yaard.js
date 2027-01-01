@@ -13,7 +13,7 @@ import {makeRules} from "./yarules.js?v=2";
 import {SYM,SYC,TOYS} from "./yaarena.js?v=2";
 import {shape} from "./yadraw.js?v=3";
 import {theme} from "./yapop.js?v=1";
-import * as NET from "./yanet.js?v=4";
+import * as NET from "./yanet.js?v=5";
 import {Lag} from "./jnet.js?v=1";
 import * as SND from "./yasound.js?v=3";
 const DT=1/120,{sin,cos,hypot,PI,min,max,abs}=Math,TAU=PI*2,ang=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI},ease=(r,dt)=>1-Math.exp(-r*dt),clamp=(v,a,b)=>v<a?a:v>b?b:v;

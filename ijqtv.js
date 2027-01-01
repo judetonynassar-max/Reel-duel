@@ -1,9 +1,9 @@
 /* INSIDE JOB · QUICK CASE · the shared screen. Three places in one round: the camera room while everybody plays, the line-up when the clue arrives, the evidence board to argue.
    Everything drawn here comes from pub(), never from the dealer's own notes. */
 import {Quick,FACTS,TALES,CFG} from "./ijqcore.js?v=1";
-import {PHQ} from "./ijqphone.js?v=2";
+import {PHQ} from "./ijqphone.js?v=3";
 import {NAMES} from "./ijqgame.js?v=1";
-import * as NET from "./ijnet.js?v=2";
+import * as NET from "./ijnet.js?v=3";
 import * as SND from "./ijsound.js?v=2";
 import {esc,mm,LS} from "./ijui.js?v=1";
 const BOTS=[{skin:2,hair:"short",hc:"#2A1C16",fh:"stubble",ey:6,mt:4},{skin:1,hair:"bob",hc:"#7A1F2B",ey:7,mt:2},{skin:3,hair:"curly",hc:"#141414",ey:11,glasses:"round",mt:3},{skin:0,hair:"long",hc:"#54301F",ey:8,mt:7}],SUITS=[0,"uniform",2,3,"shirt",5,"suit",1,4,"plain"];

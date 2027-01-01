@@ -17,7 +17,7 @@ export async function unlock(key,s,tag){const[a,b]=String(s).split("."),p=new Ui
 export function make(fbOf=()=>globalThis.firebase){let F=null,off=0;
   const now=()=>Date.now()+off;
   async function init(){if(F)return F;const fb=fbOf();if(!fb)throw new Error("Couldn't load the online part. Check your internet and reload.");if(!globalThis.crypto||!crypto.subtle)throw new Error("This browser can't keep secrets. Open Judos with https, in Chrome or Safari.");if(!fb.apps.length)fb.initializeApp(CONFIG);
-    const u=fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,SLOW)).user,db=fb.database();await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000,SLOW).catch(()=>{});return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP}}
+    const u=(globalThis.JUSER&&await globalThis.JUSER(fb.auth()))||fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,SLOW)).user,db=fb.database();await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000,SLOW).catch(()=>{});return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP}}
   /* code "" opens a new room. meta: what the others see of me. cb: peers(), state(p,o), hand(o), act(p,m), online(v), error(s). check(metas): a reason not to enter.
      ghost: my own record from before a reload, if it is still lying there */
   async function enter(code,meta,cb,{check,ghost}={}){const f=await init(),fresh=!code;let ref,first={};

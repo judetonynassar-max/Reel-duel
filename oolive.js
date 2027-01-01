@@ -4,7 +4,7 @@
 import {Engine,why,sugImp,T,DEFSET} from "./oocore.js?v=2";
 import {makeBots} from "./oobots.js?v=1";
 import * as BK from "./oobank.js?v=2";
-import {cleanCode} from "./oonet.js?v=1";
+import {cleanCode} from "./oonet.js?v=2";
 const SILENT=9000,NAMES=["Maya","Karim","Lea","Ziad","Tala","Sami","Yara","Rami","Nour","Elie","Dana","Marc","Hiba","Fadi","Lara","Tony"];
 /* me(): {nm,look,x cosmetics,tier,sk how good the person was lately}. hist(): what I have played. packs(): my own words. studios(): what my match may use */
 export class Live{constructor({net,on,me,hist,packs,studios,clock,solo}){Object.assign(this,{net,on,me,hist:hist||(()=>""),packs:packs||(()=>[]),studios:studios||(()=>["ivory"])});this.solo=!!solo;this.set={...DEFSET};this.room=null;this.E=null;this.S=null;this.my=null;this.sess=BK.session();this.dead=new Set();this.H=new Map();this.acks={};this.Q=[];this.n=0;this.sT=0;this.lt=0;this.off=0;this.clock=clock||(()=>performance.now());this.last=this.clock();this.tm=setInterval(()=>this.tick(),100);this.tv=false;this.gone=false}
