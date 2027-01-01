@@ -1,4 +1,4 @@
-import {accept,active,advance,complete,voting,cueFor} from './gnschool-day.js?v=34'
+import {accept,active,advance,complete,voting,cueFor} from './gnschool-day.js?v=35'
 export function playBots(day,fraction=1,manual=false){
  const {kind,q}=day.phase
  if(!active(kind))return false
@@ -18,7 +18,7 @@ export function playBots(day,fraction=1,manual=false){
    return
   }else{
    const right=day.order.indexOf(0)
-   value=Math.random()<.92-q*.035?right:(right+1+Math.floor(Math.random()*3))%4
+   value=(day.script?(day.script==='all'||day.script==='one'&&i===3):Math.random()<.92-q*.035)?right:(right+1+Math.floor(Math.random()*3))%4
   }
   changed=accept(day,p.id,value)||changed
  })
