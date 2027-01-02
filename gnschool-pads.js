@@ -1,13 +1,12 @@
 // Pages that stay open on a student's phone: exam papers, the drawing exam and the games under the desk.
-import {looking,turnAt,GRACE,plain} from './gnschool-lecture.js?v=36'
-import {lectureMap,bingoWords} from './gnschool-script.js?v=36'
-import {part,ink,INKS,PEN,ROUNDS} from './gnschool-animal.js?v=36'
+import {looking,GRACE,plain} from './gnschool-lecture.js?v=37'
+import {part,ink,INKS,PEN,ROUNDS} from './gnschool-animal.js?v=37'
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 const handed='<div class="lockbox ok"><b>Handed in</b><small>Look up. Watch the others suffer.</small></div>'
 // ctx: {v(),seat,t(),paused(),send(data),mem,save(),face(),look(),teacher(),buzz()}
 export function pad(root,ctx){
  const {kind,c}=ctx.v().phase
- return kind==='exam'?(c===1?essay:sheet)(root,ctx):kind==='draw'?draw(root,ctx):c===0?bingo(root,ctx):c===5?runner(root,ctx):table(root,ctx)
+ return kind==='exam'?(c===1?essay:sheet)(root,ctx):kind==='draw'?draw(root,ctx):c===5?runner(root,ctx):table(root,ctx)
 }
 function paperBase(root,ctx,blank,html){
  const m=ctx.mem;m.a??=blank;let dirty=false,at=0,sure=false
@@ -33,7 +32,7 @@ function draw(root,ctx){
  const push=()=>{dirty=false;at=Date.now();ctx.send({lines:m.lines,done:!!m.done});ctx.save()}
  function page(){
   if(isDone()){root.innerHTML='<h2>'+esc(p.n)+'</h2>'+handed;return}
-  root.innerHTML='<div class="sketch"><p class="dq">'+esc(p.q)+'</p><div class="easel"><canvas aria-label="Draw here"></canvas></div><div class="inks">'+INKS.map((x,i)=>'<button data-ink="'+i+'" aria-label="Colour '+(i+1)+'" class="'+(i===m.c?'on':'')+'" style="--i:'+x+'"></button>').join('')+'<button data-undo>Undo</button><button data-hand class="go">Hand in</button></div></div>'
+  root.innerHTML='<div class="sketch"><p class="dq">'+esc(ctx.v().asks?.[id]||p.q)+'</p><div class="easel"><canvas aria-label="Draw here"></canvas></div><div class="inks">'+INKS.map((x,i)=>'<button data-ink="'+i+'" aria-label="Colour '+(i+1)+'" class="'+(i===m.c?'on':'')+'" style="--i:'+x+'"></button>').join('')+'<button data-undo>Undo</button><button data-hand class="go">Hand in</button></div></div>'
   cv=root.querySelector('canvas');g=cv.getContext('2d');fit()
   cv.onpointerdown=e=>{if(ctx.paused()||isDone())return;e.preventDefault();cv.setPointerCapture?.(e.pointerId);live={c:m.c,p:pt(e)};m.lines.push(live);paint()}
   cv.onpointermove=e=>{if(!live)return;e.preventDefault();for(const x of e.getCoalescedEvents?.()||[e]){const q=pt(x),n=live.p.length;if(Math.hypot(q[0]-live.p[n-2],q[1]-live.p[n-1])>=2.5)live.p.push(...q)}paint()}
@@ -68,23 +67,14 @@ function desk(root,ctx,head,html,press){
  const sync=()=>{const h=html();if(h!==last){last=h;box.innerHTML=h}}
  sync();return {sync,tick(){},stop(){clearTimeout(off)},send,box,blocked}
 }
-function bingo(root,ctx){
- const m=ctx.mem;m.marks??=[]
- const words=lectureMap('maya-lecture',ctx.v().talk.rec).words,all=()=>new Set([...m.marks,...(ctx.v().bingo.marks[ctx.seat]||[])])
- const D=desk(root,ctx,'Tap a word <b>after</b> Ms. Maya says it. First full row wins +10.',()=>{const b=ctx.v().bingo,mine=all(),won=b.won&&ctx.v().roster.find(x=>x.id===b.won);return '<div class="bingo" dir="rtl">'+b.cards[ctx.seat].map(i=>'<button data-i="'+i+'" class="'+(mine.has(i)?'on':'')+'">'+esc(bingoWords[i])+'</button>').join('')+'</div><p class="said">'+(won?(b.won===ctx.seat?'Bingo! +10':esc(won.nm)+' got Bingo'):'')+'</p>'},(b,send)=>{
-  const i=+b.dataset.i,k=ctx.v().talk;if(all().has(i))return
-  if(words[i]*k.speech<=turnAt(k,ctx.t()).spoken+.3){m.marks.push(i);ctx.buzz(20);send({marks:m.marks});D.sync()}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}
- })
- return D
-}
 const KEYS=[...'ابتثجحخدذرزسشصضطظعغفقكلمنهويءؤئ']
 function table(root,ctx){
  const m=ctx.mem,nm=id=>esc(ctx.v().roster.find(x=>x.id===id)?.nm),mine=()=>ctx.v().games.find(g=>g.ids.includes(ctx.seat)),g0=mine(),xo=g0.type==='xo'
  const html=()=>{
   const g=mine(),me=g.ids.indexOf(ctx.seat),o=g.over
   if(xo){
-   const msg=o?(o.won<0?'Draw! +2 each':o.won===me?'You win! +5':nm(g.ids[o.won])+' wins'):g.turn===me?'Your turn':'Waiting for '+nm(g.ids[g.turn])
-   return '<p class="vs">You are <b class="m'+me+'">'+'XO'[me]+'</b> against '+nm(g.ids[1-me])+'</p><div class="xo '+(g.turn===me&&!o?'my':'')+'">'+g.b.map((x,i)=>'<button data-i="'+i+'" class="m'+x+(o?.line?.includes(i)?' hit':'')+'" aria-label="Square '+(i+1)+'"'+(x>=0?' disabled':'')+'>'+(x<0?'':'XO'[x])+'</button>').join('')+'</div><p class="said">'+msg+'</p>'
+   const side=g.p.indexOf(me),who=i=>nm(g.ids[g.p[i]]),msg=o?(o.won<0?'Draw! +2 each':o.won===side?'You win! +5':who(o.won)+' wins'):side<0?'You play the winner':g.turn===side?'Your turn':'Waiting for '+who(g.turn)
+   return '<p class="vs">'+(side<0?who(0)+' against '+who(1):'You are <b class="m'+side+'">'+'XO'[side]+'</b> against '+who(1-side))+'</p><div class="xo '+(g.turn===side&&!o?'my':'')+'">'+g.b.map((x,i)=>'<button data-i="'+i+'" class="m'+x+(o?.line?.includes(i)?' hit':'')+'" aria-label="Square '+(i+1)+'"'+(x>=0?' disabled':'')+'>'+(x<0?'':'XO'[x])+'</button>').join('')+'</div><p class="said">'+msg+'</p>'
   }
   const picker=g.ids[g.picker],isP=me===g.picker,miss=g.miss.length
   const track='<div class="walk" role="img" aria-label="The teacher is '+(6-miss)+' steps away"><i class="chr"></i>'+[0,1,2,3,4,5].map(i=>'<u style="left:'+(14+i*12)+'%"></u>').join('')+'<span style="left:'+(78-miss*12)+'%">'+(ctx.teacher()?'<img alt="" src="'+ctx.teacher()+'">':'!')+'</span></div>'
@@ -94,21 +84,23 @@ function table(root,ctx){
   }
   return track+(isP?'<p class="said">Pick a secret word</p><div class="pickword" dir="rtl">'+g.opts.map((w,i)=>'<button data-i="'+i+'">'+esc(w)+'</button>').join('')+'</div>':'<p class="said">'+nm(picker)+' is picking a word</p>')
  }
- const D=desk(root,ctx,xo?'X and O. Win +5, draw +2.':'Hangman. Six wrong letters and the teacher arrives.',html,(b,send)=>{
+ const D=desk(root,ctx,xo?'X and O. Win +5, draw +2. Don’t get caught.':'Hangman. Six wrong letters and the teacher arrives.',html,(b,send)=>{
   const g=mine(),me=g.ids.indexOf(ctx.seat);if(g.over)return
   // One move at a time: wait until the TV has answered the last one.
-  const stamp=JSON.stringify([g.round,g.b,g.hit,g.miss,!!g.mask]);if(m.wait===stamp&&Date.now()-m.waitAt<2500)return
+  const stamp=JSON.stringify([g.round,g.p,g.b,g.hit,g.miss,!!g.mask]);if(m.wait===stamp&&Date.now()-m.waitAt<2500)return
   let v=null
-  if(xo){if(g.turn===me)v=+b.dataset.i}else if(b.dataset.k){if(g.turn===me&&g.mask)v=b.dataset.k}else if(me===g.picker){v=+b.dataset.i;m.word=g.opts[v]}
+  if(xo){if(g.p.indexOf(me)===g.turn)v=+b.dataset.i}else if(b.dataset.k){if(g.turn===me&&g.mask)v=b.dataset.k}else if(me===g.picker){v=+b.dataset.i;m.word=g.opts[v]}
   if(v==null)return;m.wait=stamp;m.waitAt=Date.now();m.n=Math.max(m.n,Math.floor(Date.now()/1000)-1767000000)+1;ctx.buzz(20);b.classList.add('pressed');send({act:{n:m.n,v}})
  })
  return D
 }
-/* ---------- no wifi: the runner ---------- */
+/* ---------- the runner ---------- */
+// Older phones have no rounded rectangles in their canvas.
+if(typeof CanvasRenderingContext2D!=='undefined')CanvasRenderingContext2D.prototype.roundRect??=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()}
 function runner(root,ctx){
  const m=ctx.mem;m.best??=0;let raf,last=0,sentAt=0,y=0,vy=0,dist=0,down=0,obs=[],next=9,cv,g,img,stop=false,sent=0
  const jump=()=>{if(down>0){if(down<.1)return;return}if(y<=.02)vy=7.4}
- const D=desk(root,ctx,'The wifi is dead. Tap to jump. Longest run wins +10.',()=>'<canvas class="run" aria-label="Tap to jump"></canvas><p class="said"><span data-now>0 m</span> <span data-best></span></p>',()=>jump())
+ const D=desk(root,ctx,'Under the desk. Tap to jump. Longest run wins +10.',()=>'<canvas class="run" aria-label="Tap to jump"></canvas><p class="said"><span data-now>0 m</span> <span data-best></span></p>',()=>jump())
  cv=root.querySelector('canvas');g=cv.getContext('2d')
  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width){cv.width=r.width*d;cv.height=r.height*d}};fit();const ro=new ResizeObserver(fit);ro.observe(cv)
  const key=e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();if(!e.repeat&&!D.blocked())jump()}};window.addEventListener('keydown',key)
@@ -146,7 +138,7 @@ function runner(root,ctx){
   const f=ctx.face();if(f&&(!img||img.dataset.s!==f)){img=new Image();img.dataset.s=f;img.src=f}
   if(img?.complete&&img.naturalWidth)g.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*.78,-u*.82,-u*2.52,u*1.64,u*1.28);else{g.fillStyle=skin;g.strokeStyle='#24222e';g.lineWidth=u*.07;g.beginPath();g.arc(0,-u*1.75,u*.5,0,7);g.fill();g.stroke()}
   g.restore()
-  if(down>0){g.fillStyle='#24222e';g.font=u*.62+'px "Lilita One",sans-serif';g.textAlign='center';g.fillText('Ouch! Again…',W*.6,H*.36)}
+  if(down>0){g.fillStyle='#24222e';g.font=u*.62+'px "Lilita One",sans-serif';g.textAlign='center';g.fillText('Ouch! Again…',W*.5,H*.2,W*.9)}
   const a=root.querySelector('[data-now]'),b=root.querySelector('[data-best]');if(a){a.textContent=Math.floor(dist)+' m';b.textContent='Best '+m.best+' m'}
  }
  raf=requestAnimationFrame(frame)

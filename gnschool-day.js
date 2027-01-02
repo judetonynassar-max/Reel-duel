@@ -1,8 +1,10 @@
-import {lessons,prompts,extras} from './gnschool-questions.js?v=36'
-import {script,lectureMap,bingoWords,stories,remarks,tasks,hangWords} from './gnschool-script.js?v=36'
-import {PARTS,ROUNDS,NAMES,deal,cleanLines,part} from './gnschool-animal.js?v=36'
-import {setVoices,spoken,speechEnd} from './gnschool-voice.js?v=36'
-import {lecture,startGames,lectureInput,tickGames,turnAt,plain} from './gnschool-lecture.js?v=36'
+import {lessons,extras} from './gnschool-questions.js?v=37'
+import {bank,mathsExam} from './gnschool-bank.js?v=37'
+import {likely,titles} from './gnschool-prompts.js?v=37'
+import {script,stories,remarks,tasks} from './gnschool-script.js?v=37'
+import {PARTS,ROUNDS,NAMES,deal,cleanLines,part} from './gnschool-animal.js?v=37'
+import {setVoices,spoken,speechEnd} from './gnschool-voice.js?v=37'
+import {lecture,startGames,lectureInput,tickGames,turnAt,plain} from './gnschool-lecture.js?v=37'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){
@@ -10,8 +12,16 @@ export function shuffle(a){
  for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out
 }
-export const physical=['Apologize dramatically to the teacher','Sing an improvised school anthem like an opera','Defend homework for 20 seconds','Imitate an old teacher','Call imaginary parents about a failed exam','Explain an equation without numbers','Read an Arabic sentence as breaking news','Give an emotional graduation speech','Explain why you are 45 minutes late','Teach a made-up subject','Defend your grades to the principal','Advertise the school','Speak only French for 20 seconds','Ask for full marks without studying']
-const social=[prompts.concat(['Who would get expelled first?','Who would cheat and still fail?','Who would remind the teacher about homework?','Who would start a fight over a sandwich?','Who would fake a fever before an exam?','Who would make the teacher resign?','Who would arrive late to graduation?','Who would eat during class?','Who would copy the wrong exam?','Who will be famous after school?']),['Biggest drama queen','Best excuse for missing school','Future billionaire','Teacher’s favorite','Most likely to repeat a year','Most likely to sleep through an exam','Biggest gossip','Best at pretending to understand','Class clown','Most likely to start a revolution','Most likely to bring a three-course lunch','Future principal','Most likely to vanish after graduation','Most likely to start a band']]
+export const physical=['Apologize dramatically to the teacher','Sing an improvised school anthem like an opera','Defend homework for 20 seconds','Imitate an old teacher','Call imaginary parents about a failed exam','Explain an equation without numbers','Read an Arabic sentence as breaking news','Give an emotional graduation speech','Explain why you are 45 minutes late','Teach a made-up subject','Defend your grades to the principal','Advertise the school','Speak only French for 20 seconds','Ask for full marks without studying','Give a wedding toast for two people in this room who hate the idea','Leave a voice message to your ex, as a weather forecast','Imitate someone in this room until they are recognised','Sell your phone to the class and explain the search history','Describe your last hangover without using the word drunk','Do the walk of every person in this room','Explain to the police why you are dancing','Convince the class that you are sober','Give a eulogy for your bank account','Seduce the blackboard','Tell a secret, then deny it immediately','Dance dabke alone, with full confidence, for 15 seconds']
+// What was already played on this TV. Anything new comes first, then the oldest.
+export const keyOf=s=>{let h=5381;for(const ch of String(s))h=(h*33^ch.codePointAt(0))>>>0;return h.toString(36)}
+function fresher(seen,used){
+ const age=new Map(seen.map((k,i)=>[k,i]))
+ return (list,n,text=x=>x)=>{const out=shuffle(list).map(x=>[age.get(keyOf(text(x)))??-1,x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);used.push(...out.map(x=>keyOf(text(x))));return shuffle(out)}
+}
+// Three levels per class: the old lessons, the extras and the big bank together.
+const levels=c=>[[...lessons[c].slice(0,3),extras[c][0],...bank[c][0]],[...lessons[c].slice(3,9),...extras[c].slice(1),...bank[c][1]],[...lessons[c].slice(9),...bank[c][2]]]
+export const grad=k=>['graduation','walk','champion','dabke','photo'].includes(k)
 export const yard=k=>['break','vote','runoff','breakResult'].includes(k)
 export const voting=k=>k==='vote'||k==='runoff'
 // Ballots that are not about people: the best English paper and the best body part.
@@ -20,7 +30,7 @@ export const active=k=>voting(k)||ballot(k)||['ask','judge','exam','draw'].inclu
 // Pages that stay open on the phone while the student works on them.
 export const paper=k=>['exam','draw','lecture'].includes(k)
 // Everything the teacher does at the board, with the class below.
-export const boards=k=>['teacher','ask','answer','schedule','story','surprise','exam','collect','papers','marks','lecture','caught','wifi','draw','animal','present','partvote','partwin'].includes(k)
+export const boards=k=>['teacher','ask','answer','schedule','story','surprise','exam','collect','papers','marks','lecture','caught','draw','animal','present','partvote','partwin'].includes(k)
 export const uid=()=>Math.random().toString(36).slice(2,12)
 export const rtl=c=>c===3||c===6
 export const quizzes=[0,3,4,6]
@@ -36,8 +46,8 @@ export function plan(){
   add('teacher',c,0,9)
   if(quizzes.includes(c))for(let q=0;q<5;q++){
    add('ask',c,q,[30,35,40,45,50][q])
-   add('answer',c,q,7)
-   if(q<4)add('pan',c,q,3)
+   add('answer',c,q,3)
+   if(q<4)add('pan',c,q,2)
   }
   const talk=a.length
   if(c===0||c===6){add('lecture',c,0,110);add('caught',c,0,8)}
@@ -47,10 +57,10 @@ export function plan(){
   }
   if(c===2){
    add('surprise',c,0,7);add('exam',c,0,300);add('collect',c,0,5)
-   for(let q=0;q<10;q++)add('answer',c,q,7)
+   for(let q=0;q<10;q++)add('answer',c,q,4)
   }
   if(c===5){
-   add('wifi',c,0,7);add('lecture',c,0,80);add('caught',c,0,8);add('surprise',c,0,8)
+   add('lecture',c,0,95);add('caught',c,0,8);add('surprise',c,0,8)
    for(let q=0;q<4;q++)add('draw',c,q,45)
    add('animal',c,0,13);add('present',c,0,90);add('partvote',c,0,30);add('partwin',c,0,7)
   }
@@ -61,16 +71,18 @@ export function plan(){
   if(c===2||c===4){
    const r=a.length
    add('break',c,0,10)
-   for(let q=0;q<6;q++){add('vote',c,q,15);add('runoff',c,q,8);add('breakResult',c,q,7)}
+   for(let q=0;q<6;q++){add('vote',c,q,15);add('runoff',c,q,8);add('breakResult',c,q,4.5)}
    spread(a.slice(r),BEGIN[c]+55,BEGIN[c]+(c===2?75:70))
   }
  }
- add('graduation',6,0,24);add('photo',6,0,9);add('report',6,0,0)
+ add('graduation',6,0,13)
+ for(let q=0;q<10;q++)add('walk',6,q,7)
+ add('champion',6,0,13);add('dabke',6,0,16);add('photo',6,0,7);add('report',6,0,0)
  return a
 }
 export const steps=plan()
 export function clock({kind,m},progress=0){
- const min=m?m[0]+(m[1]-m[0])*progress:['graduation','report','photo'].includes(kind)?900:480
+ const min=m?m[0]+(m[1]-m[0])*progress:kind==='report'||grad(kind)?900:480
  return hm(min)+(min>=720?' PM':' AM')
 }
 // Every class is marked out of 140 on the bulletin, and the whole day out of 20.
@@ -79,12 +91,12 @@ export const note=(p,c)=>Math.max(0,Math.min(NOTE,Math.round(p.grades[c]/FULL[c]
 export const moyenne=p=>Math.max(0,Math.min(20,total(p)/DAY*20)).toFixed(2).replace('.',',')
 export const total=p=>p.grades.reduce((a,b)=>a+b,0)+(p.bonus||0)+(p.recovery||0)
 export function makeDay(roster,opts={}){
- const deck=lessons.map((rows,c)=>{
-  const all=[...[0,3,6].flatMap((a,i)=>shuffle([...rows.slice(a,a+3),extras[c][i]]).slice(0,3)),...shuffle(rows.slice(9,12)),...rows.slice(12)]
-  return c===2?[0,1,2,3,4,5,6,7,9,10].map(i=>all[i]):quizzes.includes(c)?[0,1,3,6,9].map(i=>all[i]):all
- })
- return {game:uid(),roster:roster.map(p=>({...p,grades:Array(7).fill(0),bonus:0,recovery:0,votes:0,caught:0,turns:0,wins:0,fast:0})),index:-1,phase:{kind:'lobby'},picks:{},order:[],deck,questions:social.map(shuffle),
-  orders:deck[2].map(()=>shuffle([0,1,2,3])),story:Math.floor(Math.random()*stories.length),papers:{},sheets:[],marks:[],animal:[],sci:NAMES.map(L=>shuffle(L)[0]).join(' '),dares:shuffle(physical),
+ const used=[],take=fresher(opts.seen||[],used),text=x=>x[0]+x[1]
+ const deck=lessons.map((rows,c)=>quizzes.includes(c)?(L=>[...take(L[0],2,text),...take(L[1],2,text),...take(L[2],1,text)])(levels(c)):c===2?((old,now)=>[...now.slice(0,3),old[0],...now.slice(4,7),old[1],...now.slice(8)])([...take(lessons[2].slice(3,6),1,text),...take(lessons[2].slice(6,12),1,text)],mathsExam()):rows)
+ const story=stories.indexOf(take(stories,1,x=>x.title)[0])
+ return {game:uid(),roster:roster.map(p=>({...p,grades:Array(7).fill(0),bonus:0,recovery:0,votes:0,caught:0,turns:0,wins:0,fast:0})),index:-1,phase:{kind:'lobby'},picks:{},order:[],deck,questions:[take(likely,6),take(titles,6)],
+  asks:Object.fromEntries(PARTS.map(p=>[p.id,take(p.qs,1)[0]])),tasks:tasks.map(L=>take(L,1)[0]),table:shuffle(roster.map(x=>x.id)),used,
+  orders:deck[2].map(()=>shuffle([0,1,2,3])),story,papers:{},sheets:[],marks:[],animal:[],sci:NAMES.map(L=>shuffle(L)[0]).join(' '),dares:take(physical,physical.length),
   opts:{bonus:10,voices:{},...opts}}
 }
 export function eligible(d,id){
@@ -149,6 +161,7 @@ export function advance(d){
  do{
   p=steps[++d.index]
   if(p.kind==='pan'&&!d.reaction)continue
+  if(p.kind==='walk'&&p.q>=r.length)continue
   if(p.kind==='runoff'){
    d.candidates=leaders(count(d))
    if(d.candidates.length<2)continue
@@ -217,13 +230,15 @@ export function advance(d){
   d.punished=!!person();d.pass=d.finished=false
   if(!person()){const low=Math.min(...r.map(x=>x.turns));d.target=pickOne(r.filter(x=>x.turns===low)).id}
   person().turns++
-  d.taskTurn=(d.taskTurn||0)+1;d.challenge=d.taskTurn%2?tasks[c]:d.dares[d.taskTurn%d.dares.length]
+  d.taskTurn=(d.taskTurn||0)+1;d.challenge=d.taskTurn%2?d.tasks[c]:d.dares[d.taskTurn%d.dares.length]
   const say=spoken(['maya','sami','noor','rami','lea','jad','reem'][c]+'-5'),land=c===2||c===5?3.7:Math.max(3.7,say+.8);d.phase={...p,land,sec:land+2.8}
  }
  if(k==='ruling'){
   const votes=Object.values(d.picks),ok=!d.pass&&votes.filter(x=>x===0).length>votes.length/2,amount=d.pass?-5:ok?5:0
   person().recovery+=amount;d.outcome={won:ok?[d.target]:[],amount}
  }
+ if(k==='graduation'){const place=x=>1+r.filter(y=>total(y)>total(x)).length;d.march=r.map(x=>({id:x.id,rank:place(x)})).sort((a,b)=>b.rank-a.rank)}
+ if(k==='walk'){const {rank}=d.march[q];d.phase={...p,sec:rank===1?10:rank<4?9:7}}
  if(k==='vote')d.candidates=r.map((_,i)=>i)
  if(k==='breakResult'){
   const votes=count(d),w=leaders(votes),amount=w.length>1?Math.ceil(d.opts.bonus/2):d.opts.bonus
@@ -231,7 +246,9 @@ export function advance(d){
   d.outcome={votes,won:w.map(i=>r[i].id),amount:w.length?amount:0}
  }
  // A moment never ends in the middle of somebody's sentence.
- if(!active(k)&&k!=='lecture'&&k!=='report'){const e=speechEnd(view(d));if(e>d.phase.sec-.4)d.phase={...d.phase,sec:+(e+.5).toFixed(2)}}
+ // Only a comment on an answer may run on over the next question, so nobody waits for it.
+ const runsOn=k==='answer'&&['ask','answer'].includes(steps[d.index+(steps[d.index+1]?.kind==='pan'?2:1)]?.kind)
+ if(!active(k)&&!runsOn&&k!=='lecture'&&k!=='report'){const e=speechEnd(view(d));if(e>d.phase.sec-.4)d.phase={...d.phase,sec:+(e+.5).toFixed(2)}}
 }
 const strip=rows=>rows.map(({look,...x})=>x)
 export function view(d){
@@ -247,8 +264,9 @@ export function view(d){
  if(c===1&&['story','exam'].includes(k))v.story={title:stories[d.story].title,text:stories[d.story].text,qs:stories[d.story].qs}
  if(k==='exam'&&c===2)v.exam=d.deck[2].map((x,i)=>({q:x[0],o:d.orders[i].map(j=>x[j+1])}))
  if(k==='marks')v.marks=d.marks
- if(k==='draw')v.jobs=d.jobs
- if(k==='lecture'||k==='caught'){v.talk=d.talk;v.caughtList=d.board;v.games=d.games?.map(g=>g.type==='xo'||!g.word?g:{...g,opts:[],word:g.over?g.word:'',mask:[...g.word].map(ch=>ch===' '?' ':g.over||g.hit.includes(plain(ch))?ch:'')});v.runs=d.runs;v.bingo=d.bingo}
+ if(k==='draw'){v.jobs=d.jobs;v.asks=Object.fromEntries(Object.values(d.jobs).map(x=>[x,d.asks[x]]))}
+ if(grad(k)){v.march=d.march;if(k==='walk')Object.assign(v,d.march[q])}
+ if(k==='lecture'||k==='caught'){v.talk=d.talk;v.caughtList=d.board;v.games=d.games?.map(g=>g.type==='xo'||!g.word?g:{...g,opts:[],word:g.over?g.word:'',mask:[...g.word].map(ch=>ch===' '?' ':g.over||g.hit.includes(plain(ch))?ch:'')});v.runs=d.runs}
  if(k==='lecture'){v.scold=d.scold;v.papers=Object.keys(d.papers)}
  if(k==='present')v.clips=d.clips
  if(['animal','present','partvote','partwin'].includes(k))v.sci=d.sci

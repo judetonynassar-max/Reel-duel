@@ -1,6 +1,6 @@
-import {stage} from './gnschool-scene.js?v=36'
-import {canvasStage} from './gnschool-canvas.js?v=36'
-import {INTRO} from './gnschool-layout.js?v=36'
+import {stage} from './gnschool-scene.js?v=37'
+import {canvasStage} from './gnschool-canvas.js?v=37'
+import {INTRO} from './gnschool-layout.js?v=37'
 // Bus door, classroom door, the whole class, then the title chalked on the board. Eight seconds.
 export function premiere(el,sound,done,from,cast,loadActors,scale){
  el.innerHTML='<div class="tv"><div class="stage premiere"><div class="camera"></div></div><button data-act="skipintro">Skip intro</button></div>'

@@ -1,12 +1,12 @@
-import {accept,active,advance,complete,voting,ballot,paper,submit,tick,turnAt} from './gnschool-day.js?v=36'
-import {stories,lectureMap} from './gnschool-script.js?v=36'
-import {doodle} from './gnschool-animal.js?v=36'
-import {looking,plain} from './gnschool-lecture.js?v=36'
+import {accept,active,advance,complete,voting,ballot,paper,submit,tick} from './gnschool-day.js?v=37'
+import {stories,botAnswers} from './gnschool-script.js?v=37'
+import {doodle} from './gnschool-animal.js?v=37'
+import {looking,plain} from './gnschool-lecture.js?v=37'
 const rand=n=>Math.floor(Math.random()*n)
 function pages(day,p,i,done){
  const {kind,c}=day.phase
  if(kind==='draw')return submit(day,p.id,{lines:doodle(day.jobs[p.id],i+day.phase.q*7+day.story),done})
- const a=c===1?stories[day.story].bots.map((x,q)=>i===6&&q===3?'':x[(i+q)%4]):day.orders.map((o,q)=>Math.random()<.9-q*.05?o.indexOf(0):rand(4))
+ const a=c===1?Array.from({length:5},(_,q)=>{const x=stories[day.story].bots?.[q];return i===6&&q===3?'':x?x[(i+q)%4]:botAnswers[(i*5+q*3+day.story)%botAnswers.length]}):day.orders.map((o,q)=>Math.random()<.9-q*.05?o.indexOf(0):rand(4))
  return submit(day,p.id,{a,done})
 }
 export function playBots(day,fraction=1,manual=false){
@@ -41,11 +41,10 @@ function under(day,t,manual){
   if(look>=0){if((i*5+look*3)%7===1&&t>k.turns[look].at+1)dirty=submit(day,p.id,{caught:[look]},t)||dirty;return}
   if(t<(day.nextBot.n[p.id]??3+i*.4))return
   day.nextBot.n[p.id]=t+1.1+Math.random()*1.6
-  if(day.bingo){const s=turnAt(k,t).spoken,at=lectureMap(k.key,k.rec).words;dirty=submit(day,p.id,{marks:day.bingo.cards[p.id].filter(w=>at[w]*k.speech<s-1-i%3)},t)||dirty}
   if(day.runs)dirty=submit(day,p.id,{best:Math.min(t*9,40+((i*37)%90)+t*(2+i%4))},t)||dirty
   const g=day.games?.find(x=>x.ids.includes(p.id));if(!g||g.over)return
   const me=g.ids.indexOf(p.id),n=(day.seen[p.id]||0)+1
-  if(g.type==='xo'&&me===g.turn){const free=g.b.flatMap((x,j)=>x<0?[j]:[]);dirty=submit(day,p.id,{act:{n,v:free[rand(free.length)]}},t)||dirty}
+  if(g.type==='xo'&&g.ids[g.p[g.turn]]===p.id){const free=g.b.flatMap((x,j)=>x<0?[j]:[]);dirty=submit(day,p.id,{act:{n,v:free[rand(free.length)]}},t)||dirty}
   else if(g.type==='hang'&&!g.word){if(me===g.picker)dirty=submit(day,p.id,{act:{n,v:rand(6)}},t)||dirty}
   else if(g.type==='hang'&&me===g.turn){const left=[...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'].filter(x=>!g.hit.includes(x)&&!g.miss.includes(x)),good=left.filter(x=>[...g.word].map(plain).includes(x)),L=Math.random()<.6&&good.length?good:left;dirty=submit(day,p.id,{act:{n,v:L[rand(L.length)]}},t)||dirty}
  })

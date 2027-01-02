@@ -1,10 +1,11 @@
-import {teacherLooks,instructor} from './gnschool-faculty.js?v=36'
-import {total,yard,boards,clock as clockText} from './gnschool-day.js?v=36'
-import {subjects} from './gnschool-questions.js?v=36'
-import {frameOf,T_ENTER,T_REVEAL,T_PICK} from './gnschool-layout.js?v=36'
-import {turnAt} from './gnschool-lecture.js?v=36'
-import {markAt} from './gnschool-voice.js?v=36'
-import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=36'
+import {teacherLooks,instructor} from './gnschool-faculty.js?v=37'
+import {total,yard,boards,grad as gradDay,clock as clockText} from './gnschool-day.js?v=37'
+import {subjects} from './gnschool-questions.js?v=37'
+import {frameOf,T_ENTER,T_REVEAL,T_PICK} from './gnschool-layout.js?v=37'
+import {turnAt} from './gnschool-lecture.js?v=37'
+import {markAt} from './gnschool-voice.js?v=37'
+import {ceremony} from './gnschool-ceremony.js?v=37'
+import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=37'
 const {sin,cos,abs,min,max,floor,round,PI}=Math
 const ease=u=>(u=max(0,min(u,1)),u*u*(3-2*u)),span=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u
 const rnd=(a,b=0)=>{const x=sin(a*127.1+b*311.7)*43758.5453;return x-floor(x)}
@@ -14,7 +15,7 @@ export function stage(T,A,people){
  const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.autoClear=false
  const K=kit(T),world=new T.Scene(),env=A.makeEnv(T,r);world.environment=env
  const front=new T.Group(),room=new T.Group(),court=new T.Group(),stop=new T.Group();world.add(front,room,court,stop)
- const F=teacherWall(T,K,front),R=classWall(T,K,room);let Y,B
+ const F=teacherWall(T,K,front),R=classWall(T,K,room);let Y,B,Z9
  const hemi=new T.HemisphereLight(0xfdfaff,0xe2bd92,1.15);world.add(hemi)
  const sun=new T.DirectionalLight(0xffffff,1.7);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-10,right:10,top:8,bottom:-5,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=4;world.add(sun,sun.target)
  const cam=new T.PerspectiveCamera(30,1,.5,80),tmp=new T.Vector3()
@@ -97,6 +98,8 @@ export function stage(T,A,people){
   o.shade??=K.blob(world,0,0,1.9,1.5);staff.forEach((s,j)=>{if(s.shade)s.shade.visible=j===c});o.shade.position.set(x,.014,z+.05)
   apply(o,pose,dt,8);return o
  }
+ // Several teachers at once, for graduation. place(c, actor, pose) puts each of them.
+ function crowd(list,place,dt){for(const c of list){const o=teacher(c),x=stand();o.m.visible=true;o.hand.visible=o.rod.visible=false;if(o.parts.g)o.parts.g.visible=false;o.step=0;o.t=performance.now()/1000;o.lift=0;place(c,o,x);x.y+=o.lift;if(abs(o.cur.y-x.y)>.7)o.cur.y=x.y;apply(o,x,dt,11);o.after?.(o);o.after=null;o.ry=null}}
  const spot=K.plane(front,0,.02,.9,4,2.4,K.canvas(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,62);q.addColorStop(0,'rgba(255,236,170,.75)');q.addColorStop(.7,'rgba(255,226,140,.35)');q.addColorStop(1,'rgba(255,226,140,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}),{alpha:true});spot.rotation.x=-PI/2;spot.visible=false
  /* ---------------- shared extras ---------------- */
  const bits=Array.from({length:46},(_,i)=>{const m=new T.Mesh(K.rb(.13,.09,.015,.004),new T.MeshBasicMaterial({color:[INK.red,INK.bus,0xffffff,INK.blue,INK.leaf][i%5]}));m.visible=false;world.add(m);return m})
@@ -108,13 +111,15 @@ export function stage(T,A,people){
  let size='',low=false,slow=0,last=0,key='',cut=true,began=0
  const C={cx:0,cy:0,vh:5}
  const shadowOff=v=>{if(sun.castShadow===v){sun.castShadow=!v;world.traverse(o=>{if(o.material?.isMeshStandardMaterial)o.material.needsUpdate=true})}}
- const only=(...on)=>{for(const g of [front,room,court,stop])g.visible=on.includes(g)}
+ const only=(...on)=>{for(const g of [front,room,court,stop])g.visible=on.includes(g);if(Z9)Z9.root.visible=on.includes('night')}
  // Frames vh world units of height around (cx,cy) on the plane z, inside a pixel rectangle.
  function shoot(x,y,w,h,H,cx,cy,vh,{dist=15,rise=0,z=0}={}){
   cam.fov=2*Math.atan(vh/2/dist)*180/PI;cam.aspect=w/h;cam.updateProjectionMatrix()
   cam.position.set(cx,cy+rise,z+dist);cam.lookAt(cx,cy,z);cam.updateMatrixWorld()
   r.setViewport(x,H-y-h,w,h);r.setScissor(x,H-y-h,w,h);r.setScissorTest(true);r.render(world,cam)
  }
+ // A free camera, for the aisle.
+ function film(from,to,fov,w,h){cam.fov=fov;cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.set(...from);cam.lookAt(...to);cam.updateMatrixWorld();r.setViewport(0,0,w,h);r.setScissor(0,0,w,h);r.setScissorTest(true);r.render(world,cam)}
  const idle=(i,t,p)=>{
   const len=2.5+rnd(i,1)*2,u=t/len+rnd(i,2)*9,slot=floor(u),f=(u-slot)*len,a=floor(rnd(i*3+1,slot)*9)
   p.bz=sin(t*1.1+i*2)*.025;p.hz=sin(t*.9+i)*.03
@@ -146,12 +151,12 @@ export function stage(T,A,people){
   const {kind:k,c=0,q=0,sec=9}=v.phase,ps=v.roster,t=seconds,now=stamp/1000,L=frameOf(W,H,n),tall=L.tall
   const id=v.game+'-'+v.phase.id+'-'+k+override;if(id!==key){key=id;cut=true;began=now;if(k==='ask')S.forEach(s=>s.lock=0)}
   if(cut)dt=1
-  const won=v.outcome?.won||[],quiz=boards(k),lec=k==='lecture'?turnAt(v.talk,t).now:null,facing=lec?.state==='look',grad=['graduation','photo','report'].includes(k),br=yard(k),det=['task','judge','ruling'].includes(k)
+  const won=v.outcome?.won||[],quiz=boards(k),lec=k==='lecture'?turnAt(v.talk,t).now:null,facing=lec?.state==='look',grad=gradDay(k)||k==='report',br=yard(k),det=['task','judge','ruling'].includes(k)
   const target=ps.findIndex(x=>x.id===v.target),solo=won.length===1&&n>2?ps.findIndex(x=>x.id===won[0]):-1,none=k==='answer'&&!won.length,all=won.length===n&&n>0
-  const cc=grad?6:br?c===2?2:4:c,light=SUN[cc];sun.color.setHex(light[0]);sun.intensity=light[1]*(br?1.25:1);hemi.intensity=br?1.35:1.15
-  const a=(cc/6-.5)*1.5;world.background=new T.Color(br||k==='intro'&&t<2.4?0xa9dcf2:INK.wall);F.light(cc)
+  const cc=grad?6:br?c===2?2:4:c,light=SUN[cc];sun.color.setHex(grad?0xffe6bd:light[0]);sun.intensity=grad?1.5:light[1]*(br?1.25:1);hemi.intensity=grad?.62:br?1.35:1.15;hemi.color.setHex(grad?0xa9b6ff:0xfdfaff)
+  const a=(cc/6-.5)*1.5;world.background=new T.Color(grad?0x0f1536:br||k==='intro'&&t<2.4?0xa9dcf2:INK.wall);F.light(cc)
   const tm=/(\d+):(\d+)/.exec(clockText(v.phase.kind==='intro'||v.phase.kind==='lobby'?{kind:'opening'}:v.phase,sec?min(1,t/sec):1))||[0,8,0];F.time(+tm[1],+tm[2])
-  bits.forEach(b=>b.visible=false);tens.forEach(b=>b.visible=false);cup.visible=false;spot.visible=false;R.party.visible=grad
+  bits.forEach(b=>b.visible=false);tens.forEach(b=>b.visible=false);cup.visible=false;spot.visible=false;R.party.visible=false
   S.forEach(s=>{s.t=now;s.sweat.scale.setScalar(.001);if(s.chip)s.chip.hidden=true})
   r.setScissorTest(false);r.setClearColor(0x24222e,1);r.clear()
   const sunAt=(x,y,z)=>{sun.position.set(x,y,z);sun.target.position.set(0,1,0)}
@@ -173,14 +178,14 @@ export function stage(T,A,people){
     }else if(k==='answer'){
      if(t<T_REVEAL.turn){x.hx=-.14;x.bx=.05;x.eye=1.15;stiff=5}
      else if(solo>=0){
-      if(i===solo){if(t>T_REVEAL.ten&&t<4.9)hooray(i,now,x,1.2);else if(t>=4.9){x.hx=.1;x.lx=-2.3;x.lz=.34;x.rx=-2.3;x.rz=-.34;x.eye=1.3;x.hy=sin(now*2.6)*.4}else{x.hx=-.05;x.eye=1.25}}
-      else{const w=T_REVEAL.look+rnd(i,3)*.7;x.hy=t>w?max(-1.05,min(1.05,(solo-i)*.9)):0;x.hx=.02;x.eye=t>w?.8:1;x.bz=-x.hy*.07;if(t>5.2)x.lz=.5}
+      if(i===solo){if(t>T_REVEAL.ten)hooray(i,now,x,1.2);else{x.hx=-.05;x.eye=1.25}}
+      else{const w=T_REVEAL.look+rnd(i,3)*.3;x.hy=t>w?max(-1.05,min(1.05,(solo-i)*.9)):0;x.hx=.02;x.eye=t>w?.8:1;x.bz=-x.hy*.07;if(t>2)x.lz=.5}
      }else if(none){
-      if(t<2.3){if(i%2)hooray(i,now,x,.5);else{x.hx=-.1;x.eye=1.1}}             // so sure of themselves
-      else{x.hx=mix(.05,.3,span(t,3.2,5));x.hy=t>4.6?(i%2?.5:-.5):0;x.eye=t>2.9?1.3:1;x.y=.05-.1*span(t,3.4,5.6);x.bx=.05;s.sweat.scale.setScalar(t>3.4&&i%3===1?1:.001);stiff=4}
-     }else if(win){t<3.4?hooray(i,now,x,all?1.5:.7):done(i,now,x)}
-     else if(t<4.4)sulk(i,now,x);else idle(i,now,x)
-     if(win&&(solo<0?t>1.15&&t<3.2:t>T_REVEAL.ten&&t<5.4)){const u=t-(solo<0?1.15:T_REVEAL.ten),z=tens[i];if(z){z.visible=true;z.position.set(s.x+.48,2.15+.3*ease(u/1.2),1);z.scale.set(.9*ease(u*5),.45*ease(u*5),1)}}
+      if(t<.8){if(i%2)hooray(i,now,x,.5);else{x.hx=-.1;x.eye=1.1}}             // so sure of themselves
+      else{x.hx=mix(.05,.3,span(t,1.2,2.2));x.hy=t>2?(i%2?.5:-.5):0;x.eye=t>1?1.3:1;x.y=.05-.1*span(t,1.4,2.8);x.bx=.05;s.sweat.scale.setScalar(t>1.3&&i%3===1?1:.001);stiff=5}
+     }else if(win){t<2.4?hooray(i,now,x,all?1.5:.7):done(i,now,x)}
+     else if(t<4)sulk(i,now,x);else idle(i,now,x)
+     if(win&&(solo<0?t>T_REVEAL.all&&t<2.5:t>T_REVEAL.ten)){const u=t-(solo<0?T_REVEAL.all:T_REVEAL.ten),z=tens[i];if(z){z.visible=true;z.position.set(s.x+.48,2.15+.3*ease(u/1.2),1);z.scale.set(.9*ease(u*5),.45*ease(u*5),1)}}
     }else if(k==='lecture'){
      // Phones under the desks. Everybody turns into an angel the moment the teacher looks.
      const bust=v.caughtList?.some(z=>z.id===me&&v.scold?.hit)&&facing
@@ -192,7 +197,6 @@ export function stage(T,A,people){
     }else if(k==='story'||k==='schedule'){idle(i,now,x);x.hx=min(x.hx,.05);if(i%4===1){x.hx=.42;x.lx=-2.1;x.lz=.5;x.eye=.4}
     }else if(k==='collect'){sulk(i,now,x);if(v.early&&i%2)done(i,now,x)
     }else if(k==='marks'){const j=max(0,floor((t-1)/2.1)),z=v.marks?.[j];if(t>1&&z?.id===me){z.extra?(t>markAt(j)+.5?hooray(i,now,x,1.4):(x.eye=1.3)):sulk(i,now,x)}else{const w=ps.findIndex(y=>y.id===z?.id);x.hy=w<0?0:max(-1,min(1,(w-i)*.7));x.hx=.02;if(z?.extra&&t>markAt(j)+.6){x.lx=-1.25+.12*sin(now*15+i);x.lz=.5;x.rx=-1.25-.12*sin(now*15+i);x.rz=-.5}}
-    }else if(k==='wifi'){x.lx=x.rx=-1.1;x.lz=.1;x.rz=-.1;x.hx=t<1.2?.35:-.1;x.eye=t<1.2?1:1.35;if(t>2&&i%2)sulk(i,now,x)
     }else if(k==='caught'){const b=v.caughtList?.some(z=>z.id===me);b?sulk(i*4+1,now,x):done(i,now,x);if(b)s.sweat.scale.setScalar(1)
     }else if(k==='animal'){x.hx=-.16;x.eye=t>1?1.35:1;x.bx=-.05;if(t>8.4)i%2?hooray(i,now,x,.8):sulk(i*4,now,x)
     }else if(k==='present'){done(i,now,x);x.hx=-.08;x.hy=.12*sin(now*.4+i);if(rnd(i,floor(now/2.3))>.72){x.hx=-.28;x.bz=.1*sin(now*16);x.eye=.5}
@@ -216,7 +220,7 @@ export function stage(T,A,people){
     else idle(i,now,x)
     apply(s,x,dt,stiff)
     pencil(s,now,lock||k!=='ask')
-    const showScore=k==='results'||k==='answer'&&win&&t>1.3
+    const showScore=k==='results'||k==='answer'&&win&&t>.8
     if(k==='results'){const u=max(0,min(1,(t-i*10/n)/.7)),peak=max(...ps.map(z=>z.grades[c]));plate(s,p.nm,u>0?String(round(p.grades[c]*ease(u))):'–',t>10&&p.grades[c]===peak?'win':t<10&&floor(t/10*n)===i?'now':'')}
     else plate(s,p.nm,'',k==='answer'&&win&&t>T_REVEAL.turn?'win':k==='opening'&&floor(t-1.4)===i||k==='pick'&&i===target&&t>(v.phase.land||T_PICK.land)?'now':k==='marks'&&t>1&&v.marks?.[min(n-1,floor((t-1)/2.1))]?.id===me?'now':k==='partwin'&&win?'win':'')
    })
@@ -264,21 +268,21 @@ export function stage(T,A,people){
     else{x.bx=.1;x.hx=.25;x.hy=.3*sin(t*2);x.rz=.25}
    }else if(k==='answer'){
     if(t<T_REVEAL.turn){ry=.62;x.rx=-.25;x.rz=1.75;x.hy=.45}
-    else if(none){ry=t<2.1?2.5:mix(2.5,-.02,ease((t-2.1)/2.3));x.hx=t>4?.12:0;x.eye=t>4.2?.5:1;x.hz=t>4.9?.14*span(t,4.9,5.6):0;x.lz=-.5;x.rz=.5;if(t>4.4){x.lx=-.5;x.lz=.5;x.rx=-.5;x.rz=-.5}}
-    else if(solo>=0){const d=S[solo].x/(n*GAP/2);ry=mix(.3,.25+d*.3,span(t,1,2));x.rx=-.3;x.rz=.4;x.hx=.3*span(t,1.2,2.2);x.hy=.25+d*.45;x.eye=t>2.2&&t<3.2?1.3:1;if(t>3.1&&t<4.9){x.lx=-1.25+.12*sin(t*16);x.lz=.5;x.rx=-1.25-.12*sin(t*16);x.rz=-.5}}
-    else if(all){x.lx=-1.25+.14*sin(t*15);x.lz=.5;x.rx=-1.25-.14*sin(t*15);x.rz=-.5;ry=0;x.hx=-.05;if(t>4)x.hz=.14}
-    else{ry=t<4.4?0:.25;x.hx=.12+(t<3?.1*sin(t*7):0);x.hy=.3*sin(t*1.2);x.rx=-.3;x.rz=.3}
+    else if(none){ry=mix(2.2,-.02,ease((t-.7)/.9));x.hx=t>1.5?.12:0;x.eye=t>1.6?.5:1;x.hz=.14*span(t,2,2.6);x.lz=-.5;x.rz=.5;if(t>1.6){x.lx=-.5;x.lz=.5;x.rx=-.5;x.rz=-.5}}
+    else if(solo>=0){const d=S[solo].x/(n*GAP/2);ry=mix(.3,.25+d*.3,span(t,.6,1.1));x.rx=-.3;x.rz=.4;x.hx=.3*span(t,.6,1.1);x.hy=.25+d*.45;x.eye=t>.9&&t<1.5?1.3:1;if(t>1.3){x.lx=-1.25+.12*sin(t*16);x.lz=.5;x.rx=-1.25-.12*sin(t*16);x.rz=-.5}}
+    else if(all){x.lx=-1.25+.14*sin(t*15);x.lz=.5;x.rx=-1.25-.14*sin(t*15);x.rz=-.5;ry=0;x.hx=-.05;if(t>2)x.hz=.14}
+    else{ry=0;x.hx=.12+(t<3?.1*sin(t*7):0);x.hy=.3*sin(t*1.2);x.rx=-.3;x.rz=.3}
    }else if(k==='lecture'){
     const st=lec?.state
-    if(facing){ry=-.02;x.lx=-.5;x.lz=.62;x.rx=-.5;x.rz=-.62;x.hx=.1;x.hy=.55*sin(lec.u*2.4);x.eye=1.3;z=1.45}
-    else{ry=2.5;x.lx=-.3;x.lz=-1.85-.26*sin(t*9)-.2*sin(t*2.3);x.rz=.25;x.hx=-.08;x.hy=.1;if(st==='warn'){x.lz=-1.6;x.hx=0;x.hy=0}if(st==='fake'){x.hy=1.15*span(lec.u,0,.25)*(1-span(lec.u,.75,1.05));x.lz=-1.6}if(c===5){x.lz=-1.6-.4*abs(sin(t*6));x.rx=-.3;x.rz=1.5;x.bx=-.05}}
+    if(c===5&&t<v.talk.lead-.4){ry=t<4?.1:-.05;x.eye=1.35;if(t<4.4){x.lx=x.rx=-2.3;x.lz=.35+.08*sin(t*7);x.rz=-.35-.08*sin(t*7);x.hy=.35*sin(t*2.6)}else{x.rx=-.9+.2*sin(t*3);x.rz=.5;x.lx=-.5;x.lz=.4;x.hy=.3*sin(t*1.4)}}
+    else if(facing){ry=-.02;x.lx=-.5;x.lz=.62;x.rx=-.5;x.rz=-.62;x.hx=.1;x.hy=.55*sin(lec.u*2.4);x.eye=1.3;z=1.45}
+    else{ry=2.5;x.lx=-.3;x.lz=-1.85-.26*sin(t*9)-.2*sin(t*2.3);x.rz=.25;x.hx=-.08;x.hy=.1;if(st==='warn'){x.lz=-1.6;x.hx=0;x.hy=0}if(st==='fake'){x.hy=1.15*span(lec.u,0,.25)*(1-span(lec.u,.75,1.05));x.lz=-1.6}}
    }else if(k==='exam'||k==='draw'||k==='papers'||k==='partvote'){
     const u=t%16;walk=u<2.2||u>8&&u<10.2;X=sx-.45+.75*(u<2.2?span(u,0,2.2):u<8?1:u<10.2?1-span(u,8,10.2):0);ry=walk?(u<5?1.1:-1.1):0;x.hx=.12;x.hy=walk?0:.6*sin(t*.8);x.lx=.35;x.lz=.25;x.rx=.35;x.rz=-.25
    }else if(k==='schedule'||k==='story'||k==='animal'||k==='present'||k==='partwin'){
     ry=.34;x.rx=-.25;x.rz=1.45+.34*sin(t*(k==='present'?.8:.6));x.hy=.35+.25*sin(t*.5);if(k==='story'&&c===1){x.hx=-.08}if(k==='animal'&&t>8.4){ry=.9;x.lx=x.rx=-2.3;x.lz=.3;x.rz=-.3;x.hy=.4;x.eye=1.3}if(k==='present'&&t>v.phase.sec-3){ry=0;x.rx=0;x.rz=.2;x.bx=.35;x.hx=.2}
    }else if(k==='surprise'){ry=0;x.lx=x.rx=-.4;x.lz=-1.9*span(t,.5,1);x.rz=1.9*span(t,.5,1);x.hx=-.06;x.eye=1.15;x.y=.1*abs(sin(t*6))*(t>.6&&t<2.2?1:0)
    }else if(k==='collect'||k==='marks'){x.lx=-1.15;x.lz=.3;x.rx=-1.15;x.rz=-.3;x.hx=.28;x.hy=.15*sin(t*1.4);if(k==='marks'){const j=max(0,floor((t-1)/2.1)),q=v.marks?.[j];if(t>1&&q?.extra&&t>markAt(j)+.6){x.hx=-.12;x.rx=-1.5;x.rz=.35;x.hz=.12;x.eye=.8}}
-   }else if(k==='wifi'){ry=t<2.4?.2:-.05;x.eye=1.4;x.lx=x.rx=-2.3;x.lz=.35+.1*sin(t*9);x.rz=-.35-.1*sin(t*9);x.hy=.5*sin(t*4)
    }else if(k==='caught'){x.lx=-.5;x.lz=.62;x.rx=-.5;x.rz=-.62;x.hx=.08;x.hy=.4*sin(t*1.6)}
    // the prop has its own beat, then stays quietly in hand
    const u=k==='teacher'?t:99,hit=span(u,T_ENTER.prop-.35,T_ENTER.prop)
@@ -339,18 +343,8 @@ export function stage(T,A,people){
    shoot(0,0,px,py,py,C.cx,C.cy,C.vh,{dist:14,rise:2.6,z:.8});S.forEach((s,i)=>place(s,W,H));cut=false;return
   }
   if(grad){
-   only(room);staffOff();sunAt(6,7,8);const order=ps.map((_,i)=>i).sort((a,b)=>total(ps[a])-total(ps[b])),rows=n>5?2:1,back=rows===2?Math.ceil(n/2):0,cur=k==='graduation'?order[min(n-1,floor(t/20*n))]:-1,top=max(...ps.map(total))
-   S.forEach((s,i)=>{const rowB=i<back,cnt=rows===2?(rowB?back:n-back):n,j=rows===2&&!rowB?i-back:i,p=ps[i],x=stand(),best=total(p)===top;s.g.visible=false;s.m.visible=s.shade.visible=true;s.step=0;gear(s,{hat:1,gown:1})
-    const X=(j-(cnt-1)/2)*1.42+(rows===2&&back===n-back?(rowB?-.36:.36):0),Z=rowB?-.9:.95
-    if(k==='graduation'){if(i===cur)best&&t>17?hooray(i,now,x,1.6):(x.rx=-.3,x.rz=2.4+.2*sin(now*8),x.hx=-.05);else{x.lx=-1.25+.12*sin(now*13+i);x.lz=.5;x.rx=-1.25-.12*sin(now*13+i);x.rz=-.5;const a=S[cur];x.hy=a?max(-.9,min(.9,(a.m.position.x-X)*.5)):0}}
-    else{const a=i%5;if(a===0)hooray(i,2,x,0);else if(a===1){x.rx=-.3;x.rz=2.5}else if(a===2){x.lx=x.rx=0;x.lz=-.9;x.rz=.9;x.hz=.1}else if(a===3){x.hz=-.16;x.rx=-2.2;x.rz=-.05}else{x.lz=-2.4;x.lx=-.3}x.hy=0;if(k==='photo'&&t<.9)x.hy=.5*sin(i*3)}
-    if(rowB)x.y+=1.12;s.m.position.x=X;s.m.position.z=Z;s.m.rotation.y=-X*.03;s.shade.position.set(X,.015,Z);apply(s,x,dt,11)
-    if(best&&(k!=='graduation'||t>17)&&!cup.visible){cup.visible=true;cup.position.set(X,(rowB?1.12:0)+.98,Z+.62);cup.rotation.y=sin(now)*.4}
-    if(i===cur)chip(el,s,p,i,v,k,best,t)})
-   falling(.6,k==='photo'||k==='report'||t>17?1:.35)
-   const f=S[cur],vw=(rows===2?max(back,n-back):n)*1.42+2.2,vh=max(tall?0:5,vw*py/px)
-   if(f&&t<17)see(f.m.position.x,(rows===2&&cur<back?2.75:1.75),tall?6.5:3.3,4);else see(0,rows===2?2.3:1.8,vh,2.4)
-   shoot(0,0,px,py,py,C.cx,C.cy,C.vh,{dist:15,rise:.8,z:.3});if(k==='graduation')S.forEach((s,i)=>i===cur&&place(s,W,H));cut=false;return
+   Z9??=ceremony({T,A,K,world,piece,group,apply,stand,hooray,gear,teach:crowd,cup});only('night');staffOff();sunAt(-3,9,10)
+   Z9.render({v,S,t,now,dt,W,H,px,py,tall,shoot,film});cut=false;return
   }
   // roll call, reactions, results and the bell, all from the same side of the room
   only(room);staffOff();sunAt(-5,9,8);seats()

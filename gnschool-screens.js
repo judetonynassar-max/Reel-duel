@@ -1,9 +1,8 @@
-import {subjects,teachers} from './gnschool-questions.js?v=36'
-import {note,moyenne,NOTE,clock,rtl,palette,total,active,yard,voting,ballot,boards,paper,hm,BEGIN,PROGRAM} from './gnschool-day.js?v=36'
-import {speech,spoken,scolding,sentence,markAt} from './gnschool-voice.js?v=36'
-import {turnAt} from './gnschool-lecture.js?v=36'
-import {part,ROUNDS,drawAnimal} from './gnschool-animal.js?v=36'
-import {logo} from './gnschool-bus.js?v=36'
+import {subjects,teachers} from './gnschool-questions.js?v=37'
+import {note,moyenne,NOTE,clock,rtl,palette,total,active,yard,voting,ballot,boards,grad,paper,hm,BEGIN,PROGRAM} from './gnschool-day.js?v=37'
+import {markAt} from './gnschool-voice.js?v=37'
+import {part,ROUNDS,drawAnimal} from './gnschool-animal.js?v=37'
+import {logo} from './gnschool-bus.js?v=37'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
 export const camera=k=>k!=='report'
@@ -44,7 +43,6 @@ function headline(v){
  case 'task':return who+': '+esc(v.challenge)
  case 'judge':return who+'   •   Did they do it?'
  case 'ruling':return who+(o.amount>0?' passed! +5':o.amount<0?' refused. −5':': the class says no')
- case 'graduation':return 'Graduation'
  case 'photo':return 'Class of Judos'
  default:return ''
  }
@@ -52,25 +50,19 @@ function headline(v){
 /* ---------- the chalkboard, one drawing per kind of moment ---------- */
 const big=(h,p='')=>'<h2 class="title">'+h+'</h2>'+(p?'<p class="who">'+p+'</p>':'')
 const crew=(v,done)=>'<div class="crew">'+v.roster.map(p=>'<span class="'+(done(p)?'in':'')+'">'+esc(p.nm)+'</span>').join('')+'</div>'
-const SKETCH={
- 0:'<svg class="chalkart" viewBox="0 0 620 250" aria-hidden="true"><path pathLength="1" d="M10 214q24-14 48 0t48 0 48 0"/><path pathLength="1" d="M154 214L246 70l42 62 50-86 78 168"/><path pathLength="1" d="M318 82l20 16 18-22"/><path pathLength="1" d="M416 214h72l44-96 74 96"/><path pathLength="1" d="M206 42q-28-4-24 18-22 4-10 22h74q18-16-6-24-2-22-34-16Z"/><path pathLength="1" d="M190 96l-8 20m30-20-8 20m30-20-8 20"/><path pathLength="1" d="M560 48m-26 0a26 26 0 1 0 52 0a26 26 0 1 0-52 0M560 8v-6M560 94v-6M604 48h8M508 48h6"/><path pathLength="1" d="M424 232q32-16 60 0t68 2"/></svg>',
- 6:'<svg class="chalkart" viewBox="0 0 620 250" aria-hidden="true"><text x="430" y="86">الطالبُ</text><text x="200" y="86">نائمٌ</text><path pathLength="1" d="M350 104h160M140 104h130"/><path pathLength="1" d="M430 112v44m-12-14 12 14 12-14"/><path pathLength="1" d="M204 112v44m-12-14 12 14 12-14"/><text class="s" x="430" y="204">مبتدأ</text><text class="s" x="204" y="204">خبر</text></svg>'}
-const wifi='<svg class="nowifi" viewBox="0 0 200 170" aria-hidden="true"><path d="M20 70q80-74 160 0M50 102q50-46 100 0M78 132q22-20 44 0"/><circle cx="100" cy="152" r="8"/><path class="x" d="M36 20l128 136"/></svg>'
 // Parts of the board that change inside a phase. The page is not rebuilt for them.
 export function live(v,t){
  const {kind:k,c}=v.phase
  if(k==='exam'||k==='draw')return crew(v,p=>v.locked.includes(p.id))
  if(k==='lecture'){
-  const s=turnAt(v.talk,t),now=s.now,sc=scolding(v),talking=sc&&t-v.scold.t<(sc.len||(v.scold.hit?4.2:3)),winner=v.bingo?.won&&v.roster.find(x=>x.id===v.bingo.won)?.nm
-  const sub=talking?'<b>'+esc(sc.text)+'</b>':now&&(now.state==='warn'||now.state==='look'||now.state==='fake')?'…':c===5?(t>9&&t<14?'':'Fixing the wifi…'):esc(sentence(v.talk.key,s.spoken,v.talk.speech,v.talk.rec))
-  const runs=v.runs?'<ol class="runs">'+v.roster.map(p=>[p.nm,v.runs[p.id]||0]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,m])=>'<li><span>'+esc(n)+'</span><b>'+m+' m</b></li>').join('')+'</ol>':''
-  return '<div class="lecrow"><div class="lart">'+(c===5?runs:'')+(winner?'<p class="won">Bingo! '+esc(winner)+'</p>':'')+'</div><div class="busts"><h3>Caught</h3>'+(v.caughtList.length?v.caughtList.map(x=>'<p><span>'+esc(x.nm)+'</span><i>'+'|'.repeat(x.n)+'</i></p>').join(''):'<p class="none">Nobody. Yet.</p>')+'</div></div><p class="sub" dir="auto">'+sub+'</p>'
+  // The board belongs to the teacher. A name is only written when somebody gets caught.
+  return v.caughtList.length?'<div class="busts"><h3>Caught</h3>'+v.caughtList.map(x=>'<p><span>'+esc(x.nm)+'</span><i>'+'|'.repeat(x.n)+'</i></p>').join('')+'</div>':''
  }
  if(k==='marks'){
   let i=-1;v.marks.forEach((_,j)=>{if(t>=markAt(j))i=j});const x=v.marks[Math.max(0,i)],shown=v.marks.slice(0,Math.max(0,i+1))
   return (i<0?'<div class="mk empty"></div>':'<div class="mk '+(x.extra?'top':'')+'" data-k="'+i+'"><div><b>'+esc(x.nm)+'</b><q dir="auto">'+(esc(x.text)||'…')+'</q><em>'+esc(x.say)+'</em></div><strong>'+x.score+(x.extra?'<small>+5</small>':'')+'</strong></div>')+'<div class="crew">'+shown.map(y=>'<span class="'+(y.extra?'in':'')+'">'+esc(y.nm)+' '+y.score+(y.extra?'+5':'')+'</span>').join('')+'</div>'
  }
- if(k==='present'){const x=[...v.clips].reverse().find(y=>t>=y.at-.3);return '<h3>'+(x?.part&&x.n!==19?esc(part(x.part).n):esc(v.sci))+'</h3><p>'+esc(x?.text||'')+'</p>'}
+ if(k==='present'){const x=[...v.clips].reverse().find(y=>t>=y.at-.3);return '<h3>'+(x?.part&&x.n!==19?esc(part(x.part).n):esc(v.sci))+'</h3><p class="latin">'+(x?.part&&x.n!==19?esc(v.sci):'')+'</p>'}
  return ''
 }
 // Draws the class's animal into the board, part by part, and lights up the one being presented.
@@ -98,11 +90,10 @@ function board(v){
  case 'collect':body=big(v.early?'All done?':'Time!',c===1?'Mr. Sami is reading your answers':'Ms. Noor is checking your answers');break
  case 'papers':note='Answer '+(q+1)+' of 5';cls='many';body='<h2>'+esc(v.question)+'</h2>'+grid(v)+'<p class="small">Vote on your phone. Which answer deserves full marks?</p>';break
  case 'marks':note='Answer '+(q+1)+' of 5';body='<h2 class="dense">'+esc(v.question)+'</h2><div data-live></div>';break
- case 'wifi':body=wifi+big('No wifi','Nobody panic.');break
- case 'lecture':note=c===5?'No wifi':'Lecture';cls='lec';body=(c===5?wifi:SKETCH[c])+'<div data-live></div>';break
+ case 'lecture':note='Lecture';cls='lec';body='<div class="chalkbox"><canvas data-chalk></canvas></div><div data-live></div>';break
  case 'caught':{
-  const w=v.bingo?.won&&r.find(x=>x.id===v.bingo.won)?.nm,L=[...v.caughtList].sort((a,b)=>b.n-a.n)
-  body=c===5?'<h2>And we’re back!</h2><ol class="runs wide">'+r.map(p=>[p.nm,v.runs[p.id]]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,m])=>'<li><span>'+esc(n)+'</span><b>'+m+' m</b></li>').join('')+'</ol>':'<h2>'+(L.length?'I saw everything.':'Nobody got caught?')+'</h2><div class="busts wide'+(L.length?'':' nobody')+'">'+(L.map(x=>'<p><span>'+esc(x.nm)+'</span><i>'+'|'.repeat(x.n)+'</i></p>').join('')||'<p class="none">Very suspicious.</p>')+'</div>'+(w?'<p class="who">Bingo: '+esc(w)+' +10</p>':'');break}
+  const L=[...v.caughtList].sort((a,b)=>b.n-a.n),runs=c===5?r.map(p=>[p.nm,v.runs?.[p.id]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3):[]
+  body='<h2>'+(c===5?'And we’re back!':L.length?'I saw everything.':'Nobody got caught?')+'</h2><div class="busts wide'+(L.length?'':' nobody')+'">'+(L.map(x=>'<p><span>'+esc(x.nm)+'</span><i>'+'|'.repeat(x.n)+'</i></p>').join('')||'<p class="none">Very suspicious.</p>')+'</div>'+(runs.length?'<p class="who">'+runs.map(([a,m],i)=>(i+1)+'. '+esc(a)+' '+m+' m').join('   ')+'</p>':'');break}
  case 'draw':note='Part '+(q+1)+' of 4';body=big(['The head','The face','The hands','The body'][q],'Your question is on your phone. Draw it.')+'<div data-live></div>';break
  case 'animal':note='New species';body='<div class="beast"><canvas data-animal></canvas></div><p class="who sci">'+esc(v.sci)+'</p>';break
  case 'present':note='New species';body='<div class="show"><div class="beast"><canvas data-animal></canvas></div><div class="tell" data-live></div></div>';break
@@ -115,14 +106,21 @@ export function tv(v,faces,hasScene,t=0){
  const at=' style="--t:-'+t.toFixed(2)+'s"'
  if(k==='report')return '<div class="stage report">'+leaderboard(r)+'<div class="bar top"><div class="logo">'+logo+'</div></div></div>'
  const cam='<div class="camera">'+(hasScene?'':lesson(k)?'<div class="flatwall"></div>':fallback(v,faces))+'</div>',top='<div class="bar top"><div class="logo">'+logo+'</div><span></span>'+(lesson(k)?'':'<span data-clock>'+clock(v.phase)+'</span>')+'</div>'
- const cap=speech(v).filter(x=>x.text&&!x.quiet).map(x=>'<span class="caption" dir="auto" style="animation-delay:calc('+x.at+'s + var(--t));animation-duration:'+Math.max(3.2,spoken(x.id)+.6)+'s">'+esc(x.text)+'</span>').join('')
+ const cap='<div class="subs" dir="auto" data-sub hidden></div>'
  if(boards(k)){
   const won=k==='answer'?v.outcome.won:[],B=board(v)
   const verdict=k!=='answer'?'':won.length===0?'Nobody got it':won.length===r.length?'Everybody got it!':won.length===1?'Only '+esc(r.find(p=>p.id===won[0]).nm):won.length<4||c===2?names(v,won):won.length+' of '+r.length+' got it'
   const need=k==='papers'||k==='partvote'?r.filter(p=>v.owners.some(x=>x!==p.id)).length:r.length
   return '<div class="stage lessonview '+k+' c'+c+' '+B.cls+'"'+at+'>'+cam+(k==='animal'||k==='present'?'<div class="dim"></div>':'')+'<section class="bt2" data-board><div class="meta"><b dir="auto">'+B.label+'</b><span>'+B.note+'</span>'+(active(k)?time:'<i></i>')+'</div>'+B.body+'</section>'+(hasScene?'':'<div class="lecturer" data-lecturer></div>'+fallback(v,faces))+'<div class="belt" data-belt>'+(active(k)&&!paper(k)?'<span data-locks>'+v.locked.length+' / '+need+' locked</span>':k==='answer'?'<span class="verdict">'+verdict+'</span>':'')+'</div>'+top+cap+'</div>'
  }
- const header=br?'Recess '+(c===2?'1':'2'):['photo','graduation'].includes(k)?'Graduation':k==='opening'?'Attendance':k==='task'?'At the board':subjects[c]
+ if(grad(k)){
+  const nth=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th'),me=r.find(p=>p.id===v.id),best=v.march.filter(x=>x.rank===1).map(x=>r.find(p=>p.id===x.id))
+  const card=k==='walk'?'<div class="gcard r'+Math.min(4,v.rank)+'"'+at+'><strong>'+nth(v.rank)+'</strong><div><h2 dir="auto">'+esc(me.nm)+'</h2><p><b>'+moyenne(me)+'</b> / 20</p><small>'+(v.rank===1?'First of the class':nth(v.rank)+' in the class of '+r.length)+'</small></div></div>'
+   :k==='champion'?'<div class="gcard r1 champ"><div><small>First of the class</small><h2 dir="auto">'+best.map(x=>esc(x.nm)).join(' · ')+'</h2><p><b>'+moyenne(best[0])+'</b> / 20</p></div></div>'
+   :''
+  return '<div class="stage view ceremony g-'+k+'"'+at+'>'+cam+'<div class="bar top"><div class="logo">'+logo+'</div></div>'+card+(k==='photo'?'<div class="flash"></div>':'')+cap+'</div>'
+ }
+ const header=br?'Recess '+(c===2?'1':'2'):k==='photo'?'Graduation':k==='opening'?'Attendance':k==='task'?'At the board':subjects[c]
  const hint=({break:'Secret vote. Most votes wins +'+v.bonus,vote:'Vote on your phone for +'+v.bonus,runoff:'Vote again. Half the bonus each if it’s still a tie',pick:v.punished?'Caught the most during the lecture':'Everyone look at your shoes',task:'Do it for real! Or refuse on your phone and lose 5',judge:'Classmates vote on their phones. Worth +5',opening:r.length+' students'})[k]||''
  return '<div class="stage view '+k+'"'+at+'>'+cam+'<div class="ribbon" dir="auto"><small dir="auto">'+esc(header)+'</small><h2 data-title>'+headline(v)+'</h2></div>'+(k==='photo'?'<div class="flash"></div>':'')+top+'<div class="status"><em dir="auto">'+hint+'</em><span>'+(active(k)?'<b data-locks>'+v.locked.length+' / '+(k==='judge'?r.length-1:r.length)+' locked</b>':'')+time+'</span></div>'+cap+'</div>'
 }
@@ -132,7 +130,7 @@ export function fallback(v,faces){
 export function phone(v,id,pick,mine,sheet){
  const {phase:{kind:k,c,q},roster:r}=v,p=r.find(x=>x.id===id)
  if(!p)return '<div class="page"><h2>This class is full or already started</h2></div>'
- const locked=v.locked.includes(id),waiting=pick!=null||locked,bar='<div class="bar"><h3 dir="auto">'+(yard(k)?'Recess':k==='schedule'?'Today':subjects[c])+'</h3>'+time+'</div>';let body=''
+ const locked=v.locked.includes(id),waiting=pick!=null||locked,bar='<div class="bar"><h3 dir="auto">'+(yard(k)?'Recess':k==='report'?'Bulletin':grad(k)?'Graduation':k==='schedule'?'Today':subjects[c])+'</h3>'+time+'</div>';let body=''
  if(k==='report')return bar+'<div class="sheetbox">'+(sheet?'<img alt="Your bulletin" src="'+sheet+'">':'<p>Printing your bulletin…</p>')+'</div>'+btn('sheet','Save my bulletin','go wide')
  if(paper(k))return bar+'<div class="page work" data-pad></div>'
  if(k==='answer'){
@@ -147,7 +145,7 @@ export function phone(v,id,pick,mine,sheet){
   else if(!can)body+='<p>Watch the TV</p>'
   else if(!waiting)body+='<div class="'+(k==='partvote'?'manyopts':'')+'">'+grid(v,id)+'</div>'
  }else if(k==='task'&&v.target===id)body='<h2>You’re at the board!</h2><p class="key" dir="auto">'+esc(v.challenge)+'</p>'+btn('finished','Done!','go')+btn('pass','Refuse (−5)')
- else body='<h2 dir="auto">'+(k==='teacher'?esc(subjects[c]):k==='schedule'?'Today’s schedule':k==='surprise'?(c===2?'Surprise exam!':'Lab exam!'):k==='collect'?'Pens down!':k==='wifi'?'No wifi':k==='caught'?'The bell!':['animal','present','partwin'].includes(k)?esc(v.sci):k==='pick'?'Who is coming to the board?':headline(v))+'</h2>'+(k==='teacher'?'<p dir="auto">'+esc(teachers[c])+' is coming in. Get ready!</p>':k==='surprise'?'<p>Get ready. It starts on your phone.</p>':'<p>Watch the TV</p>')
+ else body='<h2 dir="auto">'+(k==='teacher'?esc(subjects[c]):k==='schedule'?'Today’s schedule':k==='surprise'?(c===2?'Surprise exam!':'Lab exam!'):k==='collect'?'Pens down!':k==='caught'?'The bell!':['animal','present','partwin'].includes(k)?esc(v.sci):k==='pick'?'Who is coming to the board?':k==='graduation'?'Graduation night':k==='walk'?(v.id===id?'Your turn. Walk!':esc(r.find(x=>x.id===v.id).nm)+' is walking'):k==='champion'?(v.march.some(x=>x.rank===1&&x.id===id)?'You are first of the class!':'Clap for the winner!'):k==='dabke'?'Everybody up. Dabke!':headline(v))+'</h2>'+(k==='teacher'?'<p dir="auto">'+esc(teachers[c])+' is coming in. Get ready!</p>':k==='surprise'?'<p>Get ready. It starts on your phone.</p>':'<p>Watch the TV</p>')
  if(active(k)&&waiting)body+='<div class="lockbox '+(locked?'ok':'')+'"><b>'+(locked?'Locked in':'Sending…')+'</b>'+((k==='ask'||ballot(k))&&pick!=null?'<span dir="auto">'+esc(v.choices[pick]??'')+'</span>':'')+(locked?'<small>Look up. Watch their faces.</small>':'')+'</div>'
  return bar+'<div class="page">'+body+'</div><div class="bar foot"><span><img class="me" alt=""> #'+(1+r.filter(x=>total(x)>total(p)).length)+' '+esc(p.nm)+'</span><span>'+p.grades[c]+' this class, '+total(p)+' total</span></div>'
 }

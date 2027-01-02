@@ -1,6 +1,6 @@
 // Canvas renderer for smart TVs and software browsers without WebGL.
-import {total,yard,boards} from './gnschool-day.js?v=36'
-import {teachers,subjects} from './gnschool-questions.js?v=36'
+import {total,yard,boards,grad as gradDay} from './gnschool-day.js?v=37'
+import {teachers,subjects} from './gnschool-questions.js?v=37'
 const skin=['#FFDDC2','#F3C39B','#D9A06F','#B97A4E','#8A5634','#5E3A22','#FFE9DA','#F7D1B5','#EDB98A','#C68E62','#A0673F','#73472A','#4A2C1A','#3A2216','#2A1710','#FFE4D0','#E8B48C','#D08C5F','#7CC6FF','#8FE388','#C9A7FF','#FF9EB5']
 const ink='#282137',gold='#ffce34',paper='#fff6d9',white='#fffef3',red='#e64652',sea='#0d6558',sky='#90def5',blue='#3f55bd',mint='#69f3b0'
 const {PI,sin,cos,abs,min,max}=Math
@@ -133,7 +133,7 @@ export function canvasStage(people){
  let now=performance.now(),dt=min(.15,(now-last)/1000)
  if(!fresh&&dt<.031)return
  last=now
- const {kind:k,c=0,q=0,sec=1}=v.phase,br=yard(k),grad=['graduation','photo','report'].includes(k),r=v.roster,n=r.length
+ const {kind:k,c=0,q=0,sec=1}=v.phase,br=yard(k),grad=gradDay(k)||k==='report',r=v.roster,n=r.length
  const active=boards(k),lobby=k==='lobby',large=['task','ruling','judge'].includes(k)
  const positions=r.map((p,i)=>{
   const back=n>5?Math.ceil(n/2):n,row=i<back?0:1,count=row?n-back:back
@@ -142,7 +142,7 @@ export function canvasStage(people){
  })
  if(prev!==v.game+v.phase.id+shot){prev=v.game+v.phase.id+shot;tick=now;if(shot==='entrance')ps.forEach((p,i)=>birth.set(p.id,now+i*250))}
  const T=now/1000,sorted=r.map((_,i)=>i).sort((a,b)=>total(r[a])-total(r[b])),best=sorted.at(-1)
- const win=v.outcome?.won||[],target=r.findIndex(p=>p.id===v.target),i=large?target:k==='graduation'?sorted[min(n-1,Math.floor(t/20*n))]:r.findIndex(p=>win.includes(p.id))
+ const win=v.outcome?.won||[],target=r.findIndex(p=>p.id===v.target),i=large?target:k==='walk'?r.findIndex(p=>p.id===v.id):r.findIndex(p=>win.includes(p.id))
  let z=1,cx=720,cy=405
  const portrait=!shot&&(k==='opening'||k==='results'),slot=Math.floor(t*n/(k==='opening'?n:10))
  if(portrait&&slot<n){
@@ -151,7 +151,7 @@ export function canvasStage(people){
   let f=ease(t/1.3)*(1-ease((t-sec+1.8)/1.6)),u=ease(t/(sec-1))*max(0,n-1),a=Math.floor(u),p=positions[a],b=positions[min(n-1,a+1)]
   if(p){cx+=(p[0]+(b[0]-p[0])*ease(u-a)-720)*f;cy+=(p[1]+(b[1]-p[1])*ease(u-a)-410)*f;z=1+f*.67}
  }else if(k==='teacher'&&!shot||shot==='teacher'){z=1.52;cx=367;cy=387}
- else if((large||k==='graduation'||k==='breakResult')&&i>=0||shot==='student'){
+ else if((large||k==='walk'||k==='breakResult')&&i>=0||shot==='student'){
   let p=positions[max(0,i)];if(p){cx=p[0];cy=p[1]-38;z=1.57}
  }else if(shot==='board'){z=1.8;cy=235}
  else if(shot==='desk'||shot==='low'){z=1.33;cy=550}
@@ -175,7 +175,7 @@ export function canvasStage(people){
  for(let a=0;a<8;a++)rect(31+a*22,315+sin(a+j)*9+j*80,18,49-sin(a+j)*9,[paper,sky,gold,red,mint][(a+j)%5],3,2)
  }
  }
- if(!grad||k==='graduation'){
+ if(!grad){
  let tx=br?143:k==='teacher'?132+164*ease(t/3):183+14*sin(T*.7)
  figure(tx,462,1.28,staff[v.event==='Substitute teacher'?(c+1)%7:c],-1,'teach',T,false)
  rect(29,536,288,75,'#a85936',8,4);rect(19,523,308,24,'#ffb856',6,4)

@@ -1,30 +1,31 @@
 // The School band: kids drumming a maqsoum on their desks, a marimba and a warm bass.
 // Everything is synthesised here at start-up. No samples, no downloads, nothing to license.
-import {T_ENTER as E,T_REVEAL as V,T_PICK} from './gnschool-layout.js?v=36'
-import {speech} from './gnschool-voice.js?v=36'
-import {turnAt} from './gnschool-lecture.js?v=36'
+import {T_ENTER as E,T_REVEAL as V,T_PICK} from './gnschool-layout.js?v=37'
+import {speech} from './gnschool-voice.js?v=37'
+import {turnAt} from './gnschool-lecture.js?v=37'
 const AUDIO=new URL('./audio/school/',import.meta.url).href
 // Which layers play where. One clock runs under all of them, so lessons never restart the tune.
+// Music plays in three places only: the opening film and lobby, the recess and the graduation. Class is silent.
 const MOOD={
  intro:{bpm:108,perc:1,bass:1,tune:1,shaker:1},lobby:{bpm:104,perc:1,bass:1,tune:1,shaker:.6},entry:{bpm:100,perc:.7,bass:.8,tune:.8},
- opening:{bpm:104,perc:.9,bass:1,tune:.5,shaker:.5},teacher:{bpm:96,perc:.35,bass:.8,tune:0},
- ask:{bpm:92,perc:.42,bass:.7,tune:.42,sparse:1},hard:{bpm:96,perc:.6,bass:.8,tune:.42,sparse:1,dark:1,shaker:.3},exam:{bpm:104,perc:.9,bass:1,tune:.4,dark:1,shaker:.7},
- answer:{bpm:92,hush:1},pan:{bpm:96,perc:.5,bass:.7,tune:0},results:{bpm:100,perc:.6,bass:.8,tune:.55,shaker:.3},
- schedule:{bpm:100,perc:.5,bass:.9,tune:.6,shaker:.3},story:{bpm:84,perc:0,bass:.5,tune:.35,sparse:1},surprise:{bpm:120,perc:1,bass:.6,tune:0,dark:1,roll:1},write:{bpm:88,perc:.22,bass:.5,tune:.22,sparse:1,dark:1},
- lecture:{bpm:92,hush:1},run:{bpm:138,perc:.9,bass:1,tune:.8,shaker:.8},draw:{bpm:104,perc:.5,bass:.8,tune:.5,shaker:.4,sparse:1},animal:{bpm:96,perc:.3,bass:.7,tune:0,dark:1,roll:1},present:{bpm:76,perc:0,bass:.35,tune:.22,sparse:1,high:1},
- pick:{bpm:120,perc:1,bass:.6,tune:0,dark:1,roll:1},physical:{bpm:84,hush:1},judge:{bpm:92,perc:.3,bass:.6,tune:0,dark:1},
- bell:{bpm:112,hush:1},break:{bpm:116,perc:1,bass:1,tune:1,shaker:1,clap:1},vote:{bpm:108,perc:.5,bass:.8,tune:.35,shaker:.4,sparse:1},
- graduation:{bpm:96,perc:.7,bass:1,tune:1,shaker:.5,high:1},report:{bpm:84,perc:0,bass:.4,tune:.3,sparse:1}}
+ break:{bpm:116,perc:1,bass:1,tune:1,shaker:1,clap:1},vote:{bpm:108,perc:.5,bass:.8,tune:.35,shaker:.4,sparse:1},breakResult:{bpm:112,perc:.7,bass:.9,tune:.7,shaker:.5},
+ march:{bpm:92,march:1},drums:{bpm:112,roll:1},dabke:{bpm:123,dabke:1}}
+// An original fanfare: [eighth, length, semitone from C].
+const HORN=[[0,3,0],[3,1,0],[4,2,4],[6,2,7],[8,4,12],[12,2,9],[14,2,7],[16,3,5],[19,1,5],[20,2,9],[22,2,7],[24,6,4],[32,3,0],[35,1,0],[36,2,4],[38,2,7],[40,4,12],[44,2,14],[46,2,12],[48,3,11],[51,1,9],[52,2,11],[54,2,7],[56,7,12]]
+// A dabke riff for the mijwiz. Half steps of .5 are the quarter tones of bayati.
+const MIJWIZ=[0,1.5,3,1.5,5,3,1.5,0,3,5,7,5,3,1.5,3,0,7,8,7,5,3,5,3,1.5,3,1.5,0,1.5,-2,0,0,null]
 const TUNE=[0,4,7,4,9,7,4,null,2,5,9,5,7,null,4,null,0,4,7,12,11,9,7,null,5,4,2,4,0,null,null,null]
 const DARK=[0,1,4,1,5,4,1,null,0,4,5,7,5,null,4,null,7,5,4,5,8,7,5,null,4,1,0,1,0,null,null,null]
 const ROOT=[0,2,-3,-5],MAQSOUM=['d','t',0,'t','d',0,'t',0]
 export function mixer(make){
- const levels={Master:75,Music:35,Effects:75,Voices:76,Ambience:38}
- let ac,bus={},wet,loop,next=0,step=0,mood='entry',talk=false,playing=true,bank={},turn={},lastAt={},live=[],plan=null,bed,bedGain,duck,stopped=false,pack={},clips=new Map(),voice=null,talkOn=false,lastState='',nextChalk=0
+ const levels={Master:75,Music:35,Effects:70,Voices:100,Ambience:32}
+ let ac,bus={},wet,loop,next=0,step=0,mood='entry',talk=false,playing=true,bank={},turn={},lastAt={},live=[],plan=null,bed,bedGain,duck,fxDuck,stopped=false,pack={},clips=new Map(),voice=null,talkOn=false,lastState='',nextChalk=0,room=''
+ const CLASS=/^(ask|exam|draw|papers|lecture|story|judge)$/
  const clamp=x=>Math.max(-1,Math.min(1,x))
  function gainOf(k){return levels[k]/100*(k==='Music'?.9:1)}
  function volume(k,n){levels[k]=+n;if(bus[k])bus[k].gain.setTargetAtTime(gainOf(k),ac.currentTime,.04)}
- const dim=on=>{if(duck)duck.gain.setTargetAtTime(on?.4:1,ac.currentTime,on?.05:.14)}   // about 8 dB
+ // While somebody speaks, the music drops 11 dB and every effect drops 12 dB.
+ const dim=on=>{for(const d of [duck,fxDuck])d?.gain.setTargetAtTime(on?(d===duck?.28:.25):1,ac.currentTime,on?.04:.2)}
  /* ---- synthesis, done once ---- */
  function buf(sec,fn){const R=ac.sampleRate,n=Math.ceil(sec*R),b=ac.createBuffer(1,n,R),d=b.getChannelData(0);let peak=0;const st={};for(let i=0;i<n;i++){d[i]=fn(i/R,i,st,R);peak=Math.max(peak,Math.abs(d[i]))}const e=Math.min(n,Math.floor(R*.006));for(let i=0;i<e;i++)d[n-1-i]*=i/e;if(peak)for(let i=0;i<n;i++)d[i]*=.9/peak;return b}
  const N=()=>Math.random()*2-1,S=(f,t)=>Math.sin(6.28318*f*t),X=(t,d)=>Math.exp(-t/d)
@@ -56,6 +57,12 @@ export function mixer(make){
   stamp:()=>[buf(.3,(t,i,s,R)=>S(105+60*X(t,.02),t)*X(t,.07)+res(s,'a',N(),700,2,R)*X(t,.03)*3)],
   clap:()=>R3(j=>buf(.11,(t,i,s,R)=>res(s,'a',N(),1050+j*260,2,R)*(X(t,.014)+(t>.011?.6*X(t-.011,.02):0))*3)),
   ooh:()=>[choir(1.15,u=>1+.34*u,[420,820])],aww:()=>[choir(1.3,u=>1.12-.34*u,[640,1060])],yay:()=>[choir(1.1,u=>1.35+.25*Math.sin(u*3),[680,1700],12)],
+  pencil:()=>R3(j=>buf(.5,(t,i,s,R)=>res(s,'a',N(),5200+j*400,1.6,R)*Math.pow(Math.abs(Math.sin(t*(26+j*3)+Math.sin(t*7))),2)*Math.sin(t/.5*3.14))),
+  trumpet:()=>[buf(1.5,(t,i,s,R)=>{const f=261.63*(1+.004*Math.sin(t*33)*Math.min(1,t*3)),p=s.p=((s.p||0)+f/R)%1,q=s.q=((s.q||0)+f*1.004/R)%1,a=Math.min(1,t*22);return res(s,'a',(p*2-1)+.7*(q*2-1),900+1500*a*X(t,1.1),1.1,R)*a*Math.min(1,(1.5-t)*5)})],
+  snare:()=>R3(j=>buf(.16,(t,i,s,R)=>(res(s,'a',N(),2300+j*200,1,R)*2+S(190,t)*.7)*X(t,.035))),
+  reed:()=>[buf(.5,(t,i,s,R)=>{const f=293.66*(1+.013*Math.sin(t*44)),p=s.p=((s.p||0)+f/R)%1,q=s.q=((s.q||0)+f*1.012/R)%1;return res(s,'a',(p<.3?1:-.4)+(q<.3?1:-.4),1500,2.2,R)*Math.min(1,t*70)*Math.min(1,(.5-t)*18)*(.8+.2*Math.sin(t*88))})],
+  boom:()=>R3(j=>buf(1.3,(t,i,s,R)=>S(62+40*X(t,.05)-j*5,t)*X(t,.22)+res(s,'a',N(),420,1,R)*X(t,.16)*2+(t>.34?(Math.random()<.012?N()*3:0)*X(t-.34,.3):0))),
+  tabl:()=>R3(j=>buf(.5,(t,i,s,R)=>S(70+46*X(t,.03),t)*X(t,.17)+res(s,'a',N(),300+j*30,2,R)*X(t,.02)*3)),
   shutter:()=>[buf(.24,(t,i,s,R)=>res(s,'a',N(),3100,2,R)*X(t,.01)*3+(t>.09?res(s,'b',N(),2100,2,R)*X(t-.09,.016)*3:0))],
   swish:()=>[buf(.34,(t,i,s,R)=>res(s,'a',N(),3900,1.4,R)*Math.sin(t/.34*3.14)*(.6+.4*Math.sin(t*150)))],
   flutter:()=>[buf(.5,(t,i,s,R)=>res(s,'a',N(),2300,1.5,R)*Math.pow(Math.abs(Math.sin(t*46)),3)*X(t,.25))],
@@ -68,22 +75,24 @@ export function mixer(make){
   const a=get(k);if(!a)return;const i=turn[k]=((turn[k]??-1)+1)%a.length,s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime,at||ac.currentTime)
   s.buffer=a[i];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);let out=g
   if(pan&&ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=clamp(pan)*.5;g.connect(out)}
-  out.connect(to==='Music'?duck:bus[to]);if(echo){const e=ac.createGain();e.gain.value=echo;g.connect(e);e.connect(wet)}
+  out.connect(to==='Music'?duck:to==='Effects'?fxDuck:bus[to]);if(echo){const e=ac.createGain();e.gain.value=echo;g.connect(e);e.connect(wet)}
   s.start(t);const rec={s,t,music:to==='Music'};live.push(rec);s.onended=()=>{live=live.filter(x=>x!==rec);g.disconnect()}
  }
  // Named moments. Repeats that land on top of each other are merged.
+ // Sounds of a real classroom, far below the voices: chalk, paper, wood, shoes.
+ const few=(d,n,v,len)=>{for(let i=0;i<n;i++)shot('clap',v*(.5+Math.random()*.6),{at:d+Math.random()*len,rate:.85+Math.random()*.4,pan:Math.random()*2-1,echo:.06})}
  const FX={
-  chalk:d=>shot('chalk',.55,{at:d}),desk:d=>shot('knock',.55,{at:d}),paper:d=>shot('paper',.4,{at:d}),step:d=>shot('step',.34,{at:d}),tick:d=>shot('tick',.26,{at:d}),
-  lock:d=>shot('tap',.36,{at:d,rate:.9+Math.random()*.25}),join:d=>{shot('scrape',.34,{at:d});shot('scrawl',.2,{at:d+.28});shot('mar',.3,{at:d+.05,rate:1.5});shot('mar',.3,{at:d+.15,rate:2})},
-  bell:d=>{for(const j of[0,.52])for(let i=0;i<7;i++)shot('bell',.17,{at:d+j+i*.052,echo:.5})},dismiss:d=>{for(let i=0;i<24;i++)shot('bell',.16,{at:d+i*.056,echo:.6})},start:d=>{for(let i=0;i<7;i++)shot('bell',.14,{at:d+i*.052,echo:.5})},
-  correct:d=>{shot('chalk',.8,{at:d});shot('mar',.34,{at:d+.07,rate:1.5});shot('mar',.34,{at:d+.19,rate:2})},hit:d=>{shot('chalk',.95,{at:d});shot('knock',.35,{at:d})},
-  solo:d=>{[1,1.25,1.5,2].forEach((r,i)=>shot('mar',.4,{at:d+i*.09,rate:r*1.335}))},creak:d=>shot('creak',.5,{at:d,echo:.12}),buzz:d=>shot('aww',.2,{at:d,echo:.1}),ooh:d=>shot('ooh',.21,{at:d,echo:.12}),aww:d=>shot('aww',.2,{at:d,echo:.12}),
-  cheer:d=>{shot('yay',.24,{at:d,echo:.15});FX.clap(d+.15)},clap:d=>{for(let i=0;i<46;i++)shot('clap',.08+Math.random()*.12,{at:d+Math.random()*1.5,rate:.85+Math.random()*.4,pan:Math.random()*2-1,echo:.1})},
-  slide:d=>shot('whoosh',.4,{at:d}),bus:d=>shot('hiss',.42,{at:d}),horn:d=>{shot('horn',.16,{at:d});shot('horn',.16,{at:d+.22})},door:d=>{shot('latch',.6,{at:d});shot('creak',.16,{at:d+.1,rate:1.5})},scrawl:d=>shot('scrawl',.36,{at:d}),
-  map:d=>{shot('spring',.34,{at:d-.3>0?d:0});shot('slap',.5,{at:d+.3})},book:d=>{shot('slap',.75,{at:d});shot('knock',.4,{at:d})},ruler:d=>{shot('slap',.6,{at:d,rate:1.3})},album:d=>{shot('paper',.5,{at:d});shot('knock',.4,{at:d+.12})},card:d=>{shot('paper',.45,{at:d,rate:1.25});shot('tap',.4,{at:d+.06})},wobble:d=>{shot('knock',.5,{at:d});shot('wobble',.3,{at:d+.04})},
-  stamp:d=>shot('stamp',.8,{at:d}),notch:d=>shot('notch',.42,{at:d}),point:d=>shot('mar',.34,{at:d,rate:1.5}),pop:d=>shot('tap',.4,{at:d}),win:d=>{[1,1.25,1.5,2,2.5].forEach((r,i)=>shot('mar',.4,{at:d+i*.11,rate:r}));shot('yay',.2,{at:d+.35,echo:.2})},
-  shutter:d=>shot('shutter',.7,{at:d}),slip:d=>{shot('paper',.3,{at:d});shot('tap',.25,{at:d+.1})},runoff:d=>{shot('knock',.5,{at:d});shot('knock',.5,{at:d+.19})},swish:d=>shot('swish',.45,{at:d}),flutter:d=>shot('flutter',.34,{at:d}),bag:d=>shot('stamp',.5,{at:d,rate:.8})}
- const QUIET={tick:.4,lock:.07,step:.1,notch:.055,join:.35,chalk:.06}
+  chalk:d=>shot('chalk',.055,{at:d}),scrawl:d=>shot('scrawl',.035,{at:d}),hit:d=>shot('chalk',.09,{at:d}),desk:d=>shot('knock',.16,{at:d}),paper:d=>shot('paper',.11,{at:d}),step:d=>shot('step',.12,{at:d}),tick:d=>shot('tick',.07,{at:d}),pencil:d=>shot('pencil',.035,{at:d}),
+  lock:d=>shot('tap',.1,{at:d,rate:.9+Math.random()*.25}),join:d=>{shot('scrape',.2,{at:d});shot('mar',.22,{at:d+.05,rate:1.5});shot('mar',.22,{at:d+.15,rate:2})},
+  bell:d=>{for(const j of[0,.52])for(let i=0;i<7;i++)shot('bell',.07,{at:d+j+i*.052,echo:.4})},dismiss:d=>{for(let i=0;i<24;i++)shot('bell',.07,{at:d+i*.056,echo:.5})},start:d=>{for(let i=0;i<7;i++)shot('bell',.055,{at:d+i*.052,echo:.4})},
+  correct:d=>{shot('chalk',.07,{at:d});few(d+.1,7,.05,.6)},solo:d=>{shot('knock',.12,{at:d});few(d+.1,12,.06,.9)},creak:d=>shot('creak',.15,{at:d,echo:.1}),buzz:d=>shot('paper',.1,{at:d}),
+  ooh:d=>shot('ooh',.1,{at:d,echo:.12}),aww:d=>shot('aww',.09,{at:d,echo:.12}),cheer:d=>{shot('yay',.11,{at:d,echo:.15});few(d+.15,30,.1,1.4)},clap:d=>few(d,46,.2,1.5),claps:d=>few(d,22,.07,1.3),ovation:d=>few(d,140,.26,4.2),
+  slide:d=>shot('whoosh',.15,{at:d}),bus:d=>shot('hiss',.3,{at:d}),horn:d=>{shot('horn',.12,{at:d});shot('horn',.12,{at:d+.22})},door:d=>{shot('latch',.2,{at:d});shot('creak',.07,{at:d+.1,rate:1.5})},
+  map:d=>{shot('spring',.09,{at:d-.3>0?d:0});shot('slap',.14,{at:d+.3})},book:d=>{shot('slap',.18,{at:d});shot('knock',.1,{at:d})},ruler:d=>shot('slap',.16,{at:d,rate:1.3}),album:d=>{shot('paper',.14,{at:d});shot('knock',.1,{at:d+.12})},card:d=>{shot('paper',.13,{at:d,rate:1.25});shot('tap',.1,{at:d+.06})},wobble:d=>{shot('knock',.12,{at:d});shot('wobble',.07,{at:d+.04})},
+  stamp:d=>shot('stamp',.24,{at:d}),notch:d=>shot('notch',.14,{at:d}),point:d=>shot('tap',.12,{at:d}),pop:d=>shot('tap',.12,{at:d}),win:d=>{[1,1.25,1.5,2,2.5].forEach((r,i)=>shot('mar',.26,{at:d+i*.11,rate:r}));few(d+.3,26,.09,1.3)},
+  shutter:d=>shot('shutter',.3,{at:d}),slip:d=>shot('paper',.1,{at:d}),runoff:d=>{shot('knock',.16,{at:d});shot('knock',.16,{at:d+.19})},swish:d=>shot('swish',.15,{at:d}),flutter:d=>shot('flutter',.12,{at:d}),bag:d=>shot('stamp',.16,{at:d,rate:.8}),
+  boom:d=>shot('boom',.34,{at:d,rate:.85+Math.random()*.4,pan:Math.random()*2-1,echo:.35}),fan:d=>{[[0,0],[.16,0],[.32,4],[.48,7],[.72,12]].forEach(([a,n],i)=>{shot('trumpet',i<4?.16:.22,{at:d+a,rate:Math.pow(2,n/12),echo:.2})})}}
+ const QUIET={tick:.4,lock:.07,step:.1,notch:.055,join:.35,chalk:.06,boom:.05}
  function fx(k,delay=0){if(!ac||!playing||!FX[k])return;const t=ac.currentTime+delay;if(t-(lastAt[k]??-9)<(QUIET[k]??.12))return;lastAt[k]=t;FX[k](t)}
  function unlock(){
   try{
@@ -91,8 +100,8 @@ export function mixer(make){
    ac=make?make():new (window.AudioContext||window.webkitAudioContext)()
    const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.16;const out=ac.createGain();out.gain.value=.86;lim.connect(out);out.connect(ac.destination)
    for(const k in levels){bus[k]=ac.createGain();bus[k].gain.value=gainOf(k);bus[k].connect(k==='Master'?lim:bus.Master)}
-   duck=ac.createGain();duck.connect(bus.Music)
-   wet=ac.createConvolver();const R=ac.sampleRate,ir=ac.createBuffer(2,R*1.5,R);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=N()*Math.exp(-i/R/.34)*(i<R*.012?0:1)*.5}wet.buffer=ir;wet.connect(bus.Effects)
+   duck=ac.createGain();duck.connect(bus.Music);fxDuck=ac.createGain();fxDuck.connect(bus.Effects)
+   wet=ac.createConvolver();const R=ac.sampleRate,ir=ac.createBuffer(2,R*1.5,R);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=N()*Math.exp(-i/R/.34)*(i<R*.012?0:1)*.5}wet.buffer=ir;wet.connect(fxDuck)
    // room tone: one endless loop, never restarted. Outdoors it opens up.
    const room=ac.createBufferSource(),tone=ac.createBiquadFilter();bedGain=ac.createGain();let w=0;room.buffer=buf(6,(t)=>{w=w*.985+N()*.015;return w*(1+.3*Math.sin(t*6.28318/6))});room.loop=true;tone.type='lowpass';tone.frequency.value=520;bedGain.gain.value=.1;room.connect(tone);tone.connect(bedGain);bedGain.connect(bus.Ambience);room.start();bed=tone
    ;['dum','tak','shaker','mar','bass','chalk','tap','knock'].forEach(get);next=ac.currentTime+.08
@@ -103,8 +112,14 @@ export function mixer(make){
   if(!ac||!playing||stopped||!make&&ac.state!=='running')return
   if(next<ac.currentTime-.2)next=ac.currentTime+.03
   while(next<ac.currentTime+.2){
-   const m=MOOD[mood]||MOOD.ask,s=step++,i=s%8,bar=Math.floor(s/8)%4,len=30/m.bpm,at=next+(i%2?len*.1:0);next+=len
-   if(m.hush)continue
+   const m=MOOD[mood],s=step++,i=s%8,bar=Math.floor(s/8)%4,len=30/(m?.bpm||92),at=next+(i%2?len*.1:0);next+=len
+   if(CLASS.test(room)&&s%34===(room==='lecture'?9:21))shot(['pencil','paper','creak','pencil','tap'][Math.floor(Math.random()*5)],.03,{at,to:'Ambience',pan:Math.random()*2-1})
+   if(!m)continue
+   if(m.march){const b=s%64;for(const [e,l,n] of HORN)if(e===b){shot('trumpet',.46,{at,to:'Music',rate:Math.pow(2,n/12),echo:.25});shot('trumpet',.2,{at,to:'Music',rate:Math.pow(2,(n-5)/12),echo:.2})}
+    if(i===0||i===4)shot('tabl',.5,{at,to:'Music'});if(i%2===0||i===7)shot('snare',i===4?.2:.11,{at,to:'Music'});if(i===7)shot('snare',.1,{at:at+len*.5,to:'Music'});if(i===0)shot('bass',.4,{at,to:'Music',rate:Math.pow(2,[0,5,7,0][bar]/12)});continue}
+   if(m.dabke){const hit='DtKtDKtK'[i];if(hit==='D')shot('tabl',.95,{at,to:'Music'});if(hit==='K')shot('tak',.52,{at,to:'Music'});if(hit==='t')shot('tak',.13,{at,to:'Music',rate:1.3});if(i===2||i===6)shot('clap',.42,{at,to:'Music',echo:.1});if(i%2)shot('shaker',.14,{at,to:'Music'})
+    for(const q of [0,.5]){const n=MIJWIZ[(s*2+(q?1:0))%32];if(n!=null)shot('reed',.27,{at:at+len*q,to:'Music',rate:Math.pow(2,n/12),echo:.06})}
+    if(s%48===47)shot('yay',.1,{at,to:'Music',echo:.2});continue}
    const hit=MAQSOUM[i],root=m.dark?[0,1,0,-5][bar]:ROOT[bar],f=x=>Math.pow(2,x/12)
    if(m.perc&&hit)shot(hit==='d'?'dum':'tak',(hit==='d'?.62:.3)*m.perc,{at,to:'Music'});if(m.perc>.8&&(i===2||i===5||i===7))shot('tak',.1,{at,to:'Music',rate:1.3})
    if(m.roll)for(const q of[0,.5])shot('tak',.14+.05*(s%16)/4,{at:at+len*q,to:'Music',rate:1.1})
@@ -113,7 +128,6 @@ export function mixer(make){
    if(m.bass&&(m.sneak?i%4===0:i===0||i===3||i===4||i===6))shot('bass',.5*m.bass*(i?.8:1),{at,to:'Music',rate:f(5+root+(i===6?7:i===3?12:0))*(root<-3?2:1)})
    if(m.tune){const n=(m.dark?DARK:TUNE)[s%32];if(n!=null&&(!m.sparse||i===0||i===3||bar===3&&i<5)){shot('mar',.42*m.tune,{at,to:'Music',rate:f(n+5+(m.high&&bar%2?12:0))});if(m.high||m.clap)shot('mar',.2*m.tune,{at,to:'Music',rate:f(n+5-(m.dark?5:8)+12)})}}
    if(/^(break|vote|lobby)$/.test(mood)&&s%24===5)shot('yay',.05,{at,to:'Ambience',rate:.9+Math.random()*.3,echo:.06,pan:Math.random()*2-1})
-   if(/^(ask|hard|exam)$/.test(mood)&&s%40===21)shot(['paper','creak','tap'][Math.floor(s/40)%3],.09,{at,to:'Ambience',pan:Math.random()*2-1})
   }
  }
  /* ---- recorded voices: silent until the recordings are in audio/school ---- */
@@ -125,59 +139,67 @@ export function mixer(make){
  }
  const warmVoices=ids=>{for(const id of ids)clip(id)}
  function hush(){if(voice){try{voice.s.stop()}catch{}voice=null}talkOn=false;dim(false)}
- async function say(id,offset=0){
-  hush();const mine=voice={id,s:{stop(){}}},b=await clip(id);if(!b||voice!==mine||!playing||stopped){if(voice===mine)voice=null;return}
-  const s=ac.createBufferSource();s.buffer=b;s.connect(bus.Voices);s.onended=()=>{if(voice?.s===s){voice=null;dim(false)}};voice={id,s};dim(true);s.start(0,Math.min(offset,Math.max(0,b.duration-.05)))
+ async function say(id,offset=0,carry=false){
+  hush();const mine=voice={id,s:{stop(){}}},b=await clip(id);if(!b||voice!==mine||!playing||stopped){if(voice===mine){voice=null;talkOn=false}return}
+  if(typeof offset==='function')offset=offset()
+  const s=ac.createBufferSource();s.buffer=b;s.connect(bus.Voices);s.onended=()=>{if(voice?.s===s){voice=null;dim(false)}};voice={id,s,carry};dim(true);s.start(0,Math.min(offset,Math.max(0,b.duration-.05)))
  }
  /* ---- what you hear in each phase, at the second it is seen ---- */
  function score(k,v){
   const c=v?.phase?.c||0,q=v?.phase?.q||0,w=v?.outcome?.won?.length??0,n=v?.roster?.length||0
   if(k==='answer'&&c===2&&w&&w<n)return [[V.hit,'hit'],[V.all,'correct']]
-  const PROP=['map','book','ruler','album','card','wobble','scrawl'][c]
+  const PROP=['map','book','ruler','album','card','wobble','scrawl'][c],burst=(a,b,n)=>Array.from({length:n},(_,i)=>[a+(b-a)*(i+Math.random()*.7)/n,'boom'])
   switch(k){
    case 'intro':return [[.3,'horn'],[.5,'bus'],[1.5,'step'],[2.35,'door'],[2.95,'step'],[3.25,'step'],[3.55,'step'],[4.7,'ooh'],[6.25,'scrawl'],[6.95,'hit'],[7.05,'start']]
-   case 'opening':return [[.1,'start'],...Array.from({length:n},(_,i)=>[1.4+i,i%3===2?'desk':i%3?'lock':'point'])]
-   case 'teacher':return [[E.door,'door'],[.95,'step'],[1.35,'step'],[1.75,'step'],[2.15,'step'],[2.55,'step'],[E.write,'scrawl'],[E.prop,PROP],...(c===2?[[E.prop2,'ruler']]:[]),[6.4,'desk']]
+   case 'opening':return [[.1,'start'],...Array.from({length:n},(_,i)=>[1.4+i,'desk'])]
+   case 'teacher':return [[E.door,'door'],[.95,'step'],[1.35,'step'],[1.75,'step'],[2.15,'step'],[2.55,'step'],[E.write,'scrawl'],[E.prop,PROP]]
    case 'ask':return [[.18,'chalk']]
-   case 'answer':return [[V.hit,'hit'],...(w===0?[[V.turn,'aww'],[V.creak,'creak']]:w===1&&n>2?[[V.look,'ooh'],[V.ten,'solo']]:w===n?[[V.all,'cheer']]:[[V.all,'correct']])]
-   case 'pan':return v.event?.startsWith('Nobody')?[[.9,'creak']]:v.event?.includes('lead')?[[.15,'solo'],[.5,'cheer']]:[[.4,'ooh']]
-   case 'results':return [[.05,'paper'],...Array.from({length:n},(_,i)=>[i*10/n+.55,'lock']),[10,'stamp'],[10.2,'clap'],]
-   case 'schedule':return [[.1,'start'],[.6,'scrawl'],[1.4,'scrawl'],[2.2,'scrawl'],[3,'hit']]
-   case 'story':return [[.2,'book'],[1.2,'paper']];case 'surprise':return [[.2,'ruler'],[.9,'hit'],[2.6,'aww']];case 'exam':return [[.1,'slip'],[.3,'paper']];case 'collect':return [[.1,'start'],[.8,'paper'],[1.4,'paper'],[2,'paper'],[2.6,'paper']]
-   case 'papers':return [[.05,'slip']];case 'marks':return [...v.marks.flatMap((x,i)=>[[1+i*2.1,'paper'],[1.55+i*2.1,x.extra?'win':'stamp']])]
-   case 'wifi':return [[.3,'wobble'],[1.1,'aww'],[2.4,'creak']];case 'caught':return [[.05,'bell'],[1.6,v.caughtList.length?'ooh':'paper']]
-   case 'draw':return [[.1,'slip'],[.35,'point']];case 'animal':return [[1.1,'ooh'],[8.4,'win']];case 'present':return [[.2,'paper'],[v.phase.sec-1.2,'clap']];case 'partvote':return [[.05,'runoff']];case 'partwin':return [[.2,w?'win':'paper']]
-   case 'pick':{const L=v.phase.land||T_PICK.land;return [...[.5,1.1,1.7,2.3,2.9].map(x=>[x,'step']),[L,'stamp'],...('class-3' in pack?[]:[[L+.25,'ooh']])]};case 'task':return [[.1,'desk']];case 'judge':return [[.1,'runoff']]
-   case 'ruling':return v.outcome.amount>0?[[.1,'stamp'],[.35,'cheer']]:v.outcome.amount<0?[[.1,'stamp'],[.4,'ooh']]:[[.1,'aww']]
-   case 'bell':return c===6?[[0,'dismiss'],[.6,'cheer']]:[[0,'bell'],[1.7,'slide'],[1.9,'bag']]
+   case 'answer':return [[V.hit,'hit'],...(w===0?[[V.creak,'creak']]:w===1&&n>2?[[V.ten,'solo']]:w===n?[[V.all,'claps']]:[[V.all,'correct']])]
+   case 'pan':return v.event?.includes('lead')?[[.15,'claps']]:[[.5,'creak']]
+   case 'results':return [[.05,'paper'],[10,'stamp'],[10.2,'claps']]
+   case 'schedule':return [[.1,'start'],[.6,'scrawl'],[1.4,'scrawl'],[2.2,'scrawl']]
+   case 'story':return [[.2,'book'],[1.2,'paper']];case 'surprise':return [[.2,'ruler']];case 'exam':return [[.1,'slip'],[.9,'paper']];case 'collect':return [[.8,'paper'],[1.5,'paper'],[2.3,'paper']]
+   case 'papers':return [[.05,'slip']];case 'marks':return v.marks.flatMap((x,i)=>[[1+i*2.1,'paper'],...(x.extra?[[1.9+i*2.1,'claps']]:[])])
+   case 'caught':return [[.05,'bell']]
+   case 'draw':return [[.1,'slip']];case 'animal':return [[8.4,'claps']];case 'present':return [[.2,'paper'],[v.phase.sec-1.2,'claps']];case 'partvote':return [[.05,'slip']];case 'partwin':return [[.2,w?'claps':'paper']]
+   case 'pick':{const L=v.phase.land||T_PICK.land;return [...[.5,1.1,1.7,2.3,2.9].map(x=>[x,'step']),[L,'desk']]};case 'task':return [[.1,'desk']];case 'judge':return [[.1,'slip']]
+   case 'ruling':return v.outcome.amount>0?[[.2,'clap']]:[[.1,'desk']]
+   case 'bell':return c===6?[[0,'dismiss'],[1.2,'cheer']]:[[0,'bell'],[1.7,'slide'],[1.9,'bag']]
    case 'break':return [[.1,'bell'],[1.2,'cheer']];case 'vote':return [[.05,'slip']];case 'runoff':return [[.05,'runoff']]
-   case 'breakResult':return [[.3,'paper'],[1.9,w?'win':'paper']];
-   case 'graduation':return [[.2,'bell'],[17,'win'],[17.3,'clap']];case 'photo':return [[1.25,'shutter'],[1.7,'cheer']];case 'report':return [[.2,'paper']]
+   case 'breakResult':return [[.3,'paper'],[1.9,w?'win':'paper']]
+   case 'graduation':return [[.2,'ovation'],[v.phase.sec-1.8,'clap']]
+   case 'walk':{const top=v.rank<4,a=(v.rank===1?1.5:0),b=a+(top?3.1:2.5);return [[a+.2,'clap'],[a+1.5,'clap'],[b,'clap'],...(top?[[b+.1,'fan'],[b+.3,'ovation'],...burst(b+.4,v.phase.sec-.3,v.rank===1?12:6)]:[[b+1,'claps']])]}
+   case 'champion':return [[.1,'fan'],[.3,'ovation'],[4,'ovation'],[7.5,'ovation'],...burst(.5,v.phase.sec-.5,24)]
+   case 'dabke':return [[.2,'clap'],[6,'cheer'],...burst(1,v.phase.sec-.5,16)]
+   case 'photo':return [[1.25,'shutter'],[1.7,'cheer']];case 'report':return [[.2,'paper']]
    case 'lobby':return [[.1,'horn']];default:return []
   }
  }
  function cue(k,v){
   if(!ac)return
-  hush();const t=ac.currentTime;live=live.filter(x=>{if(!x.music&&x.t>t+.02){try{x.s.stop()}catch{}return false}return true})
-  let m=({runoff:'vote',breakResult:'results',photo:'graduation',ruling:'pan',papers:'vote',partvote:'vote',marks:'results',partwin:'results',collect:'write',caught:'pan',wifi:'write',task:'physical'})[k]||k
-  if(k==='ask'&&v.phase.q>=3)m=v.phase.q===4?'hard':'ask';if(k==='exam')m='write';if(k==='lecture'&&v.phase.c===5)m='run'
-  const out=/^(break|vote|runoff|breakResult)$/.test(k);bed?.frequency.setTargetAtTime(out?2600:520,t,.6);bedGain?.gain.setTargetAtTime(out?.17:.09,t,.6)
   const words=v&&!['intro','lobby','entry'].includes(k)&&v.phase.kind===k&&(k!=='answer'||v.outcome)?speech(v):[]
-  plan={k,v,at:0,list:score(k,v).sort((a,b)=>a[0]-b[0]),words:words.slice().sort((a,b)=>a.at-b.at),said:0};lastState='';talkOn=false;nextChalk=0;warmVoices(words.map(x=>x.id));if(k==='lecture'&&v.talk.key)warmVoices([v.talk.key])
+  // A comment on an answer may finish over the next question.
+  if(!(voice?.carry&&/^(ask|pan|answer)$/.test(k)&&!(k==='answer'&&words.length)))hush()
+  const t=ac.currentTime;live=live.filter(x=>{if(!x.music&&x.t>t+.02){try{x.s.stop()}catch{}return false}return true})
+  room=k;const was=mood;mood=({runoff:'vote',graduation:'march',champion:'march',photo:'march',walk:v?.rank===1?'drums':'march'})[k]||k;if(!MOOD[was]&&MOOD[mood])step=0;if(k==='dabke')step=0
+  const out=/^(break|vote|runoff|breakResult)$/.test(k);bed?.frequency.setTargetAtTime(out?2600:520,t,.6);bedGain?.gain.setTargetAtTime(out?.17:.09,t,.6)
+  plan={k,v,at:0,list:score(k,v).sort((a,b)=>a[0]-b[0]),words:words.slice().sort((a,b)=>a.at-b.at),said:0};lastState='';talkOn=false;nextChalk=0;warmVoices(words.map(x=>x.id));if(k==='lecture'&&v.talk.key)warmVoices([v.talk.key]);if(k==='teacher'||k==='ask'){const c=v.phase.c;if(c===0||c===5||c===6)warmVoices([['maya','','','','','jad','reem'][c]+'-lecture'])}
  }
  // The teacher's back is turned: chalk and voice. Both stop just before the turn, and that is the only warning.
  function teach(t){
-  const k=plan.v.talk,{now,spoken}=turnAt(k,t),state=now?.state||'write',over=t>k.sec-1.4
-  if(state!==lastState){if(['warn','look','fake'].includes(state)){if(voice?.id===k.key||plan.v.phase.c===5)hush();talkOn=false}if(state==='look')fx('creak');lastState=state;if(k.c===5)mood=state==='write'||state==='back'?'run':'lecture'}
+  const k=plan.v.talk,{now}=turnAt(k,t),state=now?.state||'write',over=t>k.sec-1.4
+  if(state!==lastState){if(['warn','look','fake'].includes(state)){if(voice?.id===k.key)hush();talkOn=false}if(state==='look')fx('creak');lastState=state}
   if(over){if(talkOn)hush();return}
-  if((state==='write'||state==='back')&&t>nextChalk){nextChalk=t+.62+Math.random()*.5;if(t>1)fx(k.c===5?(Math.random()<.5?'tick':'ruler'):'scrawl')}
-  if(state==='write'&&k.rec&&!talkOn&&t>2&&!voice){talkOn=true;say(k.key,spoken)}
+  if(t<k.lead)return
+  // Chalk is only a whisper under the voice.
+  if((state==='write'||state==='back')&&t>nextChalk){nextChalk=t+1.1+Math.random()*1.6;fx('scrawl')}
+  if(state==='write'&&k.rec&&!talkOn&&!voice){talkOn=true;const at=ac.currentTime;say(k.key,()=>turnAt(k,t+ac.currentTime-at).spoken)}
  }
  // Called every drawn frame with the time inside the phase. Late beats are dropped, never piled up.
  function follow(k,t){
   if(!plan||plan.k!==k||!ac||!playing)return
   while(plan.at<plan.list.length&&plan.list[plan.at][0]<=t){const[b,f]=plan.list[plan.at++];if(t-b<.5)fx(f)}
-  while(plan.said<plan.words.length&&plan.words[plan.said].at<=t){const w=plan.words[plan.said++];if(t-w.at<2.5)say(w.id)}
+  while(plan.said<plan.words.length&&plan.words[plan.said].at<=t){const w=plan.words[plan.said++];if(t-w.at<2.5)say(w.id,0,k==='answer')}
   if(k==='lecture'&&plan.v.talk)teach(t)
  }
  return {unlock,cue,follow,levels,volume,fx,say,voices,hush,schedule,get context(){return ac},pause(b){playing=!b;if(b){hush();ac?.suspend?.().catch?.(()=>{})}else if(ac)unlock()},close(){stopped=true;clearInterval(loop);hush();plan=null;return ac?.close?.()}}

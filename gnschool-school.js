@@ -1,22 +1,22 @@
-import {instructor,teacherLooks} from './gnschool-faculty.js?v=36'
-import {playBots,skipTime} from './gnschool-bots.js?v=36'
-import {steps,makeDay,view,advance,accept,submit,tick,active,paper,uid,complete,clock,total} from './gnschool-day.js?v=36'
-import {subjects} from './gnschool-questions.js?v=36'
-import {css} from './gnschool-styles.js?v=36'
-import {tvCss} from './gnschool-look.js?v=36'
-import {tv,phone,btn,esc,camera,lesson,awards,live,paint} from './gnschool-screens.js?v=36'
-import {thumb,menuHtml,lobbyHtml,seatBus,fitBoard,backdrop,logo,SHOUT,busCss} from './gnschool-bus.js?v=36'
-import {frameOf} from './gnschool-layout.js?v=36'
-import {mixer} from './gnschool-sound.js?v=36'
-import {scolding} from './gnschool-voice.js?v=36'
-import {pad} from './gnschool-pads.js?v=36'
-import {resultsSheet,keep} from './gnschool-sheet.js?v=36'
-import {drawAnimal} from './gnschool-animal.js?v=36'
-import {seatHtml,phoneSeatHtml} from './gnschool-seats.js?v=36'
-import {boardCss} from './gnschool-boards.js?v=36'
-import {premiere} from './gnschool-intro.js?v=36'
-import {canvasStage} from './gnschool-canvas.js?v=36'
-import {stage} from './gnschool-scene.js?v=36'
+import {instructor,teacherLooks} from './gnschool-faculty.js?v=37'
+import {playBots,skipTime} from './gnschool-bots.js?v=37'
+import {steps,makeDay,view,advance,accept,submit,tick,active,paper,uid,complete,clock,total} from './gnschool-day.js?v=37'
+import {subjects} from './gnschool-questions.js?v=37'
+import {css} from './gnschool-styles.js?v=37'
+import {tvCss} from './gnschool-look.js?v=37'
+import {tv,phone,btn,esc,camera,lesson,awards,live,paint} from './gnschool-screens.js?v=37'
+import {thumb,menuHtml,lobbyHtml,seatBus,fitBoard,backdrop,logo,SHOUT,busCss} from './gnschool-bus.js?v=37'
+import {frameOf} from './gnschool-layout.js?v=37'
+import {mixer} from './gnschool-sound.js?v=37'
+import {scolding,subtitle} from './gnschool-voice.js?v=37'
+import {chalk} from './gnschool-chalk.js?v=37'
+import {pad} from './gnschool-pads.js?v=37'
+import {resultsSheet,keep} from './gnschool-sheet.js?v=37'
+import {seatHtml,phoneSeatHtml} from './gnschool-seats.js?v=37'
+import {boardCss} from './gnschool-boards.js?v=37'
+import {premiere} from './gnschool-intro.js?v=37'
+import {canvasStage} from './gnschool-canvas.js?v=37'
+import {stage} from './gnschool-scene.js?v=37'
 import {poser} from './gnlooks.js?v=3'
 import qrCode from './qrcode.mjs'
 const now=()=>Date.now()
@@ -70,8 +70,8 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
  const goBack=window.GNBACK
  sound=mixer()
  const settings={bonus:10,voices:{}}
- let seats=null,picked=null,seatSn={},mySn=0,mypad=null,padKey='',mem={key:''},skew=Infinity,sheet=null,sheetFor='',lastScold='',teacherFace=''
- let fallbackTeacher,actors,stopIntro,handset=false,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',mine=null,wasRunning=false,poses,typedCode='',note='',shoutId,shoutAt=0,riders=new Set(),botsIn,onUp
+ let seats=null,picked=null,seatSn={},mySn=0,mypad=null,padKey='',mem={key:''},skew=Infinity,sheet=null,sheetFor='',lastScold='',teacherFace={c:-1,u:''}
+ let said={text:'',end:0,k:''};let fallbackTeacher,actors,stopIntro,handset=false,hidden=false,shot='',online=null,seq=0,rehearsal=[],ownFace='',arrive=0,loaded,photo='',lastTick='',paid='',mine=null,wasRunning=false,poses,typedCode='',note='',shoutId,shoutAt=0,riders=new Set(),botsIn,onUp
  const full=()=>{try{if(!document.fullscreenElement)node.requestFullscreen?.().catch(()=>{})}catch{}}
  const loadActors=()=>loaded??=I.av3().then(A=>(actors={A,T:I.three()}))
  function intro(){
@@ -98,12 +98,8 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
  }
  // The results sheet is drawn as soon as the day ends, so saving opens the phone's share menu at once.
  function makeSheet(){
-  if(sheetFor===v.game+ownFace)return;sheetFor=v.game+ownFace;const p=v.roster.find(x=>x.id===seat);if(!p)return
-  resultsSheet(p,v.roster,{face:ownFace,animal:v.animalPic,sci:v.sci}).then(x=>{sheet=x;if(!closed&&v.phase.kind==='report'){lastRender='';draw()}}).catch(e=>console.warn(e))
- }
- function animalPicture(){
-  if(game.animalPic!=null)return;game.animalPic='';if(!game.animal.length)return
-  const c=document.createElement('canvas');c.width=620;c.height=620;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,620,620);drawAnimal(g,game.animal,6,6,608,608);game.animalPic=c.toDataURL('image/jpeg',.8)
+  if(sheetFor===v.game)return;sheetFor=v.game;const p=v.roster.find(x=>x.id===seat);if(!p)return
+  resultsSheet(p,v.roster,{game:v.game}).then(x=>{sheet=x;if(!closed&&v.phase.kind==='report'){lastRender='';draw()}}).catch(e=>{console.warn(e);sheetFor=''})
  }
  function panel(which){
   wasRunning=!!(game&&!paused&&game.phase.kind!=='report')
@@ -119,7 +115,7 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
   panel.oninput=e=>{let k=e.target.dataset.volume;if(k)sound.volume(k,e.target.value)}
  }
 
- const JUMPS={'Only one correct':0,'Nobody correct':0,'Everyone correct':0,Schedule:['schedule'],Lecture:['lecture',0],'Story exam':['exam',1],'Story marks':['marks',1],'Maths exam':['exam',2],'Runner':['lecture',5],'Drawing':['draw',5],'New animal':['animal',5],'X and O, Hangman':['lecture',6],'Board turn':['pick',3],Voting:['vote',2],Graduation:['graduation',6],'Class photo':['photo',6]}
+ const JUMPS={'Only one correct':0,'Nobody correct':0,'Everyone correct':0,Schedule:['schedule'],Lecture:['lecture',0],'Story exam':['exam',1],'Story marks':['marks',1],'Maths exam':['exam',2],'Runner':['lecture',5],'Drawing':['draw',5],'New animal':['animal',5],'X and O, Hangman':['lecture',6],'Board turn':['pick',3],Voting:['vote',2],Graduation:['graduation',6],'The winner':['champion',6],Dabke:['dabke',6],'Class photo':['photo',6]}
  const local=(k,val)=>{try{if(val)sessionStorage.setItem(k,val);return sessionStorage.getItem(k)}catch{return null}}
  function exit(){
   if(closed)return
@@ -158,7 +154,6 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
  function publish(){
   if(!room||role!=='tv')return
   const state=game?view(game):seats?{phase:{kind:'seating'},seats,roster:roster.map(({id,nm})=>({id,nm}))}:{phase:{kind:'lobby'},roster:roster.map(({id,nm})=>({id,nm}))}
-  if(game?.phase.kind==='report'){animalPicture();state.animalPic=game.animalPic;state.sci=game.animal.length?game.sci:''}
   send({host:true,state:{...state,seq:++seq,paused,left:remaining(),at:now()}})
  }
  function peers(){return (room?.peers()||[]).filter(p=>!p.sameTab&&p.presence).map(p=>p.presence)}
@@ -273,13 +268,20 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
   }catch(err){scene=canvasStage(roster)}
   if(closed)return
   settings.voices=await sound.voices();if(closed)return
-  game=makeDay(roster,settings);busy=false;next()
+  game=newDay();busy=false;next()
+ }
+ // This TV remembers which questions, stories and votes were already played, so every day is a new one.
+ function newDay(){
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('judos-school-seen')||'[]');if(!Array.isArray(seen))seen=[]}catch{}
+  const day=makeDay(roster,{...settings,seen}),fresh=new Set(day.used)
+  if(!trial)try{localStorage.setItem('judos-school-seen',JSON.stringify([...seen.filter(x=>!fresh.has(x)),...day.used].slice(-2500)))}catch{}
+  return day
  }
  function remaining(){return paused?elapsed:Math.max(0,(until-now())*speed)}
  function next(jump){
   if(!game||busy)return
   if(jump!=null){
-   game=makeDay(roster,settings);lastRender='';sample=jump>1;rehearsal=[]
+   game=newDay();lastRender='';sample=jump>1;rehearsal=[]
    while(game.index<jump-1){advance(game);playBots(game)}
    if(game.index>=jump){game.index=jump-1}
   }
@@ -293,13 +295,13 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
   publish();draw()
  }
  function controls(){
-  const jump=trial?'<select aria-label="Jump to a lesson"><option value="">Jump to…</option>'+steps.filter(s=>['schedule','opening','teacher','break','graduation','photo','report','lecture','exam','story','animal','pick','partvote','results'].includes(s.kind)||s.q===0&&['vote','draw','papers'].includes(s.kind)).map(s=>'<option value="'+s.id+'">'+(s.kind==='break'?'Recess '+(s.c===2?1:2):s.kind==='teacher'?subjects[s.c]:s.kind==='opening'?'Opening':s.kind==='report'?'Results':subjects[s.c]+' · '+s.kind)+'</option>').join('')+'</select>':''
+  const jump=trial?'<select aria-label="Jump to a lesson"><option value="">Jump to…</option>'+steps.filter(s=>['schedule','opening','teacher','break','graduation','photo','report','lecture','exam','story','animal','walk','champion','dabke','pick','partvote','results'].includes(s.kind)||s.q===0&&['vote','draw','papers'].includes(s.kind)).map(s=>'<option value="'+s.id+'">'+(s.kind==='break'?'Recess '+(s.c===2?1:2):s.kind==='teacher'?subjects[s.c]:s.kind==='opening'?'Opening':s.kind==='report'?'Results':subjects[s.c]+' · '+s.kind)+'</option>').join('')+'</select>':''
   const fast=trial&&v.phase.kind!=='report'?btn('skip10','+10s')+btn('skip30','+30s')+btn('skip60','+1 min')+btn('skip300','+5 min')+btn('speed',speed+'×','gold'):''
   return '<div class="controls'+(trial?' test':'')+'">'+btn('exit','Exit')+btn('settings',trial?'Tools':'Sound')+jump+fast+(v.phase.kind!=='report'?btn('pause',paused?'Resume':'Pause')+btn('next','Next ›','gold'):'')+(trial?btn('switch',current==='phone'?'TV':'Phone','mint'):'')+(trial?btn('ratio',handset?'Actual size':'iPhone view')+btn('question','Next Q')+btn('prev','Previous')+btn('class','Next class')+btn('hide','Hide'):'')+'</div>'
  }
  function draw(){
   if(closed||busy||stopIntro)return
-  if(role==='tv'){v=view(game);v.animal=game.animal;if(game.phase.kind==='report'){animalPicture();v.animalPic=game.animalPic;v.sci=game.animal.length?game.sci:''}}
+  if(role==='tv'){v=view(game);v.animal=game.animal}
   const {kind:k,id,c}=v.phase,key=v.game+'-'+id
   const changed=phaseKey!==key
   if(changed){
@@ -307,7 +309,7 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
    else if(c===2)mine=mem.a?.[v.phase.q]??(trial?game.papers[seat]?.a?.[v.phase.q]:null)
    else if(mine==null)mine=pick??(trial?game.picks[seat]:null)
    phaseKey=key;pick=null;pending=null;typed=''
-   if(trial&&!(current==='phone'&&['story','exam','draw','lecture','collect','surprise','wifi'].includes(k)))current='tv'
+   if(trial&&!(current==='phone'&&['story','exam','draw','lecture','collect','surprise'].includes(k)))current='tv'
    if(trial)manual=current==='phone'&&(active(k)||k==='lecture')
    if(role==='tv')sound.cue(k,v)
    if(k==='photo')photo=''
@@ -329,8 +331,8 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
   if(ph&&k==='report')makeSheet()
   if(ph&&find('[data-pad]')){
    if(mem.key!==key){mem={key};try{const o=JSON.parse(local('school-work')||'null');if(o?.key===key)mem=o}catch{}}
-   if(k==='lecture'&&c===6&&!teacherFace){teacherFace=' ';facesFor(teacherLooks[6],0,u=>{if(u){teacherFace=u;mypad?.sync()}})}
-   mypad=pad(find('[data-pad]'),{v:()=>v,seat,mem,t:()=>v.phase.sec-remaining()/1000,paused:()=>paused||remaining()<=0,face:()=>ownFace,look:()=>trial?roster.find(p=>p.id===seat).look:I.look?.()||{},teacher:()=>teacherFace.trim(),buzz:x=>navigator.vibrate?.(x),save(){try{local('school-work',JSON.stringify(mem))}catch{}},
+   if(k==='lecture'&&c!==5&&teacherFace.c!==c){teacherFace={c,u:''};facesFor(teacherLooks[c],0,u=>{if(u){teacherFace={c,u};mypad?.sync()}})}
+   mypad=pad(find('[data-pad]'),{v:()=>v,seat,mem,t:()=>v.phase.sec-remaining()/1000,paused:()=>paused||remaining()<=0,face:()=>ownFace,look:()=>trial?roster.find(p=>p.id===seat).look:I.look?.()||{},teacher:()=>teacherFace.u,buzz:x=>navigator.vibrate?.(x),save(){try{local('school-work',JSON.stringify(mem))}catch{}},
     send(data){if(trial){if(submit(game,seat,data,game.phase.sec-remaining()/1000)){v=view(game);if(complete(game))return setTimeout(()=>{if(!closed&&complete(game))next()},300);mypad?.sync()}}else{pending={game:v.game,step:v.phase.id,data};phoneSend()}}})
   }
   if(k==='report'&&!ph&&!photo&&scene){
@@ -342,7 +344,7 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
   if(!ph&&lesson(k)&&actors&&(!scene||scene.software)){
    const target=find('[data-lecturer]'),frame=()=>{
     if(closed||!target?.isConnected||stopIntro)return
-    const t=v.phase.sec-remaining()/1000;sound.follow(k,t);if(find('[data-animal]'))paint(find('[data-animal]'),v,t)
+    const t=v.phase.sec-remaining()/1000;sound.follow(k,t);if(find('[data-animal]'))paint(find('[data-animal]'),v,t);if(find('[data-chalk]'))chalk(find('[data-chalk]'),v,t)
     try{(fallbackTeacher??=instructor(actors.T,actors.A)).render(target,v,t)}catch(err){console.warn(err);return}
     if(!paused)motion=requestAnimationFrame(frame)
    }
@@ -352,7 +354,7 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
    const frame=()=>{
     if(closed||!find('.camera'))return
     if(!paused)sound.follow(k,v.phase.sec-remaining()/1000)
-    try{scene.render(find('.camera'),v,v.phase.sec-remaining()/1000-(scene.software&&k==='opening'?1.4:0),shot);if(find('[data-animal]'))paint(find('[data-animal]'),v,v.phase.sec-remaining()/1000)
+    try{scene.render(find('.camera'),v,v.phase.sec-remaining()/1000-(scene.software&&k==='opening'?1.4:0),shot);if(find('[data-animal]'))paint(find('[data-animal]'),v,v.phase.sec-remaining()/1000);if(find('[data-chalk]'))chalk(find('[data-chalk]'),v,v.phase.sec-remaining()/1000)
      if(k==='photo'&&!photo&&v.phase.sec-remaining()/1000>1.25)photo=find('.camera canvas').toDataURL('image/png')}
     catch(e){console.warn(e);const old=scene;old.dispose();scene=old.software?null:canvasStage(roster);lastRender='';draw();return}
     if(!paused)motion=requestAnimationFrame(frame)
@@ -391,10 +393,12 @@ export function school(I,{from,auto='',standalone=false,assets=pictures}={}){
    if(find('[data-clock]'))find('[data-clock]').textContent=clock(v.phase,sec?t/sec:1)
    const L=find('[data-live]');if(L){const h=live(v,t);if(L.was!==h){L.was=h;L.innerHTML=h}}
    if(k==='lecture'&&v.scold){const x=scolding(v),id=v.game+v.phase.id+x.key;if(id!==lastScold){lastScold=id;if(t-v.scold.t<1.5){if(v.scold.hit)sound.fx('stamp');sound.say(x.id)}}}
+   // The subtitle follows the voice. A comment on an answer may finish over the next question.
+   const sb=find('[data-sub]')
+   if(sb){const x=subtitle(v,t);if(x.text)said={text:x.text,k,end:now()+x.left*1000/speed};const line=x.text||(said.end>now()&&said.k==='answer'&&['ask','pan','answer'].includes(k)?said.text:'');if(sb.was!==line){sb.was=line;sb.hidden=!line;sb.textContent=line}}
    const h=find('[data-title]')
    if(h&&k==='opening'){const p=v.roster[Math.floor(t-1.4)];h.textContent=p?p.nm:t<2?'Roll call':'All here!'}
    if(h&&k==='pick'&&t>(v.phase.land||3.7))h.textContent=v.roster.find(x=>x.id===v.target)?.nm+', to the board!'
-   if(h&&k==='graduation'){let sorted=[...v.roster].sort((a,b)=>total(a)-total(b)),i=Math.min(sorted.length-1,Math.floor(t/20*sorted.length)),p=sorted[i];h.textContent=(i===sorted.length-1?'Valedictorian':'#'+(sorted.length-i))+': '+p.nm+', '+total(p)}
    if(h&&k==='results'){const p=v.roster[Math.min(v.roster.length-1,Math.floor(t/10*v.roster.length))];if(t<10)h.textContent=p.nm+': '+p.grades[c];else h.textContent='Top of the class: '+v.roster.filter(x=>x.grades[c]===Math.max(...v.roster.map(z=>z.grades[c]))).map(x=>x.nm).join(' · ')}
   }
   const el=find('[data-time]')
