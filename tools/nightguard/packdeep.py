@@ -20,3 +20,12 @@ open('/home/claude/reel-duel/ngdeeppics.js','w').write('/* made by tools/nightgu
 A=Image.new('RGB',(2048,1066));[A.paste(Image.open(O+f'h{i}.png').convert('RGB').resize((512,533)),(i%4*512,i//4*533)) for i in range(8)];A.save(D+'H_walls.webp',quality=80,method=6)
 A=Image.new('RGB',(1024,512));[A.paste(Image.open(O+f'h{8+i}.png').convert('RGB'),(i*512,0)) for i in range(2)];A.save(D+'H_ground.webp',quality=80,method=6)
 for i in range(3):Image.open(O+f'w{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'H_w{i}.webp',quality=82,method=6)
+
+# chapter 3 in the corridors, chapter 4 in the mirrors
+A=Image.new('RGB',(2048,1066));[A.paste(Image.open(O+f'h{"7b" if i==7 else i}.png').convert('RGB').resize((512,533)),(i%4*512,i//4*533)) for i in range(8)];A.save(D+'H_walls.webp',quality=80,method=6)
+A=Image.new('RGB',(2048,1066));[A.paste(Image.open(O+f'm{i}.png').convert('RGB').resize((512,533)),(i%4*512,i//4*533)) for i in range(8)];A.save(D+'M_walls.webp',quality=82,method=6)
+A=Image.new('RGB',(1024,512));[A.paste(Image.open(O+f'm{8+i}.png').convert('RGB').resize((512,512)),(i*512,0)) for i in range(2)];A.save(D+'M_ground.webp',quality=80,method=6)
+for a,b in(('w','silas'),('el','elizabeth'),('br','brass'),('dv','diver'),('hu','hush')):
+    for i in range(2 if a=='hu' else 3):Image.open(O+f'{a}{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'H_{b}{i}.webp',quality=82,method=6)
+
+for f in range(8):Image.open(O+f's_xbrass{f}.png').convert('RGB').resize((600,600),Image.LANCZOS).save(D+f's_xbrass{f}.webp',quality=80,method=6)

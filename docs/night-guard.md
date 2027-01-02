@@ -33,3 +33,8 @@ Linked from Home since 1 Jan 2027 (tile, start screen, trailer `img/films/nightg
 - **Chapter 4, The Silent Circus (10 nights):** ring, two cages, entrance. Nine nightmares, one rule each, a new one every night. Master Hush: be silent in the dark pauses; from night 7 he also steps closer when nobody looks at the ring.
 - **Ending:** the twelfth missing person is the guard. The phone in the ring rings and the player's own voice gives the first call. (Claude's choice, open to change.)
 - Rules `ngdeep.js`, words `ngdeeptext.js`, boxes `ngdeeppics.js` (made by `tools/nightguard/packdeep.py`), pictures `D3*`, `D4*`, `H_*`, `s_*`, `k_*`. Tests `tests/nightguard-deep.cjs`.
+
+## v7: Chapter 3 is the corridors, Chapter 4 has mirrors (live 2 Jan 2027)
+- **Chapter 3:** the bridge with two pumps is gone. From midnight to six the guard walks a dark flooded maze (`digShip`, `ship`, `hunt` in `ngdeep.js`). Three hand pumps far apart, each gives five seconds and then runs hot. Silas: light in his face. Elizabeth: light off, stand still. The Captain: run at the roar. The Diver: pump the water down.
+- **Chapter 4:** ring and cages unchanged. Once a night (`g.mir`) the lights go out and the guard crosses a mirror maze (`digMirrors`, `mirrors`). Mirrors are really traced in the `maze` shader. False Hushes live only in the glass; the real one has no reflection and walks only when nobody looks.
+- Pictures `H_*`, `M_*`, `s_xbrass*` from `tools/nightguard/halls2.py` and `brtry.py`.
