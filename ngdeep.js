@@ -202,7 +202,7 @@ function mirrors(g){const m=g.mz,n=g.night,h=m.hs[0];m.k++;
   /* the false ones move about in the glass */
   if(m.k%28===1){const q=g.p[0],o=[];for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const d=Math.hypot(x+.5-q.x,y+.5-q.y);if(!cell(m,x,y)&&d>1.4&&d<4.5&&Math.hypot(x+.5-h.x,y+.5-h.y)>1.5)o.push([x+.5,y+.5])}m.fk=[];for(let i=0;i<Math.min(3,1+(n>>1));i++)if(o.length)m.fk.push(o.splice(rnd(g)*o.length|0,1)[0])}
   const q=nearest(g,h);h.d=Math.hypot(q.x-h.x,q.y-h.y);
-  if(!h.on){if(m.k>(n===1?70:45)){const c=lurk(g,m,6,10,1);if(c){[h.x,h.y]=c;h.on=1;h.seen=0;emit(g,"behind")}}}
+  if(!h.on){if(m.k>Math.max(n===1?70:45,h.wait||0)){const c=lurk(g,m,6,10,1);if(c){[h.x,h.y]=c;h.on=1;h.seen=0;emit(g,"behind")}}}
   else if(shone(g,m,h,.5,7)){/* looked at, he is only a big man standing very still. Hold it, and he is gone */if(!h.seen)emit(g,"still");if(++h.seen>=22){h.on=0;h.seen=0;m.k=Math.max(m.k,46);h.wait=m.k+70;g.blocked++;emit(g,"vanish")}}
   else{h.seen=Math.max(0,h.seen-1);const dd=tread(m,h,q.x,q.y,VH[n-1]/10*(m.k<200?.8:1));if(dd>11){const c=lurk(g,m,6,8,1);if(c)[h.x,h.y]=c}h.d=Math.hypot(q.x-h.x,q.y-h.y);if(h.d<.5)return caught(g,"hush","mirror")}
   if(!h.on&&h.wait&&m.k<h.wait)h.x=h.y=-9;
