@@ -13,7 +13,8 @@ import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=2";
 import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=5";
 import {itemModel,boxMesh,boxTick,boxBurst,ITEMCSS} from "./kitems.js?v=1";
 import {step as abuHamam} from "./kstarter.js?v=1";
-import {ownRide} from "./krides.js?v=1";
+import {ownRide} from "./krides.js?v=2";
+import {RIDES,PAINTS,WEAR,paint as gearPaint,dress as gearDress} from "./kgear.js?v=1";
 import {tracks as CUP1} from "./kcup1.js?v=3";
 import {tracks as CUP2} from "./kcup2.js?v=3";
 import {tracks as CUP3} from "./kcup3.js?v=3";
@@ -1981,14 +1982,16 @@ function kartMesh(k,J){
   const wheel=(x,z,r)=>{const m=S(0x1a1a1a,new THREE.CylinderGeometry(r,r,.7,10),x,r,z);m.rotation.z=Math.PI/2;return m};
   /* a Judos character drives their own ride, unless the garage look was chosen; bikes stay bikes */
   const own=!!(k.ch.cast&&!v.bike&&!k.classic&&KP().look!=="garage");
-  if(own){const r=ownRide(THREE,k.ch.id,col,acc);fuse(THREE,r,{soft:"s"});body.add(r)}
+  if(k.gear&&k.gear.ride){const r=ownRide(THREE,"$"+k.gear.ride,col,acc);fuse(THREE,r,{soft:"s"});body.add(r)}
+  else if(own){const r=ownRide(THREE,k.ch.id,col,acc);fuse(THREE,r,{soft:"s"});body.add(r)}
   else if(VDES[v.id])VDES[v.id](vehKit(body,k.color),v);else if(!v.bike){const L=2.6+v.i*.12,Wd=1.7+v.w*.18;S(col,new THREE.BoxGeometry(Wd,.6,L),0,.7,0);S(acc,new THREE.BoxGeometry(Wd*.9,.25,.5),0,1.05,L/2-.2);S(k.color?col:acc,new THREE.BoxGeometry(Wd+.2,.2,.6),0,1.05,-L/2+.1);
     if(v.i===1||v.i===4)S(0x222222,new THREE.CylinderGeometry(.18,.25,.7,6),-.5,1.1,-L/2+.2).rotation.x=Math.PI/2;
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>wheel(a*(Wd/2+.15),b*(L/2-.45),.42+(b<0?.08:0)));}
   else{S(col,new THREE.BoxGeometry(.6,.6,2.6),0,.9,0);S(acc,new THREE.BoxGeometry(.66,.2,.9),0,1.25,.5);S(0x333333,new THREE.BoxGeometry(.9,.15,.2),0,1.5,.9);wheel(0,1.1,.5);wheel(0,-1.1,.55)}
-  if(PT&&!own)try{k.addAn=kartAddon(body,PT[2],col,acc,2.6+v.i*.12,1.7+v.w*.18,!!v.bike)}catch(e){console.error(e)}
+  if(k.gear&&k.gear.paint&&!k.gear.ride)gearPaint(THREE,body,k.gear.paint);
+  if(PT&&!own&&!(k.gear&&k.gear.ride))try{k.addAn=kartAddon(body,PT[2],col,acc,2.6+v.i*.12,1.7+v.w*.18,!!v.bike)}catch(e){console.error(e)}
   if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look,{q:.5});av.scale.setScalar(.95);av.position.set(0,v.bike?.75:.5,v.bike?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av}
-  else if(k.ch.cast&&CAST&&CAST.figure){const f=CAST.figure(k.ch.id);if(f){if(!f.userData.av3)fuse(THREE,f,{soft:"s"});if(f.userData.face){k.face=f.userData.face;k.wheelM=steerWheel(f)}f.scale.setScalar(1.05);f.position.set(0,v.bike?.75:.7,v.bike?-.2:-.3);const P=f.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(f);k.fig=f}}
+  else if(k.ch.cast&&CAST&&CAST.figure){const f=CAST.figure(k.ch.id);if(f){if(!f.userData.av3)fuse(THREE,f,{soft:"s"});if(f.userData.face){k.face=f.userData.face;k.wheelM=steerWheel(f)}f.scale.setScalar(1.05);f.position.set(0,v.bike?.75:.7,v.bike?-.2:-.3);const P=f.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(f);k.fig=f;if(k.gear&&k.gear.wear&&P)try{gearDress(THREE,f,P,k.gear.wear)}catch(e){console.error(e)}}}
   else{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(k.ch,J),transparent:true}));sp.scale.set(1.75,1.75,1);sp.position.set(0,v.bike?2.15:1.85,v.bike?-.2:-.35);body.add(sp);k.sprite=sp}
   // sparks + orbit + extras
   const spk=new THREE.Mesh(new THREE.SphereGeometry(.35,6,4),new THREE.MeshBasicMaterial({color:0x4fb0ff}));spk.position.set(0,.4,-1.5);spk.visible=false;g.add(spk);k.spark=spk;
