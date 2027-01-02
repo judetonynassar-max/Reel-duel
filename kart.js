@@ -10,11 +10,11 @@ import * as MOON from "./kmoon.js?v=4";
 import * as FORT from "./kfort.js?v=3";
 import * as STAR from "./kstar.js?v=3";
 import {INTRO,SHOT,introCam,introFade,finishCam,SHOWCSS} from "./kshow.js?v=2";
-import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=5";
+import {makeStage,chilli,FRAME,MENUCSS} from "./kmenu.js?v=6";
 import {itemModel,boxMesh,boxTick,boxBurst,ITEMCSS} from "./kitems.js?v=1";
 import {step as abuHamam} from "./kstarter.js?v=1";
 import {ownRide} from "./krides.js?v=2";
-import {RIDES,PAINTS,WEAR,paint as gearPaint,dress as gearDress} from "./kgear.js?v=1";
+import {RIDES,PAINTS,WEAR,paint as gearPaint,dress as gearDress,cleanGear} from "./kgear.js?v=1";
 import {tracks as CUP1} from "./kcup1.js?v=3";
 import {tracks as CUP2} from "./kcup2.js?v=3";
 import {tracks as CUP3} from "./kcup3.js?v=3";
@@ -1983,15 +1983,15 @@ function kartMesh(k,J){
   /* a Judos character drives their own ride, unless the garage look was chosen; bikes stay bikes */
   const own=!!(k.ch.cast&&!v.bike&&!k.classic&&KP().look!=="garage");
   if(k.gear&&k.gear.ride){const r=ownRide(THREE,"$"+k.gear.ride,col,acc);fuse(THREE,r,{soft:"s"});body.add(r)}
-  else if(own){const r=ownRide(THREE,k.ch.id,col,acc);fuse(THREE,r,{soft:"s"});body.add(r)}
+  else if(own){const r=ownRide(THREE,k.ch.id,col,acc);if(k.gear&&k.gear.paint)gearPaint(THREE,r,k.gear.paint);fuse(THREE,r,{soft:"s"});body.add(r)}
   else if(VDES[v.id])VDES[v.id](vehKit(body,k.color),v);else if(!v.bike){const L=2.6+v.i*.12,Wd=1.7+v.w*.18;S(col,new THREE.BoxGeometry(Wd,.6,L),0,.7,0);S(acc,new THREE.BoxGeometry(Wd*.9,.25,.5),0,1.05,L/2-.2);S(k.color?col:acc,new THREE.BoxGeometry(Wd+.2,.2,.6),0,1.05,-L/2+.1);
     if(v.i===1||v.i===4)S(0x222222,new THREE.CylinderGeometry(.18,.25,.7,6),-.5,1.1,-L/2+.2).rotation.x=Math.PI/2;
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>wheel(a*(Wd/2+.15),b*(L/2-.45),.42+(b<0?.08:0)));}
   else{S(col,new THREE.BoxGeometry(.6,.6,2.6),0,.9,0);S(acc,new THREE.BoxGeometry(.66,.2,.9),0,1.25,.5);S(0x333333,new THREE.BoxGeometry(.9,.15,.2),0,1.5,.9);wheel(0,1.1,.5);wheel(0,-1.1,.55)}
-  if(k.gear&&k.gear.paint&&!k.gear.ride)gearPaint(THREE,body,k.gear.paint);
+  if(k.gear&&k.gear.paint&&!k.gear.ride&&!own)gearPaint(THREE,body,k.gear.paint);
   if(PT&&!own&&!(k.gear&&k.gear.ride))try{k.addAn=kartAddon(body,PT[2],col,acc,2.6+v.i*.12,1.7+v.w*.18,!!v.bike)}catch(e){console.error(e)}
-  if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look,{q:.5});av.scale.setScalar(.95);av.position.set(0,v.bike?.75:.5,v.bike?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av}
-  else if(k.ch.cast&&CAST&&CAST.figure){const f=CAST.figure(k.ch.id);if(f){if(!f.userData.av3)fuse(THREE,f,{soft:"s"});if(f.userData.face){k.face=f.userData.face;k.wheelM=steerWheel(f)}f.scale.setScalar(1.05);f.position.set(0,v.bike?.75:.7,v.bike?-.2:-.3);const P=f.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(f);k.fig=f;if(k.gear&&k.gear.wear&&P)try{gearDress(THREE,f,P,k.gear.wear)}catch(e){console.error(e)}}}
+  if(k.ch.me===3){const av=buildAvatar(THREE,k.look||J.me.look,{q:.5});av.scale.setScalar(.95);const car=k.gear&&k.gear.ride;av.position.set(0,v.bike&&!car?.75:.5,v.bike&&!car?-.2:-.45);av.traverse(o=>{o.castShadow=false});const P=av.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(av);k.av3=av;if(k.gear&&k.gear.wear&&P)try{gearDress(THREE,av,P,k.gear.wear)}catch(e){console.error(e)}}
+  else if(k.ch.cast&&CAST&&CAST.figure){const f=CAST.figure(k.ch.id);if(f){if(!f.userData.av3)fuse(THREE,f,{soft:"s"});if(f.userData.face){k.face=f.userData.face;k.wheelM=steerWheel(f)}f.scale.setScalar(1.05);const car=k.gear&&k.gear.ride;f.position.set(0,v.bike&&!car?.75:.7,v.bike&&!car?-.2:-.3);const P=f.userData.P;if(P&&P.legs)P.legs.forEach(l=>{l.rotation.x=-1.4});if(P&&P.arms)P.arms.forEach(a=>{a.rotation.x=-1.1});body.add(f);k.fig=f;if(k.gear&&k.gear.wear&&P)try{gearDress(THREE,f,P,k.gear.wear,k.ch.id)}catch(e){console.error(e)}}}
   else{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(k.ch,J),transparent:true}));sp.scale.set(1.75,1.75,1);sp.position.set(0,v.bike?2.15:1.85,v.bike?-.2:-.35);body.add(sp);k.sprite=sp}
   // sparks + orbit + extras
   const spk=new THREE.Mesh(new THREE.SphereGeometry(.35,6,4),new THREE.MeshBasicMaterial({color:0x4fb0ff}));spk.position.set(0,.4,-1.5);spk.visible=false;g.add(spk);k.spark=spk;
@@ -2032,7 +2032,7 @@ function driverAnim(k,dt,steer,G){k.at=(k.at||0)+dt;if(k.vCd>0)k.vCd-=dt;
 function newKart(o,J){const k=Object.assign({pos:new THREE.Vector3(),vel:new THREE.Vector2(),head:0,spd:0,vy:0,y:0,air:false,dr:{on:0,dir:0,t:0,lvl:0},
   boostT:0,spinT:0,tumbleT:0,squashT:0,shrinkT:0,starT:0,megaT:0,autoT:0,inkT:0,cloudT:0,goldT:0,invT:0,stallT:0,item:null,cnt:0,roul:0,lap:0,cp:3,idx:0,prog:0,finished:false,finishT:0,place:1,
   wrongT:0,fallT:0,lastGood:0,trick:0,tricked:0,wheel:0,slip:0,hits:0,falls:0,mts:0,cannon:null,itemHold:0,balloons:3,pts:0,coins:0,respT:0,ink:0},o);
-  k.stats=kartStats(k.ch,k.veh,J);const s=k.stats;k.P={max:36+s[0]*1.7,acc:15+s[1]*2.4,wt:s[2],turn:1.95+s[3]*.12,drift:.55+s[4]*.07,off:.42+s[5]*.045,mt:.5+s[6]*.07};k.mesh=kartMesh(k,J);return k}
+  if(k.isPlayer&&!k.gear)k.gear=myGear();k.stats=kartStats(k.ch,k.veh,J);const s=k.stats;k.P={max:36+s[0]*1.7,acc:15+s[1]*2.4,wt:s[2],turn:1.95+s[3]*.12,drift:.55+s[4]*.07,off:.42+s[5]*.045,mt:.5+s[6]*.07};k.mesh=kartMesh(k,J);return k}
 
 /* the way through the air: off at the speed of a kart, fast in the middle, soft at the end */
 /* how fast the whole race runs: the karts, the robots and what they throw. Jumps and corners keep their shape at any speed */
@@ -2656,6 +2656,8 @@ function KP(){const g=J.me.gx;if(!g.kart||typeof g.kart!=="object")g.kart={};con
   k.cups=k.cups&&typeof k.cups==="object"?k.cups:{};CLASSES.forEach(c=>{if(!Array.isArray(k.cups[c.id]))k.cups[c.id]=[];while(k.cups[c.id].length<CUPS.length)k.cups[c.id].push({t:0,r:-1,d:0})});
   k.tt=k.tt||{};k.ttp=k.ttp||[];k.exp=k.exp||[];k.uc=k.uc||[];k.uv=k.uv||[];k.races=k.races||0;k.wins=k.wins||0;k.vr=k.vr||5000;k.br=k.br||5000;k.fc=k.fc||{};k.fv=k.fv||{};k.bw=k.bw||0;
   if(k.set&&!["swipe","tilt","buttons"].includes(k.set.steer))k.set.steer="swipe";k.set=Object.assign({m:.6,s:.8,steer:"swipe",drift:"auto",sens:1,auto:true,left:false,cam:1,vib:true,map:true},k.set||{});return k}
+/* what the player wears and drives from the shop. Looks only */
+const gearOf=()=>{const k=KP();if(!k.gear||typeof k.gear!=="object")k.gear={};if(!Array.isArray(k.gear.own))k.gear.own=[];return k.gear},myGear=()=>{try{const g=gearOf(),c=cleanGear(g);for(const s in c)if(c[s]&&!g.own.includes(c[s]))c[s]=undefined;return c}catch(e){return null}};
 function saveP(){try{J.save()}catch(e){}}
 function ruleMet(u){const k=KP();if(!u)return true;let m;
   const cupOf=(c,i)=>k.cups[c][i];
@@ -2690,7 +2692,7 @@ function kscreen(title,foot,cls,html,bk){const m=()=>UI.querySelector(".km-main"
   UI.onpointerdown=e=>{const b=e.target.closest(".km-r,.km-d");if(b&&!b.disabled)litOne(b)};stageOn();return m()}
 function litOne(b){b.parentNode.querySelectorAll(".on").forEach(x=>x!==b&&x.classList.remove("on"));b.classList.add("on");if(b.dataset.d)kfoot(b.dataset.d)}
 function kfoot(t){const f=UI.querySelector("#yk-foot");if(f)f.innerHTML=t}
-function stageOn(){if(!R3.renderer)return;if(!STAGE)STAGE=makeStage(THREE);cancelAnimationFrame(LOOP);G=null;let last=performance.now();const fr=t=>{if(!STAGE||!UI||!UI.classList.contains("km")||G){return}LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;try{STAGE.frame(R3.renderer,dt,UI.querySelector(".km-hero"))}catch(e){console.error("stage",e)}};LOOP=requestAnimationFrame(fr)}
+function stageOn(){if(!R3.renderer)return;if(!STAGE)STAGE=makeStage(THREE);STAGE.shop=0;cancelAnimationFrame(LOOP);G=null;let last=performance.now();const fr=t=>{if(!STAGE||!UI||!UI.classList.contains("km")||G){return}LOOP=requestAnimationFrame(fr);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;try{STAGE.frame(R3.renderer,dt,UI.querySelector(".km-hero"))}catch(e){console.error("stage",e)}};LOOP=requestAnimationFrame(fr)}
 /* leave this screen: the pressed choice flashes, everything slides away, then the next screen comes */
 function kleave(next,dir=1,btn,wait){if(KBUSY)return;const el=UI&&UI.querySelector(".km-main");KDIR=dir;if(!el||calm()){next();return}KBUSY=1;if(btn){btn.classList.add("fl");litOne(btn)}
   const out=()=>{if(!ROOT||!el.isConnected){KBUSY=0;return}el.classList.remove("inl");el.classList.add(dir>0?"outl":"outr");setTimeout(()=>{KBUSY=0;if(ROOT&&el.isConnected)next()},430)};btn||wait?setTimeout(out,wait||300):out()}
@@ -2701,7 +2703,7 @@ function heroChar(ch){if(!STAGE)return;let f=null;try{if(ch.cast&&CAST&&CAST.fig
   else if(ch.me===3)f=buildAvatar(THREE,J.me.look,{q:.8})}catch(e){console.error(e)}
   if(f){const g=new THREE.Group();g.add(f);const bx=new THREE.Box3().setFromObject(f),hh=Math.max(1,bx.max.y);f.scale.multiplyScalar(Math.min(1.25,2.5/hh));const av=!!f.userData.av3||ch.me===3;return STAGE.set(g,"char",(t,ch2)=>{if(av)animAvatar(f,t,ch2?2:0);else CAST.animFig(f,t,ch2?3:0);if(!ch2&&!av)f.position.y=Math.abs(Math.sin(t*2.2))*.03})}
   const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:charTex(ch,J),transparent:true}));sp.scale.set(2.3,2.3,1);sp.position.y=1.3;g.add(sp);STAGE.set(g,"char")}
-function heroRide(ch,veh,kind,ok=true){if(!STAGE)return;const k={ch,veh,look:J.me.look},m=kartMesh(k,J);if(!ok)m.traverse(x=>{if(x.isMesh&&x.material)x.material=new THREE.MeshBasicMaterial({color:0x4a4520})});m.position.y=0;STAGE.set(m,kind,(t,c)=>{const f=k.av3||k.fig;if(!f||!f.userData.P||!f.userData.P.arms)return;f.userData.P.arms.forEach((a,i)=>{a.rotation.x=c?-2.7+Math.sin(t*13+i*2)*.3:-1.1+Math.sin(t*1.6+i)*.04})})}
+function heroRide(ch,veh,kind,ok=true,gear=myGear()){if(!STAGE)return;const k={ch,veh,look:J.me.look,gear},m=kartMesh(k,J);if(!ok)m.traverse(x=>{if(x.isMesh&&x.material)x.material=new THREE.MeshBasicMaterial({color:0x4a4520})});m.position.y=0;STAGE.set(m,kind,(t,c)=>{const f=k.av3||k.fig;if(!f||!f.userData.P||!f.userData.P.arms)return;f.userData.P.arms.forEach((a,i)=>{a.rotation.x=c?-2.7+Math.sin(t*13+i*2)*.3:-1.1+Math.sin(t*1.6+i)*.04})})}
 const back=(fn,t="← Back")=>`<button class="yk-bk" data-act="${fn}">${t}</button>`;
 let ACTS={};function act(name,fn){ACTS[name]=fn;return name}
 function bars(st){return `<div class="yk-bars">${STATN.map((n,j)=>`<div><span>${n}</span><i><b style="width:${st[j]*10}%"></b></i></div>`).join("")}</div>`}
@@ -2747,8 +2749,23 @@ function licenseScreen(){ACTS={};const k=KP(),ch=licFav(),fv=Object.entries(k.fv
 function licensePick(){const k=KP();screen(`<h2>License picture</h2><div class="yk-chars">${CHARS.filter(c=>charOpen(c)).map(c=>`<button data-act="${act("lp"+c.id,()=>{k.lic={...(k.lic||{}),ch:c.id};saveP();sfx("ui");licenseScreen()})}">${avatarImg(c,52)}<i>${escH(c.n)}</i></button>`).join("")}</div>${back(act("b",licenseScreen))}`)}
 function mainMenu(){if(!TITLED)return titleScreen();ACTS={};G=null;HUD&&HUD.remove();HUD=null;stopLoop();setVol();try{musicStart("menu","menu")}catch(e){}
   const c=completion(),tile=(id,t,img,d,fn)=>`<button data-d="${escH(d)}" data-act="${act(id,fn)}"><div><b>${t}</b><i style="background-image:url(${img})"></i></div></button>`;
-  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg?v=3","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg?v=2","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg?v=2",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg?v=2","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
+  screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg?v=3","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg?v=2","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg?v=2",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("shop","Shop","img/kshop/_tile.webp","New cars, paints and costumes for your Judos coins.",()=>garage())}${tile("set","Settings","img/thumbs/kset.jpg?v=2","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
   UI.querySelector(".yk-head").textContent="Menu"}
+/* ---- the Garage: the shop of Yalla Kart. One big thing turning, the rest in a row below ---- */
+function garage(tab=0,pickId){ACTS={};const G0=gearOf(),T3=[["ride","Cars",RIDES,"own","My own car"],["paint","Paints",PAINTS,"plain","No paint"],["wear","Costumes",WEAR,"bare","No costume"]],[slot,,list,nid,nn]=T3[tab],k=KP();
+  const coins=()=>J.coins?J.coins():J.me.jc||0,fmt=n=>Math.round(n).toLocaleString("en-US"),L=[[nid,nn,0],...list];let cur=pickId||G0[slot]||list[0][0],sure=0,fresh="";
+  const ch=CHARS.find(c=>c.id===k.lastCh&&charOpen(c))||CHARS.find(charOpen),veh=VEH.find(v=>v.id===k.lastVeh&&vehOpen(v))||VEH.find(vehOpen);
+  const has=id=>id===nid||G0.own.includes(id),on=id=>id===nid?!G0[slot]:G0[slot]===id;
+  const info=()=>{const x=L.find(q=>q[0]===cur),miss=x[2]-coins(),own=has(cur);
+    return `<h3>${escH(x[1])}</h3>${own?`<p class="own">${cur===nid?"Always yours":fresh===cur?"It is yours!":"You own this"}</p>`:`<p class="pr"><i>J</i>${fmt(x[2])}</p>`}<button class="gr-b ${own?on(cur)?"in":"":miss>0?"no":sure?"sure":""}" data-act="${act("buy",go)}">${own?on(cur)?"In use":"Use it":miss>0?"Not enough coins":sure?"Tap again to buy":"Buy"}</button><small>${own?tab===1&&G0.ride&&cur!==nid&&on(cur)?`You drive ${escH((RIDES.find(q=>q[0]===G0.ride)||[0,"a shop car"])[1])} now. Choose My own car to see this paint.`:"":miss>0?`You need ${fmt(miss)} more. Win cups to earn coins.`:sure?`You will have ${fmt(coins()-x[2])} left.`:tab===0?"Looks only. Your speed comes from the kart you race.":tab===1?"Painted on your own cars and bikes. Shop cars keep their colours.":"Worn by every racer you pick."}</small>`};
+  const show=()=>{const g={...myGear(),[slot]:cur===nid?undefined:cur};if(tab===1)g.ride=undefined;heroRide(ch,veh,"spin",true,g)};
+  const draw=()=>{const el=UI.querySelector(".km-gar");if(!el)return;el.querySelector(".gr-i").innerHTML=info();el.querySelector(".gr-w").innerHTML=`<i>J</i>${fmt(coins())}`;el.querySelectorAll(".gr-s button").forEach(b=>{const id=b.dataset.id;b.classList.toggle("on",id===cur);b.classList.toggle("use",on(id));b.classList.toggle("own",has(id));b.setAttribute("aria-pressed",id===cur)})};
+  const go=()=>{const x=L.find(q=>q[0]===cur);if(has(cur)){G0[slot]=cur===nid||on(cur)?undefined:cur;if(cur===nid)G0[slot]=undefined;saveP();sfx("ui");STAGE&&STAGE.cheer();if(!G0[slot]&&cur!==nid){cur=nid;show()}return draw()}
+    if(coins()<x[2]){sfx("locked");return}if(!sure){sure=1;sfx("ui");return draw()}sure=0;
+    /* take the coins first; only then it is yours */if(!J.spend||!J.spend(x[2],"kart:"+slot+":"+cur)){sfx("locked");toast("You need "+fmt(x[2])+" coins");return draw()}
+    G0.own.push(cur);G0[slot]=cur;saveP();sfx("fin");STAGE&&STAGE.cheer();fresh=cur;draw()};
+  kscreen("Shop","","km-gar",`<div class="gr-t"><div>${T3.map((t,i)=>`<button class="${i===tab?"on":""}" data-act="${act("gt"+i,()=>{if(i!==tab){sfx("ui");KDIR=1;garage(i)}})}">${t[1]}</button>`).join("")}</div><span class="gr-w" aria-label="Your coins"></span></div><div class="gr-m"><div class="km-hero"></div><div class="gr-i"></div></div><div class="gr-s">${L.map(x=>`<button data-id="${x[0]}" aria-label="${escH(x[1])}" data-act="${act("g"+x[0],()=>{cur=x[0];sure=0;sfx("ui");show();draw();const b=UI.querySelector(`.gr-s [data-id="${x[0]}"]`);b&&b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})})}">${x[0]===nid?`<b>${escH(nn)}</b>`:`<img src="img/kshop/${x[0]}.webp" alt="">`}</button>`).join("")}</div>`,kback(mainMenu,"‹ Menu"));
+  UI.classList.add("gar");if(STAGE)STAGE.shop=1;show();draw()}
 function singleMenu(){ACTS={};const R=[["gp","Grand Prix",0,"A four-race championship for the trophy. 9 cups to win.",()=>pickFlow({mode:"gp"})],["tt","Time Trials",14,"Race the clock. Beat your ghost and the staff ghosts.",()=>pickFlow({mode:"tt"})],["vs","VS Race",9,"Your rules: class, robots, items and tracks.",()=>vsSetup()],["bt","Battle",20,"Balloon Battle and Coin Runners, 6 vs 6.",()=>battleSetup()]];
   kscreen("Single Player",R[0][3],"km-rows",R.map((r,i)=>krow(r[0],i,{im:r[2],d:r[3],on:!i,go:r[4],h:`<b>${r[1]}</b>`})).join(""),kback(mainMenu))}
 let MENUSCENE=null;
@@ -2792,8 +2809,8 @@ function vehSelect(o){ACTS={};const k=KP(),only=o.vehRule==="karts"?0:o.vehRule=
   const done=()=>{if(KBUSY||!vehOpen(o._v))return;k.lastVeh=o._v.id;saveP();STAGE&&STAGE.cheer();sfx("coin");const b=UI.querySelector(".km-c.on");b&&b.classList.add("fl");kleave(()=>{o.veh=o._v;pickFlow(o)},1,null,520)};
   const sizes=()=>WN.map((n,w)=>`<button class="${w===o._w?"on":""}" data-act="${act("w"+w,()=>{if(KBUSY)return;o._w=w;KDIR=1;const el=UI.querySelector(".km-main");el.querySelector(".km-sz").innerHTML=sizes();el.querySelector(".km-rides").innerHTML=cells()})}">${n}</button>`).join("");
   kscreen("Vehicles","Tap a ride, then OK","km-two km-v",`<div class="km-l"><div class="km-st km-i" style="--i:0">${stat()}</div><div class="km-hero km-i" style="--i:1"></div><div class="km-nm km-i" style="--i:1">${name()}</div><button class="km-ok km-i" style="--i:2" data-act="${act("ok",done)}" ${vehOpen(o._v)?"":"disabled"}>OK</button></div><div class="km-vr"><div class="km-sz km-i" style="--i:0">${sizes()}</div><div class="km-g km-rides" style="--c:${only==null?2:1}">${cells()}</div></div>`,kback(()=>{o.ch=null;pickFlow(o)}));
-  if(o.ch.cast){const b=document.createElement("button"),say=()=>b.textContent=k.look==="garage"?"Look: garage kart":"Look: "+o.ch.n+"'s own ride";b.type="button";b.className="km-look";say();
-    b.onclick=()=>{k.look=k.look==="garage"?"own":"garage";saveP();say();sfx("ui");heroRide(o.ch,o._v,"spin",vehOpen(o._v))};UI.querySelector(".km-hero").appendChild(b)}
+  if(o.ch.cast||myGear().ride){const ride=()=>RIDES.find(x=>x[0]===myGear().ride),b=document.createElement("button"),say=()=>b.textContent=ride()?"Look: "+ride()[1]:k.look==="garage"?"Look: garage kart":"Look: "+o.ch.n+"'s own ride";b.type="button";b.className="km-look";say();
+    b.onclick=()=>{const gr=gearOf(),L=["own","garage",...RIDES.map(x=>x[0]).filter(x=>gr.own.includes(x))],at=gr.ride&&L.includes(gr.ride)?L.indexOf(gr.ride):k.look==="garage"?1:0,nx=L[(at+1)%L.length];gr.ride=nx==="own"||nx==="garage"?undefined:nx;if(!gr.ride)k.look=nx;saveP();say();sfx("ui");heroRide(o.ch,o._v,"spin",vehOpen(o._v))};UI.querySelector(".km-hero").appendChild(b)}
   heroRide(o.ch,o._v,"spin",vehOpen(o._v))}
 function driftSelect(o){ACTS={};const k=KP(),m=k.lastDr==="manual"?1:0,D=[["auto","Automatic","dauto","Turns by itself in the corners. No button, no mini-turbos."],["manual","Manual","dman","Hold DRIFT in the corners to charge blue, then orange mini-turbos."]];
   kscreen("Drift",D[m][3],"km-two",`<div class="km-l"><div class="km-hero km-i" style="--i:0"></div></div><div class="km-dr">${D.map((d,i)=>`<button class="km-d km-i ${i===m?"on":""}" style="--i:${i+1}" data-d="${escH(d[3])}" data-act="${act("d"+d[0],()=>kleave(()=>{o.drift=d[0];k.lastDr=d[0];saveP();pickFlow(o)},1,UI.querySelector(`[data-act="d${d[0]}"]`)))}"><i style="background-image:url(img/kart/${d[2]}.webp?v=2)"></i><b>${d[1]}</b></button>`).join("")}</div>`,kback(()=>{o.veh=null;pickFlow(o)}));
@@ -2868,7 +2885,7 @@ function ceremony(){const tot=j=>RUN.pts[j].reduce((a,b)=>a+b,0),ids=RUN.roster.
   try{if(RUN.kind==="gp"&&!RUN.paid){RUN.paid=1;const pr=J.result?J.result("kart",place,Math.max(2,RUN.roster.length),"gp"+Date.now().toString(36),{cls:RUN.o.cls}):null;if(pr&&J.coinCard)setTimeout(()=>{try{J.coinCard(pr,"kart")}catch(e){}},2200)}}catch(e){}
   // 3D podium
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
-  [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const r=RUN.roster[ids[j]];const km=kartMesh({ch:r.ch,veh:r.veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
+  [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const r=RUN.roster[ids[j]];const km=kartMesh({ch:r.ch,veh:r.veh,gear:r.isPlayer?myGear():r.gear},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
   const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);
   G=null;cancelAnimationFrame(LOOP);let t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);paint(THREE,R3.renderer,sc,R3.cam,KLOOK(null))};LOOP=requestAnimationFrame(fr);
   jingle(place<=4);
@@ -2952,7 +2969,7 @@ export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=60").then(m=>
       TITLED=true;KDIR=1;root.classList.add("yk-tv");mainMenu()
     },close,()=>({drive:!!(G?.player&&!G.done&&!PAUSED&&!root.querySelector(".yk-paused")),item:ITEMS[G?.player?.item]?.n||""}));
   },()=>{if(ROOT===root)film(mainMenu)})}
-export const _test={tick,get speed(){return KSP},set speed(v){KSP=v},vs:o=>vsStart(o),get R3(){return R3},driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
+export const _test={tick,garage:()=>{TITLED=true;garage()},get speed(){return KSP},set speed(v){KSP=v},vs:o=>vsStart(o),get R3(){return R3},driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (players only) ================= */
 const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
@@ -2971,7 +2988,7 @@ async function kNetEnter(code,host){if(KN.R)kNetLeave();screen(`<h2>${host?"Open
   let R;try{R=await Promise.race([RM.join("kart-"+code),new Promise((_,j)=>setTimeout(()=>j(new Error("t")),12000))])}catch(e){screen(`<h2>Couldn't open that room</h2>${back(act("b",kNetMenu))}`);return}
   clearInterval(KN.watch);KN.watch=setInterval(kWatch,1000);Object.assign(KN,{base:null,hadHost:0,noHost:0,R,code,host,offs:[],lastClk:0,gid:null,seq:0,evs:[],seen:{},view:"lobby",g:null,sig:""});
   if(!KN.pick){const ch=CHARS.find(charOpen)||CHARS[0],v=VEH.find(v=>v.w===charWeight(ch,J)&&vehOpen(v))||VEH[0];KN.pick={ch,veh:v,drift:"auto"}}
-  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,jt:Date.now(),look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,cfg:host?KN.cfg:null,g:null,clk:host?kNow():null}).catch(()=>{});
+  R.presence({nm:(J.me.nick||"Player").slice(0,16),host,jt:Date.now(),look:J.me.look||null,ch:KN.pick.ch.id,veh:KN.pick.veh.id,gear:myGear(),cfg:host?KN.cfg:null,g:null,clk:host?kNow():null}).catch(()=>{});
   if(host)KN.clkT=setInterval(()=>{KN.R&&KN.R.presence({clk:kNow()}).catch(()=>{})},1500);
   if(J.gameNight){R.presence({rdy:true}).catch(()=>{});if(host)gnWait(()=>kPeers().length,()=>{if(KN.R&&KN.view!=="race")kGo()})}
   R.onPeers(kOnPeers);kNetLobby()}
@@ -3007,7 +3024,7 @@ function kNetLobby(){if(!KN.R)return mainMenu();if(G&&G.done){G=null;stopLoop();
     <button class="yk-cta kgo kready-b ${iRdy?"on":""}" data-act="${act("rdy",()=>{sfx("ui");KN.R.presence({rdy:!iRdy}).catch(()=>{})})}">${iRdy?"Ready! Tap to cancel":"I'm ready"}</button>
     <p class="kready">${kHost()?(iRdy?"Waiting for the host to start…":"Tap Ready so the host can start"):"The host left the room."}</p>`}</div></div>
    ${back(act("lv",()=>{kNetLeave();kNetMenu()}),"← Leave room")}`)}
-function kCupRecord(order){const C2=KN.cup;if(!C2)return;const ri=RUN.race;order.forEach(k=>{const r=RUN.roster[k.id];if(!r||!r.human)return;const o=r.owner;(C2.pts[o]=C2.pts[o]||[])[ri]=GPPTS[k.place-1];C2.nm[o]=r.name;C2.ch[o]=r.ch.id;C2.veh[o]=r.veh.id});
+function kCupRecord(order){const C2=KN.cup;if(!C2)return;const ri=RUN.race;order.forEach(k=>{const r=RUN.roster[k.id];if(!r||!r.human)return;const o=r.owner;(C2.pts[o]=C2.pts[o]||[])[ri]=GPPTS[k.place-1];C2.nm[o]=r.name;C2.ch[o]=r.ch.id;(C2.gr||(C2.gr={}))[o]=r.gear||null;C2.veh[o]=r.veh.id});
   C2.done=Math.max(C2.done||0,ri+1);if(KN.host&&KN.R)KN.R.presence({cp:C2}).catch(()=>{})}
 const kTot=(C2,o)=>(C2.pts[o]||[]).reduce((a,b)=>a+(b||0),0);
 function kStandings(){KN.view="stand";const C2=KN.cup;if(!C2)return kNetLobby();const n=C2.n,last=(RUN?RUN.race:0)>=n-1,ids=Object.keys(C2.pts).sort((a,b)=>kTot(C2,b)-kTot(C2,a)),me=kMe(),mine=me&&me.peer;
@@ -3020,7 +3037,7 @@ function kCeremony(){const C2=KN.cup;if(!C2)return kNetLobby();KN.view="cer";con
   kp.net=kp.net&&typeof kp.net==="object"?kp.net:{};if(t>(kp.net[C2.cup]||0))kp.net[C2.cup]=t;saveP();
   let res=null;try{if(!C2.paid){C2.paid=1;res=J.result?J.result("kart",place,Math.max(2,nF),"cup"+C2.sid,{cls:C2.cls}):null}}catch(e){}
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(5,10,8);sc.add(dl);
-  [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const o=ids[j];if(!o)return;const ch=CHARS.find(q=>q.id===C2.ch[o])||CHARS[0],veh=VEH.find(q=>q.id===C2.veh[o])||VEH[0];const km=kartMesh({ch,veh},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
+  [[0,3.2,0xffd23f],[-4.2,2.2,0xc0c0c0],[4.2,1.4,0xcd7f32]].forEach(([x,hh,c],j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,hh,4),lam(c));m.position.set(x,hh/2,0);sc.add(m);const o=ids[j];if(!o)return;const ch=CHARS.find(q=>q.id===C2.ch[o])||CHARS[0],veh=VEH.find(q=>q.id===C2.veh[o])||VEH[0];const km=kartMesh({ch,veh,gear:cleanGear((C2.gr||{})[o])},J);km.position.set(x,hh,0);km.rotation.y=Math.PI;km.scale.setScalar(1.2);sc.add(km)});
   const conf=new THREE.Group();for(let j=0;j<220;j++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({color:[0xff2e88,0xffe600,0x00e5ff,0x2fd46b,0xffffff][j%5],side:THREE.DoubleSide}));m.position.set((Math.random()-.5)*20,Math.random()*16,(Math.random()-.5)*8);m.userData.v=1+Math.random()*2;conf.add(m)}sc.add(conf);
   G=null;cancelAnimationFrame(LOOP);const t0=performance.now();const fr=tt=>{LOOP=requestAnimationFrame(fr);const a=(tt-t0)/1000;conf.children.forEach(m=>{m.position.y-=m.userData.v*.03;m.rotation.x+=.1;m.rotation.y+=.07;if(m.position.y<0)m.position.y=16});R3.cam.position.set(Math.sin(a*.3)*4,6,14);R3.cam.lookAt(0,3,0);paint(THREE,R3.renderer,sc,R3.cam,KLOOK(null))};LOOP=requestAnimationFrame(fr);
   jingle(place<=3);
@@ -3035,7 +3052,7 @@ function kGo(){if(!KN.host)return;const ps=kPeers().slice(0,12),c=KN.cfg;
   const tally={};ps.forEach(p=>{const v=p.presence.cv;if(typeof v==="number"&&CUPS[v])tally[v]=(tally[v]||0)+1});const mx=Math.max(0,...Object.values(tally));let pool=Object.keys(tally).filter(k=>tally[k]===mx).map(Number);if(!pool.length)pool=CUPS.map((_,i)=>i).filter(netCupOpen);
   const gnc=!KN.next&&J.gameNight?J.gameNight:null;if(gnc&&gnc.tracks)pool=[TRACKS[gnc.tracks[0]].cup];else if(gnc&&gnc.cup!=null)pool=[gnc.cup];
   const cup=KN.next?KN.next.cup:pool[Math.floor(Math.random()*pool.length)],tracks=gnc&&gnc.tracks?gnc.tracks.slice():KN.next&&KN.g&&KN.g.tracks?KN.g.tracks.slice():TRACKS.filter(t=>t.cup===cup).map(t=>t.i),race=KN.next?KN.next.race:0,sid=KN.next?KN.next.sid:Math.random().toString(36).slice(2,8);KN.next=null;
-  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),looks:ps.map(p=>p.presence.look||null),uids:ps.map(p=>p.by),bots:[],host:kMe().peer,t0:kNow()+17500};
+  const g={id:Math.random().toString(36).slice(2,8),cup,tracks,race,sid,track:tracks[race],cls:J.gameNight&&J.gameNight.lv!=null?Math.min(CLASSES.length-1,J.gameNight.lv):c.cls,items:c.items,order:ps.map(p=>p.peer),names:ps.map(p=>p.presence.nm),chs:ps.map(p=>p.presence.ch),vehs:ps.map(p=>p.presence.veh),gears:ps.map(p=>p.presence.gear||null),looks:ps.map(p=>p.presence.look||null),uids:ps.map(p=>p.by),bots:[],host:kMe().peer,t0:kNow()+17500};
   KN.R.presence({g}).catch(()=>{});kOpen(g)}
 /* with friends the same rule: win a cup, with friends or alone, and the next one opens */
 function netCupOpen(i){if(i===0||i===8)return true;const k=KP(),n=k.net||{},c=k.cups||{};return n[i]>0||n[i-1]>=3||Object.keys(c).some(q=>c[q][i]&&c[q][i].t>0||c[q][i-1]&&c[q][i-1].t>=3)}
@@ -3047,12 +3064,12 @@ const kKept=g=>{try{const q=JSON.parse(sessionStorage.getItem("judos-kart"));ret
 function kSeatOf(g){const q=kKept(g),me=kMe();if(!q||q.fin||!me||!Array.isArray(g.uids)||g.uids[q.j]!==me.by||kNow()-g.t0>9e5)return-1;const hp=kHost().presence.hp;if(hp&&hp.gid===g.id&&hp.fo.length>=g.order.length-1)return-1;return q.j}
 /* a friend came back with a new page: his kart and his cup points go on under the new address */
 function kSeats(){const g=KN.g;if(!g||!Array.isArray(g.uids)||!G||!G.net)return;const ps=kPeers();ps.forEach(p=>{const P=p.presence,j=P.seat;if(P.gi!==g.id||typeof j!=="number"||g.order[j]===p.peer||g.uids[j]!==p.by||!G.karts[j])return;const old=g.order[j];kMoveSeat(j,old,p.peer);G.karts[j].trk=null;KN.seen[p.peer]=0;KN.applied.delete(p)})}
-function kMoveSeat(j,old,now){const g=KN.g,C2=KN.cup;g.order[j]=now;if(G&&G.karts[j])G.karts[j].owner=now;if(RUN&&RUN.roster[j])RUN.roster[j].owner=now;if(C2){for(const k of["pts","nm","ch","veh"])if(C2[k][old]!==undefined){C2[k][now]=C2[k][old];delete C2[k][old]}if(KN.host&&KN.R)KN.R.presence({cp:C2}).catch(()=>{})}}
+function kMoveSeat(j,old,now){const g=KN.g,C2=KN.cup;g.order[j]=now;if(G&&G.karts[j])G.karts[j].owner=now;if(RUN&&RUN.roster[j])RUN.roster[j].owner=now;if(C2){for(const k of["pts","nm","ch","veh","gr"])if(C2[k]&&C2[k][old]!==undefined){C2[k][now]=C2[k][old];delete C2[k][old]}if(KN.host&&KN.R)KN.R.presence({cp:C2}).catch(()=>{})}}
 function kStart(g,seat){const kept=seat!=null?kKept(g):null;clearInterval(KN.bt);if(G)stopLoop();if(HUD){HUD.remove();HUD=null}UI.classList.remove("km");
   if(seat!=null){g={...g,order:g.order.slice()};g.order[seat]=kMe().peer}
   /* my seat, before anything can go wrong */if(seat==null&&g.uids)try{const j=g.order.indexOf(kMe().peer);if(j>=0)sessionStorage.setItem("judos-kart",JSON.stringify({g:g.id,j,t:kNow()}))}catch(e){}
   KN.gid=g.id;KN.g=g;KN.view="race";KN.seen={};KN.applied=new WeakSet();if(!KN.cup||KN.cup.sid!==g.sid)KN.cup={sid:g.sid,cup:g.cup,cls:g.cls,n:(g.tracks||[g.track]).length,pts:{},nm:{},ch:{},veh:{}};const me=kMe(),k=g.order.indexOf(me&&me.peer);
-  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,look:g.looks?g.looks[j]:null}));
+  const racers=g.order.map((peer,j)=>({ch:CHARS.find(x=>x.id===g.chs[j])||CHARS[0],veh:VEH.find(v=>v.id===g.vehs[j])||VEH[0],isPlayer:j===k,human:1,name:String(g.names[j]||"Player").slice(0,16),owner:peer,gear:cleanGear((g.gears||[])[j]),look:g.looks?g.looks[j]:null}));
   RUN={o:{mode:"vs",cls:g.cls,vs:{cls:g.cls,cpu:1,teams:false,items:g.items,races:1}},kind:"net",race:g.race||0,tracks:g.tracks||[g.track],roster:racers,pts:{},res:[],stats:{falls:0,hits:0,mts:0,places:[]}};racers.forEach((r,j)=>RUN.pts[j]=[]);
   try{setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J})}catch(e){console.error("setupRace",e);racers.forEach(r=>r.look=null);setupRace({mode:"race",track:g.track,cls:g.cls,racers,cpu:1,items:g.items,drift:KN.pick.drift,S:KP().set,J})}
   /* the friends I drive against are named by the host. I am always one of them */if(k<0)throw new Error("not in this race");

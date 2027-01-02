@@ -1,7 +1,7 @@
 /* YALLA KART · what the shop sells: rides (drawn in krides.js), paints and costumes. Looks only: nobody gets faster by paying. */
-export const RIDES=[["servees","El Servees"],["manoushe","Manoushe Flyer"],["sofa","Teta's Sofa"],["vanfour","Van Number 4"],["rakwe","Coffee Rakwe"],["carpet","Flying Carpet"],["phoenician","Phoenician Ship"],["goldcedar","Golden Cedar"]];
-export const PAINTS=[["tiles","Teta's Tiles"],["zebra","Zebra"],["watermelon","Watermelon"],["galaxy","Galaxy"],["chrome","Chrome"],["gold","Pure Gold"]];
-export const WEAR=[["tarboush","Tarboush"],["chef","Chef Hat"],["straw","Farmer Hat"],["goggles","Ski Goggles"],["pirate","Pirate Hat"],["cape","Hero Cape"],["wings","Angel Wings"],["crown","Royal Crown"]];
+export const RIDES=[["servees","El Servees",300000],["manoushe","Manoushe Flyer",350000],["sofa","Teta's Sofa",450000],["vanfour","Van Number 4",500000],["rakwe","Coffee Rakwe",650000],["carpet","Flying Carpet",900000],["phoenician","Phoenician Ship",1200000],["goldcedar","Golden Cedar",3000000]];
+export const PAINTS=[["tiles","Teta's Tiles",80000],["zebra","Zebra",100000],["watermelon","Watermelon",120000],["galaxy","Galaxy",250000],["chrome","Chrome",400000],["gold","Pure Gold",1000000]];
+export const WEAR=[["tarboush","Tarboush",60000],["chef","Chef Hat",70000],["straw","Farmer Hat",70000],["goggles","Ski Goggles",120000],["pirate","Pirate Hat",150000],["cape","Hero Cape",300000],["wings","Angel Wings",500000],["crown","Royal Crown",1500000]];
 const TX={};
 const draw=(T,id)=>{if(TX[id])return TX[id];const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),R=(()=>{let s=5;return()=>(s=(s*16807)%2147483647)/2147483647})();
   if(id==="tiles"){for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.fillStyle=(a+b)%2?"#f5ecd8":"#2c6f9e";x.fillRect(a*64,b*64,64,64);x.fillStyle=(a+b)%2?"#c8452f":"#f0c14b";x.beginPath();for(let k=0;k<8;k++){const t=k*Math.PI/4,r=k%2?10:27;x.lineTo(a*64+32+Math.cos(t)*r,b*64+32+Math.sin(t)*r)}x.fill()}}
@@ -27,7 +27,13 @@ export function wear(T,id){const g=new T.Group(),M=(c,s=40)=>new T.MeshPhongMate
   if(id==="wings"){g.userData.at="back";for(const s of[-1,1])for(let i=0;i<6;i++){const f=ball(.3,0xffffff,s*(.55+i*.24),.35+i*.13-(i>3?(i-3)*.16:0),-.5,.62,1.7-i*.12,.22);f.rotation.z=s*(-.25-i*.24)}}
   return g}
 /* put it on: the biggest round piece of the head is the skull */
-export function dress(T,fig,P,id){const w=wear(T,id);if(w.userData.at==="back"){const b=P.body||fig;b.updateWorldMatrix(true,true);const inv=b.matrixWorld.clone().invert(),box=new T.Box3();b.traverse(o=>{if(!o.isMesh||P.head&&(()=>{for(let q=o;q;q=q.parent)if(q===P.head)return 1})())return;o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv)))});
+export function dress(T,fig,P,id,cid){const w=wear(T,id);if(w.userData.at==="back"){const b=P.body||fig;b.updateWorldMatrix(true,true);const inv=b.matrixWorld.clone().invert(),box=new T.Box3();b.traverse(o=>{if(!o.isMesh||P.head&&(()=>{for(let q=o;q;q=q.parent)if(q===P.head)return 1})())return;o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv)))});
     const c=box.getCenter(new T.Vector3()),z=box.getSize(new T.Vector3()),k=Math.max(.35,Math.min(1,z.y*.62));w.scale.setScalar(k);w.position.set(0,c.y+z.y*.18,-Math.min(.5,z.z*.42));b.add(w);return w}
-  const H=P.head;if(!H)return null;H.updateWorldMatrix(true,true);const inv=H.matrixWorld.clone().invert();let best=null,bv=0;H.traverse(o=>{if(!o.isMesh||!o.geometry||/Torus|Plane|Cone/.test(o.geometry.type))return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv)),z=b.getSize(new T.Vector3()),v=z.x*z.y*z.z;if(z.y>z.x*.6&&v>bv){bv=v;best=b}});
-  if(!best)return null;const c=best.getCenter(new T.Vector3()),z=best.getSize(new T.Vector3()),r=Math.min(z.x,z.z)/2;w.scale.setScalar(r);w.position.set(c.x,best.max.y-r,c.z);H.add(w);return w}
+  const size=(root,all)=>{root.updateWorldMatrix(true,true);const inv=root.matrixWorld.clone().invert(),box=new T.Box3();let best=null,bv=0;root.traverse(o=>{if(!o.isMesh||!o.geometry||/Torus|Plane/.test(o.geometry.type)||!all&&/Cone/.test(o.geometry.type))return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv)),z=b.getSize(new T.Vector3()),v=z.x*z.y*z.z;box.union(b);if(z.y>z.x*.6&&v>bv){bv=v;best=b}});return{best,box}},on=(root,b,k=1)=>{const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),r=Math.min(z.x,z.z)/2*k;w.scale.setScalar(r);w.position.set(c.x,b.max.y-r,c.z);root.add(w);return w};
+  /* these have no real head: where the top of them is, and how wide */
+  const S=ODD[cid];if(S){w.scale.setScalar(S[1]);w.position.set(0,id==="goggles"?S[2]:S[0]-S[1]*.86,id==="goggles"?.3:0);fig.add(w);return w}
+  const h=size(P.head||P.body||fig).best;return h?on(P.head||P.body||fig,h):null}
+const ODD={tannour:[1.84,.42,1.2],abuboom:[1.68,.42,1.18],fils:[1.95,.42,1.36]};
+/* only what the shop really sells may come over the network */
+const has=(L,id)=>L.some(x=>x[0]===id)?id:undefined;
+export const cleanGear=x=>x&&typeof x==="object"?{ride:has(RIDES,x.ride),paint:has(PAINTS,x.paint),wear:has(WEAR,x.wear)}:null;
