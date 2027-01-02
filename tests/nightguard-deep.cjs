@@ -1,6 +1,6 @@
 // node tests/nightguard-deep.cjs · chapters 3 and 4: a guard who runs, hears and answers, with human hands. No browser needed.
 const fs=require("fs"),path=require("path"),assert=require("assert"),url=require("url");
-(async()=>{const tmp=path.join(require("os").tmpdir(),"ngdeep.mjs");fs.writeFileSync(tmp,fs.readFileSync(path.join(__dirname,"../ngdeep.js")));const D=await import(url.pathToFileURL(tmp).href+"?"+Date.now());
+(async()=>{const D=await import(url.pathToFileURL(path.join(__dirname,"../ngdeep.js")).href);
 const fl=Math.floor;
 function toward(g,p,tx,ty,v=.085,look){const m=g.mz,r=D.route(m,[fl(p.x),fl(p.y)],[fl(tx),fl(ty)]),n=r[1]||r[0],a=Math.atan2(n[1]+.5-p.y,n[0]+.5-p.x);p.a=look!=null?look:a;const q=v*D.wade(m);D.walk(m,p,Math.cos(a)*q,Math.sin(a)*q)}
 /* a person: knows the way by heart, notices late, turns in half a second */
