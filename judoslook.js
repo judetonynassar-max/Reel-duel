@@ -164,6 +164,18 @@ export function makeLook(o){const {T,renderer:R}=o;GRT=T;let was=null;U.uJPat.va
     const f=new T.Matrix4().set(1,0,0,0,0,-1,0,2*y,0,0,1,0,0,0,0,1);mc.matrixAutoUpdate=false;/* a flipped camera would turn triangles inside out, so flip its own x as well */mc.matrixWorld.multiplyMatrices(f,cam.matrixWorld).multiply(new T.Matrix4().makeScale(1,-1,1));mc.matrixWorldInverse.copy(mc.matrixWorld).invert();mc.matrixWorldAutoUpdate=false;
     clip[0].constant=-y+.05;const was=R.clippingPlanes,au=R.shadowMap.autoUpdate;R.clippingPlanes=clip;R.shadowMap.autoUpdate=false;w.visible=false;const cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.setClearColor(sc.fog?sc.fog.color:U.uJSky.value,1);R.setRenderTarget(mir);R.clear();R.render(sc,mc);R.setRenderTarget(null);R.setClearColor(cc,ca);w.visible=true;R.clippingPlanes=was;R.shadowMap.autoUpdate=au;
     m.uniforms.uMat.value.multiplyMatrices(bias,mc.projectionMatrix).multiply(mc.matrixWorldInverse);m.uniforms.uMir.value=mir.texture;m.uniforms.uHas.value=1}
+  /* a doorway into another scene (Yalla Kart, All in One). sc.userData.door={scene,cam,sun,hemi,focus,rect,before(),after()}: the other place is drawn first, only inside rect
+     (pixels from the lower left corner); then this scene on top of it. This scene holds an invisible sheet in the doorway that keeps the other picture free */
+  const vp=new T.Vector4();
+  function other(d,up,na,f){const ms=sun,mf=o.focus,mh=o.hemi,mo=o.scene,k2=keep.clone(),t2=tg.clone(),d2=dir.clone(),h0=d.hemi?d.hemi.intensity:0;sun=d.sun||null;o.hemi=d.hemi;o.scene=d.scene;o.focus=()=>d.focus;shadows();const s0=sun?sun.intensity:0;if(sun){aim();sun.intensity=s0*up}if(d.hemi)d.hemi.intensity=h0*na;
+    try{f()}finally{if(sun){unaim();sun.intensity=s0}if(d.hemi)d.hemi.intensity=h0;sun=ms;o.focus=mf;o.hemi=mh;o.scene=mo;keep.copy(k2);tg.copy(t2);dir.copy(d2)}}
+  function both(sc,cam,to,up,na){const d=sc.userData.door;if(!d)return R.render(sc,cam);const nu=R.shadowMap.needsUpdate,[x,y,w,h]=d.rect,pr=R.getPixelRatio();
+    d.before&&d.before();try{other(d,up,na,()=>{R.shadowMap.needsUpdate=!(frame&1)||!d.n;d.n=1;if(to){vp.copy(to.viewport);to.viewport.set(x,y,w,h);R.setRenderTarget(to)}else{R.getViewport(vp);R.setViewport((x+.01)/pr,(y+.01)/pr,(w+.01)/pr,(h+.01)/pr)}
+      try{R.render(d.scene,d.cam)}finally{if(to){to.viewport.copy(vp);R.setRenderTarget(to)}else R.setViewport(vp)}})}finally{d.after&&d.after()}
+    R.shadowMap.needsUpdate=nu;const ac=R.autoClearColor;R.autoClearColor=false;try{R.render(sc,cam)}finally{R.autoClearColor=ac;d.end&&d.end()}}
+  /* draws a scene that nobody sees yet into one point, so that its shapes, pictures and shaders are already in the graphics chip */
+  let dot=null;function warm(d,cam,full){const up=1,ac=R.autoClear,nu=R.shadowMap.needsUpdate,au=R.shadowMap.autoUpdate;if(!dot)dot=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});other(d,up,1,()=>{R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!!full;
+      if(level>1){R.setRenderTarget(dot);R.render(d.scene,cam);R.setRenderTarget(null)}else{R.setRenderTarget(null);R.getViewport(vp);R.autoClear=false;const bg=d.scene.background;d.scene.background=null;R.setViewport(0,0,1,1);try{R.render(d.scene,cam)}finally{R.setViewport(vp);R.autoClear=ac;d.scene.background=bg}}});R.shadowMap.needsUpdate=nu;R.shadowMap.autoUpdate=au}
   /* ---- smart quality ---- */
   let step=-1,win=[],before=0,rest=0,fixed=CAPPED;const px=new Uint8Array(4),go=k=>{step=k;KNOWN.set(o.name,k);L.level=STEPS[k][0];sharp=STEPS[k][1];setSharp(R,sharp);win=[];rest=25};
   /* draw a few pictures and wait until they are really finished. Returns milliseconds for one */
@@ -171,22 +183,22 @@ export function makeLook(o){const {T,renderer:R}=o;GRT=T;let was=null;U.uJPat.va
   function trial(sc,cam){const k=KNOWN.get(o.name);if(k!=null){go(k);return}for(let i=o.from||0;i<STEPS.length;i++){go(i);if(i===STEPS.length-1||cost(sc,cam)<=(o.budget||11))return}}
   /* later: warm phones slow down. One step lower, and back up again when that did not help, because then something else is the limit */
   function smart(dt){if(fixed||rest-->0||win.push(dt)<80)return;const m=win.slice().sort((a,b)=>a-b)[40];win=[];if(before){const b=before;before=0;if(m>b*.9){go(step-1);fixed=CAPPED=true;return}}if(m>21&&step<STEPS.length-1){before=m;go(step+1)}}
-  const L={get level(){return level},set level(v){level=Math.max(0,Math.min(2,v));slow=fast=0},auto:true,off:false,cast,night:0,water:null,sky:U.uJSky.value,mist:U.uJFog.value,
+  const L={get level(){return level},set level(v){level=Math.max(0,Math.min(2,v));slow=fast=0},auto:true,off:false,cast,warm,night:0,water:null,sky:U.uJSky.value,mist:U.uJFog.value,
     use(x){if(x.sun!==sun){sun=x.sun;o.scene=x.scene}o.hemi=x.hemi;o.scene=x.scene},
     render(sc,cam){if(o.smart&&L.auto&&step<0){step=0;trial(sc,cam)}else if(o.smart&&L.auto)setSharp(R,sharp);/* the window changed size: same share of the new full sharpness */L.raw(sc,cam)},
     raw(sc,cam){U.uJS.value=o.scale||1;U.uJG.value=o.ground===false?0:1;const q=o.pattern;q?U.uJPat.value.set(...q):U.uJPat.value.set(1,1,1,1);if(L.off){R.shadowMap.enabled&&sun&&(sun.castShadow=false);R.setRenderTarget(null);R.render(sc,cam);return}
       const now=performance.now(),dt=now-last;last=now;frame++;U.uJT.value=now/1000%3600;U.uJNight.value=L.night;
       /* too slow for about two seconds: drop one level. It never climbs back by itself, so the picture doesn't flicker */
       if(dt<250&&frame>40){avg+=(dt-avg)*.04;if(L.auto&&o.smart)smart(dt);else if(L.auto&&++wait>70&&avg>21.5){wait=0;avg=17;if(level>1&&sharp<1||sharp<=.72){if(level>0){L.level=level-1;L.onLevel&&L.onLevel(level)}else if(sharp>.6){sharp=.6;setSharp(R,sharp)}}else{sharp-=.14;setSharp(R,sharp)}}}
-      LITE=level<2;RICH=!!o.rich;UE.value=L.indoor?.8:.3;if(was!==LITE){if(was!==null)sc.traverse(x=>{const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>{if(y.userData.jl)y.needsUpdate=true})});was=LITE}
+      LITE=level<2;RICH=!!o.rich;UE.value=L.indoor?.8:.3;if(was!==LITE){if(was!==null)for(const s0 of[sc,sc.userData.pair])if(s0)s0.traverse(x=>{const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>{if(y.userData.jl)y.needsUpdate=true})});was=LITE}
       shadows();const si=sun?sun.intensity:0,hi=o.hemi?o.hemi.intensity:0,post=level>1,room=L.indoor;if(o.expo&&o.expo2)R.toneMappingExposure=post?o.expo2:o.expo;/* indoors the light stays as it is: no extra sun, no glow */let up=room?1:o.sunUp??1.75,air=room?.95:(o.air??.6);if(!post){up=1+(up-1)*.5;air=1-(1-air)*.7}if(sun){aim();sun.intensity=si*up}const na=Math.min(1,air+(1-air)*L.night*1.15);U.uJAir.value=na;if(o.hemi)o.hemi.intensity=hi*na;const back=()=>{if(sun){unaim();sun.intensity=si}if(o.hemi)o.hemi.intensity=hi};/* the sun's shadows are drawn every second picture. At 60 a second nobody can see it, and it is the most expensive part */R.shadowMap.autoUpdate=false;if(frame&1||frame<4)R.shadowMap.needsUpdate=true;
       if(L.water&&L.water.parent){const u=L.water.material.uniforms;u.uT.value=U.uJT.value;u.uSun.value.copy(dir);if(sun)u.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.4,sun.intensity));mirror(sc,cam,L.water)}
-      if(!post){R.setRenderTarget(null);R.render(sc,cam);back();return}
-      size();R.setRenderTarget(rt);R.render(sc,cam);back();
+      if(!post){R.setRenderTarget(null);both(sc,cam,null,up,na);back();return}
+      size();R.setRenderTarget(rt);both(sc,cam,rt,up,na);back();
       const u=MA.uniforms;u.tD.value=rt.depthTexture;u.uI.value.copy(cam.projectionMatrixInverse);u.uP.value.copy(cam.projectionMatrix);u.uS.value.set(ao.width,ao.height);u.uFS.value.set(W,H);const av=o.ao!==0;if(av)pass(MA,ao);const glow=room?0:o.bloom??.5;if(glow>0){
       MB.uniforms.t.value=rt.texture;MB.uniforms.k.value=o.glowFrom??1.05;pass(MB,b1);const blur=(a,b,x,y)=>{MG.uniforms.t.value=a.texture;MG.uniforms.d.value.set(x/a.width,y/a.height);pass(MG,b)};blur(b1,b2,1,0);blur(b2,b1,0,1);blur(b1,c1,1.5,0);blur(c1,c2,0,1.2);blur(c2,c1,1.2,0);blur(c1,c2,0,1.2)}
       const e=ME.uniforms;e.uB.value=glow;e.uX.value=room?.1:o.vignette??.32;e.uV.value=room?1.03:o.vivid??1.12;e.t.value=rt.texture;e.a.value=ao.texture;e.b.value=b1.texture;e.c.value=c2.texture;e.uA.value=av?1:0;e.px.value.set(1/ao.width,1/ao.height);pass(ME,null)},
-    dispose(){free();mir&&mir.dispose();[MA,MB,MG,ME].forEach(m=>m.dispose());quad.geometry.dispose()}};return L}
+    dispose(){free();dot&&dot.dispose();mir&&mir.dispose();[MA,MB,MG,ME].forEach(m=>m.dispose());quad.geometry.dispose()}};return L}
 
 /* One call for any game: paint(THREE, renderer, scene, camera, settings) instead of renderer.render(scene, camera).
    It finds the sun by itself, dresses the scene, and remembers per game which speed level suits this phone.
@@ -205,3 +217,6 @@ export function paint(T,ren,sc,cam,o){if(globalThis.JUDOS_LOOK_OFF)return ren.re
     if(o.post===false){U.uJAir.value=1;U.uJS.value=1;U.uJG.value=0;ren.render(sc,cam);return}
     L.render(sc,cam)}
   catch(e){if(!paint.told){paint.told=1;console.error("Judos look",e)}ren.setRenderTarget(null);ren.render(sc,cam)}}
+/* the next place gets ready behind the scenes: clothes() once, then warm() as often as it needs */
+export function clothes(ren,sc){const q=BY.get(ren);if(!q)return null;const d=sc.userData.jk||(sc.userData.jk={at:-1e9,n:0});sc.traverse(x=>{if(x.isDirectionalLight&&!d.sun)d.sun=x;if(x.isHemisphereLight&&!d.hemi)d.hemi=x});dress(sc,0);if(d.sun)q.L.cast(sc);d.n++;return d}
+export function warm(ren,d,cam,full){const q=BY.get(ren);if(q)q.L.warm(d,cam,full)}

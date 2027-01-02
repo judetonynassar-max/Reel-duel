@@ -1,6 +1,6 @@
 /* YALLA KART · people of the street and what they carry. All of it runs on the race clock, so every phone sees the same street.
    Nobody gets hurt: whoever is about to be hit jumps high with both arms up, and the vegetables fly. */
-import {Pile} from "./kmoon.js?v=4";
+import {Pile} from "./kmoon.js?v=5";
 const PI=Math.PI,TAU=PI*2,mod=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>v<a?a:v>b?b:v;
 const free=k=>!(k.fallT>0||k.respT>0||k.cannon),hypot=Math.hypot;
 const SEE=250;
