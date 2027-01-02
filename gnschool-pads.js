@@ -1,6 +1,6 @@
 // Pages that stay open on a student's phone: exam papers, the drawing exam and the games under the desk.
-import {looking,GRACE,plain} from './gnschool-lecture.js?v=37'
-import {part,ink,INKS,PEN,ROUNDS} from './gnschool-animal.js?v=37'
+import {looking,GRACE,plain} from './gnschool-lecture.js?v=38'
+import {part,ink,INKS,PEN,ROUNDS} from './gnschool-animal.js?v=38'
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 const handed='<div class="lockbox ok"><b>Handed in</b><small>Look up. Watch the others suffer.</small></div>'
 // ctx: {v(),seat,t(),paused(),send(data),mem,save(),face(),look(),teacher(),buzz()}

@@ -1,11 +1,11 @@
-import {teacherLooks,instructor} from './gnschool-faculty.js?v=37'
-import {total,yard,boards,grad as gradDay,clock as clockText} from './gnschool-day.js?v=37'
-import {subjects} from './gnschool-questions.js?v=37'
-import {frameOf,T_ENTER,T_REVEAL,T_PICK} from './gnschool-layout.js?v=37'
-import {turnAt} from './gnschool-lecture.js?v=37'
-import {markAt} from './gnschool-voice.js?v=37'
-import {ceremony} from './gnschool-ceremony.js?v=37'
-import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=37'
+import {teacherLooks,instructor} from './gnschool-faculty.js?v=38'
+import {total,yard,boards,grad as gradDay,clock as clockText} from './gnschool-day.js?v=38'
+import {subjects} from './gnschool-questions.js?v=38'
+import {frameOf,T_ENTER,T_REVEAL,T_PICK} from './gnschool-layout.js?v=38'
+import {turnAt} from './gnschool-lecture.js?v=38'
+import {markAt} from './gnschool-voice.js?v=38'
+import {ceremony} from './gnschool-ceremony.js?v=38'
+import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=38'
 const {sin,cos,abs,min,max,floor,round,PI}=Math
 const ease=u=>(u=max(0,min(u,1)),u*u*(3-2*u)),span=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u
 const rnd=(a,b=0)=>{const x=sin(a*127.1+b*311.7)*43758.5453;return x-floor(x)}

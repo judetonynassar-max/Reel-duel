@@ -1,7 +1,7 @@
-import {accept,active,advance,complete,voting,ballot,paper,submit,tick} from './gnschool-day.js?v=37'
-import {stories,botAnswers} from './gnschool-script.js?v=37'
-import {doodle} from './gnschool-animal.js?v=37'
-import {looking,plain} from './gnschool-lecture.js?v=37'
+import {accept,active,advance,complete,voting,ballot,paper,submit,tick} from './gnschool-day.js?v=38'
+import {stories,botAnswers} from './gnschool-script.js?v=38'
+import {doodle} from './gnschool-animal.js?v=38'
+import {looking,plain} from './gnschool-lecture.js?v=38'
 const rand=n=>Math.floor(Math.random()*n)
 function pages(day,p,i,done){
  const {kind,c}=day.phase

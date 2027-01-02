@@ -92,7 +92,7 @@ export const script={
   "It is the last one of its kind. Now that we have seen it, we understand why. Any questions? No? Good."
  ],
  "jad-lecture": [
-  "Fine. We do it the old way. This is the heart. It is a muscle, and it is about the size of your fist. It beats around one hundred thousand times a day, and it never asks for a holiday. Unlike this class. It has four rooms. Two upstairs, two downstairs, like a small house in the mountains. The blood comes in tired on the right side. It goes to the lungs, it takes a deep breath, and it comes back fresh on the left. Then the left side pushes it everywhere, even to your brain. Well, in some cases, it tries. When you see someone you love, the heart beats faster. It also beats faster when you climb the stairs, or when your mother calls you by your full name. The body cannot tell the difference. That is why some of you think you are in love, and you are only out of shape. Any questions? No? Nobody? That is the sound of learning."
+  "Fine. We do it the old way. This is the heart. It is a muscle, and it is about the size of your fist. It beats around one hundred thousand times a day, and never rests for the whole day. Unlike this class. It has four rooms. Two upstairs, two downstairs, like a small house in the mountain. The blood comes in tired on the right side. It goes to the lungs, takes a deep breath, and comes back fresh on the left. Then the left side pushes it everywhere, even to your brain. Well, not always. When you see someone you love, the heart beats faster. It also beats faster when you climb the stairs, or when your mother calls you by your full name. The body cannot tell the difference. That is why some of you think you are in love, and you are only out of shape. Any questions? No? Nobody? That is the sound of learning."
  ],
  "reem": [
   "افتحوا الكتب يا شباب",
@@ -116,20 +116,20 @@ export const script={
   "بدي إحكي مع أهلكن بعد الحصة",
   "خلص الدوام. روحوا عالبيت!",
   "مبروك يا صفّ!",
-  "أهلا وسهلا فيكن بحفلة التخرّج! طفّوا التلفونات، ووقّفوا بكي",
+  "أهلا وسهلا فيكن بحفلة التخرّج! طفّوا التلفونات، ووقّفوا بكي يا أهالي!",
   "رح نبلّش من الآخر. الآخر بالعلامات، مش بالأخلاق",
   "بالمرتبة العاشرة! المهم المشاركة",
   "بالمرتبة التاسعة! أهلو مش مصدّقين إنو تخرّج",
-  "بالمرتبة التامنة! والشكر للي كان قاعد حدّو",
-  "بالمرتبة السابعة! نجح بالدعاء",
+  "بالمرتبة التامنة! شكراً للي كان قاعد حدّو",
+  "بالمرتبة السابعة! هيدا إمّو صلّتلو كتير",
   "بالمرتبة السادسة! منيح، بس فينا أحسن",
   "بالمرتبة الخامسة! لا كتير، ولا قليل",
-  "بالمرتبة الرابعة! حدّ المنصّة، بس مش عليها",
+  "بالمرتبة الرابعة! حدّ المنصّة، مش عليها",
   "بالمرتبة التالتة! البرونزية إلك، وعلّيها بالبيت",
-  "بالمرتبة التانية! كان ناقصك نتفة. نتفة صغيرة",
-  "وهلّق… الأوّل عالصفّ! طبل يا شباب!",
-  "مبروووك! إنت الأوّل! إرفعوه عالكتاف!",
-  "يلا عالدبكة! كلّكن! حتى الأساتذة!"
+  "بالمرتبة التانية! كان ناقصك نتفة، نتفة صغيرة",
+  "وبالمرتبة الأولى… الأوّل! وين الطبل يا شباب؟",
+  "مبروك! مبروك! إنت الأوّل! ييييييه!",
+  "يلا عالدبكة! كلّكن! حتى الأساتذة! يلا، يلا!"
  ],
  "class": [
   "لأأأ! امتحان؟!",
@@ -142,6 +142,7 @@ export const staffKey=['maya','sami','noor','rami','lea','jad','reem']
 export const say=(who,n)=>({id:who+'-'+n,text:script[who]?.[n-1]||''})
 // Moments heard in the recordings: a phrase, and the second where it is said.
 const HEARD={'maya-lecture':[74.45,['خريطة لبنان',4.7],['البحر',10.9],['الجبل',12.9],['الصبح',15],['التلج',16.1],['عجقة السير',21.6],['بيروت',24.2],['البقاع',26.6],['الليطاني',31],['الشتي',38.5],['الغيمة',43.5],['الأرز',52.7],['جاكيت',54.6],['الشمس',55.9],['منقوشة',61],['رحلة',65.9]],
+ 'jad-lecture':[62.12,['This is the heart',3.25],['It is a muscle',5.97],['It beats around',9.21],['Unlike this class',14.11],['It has four rooms',15.49],['Two upstairs',16.89],['like a small house',19.85],['The blood comes',22.73],['It goes to the lungs',25.51],['Then the left side',30.77],['Well, not always',36.17],['When you see',38.65],['It also beats',42.77],['The body cannot',48.09],['That is why',50.31],['and you are only',53.71],['Any questions',55.71],['No?',57.21],['Nobody?',59.09],['That is the sound',60.43]],
  'reem-lecture':[90.57,['يعني إذا قلنا',24.4],['في ناس',34],['منكمّل',49.1],['إذا دخلت',51.2],['وإنّ بتعمل',66.4],['آخر شي',81]]}
 // Where each sentence falls in a lecture, from 0 to 1. rec: follow the recording.
 export function lectureMap(key,rec){
