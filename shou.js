@@ -3,8 +3,8 @@
    sound in sasound.js, coins in saprog.js, avatars in sacast.js, the questions in sabank.js. */
 import {MODES,FIN,modeOf,SHOWS,PACKS,badWord,T as TM} from "./sacore.js?v=1";
 import * as BK from "./sabank.js?v=1";
-import {make as makeNet,cleanCode} from "./sanet.js?v=1";
-import {Live} from "./salive.js?v=1";
+import {make as makeNet,cleanCode} from "./sanet.js?v=2";
+import {Live} from "./salive.js?v=2";
 import * as SND from "./sasound.js?v=1";
 import {prog} from "./saprog.js?v=1";
 import {pictures,guest as gLook} from "./sacast.js?v=1";

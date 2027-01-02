@@ -1,6 +1,7 @@
 # Tests with several real browsers in one room
 Every phone is its own browser context with its own account. They use the real Firebase client against `server.cjs`, a small server that speaks the Realtime Database protocol, so nothing touches the live database.
 
+    node login.cjs                               # the name + PIN login, QR links and Join game
     npm i ws firebase@10.12.2 three@0.160.0      # in this folder, plus playwright (global)
     node server.cjs ../.. &                      # serves Judos and the rooms on port 9100
     node mx.cjs kart 2,4,8,12                    # any game, any number of phones

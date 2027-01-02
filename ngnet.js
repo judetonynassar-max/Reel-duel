@@ -4,7 +4,7 @@ const LET="ABCDEFGHJKLMNPRSTUVWXYZ";let F=null;
 const late=(p,ms=12000)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("The server is not answering. Try again.")),ms))]);
 export const online=()=>!!window.firebase;
 async function init(){if(F)return F;const fb=window.firebase;if(!fb)throw new Error("Two-player needs the Judos site and internet. Solo works here.");if(!fb.apps.length)fb.initializeApp(CONFIG);
-  const u=fb.auth().currentUser||(await late(fb.auth().signInAnonymously())).user,db=fb.database();let off=0;await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000).catch(()=>{});
+  const u=(globalThis.JUSER&&await globalThis.JUSER(fb.auth()))||fb.auth().currentUser||(await late(fb.auth().signInAnonymously())).user,db=fb.database();let off=0;await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000).catch(()=>{});
   return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP,now:()=>Date.now()+off}}
 const parse=v=>{try{return JSON.parse(v.p)}catch(e){return null}};
 /* cb: peer(meta|null), msg(kind,obj), link(bool). Voice (owvoice.js) talks through signal(), which lands as kind v */

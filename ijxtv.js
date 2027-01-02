@@ -1,7 +1,7 @@
 /* INSIDE JOB · version 2 · the shared screen: dealer, films, board, evidence table. Everything that is drawn comes from pub() and docs(), never from the dealer's own notes. */
 import {Game,MODES,SITS,CASES,DET,NOTICE,MS} from "./ijxcore.js?v=1";
 import {sheet,fonts} from "./ijxdocs.js?v=1";
-import * as NET from "./ijxnet.js?v=1";
+import * as NET from "./ijxnet.js?v=2";
 import * as SND from "./ijsound.js?v=2";
 import {makeSim} from "./ijxdark.js?v=1";
 export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+":"+String(s%60).padStart(2,"0")};

@@ -1,12 +1,12 @@
 /* THE NIGHT GUARD · screens and controls. Solo, or two guards: one watches the cameras, the other works the booth.
    Rules: ngsim.js. Pictures: ngview.js. Sound: ngsound.js. Rooms: ngnet.js. */
-import * as M from "./ngsim.js?v=6";
-import {makeView,needs} from "./ngview.js?v=6";
-import * as X from "./ngsound.js?v=6";
-import * as D from "./ngdeep.js?v=6";
-import {STORY3,STORY4,RECORD3,RECORD4,BIO3,TOLD3,CTRL3,CTRL4,PLACE,HANDT,SUB3,LAST} from "./ngdeeptext.js?v=6";
-import {CALLS,NEWS} from "./ngcalls.js?v=6";
-import * as N from "./ngnet.js?v=6";
+import * as M from "./ngsim.js?v=7";
+import {makeView,needs} from "./ngview.js?v=7";
+import * as X from "./ngsound.js?v=7";
+import * as D from "./ngdeep.js?v=7";
+import {STORY3,STORY4,RECORD3,RECORD4,BIO3,TOLD3,CTRL3,CTRL4,PLACE,HANDT,SUB3,LAST} from "./ngdeeptext.js?v=7";
+import {CALLS,NEWS} from "./ngcalls.js?v=7";
+import * as N from "./ngnet.js?v=7";
 const {ROOMS,LINKS,NAMES,IDS,NIGHTS}=M,BASE=import.meta.url;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const STORY=[["Ticket stub","Admit one. 14 September 1998. On the back, in pencil: closing for the season at midnight. It never reopened."],["Work order 31","Fit a blind to the rear hatch. Reason given: something keeps taking the tokens out, and something keeps putting them back."],["Flooded service survey","Basement pumped dry at noon. By six the boot prints were back, walking away from the aquarium. One pair. Lead soles."],["Relay log, peak tide","Relays 2, 7 and 12 close by themselves every night the tide is high. Nobody is at the board. Somebody is at the door."],["Evacuation drill, automatic","The machines were never haunted. They were left on a drill: find the last person in the building and bring them out. You are the last person in the building."],["The final recording","\u201cIf you can hear this, the drill has ended. Captain Brass, Pearl, Patch, Diver: thank you. Stand down. Guard, you may go home.\u201d"]];
@@ -265,6 +265,6 @@ export async function start(el,opts={}){
   if(opts.debug)window.__ng={get g(){return g},set pan(v){pan=v},get pan(){return pan},M,V,layout,force:(id,s,n)=>M.force(g,id,s,n),cam:r=>{g.cam=r},get net(){return net},get lobby(){return lobby},get q(){return q}};
   return{stop}}
 
-export async function open(J){if(document.getElementById("ng"))return;if(!document.getElementById("ng-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ng-css";l.rel="stylesheet";l.href=new URL("./nightguard.css?v=6",BASE);l.onload=l.onerror=r;document.head.append(l)});
+export async function open(J){if(document.getElementById("ng"))return;if(!document.getElementById("ng-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ng-css";l.rel="stylesheet";l.href=new URL("./nightguard.css?v=7",BASE);l.onload=l.onerror=r;document.head.append(l)});
   const el=document.createElement("div");el.id="ng";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");/* the picture fills the whole phone, also beside the camera; Judos gets its own edges back afterwards */const vm=document.querySelector("meta[name=viewport]"),vw=vm&&vm.content,H=document.documentElement,bg=[H.style.background,document.body.style.background];if(vm&&!/viewport-fit/.test(vw))vm.content=vw+", viewport-fit=cover";H.style.background=document.body.style.background="#020805";let a=null;const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();if(vm)vm.content=vw;[H.style.background,document.body.style.background]=bg;document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{a&&a.stop();back()};J.closeMe=close;const aj=J.autoJoin&&J.autoJoin.g==="nightguard"?J.autoJoin.c:"";if(aj)J.autoJoin=null;
   try{a=await start(el,{J,room:aj&&aj.toUpperCase(),onBack:back})}catch(e){back();throw e}}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Judos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#FFD93D">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=Archivo+Black&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{touch-action:manipulation;-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#FFD93D;color:#141414;font:700 16px/1.4 Quicksand,system-ui,sans-serif;display:flex;padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+main{width:100%;max-width:420px;margin:auto;display:grid;gap:18px}
+.w{font:900 34px/1 Unbounded,"Archivo Black",sans-serif;letter-spacing:-1px;display:flex;align-items:center}
+.w i{display:inline-flex;width:27px;height:27px;border-radius:50%;background:#FFE600;box-shadow:0 0 0 3.5px #141414;margin:0 3px;align-items:center;justify-content:center}.w i::after{content:"";width:9px;height:9px;border-radius:50%;background:#0E0B14;margin:-5px 0 0 7px}
+h1{font:400 27px/1.12 "Archivo Black",sans-serif;margin:0;overflow-wrap:anywhere}p{margin:0}
+button{font:400 18px/1.15 "Archivo Black",sans-serif;color:#141414;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #6B4EF0;outline-offset:3px}
+.b{min-height:56px;padding:8px 20px;border-radius:999px;background:#141414;color:#fff;box-shadow:0 5px 0 #6B4EF0;width:100%}.b:active{transform:translateY(3px);box-shadow:0 2px 0 #6B4EF0}.b.o{background:#fff;color:#141414;box-shadow:inset 0 0 0 3px #141414}.b.l{background:none;color:#141414;box-shadow:none;font:700 16px Quicksand,sans-serif;text-decoration:underline;min-height:44px}.b[disabled]{opacity:.5}
+.col{display:grid;gap:12px}.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.door{background:#fff;border-radius:26px;padding:22px 12px 18px;display:grid;gap:14px;justify-items:center;align-content:space-between;text-align:center;font-size:19px;box-shadow:0 6px 0 #e0b400}.door:active{transform:translateY(4px);box-shadow:0 2px 0 #e0b400}.door svg{width:92px;height:92px}.door span.p{width:100%;border-radius:99px;padding:11px 6px;background:#141414;color:#fff;font-size:16px}.door span.p.o{background:#fff;color:#141414;box-shadow:inset 0 0 0 3px #141414}
+.card{background:#fff;border-radius:24px;padding:16px;text-align:center}.card b{display:block;font:400 40px/1.1 "Archivo Black",sans-serif;letter-spacing:7px;padding-left:7px}.card small{font-size:14px;color:#6d6656}
+input{width:100%;height:60px;border-radius:18px;border:3px solid #141414;background:#fff;color:#141414;padding:0 16px;font:400 22px "Archivo Black",sans-serif}
+.who{display:flex;gap:12px;align-items:center}.who>svg,.who>img{width:58px;height:58px;border-radius:50%;flex:none;object-fit:cover;background:#fff}.who div{min-width:0}
+.dots{display:flex;gap:12px;justify-content:center;height:22px}.dots i{width:20px;height:20px;border-radius:50%;border:3px solid #141414}.dots i.x{background:#141414}
+.dots.no{animation:no .35s}@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.keys button{background:#fff;border-radius:20px;min-height:58px;font-size:25px;box-shadow:0 4px 0 #e0b400}.keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #e0b400}.keys .e{background:none;box-shadow:none;font-size:22px}
+#st{min-height:22px;text-align:center;font-weight:700}#st.bad{color:#a3001c}
+@media (orientation:landscape) and (max-height:520px){body{padding-top:10px;padding-bottom:10px}main{max-width:800px;grid-template-columns:1fr 1.15fr;gap:12px 26px;align-items:center}.w{grid-column:1/-1;font-size:24px}.w i{width:19px;height:19px;box-shadow:0 0 0 2.5px #141414}.w i::after{width:6px;height:6px;margin:-4px 0 0 5px}#st{grid-column:1/-1}h1{font-size:23px}.door{padding:12px 10px;gap:8px}.door svg{width:58px;height:58px}.keys{gap:6px}.keys button{min-height:min(48px,16vh);border-radius:14px;font-size:21px}.b{min-height:48px}body.pin .w{display:none}}
+@media (prefers-reduced-motion:reduce){.dots.no{animation:none}}
+</style></head><body>
+<main><div class="w" role="img" aria-label="Judos">JUD<i></i>S</div><div id="a" class="col"></div><div id="b" class="col"></div><p id="st" aria-live="polite"></p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="judoslogin.js?v=1"></script>
+</body></html>

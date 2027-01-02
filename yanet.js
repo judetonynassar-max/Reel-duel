@@ -11,7 +11,7 @@ export const clock=()=>now()/1000%36000;
 const late=(p,ms,m)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(m)),ms))]);
 async function init(){if(F)return F;const fb=window.firebase;if(!fb)throw new Error("Couldn't load the online part. Check your internet and reload.");
   if(!fb.apps.length)fb.initializeApp(CONFIG);
-  const u=fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,"The server is not answering. Try again.")).user,db=fb.database();
+  const u=(globalThis.JUSER&&await globalThis.JUSER(fb.auth()))||fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,"The server is not answering. Try again.")).user,db=fb.database();
   await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000,"The server is not answering. Try again.").catch(()=>{});
   return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP}}
 export const cleanCode=s=>String(s||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);

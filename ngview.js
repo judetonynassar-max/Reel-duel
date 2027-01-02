@@ -1,10 +1,10 @@
 /* THE NIGHT GUARD · the picture. Every room, creature and breach was modelled and path-traced for this game (tools/nightguard); here the renders become a place:
    the booth is a panorama you turn your head in, with doors, lamps and visitors laid in exactly where they belong; the cameras get their green tape look.
    One small WebGL canvas, a handful of pictures, so a phone hardly works for it. */
-import {shots,stance,riders,hushAt} from "./ngsim.js?v=6";
-import {BOX,SPR,MECH} from "./ngpics.js?v=6";
-import {DBOX} from "./ngdeeppics.js?v=6";
-import {sights,pictures} from "./ngdeep.js?v=6";
+import {shots,stance,riders,hushAt} from "./ngsim.js?v=7";
+import {BOX,SPR,MECH} from "./ngpics.js?v=7";
+import {DBOX} from "./ngdeeppics.js?v=7";
+import {sights,pictures} from "./ngdeep.js?v=7";
 const VS="attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 const HEAD=`precision highp float;varying vec2 v;uniform vec2 uRes;uniform float uT,uCalm,uStill;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

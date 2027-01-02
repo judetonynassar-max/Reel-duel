@@ -7,7 +7,7 @@ const LET="ABCDEFGHJKLMNPRSTUVWXYZ",ICE={iceServers:[{urls:["stun:stun.l.google.
 export const MAXP=8,now=()=>Date.now()+off;
 const late=(p,ms,m)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(m)),ms))]);
 async function init(){if(F)return F;const fb=window.firebase;if(!fb)throw new Error("Couldn't load the online part. Check your internet and reload.");if(!fb.apps.length)fb.initializeApp(CONFIG);
-  const u=fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,SLOW)).user,db=fb.database();await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000,SLOW).catch(()=>{});return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP}}
+  const u=(globalThis.JUSER&&await globalThis.JUSER(fb.auth()))||fb.auth().currentUser||(await late(fb.auth().signInAnonymously(),12000,SLOW)).user,db=fb.database();await late(new Promise(r=>db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0;r()})),8000,SLOW).catch(()=>{});return F={uid:u.uid,db,TS:fb.database.ServerValue.TIMESTAMP}}
 export const cleanCode=s=>String(s||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
 export const pidOf=uid=>{let h=5381;for(const c of String(uid))h=(h*33^c.charCodeAt(0))>>>0;return"u"+h.toString(36)};
 const newId=()=>"k"+Math.random().toString(36).slice(2,9)+(Date.now()%1e7).toString(36),parse=s=>{if(typeof s!=="string"||s.length>24000)return null;try{const o=JSON.parse(s);return o&&typeof o==="object"?o:null}catch(e){return null}};

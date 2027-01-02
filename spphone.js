@@ -2,7 +2,7 @@
    It only reports what the hand does. The TV decides what that means. */
 import {Motion,Calibration,askPermission,listen,verify,clamp} from "./spmotion.js?v=1";
 import {makePad,icon} from "./sppad.js?v=3";
-import {join,cleanCode} from "./spnet.js?v=1";
+import {join,cleanCode} from "./spnet.js?v=2";
 import {prog,okResult} from "./spprog.js?v=2";
 import {SPORTS,ORDER} from "./spinfo.js?v=1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};

@@ -3,7 +3,7 @@
    No screen in here: on.lobby(), on.state(S, my), on.say(text) tell the page what to draw. */
 import {Engine,why,DEFSET,rng} from "./sacore.js?v=1";
 import * as BK from "./sabank.js?v=1";
-import {cleanCode} from "./sanet.js?v=1";
+import {cleanCode} from "./sanet.js?v=2";
 const SILENT=9000,NAMES=["Maya","Karim","Lea","Ziad","Tala","Sami","Yara","Rami","Nour","Elie","Dana","Marc","Hiba","Fadi","Lara","Tony"];
 /* me(): {nm,look}. seen(): question numbers that this phone has played */
 export class Live{constructor({net,on,me,seen,clock,solo}){Object.assign(this,{net,on,me,seen:seen||(()=>[])});this.solo=!!solo;this.set={...DEFSET};this.room=null;this.E=null;this.S=null;this.my=null;this.old=new Set();this.dead=new Set();this.acks={};this.Q=[];this.n=0;this.sT=0;this.lt=0;this.off=0;this.clock=clock||(()=>performance.now());this.last=this.clock();this.tm=setInterval(()=>this.tick(),100);this.tv=false;this.gone=false}
