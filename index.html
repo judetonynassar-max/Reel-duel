@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.JVER="2027-01-02.2"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=12"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script>window.JVER="2027-01-02.3"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=12"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -736,6 +736,7 @@ label[for=pfile],#pdel{display:none!important}
 </style>
 <header class="appbar" id="topbar"><div>
   <div class="bword" role="img" aria-label="Judos">JUD<i></i>S</div>
+  <button id="topchat" type="button" data-go="social" aria-label="Chat with friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span class="hide" id="chatbadge"></span></button>
   <button class="bpill" id="mechip" aria-label="My profile"><span class="bcoin"></span><span id="chipcoins">0</span><span style="color:#c9c1af">|</span><span id="chiplv">Lv 1</span><span class="av" id="chipav" style="background:var(--pur)">P</span></button>
 </div></header>
 <nav class="tabs-nav" id="tabnav"><div>
@@ -1436,6 +1437,26 @@ h3.sec{font-size:24px;margin:18px 0 10px}
   </div>
 </div>
 
+<style id="homecards">
+/* Home games: two next to each other, black outline like the Game Night cards */
+#home .gbl{grid-template-columns:1fr 1fr;gap:14px 12px;padding:4px 0 8px;background:none;box-shadow:none;border-radius:0}
+#home .gbl .gh{display:none}
+#home .gbl .gban.th{aspect-ratio:auto;height:auto;border:3px solid #1a1620;border-radius:18px;background:#1a1620;box-shadow:0 4px #1a1620;animation:wtin .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i,0)*.04s)}
+#home .gbl .gban.th:after{display:none}
+#home .gbl .gban.th img.gth{height:auto;aspect-ratio:2/1}
+#home .gbl .gban.th:hover{transform:none;box-shadow:0 4px #1a1620}
+#home .gbl .gban.th:focus-visible{transform:none;box-shadow:0 4px #1a1620;outline:4px solid #14b9ed;outline-offset:2px}
+#home .gbl .gban.th:active{transform:translateY(3px);box-shadow:0 1px #1a1620}
+#home #wmus{top:-112px;right:0;width:44px;height:44px;border:3px solid #1a1620;color:#1a1620;box-shadow:0 3px #1a1620}
+#home #wmus.off{color:#8d8678}
+#home .wbar{display:none}
+#topchat{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:#1a1620;border:3px solid #1a1620;box-shadow:0 3px #1a1620;display:grid;place-items:center}
+#topchat svg{width:23px;height:23px}#topchat:active{transform:translateY(2px);box-shadow:0 1px #1a1620}
+#chatbadge{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0402A;color:#fff;font:700 12px/20px Quicksand,sans-serif;text-align:center}#chatbadge.hide{display:none}
+@media(max-width:379px){#topbar .bword{font-size:19px}#topbar .bword i{width:15px;height:15px}#topbar .bpill{gap:5px;padding-right:7px;font-size:12px}#topbar>div{gap:7px;padding-left:10px;padding-right:10px}#topchat{width:40px;height:40px}}
+@media(orientation:landscape){#home .gbl{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){#home .gbl .gban.th{animation:none}}
+</style>
 <script src="./judossave.js?v=10"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3816,7 +3837,7 @@ const avH=(id,p,sz=40)=>`<span class="fav" style="width:${sz}px;height:${sz}px;b
 function chatMsgs(fid){const mine=(me.ch&&me.ch[fid])||[],p=players[fid],theirs=p&&p.ch&&uid?(p.ch[uid]||[]):[];return mine.map(m=>({t:m[0],x:m[1],me:1})).concat(theirs.map(m=>({t:m[0],x:m[1],me:0}))).sort((a,b)=>a.t-b.t)}
 function lastRead(fid){try{return +(localStorage.getItem("jcr_"+fid)||0)}catch(e){return 0}}
 function unreadOf(fid){const p=players[fid];if(!p||!p.ch||!uid)return 0;return (p.ch[uid]||[]).filter(m=>m[0]>lastRead(fid)).length}
-function v2Badge(){const n=uid?friendIds().reduce((a,id)=>a+(unreadOf(id)>0?1:0),0)+incoming().length:0;const b=$("frbadge");if(b){b.textContent=n;b.classList.toggle("hide",!n)}}
+function v2Badge(){const n=uid?friendIds().reduce((a,id)=>a+(unreadOf(id)>0?1:0),0)+incoming().length:0;for(const k of["frbadge","chatbadge"]){const b=$(k);if(b){b.textContent=n;b.classList.toggle("hide",!n)}}}
 function v2Friends(){if(f2view==="lb")return lbPage();const live=uid&&dbState==="live";const ent=Object.entries(all());const fr=uid?friendIds():[];
   const pushEnabled=window.JUDOS_PUSH&&window.JUDOS_PUSH.isEnabled();
   const pool=f2who==="friends"?ent.filter(([id])=>id===myKey()||isFriend(id)):ent;
