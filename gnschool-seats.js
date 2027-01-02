@@ -1,0 +1,10 @@
+// Where everybody sits. Seat 1 is on the left when you look at the TV, in the room and on the screen.
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+export function seatHtml(seats,roster,faces,picked,logo){
+ const left=seats.filter(x=>!x).length,one=(id,i)=>{const p=roster.find(x=>x.id===id);return '<button class="dsk '+(p?'':'free ')+(picked===i?'sel':'')+'" data-act="desk'+i+'" aria-label="Seat '+(i+1)+(p?', '+esc(p.nm):', free')+'"><span class="f">'+(p?faces[id]?'<img alt="" src="'+faces[id]+'">':'<b>'+esc(p.nm[0])+'</b>':'')+'</span><span class="n">'+(p?esc(p.nm):'Free')+'</span></button>'}
+ return '<div class="seatpage"><div class="seattop">'+logo+'<button data-act="bus">Back</button></div><h1>Where are you sitting?</h1><p>'+(left?'Look at your phone and tap your own seat.':picked==null?'Is this your real sofa? Tap two people to swap them.':'Now tap who takes that seat.')+'</p><div class="row10" style="--n:'+Math.min(10,seats.length)+'">'+seats.map(one).join('')+'</div><div class="sides"><span>◀ Left when you face the TV</span><span>Right ▶</span></div><div class="row">'+(left?'<button data-act="fill">Fill the empty seats</button>':'')+'<button data-act="start" class="go"'+(left?' disabled':'')+'>'+(left?left+' still standing':'Everyone’s seated. Start!')+'</button></div></div>'
+}
+export function phoneSeatHtml(v,me,logo){
+ const mine=v.seats.indexOf(me),inside=v.roster.some(x=>x.id===me),nm=id=>v.roster.find(x=>x.id===id)?.nm
+ return '<div class="waiting seatphone"><div class="ttl">'+logo+'</div><div class="box"><h1>'+(!inside?'Class full':mine<0?'Tap your seat':'You’re seated')+'</h1><div class="tvline">TV</div><div class="seatgrid" style="--n:'+Math.min(5,v.seats.length)+'">'+v.seats.map((id,i)=>'<button data-act="sit'+i+'"'+(id&&id!==me||!inside?' disabled':'')+' class="'+(id===me?'me1':id?'':'free')+'"><small>'+(i+1)+'</small>'+(id===me?'You':esc(nm(id)||'Free'))+'</button>').join('')+'</div><p>Seat 1 is the first on the left when you look at the TV.</p></div><button data-act="exit">Leave</button></div>'
+}

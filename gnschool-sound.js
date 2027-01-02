@@ -1,38 +1,26 @@
 // The School band: kids drumming a maqsoum on their desks, a marimba and a warm bass.
 // Everything is synthesised here at start-up. No samples, no downloads, nothing to license.
-import {T_ENTER as E,T_REVEAL as V,WHEEL,wheelNotch} from './gnschool-layout.js?v=35'
-export const lines=[
- ['يلا، ركّزوا شوي','وين الخريطة؟','معقول حضرتكن دارسين؟'],
- ['Books open. Eyes up here!','Read it again, slowly.','That was almost too easy!'],
- ['وين طريقة الحل؟','هيدي أخدناها السنة الماضية!','الآلة الحاسبة ما رح تنقذكن.'],
- ['اليوم رح نحكي عن لبنان','مين بيتذكّر التاريخ؟','عنجد ولا واحد منكن؟'],
- ['Bonjour, tout le monde !','Attention aux accords !','Très bien, la classe !'],
- ['Welcome to the lab.','Think like a scientist.','Excellent observation!'],
- ['افتحوا الكتب يا شباب','مين بدّو يعرِب الجملة؟','أنا لمين عم بشرح من الصبح؟']]
-// Spoken lines stay rare, so they stay funny. They never mention an answer.
-export function line(v){
- const {kind:k,c,q}=v.phase,L=lines[c]||lines[0]
- if(k==='teacher')return L[0]
- if(k==='answer'){const n=v.roster.length,w=v.outcome.won.length;if(w===1&&n>2&&q%3!==1)return 'بس واحد عرفها؟';if(!w&&q%2===0)return 'عنجد ولا واحد منكن؟';return ''}
- return ({break:'يلا عالفرصة!',penalty:v.physical?'':'بدي إحكي مع أهلك بعد الحصة.',graduation:'مبروك يا صفّ!'})[k]||''
-}
-// When a line is spoken inside its phase. An answer is always explained in silence first.
-const SAY={teacher:5.1,answer:5,break:1.6,penalty:5.2,graduation:1.5}
+import {T_ENTER as E,T_REVEAL as V,T_PICK} from './gnschool-layout.js?v=36'
+import {speech} from './gnschool-voice.js?v=36'
+import {turnAt} from './gnschool-lecture.js?v=36'
+const AUDIO=new URL('./audio/school/',import.meta.url).href
 // Which layers play where. One clock runs under all of them, so lessons never restart the tune.
 const MOOD={
  intro:{bpm:108,perc:1,bass:1,tune:1,shaker:1},lobby:{bpm:104,perc:1,bass:1,tune:1,shaker:.6},entry:{bpm:100,perc:.7,bass:.8,tune:.8},
  opening:{bpm:104,perc:.9,bass:1,tune:.5,shaker:.5},teacher:{bpm:96,perc:.35,bass:.8,tune:0},
  ask:{bpm:92,perc:.42,bass:.7,tune:.42,sparse:1},hard:{bpm:96,perc:.6,bass:.8,tune:.42,sparse:1,dark:1,shaker:.3},exam:{bpm:104,perc:.9,bass:1,tune:.4,dark:1,shaker:.7},
  answer:{bpm:92,hush:1},pan:{bpm:96,perc:.5,bass:.7,tune:0},results:{bpm:100,perc:.6,bass:.8,tune:.55,shaker:.3},
- wheel:{bpm:120,perc:1,bass:.6,tune:0,dark:1,roll:1},penalty:{bpm:84,perc:.3,bass:.9,tune:.5,dark:1,sneak:1},physical:{bpm:84,hush:1},judge:{bpm:92,perc:.3,bass:.6,tune:0,dark:1},
- bell:{bpm:112,hush:1},break:{bpm:116,perc:1,bass:1,tune:1,shaker:1,clap:1},vote:{bpm:108,perc:.5,bass:.8,tune:.35,shaker:.4,sparse:1},mini:{bpm:126,perc:1,bass:1,tune:.8,shaker:1},
+ schedule:{bpm:100,perc:.5,bass:.9,tune:.6,shaker:.3},story:{bpm:84,perc:0,bass:.5,tune:.35,sparse:1},surprise:{bpm:120,perc:1,bass:.6,tune:0,dark:1,roll:1},write:{bpm:88,perc:.22,bass:.5,tune:.22,sparse:1,dark:1},
+ lecture:{bpm:92,hush:1},run:{bpm:138,perc:.9,bass:1,tune:.8,shaker:.8},draw:{bpm:104,perc:.5,bass:.8,tune:.5,shaker:.4,sparse:1},animal:{bpm:96,perc:.3,bass:.7,tune:0,dark:1,roll:1},present:{bpm:76,perc:0,bass:.35,tune:.22,sparse:1,high:1},
+ pick:{bpm:120,perc:1,bass:.6,tune:0,dark:1,roll:1},physical:{bpm:84,hush:1},judge:{bpm:92,perc:.3,bass:.6,tune:0,dark:1},
+ bell:{bpm:112,hush:1},break:{bpm:116,perc:1,bass:1,tune:1,shaker:1,clap:1},vote:{bpm:108,perc:.5,bass:.8,tune:.35,shaker:.4,sparse:1},
  graduation:{bpm:96,perc:.7,bass:1,tune:1,shaker:.5,high:1},report:{bpm:84,perc:0,bass:.4,tune:.3,sparse:1}}
 const TUNE=[0,4,7,4,9,7,4,null,2,5,9,5,7,null,4,null,0,4,7,12,11,9,7,null,5,4,2,4,0,null,null,null]
 const DARK=[0,1,4,1,5,4,1,null,0,4,5,7,5,null,4,null,7,5,4,5,8,7,5,null,4,1,0,1,0,null,null,null]
 const ROOT=[0,2,-3,-5],MAQSOUM=['d','t',0,'t','d',0,'t',0]
 export function mixer(make){
  const levels={Master:75,Music:35,Effects:75,Voices:76,Ambience:38}
- let ac,bus={},wet,loop,next=0,step=0,mood='entry',talk=false,playing=true,bank={},turn={},lastAt={},live=[],plan=null,lastWord='',bed,bedGain,notch=-1,duck,stopped=false
+ let ac,bus={},wet,loop,next=0,step=0,mood='entry',talk=false,playing=true,bank={},turn={},lastAt={},live=[],plan=null,bed,bedGain,duck,stopped=false,pack={},clips=new Map(),voice=null,talkOn=false,lastState='',nextChalk=0
  const clamp=x=>Math.max(-1,Math.min(1,x))
  function gainOf(k){return levels[k]/100*(k==='Music'?.9:1)}
  function volume(k,n){levels[k]=+n;if(bus[k])bus[k].gain.setTargetAtTime(gainOf(k),ac.currentTime,.04)}
@@ -124,22 +112,27 @@ export function mixer(make){
    if(m.clap&&(i===2||i===6))shot('clap',.24,{at,to:'Music'})
    if(m.bass&&(m.sneak?i%4===0:i===0||i===3||i===4||i===6))shot('bass',.5*m.bass*(i?.8:1),{at,to:'Music',rate:f(5+root+(i===6?7:i===3?12:0))*(root<-3?2:1)})
    if(m.tune){const n=(m.dark?DARK:TUNE)[s%32];if(n!=null&&(!m.sparse||i===0||i===3||bar===3&&i<5)){shot('mar',.42*m.tune,{at,to:'Music',rate:f(n+5+(m.high&&bar%2?12:0))});if(m.high||m.clap)shot('mar',.2*m.tune,{at,to:'Music',rate:f(n+5-(m.dark?5:8)+12)})}}
-   if(/^(break|vote|mini|lobby)$/.test(mood)&&s%24===5)shot('yay',.05,{at,to:'Ambience',rate:.9+Math.random()*.3,echo:.06,pan:Math.random()*2-1})
+   if(/^(break|vote|lobby)$/.test(mood)&&s%24===5)shot('yay',.05,{at,to:'Ambience',rate:.9+Math.random()*.3,echo:.06,pan:Math.random()*2-1})
    if(/^(ask|hard|exam)$/.test(mood)&&s%40===21)shot(['paper','creak','tap'][Math.floor(s/40)%3],.09,{at,to:'Ambience',pan:Math.random()*2-1})
   }
  }
- function hush(){if(talk)globalThis.speechSynthesis?.cancel();talk=false;dim(false)}
- function say(text,c=0){
-  const sp=globalThis.speechSynthesis;if(!text||!sp||!levels.Voices||!levels.Master||!playing||text===lastWord)return
-  hush();lastWord=text;const u=new SpeechSynthesisUtterance(text);u.lang=/[ء-ي]/.test(text)?'ar-LB':c===4?'fr-FR':'en-GB'
-  const vs=sp.getVoices().filter(x=>x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(sp.getVoices().length&&!vs.length)return   // the caption is already on screen
-  if(vs.length)u.voice=vs.find(x=>x.lang===u.lang)||vs[c%vs.length]
-  u.rate=[1.08,.92,.97,.86,.94,1.06,.92][c];u.pitch=[1.15,.88,1,.76,1.14,.94,1.04][c];u.volume=levels.Voices*levels.Master/10000
-  u.onstart=()=>{talk=true;dim(true)};u.onerror=u.onend=()=>{talk=false;dim(false)};sp.speak(u)
+ /* ---- recorded voices: silent until the recordings are in audio/school ---- */
+ async function voices(){try{const r=await fetch(AUDIO+'voices.json');if(r.ok)pack=await r.json()}catch{}warmVoices(['principal-1','maya-1']);return pack}
+ async function clip(id){
+  if(!ac||!(id in pack))return null
+  if(!clips.has(id))clips.set(id,fetch(AUDIO+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).catch(()=>{clips.delete(id);return null}))
+  return clips.get(id)
+ }
+ const warmVoices=ids=>{for(const id of ids)clip(id)}
+ function hush(){if(voice){try{voice.s.stop()}catch{}voice=null}talkOn=false;dim(false)}
+ async function say(id,offset=0){
+  hush();const mine=voice={id,s:{stop(){}}},b=await clip(id);if(!b||voice!==mine||!playing||stopped){if(voice===mine)voice=null;return}
+  const s=ac.createBufferSource();s.buffer=b;s.connect(bus.Voices);s.onended=()=>{if(voice?.s===s){voice=null;dim(false)}};voice={id,s};dim(true);s.start(0,Math.min(offset,Math.max(0,b.duration-.05)))
  }
  /* ---- what you hear in each phase, at the second it is seen ---- */
  function score(k,v){
   const c=v?.phase?.c||0,q=v?.phase?.q||0,w=v?.outcome?.won?.length??0,n=v?.roster?.length||0
+  if(k==='answer'&&c===2&&w&&w<n)return [[V.hit,'hit'],[V.all,'correct']]
   const PROP=['map','book','ruler','album','card','wobble','scrawl'][c]
   switch(k){
    case 'intro':return [[.3,'horn'],[.5,'bus'],[1.5,'step'],[2.35,'door'],[2.95,'step'],[3.25,'step'],[3.55,'step'],[4.7,'ooh'],[6.25,'scrawl'],[6.95,'hit'],[7.05,'start']]
@@ -148,13 +141,17 @@ export function mixer(make){
    case 'ask':return [[.18,'chalk']]
    case 'answer':return [[V.hit,'hit'],...(w===0?[[V.turn,'aww'],[V.creak,'creak']]:w===1&&n>2?[[V.look,'ooh'],[V.ten,'solo']]:w===n?[[V.all,'cheer']]:[[V.all,'correct']])]
    case 'pan':return v.event?.startsWith('Nobody')?[[.9,'creak']]:v.event?.includes('lead')?[[.15,'solo'],[.5,'cheer']]:[[.4,'ooh']]
-   case 'results':return [[.05,'paper'],...Array.from({length:n},(_,i)=>[i*10/n+.55,'lock']),[10,'stamp'],[10.2,'clap'],...(v.target?[[11.8,'aww']]:[])]
-   case 'wheel':return [[.1,'ooh'],[WHEEL.stop+.03,'stamp']]
-   case 'penalty':return v.physical?[[.1,'desk']]:[[.35,'bag'],[1.6,'ooh']]
-   case 'judge':return [[.1,'runoff']];case 'ruling':return w?[[.1,'stamp'],[.35,'cheer']]:[[.1,'paper']]
+   case 'results':return [[.05,'paper'],...Array.from({length:n},(_,i)=>[i*10/n+.55,'lock']),[10,'stamp'],[10.2,'clap'],]
+   case 'schedule':return [[.1,'start'],[.6,'scrawl'],[1.4,'scrawl'],[2.2,'scrawl'],[3,'hit']]
+   case 'story':return [[.2,'book'],[1.2,'paper']];case 'surprise':return [[.2,'ruler'],[.9,'hit'],[2.6,'aww']];case 'exam':return [[.1,'slip'],[.3,'paper']];case 'collect':return [[.1,'start'],[.8,'paper'],[1.4,'paper'],[2,'paper'],[2.6,'paper']]
+   case 'papers':return [[.05,'slip']];case 'marks':return [...v.marks.flatMap((x,i)=>[[1+i*2.1,'paper'],[1.55+i*2.1,x.extra?'win':'stamp']])]
+   case 'wifi':return [[.3,'wobble'],[1.1,'aww'],[2.4,'creak']];case 'caught':return [[.05,'bell'],[1.6,v.caughtList.length?'ooh':'paper']]
+   case 'draw':return [[.1,'slip'],[.35,'point']];case 'animal':return [[1.1,'ooh'],[8.4,'win']];case 'present':return [[.2,'paper'],[v.phase.sec-1.2,'clap']];case 'partvote':return [[.05,'runoff']];case 'partwin':return [[.2,w?'win':'paper']]
+   case 'pick':{const L=v.phase.land||T_PICK.land;return [...[.5,1.1,1.7,2.3,2.9].map(x=>[x,'step']),[L,'stamp'],...('class-3' in pack?[]:[[L+.25,'ooh']])]};case 'task':return [[.1,'desk']];case 'judge':return [[.1,'runoff']]
+   case 'ruling':return v.outcome.amount>0?[[.1,'stamp'],[.35,'cheer']]:v.outcome.amount<0?[[.1,'stamp'],[.4,'ooh']]:[[.1,'aww']]
    case 'bell':return c===6?[[0,'dismiss'],[.6,'cheer']]:[[0,'bell'],[1.7,'slide'],[1.9,'bag']]
    case 'break':return [[.1,'bell'],[1.2,'cheer']];case 'vote':return [[.05,'slip']];case 'runoff':return [[.05,'runoff']]
-   case 'breakResult':return [[.3,'paper'],[1.9,w?'win':'paper']];case 'mini':return [[.05,'pop'],[.25,'slide']];case 'miniResult':return w?[[.1,'win']]:[[.1,'aww']]
+   case 'breakResult':return [[.3,'paper'],[1.9,w?'win':'paper']];
    case 'graduation':return [[.2,'bell'],[17,'win'],[17.3,'clap']];case 'photo':return [[1.25,'shutter'],[1.7,'cheer']];case 'report':return [[.2,'paper']]
    case 'lobby':return [[.1,'horn']];default:return []
   }
@@ -162,19 +159,26 @@ export function mixer(make){
  function cue(k,v){
   if(!ac)return
   hush();const t=ac.currentTime;live=live.filter(x=>{if(!x.music&&x.t>t+.02){try{x.s.stop()}catch{}return false}return true})
-  let m=({runoff:'vote',miniResult:'break',breakResult:'results',photo:'graduation',ruling:'pan'})[k]||k
-  if(k==='ask'&&v.phase.q>=9)m=v.phase.q===13?'exam':'hard';if(k==='penalty'&&v.physical)m='physical'
-  if(MOOD[m])mood=m
-  const out=/^(break|vote|runoff|mini|miniResult|breakResult)$/.test(k);bed?.frequency.setTargetAtTime(out?2600:520,t,.6);bedGain?.gain.setTargetAtTime(out?.17:.09,t,.6)
-  const words=v&&k!=='intro'&&v.phase.kind===k&&(k!=='answer'||v.outcome)?line(v):''
-  plan={k,v,at:0,list:score(k,v).sort((a,b)=>a[0]-b[0]),words,said:false};notch=0
+  let m=({runoff:'vote',breakResult:'results',photo:'graduation',ruling:'pan',papers:'vote',partvote:'vote',marks:'results',partwin:'results',collect:'write',caught:'pan',wifi:'write',task:'physical'})[k]||k
+  if(k==='ask'&&v.phase.q>=3)m=v.phase.q===4?'hard':'ask';if(k==='exam')m='write';if(k==='lecture'&&v.phase.c===5)m='run'
+  const out=/^(break|vote|runoff|breakResult)$/.test(k);bed?.frequency.setTargetAtTime(out?2600:520,t,.6);bedGain?.gain.setTargetAtTime(out?.17:.09,t,.6)
+  const words=v&&!['intro','lobby','entry'].includes(k)&&v.phase.kind===k&&(k!=='answer'||v.outcome)?speech(v):[]
+  plan={k,v,at:0,list:score(k,v).sort((a,b)=>a[0]-b[0]),words:words.slice().sort((a,b)=>a.at-b.at),said:0};lastState='';talkOn=false;nextChalk=0;warmVoices(words.map(x=>x.id));if(k==='lecture'&&v.talk.key)warmVoices([v.talk.key])
+ }
+ // The teacher's back is turned: chalk and voice. Both stop just before the turn, and that is the only warning.
+ function teach(t){
+  const k=plan.v.talk,{now,spoken}=turnAt(k,t),state=now?.state||'write',over=t>k.sec-1.4
+  if(state!==lastState){if(['warn','look','fake'].includes(state)){if(voice?.id===k.key||plan.v.phase.c===5)hush();talkOn=false}if(state==='look')fx('creak');lastState=state;if(k.c===5)mood=state==='write'||state==='back'?'run':'lecture'}
+  if(over){if(talkOn)hush();return}
+  if((state==='write'||state==='back')&&t>nextChalk){nextChalk=t+.62+Math.random()*.5;if(t>1)fx(k.c===5?(Math.random()<.5?'tick':'ruler'):'scrawl')}
+  if(state==='write'&&k.rec&&!talkOn&&t>2&&!voice){talkOn=true;say(k.key,spoken)}
  }
  // Called every drawn frame with the time inside the phase. Late beats are dropped, never piled up.
  function follow(k,t){
   if(!plan||plan.k!==k||!ac||!playing)return
   while(plan.at<plan.list.length&&plan.list[plan.at][0]<=t){const[b,f]=plan.list[plan.at++];if(t-b<.5)fx(f)}
-  if(k==='wheel'){const n=wheelNotch(t);if(n!==notch){notch=n;if(t<WHEEL.stop+.1)fx('notch')}}
-  if(plan.words&&!plan.said&&t>=(SAY[k]??1)){plan.said=true;if(t-(SAY[k]??1)<1){lastWord='';say(plan.words,plan.v.phase.c)}}
+  while(plan.said<plan.words.length&&plan.words[plan.said].at<=t){const w=plan.words[plan.said++];if(t-w.at<2.5)say(w.id)}
+  if(k==='lecture'&&plan.v.talk)teach(t)
  }
- return {unlock,cue,follow,levels,volume,fx,say,hush,schedule,get context(){return ac},pause(b){playing=!b;if(b){hush();ac?.suspend?.().catch?.(()=>{})}else if(ac)unlock()},close(){stopped=true;clearInterval(loop);hush();plan=null;return ac?.close?.()}}
+ return {unlock,cue,follow,levels,volume,fx,say,voices,hush,schedule,get context(){return ac},pause(b){playing=!b;if(b){hush();ac?.suspend?.().catch?.(()=>{})}else if(ac)unlock()},close(){stopped=true;clearInterval(loop);hush();plan=null;return ac?.close?.()}}
 }

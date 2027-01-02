@@ -1,8 +1,10 @@
-import {teacherLooks,instructor} from './gnschool-faculty.js?v=35'
-import {total,yard,challenges,clock as clockText} from './gnschool-day.js?v=35'
-import {subjects} from './gnschool-questions.js?v=35'
-import {frameOf,T_ENTER,T_REVEAL,wheelAngle,SEGMENTS,WHEEL} from './gnschool-layout.js?v=35'
-import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=35'
+import {teacherLooks,instructor} from './gnschool-faculty.js?v=36'
+import {total,yard,boards,clock as clockText} from './gnschool-day.js?v=36'
+import {subjects} from './gnschool-questions.js?v=36'
+import {frameOf,T_ENTER,T_REVEAL,T_PICK} from './gnschool-layout.js?v=36'
+import {turnAt} from './gnschool-lecture.js?v=36'
+import {markAt} from './gnschool-voice.js?v=36'
+import {kit,teacherWall,classWall,courtyard,busStop,INK} from './gnschool-set.js?v=36'
 const {sin,cos,abs,min,max,floor,round,PI}=Math
 const ease=u=>(u=max(0,min(u,1)),u*u*(3-2*u)),span=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u
 const rnd=(a,b=0)=>{const x=sin(a*127.1+b*311.7)*43758.5453;return x-floor(x)}
@@ -91,36 +93,10 @@ export function stage(T,A,people){
  }
  function teach(c,pose,x,z,ry,dt,t,walk){
   const o=teacher(c);staff.forEach((s,j)=>{s.m.visible=j===c;if(s.parts.g)s.parts.g.visible=false})
-  o.step=walk?t*9.5:0;o.hand.visible=front.visible&&!wheel.visible&&!room.userData.det;o.t=t;o.m.position.x=x;o.m.position.z=z;o.ry=o.ry==null||dt>=1?ry:mix(o.ry,ry,1-Math.exp(-dt*7));o.m.rotation.y=o.ry
+  o.step=walk?t*9.5:0;o.hand.visible=front.visible&&!room.userData.det;o.t=t;o.m.position.x=x;o.m.position.z=z;o.ry=o.ry==null||dt>=1?ry:mix(o.ry,ry,1-Math.exp(-dt*7));o.m.rotation.y=o.ry
   o.shade??=K.blob(world,0,0,1.9,1.5);staff.forEach((s,j)=>{if(s.shade)s.shade.visible=j===c});o.shade.position.set(x,.014,z+.05)
   apply(o,pose,dt,8);return o
  }
- /* ---------------- detention wheel ---------------- */
- const wheel=group(front);piece(wheel,b=>b.box(0,1.05,-.1,.16,2.1,.16,INK.honeyD).box(0,.08,.1,1.5,.14,.9,INK.honeyD,{r:.05}).box(0,3.86,.2,.3,.34,.1,INK.red,{r:.04}))
- const disc=group(wheel);disc.position.set(0,2.35,.12);const face=text(1024,1024);piece(disc,b=>{b.cyl(0,0,0,1.42,1.42,.12,INK.honeyD,{rx:PI/2,s:48});for(let i=0;i<SEGMENTS;i++){const a=(i+.5)*PI*2/SEGMENTS;b.cyl(sin(a)*1.35,cos(a)*1.35,.1,.04,.04,.1,INK.cream,{rx:PI/2,s:8})}b.cyl(0,0,.1,.18,.18,.1,INK.ink,{rx:PI/2})})
- const dm=new T.Mesh(new T.CircleGeometry(1.3,60),new T.MeshBasicMaterial({map:face.t}));dm.position.z=.07;disc.add(dm)
- const flap=piece(wheel,b=>b.cyl(0,-.16,0,.1,.01,.42,INK.ink,{s:3}));flap.position.set(0,3.86,.32)
- function paint(pick){
-  if(face.sig===pick)return;face.sig=pick;const g=face.g,list=[pick];let j=0;const at=challenges.indexOf(pick);while(list.length<SEGMENTS){const x=challenges[(max(0,at)+7*++j)%challenges.length];if(!list.includes(x))list.push(x)}
-  g.save();g.clearRect(0,0,1024,1024);g.translate(512,512)
-  list.forEach((w,i)=>{const a=i*PI*2/SEGMENTS,h=PI/SEGMENTS;g.fillStyle=['#db3b40','#fff6df','#2f6fb4','#ffc92e','#1d5546'][i%5];g.beginPath();g.moveTo(0,0);g.arc(0,0,512,a-h-PI/2,a+h-PI/2);g.fill();g.save();g.rotate(a-PI/2);g.fillStyle=i%5===1||i%5===3?'#24222e':'#fff';g.font='46px "Lilita One",Tahoma,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(w,488,0,350);g.restore()})
-  g.restore();face.t.needsUpdate=true
- }
- /* ---------------- detention props ---------------- */
- const act=group(front),prop={}
- const lab=(parent,x,y,z,w,h)=>{const k=text(512,round(512*h/w)),m=K.plane(parent,x,y,z,w,h,k.t);m.userData.k=k;return m}
- const label=(m,s,bg='#1d5546',fg='#fbf7e9')=>{const k=m.userData.k,q=s+bg;if(k.sig===q)return;k.sig=q;const {g,c}=k;g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font=round(c.height*.62)+'px "Lilita One",Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText(s,c.width/2,c.height*.54,c.width*.92);k.t.needsUpdate=true}
- prop.stack=piece(act,b=>{for(let j=0;j<7;j++)b.box(.05*sin(j*2),j*.15,.03*cos(j*3),.72,.14,.5,[INK.red,INK.blue,INK.bus,INK.leaf][j%4])})
- prop.broom=piece(act,b=>b.cyl(0,0,0,.03,.03,1.7,INK.brown,{s:8}).box(0,-.9,0,.55,.26,.18,INK.bus))
- prop.slate=piece(act,b=>b.box(0,0,0,1.9,1.3,.1,INK.honey).box(0,0,.03,1.74,1.14,.08,INK.pine));const chalkLine=lab(prop.slate,0,.12,.08,1.66,.4)
- prop.chair=piece(act,b=>{b.box(0,0,0,.86,.1,.76,INK.honey).box(0,.45,-.36,.86,.6,.08,INK.leg);for(const x of [-.36,.36])for(const z of [-.3,.3])b.box(x,-.28,z,.06,.5,.06,INK.leg)})
- prop.sign=group(act);piece(prop.sign,b=>b.box(0,0,0,1.5,.66,.06,INK.cream,{r:.03}));const signText=lab(prop.sign,0,0,.035,1.4,.56)
- prop.bones=piece(act,b=>{b.ball(0,.8,0,.26,.28,.24,INK.cream).box(0,.1,0,.08,1.1,.08,INK.cream);for(let j=0;j<4;j++)b.box(0,.42-j*.14,0,.6-.07*j,.06,.1,INK.cream);for(const j of [-1,1])b.ball(j*.09,.82,.2,.055,.07,.05,INK.ink,{s:8}).box(j*.14,-.75,0,.08,.7,.08,INK.cream).box(j*.36,.2,0,.07,.6,.07,INK.cream,{rz:j*.3})})
- prop.face=piece(act,b=>b.cyl(0,0,0,.6,.6,.08,INK.cream,{rx:PI/2,s:30}).add(K.torus(.6,.05),0,0,.02,INK.ink));const arrow=piece(prop.face,b=>b.box(0,.2,.07,.05,.44,.03,INK.red))
- prop.pencil=piece(act,b=>b.cyl(0,0,0,.18,.18,2.3,INK.bus,{s:6}).cyl(0,-1.3,0,.18,.02,.34,0xf0cfa0,{s:6}).cyl(0,1.2,0,.19,.19,.2,0xff8fa3,{s:10}))
- prop.tray=piece(act,b=>b.box(0,0,0,1.15,.06,.7,INK.blue).cyl(-.3,.07,0,.19,.19,.06,0xe3ad62).cyl(.15,.17,.05,.09,.07,.24,INK.red).ball(.4,.12,0,.11,.1,.11,INK.leaf,{s:10}))
- prop.globe=piece(act,b=>{b.ball(0,0,0,.42,.42,.42,INK.blue);for(let i=0;i<7;i++)b.ball(sin(i*3)*.3,sin(i*1.7)*.24,cos(i*3)*.3,.17,.15,.17,0x76c078,{s:8})})
- prop.door=piece(act,b=>b.box(0,1.5,0,.12,3,1.2,INK.leg))
  const spot=K.plane(front,0,.02,.9,4,2.4,K.canvas(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,62);q.addColorStop(0,'rgba(255,236,170,.75)');q.addColorStop(.7,'rgba(255,226,140,.35)');q.addColorStop(1,'rgba(255,226,140,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}),{alpha:true});spot.rotation.x=-PI/2;spot.visible=false
  /* ---------------- shared extras ---------------- */
  const bits=Array.from({length:46},(_,i)=>{const m=new T.Mesh(K.rb(.13,.09,.015,.004),new T.MeshBasicMaterial({color:[INK.red,INK.bus,0xffffff,INK.blue,INK.leaf][i%5]}));m.visible=false;world.add(m);return m})
@@ -128,20 +104,6 @@ export function stage(T,A,people){
  const tens=Array.from({length:10},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:tenTex,transparent:true,depthTest:false}));s.scale.set(.9,.45,1);s.visible=false;world.add(s);return s})
  const cup=piece(world,b=>b.cyl(0,.36,0,.3,.12,.46,INK.bus).cyl(0,.06,0,.05,.05,.2,INK.bus).box(0,-.08,0,.44,.13,.32,INK.ink).add(K.torus(.15,.035),-.3,.4,0,INK.bus).add(K.torus(.15,.035),.3,.4,0,INK.bus));cup.visible=false
  const lecturer=instructor(T,A,r,env)
- /* ---------------- recess toys, one lane per student ---------------- */
- const toys=group(court);let toySig='',lanes=[]
- const TOY={
-  'Paper planes':g=>{const h=[];for(let j=0;j<6;j++){const o=piece(g,b=>b.add(K.torus(.2,.03),0,0,0,[INK.red,INK.bus][j%2]));o.position.set(.3*sin(j*1.9),2.75+j*.34,.1);o.rotation.x=PI/2.6;h.push(o)}return {h,o:piece(g,b=>{for(const j of [-1,1])b.box(.1*j,0,0,.24,.02,.42,0xffffff,{rz:.3*j,r:.005})})}},
-  'Tray balance':g=>({o:piece(g,b=>{b.box(0,0,0,.95,.05,.56,INK.blue);for(let j=0;j<3;j++)b.cyl(-.3+j*.3,.16,0,.09,.07,.26,[INK.red,INK.bus,INK.leaf][j],{s:12})})}),
-  'Dodge the eraser':g=>({o:piece(g,b=>b.box(0,0,0,.36,.16,.2,0x3d3b4a).box(0,-.1,0,.36,.07,.2,INK.honey))}),
-  'Bell sprint':g=>({o:piece(g,b=>b.ball(0,0,0,.24,.26,.24,INK.bus).cyl(0,-.16,0,.24,.3,.12,INK.bus).ball(0,-.27,0,.07,.07,.07,INK.ink)),s:piece(g,b=>b.cyl(0,3.5,0,.02,.02,.5,INK.ink,{s:6}))}),
-  'Find the sandwich':g=>{const h=[];for(let j=0;j<6;j++){const o=piece(g,b=>b.box(0,0,0,.28,.2,.2,[INK.red,INK.blue,INK.leaf][j%3],{r:.03}));o.position.set(-.34+(j%3)*.34,.12+floor(j/3)*.22,.75);h.push(o)}return {h,o:piece(g,b=>b.cyl(0,0,0,.34,.34,.06,0xe3ad62).cyl(0,.035,0,.27,.27,.03,0x5d7b3a))}},
-  'Free throws':g=>({o:piece(g,b=>b.ball(0,0,0,.17,.17,.17,0xe8833a).add(K.torus(.17,.012),0,0,0,INK.ink)),s:piece(g,b=>b.add(K.torus(.27,.035),0,3.55,-.3,INK.red,{rx:PI/2}).box(0,3.85,-.62,.8,.6,.05,INK.cream))}),
-  'Catch the pencils':g=>({h:Array.from({length:6},(_,j)=>piece(g,b=>b.cyl(0,0,0,.035,.035,.5,[INK.red,INK.blue,INK.bus,INK.leaf][j%4],{s:6}).cyl(0,-.29,0,.035,.004,.09,0xf0cfa0,{s:6})))}),
-  'Musical chairs':g=>({o:piece(g,b=>{b.box(0,.5,0,.78,.09,.7,INK.honey).box(0,.95,-.32,.78,.5,.07,INK.leg);for(const x of [-.32,.32])for(const z of [-.28,.28])b.box(x,.25,z,.06,.5,.06,INK.leg)})})}
- function toybox(a){
-  const k=a+n;if(k===toySig)return;toySig=k;lanes.forEach(l=>dispose(l.g));lanes=a&&TOY[a]?S.map(()=>{const g=group(toys);return {g,...TOY[a](g)}}):[]
- }
  /* ---------------- cameras ---------------- */
  let size='',low=false,slow=0,last=0,key='',cut=true,began=0
  const C={cx:0,cy:0,vh:5}
@@ -170,7 +132,7 @@ export function stage(T,A,people){
  const hooray=(i,t,p,amp=1)=>{p.lx=-.25;p.rx=-.25;p.lz=-2.45-sin(t*11+i)*.22;p.rz=2.45+sin(t*11+i)*.22;p.hx=-.16;p.y+=.1*amp*abs(sin(t*8+i));p.eye=.8;return p}
  const seated=s=>{s.m.position.x=s.x;s.m.position.z=0;s.m.rotation.y=0;s.step=0;s.shade.visible=false;s.m.visible=s.g.visible=true}
  const gear=(s,{hat=0,gown=0,crown=0,specs=0,pack=0}={})=>{s.hat.visible=!!hat;s.gown.visible=!!gown;s.crown.visible=!!crown;s.specs.visible=!!specs;s.pack.visible=!!pack}
- const wear=(s,q,c)=>gear(s,{crown:q.costume?.c===c-1&&q.costume.name===challenges[2],specs:q.costume?.c===c-1&&q.costume.name===challenges[7]})
+ const wear=s=>gear(s)
  const pencil=(s,t,down)=>{const c=s.cur;if(down||c.rx<-1.7||c.rx>-.9){s.pen.position.set(.33,1.2,.92);s.pen.rotation.set(PI/2,0,.5)}else{s.pen.position.set(.27+c.rz*-.25,1.31,.72);s.pen.rotation.set(.45+(c.hx<.2?sin(t*14)*.25:0),0,-.35)}}
  /* ---------------- one frame ---------------- */
  function render(el,v,seconds,override=''){
@@ -184,12 +146,12 @@ export function stage(T,A,people){
   const {kind:k,c=0,q=0,sec=9}=v.phase,ps=v.roster,t=seconds,now=stamp/1000,L=frameOf(W,H,n),tall=L.tall
   const id=v.game+'-'+v.phase.id+'-'+k+override;if(id!==key){key=id;cut=true;began=now;if(k==='ask')S.forEach(s=>s.lock=0)}
   if(cut)dt=1
-  const won=v.outcome?.won||[],quiz=k==='ask'||k==='answer'||k==='teacher',grad=['graduation','photo','report'].includes(k),br=yard(k),det=['wheel','penalty','judge','ruling'].includes(k)
+  const won=v.outcome?.won||[],quiz=boards(k),lec=k==='lecture'?turnAt(v.talk,t).now:null,facing=lec?.state==='look',grad=['graduation','photo','report'].includes(k),br=yard(k),det=['task','judge','ruling'].includes(k)
   const target=ps.findIndex(x=>x.id===v.target),solo=won.length===1&&n>2?ps.findIndex(x=>x.id===won[0]):-1,none=k==='answer'&&!won.length,all=won.length===n&&n>0
   const cc=grad?6:br?c===2?2:4:c,light=SUN[cc];sun.color.setHex(light[0]);sun.intensity=light[1]*(br?1.25:1);hemi.intensity=br?1.35:1.15
   const a=(cc/6-.5)*1.5;world.background=new T.Color(br||k==='intro'&&t<2.4?0xa9dcf2:INK.wall);F.light(cc)
   const tm=/(\d+):(\d+)/.exec(clockText(v.phase.kind==='intro'||v.phase.kind==='lobby'?{kind:'opening'}:v.phase,sec?min(1,t/sec):1))||[0,8,0];F.time(+tm[1],+tm[2])
-  bits.forEach(b=>b.visible=false);tens.forEach(b=>b.visible=false);cup.visible=false;wheel.visible=det;act.visible=false;spot.visible=false;R.party.visible=grad
+  bits.forEach(b=>b.visible=false);tens.forEach(b=>b.visible=false);cup.visible=false;spot.visible=false;R.party.visible=grad
   S.forEach(s=>{s.t=now;s.sweat.scale.setScalar(.001);if(s.chip)s.chip.hidden=true})
   r.setScissorTest(false);r.setClearColor(0x24222e,1);r.clear()
   const sunAt=(x,y,z)=>{sun.position.set(x,y,z);sun.target.position.set(0,1,0)}
@@ -219,6 +181,23 @@ export function stage(T,A,people){
      }else if(win){t<3.4?hooray(i,now,x,all?1.5:.7):done(i,now,x)}
      else if(t<4.4)sulk(i,now,x);else idle(i,now,x)
      if(win&&(solo<0?t>1.15&&t<3.2:t>T_REVEAL.ten&&t<5.4)){const u=t-(solo<0?1.15:T_REVEAL.ten),z=tens[i];if(z){z.visible=true;z.position.set(s.x+.48,2.15+.3*ease(u/1.2),1);z.scale.set(.9*ease(u*5),.45*ease(u*5),1)}}
+    }else if(k==='lecture'){
+     // Phones under the desks. Everybody turns into an angel the moment the teacher looks.
+     const bust=v.caughtList?.some(z=>z.id===me&&v.scold?.hit)&&facing
+     if(facing||lec?.state==='fake'&&lec.u>.15){done(i,now,x);x.hx=-.05;x.hy=0;x.eye=1.2;stiff=16;if(bust){x.hx=.25;x.lx=-2.4;x.lz=.34;x.rx=-2.4;x.rz=-.34;s.sweat.scale.setScalar(1)}}
+     else{x.hx=.5;x.lx=-.95;x.lz=-.16;x.rx=-.95+.07*sin(now*13+i);x.rz=.16;x.bx=.13;x.hy=.1*sin(now*.7+i);if(rnd(i,floor(now/2.6))>.8){x.hx=-.05;x.eye=1.2}if(t<1.4)idle(i,now,x)}
+    }else if(k==='exam'||k==='draw'||k==='papers'||k==='partvote'){
+     if(lock)done(i,now,x);else{x.hx=.4;x.hy=.08*sin(now*.9+i);x.rx=-1.2+sin(now*17+i)*.05;x.rz=-.3+sin(now*9+i)*.08;x.bx=.08;const u=floor(now/3+i*.6);if(rnd(i,u)>.8){x.hy=rnd(i,u+3)>.5?.8:-.8;x.hx=.14;x.bz=-x.hy*.08}else if(rnd(i,u)<.1){x.hx=-.3;x.rx=-2.5;x.rz=.2}}
+    }else if(k==='surprise'){if(t<1.6)idle(i,now,x);else{x.hx=.3;x.lx=x.rx=-2.55;x.lz=.3;x.rz=-.3;x.eye=1.35;x.bz=.06*sin(now*3+i);if(i%3===0)s.sweat.scale.setScalar(1)}
+    }else if(k==='story'||k==='schedule'){idle(i,now,x);x.hx=min(x.hx,.05);if(i%4===1){x.hx=.42;x.lx=-2.1;x.lz=.5;x.eye=.4}
+    }else if(k==='collect'){sulk(i,now,x);if(v.early&&i%2)done(i,now,x)
+    }else if(k==='marks'){const j=max(0,floor((t-1)/2.1)),z=v.marks?.[j];if(t>1&&z?.id===me){z.extra?(t>markAt(j)+.5?hooray(i,now,x,1.4):(x.eye=1.3)):sulk(i,now,x)}else{const w=ps.findIndex(y=>y.id===z?.id);x.hy=w<0?0:max(-1,min(1,(w-i)*.7));x.hx=.02;if(z?.extra&&t>markAt(j)+.6){x.lx=-1.25+.12*sin(now*15+i);x.lz=.5;x.rx=-1.25-.12*sin(now*15+i);x.rz=-.5}}
+    }else if(k==='wifi'){x.lx=x.rx=-1.1;x.lz=.1;x.rz=-.1;x.hx=t<1.2?.35:-.1;x.eye=t<1.2?1:1.35;if(t>2&&i%2)sulk(i,now,x)
+    }else if(k==='caught'){const b=v.caughtList?.some(z=>z.id===me);b?sulk(i*4+1,now,x):done(i,now,x);if(b)s.sweat.scale.setScalar(1)
+    }else if(k==='animal'){x.hx=-.16;x.eye=t>1?1.35:1;x.bx=-.05;if(t>8.4)i%2?hooray(i,now,x,.8):sulk(i*4,now,x)
+    }else if(k==='present'){done(i,now,x);x.hx=-.08;x.hy=.12*sin(now*.4+i);if(rnd(i,floor(now/2.3))>.72){x.hx=-.28;x.bz=.1*sin(now*16);x.eye=.5}
+    }else if(k==='partwin'){win?hooray(i,now,x,1.2):(x.lx=-1.25+.12*sin(now*15+i),x.lz=.5,x.rx=-1.25-.12*sin(now*15+i),x.rz=-.5)
+    }else if(k==='pick'){const land=t>(v.phase.land||T_PICK.land);if(land&&i===target){x.eye=1.4;x.hx=-.05;x.lx=-2.4;x.lz=.34;x.rx=-2.4;x.rz=-.34;s.sweat.scale.setScalar(1)}else if(land){x.hy=max(-1,min(1,(target-i)*.8));x.eye=1;if(i%2){x.rx=-.9;x.rz=1.2}}else{x.hx=.5;x.bx=.16;x.hy=(i%2?1:-1)*.25;x.lx=-2.3;x.lz=.4;x.eye=.7}
     }else if(k==='pan'){
      const star=ps.findIndex(z=>v.event?.includes(z.nm))
      if(star>=0){if(i===star)hooray(i,now,x,1.3);else{x.hy=max(-1.05,min(1.05,(star-i)*.9));x.hx=.03;x.bz=-x.hy*.06;x.eye=t>1?.7:1.1;if(i%2&&t>1.1){x.lx=-1.1;x.lz=.62;x.rx=-1.1;x.rz=-.6}}}
@@ -228,7 +207,7 @@ export function stage(T,A,people){
      else{idle(i,now,x);if(cur>=0&&cur<n&&abs(cur-i)===1)x.hy=(cur-i)*.5}
     }else if(k==='results'){
      const cur=floor(t/10*n),peak=max(...ps.map(z=>z.grades[c]));if(t<10){if(cur===i){x.hx=-.1;x.eye=1.2}else if(cur>i)(p.grades[c]===peak?done:idle)(i,now,x);else{x.hx=.05;x.hy=sin(now+i)*.2}}
-     else if(p.grades[c]===peak)hooray(i,now,x,1);else if(i===target&&t>11.7){x.hx=.3;x.eye=1.35;x.lx=-2.4;x.lz=.34;x.rx=-2.4;x.rz=-.34;s.sweat.scale.setScalar(1)}else{x.hy=t>11.7&&target>=0?max(-1,min(1,(target-i)*.8)):0;x.eye=.9}
+     else if(p.grades[c]===peak)hooray(i,now,x,1);else{x.lx=-1.25+.12*sin(now*15+i);x.lz=.5;x.rx=-1.25-.12*sin(now*15+i);x.rz=-.5}
     }else if(k==='bell'){
      const go=1.5+rnd(i,5)*.9
      if(t<go){if(t<.5)x.eye=1.3;else hooray(i,now,x,1.1)}
@@ -238,8 +217,8 @@ export function stage(T,A,people){
     apply(s,x,dt,stiff)
     pencil(s,now,lock||k!=='ask')
     const showScore=k==='results'||k==='answer'&&win&&t>1.3
-    if(k==='results'){const u=max(0,min(1,(t-i*10/n)/.7)),peak=max(...ps.map(z=>z.grades[c]));plate(s,p.nm,u>0?String(round(p.grades[c]*ease(u))):'–',t>10&&p.grades[c]===peak?'win':t>11.7&&i===target?'low':t<10&&floor(t/10*n)===i?'now':'')}
-    else plate(s,p.nm,'',k==='answer'&&win&&t>T_REVEAL.turn?'win':k==='opening'&&floor(t-1.4)===i?'now':'')
+    if(k==='results'){const u=max(0,min(1,(t-i*10/n)/.7)),peak=max(...ps.map(z=>z.grades[c]));plate(s,p.nm,u>0?String(round(p.grades[c]*ease(u))):'–',t>10&&p.grades[c]===peak?'win':t<10&&floor(t/10*n)===i?'now':'')}
+    else plate(s,p.nm,'',k==='answer'&&win&&t>T_REVEAL.turn?'win':k==='opening'&&floor(t-1.4)===i||k==='pick'&&i===target&&t>(v.phase.land||T_PICK.land)?'now':k==='marks'&&t>1&&v.marks?.[min(n-1,floor((t-1)/2.1))]?.id===me?'now':k==='partwin'&&win?'win':'')
    })
   }
   // Two friends can sit together in a big room, so the row never shrinks below five places.
@@ -289,7 +268,18 @@ export function stage(T,A,people){
     else if(solo>=0){const d=S[solo].x/(n*GAP/2);ry=mix(.3,.25+d*.3,span(t,1,2));x.rx=-.3;x.rz=.4;x.hx=.3*span(t,1.2,2.2);x.hy=.25+d*.45;x.eye=t>2.2&&t<3.2?1.3:1;if(t>3.1&&t<4.9){x.lx=-1.25+.12*sin(t*16);x.lz=.5;x.rx=-1.25-.12*sin(t*16);x.rz=-.5}}
     else if(all){x.lx=-1.25+.14*sin(t*15);x.lz=.5;x.rx=-1.25-.14*sin(t*15);x.rz=-.5;ry=0;x.hx=-.05;if(t>4)x.hz=.14}
     else{ry=t<4.4?0:.25;x.hx=.12+(t<3?.1*sin(t*7):0);x.hy=.3*sin(t*1.2);x.rx=-.3;x.rz=.3}
-   }
+   }else if(k==='lecture'){
+    const st=lec?.state
+    if(facing){ry=-.02;x.lx=-.5;x.lz=.62;x.rx=-.5;x.rz=-.62;x.hx=.1;x.hy=.55*sin(lec.u*2.4);x.eye=1.3;z=1.45}
+    else{ry=2.5;x.lx=-.3;x.lz=-1.85-.26*sin(t*9)-.2*sin(t*2.3);x.rz=.25;x.hx=-.08;x.hy=.1;if(st==='warn'){x.lz=-1.6;x.hx=0;x.hy=0}if(st==='fake'){x.hy=1.15*span(lec.u,0,.25)*(1-span(lec.u,.75,1.05));x.lz=-1.6}if(c===5){x.lz=-1.6-.4*abs(sin(t*6));x.rx=-.3;x.rz=1.5;x.bx=-.05}}
+   }else if(k==='exam'||k==='draw'||k==='papers'||k==='partvote'){
+    const u=t%16;walk=u<2.2||u>8&&u<10.2;X=sx-.45+.75*(u<2.2?span(u,0,2.2):u<8?1:u<10.2?1-span(u,8,10.2):0);ry=walk?(u<5?1.1:-1.1):0;x.hx=.12;x.hy=walk?0:.6*sin(t*.8);x.lx=.35;x.lz=.25;x.rx=.35;x.rz=-.25
+   }else if(k==='schedule'||k==='story'||k==='animal'||k==='present'||k==='partwin'){
+    ry=.34;x.rx=-.25;x.rz=1.45+.34*sin(t*(k==='present'?.8:.6));x.hy=.35+.25*sin(t*.5);if(k==='story'&&c===1){x.hx=-.08}if(k==='animal'&&t>8.4){ry=.9;x.lx=x.rx=-2.3;x.lz=.3;x.rz=-.3;x.hy=.4;x.eye=1.3}if(k==='present'&&t>v.phase.sec-3){ry=0;x.rx=0;x.rz=.2;x.bx=.35;x.hx=.2}
+   }else if(k==='surprise'){ry=0;x.lx=x.rx=-.4;x.lz=-1.9*span(t,.5,1);x.rz=1.9*span(t,.5,1);x.hx=-.06;x.eye=1.15;x.y=.1*abs(sin(t*6))*(t>.6&&t<2.2?1:0)
+   }else if(k==='collect'||k==='marks'){x.lx=-1.15;x.lz=.3;x.rx=-1.15;x.rz=-.3;x.hx=.28;x.hy=.15*sin(t*1.4);if(k==='marks'){const j=max(0,floor((t-1)/2.1)),q=v.marks?.[j];if(t>1&&q?.extra&&t>markAt(j)+.6){x.hx=-.12;x.rx=-1.5;x.rz=.35;x.hz=.12;x.eye=.8}}
+   }else if(k==='wifi'){ry=t<2.4?.2:-.05;x.eye=1.4;x.lx=x.rx=-2.3;x.lz=.35+.1*sin(t*9);x.rz=-.35-.1*sin(t*9);x.hy=.5*sin(t*4)
+   }else if(k==='caught'){x.lx=-.5;x.lz=.62;x.rx=-.5;x.rz=-.62;x.hx=.08;x.hy=.4*sin(t*1.6)}
    // the prop has its own beat, then stays quietly in hand
    const u=k==='teacher'?t:99,hit=span(u,T_ENTER.prop-.35,T_ENTER.prop)
    if(c===1&&k==='teacher'&&t<6.2){x.lx=-1.25;x.lz=.3;x.hx=t<T_ENTER.prop?.3:0;if(t>4.5)x.hy=.5*sin((t-4.5)*2.2)}
@@ -302,6 +292,7 @@ export function stage(T,A,people){
    if(k==='teacher'&&t>T_ENTER.settle){ry=.3;x.rx=-.25;x.rz=1.5;x.hy=-.15}
    const o=teach(c,x,X,z,ry,dt,now,walk)
    if(P0.g){P0.g.visible=true}
+   o.rod.visible=c!==6&&!(k==='lecture'&&!facing);if(k==='lecture')o.hand.visible=false
    if(c===0){const w=tall?1.25:min(1.35,wx(b.x)-wx(b.x*.28)-.2),pull=hit*(1-.32*max(0,sin(span(u,T_ENTER.prop+.02,T_ENTER.prop+.5)*PI)));P0.g.position.set(tall?wx(W*.8):sx/near,tall?wy(b.y+b.h)-.55:cy+VH/2-.18,0);const q=w/1.5;P0.g.scale.set(q,q,1);P0.sheet.scale.y=max(.02,pull);P0.bar.position.y=-1.75*max(.02,pull);if(!tall)F.clock.position.x=dx}
    if(c===1){const open=1-hit;P0.L.rotation.y=.35+1.15*(1-open);P0.R2.rotation.y=-.35-1.15*(1-open);o.hand.rotation.x=k==='teacher'&&t<6.2?1.1:0}
    if(c===3)o.hand.rotation.x=k==='teacher'&&t<6.2?.9:0
@@ -316,27 +307,22 @@ export function stage(T,A,people){
   }
   if(det){
    only(front);S.forEach((s,i)=>{s.g.visible=false;s.m.visible=s.shade.visible=i===target});sunAt(-5.5,8,9)
-   const vh=tall?7.2*py/px:5.9,cy=vh/2-(tall?vh*.16:.45),s=S[target],wX=tall?1.75:2.7
-   F.door.position.x=tall?-9:-4.7;F.leaf.rotation.y=0;F.clock.position.set(tall?-9:-3.1,4.25,0);F.size(tall?-3:-1.9,1.55,tall?3.1:5.1,tall?max(4.35,vh*.68):4.35);F.write(tall||k!=='wheel'?'Detention':'',tall?.05:1.6,tall?max(3.75,vh*.6):3.75,tall?4.6:3.6)
-   const tx=stand();let trot=.25;room.userData.det=true
-   wheel.visible=k==='wheel'
-   if(k==='wheel'){wheel.position.set(wX,0,.9);paint(v.challenge);const w=wheelAngle(t);disc.rotation.z=-w;const moving=t<WHEEL.stop&&t>WHEEL.start,f=(w/(PI*2/SEGMENTS)+.5)%1;flap.rotation.z=moving?-.4*(1-f)*min(1,(WHEEL.stop-t)*1.2+.2):0;tx.rx=-.3;tx.rz=t<WHEEL.start+.4?2.3:1.5;trot=.45;tx.hy=.35;if(t>WHEEL.stop){tx.hy=-.1;tx.hx=.08;tx.rz=.4}}
-   else{tx.lx=-.95;tx.lz=.55;tx.rx=-.95;tx.rz=-.55;tx.hy=.4;tx.hx=.08+.05*sin(t*3);trot=.5;if(k==='ruling'){const ok=won.length;tx.lx=ok?-1.25+.14*sin(t*15):0;tx.rx=ok?-1.25-.14*sin(t*15):-1.2;tx.rz=ok?-.5:.1;tx.hz=ok?0:.15*sin(t*6)}}
+   const vh=tall?7.2*py/px:5.9,cy=vh/2-(tall?vh*.16:.45),s=S[target]
+   F.door.position.x=tall?-9:-4.7;F.leaf.rotation.y=0;F.clock.position.set(tall?-9:-3.1,4.25,0);F.size(tall?-3:-1.9,1.55,tall?3.1:5.1,tall?max(4.35,vh*.68):4.35);F.write(['Show us!','To the board','Well?'][c%3],tall?.05:1.6,tall?max(3.75,vh*.6):3.75,tall?4.6:3.6)
+   const tx=stand(),ok=won.length;let trot=.5;room.userData.det=true
+   tx.lx=-.95;tx.lz=.55;tx.rx=-.95;tx.rz=-.55;tx.hy=.4;tx.hx=.08+.05*sin(t*3);if(k==='ruling'){tx.lx=ok?-1.25+.14*sin(t*15):0;tx.rx=ok?-1.25-.14*sin(t*15):-1.2;tx.rz=ok?-.5:.1;tx.hz=ok?0:.15*sin(t*6)}
    teach(c,tx,tall?-2.45:-3.3,1,trot,dt,now)
    if(s){
-    const home=tall?-.55:-.9,x=stand(),p=ps[target],trick=k==='penalty'&&!v.physical?challenges.indexOf(v.challenge):-1
-    let X=home+(k==='wheel'?0:.9),Z=1.35,ry=0;s.step=0;gear(s);wear(s,p||{},c)
-    if(k==='wheel'){ry=.5;x.hx=-.1;x.hy=.3;x.eye=1.2;if(t>WHEEL.stop){ry=0;x.hx=.3;x.lx=-2.4;x.lz=.32;x.rx=-2.4;x.rz=-.32;s.sweat.scale.setScalar(1)}else if(t>1){x.lx=-1.1;x.lz=.55;x.rx=-1.1;x.rz=-.55;x.y=.02*abs(sin(t*9))}}
-    else if(k==='judge'){spot.visible=true;x.hy=.5*sin(t*1.3);x.lx=-1.2;x.lz=.6;x.rx=-1.2;x.rz=-.6;x.eye=1.2}
-    else if(k==='ruling'){won.length?hooray(0,now,x,1.6):sulk(1,now,x);if(won.length)falling(1.4,.7)}
-    else if(v.physical){spot.visible=true;if(v.pass){x.hx=.3}else{x.lz=-1-.7*sin(t*2.4);x.rz=1+.7*sin(t*3.1);x.lx=x.rx=-.4;x.hy=.3*sin(t*1.7);x.bz=.06*sin(t*2)}}
-    else if(trick>=0)[X,Z,ry]=perform(trick,s,x,t,X,Z)
+    const x=stand();let X=(tall?-.55:-.9)+.9,Z=1.35,ry=0;s.step=0;gear(s);spot.visible=true
+    if(k==='judge'){x.hy=.5*sin(t*1.3);x.lx=-1.2;x.lz=.6;x.rx=-1.2;x.rz=-.6;x.eye=1.2}
+    else if(k==='ruling'){ok?hooray(0,now,x,1.6):sulk(1,now,x);if(ok)falling(1.4,.7)}
+    else{const u=span(t,0,1.5);if(u<1){X=mix(X+3.4,X,u);s.step=now*12;ry=-1.2;x.lx=sin(now*12)*.7;x.rx=-x.lx}else{x.lz=-1-.7*sin(t*2.4);x.rz=1+.7*sin(t*3.1);x.lx=x.rx=-.4;x.hy=.3*sin(t*1.7);x.bz=.06*sin(t*2)}}
     s.m.position.x=X;s.m.position.z=Z;s.m.rotation.y=ry;s.shade.position.set(X,.015,Z);spot.position.set(X,.018,Z+.1);apply(s,x,dt,10)
    }
    shoot(0,0,px,py,py,tall?.05:.35,cy,vh,{dist:15,z:.6,rise:.35});cut=false;return
   }
   if(br){
-   Y??=courtyard(T,K,court);only(court);staffOff();sunAt(6*(c===2?-1:1),10,8);toybox(k==='mini'||k==='miniResult'?v.activity:'')
+   Y??=courtyard(T,K,court);only(court);staffOff();sunAt(6*(c===2?-1:1),10,8);
    const rows=tall&&n>4||n>7&&tall?2:1,per=Math.ceil(n/rows),gx=rows===2?1.75:n>7?1.42:1.62,wait=k==='vote'||k==='runoff'
    S.forEach((s,i)=>{
     const row=rows===2&&i>=per?1:0,cnt=row?n-per:per,j=row?i-per:i,p=ps[i],x=stand(),win=won.includes(p.id);s.g.visible=false;s.m.visible=s.shade.visible=true;s.step=0;gear(s)
@@ -344,15 +330,11 @@ export function stage(T,A,people){
     if(k==='break'){const u=span(t,.2+i*.16,1.7+i*.16);X=mix(X-9,X,u);if(u<1){s.step=now*14;ry=1.2;x.lx=sin(now*14)*.8;x.rx=-x.lx}else if(i%3===0)hooray(i,now,x,1);else if(i%3===1){x.hy=.6;x.rz=.9+.3*sin(now*5)}else x.hy=-.6}
     else if(wait){const lock=v.locked?.includes(p.id);if(k==='runoff'&&v.candidates?.includes(i)){x.eye=1.25;x.lx=-1.1;x.lz=.55;x.rx=-1.1;x.rz=-.55;Z+=.55}else if(lock){x.lx=-.95;x.lz=.6;x.rx=-.95;x.rz=-.6;x.hy=(i%2?.5:-.5)}else{const q=floor(now/2.2+i*.7)%4;x.hy=[-.75,.75,.1,0][q];if(q===2){x.rx=-2.4;x.rz=-.1;x.hx=-.08}if(q===3){x.rx=-1.3;x.rz=-.2+.1*sin(now*6);x.hx=.1}}}
     else if(k==='breakResult'){if(win&&t>1.9){hooray(i,now,x,1.8);Z+=.7}else{const w=ps.findIndex(z=>won.includes(z.id));x.hy=w<0?0:max(-1,min(1,(w-i)*.8))*(t>1.9?1:.3);if(t>2){x.lx=-1.25+.14*sin(now*14+i);x.lz=.5;x.rx=-1.25-.14*sin(now*14+i);x.rz=-.5}}}
-    else if(k==='mini'||k==='miniResult'){
-     const real=k==='mini'?v.progress?.[p.id]||0:win?6:s.pg;if(cut&&k==='mini')s.pg=0;const before=s.pg;s.pg+=(real-s.pg)*(1-Math.exp(-dt*6));if(real-before>.5)s.jolt=now
-     const done=play(v.activity,lanes[i],s,x,X,Z,real,now,i,dt);X=done[0];Z=done[1];ry=done[2];if(win&&k==='miniResult')hooray(i,now,x,1.6);else if(k==='miniResult'){x.hy=.3*sin(now+i);x.hx=.1}
-    }
     s.m.position.x=X;s.m.position.z=Z;s.m.rotation.y=ry;s.shade.position.set(X,.03,Z);apply(s,x,dt,12);chip(el,s,p,i,v,k,win,t)
    })
-   if(k==='breakResult'&&t>1.9||k==='miniResult')falling(1,.6)
-   const star=won.length===1&&['breakResult','miniResult'].includes(k)&&(k!=='breakResult'||t>1.9)?S[ps.findIndex(z=>z.id===won[0])]:null
-   const vw=per*gx+(tall?1:1.3),vh=max(tall?0:k.startsWith('mini')?6.5:5.6,vw*py/px)
+   if(k==='breakResult'&&t>1.9)falling(1,.6)
+   const star=won.length===1&&k==='breakResult'&&t>1.9?S[ps.findIndex(z=>z.id===won[0])]:null
+   const vw=per*gx+(tall?1:1.3),vh=max(tall?0:5.6,vw*py/px)
    if(star&&!tall)see(star.m.position.x*.8,1.9,4.3,2.4);else see(0,tall?2.2:vh*.36,vh,k==='break'?1.2:3)
    shoot(0,0,px,py,py,C.cx,C.cy,C.vh,{dist:14,rise:2.6,z:.8});S.forEach((s,i)=>place(s,W,H));cut=false;return
   }
@@ -374,12 +356,13 @@ export function stage(T,A,people){
   only(room);staffOff();sunAt(-5,9,8);seats()
   const vw=max(n,5)*GAP+.9,wide=max(tall?8.5:0,vw*py/px),med=tall?6.6:3.5;let f=-1
   if(k==='opening'){const i=floor(t-1.4);if(i>=0&&i<n)f=i}
-  if(k==='results')f=t<10?min(n-1,t/10*n-.5):t<11.7?ps.findIndex(z=>z.grades[c]===max(...ps.map(y=>y.grades[c]))):target
+  if(k==='results')f=t<10?min(n-1,t/10*n-.5):ps.findIndex(z=>z.grades[c]===max(...ps.map(y=>y.grades[c])))
   if(k==='pan')f=ps.findIndex(z=>v.event?.includes(z.nm))
-  if(CALM&&k!=='pan')f=-1
+  if(k==='pick')f=t>(v.phase.land||T_PICK.land)?target:t>.4?(n-1)*(.5-.5*cos(t*2.3)):-1
+  if(CALM&&k!=='pan')f=k==='pick'&&t>(v.phase.land||T_PICK.land)?target:-1
   const at=i=>{const a=max(0,min(n-1,floor(i))),b=min(n-1,a+1);return mix(S[a].x,S[b].x,max(0,min(1,i-a)))}
   if(k==='pan'&&f<0)see(mix(-vw*.22,vw*.22,t/3),tall?2:1.75,med*1.15,30)
-  else if(f>=0)see(at(f),tall?2:1.72,k==='pan'?med*mix(.95,.78,ease(t/2)):med*1.05,k==='results'&&t<10?6:5)
+  else if(f>=0)see(at(f),tall?2:1.72,k==='pan'?med*mix(.95,.78,ease(t/2)):med*1.05,k==='results'&&t<10||k==='pick'?6:5)
   else see(k==='bell'?min(3.5,t*.5):0,tall?2.6:2.35,wide,k==='bell'?2:3.5)
   shoot(0,0,px,py,py,C.cx,C.cy,C.vh,{dist:17,rise:1.5,z:.3});cut=false
  }
@@ -387,67 +370,12 @@ export function stage(T,A,people){
  function chip(el,s,p,i,v,k,win,t){
   if(!s.chip||!s.chip.isConnected){s.chip=document.createElement('div');el.append(s.chip)}
   s.chip.hidden=false;const ok=v.locked?.includes(p.id)
-  s.chip.textContent=k==='breakResult'?p.nm+' · '+(t>.5?round(v.outcome.votes[i]*min(1,(t-.5)/1.3)):0):k==='graduation'?p.nm+' · '+total(p):k==='mini'?p.nm+' '+(v.progress?.[p.id]||0)+'/6':p.nm
-  s.chip.className='plate '+(win&&(k!=='breakResult'||t>1.9)?'win':k==='runoff'&&v.candidates?.includes(i)?'hot':ok&&k==='mini'?'ready':'')
+  s.chip.textContent=k==='breakResult'?p.nm+' · '+(t>.5?round(v.outcome.votes[i]*min(1,(t-.5)/1.3)):0):k==='graduation'?p.nm+' · '+total(p):p.nm
+  s.chip.className='plate '+(win&&(k!=='breakResult'||t>1.9)?'win':k==='runoff'&&v.candidates?.includes(i)?'hot':'')
  }
  function place(s,W,H){
   if(!s.chip)return;tmp.set(s.m.position.x,s.m.position.y-.02,s.m.position.z+.42).project(cam);const on=abs(tmp.x)<.97&&tmp.y>-.97
   s.chip.hidden=!on;if(on){s.chip.style.left=(tmp.x+1)*50+'%';s.chip.style.top=(1-tmp.y)*50+'%'}
- }
- /* recess: every accepted move is something you can see */
- function play(a,l,s,x,X,Z,real,now,i,dt){
-  let ry=0;const g=s.pg,j=max(0,1-(now-(s.jolt||-9))/.55),arc=sin(min(1,(now-(s.jolt||-9))/.55)*PI)
-  if(!l)return [X,Z,ry];l.g.position.set(X,0,Z)
-  if(a==='Paper planes'){const y=2.45+g*.34;l.o.position.set(.3*sin((g-1)*1.9)+.05*sin(now*3),y+.05*sin(now*5+i),.1);l.o.rotation.set(-.9,sin(g*1.9)*.8,0);l.h.forEach((o,q)=>o.scale.setScalar(real>q?1.25:1));x.hx=-.35;x.rx=-.3;x.rz=j>0?2.6:1.9;x.lz=-.3}
-  if(a==='Tray balance'){const w=(1-g/6);l.o.position.set(0,1.24+.02*sin(now*3),.62);l.o.rotation.set(.1*w*sin(now*3+i),0,(.5*w+.06)*sin(now*(2+w*2)+i));x.lx=-1.3;x.lz=-.05;x.rx=-1.3;x.rz=.05;x.bz=-.25*w*sin(now*(2+w*2)+i);x.hx=-.16;x.eye=1.15}
-  if(a==='Dodge the eraser'){const u=((now*.9+i*.37)%1.4)/1.4,d=j>0?(real%2?1:-1)*.42*arc:0;l.o.position.set(mix(1.1,-1.1,u),1.75+.25*sin(u*PI),.45);l.o.rotation.z=now*9;X+=d;x.bz=-d*.9;x.y=abs(d)*.35;x.lz=-.9;x.rz=.9;x.lx=x.rx=-.5;x.hx=.05;x.eye=1.15}
-  if(a==='Bell sprint'){l.s.position.y=-.35;l.o.position.set(0,2.95,0);l.o.rotation.z=j>0?.7*sin(now*30)*j:.04*sin(now*2+i);s.step=real<6?now*(7+g*1.4):0;x.lx=sin(now*(7+g*1.4))*.9;x.rx=-x.lx;x.bx=.12;if(j>0){x.rx=-.2;x.rz=2.9;x.y=.16*arc}x.hx=-.15;ry=0}
-  if(a==='Find the sandwich'){l.h.forEach((o,q)=>{const open=real>q;o.scale.y=open?.25:1;o.rotation.z=open?.25:0});l.o.visible=real>=6;l.o.position.set(0,1.28+.04*sin(now*3),.66);l.o.rotation.set(.9,0,0);if(real<6){x.bx=.34;x.hx=.3;x.lx=-.9-.3*sin(now*9);x.rx=-.9+.3*sin(now*9)}else{x.lx=-1.3;x.rx=-1.3;x.lz=.2;x.rz=-.2;x.hx=-.1}}
-  if(a==='Free throws'){const u=min(1,(now-(s.jolt||-9))/.75);if(u<1){l.o.position.set(.3*(1-u),1.7+2.6*sin(u*PI*.72)+(u>.78?-(u-.78)*3:0),mix(.5,-.3,u))}else l.o.position.set(.42,.95+.35*abs(sin(now*5+i)),.5);x.rx=u<.5?-2.9:-1.1+.25*sin(now*10+i);x.rz=.1;x.lx=u<.5?-2.7:-.3;x.hx=-.2;x.y=u<.5?.12*sin(u*PI*2):0}
-  if(a==='Catch the pencils'){l.h.forEach((o,q)=>{if(real>q){o.position.set(.36+(q-2.5)*.07,1.66,.52);o.rotation.z=-(q-2.5)*.2}else{const u=(now*.55+q*.37+i*.13)%1;o.position.set(.5*sin(q*2.3+i),3.9-u*3.4,.5);o.rotation.z=now*4+q}});x.rx=-1.6;x.rz=.12;x.lx=-1.6+.3*sin(now*6);x.lz=-.3;x.hx=-.26;x.hy=.3*sin(now*3+i)}
-  if(a==='Musical chairs'){const sit=real>=6,w=now*2.2+i;l.o.position.set(0,0,-.1);if(sit){x.leg=-1.42;x.y=.04;x.lx=x.rx=-.9;Z-=.1;hooray(i,now,x,.2)}else{X+=.82*cos(w);Z+=.15+.55*sin(w);ry=-w;s.step=now*10;x.lx=sin(now*10)*.6;x.rx=-x.lx;if(j>0)x.y=.2*arc}}
-  return [X,Z,ry]
- }
- /* the thirty classroom punishments */
- function perform(k,s,x,t,X,Z){
-  let ry=0;const beat=sin(t*3.4);act.visible=true;for(const q in prop)prop[q].visible=false
-  const show=(o,dx,y,dz,rz=0)=>{o.visible=true;o.scale.set(1,1,1);o.position.set(X+dx,y,Z+dz);o.rotation.set(0,0,rz);return o}
-  const say=(w,y=2.95,bg='#fff6df',fg='#24222e')=>{show(prop.sign,0,y+.04*beat,.2,.03*beat);label(signText,w,bg,fg)}
-  const walkTo=(dx,dz,face)=>{const u=span(t,.2,1.8);if(u<1){s.step=t*11;ry=dx>0?1.2:-1.2}else ry=face;X+=dx*u;Z+=dz*u}
-  switch(k){
-   case 0:walkTo(2.6,-.7,PI-.5);x.hx=.3;break
-   case 1:show(prop.slate,1.35,1.75,-.5);label(chalkLine,'I will study '.slice(0,1+floor(t*2.2)%14));ry=1.25;x.rx=-1.75+.25*sin(t*14);x.hx=.05;break
-   case 2:x.hx=-.1;x.lz=-.9;x.rz=.9;ry=.5*sin(t*1.6);s.crown.visible=true;break
-   case 3:show(prop.slate,1.35,1.75,-.5);label(chalkLine,'• • • • • • •'.slice(0,max(0,13-floor(t*2))));ry=1.25;x.rx=-1.8;x.rz=.35*sin(t*8);break
-   case 4:show(prop.stack,0,1.12+.02*beat,.55,.1*beat);x.lx=x.rx=-1.15;x.bx=-.12;x.bz=.06*beat;x.eye=1.2;break
-   case 5:walkTo(-2.1,.2,-.4);show(prop.door,-3,0,-.3);x.lx=-.95;x.lz=.55;x.rx=-.95;x.rz=-.55;break
-   case 6:walkTo(-.9,0,.1);x.lx=-.5;x.rx=-.5;x.hy=.5;x.hx=-.1;break
-   case 7:s.specs.visible=true;s.specs.scale.setScalar(1.25);x.hy=.28*sin(t*1.5);x.lx=-.9;x.lz=.4;break
-   case 8:show(prop.broom,.42+.3*beat,1,.6,.35*beat);X+=.25*sin(t*1.7);x.rx=-1.1;x.rz=.1*beat;x.lx=-1.2;x.lz=.45;x.bx=.12;x.hx=.2;break
-   case 9:show(prop.slate,1.35,1.75,-.5);label(chalkLine,'A + B = ?');ry=.35;x.rx=-.3;x.rz=1.55+.1*beat;x.hx=-.05;break
-   case 10:show(prop.chair,0,.34,.02).scale.set(.7,.7,.7);x.leg=-1.5;x.y=-.34;x.lx=x.rx=-.8;x.hx=.2;break
-   case 11:s.pack.visible=true;s.pack.scale.setScalar(1.9);x.bx=.28+.06*beat;x.hx=-.1;x.bz=.08*beat;break
-   case 12:say('I studied, I promise!',1.25);prop.sign.position.z=Z+.62;x.lx=x.rx=-1.2;x.hx=.05;break
-   case 13:ry=PI*span(t,.1,.9);x.hx=.2;x.bz=.04*beat;break
-   case 14:x.leg=0;x.bx=.5*abs(sin(t*2));x.hx=.35;x.rx=-1.4;x.rz=-.3;x.lz=-.9*abs(sin(t*2))-.2;break
-   case 15:show(prop.chair,0,3.02+.03*beat,0,.06*beat);x.lx=x.rx=-.1;x.lz=-2.9;x.rz=2.9;x.eye=1.2;break
-   case 16:say('MONITOR',1.2,'#ffc92e');prop.sign.scale.set(.62,.62,1);prop.sign.position.z=Z+.45;x.rx=-.3;x.rz=mix(.3,2.6,abs(sin(t*1.8)));x.hy=.7*sin(t*1.8);break
-   case 17:say(String(floor(t*t*9173)%100000),1.25,'#bfe3ee');prop.sign.position.z=Z+.62;x.lx=-1.2;x.rx=-1.35+.2*sin(t*12);x.hx=.35;break
-   case 18:say('?',3.05+.1*beat,'#ffc92e');prop.sign.scale.set(.5,1,1);x.rx=-2.4;x.rz=.1;x.hy=.5*beat;break
-   case 19:show(prop.broom,-.5,1,.5,.2);X+=.5*sin(t*1.5);x.bx=.35;x.rx=-.9;x.hx=.2;bits.slice(0,12).forEach((b,i)=>{b.visible=true;b.position.set(X-1.8+i*.34,.06,Z+.5+.3*sin(i*3));b.rotation.set(PI/2,0,i)});break
-   case 20:show(prop.bones,.95,1.12,0,.1*beat);x.rx=-.25;x.rz=1.3;x.hy=.6;x.eye=1.25;break
-   case 21:show(prop.pencil,.5,1.5,.35,.16*beat);x.rx=-1;x.rz=.25;x.lx=-1.1;x.lz=.7;x.bz=-.05*beat;break
-   case 22:show(prop.stack,0,1.1,.55,.07*beat).scale.y=1.9;x.lx=x.rx=-1.15;x.bx=-.2;x.bz=.08*beat;x.eye=1.3;break
-   case 23:bits.forEach((b,i)=>{b.visible=true;b.scale.set(2.6,3.4,1);b.position.set(X+1.8*sin(i*7),4.4-((t*2.3+i*.31)%4.4),Z+.5*cos(i*3));b.rotation.set(t+i,i,t*2+i)});x.lx=x.rx=-2.5;x.lz=.25;x.rz=-.25;x.hx=.2;break
-   case 24:show(prop.globe,0,1.35,.68).rotation.y=t*1.5;x.lx=-1.25;x.lz=.35;x.rx=-1.25;x.rz=-.35;x.bx=-.1;break
-   case 25:show(prop.face,0,.98,.5);arrow.rotation.z=-t*2.4;x.lx=x.rx=0;x.lz=-1.5+.9*sin(t*2.4);x.rz=1.5+.9*sin(t*2.4);break
-   case 26:say('TRY AGAIN',1.25,'#db3b40','#fff');prop.sign.scale.setScalar(mix(2.2,1,span(t,.3,.6)));prop.sign.position.z=Z+.62;x.hx=.3;x.eye=.7;break
-   case 27:show(prop.tray,0,1.28+.03*beat,.62,.12*beat);x.lx=x.rx=-1.25;x.bz=.08*beat;X+=.5*sin(t*1.3);s.step=t*6;break
-   case 28:ry=.9*sin(t*2.6);x.y=.18*abs(sin(t*6));x.lz=-1.6-.8*sin(t*6);x.rz=1.6-.8*sin(t*6);x.bz=.14*sin(t*6);x.hz=-.15*sin(t*6);break
-   case 29:walkTo(-2.1,.2,.3);show(prop.door,-3,0,-.3);show(prop.sign,-3,3.3,.3);label(signText,'PRINCIPAL','#24222e','#ffc92e');x.hx=.25;x.lx=x.rx=-.5;x.lz=.5;x.rz=-.5;x.eye=1.3;break
-  }
-  if(k!==23)bits.forEach(b=>b.scale.set(1,1,1));if(k!==11)s.pack.scale.setScalar(1)
-  return [X,Z,ry]
  }
  arrange(people)
  return {render,arrange,lecturer,flash(){},get low(){return low},dispose(){lecturer.dispose();dispose(world);env?.dispose?.();r.dispose();r.forceContextLoss()}}
