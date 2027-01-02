@@ -47,6 +47,9 @@ export const WALLS=[["w0","Cream","#f3e6cc",0],["w1","Mint","#a8e6cf",200],["w2"
 export const FLOORS=[["f0","Oak","wood","#c98a4b",0],["f1","Lebanese tiles","tile","#2f6fb0",300],["f2","Marble","marble","#eeeae2",300],["f3","Walnut","wood","#7a4a2a",300],["f4","Soft carpet","carpet","#6b8fe0",300],["f5","Checker","check","#222222",300]];
 expandFinishes(WALLS,FLOORS);
 appendPrints(WALLS,FLOORS);
+/* furniture and decorations cost 40% more than their lists say (Jude, January 2027). Not the Souk, the carnival prizes or the trophies: they have their own counters */
+{const dear=p=>p>0?Math.round(p*1.4/(p<1000?10:50))*(p<1000?10:50):p,keep=new Set([...PRIZES,...SOUK,...FLOORT].map(x=>x[0]));
+  for(const row of ITEMS)if(!keep.has(row[0]))row[2]=dear(row[2]);for(const list of [WALLS,FLOORS])for(const row of list)row[row.length-1]=dear(row[row.length-1])}
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const byId=new Map(ITEMS.map(row=>[row[0],row]));
