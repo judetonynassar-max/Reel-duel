@@ -23,3 +23,4 @@ Known limits
 
 Judos Palace (`avpalace.js`): the old movie palace beside Dreampark, four halls of 144 seats that go down to the screen. Its rooms are numbers 9 to 12 of the shared show engine (`V` in `avstrip.js`).
 Film boards (`avboards.js`): all pictures are in `img/cine/boards.jpg`. Past Perfect keeps its own boards.
+Games and moving boards (2 Jan 2027): `SHOW` and `TOWNSHOW` in `avboards.js` say what stands where: films of Jude, game thumbnails (one on each face) and moving boards with the friends' commercials and the JUDOS trailers. Stills are in `img/boards/ads.jpg` (`sh tools/boards.sh` after a thumbnail changes), silent films in `img/boards/*.mp4` (640 x 360). Only the nearest moving board plays (`makeScreen`); the others show a still.

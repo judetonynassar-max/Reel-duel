@@ -1,5 +1,5 @@
 /* GOLF GONE WILD · the picture. Builds a hole and its world from the same numbers the physics uses, and draws the balls, the players, the aim and all effects. */
-import {paint} from "./judoslook.js?v=11";
+import {paint} from "./judoslook.js?v=12";
 import {buildAvatar,animAvatar,clean as cleanLook} from "./avatar3d.js?v=9";
 import {Kit,Rng,mix,dark,rgb,paintTex} from "./gwkit.js?v=1";
 import {SKIN,DECO} from "./gwskins.js?v=1";

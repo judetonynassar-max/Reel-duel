@@ -2,7 +2,7 @@
    The players are the real Judos avatars (avatar3d.js) with everything they wear. Because a picture is only a function of that description,
    an instant replay is simply the last descriptions drawn again from another place. */
 import {buildAvatar,animAvatar,clean} from "./avatar3d.js?v=9";
-import {paint} from "./judoslook.js?v=11";
+import {paint} from "./judoslook.js?v=12";
 import {faces} from "./yacrowd.js?v=5";
 import {freeScene} from "./judosfree.js?v=2";
 import {clamp,lerp,LANE,HOOP} from "./spphys.js?v=1";

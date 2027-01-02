@@ -1,13 +1,13 @@
 import {editorView} from "./avview.js?v=1";
 import {own as ownGL} from "./judosfree.js?v=2";
 import {PLACES,riverX,laneZ,laneX,GAP} from "./avvillage.js?v=7";
-import {makeLook,dress,waterMaterial} from "./judoslook.js?v=11";
+import {makeLook,dress,waterMaterial} from "./judoslook.js?v=12";
 import {makeDay} from "./avday.js?v=4";
 import {carModel,carOf,CARS,COLORS} from "./avcars.js?v=3";
 import {makeHud,whereAmI,HUD_CSS} from "./avhud.js?v=8";
 import {openMap,worldPlaces,landing,nearStreet,MAP_CSS} from "./avmap.js?v=11";
 import {makeDream,DREAM_CSS} from "./avdream.js?v=8";
-import {makeStrip,STRIP_CSS} from "./avstrip.js?v=4";
+import {makeStrip,STRIP_CSS} from "./avstrip.js?v=5";
 import {makeTogether,TOGETHER_CSS} from "./avtogether.js?v=1";
 import {cupPicture} from "./gncup.js?v=3";
 import {skyWeather,weatherOptions} from "./avweather.js?v=4";

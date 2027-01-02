@@ -2,7 +2,7 @@ import {own as ownGL} from "./judosfree.js?v=2";
 /* Ya Ard Nsha2e · the game itself: screens, controls, camera, people and the practice arena. Stage 1 of the game. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {buildAvatar,animAvatar,clean,SKIN} from "./avatar3d.js?v=9";
-import {paint} from "./judoslook.js?v=11";
+import {paint} from "./judoslook.js?v=12";
 import {CFG,makeWorld,makeBody,step,place,bump,grabbing,heldBy,ray,toLocal,toWorld} from "./yaphys.js?v=4";
 import {MAPS,LIST,reached,course} from "./yamaps.js?v=5";
 import {buildWorld,COL} from "./yaworld.js?v=6";

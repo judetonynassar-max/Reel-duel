@@ -2,7 +2,7 @@
    It is a pure function of time and of the list of events, so the same code shows the live game, the TV, the intro film and a replay that jumps around. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {own as ownGL,freeScene} from "./judosfree.js?v=2";
-import {paint} from "./judoslook.js?v=11";
+import {paint} from "./judoslook.js?v=12";
 import {faces} from "./yacrowd.js?v=5";
 import {plan,rng,hash} from "./wcplan.js?v=2";
 import {guests} from "./wcguests.js?v=2";
