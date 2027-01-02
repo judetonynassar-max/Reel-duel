@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>window.JVER="2027-01-02.3"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=12"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
+<script>window.JVER="2027-01-02.4"</script><script src="./judoshold.js?v=1"></script><script src="./judosguard.js?v=12"></script><script src="./karttitle.js?v=3" defer></script><title>Judos</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Judos"><meta name="theme-color" content="#0E0B14">
 <meta name="claude:search" content="Judos is a party game app: Apocalypse Run trivia races, Picass-Oh! drawing and guessing and Memesis meme captions, played live with friends by room code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@600;700&family=Lilita+One&family=Nunito:wght@600;800;900&family=Unbounded:wght@900&family=Bungee&family=Shrikhand&family=Rubik+Mono+One&family=Anton&family=Bowlby+One&display=swap" rel="stylesheet">
@@ -1455,6 +1455,12 @@ h3.sec{font-size:24px;margin:18px 0 10px}
 #chatbadge{position:absolute;right:-7px;top:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0402A;color:#fff;font:700 12px/20px Quicksand,sans-serif;text-align:center}#chatbadge.hide{display:none}
 @media(max-width:379px){#topbar .bword{font-size:19px}#topbar .bword i{width:15px;height:15px}#topbar .bpill{gap:5px;padding-right:7px;font-size:12px}#topbar>div{gap:7px;padding-left:10px;padding-right:10px}#topchat{width:40px;height:40px}}
 @media(orientation:landscape){#home .gbl{grid-template-columns:repeat(3,1fr)}}
+/* the trailer, phone held up: a 16:9 box, the whole wide film on top and the button in the strip under it */
+@media(orientation:portrait){#home .tp.trl{height:auto;aspect-ratio:16/9;background:#1a1620;display:flex;flex-direction:column}
+#home .tp.trl .jvv{position:static;flex:none;height:auto;aspect-ratio:1108/512;object-position:50% 50%}
+#home .tp.trl .info{position:static;flex:1;min-height:0;display:flex}
+#home .tp.trl .info .bbtn{width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:#1a1620;color:#fff;box-shadow:none;font-size:15px}
+#home .tp.trl .info .bbtn svg{width:15px;height:15px;color:#FFD93D}#home .tp.trl .info .bbtn:active{transform:none;background:#6B4EF0}}
 @media(prefers-reduced-motion:reduce){#home .gbl .gban.th{animation:none}}
 </style>
 <script src="./judossave.js?v=10"></script>
@@ -3619,7 +3625,7 @@ function srHTML(k){
   if(k==="bouta")return `<div class="sr sr-bouta"><div class="field"></div><div class="path"></div>${im("chicken","","s1")}${im("chicken","","s2")}${im("chicken","","s3")}${im("chicken","","c")}<i class="gem" style="left:56%;top:40%"></i><i class="gem" style="left:40%;top:50%;animation-delay:.7s"></i><i class="gem" style="left:66%;top:56%;animation-delay:1.3s"></i><div class="pop">FUSION!</div><div class="hud">💎 18</div></div>`.replace("💎 18","GEMS 18");
   if(k==="rkod")return `<div class="sr sr-rkod"><div class="cl c1"></div><div class="cl c2"></div><div class="gr"></div><div class="ob o1"></div><div class="ob o2"></div><div class="co c1x"></div><div class="co c2x"></div>${im("../cast/nahle","","rn")}${im("../cast/bolt","","rb")}<div class="pop" style="left:38%;top:16%;animation:popt 3s ease-out infinite 1s">SLAM!</div></div>`;
   return ""}
-/* the top of the home page: the trailer of all Judos games, silent and looping. h = phone held up, w = phone on its side or computer. The button plays it full screen with sound. There are three; every time Judos is opened the next one plays */
+/* the top of the home page: the trailer of all Judos games, silent and looping, always the wide film (w). The button plays it full screen with sound. There are three; every time Judos is opened the next one plays */
 let TRL="trailer";try{const n=(+localStorage.getItem("judos_trl")||0)%3;TRL=["trailer","trailer2","trailer3"][n];localStorage.setItem("judos_trl",(n+1)%3)}catch(e){}
 /* a new game: write its key here. A game may be in two kinds. Whatever is missing still shows under All */
 const GCATS={action:["golf","kart","bouta","yaard","ouwad","nightguard"],quiz:["shou","floor","ensan","feud","run","brain"],party:["golf","shou","wedding","draw","meme","oddone","avatar"],tv:["golf","shou","sports","inside","floor","wedding"]};
@@ -3627,8 +3633,8 @@ $("gcat").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if
 function renderJHome(){const el=$("tpick");if(!el)return;
   if(el.dataset.k!=="trailer"){el.dataset.k="trailer";el.style.setProperty("--c","#FFD93D");el.classList.add("trl");
     el.innerHTML=`<video class="jvv" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video><div class="info"><button class="bbtn w" id="trgo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3.500v17l15-8.500z" fill="currentColor"/></svg>Watch trailer</button></div>`;
-    const v=el.querySelector("video"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData,mq=matchMedia("(orientation:landscape)");v.muted=true;
-    const pick=()=>{const f=mq.matches?"w":"h",t=v.currentTime||0;v.poster=`img/films/trailer-${f}.jpg?v=1`;if(calm)return;v.src=`img/films/${TRL}-${f}.mp4?v=1`;if(t)v.addEventListener("loadedmetadata",()=>{v.currentTime=t},{once:true})};pick();mq.addEventListener?mq.addEventListener("change",pick):mq.addListener(pick);
+    const v=el.querySelector("video"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.connection&&navigator.connection.saveData;v.muted=true;
+    const pick=()=>{const f="w",t=v.currentTime||0;/* always the wide film: Home shows it in a 16:9 box */v.poster=`img/films/trailer-${f}.jpg?v=1`;if(calm)return;v.src=`img/films/${TRL}-${f}.mp4?v=1`;if(t)v.addEventListener("loadedmetadata",()=>{v.currentTime=t},{once:true})};pick();
     if(!calm){const go=()=>{if($("home").classList.contains("hide")||document.hidden||document.body.classList.contains("yk-open")||document.getElementById("avs")||document.querySelector(".jfilm,.gi"))v.pause();else if(v.paused)v.play().catch(()=>{})};go();setInterval(go,900)}
     const watch=()=>{v.pause();window.JFILM(TRL,()=>{},true)};$("trgo").onclick=watch;v.onclick=watch}
   renderChip()}
