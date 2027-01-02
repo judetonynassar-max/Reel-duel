@@ -1,4 +1,8 @@
-import {lessons,prompts,extras} from './gnschool-questions.js?v=35'
+import {lessons,prompts,extras} from './gnschool-questions.js?v=36'
+import {script,lectureMap,bingoWords,stories,remarks,tasks,hangWords} from './gnschool-script.js?v=36'
+import {PARTS,ROUNDS,NAMES,deal,cleanLines,part} from './gnschool-animal.js?v=36'
+import {setVoices,spoken,speechEnd} from './gnschool-voice.js?v=36'
+import {lecture,startGames,lectureInput,tickGames,turnAt,plain} from './gnschool-lecture.js?v=36'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){
@@ -6,80 +10,141 @@ export function shuffle(a){
  for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out
 }
-export const challenges=['Stand in the corner','Write 100 lines','Wear the paper crown','Erase the board','Book delivery','Wait outside','Sit with the teacher','Giant glasses','Sweep the floor','Teacher’s assistant','Tiny desk','Oversized backpack','I studied, I promise!','Face the wall','Dramatic apology','Carry a chair','Hall monitor','Cardboard calculator','Question mark','Collect paper planes','Skeleton duty','Giant pencil','Homework mountain','Exam paper storm','Carry the globe','Human clock','Red correction stamp','Cafeteria duty','School dance','Principal’s office']
 export const physical=['Apologize dramatically to the teacher','Sing an improvised school anthem like an opera','Defend homework for 20 seconds','Imitate an old teacher','Call imaginary parents about a failed exam','Explain an equation without numbers','Read an Arabic sentence as breaking news','Give an emotional graduation speech','Explain why you are 45 minutes late','Teach a made-up subject','Defend your grades to the principal','Advertise the school','Speak only French for 20 seconds','Ask for full marks without studying']
 const social=[prompts.concat(['Who would get expelled first?','Who would cheat and still fail?','Who would remind the teacher about homework?','Who would start a fight over a sandwich?','Who would fake a fever before an exam?','Who would make the teacher resign?','Who would arrive late to graduation?','Who would eat during class?','Who would copy the wrong exam?','Who will be famous after school?']),['Biggest drama queen','Best excuse for missing school','Future billionaire','Teacher’s favorite','Most likely to repeat a year','Most likely to sleep through an exam','Biggest gossip','Best at pretending to understand','Class clown','Most likely to start a revolution','Most likely to bring a three-course lunch','Future principal','Most likely to vanish after graduation','Most likely to start a band']]
-export const events=['Principal inspection','Power cut • emergency lights','Paper airplane!','Morning announcement','Substitute teacher','The teacher gets a call','Chair trouble','Flying eraser!','Hide the snacks!','Late to class','Class photo','Stretch break','Silent study','Surprise review','Pack your books']
-export const mini=['Paper planes','Tray balance','Dodge the eraser','Bell sprint','Find the sandwich','Free throws','Catch the pencils','Musical chairs']
-export const moves=['Launch','Steady','Dodge','Ring','Grab','Shoot','Catch','Sit']
-export const yard=k=>['break','vote','runoff','breakResult','mini','miniResult'].includes(k)
+export const yard=k=>['break','vote','runoff','breakResult'].includes(k)
 export const voting=k=>k==='vote'||k==='runoff'
-export const active=k=>voting(k)||['ask','judge','mini'].includes(k)
+// Ballots that are not about people: the best English paper and the best body part.
+export const ballot=k=>k==='papers'||k==='partvote'
+export const active=k=>voting(k)||ballot(k)||['ask','judge','exam','draw'].includes(k)
+// Pages that stay open on the phone while the student works on them.
+export const paper=k=>['exam','draw','lecture'].includes(k)
+// Everything the teacher does at the board, with the class below.
+export const boards=k=>['teacher','ask','answer','schedule','story','surprise','exam','collect','papers','marks','lecture','caught','wifi','draw','animal','present','partvote','partwin'].includes(k)
 export const uid=()=>Math.random().toString(36).slice(2,12)
 export const rtl=c=>c===3||c===6
+export const quizzes=[0,3,4,6]
+export const BEGIN=[480,535,590,665,720,790,845]
+export const hm=m=>(Math.floor(m/60)%12||12)+':'+String(Math.floor(m)%60).padStart(2,'0')
+export const PROGRAM=[['Quiz, then a lecture'],['Story exam'],['Surprise exam'],['Quiz, then the board'],['Quiz, then the board'],['Lab exam'],['Quiz, then a lecture']].map(x=>x[0])
 export function plan(){
  let a=[]
- const add=(kind,c,q,sec)=>a.push({kind,c,q,sec,id:a.length})
- add('opening',0,0,17)
+ const add=(kind,c,q,sec,o)=>a.push({kind,c,q,sec,id:a.length,...o})
+ add('schedule',0,0,14);add('opening',0,0,17)
  for(let c=0;c<7;c++){
+  const first=a.length
   add('teacher',c,0,9)
-  for(let q=0;q<14;q++){
-   add('ask',c,q,q<4?40:q<9?50:60)
+  if(quizzes.includes(c))for(let q=0;q<5;q++){
+   add('ask',c,q,[30,35,40,45,50][q])
    add('answer',c,q,7)
-   if(q<13)add('pan',c,q,3)
+   if(q<4)add('pan',c,q,3)
   }
-  for(const [k,t] of Object.entries({results:13,wheel:5,penalty:8,judge:8,ruling:4,bell:5}))add(k,c,13,t)
+  const talk=a.length
+  if(c===0||c===6){add('lecture',c,0,110);add('caught',c,0,8)}
+  if(c===1){
+   add('story',c,0,26);add('exam',c,0,300);add('collect',c,0,6)
+   for(let q=0;q<5;q++){add('papers',c,q,30);add('marks',c,q,20)}
+  }
+  if(c===2){
+   add('surprise',c,0,7);add('exam',c,0,300);add('collect',c,0,5)
+   for(let q=0;q<10;q++)add('answer',c,q,7)
+  }
+  if(c===5){
+   add('wifi',c,0,7);add('lecture',c,0,80);add('caught',c,0,8);add('surprise',c,0,8)
+   for(let q=0;q<4;q++)add('draw',c,q,45)
+   add('animal',c,0,13);add('present',c,0,90);add('partvote',c,0,30);add('partwin',c,0,7)
+  }
+  for(const [k,t] of Object.entries({pick:6.5,task:30,judge:14,ruling:5,results:13,bell:5}))add(k,c,0,t)
+  // The school clock: a quiz before a lecture covers the first ten minutes, and the rest shares what is left.
+  const mine=a.slice(first),spread=(L,from,to)=>{const all=L.reduce((n,x)=>n+x.sec,0);let at=from;for(const x of L){x.m=[at,at+=x.sec/all*(to-from)]}}
+  if(c===0||c===6){spread(a.slice(first,talk),BEGIN[c],BEGIN[c]+10);spread(a.slice(talk),BEGIN[c]+10,BEGIN[c]+55)}else spread(mine,BEGIN[c],BEGIN[c]+55)
   if(c===2||c===4){
+   const r=a.length
    add('break',c,0,10)
-   for(let q=0;q<6;q++){
-    add('vote',c,q,15);add('runoff',c,q,8);add('breakResult',c,q,7)
-    if(q===1||q===4){add('mini',c,q,10);add('miniResult',c,q,4)}
-   }
+   for(let q=0;q<6;q++){add('vote',c,q,15);add('runoff',c,q,8);add('breakResult',c,q,7)}
+   spread(a.slice(r),BEGIN[c]+55,BEGIN[c]+(c===2?75:70))
   }
  }
- add('graduation',6,13,24);add('photo',6,13,9);add('report',6,13,0)
+ add('graduation',6,0,24);add('photo',6,0,9);add('report',6,0,0)
  return a
 }
 export const steps=plan()
-export function clock({kind,c=0,q=0},progress=0){
- const start=[480,535,590,665,720,790,845][c]
- let min=start+Math.floor((q+(kind==='ask'?progress:1))*55/14)
- if(['opening','teacher','lobby'].includes(kind))min=start
- if(yard(kind))min=start+55+Math.floor((kind==='break'?0:q+({vote:progress*.65,runoff:.66,breakResult:.8,mini:.9,miniResult:.97}[kind]||0))*(c===2?20:15)/6)
- if(['graduation','report','photo'].includes(kind))min=900
- return (Math.floor(min/60)%12||12)+':'+String(min%60).padStart(2,'0')+(min>=720?' PM':' AM')
+export function clock({kind,m},progress=0){
+ const min=m?m[0]+(m[1]-m[0])*progress:['graduation','report','photo'].includes(kind)?900:480
+ return hm(min)+(min>=720?' PM':' AM')
 }
+// Every class is marked out of 140 on the bulletin, and the whole day out of 20.
+export const NOTE=140,FULL=[60,75,100,50,50,60,65],DAY=420
+export const note=(p,c)=>Math.max(0,Math.min(NOTE,Math.round(p.grades[c]/FULL[c]*NOTE)))
+export const moyenne=p=>Math.max(0,Math.min(20,total(p)/DAY*20)).toFixed(2).replace('.',',')
 export const total=p=>p.grades.reduce((a,b)=>a+b,0)+(p.bonus||0)+(p.recovery||0)
 export function makeDay(roster,opts={}){
- const deck=lessons.map((rows,c)=>[...[0,3,6].flatMap((a,i)=>shuffle([...rows.slice(a,a+3),extras[c][i]]).slice(0,3)),...shuffle(rows.slice(9,12)),...rows.slice(12)])
- return {game:uid(),roster:roster.map(p=>({...p,grades:Array(7).fill(0),bonus:0,recovery:0,votes:0,penalties:0,wins:0,fast:0})),index:-1,phase:{kind:'lobby'},picks:{},order:[],deck,questions:social.map(shuffle),games:shuffle(mini),events:shuffle(events),punishments:shuffle(challenges),dares:shuffle(physical),opts:{bonus:10,mode:'Virtual',...opts}}
+ const deck=lessons.map((rows,c)=>{
+  const all=[...[0,3,6].flatMap((a,i)=>shuffle([...rows.slice(a,a+3),extras[c][i]]).slice(0,3)),...shuffle(rows.slice(9,12)),...rows.slice(12)]
+  return c===2?[0,1,2,3,4,5,6,7,9,10].map(i=>all[i]):quizzes.includes(c)?[0,1,3,6,9].map(i=>all[i]):all
+ })
+ return {game:uid(),roster:roster.map(p=>({...p,grades:Array(7).fill(0),bonus:0,recovery:0,votes:0,caught:0,turns:0,wins:0,fast:0})),index:-1,phase:{kind:'lobby'},picks:{},order:[],deck,questions:social.map(shuffle),
+  orders:deck[2].map(()=>shuffle([0,1,2,3])),story:Math.floor(Math.random()*stories.length),papers:{},sheets:[],marks:[],animal:[],sci:NAMES.map(L=>shuffle(L)[0]).join(' '),dares:shuffle(physical),
+  opts:{bonus:10,voices:{},...opts}}
 }
 export function eligible(d,id){
  const {phase:p,roster:r}=d
- return r.some(x=>x.id===id)&&(p.kind!=='judge'||id!==d.target)&&(p.kind!=='runoff'||d.candidates.some(i=>r[i].id!==id))
+ if(!r.some(x=>x.id===id))return false
+ if(p.kind==='judge')return id!==d.target
+ if(p.kind==='runoff')return d.candidates.some(i=>r[i].id!==id)
+ if(ballot(p.kind))return d.sheets.some(x=>x.by!==id)
+ return true
 }
 export function complete(d,online){
+ const k=d.phase.kind
+ if(k==='task'&&(d.pass||d.finished))return true
  const needed=d.roster.filter(p=>eligible(d,p.id)&&(!online||online.has(p.id)))
- return active(d.phase.kind)&&needed.length>0&&needed.every(p=>Object.hasOwn(d.picks,p.id))
+ return active(k)&&needed.length>0&&needed.every(p=>paper(k)?d.papers[p.id]?.done:Object.hasOwn(d.picks,p.id))
 }
 export function accept(d,id,value,spent=0){
  const {phase:p,roster:r,picks}=d
- if(p.kind==='ask'&&typeof value==='string'&&/^\d{1,5}$/.test(value)&&p.c===2&&/^\d+$/.test(d.deck[p.c][p.q][1]))value=Number(value)===Number(d.deck[p.c][p.q][1])?d.order.indexOf(0):4
- else if(p.kind==='ask'&&value===4)return false
- if(!active(p.kind)||!eligible(d,id)||Object.hasOwn(picks,id)||!Number.isInteger(value)||value<0||spent>=p.sec*1000)return false
+ if(paper(p.kind)||!active(p.kind)||!eligible(d,id)||Object.hasOwn(picks,id)||!Number.isInteger(value)||value<0||spent>=p.sec*1000)return false
  if(voting(p.kind)&&(!r[value]||r[value].id===id||!d.candidates.includes(value)))return false
- if(value>=({ask:5,judge:2,mini:4}[p.kind]||r.length))return false
- if(p.kind==='mini'&&value!==cueFor(d.activity,d.sequence,d.progress[id]||0).answer)return false
- if(p.kind==='mini'&&(d.progress[id]=(d.progress[id]||0)+1)<d.sequence.length)return true
+ if(ballot(p.kind)&&(!d.sheets[value]||d.sheets[value].by===id))return false
+ if(value>=({ask:4,judge:2,papers:d.sheets.length,partvote:d.sheets.length}[p.kind]||r.length))return false
  picks[id]=value
  if(!d.first)d.first=id
  return true
 }
+// Work from a page that stays open: exam papers, drawings and the games under the desk. t is seconds into the phase.
+export function submit(d,id,data,t=0){
+ const {phase:p}=d
+ if(!data||typeof data!=='object'||!d.roster.some(x=>x.id===id))return false
+ if(p.kind==='task'){
+  if(id!==d.target||d.pass||d.finished)return false
+  if(data.pass)d.pass=true;else if(data.finished)d.finished=true;else return false
+  return true
+ }
+ if(p.kind==='lecture')return lectureInput(d,id,data,t)
+ if(!paper(p.kind)||d.papers[id]?.done||t>p.sec+.5)return false
+ const old=JSON.stringify(d.papers[id]||null)
+ if(p.kind==='draw')d.papers[id]={lines:cleanLines(data.lines),done:!!data.done}
+ else if(Array.isArray(data.a))d.papers[id]={a:p.c===1?Array.from({length:5},(_,i)=>String(data.a[i]??'').replace(/\s+/g,' ').trim().slice(0,140)):Array.from({length:10},(_,i)=>[0,1,2,3].includes(data.a[i])?data.a[i]:-1),done:!!data.done}
+ return JSON.stringify(d.papers[id]||null)!==old
+}
+export const tick=(d,t,online)=>d.phase.kind==='lecture'&&tickGames(d,t,online)
 const count=d=>d.roster.map((_,i)=>Object.values(d.picks).filter(v=>v===i).length)
 function leaders(arr){const m=Math.max(...arr);return m?arr.flatMap((x,i)=>x===m?[i]:[]):[]}
+const pickOne=L=>L[Math.floor(Math.random()*L.length)]
+const long=(d,id,n)=>d.opts.voices[id]||Math.max(3.6,(script.jad&&script['jad-animal'][n-1]||'').split(' ').length/2.35+1.1)
+// How many students have to be at the board before the day is over decides which classes end there.
+const boardClass=(c,n)=>[0,3,4,6].includes(c)||c===2&&n>4||c===5&&n>5||c===1&&n>6
 export function advance(d){
  if(d.index>=steps.length-1)return
- const r=d.roster,person=()=>r.find(x=>x.id===d.target)
+ setVoices(d.opts.voices)
+ const r=d.roster,person=()=>r.find(x=>x.id===d.target),was=d.phase
+ // Closing a page that stayed open.
+ if(was.kind==='draw'){
+  d.early=r.every(x=>d.papers[x.id]?.done)
+  for(const x of r){const w=d.papers[x.id];if(!w)continue;if(w.lines.length)d.animal.push({part:d.jobs[x.id],by:x.id,lines:w.lines});if(w.done||w.lines.length)x.grades[was.c]+=10}
+ }
+ if(was.kind==='exam')d.early=r.every(x=>d.papers[x.id]?.done)
+ if(was.kind==='lecture')tickGames(d,Infinity)
  let p
  do{
   p=steps[++d.index]
@@ -88,16 +153,30 @@ export function advance(d){
    d.candidates=leaders(count(d))
    if(d.candidates.length<2)continue
   }
-  if(['wheel','penalty','judge','ruling'].includes(p.kind)&&(!person()||d.opts.mode==='Disabled'))continue
-  if(['judge','ruling'].includes(p.kind)&&(!d.physical||d.pass))continue
+  if(p.kind==='papers'){
+   d.sheets=shuffle(r.filter(x=>d.papers[x.id]?.a?.[p.q]).map(x=>({by:x.id,text:d.papers[x.id].a[p.q]})));d.picks={};d.first=''
+   if(d.sheets.length<2)continue
+  }
+  if(['animal','present'].includes(p.kind)&&!d.animal.length)continue
+  if(p.kind==='partvote'&&(d.sheets=d.animal.map(x=>({by:x.by,part:x.part})),d.sheets.length<2))continue
+  if(p.kind==='partwin'&&d.sheets.length<2)continue
+  if(p.kind==='pick'&&!boardClass(p.c,r.length)){d.target='';continue}
+  if(['task','judge','ruling'].includes(p.kind)&&!person())continue
+  if(p.kind==='judge'&&d.pass)continue
   break
  }while(true)
  d.phase=p
  if(p.kind==='opening')d.phase={...p,sec:r.length+3}
  const {kind:k,c,q}=p
  if(active(k)){d.picks={};d.outcome=null;d.first=''}
+ if(k==='teacher'){d.target='';d.board=[];d.talk=null}
  if(k==='ask')d.order=shuffle([0,1,2,3])
+ if(k==='exam')d.papers={}
+ if(k==='draw'){d.papers={};d.jobs=deal(r.map(x=>x.id),q)}
+ if(k==='lecture'){d.talk=lecture(c,d.opts.voices);d.phase={...p,sec:d.talk.sec};d.board=[];startGames(d)}
+ if(k==='caught'&&d.board.length){const m=Math.max(...d.board.map(x=>x.n));if(c!==5)d.target=pickOne(d.board.filter(x=>x.n===m)).id}
  if(k==='answer'){
+  if(c===2){d.order=d.orders[q];d.picks=Object.fromEntries(r.filter(x=>(d.papers[x.id]?.a?.[q]??-1)>=0).map(x=>[x.id,d.papers[x.id].a[q]]));d.first=''}
   const correct=d.order.indexOf(0),won=[]
   r.forEach(x=>{if(d.picks[x.id]===correct){x.grades[c]+=10;won.push(x.id);if(x.id===d.first)x.fast++}})
   d.outcome={correct,won}
@@ -108,21 +187,42 @@ export function advance(d){
   const surprise=r.length>=3&&Object.keys(d.picks).length===r.length&&won.length<=1
   d.reaction=change?leadersNow[0].nm+' takes the lead!':surprise?(won.length?'Only '+r.find(x=>x.id===won[0]).nm+' got it right!':'Nobody got that one!'):''
   if(p.id-(d.lastReaction??-100)<5)d.reaction=''
-  if(d.reaction&&q<13)d.lastReaction=p.id
+  if(d.reaction&&q<4)d.lastReaction=p.id
  }
- if(k==='results'){
-  const low=Math.min(...r.map(x=>x.grades[c])),high=Math.max(...r.map(x=>x.grades[c]))
-  d.target=low===high?'':shuffle(r.filter(x=>x.grades[c]===low)).sort((a,b)=>a.penalties-b.penalties)[0].id
-  d.physical=d.opts.mode==='Physical'||d.opts.mode==='Mixed'&&Math.random()<.5
-  d.pass=false;d.challenge=d.physical?d.dares[c]:d.punishments[c]
+ if(k==='marks'){
+  const votes=d.sheets.map((_,i)=>Object.values(d.picks).filter(v=>v===i).length),top=leaders(votes),only=d.sheets.length===1
+  const rows=r.map(x=>{
+   const i=d.sheets.findIndex(s=>s.by===x.id),text=i<0?'':d.sheets[i].text,best=i>=0&&(only||top.includes(i)),score=i<0?0:best?10:Math.min(9,4+2*votes[i])
+   x.grades[1]+=score+(best?5:0)
+   return {id:x.id,nm:x.nm,text,score,extra:best?5:0}
+  })
+  d.marks=shuffle(rows).sort((a,b)=>a.score+a.extra-b.score-b.extra)
+  const pool={good:shuffle(remarks.good),low:shuffle(remarks.low),blank:shuffle(remarks.blank)};let b=0
+  for(const x of d.marks){const kind=x.extra?'best':!x.text?'blank':x.score>=6?'good':'low';if(kind==='best'){x.line=remarks.best[(q+b++)%4];x.say=script.sami[x.line-1]}else{x.say=pool[kind].shift();pool[kind].push(x.say)}}
+  d.phase={...p,sec:2+r.length*2.1+4};d.outcome={won:d.marks.filter(x=>x.extra).map(x=>x.id)}
  }
- if(k==='wheel')person().penalties++
- if(k==='penalty'&&d.physical)d.phase={...p,sec:25}
- if(k==='penalty'&&!d.physical)person().costume={c,name:d.challenge}
+ if(k==='present'){
+  const drawn=[...new Set(d.animal.map(x=>x.part))],show=[]
+  for(let n=0;n<4;n++){const L=shuffle(drawn.filter(x=>part(x).r===n)),two=L.slice(0,2);if(n===1&&L.includes('mouth')&&!two.includes('mouth'))two[1]='mouth';show.push(...two.sort((a,b)=>part(a).clip-part(b).clip))}
+  const clips=[[1,''],...show.map(x=>[part(x).clip,x]),...(drawn.length<d.animal.length?[[19,d.animal.find((x,i)=>d.animal.findIndex(y=>y.part===x.part)<i).part]]:[]),[20,''],[21,'']]
+  let at=.8;d.clips=clips.map(([n,x])=>{const len=long(d,'jad-animal-'+n,n),o={n,part:x,at,len,text:script['jad-animal'][n-1]};at+=len+.5;return o})
+  d.phase={...p,sec:at+1}
+ }
+ if(k==='partwin'){
+  const votes=d.sheets.map((_,i)=>Object.values(d.picks).filter(v=>v===i).length),w=leaders(votes)
+  for(const id of new Set(w.map(i=>d.sheets[i].by)))r.find(x=>x.id===id).grades[5]+=10
+  d.outcome={won:w.map(i=>d.sheets[i].by),parts:w.map(i=>d.sheets[i].part),amount:w.length?10:0}
+ }
+ if(k==='pick'){
+  d.punished=!!person();d.pass=d.finished=false
+  if(!person()){const low=Math.min(...r.map(x=>x.turns));d.target=pickOne(r.filter(x=>x.turns===low)).id}
+  person().turns++
+  d.taskTurn=(d.taskTurn||0)+1;d.challenge=d.taskTurn%2?tasks[c]:d.dares[d.taskTurn%d.dares.length]
+  const say=spoken(['maya','sami','noor','rami','lea','jad','reem'][c]+'-5'),land=c===2||c===5?3.7:Math.max(3.7,say+.8);d.phase={...p,land,sec:land+2.8}
+ }
  if(k==='ruling'){
-  const votes=Object.values(d.picks),ok=votes.filter(x=>x===0).length>votes.length/2
-  if(ok)person().recovery+=5
-  d.outcome={won:ok?[d.target]:[],amount:ok?5:0}
+  const votes=Object.values(d.picks),ok=!d.pass&&votes.filter(x=>x===0).length>votes.length/2,amount=d.pass?-5:ok?5:0
+  person().recovery+=amount;d.outcome={won:ok?[d.target]:[],amount}
  }
  if(k==='vote')d.candidates=r.map((_,i)=>i)
  if(k==='breakResult'){
@@ -130,33 +230,28 @@ export function advance(d){
   r.forEach((x,i)=>{x.votes+=votes[i];if(w.includes(i)){x.bonus+=amount;x.wins++}})
   d.outcome={votes,won:w.map(i=>r[i].id),amount:w.length?amount:0}
  }
- if(k==='mini'){
-  d.progress={};d.activity=d.games[(c===2?0:2)+(q===1?0:1)]
-  d.sequence=Array.from({length:6},()=>Math.floor(Math.random()*4))
- }
- if(k==='miniResult')d.outcome={won:d.first?[d.first]:[],amount:0}
+ // A moment never ends in the middle of somebody's sentence.
+ if(!active(k)&&k!=='lecture'&&k!=='report'){const e=speechEnd(view(d));if(e>d.phase.sec-.4)d.phase={...d.phase,sec:+(e+.5).toFixed(2)}}
 }
+const strip=rows=>rows.map(({look,...x})=>x)
 export function view(d){
- const {game,roster,phase,order,outcome,picks,challenge,target,physical,pass,activity,sequence,progress}=d
- const {kind:k,c,q}=phase,row=d.deck[c]?.[q]
- const numeric=k==='ask'&&c===2&&/^\d+$/.test(row[1])
- const question=voting(k)||k==='breakResult'?d.questions[c===2?0:1][q]:['ask','answer'].includes(k)?row[0]:k==='judge'?'Challenge completed?':''
- return {game,roster:roster.map(({look,...x})=>x),phase,question,numeric,challenge,target,physical,pass,activity,sequence:k==='mini'?sequence:null,progress:k==='mini'?progress:null,
- bonus:d.opts.bonus,event:k==='pan'?d.reaction:'',
- candidates:d.candidates,choices:voting(k)?roster.map(p=>p.nm):k==='judge'?['Yes','No']:row&&!numeric&&question&&k!=='breakResult'?order.map(i=>row[i+1]):[],
- explanation:k==='answer'?row[5]:'',outcome:['breakResult','answer','pan','ruling','miniResult'].includes(k)?outcome:null,locked:active(k)?Object.keys(picks):[]}
+ const {game,roster,phase,order,outcome,picks,challenge,target}=d
+ const {kind:k,c,q}=phase,row=d.deck[c]?.[q],quiz=k==='ask'||k==='answer'
+ const question=voting(k)||k==='breakResult'?d.questions[c===2?0:1][q]:quiz?row[0]:k==='judge'?'Did they do it?':k==='papers'||k==='marks'?stories[d.story].qs[q]:k==='partvote'?'Best body part?':''
+ const v={game,roster:strip(roster),phase,question,challenge,target,punished:d.punished,pass:d.pass,bonus:d.opts.bonus,event:k==='pan'?d.reaction:'',early:d.early,
+ candidates:d.candidates,choices:voting(k)?roster.map(p=>p.nm):k==='judge'?['Yes','No']:k==='papers'?d.sheets.map(x=>x.text):k==='partvote'?d.sheets.map(x=>part(x.part).n+' by '+roster.find(p=>p.id===x.by).nm):quiz?order.map(i=>row[i+1]):[],
+ explanation:k==='answer'?row[5]:'',outcome:['breakResult','answer','pan','ruling','marks','partwin'].includes(k)?outcome:null,
+ locked:paper(k)?Object.keys(d.papers).filter(id=>d.papers[id].done):active(k)?Object.keys(picks):[]}
+ if(ballot(k))v.owners=d.sheets.map(x=>x.by)
+ if(k==='partvote'||k==='partwin')v.sheetParts=d.sheets.map(x=>x.part)
+ if(c===1&&['story','exam'].includes(k))v.story={title:stories[d.story].title,text:stories[d.story].text,qs:stories[d.story].qs}
+ if(k==='exam'&&c===2)v.exam=d.deck[2].map((x,i)=>({q:x[0],o:d.orders[i].map(j=>x[j+1])}))
+ if(k==='marks')v.marks=d.marks
+ if(k==='draw')v.jobs=d.jobs
+ if(k==='lecture'||k==='caught'){v.talk=d.talk;v.caughtList=d.board;v.games=d.games?.map(g=>g.type==='xo'||!g.word?g:{...g,opts:[],word:g.over?g.word:'',mask:[...g.word].map(ch=>ch===' '?' ':g.over||g.hit.includes(plain(ch))?ch:'')});v.runs=d.runs;v.bingo=d.bingo}
+ if(k==='lecture'){v.scold=d.scold;v.papers=Object.keys(d.papers)}
+ if(k==='present')v.clips=d.clips
+ if(['animal','present','partvote','partwin'].includes(k))v.sci=d.sci
+ return v
 }
-// Each recess challenge consumes one verified move per host acknowledgement.
-export function cueFor(activity,sequence,index){
- const seed=sequence[index],prev=sequence[index-1]??0
- switch(activity){
-  case 'Paper planes':return {title:'Steer through gate '+(seed+1),keys:['1','2','3','4'],answer:seed}
-  case 'Tray balance':return {title:'Tray tilts '+['left','right','forward','back'][seed]+' • counter it',keys:['Left','Right','Forward','Back'],answer:seed^1}
-  case 'Dodge the eraser':return {title:'Eraser incoming! Take the open lane',keys:[0,1,2,3].map(i=>i===seed?'Clear':'Eraser'),answer:seed}
-  case 'Bell sprint':return {title:'Find the ringing bell',keys:[0,1,2,3].map(i=>i===seed?'RING!':'…'),answer:seed}
-  case 'Find the sandwich':return {title:'Find the man’oushe',keys:[0,1,2,3].map(i=>i===seed?'Man’oushe':['Laban','Apple','Juice','Milk'][(i+prev)%4]),answer:seed}
-  case 'Free throws':return {title:'Hoop '+(seed+1)+' • wind pushes right one lane and wraps',keys:['1','2','3','4'],answer:(seed+3)%4}
-  case 'Catch the pencils':return {title:'Catch '+['red','blue','yellow','green'][seed],keys:symbols,answer:seed}
-  default:return {title:'Sit in the next seat after '+(seed+1)+' • after 4 comes 1',keys:['1','2','3','4'],answer:(seed+1)%4}
- }
-}
+export {ROUNDS,turnAt}

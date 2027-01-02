@@ -14,12 +14,6 @@ export function frameOf(W,H,n=8){
 // When things visibly happen. Pictures and sounds both follow these numbers.
 export const T_ENTER={door:.25,walk:.6,stand:2.7,write:3,prop:4.2,prop2:4.75,settle:6.4}
 export const T_REVEAL={hit:.62,turn:1.15,look:2.5,ten:3.05,creak:3.7,all:1.2}
-export const WHEEL={start:.35,stop:4.1}
-// Angle of the detention disc at time t, landing with segment 0 under the pointer.
-export function wheelAngle(t){
- const u=Math.max(0,Math.min(1,(t-WHEEL.start)/(WHEEL.stop-WHEEL.start)))
- return Math.PI*2*6*(1-Math.pow(1-u,3))
-}
-export const SEGMENTS=10
-export const wheelNotch=t=>Math.floor(wheelAngle(t)/(Math.PI*2/SEGMENTS)+.5)
+// The teacher sweeps the class, then points at somebody.
+export const T_PICK={land:3.7}
 export const INTRO=8.4

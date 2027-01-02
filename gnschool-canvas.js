@@ -1,6 +1,6 @@
 // Canvas renderer for smart TVs and software browsers without WebGL.
-import {total,yard,challenges} from './gnschool-day.js?v=35'
-import {teachers,subjects} from './gnschool-questions.js?v=35'
+import {total,yard,boards} from './gnschool-day.js?v=36'
+import {teachers,subjects} from './gnschool-questions.js?v=36'
 const skin=['#FFDDC2','#F3C39B','#D9A06F','#B97A4E','#8A5634','#5E3A22','#FFE9DA','#F7D1B5','#EDB98A','#C68E62','#A0673F','#73472A','#4A2C1A','#3A2216','#2A1710','#FFE4D0','#E8B48C','#D08C5F','#7CC6FF','#8FE388','#C9A7FF','#FF9EB5']
 const ink='#282137',gold='#ffce34',paper='#fff6d9',white='#fffef3',red='#e64652',sea='#0d6558',sky='#90def5',blue='#3f55bd',mint='#69f3b0'
 const {PI,sin,cos,abs,min,max}=Math
@@ -134,7 +134,7 @@ export function canvasStage(people){
  if(!fresh&&dt<.031)return
  last=now
  const {kind:k,c=0,q=0,sec=1}=v.phase,br=yard(k),grad=['graduation','photo','report'].includes(k),r=v.roster,n=r.length
- const active=['ask','answer'].includes(k),lobby=k==='lobby',large=['wheel','penalty','ruling','judge'].includes(k)
+ const active=boards(k),lobby=k==='lobby',large=['task','ruling','judge'].includes(k)
  const positions=r.map((p,i)=>{
   const back=n>5?Math.ceil(n/2):n,row=i<back?0:1,count=row?n-back:back
   const step=count===5?218:count===4?253:286
@@ -187,10 +187,9 @@ export function canvasStage(people){
   const j=solo?(slot+z+1)%n:z
   if(solo&&j===slot)rect(-1440,-810,4320,2430,'#24173368')
   let p=r[j],look=ps[j]?.look||{},[x,y,size]=positions[j],locked=v.locked.includes(p.id),won=win.includes(p.id)
-  let prank=k==='penalty'&&!v.physical&&j===target?challenges.indexOf(v.challenge):-1
+  let prank=-1
   let walk=lobby||shot==='entrance'?1-ease((now-birth.get(p.id))/1900):k==='bell'?ease((t-1-j*.095)/3):0
   let action=walk?'walk':portrait&&slot===j||won||grad&&j===best||k==='bell'?'win':locked?'lock':k==='answer'?'miss':br||grad?'stand':active?'think':'sit'
-  if(prank<0&&p.costume?.c===c-1&&p.costume.name===challenges[7])look={...look,glasses:'round'}
   let ax=x+(316-x)*walk,ay=y+(228-y)*walk
   if(br){ax+=11*sin(T*3+j);ay+=6*sin(T*5+j)}
   if(!grad&&!br&&!walk)rect(x-95*size,y+22,34,54,look.tc||blue,10,4)
@@ -209,9 +208,9 @@ export function canvasStage(people){
   }
  }
  if(k==='bell'){local(720,353,1,.22*sin(t*24),()=>{oval(0,0,69,69,red,6);oval(0,0,14,14,gold,4);stroke(55,-44,81,-85,ink,8)})}
- if((v.event||'').includes('airplane')||v.activity==='Paper planes'&&k==='mini')local(t%3*535,370+87*sin(t*2),1,-.24,()=>poly(white,3,-66,-26,60,0,-38,27,-16,0))
+ if((v.event||'').includes('airplane'))local(t%3*535,370+87*sin(t*2),1,-.24,()=>poly(white,3,-66,-26,60,0,-38,27,-16,0))
  if(v.event?.startsWith('Power'))rect(0,0,1440,810,'#15144255')
- if(grad||k==='breakResult'||k==='penalty'&&/paper|homework/i.test(v.challenge))for(let j=0;j<72;j++)local(1440*(.5+.49*sin(j*4.62))+16*sin(T+j),(j*739+T*190)%840,1,T*3+j,()=>rect(0,0,8,19,[red,gold,blue,mint][j%4]))
+ if(grad||k==='breakResult')for(let j=0;j<72;j++)local(1440*(.5+.49*sin(j*4.62))+16*sin(T+j),(j*739+T*190)%840,1,T*3+j,()=>rect(0,0,8,19,[red,gold,blue,mint][j%4]))
  g.restore()
  }
  return {software:true,arrange,render,dispose(){canvas.remove();canvas.width=wall.width=0}}
