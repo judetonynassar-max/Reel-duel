@@ -1,6 +1,6 @@
 // The bulletin every student keeps: a real French-style school report, drawn on their own phone.
 // Only plain canvas calls here, so that it also works on old phones.
-import {total,note,moyenne,NOTE} from './gnschool-day.js?v=37'
+import {total,note,moyenne,NOTE} from './gnschool-day.js?v=38'
 import qrCode from './qrcode.mjs'
 const MAT=['Géographie','Anglais','Mathématiques','Histoire du Liban','Français','Biologie','Arabe'],COEF=[6,'7,5',10,5,5,6,'6,5'],EVAL=[6,5,10,5,5,5,6]
 const SAY={

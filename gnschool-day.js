@@ -1,10 +1,10 @@
-import {lessons,extras} from './gnschool-questions.js?v=37'
-import {bank,mathsExam} from './gnschool-bank.js?v=37'
-import {likely,titles} from './gnschool-prompts.js?v=37'
-import {script,stories,remarks,tasks} from './gnschool-script.js?v=37'
-import {PARTS,ROUNDS,NAMES,deal,cleanLines,part} from './gnschool-animal.js?v=37'
-import {setVoices,spoken,speechEnd} from './gnschool-voice.js?v=37'
-import {lecture,startGames,lectureInput,tickGames,turnAt,plain} from './gnschool-lecture.js?v=37'
+import {lessons,extras} from './gnschool-questions.js?v=38'
+import {bank,mathsExam} from './gnschool-bank.js?v=38'
+import {likely,titles} from './gnschool-prompts.js?v=38'
+import {script,stories,remarks,tasks} from './gnschool-script.js?v=38'
+import {PARTS,ROUNDS,NAMES,deal,cleanLines,part} from './gnschool-animal.js?v=38'
+import {setVoices,spoken,speechEnd} from './gnschool-voice.js?v=38'
+import {lecture,startGames,lectureInput,tickGames,turnAt,plain} from './gnschool-lecture.js?v=38'
 export const palette=['#ff8791','#74ccff','#ffda39','#51dfad']
 export const symbols=['●','▲','■','★']
 export function shuffle(a){

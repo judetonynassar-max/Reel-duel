@@ -1,8 +1,8 @@
 // The School band: kids drumming a maqsoum on their desks, a marimba and a warm bass.
 // Everything is synthesised here at start-up. No samples, no downloads, nothing to license.
-import {T_ENTER as E,T_REVEAL as V,T_PICK} from './gnschool-layout.js?v=37'
-import {speech} from './gnschool-voice.js?v=37'
-import {turnAt} from './gnschool-lecture.js?v=37'
+import {T_ENTER as E,T_REVEAL as V,T_PICK} from './gnschool-layout.js?v=38'
+import {speech} from './gnschool-voice.js?v=38'
+import {turnAt} from './gnschool-lecture.js?v=38'
 const AUDIO=new URL('./audio/school/',import.meta.url).href
 // Which layers play where. One clock runs under all of them, so lessons never restart the tune.
 // Music plays in three places only: the opening film and lobby, the recess and the graduation. Class is silent.
@@ -131,7 +131,7 @@ export function mixer(make){
   }
  }
  /* ---- recorded voices: silent until the recordings are in audio/school ---- */
- async function voices(){try{const r=await fetch(AUDIO+'voices.json');if(r.ok)pack=await r.json()}catch{}warmVoices(['principal-1','maya-1']);return pack}
+ async function voices(){try{const r=await fetch(AUDIO+'voices.json?v=38');if(r.ok)pack=await r.json()}catch{}warmVoices(['principal-1','maya-1']);return pack}
  async function clip(id){
   if(!ac||!(id in pack))return null
   if(!clips.has(id))clips.set(id,fetch(AUDIO+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).catch(()=>{clips.delete(id);return null}))
