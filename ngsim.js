@@ -1,6 +1,6 @@
 /* THE NIGHT GUARD · the rules (v3: lobby on camera 14, inspection glass, no reports). No screen, no sound: one plain object in, fixed ticks
    of 0.1 s, everything seeded, so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
-import * as D from "./ngdeep.js?v=9";
+import * as D from "./ngdeep.js?v=10";
 export const RULES=7,TPS=10,DT=1/TPS,DUR=540;
 export const ROOMS={"01":["Performance Pavilion",50,27],"02":["Arcade Gallery",17,37],"03":["Carousel",83,37],"04":["Prize Booth",17,56],"05":["Birthday Banquet",83,56],"06":["Workshop",17,77],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,20],"11":["Maintenance",34,85],"12":["Rear Gallery",50,89],"13":["Electrical Room",67,80],"14":["Seaside Entrance",50,4],"15":["Sorting Gantry",50,47]};
 export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-03","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));
@@ -14,14 +14,14 @@ export const HOME={brass:"01",pearl:"14",patch:"14",diver:"14"};
 export const NIGHTS=[["Orientation",[2,1,0,0]],["Maintenance Required",[4,3,2,0]],["Below the Surface",[6,5,4,3]],["System Failure",[9,8,7,6]],["Closing Night",[12,12,10,10]],["Overtime",[16,16,15,15]]];
 const all4=n=>[n,n,n,n];
 export const NIGHTS2=[["Loose Thread",all4(3)],["Something Heavy",all4(4)],["The Third Finger",all4(5)],["Crossed Orders",all4(6)],["Paper Rain",all4(8)],["Last Collection",all4(10)],["No Returns",all4(12)]];
-export const nightsOf=c=>c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
+export const nightsOf=c=>c===5?D.NIGHTS5:c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
 /* every chapter: the first night 5 minutes, the second 5 and a half, all others 6. The rules were first written for nights of 9 and 8 minutes, so a
    shorter night brings its visits closer together (g.z) and every switch costs a little more (g.dr) */
 export const durOf=n=>[300,330,360][Math.min(2,Math.max(0,n-1))],OLD=[540,480];
 /* least seconds between two arrivals on the belt */
 export const EVERY=[70,60,55,48,42,36,30];
 /* the whole campaign. Only chapters that are built can be entered */
-export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Silent Circus",10]],BUILT=4;
+export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Silent Circus",10],["The Way Out",3]],BUILT=5;
 export const nextNight=(c,n)=>n<CHAPTERS[c-1][1]?[c,n+1]:c<CHAPTERS.length?[c+1,1]:null;
 export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","11","12"],D:["10","13","14"]};
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};

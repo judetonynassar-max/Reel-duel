@@ -4,15 +4,15 @@ C=sys.argv[1];Q=sys.argv[2];ONLY=sys.argv[3] if len(sys.argv)>3 else '';FPS=24;W
 T=json.load(open('/home/claude/vo/out/t.json'))['n'+C];OFF=1.2;END=T['d']+OFF+3.4;L=[a[0]+OFF for a in T['l']]+[END-3.4];rg=np.random.default_rng(4)
 P=[Image.open(f'/home/claude/tr2/p{C}{b}.png').convert('RGB') for b in '01'];PW,PH=P[0].size
 # where to look while each line is read: x, y (share of the page), and how wide the view is
-SH={'1':[(.5,.45,1.0),(.5,.20,.95),(.2,.80,.48),(.5,.48,.90),(.8,.77,.48),(.66,.53,.5),(.68,.91,.66)],'2':[(.5,.45,1.0),(.5,.20,.95),(.34,.80,.58),(.5,.48,.9),(.22,.655,.5),(.5,.85,.5),(.3,.94,.62)],'3':[(.5,.45,1.0),(.5,.20,.95),(.2,.78,.5),(.5,.51,.9),(.5,.80,.5),(.8,.84,.48),(.74,.93,.62)],'4':[(.5,.45,1.0),(.5,.20,.95),(.5,.48,.9),(.2,.74,.5),(.48,.74,.5),(.8,.78,.5),(.3,.93,.62)],'5':[(.5,.45,1.0),(.5,.20,.95),(.2,.72,.5),(.5,.74,.5),(.5,.48,.8),(.8,.78,.5)]}[C]
-SH=SH[:len(T['l'])]+[{'1':(.22,.42,.44),'2':(.77,.36,.5),'3':(.55,.485,.40),'4':(.5,.42,.46),'5':(.5,.44,.40)}[C]]
+SH={'1':[(.5,.45,1.0),(.5,.20,.95),(.2,.80,.48),(.5,.48,.90),(.8,.77,.48),(.66,.53,.5),(.68,.91,.66)],'2':[(.5,.45,1.0),(.5,.20,.95),(.34,.80,.58),(.5,.48,.9),(.22,.655,.5),(.5,.85,.5),(.3,.94,.62)],'3':[(.5,.45,1.0),(.5,.20,.95),(.2,.78,.5),(.5,.51,.9),(.5,.80,.5),(.8,.84,.48),(.74,.93,.62)],'4':[(.5,.45,1.0),(.5,.20,.95),(.5,.48,.9),(.2,.74,.5),(.48,.74,.5),(.8,.78,.5),(.3,.93,.62)],'5':[(.5,.45,1.0),(.5,.20,.95),(.2,.72,.5),(.5,.74,.5),(.5,.48,.8),(.8,.78,.5)],'6':[(.5,.45,1.0),(.5,.20,.95),(.5,.50,.9),(.48,.78,.5),(.8,.80,.48),(.5,.9,.6),(.5,.50,.95)]}[C]
+SH=SH[:len(T['l'])]+[{'1':(.22,.42,.44),'2':(.77,.36,.5),'3':(.55,.485,.40),'4':(.5,.42,.46),'5':(.5,.44,.40),'6':(.34,.47,.42)}[C]]
 def view(t):
     i=max(0,sum(t>=x for x in L)-1);i=min(i,len(SH)-1);a=SH[i];b=SH[max(0,i-1)];u=min(1,max(0,(t-L[i])/1.5)) if i else 1;u=u*u*(3-2*u);d=(t-L[i]) if i<len(L) else 0;k=1-.012*d;m=1 if Q=='h' or i<len(L)-1 else .8
     return [b[j]+(a[j]-b[j])*u for j in(0,1)]+[(b[2]+(a[2]-b[2])*u)*k*m],i
-PE=END;END=END+(13.5 if C=='5' else 0)
+PE=END;END=END+(13.5 if C=='5' else 9.2 if C=='6' else 0)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32);NZ=[rg.normal(0,1,(H,W)).astype(np.float32) for _ in range(5)]
 turn=L[-1]-.5
-if C=='5':
+if C in '56':
     q=Image.open('/home/claude/tr2/tel.png').convert('RGB');z=max(W/q.width,H/q.height);q=q.resize((int(q.width*z)+1,int(q.height*z)+1));TEL=q.crop(((q.width-W)//2,(q.height-H)//2,(q.width-W)//2+W,(q.height-H)//2+H))
 def frame(n):
     t=n/FPS;(cx,cy,v),i=view(t);ang=-2.6+1.4*np.sin(t*.13);w=PW*v;h=w*H/W;slide=max(0,1-t/1.1)**3
@@ -26,6 +26,12 @@ def frame(n):
     if k>2.05:a*=0
     if C=='5' and t>PE:
         z=t-PE;g=np.exp(-((xx/W-.5)**2*9+(yy/H-.52)**2*9))*max(0,min(1,(z-3.2)/.6))*min(1,max(0,(13.2-z)/1.2));a=np.asarray(TEL,np.float32)/255*g[...,None]*1.2
+    if C=='6' and t>PE:
+        z=t-PE
+        if z<6.6:g=np.exp(-((xx/W-.5)**2*9+(yy/H-.52)**2*9))*max(0,min(1,(z-.8)/.8))*(1 if z<5.9 else 0);a=np.asarray(TEL,np.float32)/255*g[...,None]*1.2
+        elif z<7.5:
+            k=min(7,int((z-6.6)/.06));q=Image.open(f'/home/claude/bl/out/s_hush{k}.png').convert('RGB');m=int((H*1.12 if Q=='h' else H)*(1.0+.2*(z-6.6)));q=q.resize((m,m));o=rg.integers(-9,9,2);cv=Image.new('RGB',(W,H));cv.paste(q,((W-m)//2+int(o[0]),(H-m)//2+int(H*.05)+int(o[1])));a=np.asarray(cv,np.float32)/255*1.15
+        else:a=np.zeros((H,W,3),np.float32)
     a*=min(1,t/.5);a=a+NZ[n%5][...,None]*.018;return np.clip(a,0,1)
 if ONLY:
     S=[float(x) for x in ONLY.split(',')];c=Image.new('RGB',(W//2*len(S),H//2));[c.paste(Image.fromarray((frame(int(x*FPS))*255).astype(np.uint8)).resize((W//2,H//2)),(j*W//2,0)) for j,x in enumerate(S)];c.save(f'/home/claude/tr2/st{C}{Q}.jpg');print(L,END);sys.exit()
@@ -39,6 +45,11 @@ i=int(.15*SR);m=int(.9*SR);sig[i:i+m]+=bp(rg.normal(0,1,m),900,5200)*np.sin(np.p
 for c in(turn,L[len(L)//2]-.25):i=int((c-.05)*SR);m=min(n-i,int(.5*SR));e=np.exp(-np.arange(m)/SR*12);sig[i:i+m]+=np.sin(2*np.pi*60*np.arange(m)/SR)*e*.6+bp(rg.normal(0,1,m),1500,7000)*e*.25
 i=int(turn*SR);m=min(n-i,int(2.05*SR));q=np.arange(m)/SR;s=sum(np.sin(2*np.pi*f*q*(1+.03*q)+3*np.sin(2*np.pi*6*q+f)) for f in(311,329,466,494,739,784,1108));sig[i:i+m]+=s*.05*(q/2.05)**1.6
 a=np.clip(np.tanh((sig+clk)*.9)*np.clip((END-t)/.3,0,1),-1,1);a[int((turn+2.05)*SR):]*=.0
+if C=='6':
+    for c in(1.2,3.4):
+        i=int((PE+c)*SR);m=int(1.5*SR);q=np.arange(m)/SR;sig[i:i+m]+=(np.sin(2*np.pi*1180*q)+np.sin(2*np.pi*1480*q))*(.5+.5*np.sign(np.sin(2*np.pi*22*q)))*np.minimum(1,q*40)*np.exp(-q*.9)*.30
+    i=int((PE+5.9)*SR);sig[i:i+int(.7*SR)]*=0
+    i=int((PE+6.6)*SR);m=min(n-i,int(.95*SR));q=np.arange(m)/SR;s=sum(np.sin(2*np.pi*f*q*(1+.25*np.sin(2*np.pi*9*q))) for f in(410,587,830,1240,1975));sig[i:i+m]+=(s*.22+bp(rg.normal(0,1,m),600,6000)*1.6)*np.exp(-q*1.4)+np.sin(2*np.pi*46*q)*np.exp(-q*4)*1.2
 if C=='5':
     for z in(.9,2.4):
         for h in(0,.62):

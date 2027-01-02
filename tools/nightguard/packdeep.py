@@ -29,3 +29,17 @@ for a,b in(('w','silas'),('el','elizabeth'),('br','brass'),('dv','diver'),('hu',
     for i in range(2 if a=='hu' else 3):Image.open(O+f'{a}{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'H_{b}{i}.webp',quality=82,method=6)
 
 for f in range(8):Image.open(O+f's_xbrass{f}.png').convert('RGB').resize((600,600),Image.LANCZOS).save(D+f's_xbrass{f}.webp',quality=80,method=6)
+# chapter 5
+def atlas(L,rows,h,out,q=80):
+    A=Image.new('RGB',(2048,rows*h))
+    for i,n in L:A.paste(Image.open(O+n+'.png').convert('RGB').resize((512,h)),(i%4*512,i//4*h))
+    A.save(D+out+'.webp',quality=q,method=6)
+atlas([(i,f'f{i}') for i in range(10)],3,533,'N_field');atlas([(i,f'p{i}') for i in range(16)],4,746,'N_pav');atlas([(i,f'x{i}') for i in (0,1,2,3,5,6,7,8,9,10,11)],3,746,'N_shop');atlas([(i,f'g{i}') for i in range(8)],2,512,'N_ground')
+A=Image.new('RGBA',(1600,1200));[A.paste(Image.open(O+f'q{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS),(i%4*400,i//4*600)) for i in range(7)];A.save(D+'N_props.webp',quality=82,method=6)
+Image.open(O+'hu2.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+'H_hush2.webp',quality=82,method=6)
+for a in('nmorrow','npearl','nbrass','patch','pearl'):
+    for i in(0,1):Image.open(O+f'j_{a}{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'J_{a}{i}.webp',quality=82,method=6)
+for a in('nspindle','nknell'):Image.open(O+f'j_{a}0.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'J_{a}0.webp',quality=82,method=6)
+for i in(0,1):Image.open(O+f'old_br{i}.png').convert('RGBA').resize((400,600),Image.LANCZOS).save(D+f'J_brass{i}.webp',quality=82,method=6)
+for a,f in(('brass','old_br0'),('patch','j_patch0'),('pearl','j_pearl0')):
+    c=Image.new('RGB',(480,720),(10,18,16));im=Image.open(O+f+'.png').convert('RGBA');c.paste(im,(0,0),im);c.resize((300,450),Image.LANCZOS).save(D+f'k5_{a}.webp',quality=80,method=6)

@@ -2,6 +2,8 @@
    Chapter 4 is one room with four spots, and you can only stand at one.
    C is the middle, W and E the two sides (the same wall, mirrored), S the way in behind you. No screen, no sound: one plain object,
    fixed ticks of 0.1 s, everything seeded, like ngsim.js. Two guards may share a room; each has a place and a pair of hands. */
+import {NIGHTS5,new5,step5} from "./ng5.js?v=10";
+export {NIGHTS5};
 export const SPOTS=["C","W","E","S"];
 export const NIGHTS3=[["The Salvage Hook"],["The Bell Keeper"],["Heavy Stairs"],["Three Knocks"],["High Tide"]];
 export const NIGHTS4=[["The Scrape"],["Porcelain"],["Loose Change"],["Breath on Iron"],["Above the Ring"],["Under the Boards"],["The Open Lid"],["Heavy Chain"],["Black Lace"],["The Last Show"]];
@@ -25,9 +27,10 @@ export function emit(g,k,o){g.ev.push({n:++g.n,k,...o});if(g.ev.length>18)g.ev.s
 const hour=g=>g.k*6/g.end,man=()=>({at:"C",to:"",t:0,d:0,hand:"",h:0,lamp:false});
 
 export function newGame(c,RULES){
-  const ch=c.ch===4?4:3,N=ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[300,330,360][Math.min(2,night-1)]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
+  const ch=c.ch>3?c.ch:3,N=ch===5?NIGHTS5:ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[300,330,360][Math.min(2,night-1)]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
     power:100,dead:0,monitor:false,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},off:[],fault:{},load:[],wet:{W:0,E:0},th:{},p:[man()],acts:[],rest:{},last:"",lastSide:"",next:0,sent:0,ev:[],n:0,log:[],result:null,blocked:0,closures:0,closest:null,first:0,hush:null};
   for(let i=0;i<6;i++)rnd(g);
+  if(ch===5){new5(g,c);return g}
   if(ch===3){enter(g,digShip(g));/* somebody else is down there. Some nights, for two or three seconds */g.hush=rnd(g)<.5?{at:Math.round(g.end*(.3+rnd(g)*.45)),k:0,until:0,x:0,y:0}:null}
   else{g.next=up(night===1?42:30+rnd(g)*8);g.spring={latchW:[0,0],latchE:[0,0],cloth:[0,0],lid:[0,0]};g.fake=up(20+rnd(g)*10);g.dark=0;g.mir=Math.round(g.end*(.38+rnd(g)*.14));
     const q=[0,1,1,2,2,2,3,3,3,4][night-1];g.hush={d:0,away:0,see:0,k:0,until:0,bad:0,plan:Array.from({length:q},(_,i)=>Math.round(g.end*(.22+.6*(i+.2+rnd(g)*.6)/q)))};if(night===10)g.hush.plan.push(Math.round(g.end*(5.25/6)),Math.round(g.end*(5.65/6)))}
@@ -46,7 +49,7 @@ function startled(g){const h=g.hush;if(g.k-h.k<12||h.bad)return;h.bad=1;h.d++;em
 export function act(g,a,v,who=0){const p=g.p[Math.min(who,g.p.length-1)];if(g.result||!p)return false;
   if(quiet(g)&&(a==="go"||a==="touch"||v)){startled(g);if(a==="touch")return true}
   if(a==="touch")return false;
-  if(g.mz){const m=g.mz;if(a==="pos"){if(Array.isArray(v)&&v.every(Number.isFinite)&&!cell(m,fl(v[0]),fl(v[1]))){[p.x,p.y,p.a]=v}return true}if(a==="torch"){v=!!v&&(m.bat>0||g.unlimited);if(p.torch!==v){p.torch=v;emit(g,"torch",{on:v})}return true}if(a==="crank"){const i=atPump(g,p);if(v&&(i<0||m.pc[i])){emit(g,"refuse");return false}if(v&&!p.hand&&m.kind==="ship")emit(g,"pump",{});p.hand=v?"crank":"";return true}return false}
+  if(g.mz){const m=g.mz;if(a==="pos"){if(Array.isArray(v)&&v.every(Number.isFinite)&&!cell(m,fl(v[0]),fl(v[1]))){[p.x,p.y,p.a]=v}return true}if(a==="torch"){v=!!v&&(m.bat>0||g.unlimited);if(p.torch!==v){p.torch=v;emit(g,"torch",{on:v})}return true}if(a==="crank"){const i=atPump(g,p);if(v&&i>=0&&m.ob&&p.hand!=="crank")emit(g,"grab",{});if(v&&(i<0||m.pc[i])){emit(g,"refuse");return false}if(v&&!p.hand&&m.kind==="ship")emit(g,"pump",{});p.hand=v?"crank":"";return true}return false}
   if(a==="go"){if(!SPOTS.includes(v)||p.to===v||!p.to&&p.at===v)return false;if(p.to){/* turning round halfway costs what you already ran */const back=p.t;if(v===p.at){p.at=p.to;p.to=v;p.t=p.d-back;return true}return false}drop(g,p);p.lamp=false;p.to=v;p.t=0;p.d=runTime(p.at,v);emit(g,"run",{to:v,who});return true}
   if(a==="lamp"&&g.ch===4){v=!!v;if(v&&g.power<=0&&!g.unlimited){emit(g,"refuse");return false}if(p.lamp!==v){p.lamp=v;emit(g,"lamp",{on:v})}return true}
   if(!v){if(p.hand===a)drop(g,p);return true}
@@ -95,7 +98,7 @@ function ring(g){const h=g.hush,n=g.night;
   if(r.hand!=="lamp"&&spr(g,r.hand,s)[1]){g.next=g.k+6;return}
   const due=DUE4[n-1]+(!g.sent?20:0)+(r.flash?8:0);g.sent++;g.next=g.k+GAP4[n-1]+Math.round(rnd(g)*50);if(n===10&&hour(g)>=5)g.fake=g.k+8;come(g,id,s,due)}
 
-export function step(g){if(g.result)return g;if(g.mz&&g.mz.kind==="mir"){mirrors(g);return g}g.k++;if(g.k>=g.end){g.result={win:true,k:g.k,power:g.power};emit(g,"dawn");return g}
+export function step(g){if(g.result)return g;if(g.ch===5)return step5(g);if(g.mz&&g.mz.kind==="mir"){mirrors(g);return g}g.k++;if(g.k>=g.end){g.result={win:true,k:g.k,power:g.power};emit(g,"dawn");return g}
   if(g.ch===3){ship(g);return g}
   for(const p of g.p)if(p.to&&++p.t>=p.d){p.at=p.to;p.to="";p.t=0;emit(g,"land",{to:p.at})}
   ring(g);if(g.result)return g;
@@ -119,7 +122,7 @@ export function walk(m,p,dx,dy){const R=.2,ok=(x,y)=>{for(const a of[-R,R])for(c
 /* how fast these legs are: water above the knee is heavy */
 export const wade=m=>m.kind==="ship"?m.water>70?.72:m.water>45?.88:1:1;
 /* the plan: corridors on a grid. Nobody is ever cornered by the plan itself: every dead end gets a second way out */
-function plan(g,cw,ch,loops){const W=(cw-1)*STEP+3,H=(ch-1)*STEP+3,M=Array.from({length:H},()=>new Array(W).fill(1)),seen=new Set,key=(x,y)=>x+","+y,X=c=>1+c*STEP;
+export function plan(g,cw,ch,loops){const W=(cw-1)*STEP+3,H=(ch-1)*STEP+3,M=Array.from({length:H},()=>new Array(W).fill(1)),seen=new Set,key=(x,y)=>x+","+y,X=c=>1+c*STEP;
   const open=(a,b)=>{const dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);for(let i=0;i<=STEP;i++)M[X(a[1])+dy*i][X(a[0])+dx*i]=0},near=([x,y])=>D4.map(([a,b])=>[x+a,y+b]).filter(c=>c[0]>=0&&c[1]>=0&&c[0]<cw&&c[1]<ch),joined=(a,b)=>!M[X(a[1])+Math.sign(b[1]-a[1])][X(a[0])+Math.sign(b[0]-a[0])];
   const st=[[0,rnd(g)*ch|0]],s0=st[0];seen.add(key(...s0));while(st.length){const c=st.at(-1),o=near(c).filter(n=>!seen.has(key(...n)));if(!o.length){st.pop();continue}const n=o[rnd(g)*o.length|0];open(c,n);seen.add(key(...n));st.push(n)}
   for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const c=[x,y],o=near(c);if(o.filter(n=>joined(c,n)).length<2||rnd(g)<loops){const q=o.filter(n=>!joined(c,n));if(q.length)open(c,q[rnd(g)*q.length|0])}}
@@ -127,9 +130,9 @@ function plan(g,cw,ch,loops){const W=(cw-1)*STEP+3,H=(ch-1)*STEP+3,M=Array.from(
 /* the shortest way between two tiles, as tiles */
 export function route(m,a,b){const D=flood(m,b[0],b[1]),o=[a];let c=a;while(D[c[1]*m.w+c[0]]>0){const v=D[c[1]*m.w+c[0]];c=D4.map(([x,y])=>[c[0]+x,c[1]+y]).find(n=>cell(m,n[0],n[1])===0&&D[n[1]*m.w+n[0]]===v-1);o.push(c)}return o}
 /* a thing on a wall beside this tile: x, y of the tile, x, y of the wall. Never at the end of a long look, always at your side if it can be */
-function beside(g,m,c){const w=D4.filter(([x,y])=>cell(m,c[0]+x,c[1]+y)),e=w[rnd(g)*w.length|0];return e&&[c[0],c[1],c[0]+e[0],c[1]+e[1]]}
+export function beside(g,m,c){const w=D4.filter(([x,y])=>cell(m,c[0]+x,c[1]+y)),e=w[rnd(g)*w.length|0];return e&&[c[0],c[1],c[0]+e[0],c[1]+e[1]]}
 const paint=(g,m,way,p)=>{const L=way.map(()=>rnd(g)<p?1:0);L[0]=L[1]=L[L.length-1]=L[L.length-2]=1;return L};
-const spare=(g,m)=>{const P=g.p.length&&g.p[0].x!=null?g.p:[{x:m.start[0],y:m.start[1]}],o=[];for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++)if(!cell(m,x,y)&&P.every(p=>Math.hypot(p.x-x-.5,p.y-y-.5)>4)&&!m.items.some(i=>Math.hypot(i[0]-x-.5,i[1]-y-.5)<4)&&!m.pumps.some(q=>q[0]===x&&q[1]===y))o.push([x+.5,y+.5]);if(o.length)m.items.push(o[rnd(g)*o.length|0])};
+export const spare=(g,m)=>{const P=g.p.length&&g.p[0].x!=null?g.p:[{x:m.start[0],y:m.start[1]}],o=[];for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++)if(!cell(m,x,y)&&P.every(p=>Math.hypot(p.x-x-.5,p.y-y-.5)>4)&&!m.items.some(i=>Math.hypot(i[0]-x-.5,i[1]-y-.5)<4)&&!m.pumps.some(q=>q[0]===x&&q[1]===y))o.push([x+.5,y+.5]);if(o.length)m.items.push(o[rnd(g)*o.length|0])};
 function digShip(g){const n=g.night,{m,nodes}=plan(g,...MAPS[3][n-1],.3);/* three pumps, as far from each other as the ship allows; one of them is where you come in */
   const walls=nodes.filter(c=>D4.some(([x,y])=>cell(m,c[0]+x,c[1]+y))),P=[walls[rnd(g)*walls.length|0]];while(P.length<3){const F=P.map(p=>flood(m,p[0],p[1]));let b=null;for(const c of walls){const d=Math.min(...F.map(f=>f[c[1]*m.w+c[0]]));if(!b||d>b[1])b=[c,d]}P.push(b[0])}
   const ways=[[0,1],[1,2],[2,0]].map(([a,b])=>{const way=route(m,P[a],P[b]);return{way,line:paint(g,m,way,WASH[n-1])}}),b=ways[0].way[1],s=P[0];
@@ -139,15 +142,15 @@ function digMirrors(g){const n=g.night,{m,nodes,s0}=plan(g,...MAPS[4][n-1],.2),D
 function enter(g,m){g.mz=m;const s=m.start;g.p.forEach((p,i)=>{p.hand="";p.h=0;p.to="";p.lamp=false;p.x=s[0]+i*.12;p.y=s[1];p.a=s[2];p.torch=true})}
 /* the pump (or the way out) that this guard can put his hands on */
 export const atPump=(g,p)=>g.mz?g.mz.pumps.findIndex(q=>Math.hypot(p.x-q[0]-.5,p.y-q[1]-.5)<.8):-1;
-const caught=(g,who,state)=>{g.log.push([g.k,who,"","breach"]);g.result={win:false,who,side:"S",k:g.k,cueK:g.k,state};emit(g,"attack",{who,side:"S"})};
+export const caught=(g,who,state)=>{g.log.push([g.k,who,"","breach"]);g.result={win:false,who,side:"S",k:g.k,cueK:g.k,state};emit(g,"attack",{who,side:"S"})};
 const nearest=(g,h)=>g.p.reduce((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)<Math.hypot(b.x-h.x,b.y-h.y)?a:b);
-const sees=(g,m,x,y)=>g.p.some(p=>clear(m,p.x,p.y,x,y));
+export const sees=(g,m,x,y)=>g.p.some(p=>clear(m,p.x,p.y,x,y));
 /* is somebody's light on this body? */
-const shone=(g,m,h,wide=.36,far=6.5)=>m.bat>0&&g.p.some(p=>p.torch&&Math.hypot(h.x-p.x,h.y-p.y)<far&&Math.abs(turn(p.a,Math.atan2(h.y-p.y,h.x-p.x)))<wide&&clear(m,p.x,p.y,h.x,h.y));
+export const shone=(g,m,h,wide=.36,far=6.5)=>m.bat>0&&g.p.some(p=>p.torch&&Math.hypot(h.x-p.x,h.y-p.y)<far&&Math.abs(turn(p.a,Math.atan2(h.y-p.y,h.x-p.x)))<wide&&clear(m,p.x,p.y,h.x,h.y));
 /* a place out of sight, a few corners away, behind somebody if the plan has one */
-function lurk(g,m,lo,hi,hard){const q=g.p[rnd(g)*g.p.length|0],D=flood(m,fl(q.x),fl(q.y)),A=[],B=[];for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const d=D[y*m.w+x];if(d<lo||d>hi||sees(g,m,x+.5,y+.5))continue;(Math.abs(turn(q.a,Math.atan2(y+.5-q.y,x+.5-q.x)))>1.3?A:B).push([x+.5,y+.5])}const L=A.length?A:hard?[]:B;return L.length?L[rnd(g)*L.length|0]:null}
+export function lurk(g,m,lo,hi,hard){const q=g.p[rnd(g)*g.p.length|0],D=flood(m,fl(q.x),fl(q.y)),A=[],B=[];for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){const d=D[y*m.w+x];if(d<lo||d>hi||sees(g,m,x+.5,y+.5))continue;(Math.abs(turn(q.a,Math.atan2(y+.5-q.y,x+.5-q.x)))>1.3?A:B).push([x+.5,y+.5])}const L=A.length?A:hard?[]:B;return L.length?L[rnd(g)*L.length|0]:null}
 /* one step along the corridors towards a place; away from it with s=-1 */
-function tread(m,h,tx,ty,v,s=1){const D=flood(m,fl(tx),fl(ty)),cx=fl(h.x),cy=fl(h.y),dd=D[cy*m.w+cx];let x=tx,y=ty;if(s<0){const o=D4.map(([a,b])=>[cx+a,cy+b]).filter(c=>cell(m,c[0],c[1])===0).sort((a,b)=>D[b[1]*m.w+b[0]]-D[a[1]*m.w+a[0]])[0];if(o&&D[o[1]*m.w+o[0]]>dd){x=o[0]+.5;y=o[1]+.5}else return dd}else if(dd>0){const n=D4.map(([a,b])=>[cx+a,cy+b]).find(c=>cell(m,c[0],c[1])===0&&D[c[1]*m.w+c[0]]===dd-1);if(n&&!(dd===1&&Math.hypot(tx-h.x,ty-h.y)<1)){x=n[0]+.5;y=n[1]+.5}}
+export function tread(m,h,tx,ty,v,s=1){const D=flood(m,fl(tx),fl(ty)),cx=fl(h.x),cy=fl(h.y),dd=D[cy*m.w+cx];let x=tx,y=ty;if(s<0){const o=D4.map(([a,b])=>[cx+a,cy+b]).filter(c=>cell(m,c[0],c[1])===0).sort((a,b)=>D[b[1]*m.w+b[0]]-D[a[1]*m.w+a[0]])[0];if(o&&D[o[1]*m.w+o[0]]>dd){x=o[0]+.5;y=o[1]+.5}else return dd}else if(dd>0){const n=D4.map(([a,b])=>[cx+a,cy+b]).find(c=>cell(m,c[0],c[1])===0&&D[c[1]*m.w+c[0]]===dd-1);if(n&&!(dd===1&&Math.hypot(tx-h.x,ty-h.y)<1)){x=n[0]+.5;y=n[1]+.5}}
   const L=Math.hypot(x-h.x,y-h.y)||1,q=Math.min(v,L);h.x+=(x-h.x)/L*q;h.y+=(y-h.y)/L*q;h.walk+=q;return dd}
 
 /* ---------- chapter 3, one tick ---------- */

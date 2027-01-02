@@ -51,6 +51,6 @@ for(const n of[4,6]){for(let s=1;s<=30;s++){let f=0,at=0,l=0;const g0=M.newGame(
 // duo: the raised monitor of one never kills the lamp of the other
 {const g=M.newGame({night:1,seed:1,duo:true});assert(g.monitor);assert(M.act(g,"lampW",1)&&M.act(g,"lampE",1));M.act(g,"cam","05");for(let i=0;i<30;i++)M.step(g);assert(g.lampW&&g.lampE);M.crew(g,false);assert(!g.monitor)}ok("two guards: camera work never switches off a lamp");
 // campaign order
-{let a=[1,1],n=1;while((a=M.nextNight(...a)))n++;assert.strictEqual(n,28)}ok("28 nights in one line");
+{let a=[1,1],n=1;while((a=M.nextNight(...a)))n++;assert.strictEqual(n,31)}ok("28 nights and 3 levels in one line");
 for(let n=1;n<=6;n++){let w=0,p=0,v=0;for(let s=1;s<=100;s++){const g=run(M.newGame({night:n,seed:s*7919}),guard(22));w+=g.result.win;p+=g.power;v+=g.blocked}console.log("    night "+n+": a guard reacting after 2.2 s wins "+w+" of 100, charge left "+(p/100).toFixed(0)+"%, "+(v/100).toFixed(1)+" visits")}
 console.log("ALL RULES HOLD")})().catch(e=>{console.error("FAILED",e);process.exit(1)});
