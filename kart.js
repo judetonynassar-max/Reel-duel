@@ -2031,7 +2031,7 @@ function newKart(o,J){const k=Object.assign({pos:new THREE.Vector3(),vel:new THR
 
 /* the way through the air: off at the speed of a kart, fast in the middle, soft at the end */
 /* how fast the whole race runs: the karts, the robots and what they throw. Jumps and corners keep their shape at any speed */
-let KSP=1.7;
+let KSP=1.3;
 /* flights and rides: each one is a hole in the road, a way through the air, and a place to land */
 const flights=tr=>tr.flights||(tr.flights=tr.flyWay?[{s:tr.mapGap,way:tr.flyWay,f:tr.feat.find(f=>f.k==="fly")}]:[]),flightAt=(tr,i,near=0)=>flights(tr).find(q=>((i-q.s.a+near)%tr.N+tr.N)%tr.N<=q.s.l+near);
 const takeOff=(k,tr,lat,G,q)=>{const s=q.s,f=q.f;k.cannon={fly:1,way:q.way,from:s.a,len:((f.to-s.a)%tr.N+tr.N)%tr.N,t:0,dur:f.dur,lat:clamp(lat,-9,9)};k.dr.on=0;k.air=true;k._ov=0;G.sfx("cannon",k)};
@@ -2055,7 +2055,7 @@ function hit(k,type,by,G){if(!k||k.remote||k.finished&&G.mode!=="battle")return 
 function flyMesh(k){if(!k.mesh)return;k.mesh.position.set(k.pos.x,k.y,k.pos.z);k.mesh.rotation.y=k.head;k.mesh.visible=true;if(k.shadow)k.shadow.position.y=-60}
 /* a ride: the kart is on a rail with its own "up", so it can go round a loop upside down */
 const RF=new THREE.Vector3(),RU=new THREE.Vector3(),RS=new THREE.Vector3(),RP=new THREE.Vector3(),RM=new THREE.Matrix4();
-function rideStep(k,way,u,G,sp){const tr=G.tr,c=k.cannon,e=flyEase(u),lk=Math.min(1,u*9,(1-u)*9);way.at(e,RP,RF,RU);RS.crossVectors(RU,RF).normalize();RP.addScaledVector(RS,-c.lat*.9);
+function rideStep(k,way,u,G,sp,steer,dt){const tr=G.tr,c=k.cannon,e=way.tm?way.tm(u):flyEase(u),lk=Math.min(1,u*9,(1-u)*9);way.at(e,RP,RF,RU);RS.crossVectors(RU,RF).normalize();/* on the rails you still choose your side */c.lat=clamp(c.lat-steer*dt*13,-6.6,6.6);RP.addScaledVector(RS,-c.lat);
   if(!c.p0)c.p0=k.pos.clone().setY(k.y).sub(RP);if(u<.06)RP.addScaledVector(c.p0,1-u/.06);
   k.pos.set(RP.x,0,RP.z);k.y=RP.y;const fl=Math.hypot(RF.x,RF.z);if(RU.y>.25&&fl>.2)k.head=Math.atan2(RF.x,RF.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=sp;k.vel.set(Math.sin(k.head)*sp,Math.cos(k.head)*sp);k.air=true;k.vy=0;k.ride={p:(k.ride&&k.ride.p||new THREE.Vector3()).copy(RP),f:(k.ride&&k.ride.f||new THREE.Vector3()).copy(RF),u:(k.ride&&k.ride.u||new THREE.Vector3()).copy(RU),k:lk};
   if(c.way.say)for(const[a,t]of c.way.say)if(k.isPlayer&&u>=a&&(c.sd||0)<a+.0001){c.sd=a+.001;G.flash&&G.flash(t);G.sfx("star",k)}
@@ -2073,7 +2073,7 @@ function stepKart(k,dt,G,inp){
   if(k.respT>0){k.respT-=dt;return}
   // cannon ride
   if(k.cannon&&k.cannon.jump){const c=k.cannon;c.t+=dt;const f=Math.min(1,c.t/c.dur),fi=Math.floor(c.from+(c.to-c.from)*f)%tr.N;k.pos.set(c.A.x+(c.B.x-c.A.x)*f,0,c.A.z+(c.B.z-c.A.z)*f);k.y=c.A.y+(c.B.y-c.A.y)*f+Math.sin(f*Math.PI)*c.h;{const fh=Math.atan2(c.B.x-c.A.x,c.B.z-c.A.z),rh=Math.atan2(tr.TX[c.to],tr.TZ[c.to]),bl=Math.max(0,Math.min(1,(f-.6)/.4));k.head=fh+angWrap(rh-fh)*bl*bl*(3-2*bl)}k.idx=fi;k.spd=P.max*cls.sp*.7;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(f>=1){k.cannon=null;k.air=false;k.y=c.B.y;k.gy=c.B.y;k.lastGood=c.to;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
-  if(k.cannon&&k.cannon.fly){const c=k.cannon,way=c.way;c.t+=dt/KSP;if(way.ride){rideStep(k,way,Math.min(1,c.t/c.dur),G,P.max*cls.sp*.9);return}const u=Math.min(1,c.t/c.dur),e=flyEase(u),p=way.getPointAt(e),d=way.getTangentAt(Math.min(.9999,e)),l=Math.hypot(d.x,d.z)||1,o=c.lat;k.pos.set(p.x-d.z/l*o,0,p.z+d.x/l*o);k.y=p.y;k.head=Math.atan2(d.x,d.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=P.max*cls.sp*.9;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(u>=1){k.cannon=null;k.air=false;k.gy=p.y;k.lastGood=fi;k.boostT=.7;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
+  if(k.cannon&&k.cannon.fly){const c=k.cannon,way=c.way;c.t+=dt/KSP;if(way.ride){rideStep(k,way,Math.min(1,c.t/c.dur),G,P.max*cls.sp*.9,k.isPlayer&&!k.finished&&!window.__ykAuto?clamp(inp.steer||0,-1,1):0,dt);return}const u=Math.min(1,c.t/c.dur),e=flyEase(u),p=way.getPointAt(e),d=way.getTangentAt(Math.min(.9999,e)),l=Math.hypot(d.x,d.z)||1,o=c.lat;k.pos.set(p.x-d.z/l*o,0,p.z+d.x/l*o);k.y=p.y;k.head=Math.atan2(d.x,d.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=P.max*cls.sp*.9;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(u>=1){k.cannon=null;k.air=false;k.gy=p.y;k.lastGood=fi;k.boostT=.7;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
   if(k.cannon){const c=k.cannon;c.t+=dt;const f=Math.min(1,c.t/c.dur),fi=(c.from+Math.floor(c.len*f))%tr.N,p=tr.at(fi,0,0);k.pos.set(p.x,0,p.z);k.y=p.y+Math.sin(f*Math.PI)*(c.h||22);k.head=Math.atan2(tr.TX[fi],tr.TZ[fi]);k.idx=fi;k.spd=P.max*cls.sp;if(f>=1){k.cannon=null;k.boostT=.6}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
   const stunned=k.spinT>0||k.tumbleT>0;
   // autopilot rocket: follow centreline

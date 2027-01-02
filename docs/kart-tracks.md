@@ -38,9 +38,9 @@ Target length = lap x 38.5 units (track 16: 2,238 units = 58 s for the robots to
 | 31 | Thunder Mountain | B 46:05 | 55.2 s | 2,960 | 2,130 | done from video (kit) |
 | 32 | Old Fortress | B 49:32 | 64 s | 2,464 | 2,460 | done from video (kit) |
 | 33 | Hasroun | the real road, `docs/hasroun-main-road.csv` | 45 to 55 s with the flight | 1,743 on the road | | on the branch `kart-hasroun`, not live |
-| 34 | Teta's Table | own design (`kteta.js`) | 33 s at 1.7 | | | on the branch `kart-hasroun`, not live |
-| 35 | Dreampark Coaster | the line of Cedar Thunder (`kdream.js`), rides: Judos Eye, El Wa2aa, Snounou | 35 s at 1.7 | | | on the branch `kart-hasroun`, not live |
-| 36 | Cable Jungle | own design (`kcables.js`) | 26 s at 1.7 | | | on the branch `kart-hasroun`, not live |
+| 34 | Teta's Table | own design (`kteta.js`) | 44 s at 1.3 | | | on the branch `kart-hasroun`, not live |
+| 35 | Dreampark Coaster | the line of Cedar Thunder (`kdream.js`), rides: Judos Eye, El Wa2aa, Snounou | 46 s at 1.3 | | | on the branch `kart-hasroun`, not live |
+| 36 | Cable Jungle | own design (`kcables.js`) | 34 s at 1.3 | | | on the branch `kart-hasroun`, not live |
 
 ## Method that works
 
@@ -56,4 +56,4 @@ Tracks 1-13 and 17-32 are in kcup1/2/3/5/6/7/8.js, built with kkit.js: a track i
 Jumps work out their own minimum speed (C.gap); C.hops is a chain of bounce pads.
 Raced with 12 karts in 50, 100, 150cc and mirror: all finish. Not yet tested on a real phone.
 
-Race speed: `KSP` in `kart.js` (1.7 = 70% faster than before). It runs the whole kart step faster, so jumps and corners keep their shape on every track.
+Race speed: `KSP` in `kart.js` (1.3 = 30% faster than before). It runs the whole kart step faster, so jumps and corners keep their shape on every track.
