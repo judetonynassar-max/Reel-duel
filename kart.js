@@ -80,7 +80,7 @@ garden:{sky:0xa4e4ff,fog:0xdaf5ff,gnd:0x5cc760,road:0xd9c9a3,edge:"wall",wall:0x
 mountain:{sky:0x8fd2ff,fog:0xd7efff,gnd:0x4e8a3e,road:0x6b5f55,edge:"void",sh:6,dec:["pine","rock"],haz:["boulder"],boost:0,ramp:1,cannon:1,hill:28,light:1,deep:0x2a3a22},
 fortress2:{sky:0x1e0b0b,fog:0x2e1010,gnd:0x3b3330,road:0x77706a,edge:"lava",sh:3,dec:["torch","pillar","spike"],haz:["stomp","fireball"],boost:1,ramp:2,light:.72,deep:0xff3b00}};
 
-/* ---------- 8 cups, 32 tracks ---------- */
+/* ---------- 9 cups, 36 tracks ---------- */
 function cupIc(i,sz){const bowl='<path d="M5 25h38a19 19 0 0 1-38 0z" fill="#f4e3c1" stroke="#8a6a2f" stroke-width="2" stroke-linejoin="round"/>';
  const P=[
  '<path d="M24 3 33 17h-6l10 12h-9l11 12H8l11-12h-9l10-12h-6z" fill="#2f8f4e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/><rect x="21" y="41" width="6" height="5" fill="#7a4a1d"/>',
@@ -96,7 +96,7 @@ function cupIc(i,sz){const bowl='<path d="M5 25h38a19 19 0 0 1-38 0z" fill="#f4e
 const CUPS=[
 {n:"Cedar Cup",ic:cupIc(0,"1.15em"),k:"new"},{n:"Tabbouleh Cup",ic:cupIc(1,"1.15em"),k:"new"},{n:"Fattoush Cup",ic:cupIc(2,"1.15em"),k:"new"},{n:"Hommos Cup",ic:cupIc(3,"1.15em"),k:"new"},
 {n:"Mashewe Cup",ic:cupIc(4,"1.15em"),k:"classic"},{n:"Keserwan Cup",ic:cupIc(5,"1.15em"),k:"classic"},{n:"Maamelten Cup",ic:cupIc(6,"1.15em"),k:"classic"},{n:"Ti Rash Rash Cup",ic:cupIc(7,"1.15em"),k:"classic"},
-{n:"Hasroun Cup",ic:cupIc(8,"1.15em"),k:"extra"}];
+{n:"Childhood Cup",ic:cupIc(8,"1.15em"),k:"extra"}];
 const TRACKS=[
 ["Judos Circuit","stadium","A friendly stadium loop with wide roads, gentle corners and boost pads before the last turn."],
 ["Goat Meadows","farm","Farm country with wandering goats, grassy shortcuts and rolling hills."],
@@ -2665,11 +2665,11 @@ const charOpen=c=>!c.u||(c.u==="lv20"?(J.level?J.level():0)>=20:KP().uc.includes
 const vehOpen=v=>!v.u||KP().uv.includes(v.id);
 function checkUnlocks(){const k=KP(),news=[];CHARS.forEach(c=>{if(c.u&&!k.uc.includes(c.id)&&(ruleMet(c.u)||k.races>=ALT(c.u))){k.uc.push(c.id);news.push({ch:c})}});
   VEH.forEach(v=>{if(v.u&&!k.uv.includes(v.id)&&(ruleMet(v.u)||k.races>=ALT(v.u))){k.uv.push(v.id);news.push({v})}});if(news.length)saveP();return news}
-function cupOpen(cls,i){const k=KP();if(cls==="mir"&&!k.cups["150"].slice(0,8).every(c=>c.t>=3))return false;if([0,1,4,5].includes(i))return true;const C=k.cups[cls];
+function cupOpen(cls,i){/* the Childhood Cup is open for everybody, always */if(i===8)return true;const k=KP();if(cls==="mir"&&!k.cups["150"].slice(0,8).every(c=>c.t>=3))return false;if([0,1,4,5].includes(i))return true;const C=k.cups[cls];
   if(i===2)return C[0].t>0&&C[1].t>0;if(i===3)return C[2].t>0;if(i===6)return C[4].t>0&&C[5].t>0;if(i===7)return C[6].t>0;return true}
 const classOpen=ci=>ci<3||KP().cups["150"].slice(0,8).every(c=>c.t>=3);
 function completion(){const k=KP();const gold=CLASSES.reduce((a,c)=>a+k.cups[c.id].filter(x=>x.t>=3).length,0),ch=CHARS.filter(charOpen).length,ve=VEH.filter(vehOpen).length,ex=k.exp.length;
-  return{gold,ch,ve,ex,pct:Math.round((gold/32+ch/Math.max(1,CHARS.length)+ve/36+ex/32)/4*100)}}
+  return{gold,ch,ve,ex,pct:Math.round((gold/36+ch/Math.max(1,CHARS.length)+ve/36+ex/36)/4*100)}}
 
 /* ================= UI HELPERS ================= */
 function screen(html,cls){stopLoopIfMenu();const lt=!/cer|pre|unl/.test(cls||"")&&!(G&&G.phase);UI.classList.toggle("lt",lt);UI.classList.remove("km");
@@ -2745,7 +2745,7 @@ function mainMenu(){if(!TITLED)return titleScreen();ACTS={};G=null;HUD&&HUD.remo
   const c=completion(),tile=(id,t,img,d,fn)=>`<button data-d="${escH(d)}" data-act="${act(id,fn)}"><div><b>${t}</b><i style="background-image:url(${img})"></i></div></button>`;
   screen(`<div class="yk-m4">${tile("sp","Single Player","img/thumbs/kart.jpg?v=3","Grand Prix, Time Trials, VS Race and Battle on your own.",singleMenu)}${tile("on","Online","img/thumbs/konline.jpg?v=2","Race friends with a room code or link. Only room members race.",kNetMenu)}${tile("rec","Records","img/thumbs/krec.jpg?v=2",`${c.pct}% complete · ${KP().races} races · ${KP().wins} wins`,records)}${tile("set","Settings","img/thumbs/kset.jpg?v=2","Controls, sound and camera.",settings)}</div>${back(act("t",()=>{TITLED=false;titleScreen()}),"‹ Title")}`,"menu");
   UI.querySelector(".yk-head").textContent="Menu"}
-function singleMenu(){ACTS={};const R=[["gp","Grand Prix",0,"A four-race championship for the trophy. 8 cups to win.",()=>pickFlow({mode:"gp"})],["tt","Time Trials",14,"Race the clock. Beat your ghost and the staff ghosts.",()=>pickFlow({mode:"tt"})],["vs","VS Race",9,"Your rules: class, robots, items and tracks.",()=>vsSetup()],["bt","Battle",20,"Balloon Battle and Coin Runners, 6 vs 6.",()=>battleSetup()]];
+function singleMenu(){ACTS={};const R=[["gp","Grand Prix",0,"A four-race championship for the trophy. 9 cups to win.",()=>pickFlow({mode:"gp"})],["tt","Time Trials",14,"Race the clock. Beat your ghost and the staff ghosts.",()=>pickFlow({mode:"tt"})],["vs","VS Race",9,"Your rules: class, robots, items and tracks.",()=>vsSetup()],["bt","Battle",20,"Balloon Battle and Coin Runners, 6 vs 6.",()=>battleSetup()]];
   kscreen("Single Player",R[0][3],"km-rows",R.map((r,i)=>krow(r[0],i,{im:r[2],d:r[3],on:!i,go:r[4],h:`<b>${r[1]}</b>`})).join(""),kback(mainMenu))}
 let MENUSCENE=null;
 function menuScene(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.fog=new THREE.Fog(0x120a24,30,120);sc.add(new THREE.HemisphereLight(0xffffff,0x332244,1.1));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(10,20,10);sc.add(dl);

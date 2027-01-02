@@ -37,10 +37,10 @@ Target length = lap x 38.5 units (track 16: 2,238 units = 58 s for the robots to
 | 30 | Royal Gardens | B 42:48 | 53.2 s | 2,048 | 2,050 | done from video (kit) |
 | 31 | Thunder Mountain | B 46:05 | 55.2 s | 2,960 | 2,130 | done from video (kit) |
 | 32 | Old Fortress | B 49:32 | 64 s | 2,464 | 2,460 | done from video (kit) |
-| 33 | Hasroun | the real road, `docs/hasroun-main-road.csv` | 45 to 55 s with the flight | 1,743 on the road | | on the branch `kart-hasroun`, not live |
-| 34 | Teta's Table | own design (`kteta.js`) | 44 s at 1.3 | | | on the branch `kart-hasroun`, not live |
-| 35 | Dreampark Coaster | the line of Cedar Thunder (`kdream.js`), rides: Judos Eye, El Wa2aa, Snounou | 46 s at 1.3 | | | on the branch `kart-hasroun`, not live |
-| 36 | Cable Jungle | own design (`kcables.js`) | 34 s at 1.3 | | | on the branch `kart-hasroun`, not live |
+| 33 | Hasroun | the real road, `docs/hasroun-main-road.csv` | 45 to 55 s with the flight | 1,743 on the road | | live, Childhood Cup |
+| 34 | Teta's Table | own design (`kteta.js`) | 44 s at 1.3 | | | live, Childhood Cup |
+| 35 | Dreampark Coaster | the line of Cedar Thunder (`kdream.js`), rides: Judos Eye, El Wa2aa, Snounou | 46 s at 1.3 | | | live, Childhood Cup |
+| 36 | Cable Jungle | own design (`kcables.js`) | 34 s at 1.3 | | | live, Childhood Cup |
 
 ## Method that works
 
