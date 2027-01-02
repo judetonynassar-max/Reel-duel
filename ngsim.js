@@ -1,6 +1,6 @@
 /* THE NIGHT GUARD · the rules (v3: lobby on camera 14, inspection glass, no reports). No screen, no sound: one plain object in, fixed ticks
    of 0.1 s, everything seeded, so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
-import * as D from "./ngdeep.js?v=11";
+import * as D from "./ngdeep.js?v=12";
 export const RULES=8,TPS=10,DT=1/TPS,DUR=540;
 export const ROOMS={"01":["Performance Pavilion",50,27],"02":["Arcade Gallery",17,37],"03":["Carousel",83,37],"04":["Prize Booth",17,56],"05":["Birthday Banquet",83,56],"06":["Workshop",17,77],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,20],"11":["Maintenance",34,85],"12":["Rear Gallery",50,89],"13":["Electrical Room",67,80],"14":["Seaside Entrance",50,4],"15":["Sorting Gantry",50,47]};
 export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-03","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));

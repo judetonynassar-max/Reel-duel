@@ -1,16 +1,16 @@
 /* THE NIGHT GUARD · screens and controls. Solo, or two guards: one watches the cameras, the other works the booth.
    Rules: ngsim.js. Pictures: ngview.js. Sound: ngsound.js. Rooms: ngnet.js. */
-import * as M from "./ngsim.js?v=11";
-import {makeView,needs} from "./ngview.js?v=11";
-import * as X from "./ngsound.js?v=11";
-import * as D from "./ngdeep.js?v=11";
-import {STORY3,STORY4,RECORD3,RECORD4,BIO3,TOLD3,CTRL3,CTRL4,PLACE,HANDT,SUB3,LAST} from "./ngdeeptext.js?v=11";
-import {STORY5,RECORD5,GOAL,PLACE5,SUITS5,CTRL5,TOLD5,TELL5} from "./ng5text.js?v=11";
-import * as F from "./ng5.js?v=11";
-import * as H from "./ng6.js?v=11";
-import {STORY6,RECORD6,TELL6,goal6,where6,TOLD6,CTRL6} from "./ng6text.js?v=11";
-import {CALLS,NEWS} from "./ngcalls.js?v=11";
-import * as N from "./ngnet.js?v=11";
+import * as M from "./ngsim.js?v=12";
+import {makeView,needs} from "./ngview.js?v=12";
+import * as X from "./ngsound.js?v=12";
+import * as D from "./ngdeep.js?v=12";
+import {STORY3,STORY4,RECORD3,RECORD4,BIO3,TOLD3,CTRL3,CTRL4,PLACE,HANDT,SUB3,LAST} from "./ngdeeptext.js?v=12";
+import {STORY5,RECORD5,GOAL,PLACE5,SUITS5,CTRL5,TOLD5,TELL5} from "./ng5text.js?v=12";
+import * as F from "./ng5.js?v=12";
+import * as H from "./ng6.js?v=12";
+import {STORY6,RECORD6,TELL6,goal6,where6,TOLD6,CTRL6} from "./ng6text.js?v=12";
+import {CALLS,NEWS} from "./ngcalls.js?v=12";
+import * as N from "./ngnet.js?v=12";
 const {ROOMS,LINKS,NAMES,IDS,NIGHTS}=M,BASE=import.meta.url;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const STORY=[["Ticket stub","Admit one. 14 September 1998. On the back, in pencil: closing for the season at midnight. It never reopened."],["Work order 31","Fit a blind to the rear hatch. Reason given: something keeps taking the tokens out, and something keeps putting them back."],["Flooded service survey","Basement pumped dry at noon. By six the boot prints were back, walking away from the aquarium. One pair. Lead soles."],["Relay log, peak tide","Relays 2, 7 and 12 close by themselves every night the tide is high. Nobody is at the board. Somebody is at the door."],["Evacuation drill, automatic","The machines were never haunted. They were left on a drill: find the last person in the building and bring them out. You are the last person in the building."],["The final recording","\u201cIf you can hear this, the drill has ended. Captain Brass, Pearl, Patch, Diver: thank you. Stand down. Guard, you may go home.\u201d"]];
@@ -38,7 +38,7 @@ export async function start(el,opts={}){
   const fnv=t=>{let a=2166136261;for(const c of t)a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;return a},tester=()=>{try{const u=globalThis.firebase&&firebase.apps.length&&firebase.auth().currentUser;return!!u&&fnv(u.uid)===551024424&&fnv([...u.uid].reverse().join(""))===3763041078}catch(e){return false}};
   const P=()=>{const m=J?J.me:own;if(!m.ng||typeof m.ng!=="object")m.ng={};const p=m.ng;p.night=p.night||1;for(const k of["a","c","solo","duo"])p[k]=p[k]||{};/* chapter and night are kept together; an older save with a Night 6 win stands at the door of Chapter 2, one that only opened Night 6 does not */const won=!!(p.solo[6]||p.duo[6]);if(!Array.isArray(p.at)||p.at.length!==2)p.at=won?[2,1]:[1,Math.min(6,p.night)];if(p.at[0]===1&&won)p.at=[2,1];if(p.at[0]===1&&p.at[1]<p.night)p.at=[1,Math.min(6,p.night)];if(p.at[0]===4&&(p.solo[410]||p.duo[410]))p.at=[5,1];if(p.at[0]===5&&(p.solo[503]||p.duo[503]))p.at=[6,1];if(tester()&&(p.at[0]<6||p.at[1]<5)){p.own=p.own||{at:p.at.slice(),night:p.night};p.at=[6,5];p.night=6}p.ch=p.at[0];for(const k of["found","seen"])p[k]=Array.isArray(p[k])?p[k]:[];p.set=Object.assign({master:80,scare:70,still:matchMedia("(prefers-reduced-motion: reduce)").matches,calm:false,subs:true,call:true,left:false,mono:false,look:"green"},p.set);return p};
   /* records of later chapters live beside the old ones: night 3 of chapter 2 is 203 */
-  const rk=(c,n)=>c===1?n:c*100+n,openTo=(c,p=P())=>c<p.ch?M.CHAPTERS[c-1][1]:c===p.ch?c===1?Math.min(6,p.night):p.at[1]:0,isOpen=(c,n)=>n<=openTo(c),story=(c,n)=>[STORY,STORY2,STORY3,STORY4,STORY5,STORY6][c-1][n-1],rec2=(c,n)=>[RECORD,RECORD2,RECORD3,RECORD4,RECORD5,RECORD6][c-1][n-1],FI=[-1,9,19,29,49,52],NT=c=>c===5?"Level":"Night",nn=(c,n)=>M.nightsOf(c)[n-1][0],pictureURL=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL('img/nightguard/'+n+'.webp?v=7',BASE).href;
+  const rk=(c,n)=>c===1?n:c*100+n,openTo=(c,p=P())=>c<p.ch?M.CHAPTERS[c-1][1]:c===p.ch?c===1?Math.min(6,p.night):p.at[1]:0,isOpen=(c,n)=>n<=openTo(c),story=(c,n)=>[STORY,STORY2,STORY3,STORY4,STORY5,STORY6][c-1][n-1],rec2=(c,n)=>[RECORD,RECORD2,RECORD3,RECORD4,RECORD5,RECORD6][c-1][n-1],FI=[-1,9,19,29,49,52],NT=c=>c===5?"Level":"Night",nn=(c,n)=>M.nightsOf(c)[n-1][0],pictureURL=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL('img/nightguard/'+n+'.webp?v=8',BASE).href;
   const save=()=>{if(J)J.save();else ls.set(own)};
   const myName=()=>String(J&&J.name?J.name():P().name||"Guard").slice(0,14);
   const myPid=(()=>{try{let v=localStorage.getItem("ng-pid");if(!v){v="u"+Math.random().toString(36).slice(2,9);localStorage.setItem("ng-pid",v)}return v}catch(e){return"u"+Math.random().toString(36).slice(2,9)}})();
@@ -95,7 +95,7 @@ export async function start(el,opts={}){
     page("extras","Extras",`<div class="cast">${IDS.map(id=>`<div class="card"><div class="tt" data-c="${id}" role="img" aria-label="${BIO[id][0]}, turning"></div><b>${BIO[id][0]}</b><br>${BIO[id][1]}<div class="row"><button data-hear="${id}">Hear it</button><button data-see="${id}">Attack</button></div></div>`).join("")}</div>${p.ch>1?`<h2>The toys</h2><div class="cast">${M.TOYS.map((id,i)=>isOpen(2,i+1)?`<div class="card"><div class="tt one" style="background-image:url(${pictureURL("P_"+id+[2,0,6][i])})" role="img" aria-label="${BIO2[id][0]}"></div><b>${BIO2[id][0]}</b><br>${BIO2[id][1]}<div class="row"><button data-hear="${id}">Hear it</button><button data-see="${id}">Attack</button></div></div>`:`<div class="card">Not delivered yet.</div>`).join("")}</div>`:""}${p.ch>2?`<h2>The family</h2><div class="cast">${["silas","elizabeth"].map((id,i)=>face3(id,isOpen(3,i+1))).join("")}</div>`:""}${p.ch>3?`<h2>His company</h2><div class="cast">${D.CAST4.map((id,i)=>face3(id,isOpen(4,i+1))).join("")}${face3("hush",isOpen(4,2))}</div>`:""}${p.ch>5?`<h2>Who lives with you</h2><div class="cast">${["static","coat","lodger","neigh"].map((id,i)=>face3(id,isOpen(6,i+1))).join("")}</div>`:""}<h2>Discoveries ${p.found.length} of ${[6,13,18,28,31,36][Math.min(6,p.ch)-1]}</h2>${[STORY,STORY2,STORY3,STORY4,STORY5,STORY6].slice(0,Math.max(1,p.ch)).map((L,c)=>L.map((s,i)=>`<div class="card">${p.found.includes(FI[c]+i+1)?`<b>${s[0]}</b><br>${s[1]}`:`Locked. Survive ${c?"Chapter "+(c+1)+", ":""}${NT(c+1)} ${i+1}.`}</div>`).join("")).join("")}<h2>The pier</h2><div class="card map" style="position:static;width:100%;height:300px">${chart("")}</div><h2>Your record</h2><div class="card">Shifts ${c.g||0} · Sunrises ${c.w||0} · Visits blocked ${c.block||0}</div><h2>Badges</h2><div class="card">${ACH.map(a=>`${p.a[a[0]]?"●":"○"} <b>${a[1]}</b> · ${a[2]}`).join("<br>")}</div><h2>Monitor</h2><div class="row">${LOOKS.map(t=>`<button data-look="${t[0]}" class="${p.set.look===t[0]?"on":""}${t[2]&&!p.a[t[2]]?" no":""}">${t[1]}${t[2]&&!p.a[t[2]]?`<small>Survive one shift</small>`:""}</button>`).join("")}</div><h2>Pairs</h2><div class="card" data-board="duo">Loading…</div><h2>Solo</h2><div class="card" data-board="solo">Loading…</div>`);
     all("[data-look]").forEach(b=>tap(b,()=>{const t=LOOKS.find(l=>l[0]===b.dataset.look);if(t[2]&&!p.a[t[2]])return note("Survive one shift first.");p.set.look=t[0];save();all("[data-look]").forEach(x=>x.classList.toggle("on",x===b))}));
     all("[data-hear]").forEach(b=>tap(b,()=>{const id=b.dataset.hear;if(D.RULE[id]){X.S.deep(id,0,1);return note(SUB3[id])}const sd=["patch","spindle","knell"].includes(id)?"R":"W";X.S.warn(id,sd);note(SUB.warn({who:id,side:sd}))}));all("[data-see]").forEach(b=>tap(b,()=>ask("This plays a loud jumpscare. Ready?",async()=>{const id=b.dataset.see;if(await ready(Array.from({length:8},(_,i)=>"s_"+id+i),"Winding it up")){X.wake();await X.loadBoo([id],BASE);breach(id,extras)}})));
-    all("[data-c]").forEach(n=>{n.style.backgroundImage=`url("${globalThis.NG_PACK&&NG_PACK["u_"+n.dataset.c]||new URL("img/nightguard/u_"+n.dataset.c+".webp?v=7",BASE)}")`;n.style.backgroundSize="800% 100%"});all("[data-board]").forEach(n=>board(n,n.dataset.board))}
+    all("[data-c]").forEach(n=>{n.style.backgroundImage=`url("${globalThis.NG_PACK&&NG_PACK["u_"+n.dataset.c]||new URL("img/nightguard/u_"+n.dataset.c+".webp?v=8",BASE)}")`;n.style.backgroundSize="800% 100%"});all("[data-board]").forEach(n=>board(n,n.dataset.board))}
   async function board(box,kind){try{const l=await N.board(kind);if(box.isConnected)box.innerHTML=l.length?l.map((r,i)=>`${i+1}. ${esc(r.names)} · ${(r.ch|0)>1?"Ch "+(r.ch|0)+" ":""}Night ${r.night|0} · ${r.hour>=6?(r.power|0)+"% left":"reached "+((r.hour|0)||12)+" AM"}`).join("<br>"):"Nobody yet. Be the first."}catch(e){if(box.isConnected)box.textContent="The board opens on the Judos site, online."}}
 
   /* ---------- two guards ---------- */
@@ -249,14 +249,14 @@ export async function start(el,opts={}){
     /* a slow phone gets a slightly softer picture instead of a slideshow */
     if(real>.045&&real<.3)slow++;else if(slow>0)slow-=.25;if(slow>50&&q>.5){q*=.8;slow=0}
     if(!V.size(q))return;const o=view();
-    if(scare){const s=(n-scare.t0)/1000;if(s<1.15)V.scare(scare.who,s,t,o);else{const f=scare.done;V.black();scare=null;f()}}
+    if(scare){const s=(n-scare.t0)/1000;if(s<1.55)V.scare(scare.who,s,t,o);else{const f=scare.done;V.black();scare=null;f()}}
     else if(g&&g.deep){const q=g.p[mine()]?mine():0;if(g.mz){if(!paused)mazeWalk(dt,n);V.maze(g,t,q,{...o,sub:paused?0:Math.min(1,acc*10),pitch:mv.pit,dist:mv.dist})}else V.deep(g,t,pan,{...o,sub:paused?0:Math.min(1,acc*10)},q);overlay(1);X.ambient(D.isQuiet(g)?null:g.mz?g.ch===6?null:g.ch===3?"09":"01":"05");deepEvents();refresh();phone();if(g&&g.result)finish()}
     else if(g){const box=innerHeight>innerWidth?[0,0,1,.34]:[0,0,Q.map?Q.map.getBoundingClientRect().left/innerWidth:.64,1],up=V.shift(g,t,pan,camsUp(),{...o,prop:prop(),look:look&&look.cam===g.cam?look.v:null},box);overlay(up);X.ambient(up>.5?g.cam:null);events();refresh();phone();if(g&&g.result)finish()}
     else{overlay(1);if(["title","nights","brief","set","custom","multi","room","extras"].includes(screen))V.title(t,o);else V.black();if(screen==="extras")for(const c of all("[data-c]")){const k=c._k!=null?c._k:o.still?0:Math.floor(t*3.5)%8;c.style.backgroundPosition=(k/7*100)+"% 0"}}}
   /* keeps a shared shift honest when the referee's phone stops drawing */
   const beat=setInterval(()=>{if(g&&!g.result&&duo()&&lobby.auth&&!paused&&document.hidden){const n=performance.now();acc+=Math.min(3,(n-last)/1000);last=n;while(acc>=M.DT&&!g.result){M.step(g);acc-=M.DT}sendState();if(g.result)finish()}},500);
 
-  function breach(who,done){if(who==="water")who="elizabeth";X.hush();X.S.attack(who);buzz([90,30,160]);show("boo","",true);scare={who,t0:performance.now(),done}}
+  function breach(who,done){if(who==="water")who="elizabeth";V.snap();X.hush();X.S.attack(who);buzz([90,30,160]);show("boo","",true);scare={who,t0:performance.now(),done}}
   const p5clear=gm=>{const p=P();if(p.cp&&p.cp.n===gm.night){p.cp=null;save()}return true};
   function finish(){const r=g.result,m=match,gm=g;if(duo()&&lobby.auth)net.send("s",{g:{...gm,log:[]},mid:m.mid,term:lobby.term,roles:lobby.roles});g=null;match=null;X.hush();X.duck(false);
     const pay=settle(gm,m);if(r.win){X.S.dawn();if(gm.ch===5&&p5clear(gm))0;if((gm.ch===4&&gm.night===10||gm.ch===5&&gm.night===3||gm.ch===6&&gm.night===5)&&!document.hidden)return story2(gm.ch+1,()=>results(gm,m,pay),true);return results(gm,m,pay)}if(document.hidden)return results(gm,m,pay);breach(r.state==="followed"?"nsilas":gm.ch===3&&r.who==="brass"?"xbrass":r.who,()=>results(gm,m,pay))}
@@ -293,6 +293,6 @@ export async function start(el,opts={}){
   if(opts.debug)window.__ng={get g(){return g},set pan(v){pan=v},get pan(){return pan},M,V,layout,force:(id,s,n)=>M.force(g,id,s,n),cam:r=>{g.cam=r},get net(){return net},get lobby(){return lobby},get q(){return q}};
   return{stop}}
 
-export async function open(J){if(document.getElementById("ng"))return;if(!document.getElementById("ng-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ng-css";l.rel="stylesheet";l.href=new URL("./nightguard.css?v=11",BASE);l.onload=l.onerror=r;document.head.append(l)});
+export async function open(J){if(document.getElementById("ng"))return;if(!document.getElementById("ng-css"))await new Promise(r=>{const l=document.createElement("link");l.id="ng-css";l.rel="stylesheet";l.href=new URL("./nightguard.css?v=12",BASE);l.onload=l.onerror=r;document.head.append(l)});
   const el=document.createElement("div");el.id="ng";el.style.zIndex=9000;document.body.append(el);document.body.classList.add("yk-open");/* the picture fills the whole phone, also beside the camera; Judos gets its own edges back afterwards */const vm=document.querySelector("meta[name=viewport]"),vw=vm&&vm.content,H=document.documentElement,bg=[H.style.background,document.body.style.background];if(vm&&!/viewport-fit/.test(vw))vm.content=vw+", viewport-fit=cover";H.style.background=document.body.style.background="#020805";let a=null;const back=()=>{if(J.closeMe===close)J.closeMe=null;el.remove();if(vm)vm.content=vw;[H.style.background,document.body.style.background]=bg;document.body.classList.remove("yk-open");J.onClose&&J.onClose()},close=()=>{a&&a.stop();back()};J.closeMe=close;const aj=J.autoJoin&&J.autoJoin.g==="nightguard"?J.autoJoin.c:"";if(aj)J.autoJoin=null;
   try{a=await start(el,{J,room:aj&&aj.toUpperCase(),onBack:back})}catch(e){back();throw e}}

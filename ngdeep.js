@@ -2,8 +2,8 @@
    Chapter 4 is one room with four spots, and you can only stand at one.
    C is the middle, W and E the two sides (the same wall, mirrored), S the way in behind you. No screen, no sound: one plain object,
    fixed ticks of 0.1 s, everything seeded, like ngsim.js. Two guards may share a room; each has a place and a pair of hands. */
-import {NIGHTS5,new5,step5} from "./ng5.js?v=11";
-import {NIGHTS6,new6,step6,door6} from "./ng6.js?v=11";
+import {NIGHTS5,new5,step5} from "./ng5.js?v=12";
+import {NIGHTS6,new6,step6,door6} from "./ng6.js?v=12";
 export {NIGHTS5,NIGHTS6};
 export const SPOTS=["C","W","E","S"];
 export const NIGHTS3=[["The Salvage Hook"],["The Bell Keeper"],["Heavy Stairs"],["Three Knocks"],["High Tide"]];

@@ -1,7 +1,7 @@
 /* THE NIGHT GUARD · chapter 6, Home. Five nights in your own flat. Hush lives on silence, so the house has to stay loud:
    every machine that makes a sound runs down and has to be started again. Everybody else in here has one rule.
    Same ticks, same seeds, same legs as the corridors in ngdeep.js. For one player. */
-import {rnd,emit,cell,flood,clear,walk,lurk,tread,caught,atPump} from "./ngdeep.js?v=11";
+import {rnd,emit,cell,flood,clear,walk,lurk,tread,caught,atPump} from "./ngdeep.js?v=12";
 export const NIGHTS6=[["Snow"],["Four Coats"],["Under the Bed"],["A Knock at Three"],["A Quiet House"]];
 const fl=Math.floor,PI=Math.PI,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const turn=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d};

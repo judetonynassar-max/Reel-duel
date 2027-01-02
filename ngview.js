@@ -1,11 +1,11 @@
 /* THE NIGHT GUARD · the picture. Every room, creature and breach was modelled and path-traced for this game (tools/nightguard); here the renders become a place:
    the booth is a panorama you turn your head in, with doors, lamps and visitors laid in exactly where they belong; the cameras get their green tape look.
    One small WebGL canvas, a handful of pictures, so a phone hardly works for it. */
-import {shots,stance,riders,hushAt} from "./ngsim.js?v=11";
-import {BOX,SPR,MECH} from "./ngpics.js?v=11";
-import {DBOX} from "./ngdeeppics.js?v=11";
-import {sights,pictures} from "./ngdeep.js?v=11";
-import {under6} from "./ng6.js?v=11";
+import {shots,stance,riders,hushAt} from "./ngsim.js?v=12";
+import {BOX,SPR,MECH} from "./ngpics.js?v=12";
+import {DBOX} from "./ngdeeppics.js?v=12";
+import {sights,pictures} from "./ngdeep.js?v=12";
+import {under6} from "./ng6.js?v=12";
 const VS="attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 const HEAD=`precision highp float;varying vec2 v;uniform vec2 uRes;uniform float uT,uCalm,uStill;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -149,8 +149,12 @@ vec3 drop(vec2 p,float t,float s){p*=s;vec2 g=vec2(1.,.32);vec2 id=floor(p*g+vec
 void main(){float ra=uRes.x/uRes.y,ia=uImg.x/uImg.y;vec2 u=v-.5;if(ra>ia)u.y*=ia/ra;else u.x*=ra/ia;u=u/uZoom+.5;vec2 q=v*vec2(ra,1.);float t=uStill>.5?4.:uT;vec3 d=drop(q,t,9.)+drop(q+3.,t*.8,15.)+drop(q+7.,t*.6,24.)*.6;u-=d.xy*.05;
 vec3 o=mix(texture2D(tBase,u).rgb,texture2D(tA,u).rgb,uA);float fl=uCalm>.5?1.:1.-.16*step(.96,h1(vec2(floor(uT*11.),5.)));o*=fl;o+=vec3(.5,.65,.6)*d.z*.05*(1.+d.y);
 float lum=dot(o,vec3(.36,.48,.16));o=mix(o,vec3(.16,.95,.45)*pow(lum,.85)*1.15,.34);o+=(grain(gl_FragCoord.xy*.6,uT)-.5)*.06;o*=.93+.07*sin(gl_FragCoord.y*2.1);vec2 c=v*2.-1.;o*=1.-.3*dot(c*c,c*c)*.5;gl_FragColor=vec4(o,1.);}`,
-scare:HEAD+`uniform sampler2D tBase;uniform float uZoom,uK;uniform vec2 uSway,uImg;
-void main(){float ra=uRes.x/uRes.y;vec2 u=v-.5;if(ra>1.)u.y=u.y/ra+.085;else u.x*=ra;u=u/uZoom+.5+uSway;vec2 r=(u-.5)*.018*uK;vec3 o=vec3(0.);for(int i=0;i<4;i++){float f=float(i)/3.;o+=vec3(texture2D(tBase,u-r*(f+.35)).r,texture2D(tBase,u-r*f).g,texture2D(tBase,u+r*(.35-f)).b);}o*=.25;o=pow(o,vec3(.86))*1.22;o+=(grain(gl_FragCoord.xy*.5,uT)-.5)*.12;vec2 c=v*2.-1.;o*=1.-.45*dot(c,c)*.5;gl_FragColor=vec4(o,1.);}`};
+scare:HEAD+`uniform sampler2D tBase,tRoom;uniform float uAng,uS,uWh,uSt,uK,uHas,uRm;uniform vec2 uOff;
+vec4 body(vec2 p){p-=uOff;float c=cos(uAng),s=sin(uAng);p=mat2(c,-s,s,c)*p/uS;vec2 u=p+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.);return texture2D(tBase,u)*smoothstep(0.,.07,u.x)*smoothstep(1.,.93,u.x)*smoothstep(1.,.95,u.y)*uHas;}
+void main(){vec2 p=(v-.5)*uRes/min(uRes.x,uRes.y);/* the room he comes out of, still there behind him */vec2 rs=vec2(sin(uT*61.),cos(uT*53.))*.006*uK;vec3 o=texture2D(tRoom,(v-.5)*(1.-.05*uK)+.5+rs).rgb*1.15*uRm;
+ vec2 r=p*.016*uK;vec4 a=body(p-r),b=body(p),c=body(p+r),d=body(p+vec2(.0,.022*uK));float al=max(b.a,(a.a+c.a+d.a)*.333);vec3 k=vec3(a.r,b.g,c.b)*.72+d.rgb*.28;o=o*(1.-al)*(1.-.35*smoothstep(.9,.2,length(p)))+pow(k,vec3(.86))*1.3;
+ o+=(grain(gl_FragCoord.xy*.5,uT)-.5)*.12;vec2 q=v*2.-1.;o*=1.-.22*dot(q,q);
+ /* the picture breaks */float n=h1(vec2(floor(gl_FragCoord.x*.16),floor(gl_FragCoord.y*.5))+floor(uT*30.)*vec2(3.1,7.7)),bar=step(.86,h1(vec2(floor(v.y*9.+uT*7.),floor(uT*16.))));o=mix(o,vec3(.62,.68,.66)*pow(n,2.2)+vec3(.85)*bar*uWh,uSt);o=mix(o,vec3(1.),uWh*(1.-uSt));gl_FragColor=vec4(o,1.);}`};
 const RETL=0;
 const SW={"01":.1,"04":.07,"12":.12,"13":.06,"14":.05};
 export function makeView(canvas,base){
@@ -161,10 +165,10 @@ export function makeView(canvas,base){
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
   init();
   const onLost=e=>{e.preventDefault();lost=true},onBack=()=>{lost=false;init()};canvas.addEventListener("webglcontextlost",onLost);canvas.addEventListener("webglcontextrestored",onBack);
-  const url=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL("img/nightguard/"+n+".webp?v=7",base).href;
+  const url=n=>globalThis.NG_PACK&&NG_PACK[n]||new URL("img/nightguard/"+n+".webp?v=8",base).href;
   /* each picture is tried three times, so one lost packet does not lose a creature */
   function load(n,tries=3){if(imgs.has(n))return Promise.resolve(imgs.get(n));if(wait.has(n))return wait.get(n);const p=new Promise((ok,no)=>{const go=i=>{const m=new Image();m.decoding="async";m.onload=()=>{imgs.set(n,m);wait.delete(n);ok(m)};m.onerror=()=>{if(i<tries)setTimeout(()=>go(i+1),500*i);else{wait.delete(n);no(new Error("A picture did not load. Check your internet."))}};m.src=url(n)+(i>1&&!globalThis.NG_PACK?"&t="+i:"")};go(1)});wait.set(n,p);return p}
-  function T(n){const m=imgs.get(n);if(!m){load(n).catch(()=>{});return null}let t=tex.get(n);if(!t){t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const al=SPR[n]||/^[HJV]_[a-z]+\d$|^N_props$/.test(n)?gl.RGBA:gl.RGB;gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,al===gl.RGBA);gl.texImage2D(gl.TEXTURE_2D,0,al,al,gl.UNSIGNED_BYTE,m);for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex.set(n,t);
+  function T(n){const m=imgs.get(n);if(!m){load(n).catch(()=>{});return null}let t=tex.get(n);if(!t){t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const al=SPR[n]||/^[HJV]_[a-z]+\d$|^N_props$|^s_[a-z]+\d$/.test(n)?gl.RGBA:gl.RGB;gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,al===gl.RGBA);gl.texImage2D(gl.TEXTURE_2D,0,al,al,gl.UNSIGNED_BYTE,m);for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex.set(n,t);
       if(tex.size>84){const k=tex.keys().next().value;gl.deleteTexture(tex.get(k));tex.delete(k)}}else{tex.delete(n);tex.set(n,t)}return t}
   let cur,unit;const use=k=>{cur=prog[k];unit=0;gl.useProgram(cur.p)},loc=n=>{let l=cur.u.get(n);if(l===undefined){l=gl.getUniformLocation(cur.p,n);cur.u.set(n,l)}return l};
   const f=(n,...a)=>gl["uniform"+a.length+"f"](loc(n),...a);
@@ -240,7 +244,13 @@ export function makeView(canvas,base){
       return sm.up},
     title(t,o){gl.viewport(0,0,W,H);use("title");common(W,H,t,o);const p=H>W?"p":"l";pic("tBase","t_"+p+"0","t_l0");const look=V.ready("t_"+p+"1")&&!o.still?Math.max(0,Math.min(1,(Math.sin(t*.42)-.62)*9)):0;pic("tA","t_"+p+"1","t_"+p+"0","t_l0");f("uA",look);f("uImg",p==="p"?900:1600,p==="p"?1600:900);f("uZoom",o.still?1.01:1.04+.012*Math.sin(t*.13));quad()},
     /* k: 0 to 1 over the whole breach */
-    scare(who,sec,t,o){gl.viewport(0,0,W,H);use("scare");common(W,H,t,o);const fr=o.still?7:Math.max(0,Math.min(7,Math.floor((sec-.12)/.42*8))),hold=Math.max(0,sec-.55);pic("tBase","s_"+who+fr,"s_"+who+"7","s_"+who+"0");const a=o.still||o.calm?0:.02+.02*Math.min(1,hold*4);f("uSway",(Math.sin(t*71)+Math.sin(t*43))*a*.5,Math.sin(t*59)*a);f("uImg",600,600);f("uZoom",1.02+hold*.35);f("uK",o.still?0:1+hold*3);quad()},
+    /* the last picture of the room stays behind whoever jumps out of it */
+    snap(){try{const x=sm.room=sm.room&&sm.roomGl===prog?sm.room:gl.createTexture();sm.roomGl=prog;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,x);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,H,0);for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)}catch(e){sm.room=null}},
+    /* up into the picture, two bites, the third one is for you, and the picture breaks. Eight pictures are one bite; the second bite leans the other way */
+    scare(who,sec,t,o){gl.viewport(0,0,W,H);use("scare");common(W,H,t,o);const still=o.still,c=Math.max(0,sec-.10)/.4,cy=still?0:Math.min(2,Math.floor(c)),u=still?.3:cy===2?Math.min(.42,(c-2)*1.1):c%1,fr=Math.min(7,Math.floor(u*8)),b=Math.sin(Math.min(1,u*1.25)*Math.PI),up=still?1:1-Math.pow(1-Math.min(1,sec/.15),3),eat=still?0:Math.max(0,c-2.1),n="s_"+who+fr;
+      pic("tBase",n,"s_"+who+"0","s_"+who+"7");gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,sm.room&&sm.roomGl===prog?sm.room:null);gl.uniform1i(loc("tRoom"),unit++);f("uRm",sm.room&&sm.roomGl===prog?1:0);f("uHas",V.ready(n)||V.ready("s_"+who+"0")?1:0);
+      const a=still||o.calm?0:1,big=(W>H?1.62:1.95)*(1+.10*c+.10*b+eat*eat*9);f("uS",big);f("uOff",(a*(Math.sin(t*71)+Math.sin(t*43))*.012+(cy===1?-.05:.04)*b),(W>H?-.20:-.10)-(1-up)*1.5+a*Math.sin(t*59)*.014+eat*.5);f("uAng",(cy===1?.72*b:0)+a*Math.sin(t*37)*.035);f("uK",still?0:o.calm?.4:1);
+      const end=sec-1.05;f("uWh",end>0&&!still&&!o.calm?Math.max(0,1-end/.16):0);f("uSt",end>.05?still||o.calm?.55:1:0);quad()},
     black(){gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)},
     reset(){Object.assign(sm,{lw:0,le:0,bw:0,be:0,bl:0,up:0,gl:0,fk:0,key:""})},
     dispose(){canvas.removeEventListener("webglcontextlost",onLost);canvas.removeEventListener("webglcontextrestored",onBack);const x=gl.getExtension("WEBGL_lose_context");x&&x.loseContext();imgs.clear()}};

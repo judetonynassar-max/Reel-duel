@@ -1,8 +1,8 @@
 /* THE NIGHT GUARD · chapter 5, The Way Out. Three levels, each in stages; whoever is caught starts again at the last stage.
    1 the hay field and the tunnel, 2 the pavilion of chapter 1 on the night it all happened, 3 the toy exchange seen from inside a mask.
    Same ticks, same seeds, same legs as the corridors in ngdeep.js. Alone only: this walk is not made for two. */
-import {rnd,emit,cell,flood,clear,route,walk,plan,beside,spare,lurk,tread,shone,sees,caught,atPump,STEP} from "./ngdeep.js?v=11";
-import {ROOMS,LINKS} from "./ngsim.js?v=11";
+import {rnd,emit,cell,flood,clear,route,walk,plan,beside,spare,lurk,tread,shone,sees,caught,atPump,STEP} from "./ngdeep.js?v=12";
+import {ROOMS,LINKS} from "./ngsim.js?v=12";
 export const NIGHTS5=[["The Hay Field"],["14 September"],["Number 403"]];
 export const STAGES={1:["field","chase","nest"],2:["sneak","parade","lift"],3:["phones","noise"]};
 export const SUITS=["brass","patch","pearl"];
