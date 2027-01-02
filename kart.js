@@ -1768,7 +1768,7 @@ function buildRamp(tr,f,G){const {N,W,TX,TZ}=tr,i0=f.i,seg=Math.max(.5,Math.hypo
 function padFlash(){try{const d=document.createElement("div");d.className="yk-padfl";document.body.appendChild(d);setTimeout(()=>d.remove(),320)}catch(e){}}
 function addSolid(tr,x,z,r){(tr.solids||(tr.solids=[])).push({x,z,r})}
 function indexSolids(tr){const {N,P,W}=tr,sh=tr.th.sh||0;tr.solidAt=new Array(N).fill(null);(tr.solids||[]).forEach(o=>{for(let j=0;j<N;j++){const q=P[j];if(Math.hypot(q.x-o.x,q.z-o.z)<W[j]/2+sh+o.r+4)(tr.solidAt[j]||(tr.solidAt[j]=[])).push(o)}})}
-function trackClear(tr,x,z,m){const {N,P,W}=tr,sh=tr.th.sh||0;if(tr.cuts)for(const c of tr.cuts){const dx=c.B.x-c.A.x,dz=c.B.z-c.A.z,t=Math.max(0,Math.min(1,((x-c.A.x)*dx+(z-c.A.z)*dz)/(c.len*c.len)));if(Math.hypot(x-(c.A.x+dx*t),z-(c.A.z+dz*t))<c.cw/2+m+3)return false}for(let j=0;j<N;j+=2){const q=P[j];if(Math.hypot(q.x-x,q.z-z)<W[j]/2+sh+1.5+m)return false}return true}
+function trackClear(tr,x,z,m){const {N,P,W}=tr,sh=tr.th.sh||0;if(tr.cuts)for(const c of tr.cuts){const dx=c.B.x-c.A.x,dz=c.B.z-c.A.z,t=Math.max(0,Math.min(1,((x-c.A.x)*dx+(z-c.A.z)*dz)/(c.len*c.len)));if(Math.hypot(x-(c.A.x+dx*t),z-(c.A.z+dz*t))<c.cw/2+m+3)return false}for(let j=0;j<N;j+=2){const q=P[j],r=W[j]/2+sh+1.5+m,dx=q.x-x,dz=q.z-z;if(r>0&&dx*dx+dz*dz<r*r)return false}return true}
 function objRadius(o){const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return 1;const sx=b.max.x-b.min.x,sz=b.max.z-b.min.z;return Math.min(40,Math.max(sx,sz)/2)}
 function liven(tr){const {N,P,TX,TZ,W,th,group:G}=tr,sh=th.sh||0,R=rng("live"+tr.ti),A=tr.alive=[];const edgeVoid=th.edge==="void";
   const rot=i=>-Math.atan2(TZ[i],TX[i])+Math.PI/2;
