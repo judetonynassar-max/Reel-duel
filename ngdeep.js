@@ -2,8 +2,9 @@
    Chapter 4 is one room with four spots, and you can only stand at one.
    C is the middle, W and E the two sides (the same wall, mirrored), S the way in behind you. No screen, no sound: one plain object,
    fixed ticks of 0.1 s, everything seeded, like ngsim.js. Two guards may share a room; each has a place and a pair of hands. */
-import {NIGHTS5,new5,step5} from "./ng5.js?v=10";
-export {NIGHTS5};
+import {NIGHTS5,new5,step5} from "./ng5.js?v=11";
+import {NIGHTS6,new6,step6,door6} from "./ng6.js?v=11";
+export {NIGHTS5,NIGHTS6};
 export const SPOTS=["C","W","E","S"];
 export const NIGHTS3=[["The Salvage Hook"],["The Bell Keeper"],["Heavy Stairs"],["Three Knocks"],["High Tide"]];
 export const NIGHTS4=[["The Scrape"],["Porcelain"],["Loose Change"],["Breath on Iron"],["Above the Ring"],["Under the Boards"],["The Open Lid"],["Heavy Chain"],["Black Lace"],["The Last Show"]];
@@ -27,10 +28,10 @@ export function emit(g,k,o){g.ev.push({n:++g.n,k,...o});if(g.ev.length>18)g.ev.s
 const hour=g=>g.k*6/g.end,man=()=>({at:"C",to:"",t:0,d:0,hand:"",h:0,lamp:false});
 
 export function newGame(c,RULES){
-  const ch=c.ch>3?c.ch:3,N=ch===5?NIGHTS5:ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[300,330,360][Math.min(2,night-1)]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
+  const ch=c.ch>3?c.ch:3,N=ch===6?NIGHTS6:ch===5?NIGHTS5:ch===4?NIGHTS4:NIGHTS3,night=Math.max(1,Math.min(N.length,c.night||1)),g={v:RULES,ch,deep:true,night,seed:(c.seed>>>0)||1,rs:(c.seed>>>0)||1,k:0,end:up(c.dur||[300,330,360][Math.min(2,night-1)]),unlimited:!!c.unlimited,custom:false,duo:!!c.duo,
     power:100,dead:0,monitor:false,cam:"14",want:{W:0,E:0},bar:{W:0,E:0},off:[],fault:{},load:[],wet:{W:0,E:0},th:{},p:[man()],acts:[],rest:{},last:"",lastSide:"",next:0,sent:0,ev:[],n:0,log:[],result:null,blocked:0,closures:0,closest:null,first:0,hush:null};
   for(let i=0;i<6;i++)rnd(g);
-  if(ch===5){new5(g,c);return g}
+  if(ch===6){new6(g);return g}if(ch===5){new5(g,c);return g}
   if(ch===3){enter(g,digShip(g));/* somebody else is down there. Some nights, for two or three seconds */g.hush=rnd(g)<.5?{at:Math.round(g.end*(.3+rnd(g)*.45)),k:0,until:0,x:0,y:0}:null}
   else{g.next=up(night===1?42:30+rnd(g)*8);g.spring={latchW:[0,0],latchE:[0,0],cloth:[0,0],lid:[0,0]};g.fake=up(20+rnd(g)*10);g.dark=0;g.mir=Math.round(g.end*(.38+rnd(g)*.14));
     const q=[0,1,1,2,2,2,3,3,3,4][night-1];g.hush={d:0,away:0,see:0,k:0,until:0,bad:0,plan:Array.from({length:q},(_,i)=>Math.round(g.end*(.22+.6*(i+.2+rnd(g)*.6)/q)))};if(night===10)g.hush.plan.push(Math.round(g.end*(5.25/6)),Math.round(g.end*(5.65/6)))}
@@ -49,7 +50,7 @@ function startled(g){const h=g.hush;if(g.k-h.k<12||h.bad)return;h.bad=1;h.d++;em
 export function act(g,a,v,who=0){const p=g.p[Math.min(who,g.p.length-1)];if(g.result||!p)return false;
   if(quiet(g)&&(a==="go"||a==="touch"||v)){startled(g);if(a==="touch")return true}
   if(a==="touch")return false;
-  if(g.mz){const m=g.mz;if(a==="pos"){if(Array.isArray(v)&&v.every(Number.isFinite)&&!cell(m,fl(v[0]),fl(v[1]))){[p.x,p.y,p.a]=v}return true}if(a==="torch"){v=!!v&&(m.bat>0||g.unlimited);if(p.torch!==v){p.torch=v;emit(g,"torch",{on:v})}return true}if(a==="crank"){const i=atPump(g,p);if(v&&i>=0&&m.ob&&p.hand!=="crank")emit(g,"grab",{});if(v&&(i<0||m.pc[i])){emit(g,"refuse");return false}if(v&&!p.hand&&m.kind==="ship")emit(g,"pump",{});p.hand=v?"crank":"";return true}return false}
+  if(g.mz){const m=g.mz;if(a==="door"&&g.ch===6)return door6(g,!!v);if(a==="pos"){if(Array.isArray(v)&&v.every(Number.isFinite)&&!cell(m,fl(v[0]),fl(v[1]))){[p.x,p.y,p.a]=v}return true}if(a==="torch"){v=!!v&&(m.bat>0||g.unlimited);if(p.torch!==v){p.torch=v;emit(g,"torch",{on:v})}return true}if(a==="crank"){const i=atPump(g,p);if(v&&i>=0&&m.ob&&p.hand!=="crank")emit(g,"grab",{});if(v&&(i<0||m.pc[i])){emit(g,"refuse");return false}if(v&&!p.hand&&m.kind==="ship")emit(g,"pump",{});p.hand=v?"crank":"";return true}return false}
   if(a==="go"){if(!SPOTS.includes(v)||p.to===v||!p.to&&p.at===v)return false;if(p.to){/* turning round halfway costs what you already ran */const back=p.t;if(v===p.at){p.at=p.to;p.to=v;p.t=p.d-back;return true}return false}drop(g,p);p.lamp=false;p.to=v;p.t=0;p.d=runTime(p.at,v);emit(g,"run",{to:v,who});return true}
   if(a==="lamp"&&g.ch===4){v=!!v;if(v&&g.power<=0&&!g.unlimited){emit(g,"refuse");return false}if(p.lamp!==v){p.lamp=v;emit(g,"lamp",{on:v})}return true}
   if(!v){if(p.hand===a)drop(g,p);return true}
@@ -98,7 +99,7 @@ function ring(g){const h=g.hush,n=g.night;
   if(r.hand!=="lamp"&&spr(g,r.hand,s)[1]){g.next=g.k+6;return}
   const due=DUE4[n-1]+(!g.sent?20:0)+(r.flash?8:0);g.sent++;g.next=g.k+GAP4[n-1]+Math.round(rnd(g)*50);if(n===10&&hour(g)>=5)g.fake=g.k+8;come(g,id,s,due)}
 
-export function step(g){if(g.result)return g;if(g.ch===5)return step5(g);if(g.mz&&g.mz.kind==="mir"){mirrors(g);return g}g.k++;if(g.k>=g.end){g.result={win:true,k:g.k,power:g.power};emit(g,"dawn");return g}
+export function step(g){if(g.result)return g;if(g.ch===5)return step5(g);if(g.ch===6)return step6(g);if(g.mz&&g.mz.kind==="mir"){mirrors(g);return g}g.k++;if(g.k>=g.end){g.result={win:true,k:g.k,power:g.power};emit(g,"dawn");return g}
   if(g.ch===3){ship(g);return g}
   for(const p of g.p)if(p.to&&++p.t>=p.d){p.at=p.to;p.to="";p.t=0;emit(g,"land",{to:p.at})}
   ring(g);if(g.result)return g;

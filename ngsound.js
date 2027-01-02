@@ -75,13 +75,18 @@ export const S={
   /* the whole world stops. Nothing is louder than that */
   d_quiet(){if(!A)return;const t=A.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(.0001,t,.06)},d_sound(){if(!A)return;const t=A.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(vol.master,t,.5)},
   blackout(){tone(400,2,{type:"sawtooth",g:.3,to:30});for(let i=0;i<3;i++)tone(70,.2,{type:"square",g:.3,at:2+i*.4})},
-  attack(){out&&(out.gain.cancelScheduledValues(A.currentTime),out.gain.setValueAtTime(vol.master,A.currentTime));noise(1.1,{f:900,q:.5,g:.9,bus:scare});tone(110,1.1,{type:"sawtooth",g:.6,to:520,bus:scare});tone(117,1.1,{type:"square",g:.4,to:480,bus:scare})},
+  attack(who){if(boo(who))return;out&&(out.gain.cancelScheduledValues(A.currentTime),out.gain.setValueAtTime(vol.master,A.currentTime));noise(1.1,{f:900,q:.5,g:.9,bus:scare});tone(110,1.1,{type:"sawtooth",g:.6,to:520,bus:scare});tone(117,1.1,{type:"square",g:.4,to:480,bus:scare})},
   dawn(){[523,659,784,1047].forEach((f,i)=>tone(f,.9,{type:"triangle",g:.22,at:i*.28}))},
   ping(){tone(880,.1,{g:.2});tone(1320,.12,{g:.18,at:.1})},hour(){tone(392,.8,{g:.2});tone(294,.9,{g:.15,at:.15})}};
 /* the room you are looking at has its own hum */
 export function ambient(room){if(!A)return;if(hum&&hum.room===room)return;if(hum){const h=hum;h.v.gain.setTargetAtTime(0,A.currentTime,.2);setTimeout(()=>h.s.stop(),900);hum=null}if(room==null)return;
   const s=A.createBufferSource(),b=A.createBiquadFilter(),v=A.createGain();s.buffer=nz;s.loop=true;b.type="bandpass";b.frequency.value=90+(+room)*70;b.Q.value=3+(+room)%4*3;v.gain.value=0;v.gain.setTargetAtTime(.09,A.currentTime,.3);s.connect(b);b.connect(v);v.connect(bed);s.start();hum={room,s,v}}
 /* a recorded voice goes through the same master volume as everything else */
+/* every character has an attack of its own (tools/nightguard/scares.py), already as loud as a file can be. They do not pass the limiter, which would press them flat */
+const BOO={};let now=null;
+export const booLevel=()=>Math.min(1,vol.master*vol.scare*1.75);
+export function loadBoo(ids,base){if(!A)return Promise.resolve();return Promise.all(ids.map(id=>BOO[id]||(BOO[id]=fetch(globalThis.NG_PACK&&NG_PACK["boo"+id]||new URL("audio/nightguard/boo_"+id+".mp3?v=1",base).href).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>A.decodeAudioData(b,y,n))).then(b=>BOO[id]={b}).catch(()=>{delete BOO[id]}))))}
+function boo(id){const q=BOO[id];if(!A||!q||!q.b)return false;try{now&&now.stop()}catch(e){}const s=A.createBufferSource(),v=A.createGain();s.buffer=q.b;v.gain.value=booLevel();if(vol.mono){v.channelCountMode="explicit";v.channelCount=1}s.connect(v);v.connect(A.destination);s.start();now=s;S.boo=id;return true}
 export function route(a){try{const s=A.createMediaElementSource(a),v=A.createGain();v.gain.value=1;s.connect(v);v.connect(out)}catch(e){}}
 export function say(text){try{const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=.8;u.volume=vol.master;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* the sea under everything; it keeps one level: it must never give anyone away */
@@ -89,3 +94,21 @@ export function sea(on){if(!A)return;if(on&&!surf){const s=A.createBufferSource(
 export function duck(on){if(A)bed.gain.setTargetAtTime(on?.5:1,A.currentTime,.15)}
 export const ctx=()=>A;export const voiceOut=()=>out;
 export const hush=()=>{sea(false);try{speechSynthesis.cancel()}catch(e){}ambient(null)};
+/* chapter 6. Every machine in the flat can be heard from every room; when they stop, there is nothing */
+const TUNE=[392,523,494,440,392,330,349,392,440,523,587,523,494,440,494,392],SLOW=[220,262,330,311,294,262,247,220,208,220,262,247];let n6=0;
+Object.assign(S,{
+  m_tv(p,g){for(let i=0;i<3;i++)noise(.5,{f:3200+Math.random()*2200,q:.6,g:.10*g,at:i*.33,pan:p});if(Math.random()<.5)for(let i=0;i<5;i++)tone(150+Math.random()*120,.12,{type:"sawtooth",g:.035*g,at:i*.17,pan:p})},
+  m_radio(p,g){const k=n6++%TUNE.length;tone(TUNE[k],.5,{type:"triangle",g:.11*g,pan:p});tone(TUNE[k]*1.5,.3,{type:"triangle",g:.035*g,at:.02,pan:p});tone(TUNE[k&12]/2,.5,{type:"triangle",g:.06*g,pan:p});noise(.5,{f:2400,q:1,g:.02*g,pan:p})},
+  m_record(p,g){const k=(n6>>1)%SLOW.length;tone(SLOW[k],.95,{type:"sawtooth",g:.03*g,to:SLOW[k]*.992,pan:p});tone(SLOW[k]*2,.9,{g:.06*g,to:SLOW[k]*2.01,pan:p});noise(.05,{f:3800,q:3,g:.07*g,at:Math.random()*.6,pan:p})},
+  m_washer(p,g){for(let i=0;i<2;i++){noise(.3,{f:150,q:1.3,g:.5*g,type:"lowpass",at:i*.42,pan:p});noise(.34,{f:900,q:1,g:.07*g,at:i*.42+.1,pan:p})}},
+  m_clock(p,g){for(let i=0;i<2;i++){tone(i?1900:2500,.03,{type:"square",g:.07*g,at:i*.5,pan:p});noise(.02,{f:4000,q:5,g:.12*g,at:i*.5,pan:p})}},
+  h_static(p,g){noise(.3,{f:4200,q:.6,g:.42*g,pan:p});for(let i=0;i<4;i++)tone(900+Math.random()*2600,.04,{type:"square",g:.10*g,at:i*.07,pan:p})},
+  h_neigh(p,g){noise(.16,{f:130,q:1.5,g:.9*g,type:"lowpass",pan:p});noise(.3,{f:600,q:6,g:.10*g,at:.2,pan:p})},h_lodger(p,g){for(let i=0;i<4;i++)noise(.09,{f:1500+i*220,q:7,g:.5*g,at:i*.09,pan:p})},h_coat(p,g){noise(1.1,{f:320,q:7,g:.5*g,pan:p})},
+  d_out6(){noise(1.2,{f:3800,q:.6,g:.5});tone(1000,.9,{g:.14});tone(60,1.5,{type:"sawtooth",g:.3,to:40,at:.5})},d_back6(){noise(.3,{f:4200,q:.7,g:.4});tone(2400,.3,{g:.1,to:200})},
+  d_stop6(p,g,e){if(e.id==="tv")tone(1400,.5,{g:.14,to:40});else for(let i=0;i<4;i++)tone(330-i*50,.28,{type:"triangle",g:.15-i*.03,to:260-i*50,at:i*.2})},d_weak6(p,g,e){for(let i=0;i<2;i++)tone(360,.18,{type:"triangle",g:.1,to:250,at:i*.25})},
+  d_start6(p,g,e){noise(.06,{f:1800,q:3,g:.4});tone(200,.5,{type:"triangle",g:.16,to:520});if(e.id==="clock")for(let i=0;i<14;i++)tone(i%2?1700:2100,.05,{type:"square",g:.09,at:i*.06})},
+  d_four6(){tone(98,2.4,{type:"sawtooth",g:.16,to:92});tone(104,2.4,{type:"sawtooth",g:.16,to:99});noise(1.3,{f:320,q:8,g:.3})},d_three6(){noise(.4,{f:1500,q:1,g:.3})},d_hall6(){tone(1500,.03,{type:"square",g:.2});tone(100,.9,{type:"sawtooth",g:.05})},
+  d_arm6(){for(let i=0;i<6;i++)noise(.08,{f:1300+i*200,q:7,g:.5,at:i*.08});tone(70,.7,{type:"sawtooth",g:.24,to:130})},d_under6(){noise(.5,{f:800,q:4,g:.4});noise(.2,{f:140,q:1,g:.9,type:"lowpass",at:.3})},
+  d_knock6(){for(let i=0;i<3;i++){noise(.1,{f:240,q:2.4,g:1,type:"lowpass",at:i*.3});tone(140,.12,{type:"triangle",g:.4,to:90,at:i*.3})}},d_peep6(){noise(.3,{f:900,q:6,g:.2})},d_nobody6(){noise(.2,{f:400,q:4,g:.14})},d_left6(){for(let i=0;i<5;i++)noise(.12,{f:150,q:1.5,g:.6-i*.11,type:"lowpass",at:i*.45})},
+  d_gift6(){this.d_take()},d_cut6(){noise(.3,{f:300,q:2,g:.7,type:"lowpass"});tone(220,.8,{type:"sawtooth",g:.14,to:40})},d_in6(){noise(1.4,{f:700,q:12,g:.4});tone(300,1.3,{type:"triangle",g:.08,to:420});noise(.3,{f:120,q:1,g:.9,type:"lowpass",at:1.3})},d_home6(){noise(.4,{f:160,q:1,g:.9,type:"lowpass"})},
+  d_hushing6(){tone(58,2.2,{g:.4,to:44})},d_silence6(){tone(7200,3.2,{g:.035});tone(44,3,{g:.6,to:36})},d_loud6(){for(let i=0;i<4;i++)tone([262,330,392,523][i],.2,{type:"triangle",g:.12,at:i*.07})},d_fuse6(){noise(.15,{f:1200,q:1,g:.9});for(let i=0;i<8;i++)tone(120-i*9,.22,{type:"sawtooth",g:.3-i*.03,at:.1+i*.17});noise(1,{f:150,q:1,g:.9,type:"lowpass",at:.2})}});

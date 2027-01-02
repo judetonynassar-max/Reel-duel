@@ -1,7 +1,7 @@
 /* THE NIGHT GUARD · the rules (v3: lobby on camera 14, inspection glass, no reports). No screen, no sound: one plain object in, fixed ticks
    of 0.1 s, everything seeded, so a shift can be replayed, tested, and handed whole to another phone. Times inside are whole ticks. */
-import * as D from "./ngdeep.js?v=10";
-export const RULES=7,TPS=10,DT=1/TPS,DUR=540;
+import * as D from "./ngdeep.js?v=11";
+export const RULES=8,TPS=10,DT=1/TPS,DUR=540;
 export const ROOMS={"01":["Performance Pavilion",50,27],"02":["Arcade Gallery",17,37],"03":["Carousel",83,37],"04":["Prize Booth",17,56],"05":["Birthday Banquet",83,56],"06":["Workshop",17,77],"07":["Western Corridor",17,96],"08":["Eastern Corridor",83,96],"09":["Basement",50,70],"10":["Aquarium",100,20],"11":["Maintenance",34,85],"12":["Rear Gallery",50,89],"13":["Electrical Room",67,80],"14":["Seaside Entrance",50,4],"15":["Sorting Gantry",50,47]};
 export const LINKS=["01-02","02-04","04-07","07-W","01-03","03-05","05-08","08-E","14-03","14-10","10-09","09-06","06-11","11-12","12-R","14-01","10-05","06-04","09-13","13-11"].map(s=>s.split("-"));
 export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pearl:{E:["14","03","05","08"],W:["14","03","05","10","09","06","04","07"]},patch:{R:["14","10","09","06","11","12"]},diver:{E:["14","10","05","08"],W:["14","10","09","06","04","07"]}};
@@ -9,19 +9,19 @@ export const ROUTES={brass:{W:["01","02","04","07"],E:["01","03","05","08"]},pea
 export const TOYS=["spindle","morrow","knell"];
 export const camsOf=g=>Object.keys(ROOMS).filter(r=>r!=="15"||g&&g.ch===2);
 export const IDS=["brass","pearl","patch","diver"];
-export const NAMES={brass:"Captain Brass",pearl:"Pearl",patch:"Patch",diver:"The Diver",spindle:"Spindle",morrow:"Morrow",knell:"Knell",silas:"Silas Brass",elizabeth:"Elizabeth Brass",water:"The water",nbrass:"Brass, the Hull",npearl:"Pearl, the Long Bride",npatch:"Patch, the Collector",ndiver:"The Diver, Low Tide",nspindle:"Spindle, the Rafter",nmorrow:"Morrow, the Hollow Bear",nknell:"Knell, the Cradle",nsilas:"Silas, the Anchor",nelizabeth:"Elizabeth, the Widow",hush:"Master Hush"};
+export const NAMES={brass:"Captain Brass",pearl:"Pearl",patch:"Patch",diver:"The Diver",spindle:"Spindle",morrow:"Morrow",knell:"Knell",silas:"Silas Brass",elizabeth:"Elizabeth Brass",water:"The water",nbrass:"Brass, the Hull",npearl:"Pearl, the Long Bride",npatch:"Patch, the Collector",ndiver:"The Diver, Low Tide",nspindle:"Spindle, the Rafter",nmorrow:"Morrow, the Hollow Bear",nknell:"Knell, the Cradle",nsilas:"Silas, the Anchor",nelizabeth:"Elizabeth, the Widow",hush:"Master Hush",static:"Mrs. Static",coat:"The Coat",lodger:"The Lodger",neigh:"The Neighbour"};
 export const HOME={brass:"01",pearl:"14",patch:"14",diver:"14"};
 export const NIGHTS=[["Orientation",[2,1,0,0]],["Maintenance Required",[4,3,2,0]],["Below the Surface",[6,5,4,3]],["System Failure",[9,8,7,6]],["Closing Night",[12,12,10,10]],["Overtime",[16,16,15,15]]];
 const all4=n=>[n,n,n,n];
 export const NIGHTS2=[["Loose Thread",all4(3)],["Something Heavy",all4(4)],["The Third Finger",all4(5)],["Crossed Orders",all4(6)],["Paper Rain",all4(8)],["Last Collection",all4(10)],["No Returns",all4(12)]];
-export const nightsOf=c=>c===5?D.NIGHTS5:c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
+export const nightsOf=c=>c===6?D.NIGHTS6:c===5?D.NIGHTS5:c===4?D.NIGHTS4:c===3?D.NIGHTS3:c===2?NIGHTS2:NIGHTS;
 /* every chapter: the first night 5 minutes, the second 5 and a half, all others 6. The rules were first written for nights of 9 and 8 minutes, so a
    shorter night brings its visits closer together (g.z) and every switch costs a little more (g.dr) */
 export const durOf=n=>[300,330,360][Math.min(2,Math.max(0,n-1))],OLD=[540,480];
 /* least seconds between two arrivals on the belt */
 export const EVERY=[70,60,55,48,42,36,30];
 /* the whole campaign. Only chapters that are built can be entered */
-export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Silent Circus",10],["The Way Out",3]],BUILT=5;
+export const CHAPTERS=[["The Night Guard",6],["The Toy Exchange",7],["The Brass Estate",5],["The Silent Circus",10],["The Way Out",3],["Home",5]],BUILT=6;
 export const nextNight=(c,n)=>n<CHAPTERS[c-1][1]?[c,n+1]:c<CHAPTERS.length?[c+1,1]:null;
 export const CIRCUITS={A:["01","02","04","07"],B:["03","05","08"],C:["06","09","11","12"],D:["10","13","14"]};
 export const DRAIN={base:.09,monitor:.07,gate:.22,lamp:.12,rear:.18,repair:.25};
@@ -113,6 +113,10 @@ function mayWarn(g,t){const quiet=g.custom?60:Math.round(g.z*(g.ch===2?[130,120,
   return all(g).filter(i=>g.th[i].state==="approaching").length<(g.ch===1&&g.night>=5||g.ch===2&&g.night>=7||g.custom?2:1)}
 function warn(g,t){t.state="approaching";t.cueAt=g.k;t.due=g.k+(t.toy?WARN+5:!g.first&&g.night===1&&!g.custom?60:WARN)+(g.dead?GRACE:0);t.seen=g.k;g.warnAt=g.k;g.first=g.first||g.k;t.q=0;emit(g,"warn",{who:t.id,side:t.route})}
 function breach(g,t,why){g.log.push([g.k,t.id,t.node,"breach"]);g.result={win:false,who:t.id,side:t.route,k:g.k,cueK:t.cueAt,state:why};t.state="attacking";emit(g,"attack",{who:t.id,side:t.route})}
+/* how long a visitor stands behind a closed door. Nobody can know: gone after a second, or there until the charge hurts.
+   The long waits of one night have a limit together (STAY), so that a good guard always has a way through */
+export const STAY=[90,160,210,260,300,330,360];
+function stay(g,t){const u=rnd(g),n=g.night,o=t.route==="W"?"E":"W",room=STAY[n-1]-(g.stay||0);if(u<.36)return 6+Math.round(rnd(g)*7);const far=at(g,o);if(u<.68||room<35||far&&far.state==="held"||t.toy)return 18+Math.round(rnd(g)*26);const d=Math.min(room,60+Math.round(rnd(g)*[20,45,60,70,80,90,90][n-1]));g.stay=(g.stay||0)+d;return d}
 const how=(g,s)=>s==="R"?(g.reset?"resetting":"open"):g.dead?"without power":g.bar[s]?"half closed":"open";
 
 function think(g,t){
@@ -120,10 +124,10 @@ function think(g,t){
   if(!t.ag)return;
   if(t.state==="approaching"){if(g.k<t.due)return;
     if(!shut(g,t.route))return breach(g,t,how(g,t.route));
-    g.blocked++;const m=t.route==="R"?g.rear:g.k-g.shutAt[t.route];if(!g.closest||m<g.closest.m)g.closest={who:t.id,side:t.route,m};emit(g,"clank",{who:t.id,side:t.route});t.state="held";t.open=0;t.clear=g.k+(t.route==="R"?10:20+Math.round(rnd(g)*20));return}
+    g.blocked++;const m=t.route==="R"?g.rear:g.k-g.shutAt[t.route];if(!g.closest||m<g.closest.m)g.closest={who:t.id,side:t.route,m};emit(g,"clank",{who:t.id,side:t.route});t.state="held";t.open=0;t.clear=g.k+(t.route==="R"?10:stay(g,t));t.bang=g.k+26+Math.round(rnd(g)*16);return}
   /* still at the glass: a barrier that opens now opens in its face */
   if(t.state==="held"||t.state==="leaving"){if(t.route!=="R"){t.open=shut(g,t.route)?0:t.open+1;if(t.open>=SLACK&&t.state==="held")return breach(g,t,"opened too early");if(t.open&&t.state==="held")return}
-    if(g.k<t.clear)return;if(t.state==="held"){t.state="leaving";t.clear=g.k+LEAVE;emit(g,"retreat",{who:t.id,side:t.route});return}
+    if(g.k<t.clear){if(t.state==="held"&&g.k>=t.bang&&t.clear-g.k>12){t.bang=g.k+22+Math.round(rnd(g)*22);emit(g,"clank",{who:t.id,side:t.route,again:1})}return}if(t.state==="held"){t.state="leaving";t.clear=g.k+LEAVE;emit(g,"retreat",{who:t.id,side:t.route});return}
     if(t.toy){t.state="off";t.node="";t.route="";return}if(t.id==="diver")g.wet[t.route]=g.k+250;t.steps=2;const q=P(t,t.on);depart(g,t,q[q.indexOf(t.node)-1],true);return}
   if(t.state==="door"){if(!t.q)t.q=g.k;if(g.k-t.q>=10&&mayWarn(g,t)&&all(g).every(i=>{const o=g.th[i];return o===t||!o.q||o.q>=t.q||!mayWarn(g,o)}))warn(g,t);return}
   if(t.toy)return;
