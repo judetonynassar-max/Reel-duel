@@ -1,5 +1,5 @@
 // The lecture: when the teacher writes, when the teacher turns, and the games hidden under the desks.
-import {hangWords,geoWords} from './gnschool-script.js?v=37'
+import {hangWords,geoWords} from './gnschool-script.js?v=38'
 const rnd=(a,b)=>a+Math.random()*(b-a),mix=L=>{const o=L.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 export const WARN=.55,GRACE=.5,HOLD=2.2,LEAD=2
 const gap=x=>WARN+x.len+(x.fake?0:x.hold??HOLD)

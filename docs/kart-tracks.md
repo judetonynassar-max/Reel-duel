@@ -57,3 +57,11 @@ Jumps work out their own minimum speed (C.gap); C.hops is a chain of bounce pads
 Raced with 12 karts in 50, 100, 150cc and mirror: all finish. Not yet tested on a real phone.
 
 Race speed: `KSP` in `kart.js` (1.3 = 30% faster than before). It runs the whole kart step faster, so jumps and corners keep their shape on every track.
+
+## All in One: how the tracks are linked
+- The finish gate of a track is a doorway into the next one. There is no cut, no cloud and no loading: you see the next road through the gate and drive onto it.
+- `buildTrackG` (kart.js) builds a map in small pieces (`yield`). `aioGrow` does a few milliseconds of it per picture, so the next map is ready long before the line. `buildTrack` is the same in one go. A scenery function of a track is a generator (`*scene(S)`): call `S.floor`, `S.verge`, `S.land`, `S.sky`, `S.beside`, `S.scatter` with `yield*` there, and `L.rowG` in kplaces.js.
+- Every map keeps its own coordinates. `A.next.m` turns this map into the next one. `aioSwap` exchanges the two maps round the karts at the line; the camera follows a moment later (`A.old`), then `aioTrash` frees the old map.
+- `judoslook.js` draws the picture through the door first (`userData.door`), then the map you are on, with an invisible sheet in the doorway.
+- Checks: fingerprints of all maps must not change when only the way of building changes; all 35 doors need a picture.
+- First place alone pays 200,000 coins (`v2Pay`, `aio:1`).

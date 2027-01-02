@@ -1,8 +1,8 @@
-import {subjects,teachers} from './gnschool-questions.js?v=37'
-import {note,moyenne,NOTE,clock,rtl,palette,total,active,yard,voting,ballot,boards,grad,paper,hm,BEGIN,PROGRAM} from './gnschool-day.js?v=37'
-import {markAt} from './gnschool-voice.js?v=37'
-import {part,ROUNDS,drawAnimal} from './gnschool-animal.js?v=37'
-import {logo} from './gnschool-bus.js?v=37'
+import {subjects,teachers} from './gnschool-questions.js?v=38'
+import {note,moyenne,NOTE,clock,rtl,palette,total,active,yard,voting,ballot,boards,grad,paper,hm,BEGIN,PROGRAM} from './gnschool-day.js?v=38'
+import {markAt} from './gnschool-voice.js?v=38'
+import {part,ROUNDS,drawAnimal} from './gnschool-animal.js?v=38'
+import {logo} from './gnschool-bus.js?v=38'
 export const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
 export const btn=(action,label,cl='')=>'<button class="'+cl+'" data-act="'+action+'">'+label+'</button>'
 export const camera=k=>k!=='report'

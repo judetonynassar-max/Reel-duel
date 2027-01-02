@@ -1,5 +1,5 @@
 // Graduation night: a stage under the stars, an aisle, the Principal at the microphone, fireworks and a dabke band.
-import {INK} from './gnschool-set.js?v=37'
+import {INK} from './gnschool-set.js?v=38'
 const {sin,cos,abs,min,max,floor,PI}=Math
 const ease=u=>(u=max(0,min(u,1)),u*u*(3-2*u)),span=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,u)=>a+(b-a)*u
 const rnd=(a,b=0)=>{const x=sin(a*127.1+b*311.7)*43758.5453;return x-floor(x)}

@@ -1,6 +1,6 @@
 // Who speaks, what they say and when. Captions and recordings both follow this list.
-import {say,staffKey,lectureMap} from './gnschool-script.js?v=37'
-import {turnAt} from './gnschool-lecture.js?v=37'
+import {say,staffKey,lectureMap} from './gnschool-script.js?v=38'
+import {turnAt} from './gnschool-lecture.js?v=38'
 let pack={};export const setVoices=x=>{pack=x||{}}
 export const spoken=id=>pack[id]||0
 // Two people never talk over each other: the next line waits for the one before it.
