@@ -21,9 +21,11 @@ import {tracks as CUP5} from "./kcup5.js?v=3";
 import {tracks as CUP6} from "./kcup6.js?v=3";
 import {tracks as CUP7} from "./kcup7.js?v=3";
 import {tracks as CUP8} from "./kcup8.js?v=3";
-import {tracks as CUP9} from "./kcup9.js?v=1";
+import {tracks as CUP9} from "./kcup9.js?v=2";
+import {tracks as TETA} from "./kteta.js?v=1";
+import {tracks as CABL} from "./kcables.js?v=1";import {tracks as DREAM} from "./kdream.js?v=1";
 /* tracks made with the toolkit (kkit.js), by number */
-const XT={...CUP1,...CUP2,...CUP3,...CUP5,...CUP6,...CUP7,...CUP8,...CUP9};
+const XT={...CUP1,...CUP2,...CUP3,...CUP5,...CUP6,...CUP7,...CUP8,...CUP9,...TETA,...DREAM,...CABL};
 
 /* ---------- utils ---------- */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -41,6 +43,9 @@ const GPPTS=[15,12,10,8,7,6,5,4,3,2,1,0];
 /* ---------- themes ---------- */
 // edge: wall | grass | void | lava | water ; shoulder = drivable off-road width
 const TH={
+dream:{sky:0x3a3f8f,fog:0xa77ab0,gnd:0x6f8a5a,road:0xb67a44,edge:"wall",sh:1,dec:[],haz:[],boost:0,ramp:0,light:1.05},
+cables:{sky:0x0a0f2a,fog:0x141a3c,gnd:0x2b2f42,road:0x3b4054,edge:"wall",sh:1.2,dec:[],haz:[],boost:0,ramp:0,light:1.1,night:1},
+teta:{sky:0xf3dfb4,fog:0xf3e2c0,gnd:0xe9dcc2,road:0xb3202f,edge:"wall",sh:1.6,dec:[],haz:[],boost:0,ramp:0,light:1},
 hasroun:{sky:0x58aef0,fog:0xcfe6f6,gnd:0x7fa956,road:0x817b72,edge:"wall",sh:2,dec:[],haz:[],boost:0,ramp:0,light:1.1},
 stadium:{sky:0x7ec8ff,fog:0xbfe4ff,gnd:0x4caf50,road:0x50555e,edge:"wall",wall:0xffffff,wall2:0xe63946,sh:10,dec:["stand","flag","tree"],haz:[],boost:2,ramp:0,light:1},
 farm:{sky:0x9ad7ff,fog:0xd9f1ff,gnd:0x6cc04a,road:0x8d7350,edge:"grass",sh:16,dec:["tree","fence","hay","tree"],haz:["goat","mole"],boost:0,ramp:1,hill:7,light:1},
@@ -125,7 +130,7 @@ STAR.NAME,
 ["Royal Gardens","garden","Hedge walls, flower beds and roaming chomp balls."],
 ["Thunder Mountain","mountain","A launch cannon, falling boulders and a steep downhill run."],
 ["Old Fortress","fortress2","The final challenge: stomp blocks, lava and narrow corridors."],
-["Hasroun","hasroun",""]].map(([n,th,d],i)=>{const x=XT[i];if(x)[n,th,d]=x.NAME;return{i,n,th,d,cup:i>>2}});
+["Hasroun","hasroun",""],["Teta's Table","teta",""],["Dreampark Coaster","dream",""],["Cable Jungle","cables",""]].map(([n,th,d],i)=>{const x=XT[i];if(x)[n,th,d]=x.NAME;return{i,n,th,d,cup:i>>2}});
 
 /* ---------- characters ---------- */
 // w: 0 light 1 medium 2 heavy ; av: Judos avatar ; u: unlock rule key (null = starts unlocked)
@@ -2025,7 +2030,11 @@ function newKart(o,J){const k=Object.assign({pos:new THREE.Vector3(),vel:new THR
   k.stats=kartStats(k.ch,k.veh,J);const s=k.stats;k.P={max:36+s[0]*1.7,acc:15+s[1]*2.4,wt:s[2],turn:1.95+s[3]*.12,drift:.55+s[4]*.07,off:.42+s[5]*.045,mt:.5+s[6]*.07};k.mesh=kartMesh(k,J);return k}
 
 /* the way through the air: off at the speed of a kart, fast in the middle, soft at the end */
-const takeOff=(k,tr,lat,G)=>{const s=tr.mapGap,f=tr.feat.find(f=>f.k==="fly");k.cannon={fly:1,from:s.a,len:((f.to-s.a)%tr.N+tr.N)%tr.N,t:0,dur:f.dur,lat:clamp(lat,-9,9)};k.dr.on=0;k.air=true;k._ov=0;G.sfx("cannon",k)};
+/* how fast the whole race runs: the karts, the robots and what they throw. Jumps and corners keep their shape at any speed */
+let KSP=1.7;
+/* flights and rides: each one is a hole in the road, a way through the air, and a place to land */
+const flights=tr=>tr.flights||(tr.flights=tr.flyWay?[{s:tr.mapGap,way:tr.flyWay,f:tr.feat.find(f=>f.k==="fly")}]:[]),flightAt=(tr,i,near=0)=>flights(tr).find(q=>((i-q.s.a+near)%tr.N+tr.N)%tr.N<=q.s.l+near);
+const takeOff=(k,tr,lat,G,q)=>{const s=q.s,f=q.f;k.cannon={fly:1,way:q.way,from:s.a,len:((f.to-s.a)%tr.N+tr.N)%tr.N,t:0,dur:f.dur,lat:clamp(lat,-9,9)};k.dr.on=0;k.air=true;k._ov=0;G.sfx("cannon",k)};
 const flyEase=u=>{const a=.1;return a*u+(1-a)*(u*u*(3-2*u))};
 /* ---- world interface: race ---- */
 function trQuery(tr,pos,hint){const {N,P,TX,TZ}=tr;let best=hint,bd=1e9;const win=hint==null?N:24;
@@ -2044,19 +2053,27 @@ function hit(k,type,by,G){if(!k||k.remote||k.finished&&G.mode!=="battle")return 
 
 /* while a launcher carries a kart, its model flies too (it used to stay behind on the ground) */
 function flyMesh(k){if(!k.mesh)return;k.mesh.position.set(k.pos.x,k.y,k.pos.z);k.mesh.rotation.y=k.head;k.mesh.visible=true;if(k.shadow)k.shadow.position.y=-60}
+/* a ride: the kart is on a rail with its own "up", so it can go round a loop upside down */
+const RF=new THREE.Vector3(),RU=new THREE.Vector3(),RS=new THREE.Vector3(),RP=new THREE.Vector3(),RM=new THREE.Matrix4();
+function rideStep(k,way,u,G,sp){const tr=G.tr,c=k.cannon,e=flyEase(u),lk=Math.min(1,u*9,(1-u)*9);way.at(e,RP,RF,RU);RS.crossVectors(RU,RF).normalize();RP.addScaledVector(RS,-c.lat*.9);
+  if(!c.p0)c.p0=k.pos.clone().setY(k.y).sub(RP);if(u<.06)RP.addScaledVector(c.p0,1-u/.06);
+  k.pos.set(RP.x,0,RP.z);k.y=RP.y;const fl=Math.hypot(RF.x,RF.z);if(RU.y>.25&&fl>.2)k.head=Math.atan2(RF.x,RF.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=sp;k.vel.set(Math.sin(k.head)*sp,Math.cos(k.head)*sp);k.air=true;k.vy=0;k.ride={p:(k.ride&&k.ride.p||new THREE.Vector3()).copy(RP),f:(k.ride&&k.ride.f||new THREE.Vector3()).copy(RF),u:(k.ride&&k.ride.u||new THREE.Vector3()).copy(RU),k:lk};
+  if(c.way.say)for(const[a,t]of c.way.say)if(k.isPlayer&&u>=a&&(c.sd||0)<a+.0001){c.sd=a+.001;G.flash&&G.flash(t);G.sfx("star",k)}
+  if(u>=1){k.head=Math.atan2(RF.x,RF.z);k.cannon=null;k.ride=null;k.air=false;k.gy=RP.y;k.lastGood=fi;k.boostT=.7;G.sfx("land",k);if(k.mesh)k.mesh.rotation.set(0,k.head,0)}
+  G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);if(k.body){k.spinT=k.tumbleT=0;k.body.rotation.y*=.8;k.body.rotation.x*=.8}if(k.ride&&k.mesh){RM.makeBasis(RS,RU,RF);k.mesh.quaternion.setFromRotationMatrix(RM)}}
 function stepKart(k,dt,G,inp){
   const tr=G.tr,P=k.P,cls=G.cls;
   if(k.rocketGo){if(k.autoT<=0)k.rocketGo=0;else if(k.place===1&&k.autoT>1.2)k.autoT=1.2}if(k.rocketM){const rv=k.autoT>0;k.rocketM.visible=rv;k.body.visible=!rv;if(rv)k.rocketM.userData.fl.scale.setScalar(.8+Math.random()*.5)}
-  k.invT=Math.max(0,k.invT-dt);["boostT","spinT","tumbleT","squashT","shrinkT","starT","megaT","autoT","inkT","goldT","stallT","wheel"].forEach(f=>{if(k[f]>0)k[f]=Math.max(0,k[f]-dt)});
-  if(k.cloudT>0){k.cloudT-=dt;if(k.cloudT<=0){k.cloudT=0;k.shrinkT=4;k.spinT=.8;k.spd*=.4;G.sfx("zap",k)}}
-  if(k.roul>0){k.roul-=dt;if(k.roul<=0){k.roul=0;k.item=k.pending;k.cnt=ITEMS[k.item]&&ITEMS[k.item].x||1;k.itemHold=0;if(k.item==="cloud"){k.cloudT=9;k.item=null;k.cnt=0}}}
-  if(k.item)k.itemHold+=dt;
+  const rdt=dt/KSP;/* real seconds */k.invT=Math.max(0,k.invT-dt);["boostT","spinT","tumbleT","squashT","autoT","stallT","wheel"].forEach(f=>{if(k[f]>0)k[f]=Math.max(0,k[f]-dt)});["shrinkT","starT","megaT","inkT","goldT"].forEach(f=>{if(k[f]>0)k[f]=Math.max(0,k[f]-rdt)});
+  if(k.cloudT>0){k.cloudT-=rdt;if(k.cloudT<=0){k.cloudT=0;k.shrinkT=4;k.spinT=.8;k.spd*=.4;G.sfx("zap",k)}}
+  if(k.roul>0){k.roul-=rdt;if(k.roul<=0){k.roul=0;k.item=k.pending;k.cnt=ITEMS[k.item]&&ITEMS[k.item].x||1;k.itemHold=0;if(k.item==="cloud"){k.cloudT=9;k.item=null;k.cnt=0}}}
+  if(k.item)k.itemHold+=rdt;
   // falling / respawn
   if(k.fallT>0){k.fallT-=dt;k.y-=dt*14;if(k.fallT<=0)G.respawn(k);return}
   if(k.respT>0){k.respT-=dt;return}
   // cannon ride
   if(k.cannon&&k.cannon.jump){const c=k.cannon;c.t+=dt;const f=Math.min(1,c.t/c.dur),fi=Math.floor(c.from+(c.to-c.from)*f)%tr.N;k.pos.set(c.A.x+(c.B.x-c.A.x)*f,0,c.A.z+(c.B.z-c.A.z)*f);k.y=c.A.y+(c.B.y-c.A.y)*f+Math.sin(f*Math.PI)*c.h;{const fh=Math.atan2(c.B.x-c.A.x,c.B.z-c.A.z),rh=Math.atan2(tr.TX[c.to],tr.TZ[c.to]),bl=Math.max(0,Math.min(1,(f-.6)/.4));k.head=fh+angWrap(rh-fh)*bl*bl*(3-2*bl)}k.idx=fi;k.spd=P.max*cls.sp*.7;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(f>=1){k.cannon=null;k.air=false;k.y=c.B.y;k.gy=c.B.y;k.lastGood=c.to;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
-  if(k.cannon&&k.cannon.fly){const c=k.cannon,way=tr.flyWay;c.t+=dt;const u=Math.min(1,c.t/c.dur),e=flyEase(u),p=way.getPointAt(e),d=way.getTangentAt(Math.min(.9999,e)),l=Math.hypot(d.x,d.z)||1,o=c.lat;k.pos.set(p.x-d.z/l*o,0,p.z+d.x/l*o);k.y=p.y;k.head=Math.atan2(d.x,d.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=P.max*cls.sp*.9;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(u>=1){k.cannon=null;k.air=false;k.gy=p.y;k.lastGood=fi;k.boostT=.7;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
+  if(k.cannon&&k.cannon.fly){const c=k.cannon,way=c.way;c.t+=dt/KSP;if(way.ride){rideStep(k,way,Math.min(1,c.t/c.dur),G,P.max*cls.sp*.9);return}const u=Math.min(1,c.t/c.dur),e=flyEase(u),p=way.getPointAt(e),d=way.getTangentAt(Math.min(.9999,e)),l=Math.hypot(d.x,d.z)||1,o=c.lat;k.pos.set(p.x-d.z/l*o,0,p.z+d.x/l*o);k.y=p.y;k.head=Math.atan2(d.x,d.z);const fi=(c.from+Math.floor(c.len*u))%tr.N;k.spd=P.max*cls.sp*.9;k.vel.set(Math.sin(k.head)*k.spd,Math.cos(k.head)*k.spd);k.air=true;k.vy=0;if(u>=1){k.cannon=null;k.air=false;k.gy=p.y;k.lastGood=fi;k.boostT=.7;G.sfx("land",k)}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
   if(k.cannon){const c=k.cannon;c.t+=dt;const f=Math.min(1,c.t/c.dur),fi=(c.from+Math.floor(c.len*f))%tr.N,p=tr.at(fi,0,0);k.pos.set(p.x,0,p.z);k.y=p.y+Math.sin(f*Math.PI)*(c.h||22);k.head=Math.atan2(tr.TX[fi],tr.TZ[fi]);k.idx=fi;k.spd=P.max*cls.sp;if(f>=1){k.cannon=null;k.boostT=.6}G.trackProgress&&G.trackProgress(k,fi);flyMesh(k);return}
   const stunned=k.spinT>0||k.tumbleT>0;
   // autopilot rocket: follow centreline
@@ -2133,7 +2150,7 @@ function raceSurface(G){return(k,dt)=>{const tr=G.tr;if(tr.vol)volTick(G,tr);
   const q=trQuery(tr,k.pos,k.idx),i=q.i,half=tr.W[i]/2+1.2,sh=tr.sh,th=tr.th;
   G.trackProgress(k,i);k.gy=q.y;{const WV=tr.waves||(tr.waves=tr.wave?[tr.wave]:[]);for(const wv of WV){const d=((i-wv.a)%tr.N+tr.N)%tr.N;if(d<wv.l){const e=Math.min(1,d/8,(wv.l-d)/8);k.gy+=e*wv.amp*(1+Math.sin(d*wv.k-(G.time/1000)*wv.sp))}}}
   /* no road here: fly over it or fall in. Reaching the far side too low counts as a fall too */
-  /* also who comes to the launch in the air, pushed, sideways or on a rocket takes off */if(tr.flyWay&&tr.gapAt[i]&&!k.cannon&&k.fallT<=0){k.autoT=0;takeOff(k,tr,q.lat,G);return}
+  /* also who comes to the launch in the air, pushed, sideways or on a rocket takes off */if(tr.flyWay&&tr.gapAt[i]&&!k.cannon&&k.fallT<=0){const fq=flightAt(tr,i);if(fq){k.autoT=0;takeOff(k,tr,q.lat,G,fq);return}}
   if(tr.gapAt&&!k.cannon&&k.autoT<=0&&k.fallT<=0){const fell=()=>{k.fallT=1.3;k.falls++;k.dr.on=0;k._ov=0;G.sfx("fall",k)};if(tr.gapAt[i]){if(!k.air){k.air=true;k.vy=Math.min(0,k.vy||0)}k._ov=1;k.gy=q.y-90;if(k.y<q.y-7)fell();return}if(k._ov){if(k.air&&k.y<q.y-3.2){fell();return}k._ov=0}}
   /* the closed middle of a road that splits in two */
   /* robots hold the edges of an open road by themselves; only after a hit do they slide off like anybody else */
@@ -2155,7 +2172,7 @@ function raceSurface(G){return(k,dt)=>{const tr=G.tr;if(tr.vol)volTick(G,tr);
     if(f.k==="boost"){k.boostT=Math.max(k.boostT,1.1);if(!k._bp){G.sfx("boost",k);f.fl=1;if(k.isPlayer)padFlash()}k._bp=1}
     else if((f.k==="ramp"||f.k==="bounce")&&k.spd>6){k.air=true;if(f.k==="ramp"){k.y=Math.max(k.y,k.gy+(f.h||0));k.vy=Math.min(14,7+(f.carry?Math.max(f.carry,k.spd):k.spd)*.16)*(f.pow||1);if(f.carry)k._cy=f.carry;k._cx=0;if(f.hop!=null){/* bounce pad: exactly far enough for the next one, whatever the speed was */const dy=tr.P[f.hop].y-k.y,vy=f.vy||12;k.vy=vy;const T=(vy+Math.sqrt(Math.max(1,vy*vy-60*dy)))/30;k._cy=((f.hop-i+tr.N)%tr.N)*tr.L/tr.N/T;k._cx=1}}else{k.vy=15;f.sq=1}k.trickOK=1;k.tricked=0;G.sfx("jump",k)}
     else if(f.k==="jump"&&k.spd>6){k.cannon={jump:f,from:f.i,to:f.to,A:tr.at((f.i+1)%tr.N,f.lat,0),B:tr.at(f.to,0,0),t:0,dur:f.dur,h:f.h};k.dr.on=0;f.sq=1;G.sfx("cannon",k)}
-    else if(f.k==="fly"&&k.spd>4)takeOff(k,tr,q.lat,G)
+    else if(f.k==="fly"&&k.spd>4)takeOff(k,tr,q.lat,G,flightAt(tr,i,8))
     else if(f.k==="cannon"&&k.spd>4){k.cannon={from:i,len:f.to,t:0,dur:f.dur||2.4,h:f.h};k.dr.on=0;G.sfx("cannon",k)}
     else if(f.k==="mud")k.surf="mud"}else k._bp=0;
   const pf=tr.pushAt[i];if(pf){k.pos.x+=-tr.TZ[i]*pf*dt;k.pos.z+=tr.TX[i]*pf*dt}
@@ -2221,7 +2238,7 @@ let FKQ=null;function projMesh(p){let m;
   return m}
 function stepProj(G,dt){const tr=G.tr;
   for(const p of G.proj){if(p.dead)continue;p.life-=dt;if(p.life<=0){p.dead=1;continue}
-    const sp=p.t==="bouncer"?78:p.t==="puck"?84:0;
+    const sp=(p.t==="bouncer"?78:p.t==="puck"?84:0)*Math.max(1,KSP);
     if(p.t==="bouncer"||p.t==="puck"){
       if(p.t==="puck"&&p.target&&!p.target.finished){const dx=p.target.pos.x-p.x,dz=p.target.pos.z-p.z,d=Math.hypot(dx,dz);
         if(d<35||!tr){p.dx=lerp(p.dx,dx/d,Math.min(1,dt*6));p.dz=lerp(p.dz,dz/d,Math.min(1,dt*6))}
@@ -2230,7 +2247,7 @@ function stepProj(G,dt){const tr=G.tr;
       p.x+=p.dx*sp*dt;p.z+=p.dz*sp*dt;
       if(tr){const q=trQuery(tr,{x:p.x,z:p.z},p.idx);p.idx=q.i;p.y=q.y+.8;const lim=tr.W[q.i]/2+1.2+tr.sh;if(Math.abs(q.lat)>lim){if(tr.th.edge==="wall"||tr.th.edge==="grass"||p.t==="bouncer"){const sg=Math.sign(q.lat),nx=-tr.TZ[q.i]*sg,nz=tr.TX[q.i]*sg,vn=p.dx*nx+p.dz*nz;p.dx-=2*vn*nx;p.dz-=2*vn*nz;p.x-=nx*(Math.abs(q.lat)-lim+.1);p.z-=nz*(Math.abs(q.lat)-lim+.1);if(!(tr.th.edge==="wall"||tr.th.edge==="grass"))p.life=Math.min(p.life,.3)}}}
       else G.arenaBounce(p);
-    }else if(p.t==="buster"){const L=G.leader();if(!L||L.finished){p.dead=1;continue}const N=tr.N;let di=((L.idx-p.idx)%N+N)%N;p.idx=(p.idx+Math.max(1,Math.round(115*dt/2)))%N;const pt=tr.at(p.idx,0,9);p.x=pt.x;p.z=pt.z;p.y=pt.y;
+    }else if(p.t==="buster"){const L=G.leader();if(!L||L.finished){p.dead=1;continue}const N=tr.N;let di=((L.idx-p.idx)%N+N)%N;p.idx=(p.idx+Math.max(1,Math.round(115*KSP*dt/2)))%N;const pt=tr.at(p.idx,0,9);p.x=pt.x;p.z=pt.z;p.y=pt.y;
       if(di<8){G.explode(L.pos.x,L.pos.z,L.y,8,p.owner,"buster");p.dead=1}}
     else if(p.t==="bomb"||((p.t==="banana"||p.t==="fakebox")&&p.vy!==undefined&&p.fly!==0)){if(p.vy!==undefined&&(p.vx||p.vz||p.vy)){p.x+=(p.vx||0)*dt;p.z+=(p.vz||0)*dt;p.vy-=28*dt;p.y+=p.vy*dt;const gy=tr?trQuery(tr,{x:p.x,z:p.z},p.idx).y:0;if(tr){const q=trQuery(tr,{x:p.x,z:p.z},p.idx);p.idx=q.i}
         if(p.y<=gy+.4){p.y=gy+.4;p.vx=p.vz=p.vy=0;p.fly=0}}
@@ -2579,9 +2596,9 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   const inp=p?inputFrame(g.S):{};
   for(const k of g.karts){if(k.prevX==null){k.prevX=k.pos.x;k.prevZ=k.pos.z}
     if(k.remote){kPuppet(k,dt,g);continue}
-    let i;if(k.isPlayer)i=(p.finished&&g.mode!=="battle")||g.phase==="post"||window.__ykAuto&&g.mode!=="battle"?aiAuto(k,g,dt):inp;else i=g.mode==="battle"?aiBattle(k,g,dt):aiRace(k,g,dt);
+    let i;if(k.isPlayer)i=(p.finished&&g.mode!=="battle")||g.phase==="post"||window.__ykAuto&&g.mode!=="battle"?aiAuto(k,g,dt*KSP):inp;else i=g.mode==="battle"?aiBattle(k,g,dt*KSP):aiRace(k,g,dt*KSP);
     if(k.isPlayer&&i.item&&g.phase==="race"){const bk=IN.itemBack;IN.itemBack=0;const drop=["banana","banana3","fakebox"].includes(k.item);useItem(k,g,drop?(bk===-1?false:true):(bk===1||i.back?true:false))}
-    stepKart(k,dt,g,i)}
+    if(KSP>1.15){stepKart(k,dt*KSP/2,g,i);stepKart(k,dt*KSP/2,g,i)}else stepKart(k,dt*KSP,g,i)}
   // kart vs kart
   const ks=g.karts;for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const A=ks[a],B=ks[b];if(A.fallT>0||B.fallT>0||A.respT>0||B.respT>0)continue;const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,rr=(A.megaT>0?2.6:A.shrinkT>0?.8:1.3)+(B.megaT>0?2.6:B.shrinkT>0?.8:1.3),d2=dx*dx+dz*dz;
     if(d2<rr*rr&&Math.abs(A.y-B.y)<2.5){const d=Math.sqrt(d2)||.01,o=rr-d,nx=dx/d,nz=dz/d,wa=A.P.wt+(A.megaT>0?20:0),wb=B.P.wt+(B.megaT>0?20:0),fa=wb/(wa+wb),fb=wa/(wa+wb);
@@ -2602,7 +2619,7 @@ function tick(g,dt){g.t+=dt;g.phT+=dt;const p=g.player;
   stepProj(g,dt);stepHaz(g,dt);if(g.tr&&g.tr.alive)g.tr.alive.forEach(f=>f(g.t,R3.cam));abuHamam(THREE,g,dt,R3.cam);
   if(g.ahaz)for(const o of g.ahaz){o.up(g.t);o.mesh.position.set(o.x,0,o.z);if(o.act===false)continue;for(const k of g.karts){if(Math.hypot(k.pos.x-o.x,k.pos.z-o.z)<o.r+1.2)hit(k,o.eff==="squash"?"squash":"tumble",null,g)}}
   // places
-  if(g.mode!=="battle"){const now=performance.now(),pr=k=>k.remote&&k.net&&!k.finished?k.prog+Math.min(.7,(now-k.net.at)/1000)*k.net.s/Math.max(1,g.tr.L/g.tr.N):k.prog;g.karts.forEach(k=>{if(k.finished&&k.finSeq==null)k.finSeq=(g.finC=(g.finC||0)+1)});let order=g.karts.slice().sort((a,b)=>a.finished&&b.finished?(g.net?a.finSeq-b.finSeq:a.finishT-b.finishT):a.finished?-1:b.finished?1:pr(b)-pr(a));if(g.net&&!KN.host&&KN.hostPl&&KN.hostPl.gid===KN.gid){const ids=KN.hostPl.pl,m=new Map(ids.map((id,i)=>[id,i]));if(ids.length===g.karts.length)order=g.karts.slice().sort((a,b)=>m.get(a.id)-m.get(b.id));g.karts.forEach(k=>{if(k.lockPlace==null&&KN.hostPl.fo.includes(k.id)&&k.finished)k.lockPlace=m.get(k.id)+1});g.karts.forEach(k=>{if(k.lockPlace!=null&&!KN.hostPl.fo.includes(k.id))k.lockPlace=null})}g.netOrder=order.map(k=>k.id);order.forEach((k,j)=>{if(!k.finished||!k.place||k.lockPlace==null)k.place=j+1;if(k.finished&&k.lockPlace==null&&(!g.net||KN.host))k.lockPlace=j+1;if(k.lockPlace!=null)k.place=k.lockPlace})}
+  if(g.mode!=="battle"){const now=performance.now(),pr=k=>k.remote&&k.net&&!k.finished?k.prog+Math.min(.7,(now-k.net.at)/1000)*k.net.s*KSP/Math.max(1,g.tr.L/g.tr.N):k.prog;g.karts.forEach(k=>{if(k.finished&&k.finSeq==null)k.finSeq=(g.finC=(g.finC||0)+1)});let order=g.karts.slice().sort((a,b)=>a.finished&&b.finished?(g.net?a.finSeq-b.finSeq:a.finishT-b.finishT):a.finished?-1:b.finished?1:pr(b)-pr(a));if(g.net&&!KN.host&&KN.hostPl&&KN.hostPl.gid===KN.gid){const ids=KN.hostPl.pl,m=new Map(ids.map((id,i)=>[id,i]));if(ids.length===g.karts.length)order=g.karts.slice().sort((a,b)=>m.get(a.id)-m.get(b.id));g.karts.forEach(k=>{if(k.lockPlace==null&&KN.hostPl.fo.includes(k.id)&&k.finished)k.lockPlace=m.get(k.id)+1});g.karts.forEach(k=>{if(k.lockPlace!=null&&!KN.hostPl.fo.includes(k.id))k.lockPlace=null})}g.netOrder=order.map(k=>k.id);order.forEach((k,j)=>{if(!k.finished||!k.place||k.lockPlace==null)k.place=j+1;if(k.finished&&k.lockPlace==null&&(!g.net||KN.host))k.lockPlace=j+1;if(k.lockPlace!=null)k.place=k.lockPlace})}
   // golden nitro expiry
   for(const k of g.karts)if(k.item==="golden"&&k.goldT<=0&&k.goldUsed){k.item=null;k.cnt=0;k.goldUsed=0}
   // music mood
@@ -2621,9 +2638,9 @@ function render(g,dt){const p=g.player||g.karts[0],cam=R3.cam;
   else if(g.phase==="intro"){const a=g.phT*.5;cam.position.set(Math.cos(a)*g.arena.sz*1.2,40,Math.sin(a)*g.arena.sz*1.2);cam.lookAt(0,0,0)}
   else if(g.phase==="post"&&g.mode!=="battle"&&p.finished)finishCam(THREE,g,cam,v=>trQuery(g.tr,v,p.idx).y)
   else{const back=IN.keys.KeyQ||IN.bt.back,dir=back?-1:1,big=p.megaT>0?1.8:1,dist=(8.2+Math.max(0,p.spd)*.05)*big*(g.S.cam||1),fx=Math.sin(p.head)*dir,fz=Math.cos(p.head)*dir;
-    const want=new THREE.Vector3(p.pos.x-fx*dist,p.y+4.3*big+(p.cannon?3:0),p.pos.z-fz*dist);const fly=p.cannon&&p.cannon.fly;if(g._camInit){cam.position.lerp(want,1-Math.exp(-dt*(back?30:fly?6+p.cannon.t*90:7)))}else{cam.position.copy(want);g._camInit=1}
+    const want=new THREE.Vector3(p.pos.x-fx*dist,p.y+4.3*big+(p.cannon?3:0),p.pos.z-fz*dist);const fly=p.cannon&&p.cannon.fly;if(g._camInit){cam.position.lerp(want,1-Math.exp(-dt*(back?30:fly?6+p.cannon.t*90:7*Math.max(1,KSP))))}else{cam.position.copy(want);g._camInit=1}
     if(g.tr&&!fly){const q=trQuery(g.tr,cam.position,p.idx);if(cam.position.y<q.y+1.2)cam.position.y=q.y+1.2}
-    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}cam.lookAt(look);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l);if(g.camFix.f){cam.fov=g.camFix.f;cam.updateProjectionMatrix()}}
+    const look=new THREE.Vector3(p.pos.x+fx*9,p.y+1.2*big,p.pos.z+fz*9);if(g.shakeT>0){g.shakeT-=dt;look.x+=(Math.random()-.5)*g.shakeT*2;look.y+=(Math.random()-.5)*g.shakeT*2}if(p.ride){const r=p.ride,cb=g._rc||(g._rc={u:new THREE.Vector3(0,1,0),f:r.f.clone()}),a=1-Math.exp(-dt*11);cb.u.lerp(r.u,a).normalize();cb.f.lerp(r.f,a).normalize();const w=r.p.clone().addScaledVector(cb.f,-dist*1.15).addScaledVector(cb.u,5.4*big);cam.position.lerp(w,Math.min(1,p.cannon?p.cannon.t*3:1));cam.up.copy(cb.u);look.copy(r.p).addScaledVector(cb.f,10).addScaledVector(cb.u,1.4*big)}else if(g._rc){g._rc=null;cam.up.set(0,1,0)}cam.lookAt(look);if(g.camFix)cam.up.set(0,1,0);if(g.camFix){cam.position.copy(g.camFix.p);cam.lookAt(g.camFix.l);if(g.camFix.f){cam.fov=g.camFix.f;cam.updateProjectionMatrix()}}
     const fov=72+Math.min(8,Math.max(0,p.spd)*.12)+(p.boostT>0||p.autoT>0?10:0);if(!(g.camFix&&g.camFix.f)&&Math.abs(cam.fov-fov)>.1){cam.fov=lerp(cam.fov,fov,.1);cam.updateProjectionMatrix()}}
   paint(THREE,R3.renderer,g.scene,cam,KLOOK(g));hudUpdate(g)}
 
@@ -2814,7 +2831,7 @@ function playerFinished(){const g=G,p=g.player;g.phase="post";g.postT=0;g.fin=nu
 function raceOver(){const g=G;if(g.done)return;g.done=true;if(g.mode==="tt")stopLoop();if(HUD){HUD.remove();HUD=null}
   if(g.mode==="tt")return ttOver(g);
   // estimate times for racers still on track
-  const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85);k.finishT=g.time+left/sp*1000;k.finished=true}});
+  const N=g.tr.N,laps=g.laps;g.karts.forEach(k=>{if(!k.finished){const left=(laps*N-k.prog)*2,sp=Math.max(12,k.P.max*g.cls.sp*.85*KSP);k.finishT=g.time+left/sp*1000;k.finished=true}});
   const order=g.net&&g.netOrder?g.netOrder.map(id=>g.karts.find(k=>k.id===id)):g.karts.slice().sort((a,b)=>a.finishT-b.finishT);order.forEach((k,j)=>k.place=j+1);
   const p=g.player,kp=KP();kp.races++;if(p.place===1)kp.wins++;try{kp.tp=kp.tp||{};const ti=g.tr.T0.i;kp.tp[ti]=(kp.tp[ti]||0)+1}catch(e){}try{g.mid=g.mid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));g.jres=RUN.kind==="net"||RUN.kind==="gp"?null:J.result?J.result("kart",p.place,g.karts.length,g.mid,{cls:RUN.o.cls,vs:1}):null}catch(e){}kp.fc[p.ch.id]=(kp.fc[p.ch.id]||0)+1;kp.fv[p.veh.id]=(kp.fv[p.veh.id]||0)+1;
   RUN.stats.falls+=p.falls;RUN.stats.hits+=p.hits;RUN.stats.mts+=p.mts;RUN.stats.places.push(p.place);
@@ -2863,13 +2880,13 @@ function celebrate(news,done){if(!news.length)return done();const n=news.shift()
 function ttTracks(o){cupSelect(o)}
 const STAFF={};
 function staffGhost(ti,exp){const a=staffSim(ti,0),b=staffSim(ti,1),fast=b.t<=a.t?b:a,slow=fast===a?b:a;return exp?Object.assign({},fast,{col:0xff2e88}):Object.assign({},slow,{col:0x00e5ff})}
-function staffSim(ti,exp){const key=ti+"|"+exp;if(STAFF[key])return STAFF[key];
+function staffSim(ti,exp){const key=ti+"|"+exp+"|"+KSP;if(STAFF[key])return STAFF[key];
   const tr=buildTrack(ti,false),ch=CHARS[exp?9:16],veh=VEH[exp?1:13];const k=newKart({id:0,ch,veh},J);const gp=tr.grid[1],p=tr.at(gp.i,gp.lat,0);k.pos.set(p.x,0,p.z);k.y=k.gy=p.y;k.head=Math.atan2(tr.TX[gp.i],tr.TZ[gp.i]);k.idx=gp.i;k.lastGood=gp.i;onGrid(k,tr);
   k.ai={skill:exp?1.08:.92,lane:0,wander:.12,brakeSense:exp?.5:1.15,drifty:exp?1.8:.4,patience:2,rb:0};k.item="nitro3";k.cnt=3;
   const g={tr,cls:CLASSES[2],karts:[k],proj:[],t:0,time:0,phase:"race",mode:"tt",laps:3,sfx:()=>{},flash:()=>{},shake:()=>{},driftMode:"manual",lapT:[]};
   g.surface=raceSurface(g);g.trackProgress=raceProgress(g);g.respawn=kk=>{let i=(kk.lastGood-3+tr.N)%tr.N,sl=0;if(tr.safe){const z=tr.safe(i);i=z.i;sl=z.lat}const pp=tr.at(i,sl,0);kk.pos.set(pp.x,0,pp.z);kk.y=pp.y;kk.head=Math.atan2(tr.TX[i],tr.TZ[i]);kk.spd=0;kk.idx=i;kk.fallT=0};
   g.onLap=kk=>{if(kk.lap>3){kk.finished=true;kk.finishT=g.time}};const f=[];const dt=1/30;let rt=0;
-  for(let s=0;s<30*400&&!k.finished;s++){g.t+=dt;g.time+=dt*1000;const inp=aiRace(k,g,dt);inp.trick=k.air&&k.trickOK;stepKart(k,dt,g,inp);while(f.length<=g.time/50){f.push([Math.round(k.pos.x*10)/10,Math.round(k.y*10)/10,Math.round(k.pos.z*10)/10,Math.round(k.head*100)/100])}}
+  for(let s=0;s<30*400&&!k.finished;s++){g.t+=dt;g.time+=dt*1000;for(let h=0;h<2;h++){const inp=aiRace(k,g,dt*KSP/2);inp.trick=k.air&&k.trickOK;stepKart(k,dt*KSP/2,g,inp)}while(f.length<=g.time/50){f.push([Math.round(k.pos.x*10)/10,Math.round(k.y*10)/10,Math.round(k.pos.z*10)/10,Math.round(k.head*100)/100])}}
   disposeScene(tr.group);return STAFF[key]={t:k.finished?k.finishT:Infinity,f,c:ch.id,v:veh.id,col:exp?0xff2e88:0x00e5ff}}
 function myGhost(ti){try{return JSON.parse(localStorage.getItem("yk_ghost_"+ti)||"null")}catch(e){return null}}
 function ttGhostPick(o){ACTS={};const n=staffGhost(o.track,0),x=staffGhost(o.track,1),mine=myGhost(o.track),r=KP().tt[o.track],best=r?`Your best: ${fmtT(r.b)}`:"No time of yours yet";
@@ -2931,7 +2948,7 @@ export function open(judos){J=judos;if(!CAST){import("./bouta.js?v=60").then(m=>
       TITLED=true;KDIR=1;root.classList.add("yk-tv");mainMenu()
     },close,()=>({drive:!!(G?.player&&!G.done&&!PAUSED&&!root.querySelector(".yk-paused")),item:ITEMS[G?.player?.item]?.n||""}));
   },()=>{if(ROOT===root)film(mainMenu)})}
-export const _test={tick,vs:o=>vsStart(o),get R3(){return R3},driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
+export const _test={tick,get speed(){return KSP},set speed(v){KSP=v},vs:o=>vsStart(o),get R3(){return R3},driverAnim,get KN(){return KN},get G(){return G},kartMesh,newKart,TRACKS,buildTrack,CHARS,VEH,KP,race:(ti,cls=2)=>vsStart({mode:"vs",vs:{cls,cpu:1,teams:false,items:"normal",trackSel:"choose",vehRule:"all",races:1},cls,ch:CHARS[0],veh:VEH[0],drift:"manual",trackList:[ti]}),tt:(ti,gh)=>ttStart({mode:"tt",track:ti,ch:CHARS[9],veh:VEH[7],drift:"manual",ghost:gh}),battle:(bm,ar)=>battleStart({mode:"battle",b:{bmode:bm,arena:ar,mins:1,cpu:1},cls:2,ch:CHARS[10],veh:VEH[25],drift:"manual"}),staff:staffGhost};
 
 /* ================= ONLINE ROOMS (players only) ================= */
 const gnWait=(cnt,go)=>{const N=J&&J.gameNight;if(!N||!N.host)return;const t0=Date.now();const iv=setInterval(()=>{if(!J.gameNight){clearInterval(iv);return}let c=0;try{c=cnt()}catch(e){}if(c>=N.n||(c>=2&&Date.now()-t0>60000)){clearInterval(iv);setTimeout(go,1500)}},700)};
